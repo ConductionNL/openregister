@@ -69,6 +69,9 @@ class FlowQuietRun {
 			return false;
 		}
 
+		// This relies on the walk dispatching the trigger step, a pass-through
+		// node, through the step dispatcher before any step that writes; a
+		// resumed slice restores the flag from the stored token instead.
 		if (self::isTrigger(step: $step) === true && (((array)($step['config'] ?? []))[self::KEY] ?? false) === true) {
 			$token->set(key: self::KEY, value: true);
 		}

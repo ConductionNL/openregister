@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowQuietRun;
 use OCA\OpenRegister\Service\Flow\FlowToken;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
+use OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun;
+use OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
 use OCA\OpenRegister\Service\Object\QuietWriteScope;
 use PHPUnit\Framework\TestCase;
@@ -141,4 +143,25 @@ class FlowQuietRunTest extends TestCase {
 		$this->assertSame([true, false], $node->seen);
 		$this->assertFalse((new QuietWriteScope())->isActive());
 	}//end testTheDispatcherRunsAQuietRunsNodeInsideTheScope()
+
+	/**
+	 * Spec scenario: a quiet run's sub-flow is quiet too, through the sub-flow node's own token hand-off.
+	 *
+	 * @return void
+	 */
+	public function testASubFlowStartedByAQuietRunIsQuiet(): void {
+		$parent = new FlowToken();
+		(new FlowQuietRun())->fromRunContext(context: ['suppressEvents' => true], token: $parent);
+		$subFlow = new SubFlowRun(
+			target: new SubFlowTarget(flow: ['id' => 'child'], flowId: 'child', stack: ['child']),
+			config: ['flow' => 'child'],
+			context: [FlowToken::CONTEXT_KEY => $parent]
+		);
+
+		// The child run's stored context, rehydrated the way FlowRunService does it.
+		$childContext = $subFlow->withChildToken(context: []);
+		$childToken   = FlowToken::fromArray($childContext[FlowToken::CONTEXT_KEY]);
+
+		$this->assertTrue((new FlowQuietRun())->quiet(step: ['type' => 'openregister.object-write'], token: $childToken));
+	}//end testASubFlowStartedByAQuietRunIsQuiet()
 }//end class

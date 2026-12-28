@@ -41,6 +41,7 @@ use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
+use OCA\OpenRegister\Service\Object\QuietWriteScope;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -399,6 +400,49 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$this->assertSame($object, $this->dispatched[0]->getObject());
 		$this->assertStringContainsString('queue full', $this->warnings[0]);
 	}//end testARefusedJobIsDispatchedInline()
+
+	/**
+	 * Spec scenario: a deferred create inside a quiet write scope queues a job that carries `quiet`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietDeferredCreateQueuesAQuietJob(): void {
+		$mapper = $this->mapper();
+
+		(new AfterCommitQueue())->open();
+		(new QuietWriteScope())->run(work: fn () => $this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(), table: $this->table()));
+		(new AfterCommitQueue())->commit();
+
+		$this->assertSame(
+			[
+				[
+					JobHandles::DEFERRED_OBJECT_EVENT,
+					['uuid' => 'u-1', 'registerId' => 3, 'schemaId' => 8, 'action' => 'created', 'user' => 'anja', 'quiet' => true],
+				],
+			],
+			$this->queued
+		);
+	}//end testAQuietDeferredCreateQueuesAQuietJob()
+
+	/**
+	 * A quiet create whose job is refused after the commit, when the scope has closed, is still dispatched quiet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testARefusedQuietJobIsDispatchedInlineQuiet(): void {
+		$mapper = $this->mapper(jobList: $this->jobList(refusal: new RuntimeException('queue full')));
+
+		(new AfterCommitQueue())->open();
+		(new QuietWriteScope())->run(work: fn () => $this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(), table: $this->table()));
+		(new AfterCommitQueue())->commit();
+
+		$this->assertSame([ObjectCreatedEvent::class], $this->dispatchedClasses());
+		$this->assertTrue($this->dispatched[0]->isQuiet());
+	}//end testARefusedQuietJobIsDispatchedInlineQuiet()
 
 	// ------------------------------------------------------- insert announcement
 

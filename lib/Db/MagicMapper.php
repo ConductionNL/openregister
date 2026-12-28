@@ -12346,10 +12346,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * `X-OpenRegister-Effects: sync` (ObjectEventDeferral), and that request's
 	 * event is dispatched inline as without deferral.
 	 *
-	 * The job is added through AfterCommitQueue: inside the save's write
-	 * transaction it is queued only after the commit, and never for a write
-	 * that rolled back. If adding it fails then, the event is dispatched
-	 * inline at that moment instead.
+	 * The job is added through DeferredEventQueue, which uses AfterCommitQueue:
+	 * inside the save's write transaction it is queued only after the commit,
+	 * and never for a write that rolled back. If adding it fails then, the
+	 * event is dispatched inline at that moment instead. A quiet write's job
+	 * carries `quiet`, and its inline fallback runs quiet.
 	 *
 	 * Returns false — meaning "dispatch it inline yourself" — whenever the
 	 * deferral cannot be set up, so a misconfiguration degrades to the current
@@ -12384,44 +12385,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return false;
 		}
 
-		$argument = [
-			'uuid' => $uuid,
-			'registerId' => (int)($table->register->getId() ?? 0),
-			'schemaId' => (int)($table->schema->getId() ?? 0),
-			'action' => 'created',
-			// The acting user travels WITH the job. A background job has
-			// no session, and OpenRegister reads are organisation-filtered
-			// against the session user, so a listener that asks "are there
-			// active subscriptions?" from an unauthenticated context is
-			// told "no" and silently does nothing. Verified 2026-07-29:
-			// without this the deferred dispatch ran clean, logged nothing,
-			// and produced ZERO CloudEvents where the inline path produced
-			// one — a perfectly green no-op.
-			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
-		];
-
-		// The job runs after the quiet write scope has closed: a quiet write's flag travels with it.
-		$scope = new \OCA\OpenRegister\Service\Object\QuietWriteScope();
-		$quiet = $scope->isActive();
-		if ($quiet === true) {
-			$argument['quiet'] = true;
-		}
-
-		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid, $scope, $quiet): void {
-			try {
-				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
-			} catch (\Throwable $e) {
-				$this->logDeferralFailure(error: $e, uuid: $uuid);
-				$inline = fn () => (new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
-				if ($quiet === true) {
-					$scope->run(work: $inline);
-					return;
-				}
-
-				$inline();
-			}
-		});
+		// DeferredEventQueue adds the acting user (a job has no session, and
+		// reads are organisation-filtered against it), carries a quiet write's
+		// flag, queues the job only after the commit, and falls back to an
+		// inline dispatch when adding it fails.
+		(new DeferredEventQueue(jobList: $jobList, userSession: $this->userSession, logger: $this->logger))->afterCommit(
+			argument: [
+				'uuid' => $uuid,
+				'registerId' => (int)($table->register->getId() ?? 0),
+				'schemaId' => (int)($table->schema->getId() ?? 0),
+				'action' => 'created',
+			],
+			inline: fn () => (new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity)
+		);
 
 		return true;
 	}//end dispatchCreatedDeferred()
