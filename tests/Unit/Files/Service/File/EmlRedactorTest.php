@@ -217,4 +217,30 @@ class EmlRedactorTest extends TestCase {
 		$json = json_decode((string)json_encode($result), true);
 		$this->assertSame(base64_encode('<p>[PERSON: 1]</p>'), $json['attachments'][0]['redactedContent']);
 	}//end testARedactedInlinePartEntersTheMapAndBytesAreBase64()
+
+	/**
+	 * An unsupported attachment is logged with its position, its message's depth and the reason.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsupportedAttachmentIsLoggedWithItsPositionDepthAndReason(): void {
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = $context;
+			}
+		);
+		$redactor = new EmlRedactor(self::MAP, static fn (EmlAttachment $attachment, int $index): ?string => null, $logger);
+
+		$redactor->redact(
+			$this->message([$this->attachment('a.txt', 'text/plain', 'x'), $this->attachment('lijst.xlsx', 'application/zip', 'PK')]),
+			2
+		);
+
+		$this->assertSame(
+			[['index' => 1, 'mimeType' => 'application/zip', 'depth' => 2, 'reason' => 'no redactor for this format']],
+			$logged
+		);
+	}//end testAnUnsupportedAttachmentIsLoggedWithItsPositionDepthAndReason()
 }//end class

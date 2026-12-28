@@ -471,12 +471,12 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		$values   = [];
 
 		foreach ($run->mapping->getMapping() as $key => $value) {
-			if ($this->isInputPath(value: $value) === true && $dotInput->has($value) === true) {
+			if ($this->isPresentPath(dotInput: $dotInput, value: $value) === true) {
 				$values[$key] = $dotInput->get($value);
 				continue;
 			}
 
-			if ($key === '#' && is_string($value) === true && preg_match('/{{|{%/', $value) !== 1) {
+			if (self::isMissingRootPath(key: $key, value: $value) === true) {
 				$values[$key] = null;
 				continue;
 			}
@@ -489,6 +489,30 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 
 		return $values;
 	}//end mappedValues()
+
+	/**
+	 * Whether a rule's value is a path that the input holds.
+	 *
+	 * @param Dot   $dotInput The input, addressable by dotted path.
+	 * @param mixed $value    The rule's value.
+	 *
+	 * @return bool
+	 */
+	private function isPresentPath(Dot $dotInput, mixed $value): bool {
+		return $this->isInputPath(value: $value) === true && $dotInput->has($value) === true;
+	}//end isPresentPath()
+
+	/**
+	 * Whether a rule is the root rule (`#`) holding a path without Twig tags, which the input did not hold.
+	 *
+	 * @param int|string $key   The rule's output key.
+	 * @param mixed      $value The rule's value.
+	 *
+	 * @return bool
+	 */
+	private static function isMissingRootPath(int|string $key, mixed $value): bool {
+		return $key === '#' && is_string($value) === true && preg_match('/{{|{%/', $value) !== 1;
+	}//end isMissingRootPath()
 
 	/**
 	 * Render one rule's value as a Twig template against the input.

@@ -121,6 +121,19 @@ final class NlLicensePlates {
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function detect(string $text): array {
+		return array_merge($this->hyphenatedPlates(text: $text), $this->compactPlates(text: $text));
+	}//end detect()
+
+	/**
+	 * The hyphenated plates in a text: every candidate with a known sidecode.
+	 *
+	 * @param string $text The text to scan.
+	 *
+	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}>
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
+	 */
+	private function hyphenatedPlates(string $text): array {
 		$plates = [];
 		foreach ($this->candidates(pattern: self::HYPHENATED, text: $text) as [$candidate, $offset]) {
 			$sidecode = $this->format->sidecode(value: $candidate);
@@ -129,6 +142,20 @@ final class NlLicensePlates {
 			}
 		}
 
+		return $plates;
+	}//end hyphenatedPlates()
+
+	/**
+	 * The compact plates in a text: a candidate with a known sidecode counts only after a context word.
+	 *
+	 * @param string $text The text to scan.
+	 *
+	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}>
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
+	 */
+	private function compactPlates(string $text): array {
+		$plates = [];
 		foreach ($this->candidates(pattern: self::COMPACT, text: $text) as [$candidate, $offset]) {
 			$sidecode = $this->format->sidecode(value: $candidate);
 			if ($sidecode !== null && $this->hasContextBefore(text: $text, offset: $offset) === true) {
@@ -137,7 +164,7 @@ final class NlLicensePlates {
 		}
 
 		return $plates;
-	}//end detect()
+	}//end compactPlates()
 
 	/**
 	 * The matches of a candidate pattern with their byte offsets.

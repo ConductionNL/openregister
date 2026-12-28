@@ -18,7 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\CoreServiceBindings;
-use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationBoot;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use PHPUnit\Framework\TestCase;
 
@@ -37,11 +37,11 @@ final class Y51IntegrationsCorePortsTest extends TestCase {
 		);
 	}//end testTheObjectSourceRegistryIsBoundToTheProvidersPortByCore()
 
-	public function testTheIntegrationWiringNoLongerNamesTheRegistryClass(): void {
-		$source = (string) file_get_contents((string) (new \ReflectionClass(IntegrationWiring::class))->getFileName());
+	public function testTheIntegrationBootNoLongerNamesTheRegistryClass(): void {
+		$source = (string) file_get_contents((string) (new \ReflectionClass(IntegrationBoot::class))->getFileName());
 		$this->assertStringNotContainsString('ObjectSourceRegistry', $source);
 		$this->assertStringContainsString('ObjectSourceProvidersInterface::class', $source);
-	}//end testTheIntegrationWiringNoLongerNamesTheRegistryClass()
+	}//end testTheIntegrationBootNoLongerNamesTheRegistryClass()
 
 	public function testTheLinkedEntityStoresAreBoundToCoreMappersByTheirPorts(): void {
 		$this->assertTrue(is_subclass_of(MagicMapper::class, LinkedObjectRowsInterface::class));
