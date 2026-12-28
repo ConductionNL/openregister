@@ -1458,3 +1458,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T21:21:21Z bb-4 run-end 25m reason:other: auto mode blocked a command while taking stackiq#3245 (conflict fix); stopped there stories:ConductionNL/shillinq#4840
 - 2026-12-28T21:21:17Z bb-3 end ConductionNL/filinq#3388 PR #3395 two phpmd classes under limits; reviewed integriq#5769, #5770, keepiq#2849, #2850, openregister#21016 (all approved)
 - 2026-12-28T21:21:17Z bb-3 run-end 33m reason:other: review queue empty after 5 reviews; one build slice done, claim kept stories:ConductionNL/filinq#3388
+2026-12-28T21:25:46Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
