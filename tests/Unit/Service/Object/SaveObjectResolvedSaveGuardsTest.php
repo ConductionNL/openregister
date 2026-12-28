@@ -34,6 +34,12 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use PHPUnit\Framework\TestCase;
@@ -96,12 +102,20 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 				return $objectData + ['normalised' => true];
 			}
 		);
-		$reflection->getProperty('values')->setValue(
+		$reflection->getProperty('handlers')->setValue(
 			$handler,
-			new SaveObjectValueHandlers(
-				translationHandler: $translations,
-				sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
-				translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+			new SaveObjectHandlers(
+				properties: new SaveObjectPropertyHandlers(
+					metaHydrationHandler: $this->createMock(originalClassName: MetadataHydrationHandler::class),
+					filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
+					linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
+					computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+				),
+				values: new SaveObjectValueHandlers(
+					translationHandler: $translations,
+					sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
+					translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+				)
 			)
 		);
 		$mapper = $this->createMock(MagicMapperInterface::class);

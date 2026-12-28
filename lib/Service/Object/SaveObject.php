@@ -70,11 +70,10 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
-use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
-use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRules;
 use OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext;
@@ -321,18 +320,12 @@ class SaveObject implements SaveObjectInterface {
 	private readonly MagicMapperInterface $unifiedObjectMapper;
 
 	/**
-	 * Property handlers (metadata, files, linked entities, computed fields), the services bundle's own group.
+	 * The property and value handlers, taken from the services bundle.
 	 *
-	 * @var SaveObjectPropertyHandlers
+	 * @var SaveObjectHandlers
 	 */
-	private readonly SaveObjectPropertyHandlers $properties;
+	private readonly SaveObjectHandlers $handlers;
 
-	/**
-	 * Value handlers (translations, field encryption), the services bundle's own group.
-	 *
-	 * @var SaveObjectValueHandlers
-	 */
-	private readonly SaveObjectValueHandlers $values;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -414,8 +407,7 @@ class SaveObject implements SaveObjectInterface {
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;
 		$this->runtime = $services->persistence->runtime;
-		$this->properties = $services->handlers->properties;
-		$this->values = $services->handlers->values;
+		$this->handlers = $services->handlers;
 		$platform = $services->platform;
 		$this->tenancy = $services->tenancy;
 		$this->objectEntityMapper = $mappers->catalog->tables();
@@ -429,7 +421,7 @@ class SaveObject implements SaveObjectInterface {
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
 		$this->slugHandler = new ObjectSlugHandler(
 			store: new ObjectSlugStore(magicMapper: $this->objectEntityMapper, registerMapper: $this->registerMapper, log: $slugLog),
-			source: new ObjectSlugSource(hydrator: $this->properties->metaHydrationHandler),
+			source: new ObjectSlugSource(hydrator: $this->handlers->properties->metaHydrationHandler),
 			log: $slugLog
 		);
 		$this->writing = new SaveObjectWriting(
@@ -827,9 +819,9 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function outdatedTranslations(): OutdatedTranslations {
 		return new OutdatedTranslations(
-			translations: $this->values->translationHandler,
-			projection: $this->values->sourceLanguages,
-			status: $this->values->translationStatus,
+			translations: $this->handlers->values->translationHandler,
+			projection: $this->handlers->values->sourceLanguages,
+			status: $this->handlers->values->translationStatus,
 			logger: $this->logger
 		);
 	}//end outdatedTranslations()
@@ -840,7 +832,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return ObjectFileProperties
 	 */
 	private function objectFiles(): ObjectFileProperties {
-		return new ObjectFileProperties(files: $this->properties->filePropertyHandler, objects: $this->objectEntityMapper, logger: $this->logger);
+		return new ObjectFileProperties(files: $this->handlers->properties->filePropertyHandler, objects: $this->objectEntityMapper, logger: $this->logger);
 	}//end objectFiles()
 
 	/**
@@ -898,7 +890,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return PropertyDefaults
 	 */
 	private function propertyDefaults(): PropertyDefaults {
-		return $this->memo()->propertyDefaults ??= new PropertyDefaults(hydration: $this->properties->metaHydrationHandler, urls: $this->urlGenerator);
+		return $this->memo()->propertyDefaults ??= new PropertyDefaults(hydration: $this->handlers->properties->metaHydrationHandler, urls: $this->urlGenerator);
 	}//end propertyDefaults()
 
 	/**
@@ -1069,10 +1061,10 @@ class SaveObject implements SaveObjectInterface {
 		$objectData = $entity->getObject();
 
 		// Delegate simple metadata extraction (name, description, summary, slug) to handler.
-		$this->properties->metaHydrationHandler->hydrateObjectMetadata(entity: $entity, schema: $schema);
+		$this->handlers->properties->metaHydrationHandler->hydrateObjectMetadata(entity: $entity, schema: $schema);
 
 		if ($field !== null) {
-			$value = $this->properties->metaHydrationHandler->getValueFromPath(data: $objectData, path: $field);
+			$value = $this->handlers->properties->metaHydrationHandler->getValueFromPath(data: $objectData, path: $field);
 			(new ObjectImage(logger: $this->logger))->apply(object: $entity, value: $value);
 		}
 	}//end hydrateObjectMetadata()
@@ -2656,7 +2648,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function normalizeCallTranslations(ObjectSaveCall $call): void {
-		$call->data = $this->values->translationHandler->normalizeTranslationsForSave(
+		$call->data = $this->handlers->values->translationHandler->normalizeTranslationsForSave(
 			objectData: $call->data,
 			scope: new TranslationScope(schema: $call->schema, register: $call->register),
 			stored: $this->storedDataForTranslationTarget(call: $call)
@@ -2710,7 +2702,7 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		return $this->values->translationHandler->getTranslatableProperties(schema: $call->schema) !== [];
+		return $this->handlers->values->translationHandler->getTranslatableProperties(schema: $call->schema) !== [];
 	}//end hasTranslatableTarget()
 
 	/**
@@ -3288,7 +3280,7 @@ class SaveObject implements SaveObjectInterface {
 			return $data;
 		}
 
-		return $this->properties->filePropertyHandler->processUploadedFiles(
+		return $this->handlers->properties->filePropertyHandler->processUploadedFiles(
 			uploadedFiles: $uploadedFiles,
 			data: $data
 		);
@@ -4097,7 +4089,7 @@ class SaveObject implements SaveObjectInterface {
 	private function stampNewObjectSelf(ObjectEntity $objectEntity, ObjectCreation $creation): void {
 		$selfData = $creation->payload->selfData;
 		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $creation->flags->currentUser));
-		$this->values->expiry?->stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
+		$this->handlers->values->expiry?->stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
 		$this->writing->versions->stampInitialVersion(entity: $objectEntity);
 		$this->stampNewIdentity(objectEntity: $objectEntity);
 	}//end stampNewObjectSelf()
@@ -4148,7 +4140,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function linkNewObject(ObjectEntity $objectEntity, Schema $schema): void {
-		$this->properties->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
+		$this->handlers->properties->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
 		$this->populateTmloDefaults(objectEntity: $objectEntity, schema: $schema);
 	}//end linkNewObject()
 
@@ -4480,7 +4472,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$this->hydrateObjectMetadata(entity: $existingObject, schema: $schema);
 		$this->organisationFromProperty()->apply(object: $existingObject, schema: $schema, selfData: $selfData);
-		$this->properties->linkedEntityHandler->extractAndPopulate($existingObject, $schema);
+		$this->handlers->properties->linkedEntityHandler->extractAndPopulate($existingObject, $schema);
 		$this->validateTmloOnUpdate(existingObject: $existingObject, selfData: $selfData);
 	}//end applyUpdateMetadata()
 
@@ -4497,7 +4489,7 @@ class SaveObject implements SaveObjectInterface {
 		$selfData       = $preparation->payload->selfData;
 
 		$this->setSelfMetadata(objectEntity: $existingObject, submission: new SelfSubmission(selfData: $selfData, actingUser: $preparation->currentUser));
-		$this->values->expiry?->stampRequestedExpiry(schema: $preparation->schema, object: $existingObject, selfData: $selfData);
+		$this->handlers->values->expiry?->stampRequestedExpiry(schema: $preparation->schema, object: $existingObject, selfData: $selfData);
 
 		// A save is a patch. Bumped here rather than after the write so the
 		// value the audit trail copies onto its own `version` column is the
@@ -5489,8 +5481,8 @@ class SaveObject implements SaveObjectInterface {
 			context: DefaultValueContext::ofSave(objectEntity: $objectEntity, data: $data)
 		);
 		$data = $this->computedOnSave(data: $data, schema: $schema);
-		if ($this->values->fieldEncryption !== null) {
-			$data = $this->values->fieldEncryption->encryptProperties(data: $data, schema: $schema);
+		if ($this->handlers->values->fieldEncryption !== null) {
+			$data = $this->handlers->values->fieldEncryption->encryptProperties(data: $data, schema: $schema);
 		}
 
 		return $data;
@@ -5528,11 +5520,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The data with its computed fields.
 	 */
 	private function computedOnSave(array $data, Schema $schema): array {
-		if ($this->properties->computedFieldHandler->hasComputedProperties($schema) === false) {
+		if ($this->handlers->properties->computedFieldHandler->hasComputedProperties($schema) === false) {
 			return $data;
 		}
 
-		return $this->properties->computedFieldHandler->evaluateComputedFields(
+		return $this->handlers->properties->computedFieldHandler->evaluateComputedFields(
 			data: $data,
 			pass: new ComputedPass(schema: $schema, evaluateOn: 'save')
 		);
@@ -5588,7 +5580,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function hydratesParentName(ObjectEntity $objectEntity, Schema $schema): bool {
 		try {
-			$this->properties->metaHydrationHandler->hydrateObjectMetadata(entity: $objectEntity, schema: $schema);
+			$this->handlers->properties->metaHydrationHandler->hydrateObjectMetadata(entity: $objectEntity, schema: $schema);
 			return true;
 		} catch (\Exception $e) {
 			// Non-critical: if hydration fails, cascaded sub-objects will fall back to UUID.
