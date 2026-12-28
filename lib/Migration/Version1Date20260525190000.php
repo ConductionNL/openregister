@@ -54,6 +54,14 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525190000 extends SimpleMigrationStep {
 	/**
+	 * The Tier-2 columns an older map_links table may lack, after schema_id: name => [type, options].
+	 */
+	private const TIER_TWO_COLUMNS = [
+		'category' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'comment'  => [Types::TEXT, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -124,32 +132,35 @@ class Version1Date20260525190000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendMapLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_map_links');
-		$changed = false;
-
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_map_schema');
-			$output->info('Added schema_id column to openregister_map_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('category') === false) {
-			$table->addColumn('category', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added category column to openregister_map_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('comment') === false) {
-			$table->addColumn('comment', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added comment column to openregister_map_links');
-			$changed = true;
+		$table   = $schema->getTable('openregister_map_links');
+		$changed = $this->addSchemaId(table: $table, output: $output);
+		foreach (self::TIER_TWO_COLUMNS as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, $type, $options);
+				$output->info("Added $name column to openregister_map_links");
+				$changed = true;
+			}
 		}
 
 		return $changed;
 	}//end extendMapLinksTable()
+
+	/**
+	 * Add the schema_id column with its index when the column is missing.
+	 *
+	 * @param object  $table  The map links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		if ($table->hasColumn('schema_id') === true) {
+			return false;
+		}
+
+		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+		$table->addIndex(['schema_id'], 'idx_map_schema');
+		$output->info('Added schema_id column to openregister_map_links');
+		return true;
+	}//end addSchemaId()
 }//end class
