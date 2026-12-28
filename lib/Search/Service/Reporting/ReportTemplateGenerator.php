@@ -190,6 +190,8 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			// A malformed forecast is refused before anything is read.
+			new ReportSeriesForecast(section: $section);
 		}
 
 		return array_values($sections);
@@ -315,7 +317,7 @@ class ReportTemplateGenerator {
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
-			'data' => $data,
+			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
 		];
 	}//end resolvedSection()
 

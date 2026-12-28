@@ -128,6 +128,38 @@ final class PropertyDefaults {
 	}//end applying()
 
 	/**
+	 * The required properties with a default that an update tries to clear.
+	 *
+	 * On create an empty value means "use the default"; on update it would silently
+	 * overwrite what is stored, so a required property sent as null or an empty
+	 * string is named here for the caller to refuse. A property left out is not named.
+	 *
+	 * @param Schema $schema The schema of the object.
+	 * @param array  $data   The data the update sends.
+	 *
+	 * @return array<int, string> The names of the cleared properties.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function clearedRequired(Schema $schema, array $data): array {
+		$declared = $this->declaredProperties(schema: $schema);
+		if ($declared === null) {
+			return [];
+		}
+
+		$required = $schema->getRequired();
+		$cleared  = [];
+		foreach ($declared as $key => $property) {
+			$empty = (array_key_exists($key, $data) === true && ($data[$key] === null || $data[$key] === ''));
+			if ($empty === true && in_array($key, $required, true) === true && ($property['default'] ?? null) !== null) {
+				$cleared[] = (string)$key;
+			}
+		}
+
+		return $cleared;
+	}//end clearedRequired()
+
+	/**
 	 * The property definitions of a schema, or null when it has none to read.
 	 *
 	 * @param Schema $schema The schema.
