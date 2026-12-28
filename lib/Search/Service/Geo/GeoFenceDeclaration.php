@@ -97,17 +97,17 @@ final class GeoFenceDeclaration {
 			return 0.0;
 		}
 
-		$meanLat = array_sum(array_map(static fn (array $pos): float => (float)$pos[1], $ring)) / $count;
+		$meanLat = (float)array_sum(array_map(static fn (array $pos): float => (float)$pos[1], $ring)) / (float)$count;
 		$scaleX = deg2rad(1.0) * self::EARTH_RADIUS_M * cos(deg2rad($meanLat));
 		$scaleY = deg2rad(1.0) * self::EARTH_RADIUS_M;
 
 		$sum = 0.0;
 		for ($i = 0; $i < $count - 1; $i++) {
-			$x1 = (float)$ring[$i][0] * $scaleX;
-			$y1 = (float)$ring[$i][1] * $scaleY;
-			$x2 = (float)$ring[$i + 1][0] * $scaleX;
-			$y2 = (float)$ring[$i + 1][1] * $scaleY;
-			$sum += ($x1 * $y2) - ($x2 * $y1);
+			$fromX = (float)$ring[$i][0] * $scaleX;
+			$fromY = (float)$ring[$i][1] * $scaleY;
+			$toX = (float)$ring[$i + 1][0] * $scaleX;
+			$toY = (float)$ring[$i + 1][1] * $scaleY;
+			$sum += ($fromX * $toY) - ($toX * $fromY);
 		}
 
 		return abs($sum) / 2.0;
