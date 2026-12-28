@@ -2251,3 +2251,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T22:03:01Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:07:41Z dd-3 end ConductionNL/openregister#17529 reviewed and fixed (@e2e excludes); thematiq#3967 approved, #3938 and #3939 conflicts resolved and FIXED; openregister#19122 blocked on #18235 with the consumer list; 8 coverage slices for openregister#17037 (#21057 #21061 #21064 #21069 #21070 #21073 #21078 #21081)
 - 2026-12-28T22:07:41Z dd-3 run-end 41m reason:other: ladder worked through, ending at the run time stories:ConductionNL/openregister#17529,ConductionNL/thematiq#3742,ConductionNL/openregister#19122,ConductionNL/openregister#17037
+- 2026-12-28T22:14:03Z dd-1 start
+  pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
