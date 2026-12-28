@@ -34,12 +34,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BulkAction;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
 use OCA\OpenRegister\Service\Export\ExportRightService;
-use OCA\OpenRegister\Service\Export\ProfileProjection;
 use OCP\Files\IRootFolder;
 use Throwable;
 
@@ -192,37 +190,37 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return BulkActionResult::failed($e->getMessage());
 		}
 
-		return $this->exportAs(step: $step, file: new ExportSelectionFile(rootFolder: $this->rootFolder, actor: $actor), filename: $filename);
+		$file = new ExportSelectionFile(rootFolder: $this->rootFolder, actor: $actor);
+
+		return $this->exportAs(step: $step, target: new ExportSelectionTarget(file: $file, filename: $filename));
 	}//end apply()
 
 	/**
 	 * Write the row as this actor into the checked file, or say why it was not written.
 	 *
-	 * @param BulkStep            $step     The member, rehearsal or commit.
-	 * @param ExportSelectionFile $file     The actor's export file.
-	 * @param string              $filename The job's file, with its extension.
+	 * @param BulkStep              $step   The member, rehearsal or commit.
+	 * @param ExportSelectionTarget $target The actor's export file and the job's file name.
 	 *
 	 * @return BulkActionResult What happened, or what would happen.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 */
-	private function exportAs(BulkStep $step, ExportSelectionFile $file, string $filename): BulkActionResult {
+	private function exportAs(BulkStep $step, ExportSelectionTarget $target): BulkActionResult {
 		$schema  = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $file->owner(), object: $step->object);
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $target->owner(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}
 
-		$projection = new ProfileProjection(profile: $this->profileFor(schema: $schema, filename: $filename), schema: $schema);
+		$projection = $target->projectionFor(schema: $schema);
 		$line       = $this->writer->csvLineFor(projection: $projection, object: $step->object);
 		if ($line === '' || $step->commit === false) {
-			return $this->unwritten(line: $line, filename: $filename);
+			return $this->unwritten(line: $line, filename: $target->filename);
 		}
 
-		return $this->written(filename: $filename, write: fn () => $file
-			->open(filename: $filename, opening: $this->writer->csvOpeningFor(profile: $projection->profile))
-			->appendWhenUnlocked(filename: $filename, line: $line));
+		return $this->written(filename: $target->filename, write: fn () => $target
+			->writeRow(opening: $this->writer->csvOpeningFor(profile: $projection->profile), line: $line));
 	}//end exportAs()
 
 	/**
@@ -303,26 +301,4 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return null;
 		}
 	}//end schemaFor()
-
-	/**
-	 * An unsaved profile whose columns are the uuid and the schema's properties.
-	 *
-	 * @param Schema|null $schema   The object's schema.
-	 * @param string      $filename The job's file.
-	 *
-	 * @return ExportProfile The profile, never persisted.
-	 */
-	private function profileFor(?Schema $schema, string $filename): ExportProfile {
-		$fields = ['@self.uuid'];
-		foreach (array_keys($schema?->getProperties() ?? []) as $property) {
-			$fields[] = (string)$property;
-		}
-
-		$profile = new ExportProfile();
-		$profile->setName(substr($filename, 0, -4));
-		$profile->setFields(json_encode($fields));
-		$profile->setValueMode(ExportProfile::MODE_STORED);
-
-		return $profile;
-	}//end profileFor()
 }//end class
