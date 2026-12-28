@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
+use OCA\OpenRegister\Service\Schema\SchemaRunWiring;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
@@ -80,6 +81,7 @@ final class ServiceRegistrar {
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
+		SchemaRunWiring::register(context: $context);
 	}//end register()
 
 	/**

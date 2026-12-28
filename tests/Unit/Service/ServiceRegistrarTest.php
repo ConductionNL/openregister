@@ -73,6 +73,11 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
 				'OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices',
 				'OCA\OpenRegister\Service\Object\RenderFileSources',
+				'OCA\OpenRegister\Service\Schema\SchemaDiffService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
+				'OCA\OpenRegister\Service\Schema\SchemaVersioningService',
+				'OCA\OpenRegister\Service\Schema\SchemaRevalidationService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationService',
 			],
 			$context->services
 		);
