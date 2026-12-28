@@ -3938,7 +3938,6 @@ components:
       - ".*/lib/Search/Service/MetricSubject[.]php"
       - ".*/lib/Search/Service/MetricsService[.]php"
       - ".*/lib/Search/Service/ObjectVectorizer[.]php"
-      - ".*/lib/Search/Service/PortableViews[.]php"
       - ".*/lib/Search/Service/PresentationCheck[.]php"
       - ".*/lib/Search/Service/PrivateViewCreator[.]php"
       - ".*/lib/Search/Service/RegisterSchemaLookup[.]php"

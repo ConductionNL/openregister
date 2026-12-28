@@ -189,19 +189,6 @@ class PersonalStateReader {
 	}//end isPreferenceKey()
 
 	/**
-	 * The stored rows of the views this user owns, oldest first.
-	 *
-	 * @param string $userId The user.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
-	 */
-	public function ownedViewRows(string $userId): array {
-		return array_values($this->rowsOf(table: self::VIEWS_TABLE, column: 'owner', userId: $userId));
-	}//end ownedViewRows()
-
-	/**
 	 * The calendar feed tokens the user created, revoked ones included: their details, never their value.
 	 *
 	 * @param string $userId The user.

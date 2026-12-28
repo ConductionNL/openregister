@@ -213,8 +213,7 @@ class PersonalStateMigrator implements IMigrator {
 	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
 		$output->writeln(self::EXPORT_NOTICE);
-		$views = $this->stores->reader->ownedViewRows(userId: $user->getUID());
-		$items = ['views' => $this->views->exported(rows: $views)]
+				$items = ['views' => $this->views->exported(userId: $user->getUID())]
 			+ (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
 
 		try {

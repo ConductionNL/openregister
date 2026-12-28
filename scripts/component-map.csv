@@ -6159,7 +6159,6 @@ Service/Object/SaveObjects/BulkSaveTimings.php,,Service,,,,,Core
 Service/Rbac/SchemaPermissionCheck.php,,Service,,,,,Core
 Service/Rbac/PropertyReadRules.php,,Service,,,,,Core
 Service/Rbac/ReadPurposeCheck.php,,Service,,,,,Core
-Search/Service/PortableViews.php,,Search,,,,,Search
 Search/Service/PrivateViewCreator.php,,Search,,,,,Search
 Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes

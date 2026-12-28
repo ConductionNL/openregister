@@ -25,7 +25,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Search\Service\PortableViews;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
@@ -50,7 +49,6 @@ use Symfony\Component\Console\Output\BufferedOutput;
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewPersonalState
  * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Service\PortableViews
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
@@ -233,7 +231,7 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 				references: $references,
 				follows: $this->createMock(ObjectFollowsInterface::class)
 			),
-			views: new PersonalStateViewTransfer(views: new PortableViews(views: $this->views), references: $references),
+			views: new PersonalStateViewTransfer(views: $this->section(), references: $references),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);

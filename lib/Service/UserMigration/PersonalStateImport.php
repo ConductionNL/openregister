@@ -117,8 +117,9 @@ final class PersonalStateImport {
 		self::reportRecents(recents: count(self::listIn(source: $source, path: PersonalStateMigrator::RECENTS)), report: $report);
 
 		foreach (self::listIn(source: $source, path: PersonalStateMigrator::FEED_TOKENS) as $token) {
+			$label = ($token['label'] ?? '');
 			$report->skipped(
-				what: 'calendar feed token "' . self::reference(value: ($token['label'] ?? '')) . '"',
+				what: 'calendar feed token "' . (is_scalar($label) === true ? (string)$label : '') . '"',
 				reason: 'a token is not migrated; create a new one on this instance'
 			);
 		}
@@ -182,19 +183,4 @@ final class PersonalStateImport {
 
 		return array_values(array_filter($decoded, 'is_array'));
 	}//end listIn()
-
-	/**
-	 * A register or schema reference as a string; a non-scalar is no reference.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end reference()
 }//end class

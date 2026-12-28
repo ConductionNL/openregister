@@ -88,17 +88,6 @@ final class PersonalStateReaderTest extends TestCase {
 	}//end reader()
 
 	/**
-	 * The views the user owns, as their stored rows, read by the owner column.
-	 */
-	public function testOwnedViewRowsAreReadByOwner(): void {
-		$row = ['id' => 1, 'name' => 'Mijn zaken', 'owner' => 'alice', 'query' => '{"registers":[3]}'];
-		$views = $this->reader(rows: [$row])->ownedViewRows(userId: 'alice');
-
-		$this->assertSame(['table' => 'openregister_views', 'column' => 'owner', 'value' => 'alice', 'order' => 'id ASC'], $this->sorted());
-		$this->assertSame([$row], $views);
-	}//end testOwnedViewRowsAreReadByOwner()
-
-	/**
 	 * The calendar feed tokens of the user, read by the user column.
 	 */
 	public function testFeedTokensAreReadByUser(): void {
@@ -194,7 +183,7 @@ final class PersonalStateReaderTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
 
-		$this->assertSame([], (new PersonalStateReader(db: $db))->ownedViewRows(userId: ''));
+		$this->assertSame([], (new PersonalStateReader(db: $db))->feedTokens(userId: ''));
 	}//end testNoUserReadsNothing()
 
 	/**

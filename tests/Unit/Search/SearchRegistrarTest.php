@@ -91,7 +91,7 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(34, $expected);
+		$this->assertCount(33, $expected);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);

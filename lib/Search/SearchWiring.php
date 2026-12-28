@@ -77,12 +77,10 @@ use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Search\PortableViewsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
-use OCA\OpenRegister\Search\Service\PortableViews;
 use OCA\OpenRegister\Search\Service\SavedViews;
 use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
 use OCA\OpenRegister\Search\Service\ViewSeeding;
@@ -136,7 +134,6 @@ final class SearchWiring {
 		PersonalStateSectionInterface::class => ViewPersonalState::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		SavedViewsInterface::class => SavedViews::class,
-		PortableViewsInterface::class => PortableViews::class,
 		ViewSeedInterface::class => ViewSeeding::class,
 		VectorSearchInterface::class => VectorEmbeddings::class,
 		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,

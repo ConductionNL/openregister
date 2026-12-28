@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Search\PortableViewsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateImport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
@@ -45,7 +45,7 @@ final class PersonalStateImportTest extends TestCase {
 		return $source;
 	}//end source()
 
-	private function import(PortableViewsInterface $views): PersonalStateImport {
+	private function import(PersonalStateSectionInterface $views): PersonalStateImport {
 		$references = $this->createMock(RegisterReferences::class);
 		$stores = new PersonalStateStores(
 			reader: $this->createMock(PersonalStateReader::class),
@@ -60,8 +60,8 @@ final class PersonalStateImportTest extends TestCase {
 	 * A view without register or schema references is restored; recents, tokens, notes and timeline entries are named.
 	 */
 	public function testARunRestoresTheViewAndNamesWhatStaysInTheExport(): void {
-		$views = $this->createMock(PortableViewsInterface::class);
-		$views->expects($this->once())->method('restorePrivate')->with($this->anything(), 'carol');
+		$views = $this->createMock(PersonalStateSectionInterface::class);
+		$views->expects($this->once())->method('restore')->with('carol', $this->anything())->willReturn(true);
 
 		$lines = $this->import(views: $views)->run(
 			source: $this->source(
@@ -87,8 +87,8 @@ final class PersonalStateImportTest extends TestCase {
 	 * An empty or unreadable export restores nothing and reports nothing missing.
 	 */
 	public function testAnEmptyExportRestoresNothing(): void {
-		$views = $this->createMock(PortableViewsInterface::class);
-		$views->expects($this->never())->method('restorePrivate');
+		$views = $this->createMock(PersonalStateSectionInterface::class);
+		$views->expects($this->never())->method('restore');
 
 		$lines = $this->import(views: $views)->run(source: $this->source(files: [PersonalStateMigrator::VIEWS => 'not json']), userId: 'carol');
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PersonalStateViewTransfer: views leave with portable slugs and arrive private, or are named as not restored.
+ * PersonalStateViewTransfer: views leave and arrive through Search's section, or are named as not restored.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
-use OCA\OpenRegister\Kernel\Contracts\Search\PortableViewsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\ImportTarget;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer;
@@ -28,20 +28,17 @@ use PHPUnit\Framework\TestCase;
  */
 final class PersonalStateViewTransferTest extends TestCase {
 
-	/** @var PortableViewsInterface&MockObject */
-	private PortableViewsInterface $views;
+	/** @var PersonalStateSectionInterface&MockObject */
+	private PersonalStateSectionInterface $views;
 
 	/** @var RegisterReferences&MockObject */
 	private RegisterReferences $references;
 
 	protected function setUp(): void {
-		$this->views = $this->createMock(PortableViewsInterface::class);
+		$this->views = $this->createMock(PersonalStateSectionInterface::class);
 		$this->references = $this->createMock(RegisterReferences::class);
 		// Register 3 is "zaken" and schema 9 is "zaak" here; nothing else.
 		$slugs = [RegisterReferences::REGISTER => ['3' => 'zaken'], RegisterReferences::SCHEMA => ['9' => 'zaak']];
-		$this->references->method('portable')->willReturnCallback(
-			static fn (string $kind, string|int $reference): string => ($slugs[$kind][(string)$reference] ?? (string)$reference)
-		);
 		$this->references->method('local')->willReturnCallback(
 			static function (string $kind, string $reference) use ($slugs): ?string {
 				$id = array_search($reference, $slugs[$kind], true);
@@ -55,29 +52,23 @@ final class PersonalStateViewTransferTest extends TestCase {
 	}//end transfer()
 
 	/**
-	 * A stored row leaves with its register and schema ids as slugs.
+	 * The export holds the rows Search's section writes for the user.
 	 */
-	public function testARowLeavesWithPortableSlugs(): void {
-		$this->views->method('fields')->willReturn(
-			['name' => 'Mijn zaken', 'description' => null, 'isDefault' => false, 'query' => ['registers' => [3], 'schemas' => [9], 'terms' => 'x'], 'presentation' => null]
-		);
+	public function testTheExportHoldsTheSectionsRows(): void {
+		$rows = [['name' => 'Mijn zaken', 'query' => ['registers' => ['zaken']]]];
+		$this->views->expects($this->once())->method('export')->with('alice')->willReturn($rows);
 
-		$exported = $this->transfer()->exported(rows: [['id' => 1]]);
-
-		$this->assertSame(
-			[['name' => 'Mijn zaken', 'description' => null, 'isDefault' => false, 'query' => ['registers' => ['zaken'], 'schemas' => ['zaak'], 'terms' => 'x'], 'presentation' => null]],
-			$exported
-		);
-	}//end testARowLeavesWithPortableSlugs()
+		$this->assertSame($rows, $this->transfer()->exported(userId: 'alice'));
+	}//end testTheExportHoldsTheSectionsRows()
 
 	/**
-	 * An exported view whose registers exist here is restored for the user with local ids.
+	 * An exported view whose registers exist here is handed to Search's section for the user.
 	 */
-	public function testAViewWhoseRegistersExistIsRestoredWithLocalIds(): void {
-		$this->views->expects($this->once())->method('restorePrivate')->with(
-			['query' => ['registers' => ['3'], 'schemas' => ['9']], 'name' => 'Mijn zaken'],
-			'carol'
-		);
+	public function testAViewWhoseRegistersExistIsHandedToTheSection(): void {
+		$this->views->expects($this->once())->method('restore')->with(
+			'carol',
+			['name' => 'Mijn zaken', 'query' => ['registers' => ['zaken'], 'schemas' => ['zaak']]]
+		)->willReturn(true);
 		$report = new ImportReport();
 
 		$this->transfer()->restoreView(
@@ -86,13 +77,13 @@ final class PersonalStateViewTransferTest extends TestCase {
 		);
 
 		$this->assertSame(['OpenRegister: restored 1, not restored 0.'], $report->lines());
-	}//end testAViewWhoseRegistersExistIsRestoredWithLocalIds()
+	}//end testAViewWhoseRegistersExistIsHandedToTheSection()
 
 	/**
 	 * A view naming a register this instance lacks is not stored, and the report names the register.
 	 */
 	public function testAViewNamingAnAbsentRegisterIsNamedNotStored(): void {
-		$this->views->expects($this->never())->method('restorePrivate');
+		$this->views->expects($this->never())->method('restore');
 		$report = new ImportReport();
 
 		$this->transfer()->restoreView(
@@ -102,4 +93,16 @@ final class PersonalStateViewTransferTest extends TestCase {
 
 		$this->assertSame(['Not restored: view "Bezwaren": this instance has no register bezwaar'], array_values(array_filter($report->lines(), static fn (string $line): bool => str_starts_with($line, 'Not restored'))));
 	}//end testAViewNamingAnAbsentRegisterIsNamedNotStored()
+
+	/**
+	 * A view the section cannot store is reported as not stored.
+	 */
+	public function testAViewTheSectionRefusesIsReported(): void {
+		$this->views->method('restore')->willReturn(false);
+		$report = new ImportReport();
+
+		$this->transfer()->restoreView(data: ['name' => 'V', 'query' => []], target: new ImportTarget(userId: 'carol', report: $report));
+
+		$this->assertSame(['OpenRegister: restored 0, not restored 1.', 'Not restored: view "V": it could not be stored'], $report->lines());
+	}//end testAViewTheSectionRefusesIsReported()
 }//end class
