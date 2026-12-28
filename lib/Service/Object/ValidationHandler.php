@@ -119,12 +119,7 @@ class ValidationHandler {
 	public function validateObjectsBySchema(int $schemaId, callable $saveCallback): array {
 		$result = ['valid' => [], 'invalid' => []];
 
-		$save   = static fn (ObjectEntity $object, array $data): mixed => $saveCallback(
-			$data,
-			self::silentSaveOptions(object: $object, schemaId: $schemaId),
-			false,
-			false
-		);
+		$save = self::silentSave(schemaId: $schemaId, saveCallback: $saveCallback);
 
 		// The mapper's findBySchema() bypasses RBAC and multi-tenancy.
 		foreach ($this->catalog->tables()->findBySchema($schemaId) as $object) {
@@ -161,6 +156,26 @@ class ValidationHandler {
 
 		return $entry + ['error' => $error];
 	}//end validationEntry()
+
+	/**
+	 * The silent save of one object and its data under the given schema, without RBAC or multi-tenancy.
+	 *
+	 * @param int      $schemaId     The schema ID.
+	 * @param callable $saveCallback The save (object, options, _rbac, _multitenancy, positionally).
+	 *
+	 * @psalm-param   callable(array, ObjectSaveOptions, bool, bool): mixed $saveCallback
+	 * @phpstan-param callable(array, ObjectSaveOptions, bool, bool): mixed $saveCallback
+	 *
+	 * @return \Closure(ObjectEntity, array): mixed The save, taking the object and its data.
+	 */
+	private static function silentSave(int $schemaId, callable $saveCallback): \Closure {
+		return static fn (ObjectEntity $object, array $data): mixed => $saveCallback(
+			$data,
+			self::silentSaveOptions(object: $object, schemaId: $schemaId),
+			false,
+			false
+		);
+	}//end silentSave()
 
 	/**
 	 * The options of a silent save of one object under its own register and the given schema.
