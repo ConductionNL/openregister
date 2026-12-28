@@ -2292,3 +2292,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T23:22:59Z dd-5 end ConductionNL/openregister#16986 five component-independence slices into feature/refactoring: #21122 #21124 #21126 #21128 #21132; no review free (#21072, #21123 held by others); priority PRs all held by their authors
 - 2026-12-28T23:22:59Z dd-5 run-end 42m reason:other: time used, five slices opened stories:ConductionNL/openregister#16986
 2026-12-28T23:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:29:49Z dd-6 end ConductionNL/openregister#17037 coverage slices #21120 #21127 #21131 #21137; reviewed #21113 #20382 #21125 #21130 (approved)
+- 2026-12-28T23:29:49Z dd-6 run-end 43m reason:other: time used stories:ConductionNL/openregister#17037
