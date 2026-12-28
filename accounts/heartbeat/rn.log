@@ -1191,3 +1191,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T23:53:08Z rn-8 run-end 31m reason:other: render debugging handed on with progress comment stories:ConductionNL/portaliq#5235,ConductionNL/keepiq#2674
 2026-12-28T23:55:24Z rn-7 end ConductionNL/pipelinq#5824 PR #6433 (BrpCacheTimes duplicate, claim released); pipelinq#5604 slices PR #6434 (store-surface) and #6435 (party-kind-registry), pos-display started on branch feature/5604/pos-display-product-scenario-rn7; reviews: fixed+handed back versioniq#1407, approved stackiq#3517, humaniq#2007, openregister#17321 (priority PR); portaliq#5746 and hydra#971 still wait on merges
 - 2026-12-28T23:55:24Z rn-7 run-end 40m reason:other: 45-minute budget nearly used, pos-display slice continues next run stories:ConductionNL/pipelinq#5824,ConductionNL/pipelinq#5604
+2026-12-28T23:55:30Z rn-4 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
