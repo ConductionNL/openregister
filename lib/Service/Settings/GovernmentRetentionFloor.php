@@ -55,7 +55,7 @@ class GovernmentRetentionFloor {
 	/**
 	 * Throw when the new retention is under the floor and a government record exists.
 	 *
-	 * @param mixed $objectDeleteRetention The submitted value, in milliseconds; null or absent leaves the setting alone.
+	 * @param mixed $retention The submitted value, in milliseconds; null or absent leaves the setting alone.
 	 *
 	 * @return void
 	 *
@@ -63,12 +63,12 @@ class GovernmentRetentionFloor {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-government-records-enforce-minimum-retention
 	 */
-	public function check(mixed $objectDeleteRetention): void {
-		if (is_numeric($objectDeleteRetention) === false) {
+	public function check(mixed $retention): void {
+		if (is_numeric($retention) === false) {
 			return;
 		}
 
-		if ((int) $objectDeleteRetention >= self::MINIMUM_MILLISECONDS || $this->holdsGovernmentRecords() === false) {
+		if ((int) $retention >= self::MINIMUM_MILLISECONDS || $this->holdsGovernmentRecords() === false) {
 			return;
 		}
 

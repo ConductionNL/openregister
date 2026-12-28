@@ -512,8 +512,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		if ($run->request->dryRun === false) {
 			$this->trail->pseudonymise(
 				objectUuid: (string) $deleted->getUuid(),
-				values: $this->subjectValues(
-					match: new SubjectMatch(object: $deleted, matched: ($entry['gdprEntities'] ?? [])),
+				values: (new SubjectMatch(object: $deleted, matched: ($entry['gdprEntities'] ?? [])))->valuesFor(
 					subjectId: $run->request->subjectId
 				),
 				actorId: (string) $this->records->writer->currentUserId()
@@ -579,7 +578,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			$this->records->writer->save(object: $object);
 			$this->trail?->pseudonymise(
 				objectUuid: (string) $object->getUuid(),
-				values: $this->subjectValues(match: $match, subjectId: $run->request->subjectId),
+				values: $match->valuesFor(subjectId: $run->request->subjectId),
 				actorId: (string) $this->records->writer->currentUserId()
 			);
 			$run->record(bucket: 'erased', row: $ref);
@@ -640,33 +639,11 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 */
 	private function pseudonymise(SubjectMatch $match, string $subjectId): void {
 		$object = $match->object;
-		$needles = $this->subjectValues(match: $match, subjectId: $subjectId);
+		$needles = $match->valuesFor(subjectId: $subjectId);
 		$payload = $object->getObject();
 		$object->setObject($this->scrub(data: $payload, needles: $needles));
 
 	}//end pseudonymise()
-
-	/**
-	 * The subject's values to look for: its identifier and every matched GdprEntity value, lower-cased.
-	 *
-	 * @param SubjectMatch $match     The object with its GdprEntity hits.
-	 * @param string       $subjectId Subject identifier value.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
-	 */
-	private function subjectValues(SubjectMatch $match, string $subjectId): array {
-		$needles = [strtolower($subjectId)];
-		foreach ($match->matched as $hit) {
-			$value = strtolower((string)($hit['value'] ?? ''));
-			if ($value !== '') {
-				$needles[] = $value;
-			}
-		}
-
-		return array_values(array_unique($needles));
-	}//end subjectValues()
 
 	/**
 	 * Recursively scrub matching scalar values from a payload.

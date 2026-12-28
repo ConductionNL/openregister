@@ -165,6 +165,7 @@ class ExpiredDeletionPurge {
 				_rbac: false,
 				_multitenancy: false
 			)['objects'];
+			$full = (count($page) === self::PAGE_SIZE);
 			foreach ($page as $object) {
 				$outcome = $this->purge(object: $object, schema: $this->schemaOf(object: $object), now: $now);
 				if ($outcome === 'purged') {
@@ -177,7 +178,7 @@ class ExpiredDeletionPurge {
 					$report['refused'][(string) $object->getUuid()] = substr($outcome, strlen('refused: '));
 				}
 			}
-		} while (count($page) === self::PAGE_SIZE);
+		} while ($full === true);
 
 		return $report;
 	}//end sweep()

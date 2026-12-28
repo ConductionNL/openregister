@@ -45,7 +45,7 @@ class GovernmentRetentionFloorTest extends TestCase {
 		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
 		$this->expectExceptionMessage(message: 'at least ten years');
 
-		$this->floor(archival: true)->check(objectDeleteRetention: self::NINE_YEARS);
+		$this->floor(archival: true)->check(retention: self::NINE_YEARS);
 	}//end testNineYearsIsRefusedWhileAGovernmentRecordExists()
 
 	/**
@@ -54,9 +54,9 @@ class GovernmentRetentionFloorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTenYearsOrNoGovernmentRecordPasses(): void {
-		$this->floor(archival: true)->check(objectDeleteRetention: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
-		$this->floor(archival: false)->check(objectDeleteRetention: 7776000000);
-		$this->floor(archival: true)->check(objectDeleteRetention: null);
+		$this->floor(archival: true)->check(retention: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
+		$this->floor(archival: false)->check(retention: 7776000000);
+		$this->floor(archival: true)->check(retention: null);
 		$this->assertSame(expected: 315360000000, actual: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 	}//end testTenYearsOrNoGovernmentRecordPasses()
 

@@ -293,7 +293,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 */
 	public function updateRetentionSettingsOnly(array $retentionData): array {
 		// Outside the try: the refusal must reach the controller as itself, not as a RuntimeException.
-		$this->governmentFloor?->check(objectDeleteRetention: ($retentionData['objectDeleteRetention'] ?? null));
+		$this->governmentFloor?->check(retention: ($retentionData['objectDeleteRetention'] ?? null));
 		$beforeChange = $this->changeRecorder?->snapshot(keys: ['retention']);
 		try {
 			$retentionConfig = $this->overDefaults(defaults: self::RETENTION_DEFAULTS, values: $retentionData);
