@@ -382,14 +382,36 @@ class ConceptLifecycle {
 	private static function isOfType(mixed $value, string $type): bool {
 		return match ($type) {
 			'string' => is_string($value),
-			'integer' => is_int($value) || (is_string($value) === true && ctype_digit($value) === true),
-			'number' => is_int($value) || is_float($value) || (is_string($value) === true && is_numeric($value) === true),
+			'integer' => self::isInteger(value: $value),
+			'number' => self::isNumber(value: $value),
 			'boolean' => is_bool($value),
 			'array' => is_array($value),
 			'object' => is_array($value),
 			default => true,
 		};
 	}//end isOfType()
+
+	/**
+	 * Whether a value is an integer, or a string of digits only.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return boolean True when the value satisfies `integer`.
+	 */
+	private static function isInteger(mixed $value): bool {
+		return is_int($value) || (is_string($value) === true && ctype_digit($value) === true);
+	}//end isInteger()
+
+	/**
+	 * Whether a value is an integer or a float, or a numeric string.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return boolean True when the value satisfies `number`.
+	 */
+	private static function isNumber(mixed $value): bool {
+		return is_int($value) || is_float($value) || (is_string($value) === true && is_numeric($value) === true);
+	}//end isNumber()
 
 	/**
 	 * Parse a window bound, treating an unparseable value as absent.

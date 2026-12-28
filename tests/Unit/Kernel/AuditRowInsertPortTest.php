@@ -40,7 +40,7 @@ use ReflectionProperty;
 final class AuditRowInsertPortTest extends TestCase {
 
 	public function testThePortResolvesToTheSharedAuditTrailMapper(): void {
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[AuditRowInsertInterface::class]);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[AuditRowInsertInterface::class]);
 		$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, AuditRowInsertInterface::class));
 		$this->assertTrue(is_subclass_of(AuditTrailMapper::class, AuditRowInsertInterface::class));
 	}

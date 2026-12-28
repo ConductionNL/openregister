@@ -39,7 +39,8 @@ final class ObjectSourceDeclaration {
 	 * non-empty string.
 	 *
 	 * A schema declaring `x-openregister-view: {view: <id or uuid>}` and no object
-	 * source is served by the read-only `view` provider.
+	 * source is served by the read-only `view` provider and is never writable
+	 * (modelling-query-backed-type). An explicit object source wins.
 	 *
 	 * @param array|null $configuration The schema's configuration.
 	 *
@@ -52,9 +53,6 @@ final class ObjectSourceDeclaration {
 	public function declared(?array $configuration): ?array {
 		$source = ($configuration['x-openregister-object-source'] ?? null);
 
-		// A type backed by a saved view (x-openregister-view) reads through the
-		// built-in `view` provider and is never writable
-		// (modelling-query-backed-type). An explicit object source wins.
 		if (is_array($source) === false) {
 			return $this->viewSource(configuration: $configuration);
 		}

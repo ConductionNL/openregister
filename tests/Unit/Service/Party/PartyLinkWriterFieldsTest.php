@@ -71,6 +71,7 @@ class PartyLinkWriterFieldsTest extends TestCase {
 		$parties->method('addresses')->willReturn($all);
 
 		$links = $this->createMock(ContactLinkMapperInterface::class);
+		$links->method('newPartyLink')->willReturnCallback(static fn (): ContactLink => new ContactLink());
 		$links->method('findByObjectContactAndRole')->willReturn(null);
 		$links->expects($this->once())->method('insert')->willReturnArgument(0);
 		$links->expects($this->never())->method('update');

@@ -48,6 +48,20 @@ final class AggregateReportPeriods {
 	public const DEFAULT_BUCKETS = 12;
 
 	/**
+	 * One bucket's width per gap, as a DateTimeImmutable::modify() amount; any other gap is a day.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GAP_STEPS = [
+		'minute'  => '1 minute',
+		'hour'    => '1 hour',
+		'week'    => '7 days',
+		'month'   => '1 month',
+		'quarter' => '3 months',
+		'year'    => '1 year',
+	];
+
+	/**
 	 * The range a time series covers when the caller sent none: the bucket
 	 * holding `$now` and the eleven before it, `to` being the start of the
 	 * next bucket (exclusive, as the runner reads it).
@@ -391,6 +405,18 @@ final class AggregateReportPeriods {
 			return null;
 		}
 
+		return self::startsWithin(parsed: $parsed, gap: $gap);
+	}//end bucketStarts()
+
+	/**
+	 * Every bucket start in a parsed range, or null past MAX_FILLED_BUCKETS buckets.
+	 *
+	 * @param array{from: DateTimeImmutable, to: DateTimeImmutable} $parsed The range, `to` exclusive.
+	 * @param string                                                $gap    The bucket width.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private static function startsWithin(array $parsed, string $gap): ?array {
 		$starts = [];
 		$start = self::bucketStart(moment: $parsed['from'], gap: $gap);
 		while ($start < $parsed['to']) {
@@ -403,7 +429,7 @@ final class AggregateReportPeriods {
 		}
 
 		return $starts;
-	}//end bucketStarts()
+	}//end startsWithin()
 
 	/**
 	 * The start of the bucket holding a moment, in UTC, as the runner keys it.
@@ -440,15 +466,7 @@ final class AggregateReportPeriods {
 	 * @return DateTimeImmutable
 	 */
 	private static function step(DateTimeImmutable $start, string $gap, int $direction): DateTimeImmutable {
-		$amount = match ($gap) {
-			'minute' => '1 minute',
-			'hour' => '1 hour',
-			'week' => '7 days',
-			'month' => '1 month',
-			'quarter' => '3 months',
-			'year' => '1 year',
-			default => '1 day',
-		};
+		$amount = (self::GAP_STEPS[$gap] ?? '1 day');
 
 		$sign = '+';
 		if ($direction < 0) {

@@ -32,6 +32,7 @@ use RuntimeException;
  * @spec openspec/changes/api-client-libraries/tasks.md#task-1.1
  *
  * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
+ * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallTally
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\ApiCallRecord

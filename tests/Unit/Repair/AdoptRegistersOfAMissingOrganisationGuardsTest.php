@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation;
+use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -62,7 +63,7 @@ class AdoptRegistersOfAMissingOrganisationGuardsTest extends TestCase {
 	 * @return AdoptRegistersOfAMissingOrganisation The step.
 	 */
 	private function step(): AdoptRegistersOfAMissingOrganisation {
-		return new AdoptRegistersOfAMissingOrganisation($this->db, $this->appConfig, $this->logger);
+		return new AdoptRegistersOfAMissingOrganisation(new OrganisationAdoptionStore(db: $this->db, config: $this->appConfig), $this->logger);
 	}//end step()
 
 	/**

@@ -18,6 +18,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
+use OCA\OpenRegister\Service\Operations\ObjectReextraction;
+use OCA\OpenRegister\Service\Operations\ReindexRunStore;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -29,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReindexSelectionService::class)]
 #[UsesClass(ReindexSelection::class)]
 #[UsesClass(SearchOptions::class)]
+#[UsesClass(ReindexRunStore::class)]
+#[UsesClass(ObjectReextraction::class)]
 #[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
@@ -61,10 +65,8 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 
 		$service = new ReindexSelectionService(
 			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IJobList::class),
+			new ReindexRunStore($this->createMock(IAppConfig::class), $this->createMock(IJobList::class)),
+			new ObjectReextraction($this->createMock(TextExtractionServiceInterface::class), $this->createMock(ObjectFileRecordsInterface::class)),
 			$this->createMock(IUserManager::class)
 		);
 
@@ -88,10 +90,8 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 
 		$service = new ReindexSelectionService(
 			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IJobList::class),
+			new ReindexRunStore($this->createMock(IAppConfig::class), $this->createMock(IJobList::class)),
+			new ObjectReextraction($this->createMock(TextExtractionServiceInterface::class), $this->createMock(ObjectFileRecordsInterface::class)),
 			$this->createMock(IUserManager::class)
 		);
 

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
@@ -254,6 +255,6 @@ class MagicMapperIndexedPropertyTest extends TestCase {
 	 */
 	public function testIndexedIsAPropertyModifier(): void {
 		$this->assertContains('indexed', PropertyValidatorHandler::vocabularyKeys());
-		$this->assertSame('boolean', PropertyValidatorHandler::MODIFIERS['indexed']['value']);
+		$this->assertSame('boolean', PropertyVocabularyTables::modifiers()['indexed']['value']);
 	}//end testIndexedIsAPropertyModifier()
 }//end class

@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 /**
- * The token sources of the broker: OAuth2 refresh, an outside vault, GitHub App installation tokens,
- * the client-credentials exchange and the in-place secret writer. Each absent one makes its path deny.
+ * The token sources of the broker: the OAuth2 exchanges (refresh and client credentials), an outside
+ * vault, GitHub App installation tokens and the in-place secret writer. Each absent one makes its path deny.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
@@ -36,17 +36,15 @@ final readonly class CredentialTokenSources {
 	/**
 	 * Bundle the token sources.
 	 *
-	 * @param OAuth2RefreshService|null        $oauth2Refresh     Refreshes and rotates an oauth2-token-set credential; absent, that path denies.
-	 * @param OutsideCustody|null              $outsideCustody    Reads a secret held in an outside vault; absent, an outside credential denies.
-	 * @param GitHubAppInstallationTokens|null $githubAppTokens   Mints installation tokens for a github-app credential; absent, that kind denies.
-	 * @param ClientCredentialsExchange|null   $clientCredentials Exchanges a client id and secret for a token; absent, that kind denies.
-	 * @param InjectableSecretWriter|null      $secretWriter      Rewrites an inject-only secret in place; absent, a rewrite denies.
+	 * @param OAuth2TokenExchanges             $oauth2          The OAuth2 refresh and client-credentials exchanges.
+	 * @param OutsideCustody|null              $outsideCustody  Reads a secret held in an outside vault; absent, an outside credential denies.
+	 * @param GitHubAppInstallationTokens|null $githubAppTokens Mints installation tokens for a github-app credential; absent, that kind denies.
+	 * @param InjectableSecretWriter|null      $secretWriter    Rewrites an inject-only secret in place; absent, a rewrite denies.
 	 */
 	public function __construct(
-		public OAuth2RefreshService|null $oauth2Refresh = null,
+		public OAuth2TokenExchanges $oauth2 = new OAuth2TokenExchanges(),
 		public OutsideCustody|null $outsideCustody = null,
 		public GitHubAppInstallationTokens|null $githubAppTokens = null,
-		public ClientCredentialsExchange|null $clientCredentials = null,
 		public InjectableSecretWriter|null $secretWriter = null,
 	) {
 	}//end __construct()

@@ -117,14 +117,28 @@ class PrincipalBars implements PrincipalBarReaderInterface {
 			throw new InvalidArgumentException('An administrator cannot bar their own account.');
 		}
 
-		$bars  = $this->all();
-		$before = ($bars[$userId] ?? []);
-		$bars[$userId] = ['reason' => $reason, 'barredBy' => $barredBy, 'barredAt' => gmdate('Y-m-d\TH:i:s\Z')];
-		$this->store(bars: $bars);
-		$this->audit->accepted(change: new HardeningFact(fact: 'principal.barred', before: $before, after: ['userId' => $userId] + $bars[$userId]));
-
-		return $bars[$userId];
+		return $this->recorded(userId: $userId, bar: ['reason' => $reason, 'barredBy' => $barredBy, 'barredAt' => gmdate('Y-m-d\TH:i:s\Z')]);
 	}//end bar()
+
+	/**
+	 * Store a bar on an account, replacing any earlier one, and keep the change on the trail.
+	 *
+	 * @param string                                                   $userId The account.
+	 * @param array{reason: string, barredBy: string, barredAt: string} $bar    The bar.
+	 *
+	 * @return array{reason: string, barredBy: string, barredAt: string} The bar now in force.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	private function recorded(string $userId, array $bar): array {
+		$bars   = $this->all();
+		$before = ($bars[$userId] ?? []);
+		$bars[$userId] = $bar;
+		$this->store(bars: $bars);
+		$this->audit->accepted(change: new HardeningFact(fact: 'principal.barred', before: $before, after: ['userId' => $userId] + $bar));
+
+		return $bar;
+	}//end recorded()
 
 	/**
 	 * Lift the bar on an account.

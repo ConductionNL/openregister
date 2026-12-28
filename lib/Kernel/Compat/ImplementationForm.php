@@ -50,21 +50,22 @@ final class ImplementationForm {
 	private static array $answers = [];
 
 	/**
-	 * Whether the first parameter of `$implementer->$method()` accepts an instance of `$parameterClass`.
+	 * Whether the first parameter of the method `$target` names accepts an instance of `$parameterClass`.
 	 *
 	 * An untyped or `mixed` first parameter accepts it. A method without
 	 * parameters, or whose first parameter is typed only with scalars, arrays
 	 * or unrelated classes, does not: it is the positional form.
 	 *
-	 * @param object       $implementer    The implementer.
-	 * @param string       $method         The method name; it must exist.
-	 * @param class-string $parameterClass The parameter object's class.
+	 * @param array{0: object, 1: string} $target         The implementer and the method name, as a callable
+	 *                                                   pair; the method must exist.
+	 * @param class-string                $parameterClass The parameter object's class.
 	 *
 	 * @return bool True for the parameter-object form.
 	 *
 	 * @spec exclude Compatibility plumbing for extension-point signatures, not a capability of its own
 	 */
-	public function takesObject(object $implementer, string $method, string $parameterClass): bool {
+	public function takesObject(array $target, string $parameterClass): bool {
+		[$implementer, $method] = $target;
 		$key = $implementer::class.'::'.$method.'('.$parameterClass.')';
 		if (isset(self::$answers[$key]) === false) {
 			self::$answers[$key] = $this->firstParameterAccepts(

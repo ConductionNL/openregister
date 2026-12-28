@@ -150,10 +150,19 @@ class ExampleSetChanges {
 	private function skippable(array $change, array $found): bool {
 		return ($change['optional'] ?? false) === true
 			&& is_string($change['object'] ?? null) === false
-			&& array_key_exists('row', $found) === true
-			&& $found['row'] === null
-			&& ($found['matches'] ?? 0) === 0;
+			&& $this->foundNothing(found: $found) === true;
 	}//end skippable()
+
+	/**
+	 * Whether a lookup came back with no row and no match.
+	 *
+	 * @param array<string, mixed> $found The lookup result.
+	 *
+	 * @return bool
+	 */
+	private function foundNothing(array $found): bool {
+		return array_key_exists('row', $found) === true && $found['row'] === null && ($found['matches'] ?? 0) === 0;
+	}//end foundNothing()
 
 	/**
 	 * Fill a change's placeholders and find the one object it changes.

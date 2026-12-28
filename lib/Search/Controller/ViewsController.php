@@ -122,7 +122,7 @@ class ViewsController extends Controller {
 			throw new InvalidArgumentException('_presentation must be a presentation object');
 		}
 
-		return $this->services->viewService->withSessionPresentation(view: $view, presentation: $raw);
+		return $this->services->views->viewService->withSessionPresentation(view: $view, presentation: $raw);
 	}//end sessionPresented()
 
 	/**
@@ -164,7 +164,7 @@ class ViewsController extends Controller {
 		// Ledger row 9.4: the caller's own views, the ones shared with a
 		// group they are in, and the public ones, each carrying the access
 		// they hold on it.
-		$views = $this->services->viewService->findAllFor(reach: $this->services->viewers->reachOf(userId: $userId));
+		$views = $this->services->views->viewService->findAllFor(reach: $this->services->viewers->reachOf(userId: $userId));
 
 		return new JSONResponse(
 			data: [
@@ -359,7 +359,7 @@ class ViewsController extends Controller {
 		}
 
 		// The service refuses everybody who neither owns the view nor administers the instance.
-		$this->services->viewService->delete(id: $id, reach: $this->services->viewers->reachOf(userId: $userId));
+		$this->services->views->viewService->delete(id: $id, reach: $this->services->viewers->reachOf(userId: $userId));
 
 		return new JSONResponse(data: ['message' => 'View deleted successfully'], statusCode: 204);
 	}//end deleteView()
@@ -410,7 +410,7 @@ class ViewsController extends Controller {
 
 		$view = $this->sessionPresented(view: $this->writes->requireReachableView(id: $id, userId: $userId));
 
-		return new JSONResponse(data: $this->services->viewPresentation->getKanbanBoard(view: $view, requestParams: $this->request->getParams()));
+		return new JSONResponse(data: $this->services->views->viewPresentation->getKanbanBoard(view: $view, requestParams: $this->request->getParams()));
 	}//end kanbanBoard()
 
 	/**
@@ -492,7 +492,7 @@ class ViewsController extends Controller {
 		// reserved for a filter passthrough nobody wrote, and an argument
 		// that is thrown away is an argument a reader has to check before
 		// they can rule it out.
-		$result = $this->services->viewPresentation->getCalendarObjects(view: $view, range: $range);
+		$result = $this->services->views->viewPresentation->getCalendarObjects(view: $view, range: $range);
 
 		return new JSONResponse(data: $result);
 	}//end calendarObjectsOf()

@@ -361,7 +361,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	private function payloadWithReferences(RematerialiseRun $run, ObjectEntity $entity): array {
 		$payload = (new CalculationPayload())->withSelf(data: $entity->getObject(), entity: $entity);
 		if ($run->referenceSpecs !== null) {
-			$payload['@ref'] = $this->evaluation->references->resolveAll(
+			$payload['@ref'] = $this->evaluation->preResolvers->references->resolveAll(
 				payload: $payload,
 				references: $run->referenceSpecs,
 				register: $entity->getRegister(),
@@ -383,7 +383,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function payloadWithAggregates(RematerialiseRun $run, array $row): ?array {
-		$outcome = $this->evaluation->aggregates->resolveOutcome(
+		$outcome = $this->evaluation->preResolvers->aggregates->resolveOutcome(
 			referrer: new ReferringObject(payload: $row['payload'], register: $row['entity']->getRegister()),
 			aggregates: $run->aggregateSpecs
 		);
@@ -477,11 +477,8 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			try {
 				$values[(string)$name] = $this->evaluatedValue(payload: $row['payload'], spec: $spec);
 			} catch (\Throwable $e) {
-				$run->fail(
-					id: (string)$row['entity']->getUuid(),
-					reason: RecomputeResult::REASON_CALCULATION,
-					message: sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage())
-				);
+				$run->fail(id: (string)$row['entity']->getUuid(), reason: RecomputeResult::REASON_CALCULATION);
+				$run->output->writeln(sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage()));
 			}
 		}
 

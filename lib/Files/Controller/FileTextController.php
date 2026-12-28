@@ -94,10 +94,10 @@ class FileTextController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->fileAccess = new CallerFileAccess(
-			fileReadScope: $services->domain->fileReadScope,
+			fileReadScope: $services->domain->scopes->read,
 			userSession: $services->session->userSession,
 			rootFolder: $services->platform->rootFolder,
-			fileChangeScope: $services->domain->fileChangeScope
+			fileChangeScope: $services->domain->scopes->change
 		);
 		$this->endpoints = new FileTextEndpoints(request: $request, services: $services);
 	}//end __construct()
@@ -159,7 +159,7 @@ class FileTextController extends Controller {
 				read: $this->services->domain->textExtractor->readExtractedText(fileId: $fileId)
 			);
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to get file text', message: 'Failed to retrieve file text', e: $e, fileId: $fileId);
+			return $this->failed(failure: ['action' => 'Failed to get file text', 'message' => 'Failed to retrieve file text', 'fileId' => $fileId], e: $e);
 		}//end try
 	}//end getFileText()
 
@@ -288,7 +288,8 @@ class FileTextController extends Controller {
 		} catch (NotFoundException) {
 			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to store provided file text', message: 'Failed to store the provided text', e: $e, fileId: $fileId);
+			$failure = ['action' => 'Failed to store provided file text', 'message' => 'Failed to store the provided text', 'fileId' => $fileId];
+			return $this->failed(failure: $failure, e: $e);
 		}
 
 		return null;
@@ -327,7 +328,7 @@ class FileTextController extends Controller {
 
 			return new JSONResponse(data: self::bulkExtractSummary(result: $result));
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed bulk extraction', message: 'Bulk extraction failed', e: $e);
+			return $this->failed(failure: ['action' => 'Failed bulk extraction', 'message' => 'Bulk extraction failed'], e: $e);
 		}//end try
 	}//end bulkExtract()
 
@@ -387,7 +388,7 @@ class FileTextController extends Controller {
 		try {
 			return self::statsResponse(stats: $this->services->domain->textExtractor->getStats());
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to get stats', message: 'Failed to retrieve statistics', e: $e);
+			return $this->failed(failure: ['action' => 'Failed to get stats', 'message' => 'Failed to retrieve statistics'], e: $e);
 		}//end try
 	}//end getStats()
 
@@ -430,7 +431,7 @@ class FileTextController extends Controller {
 			// TODO: Implement chunk deletion for file.
 			return self::chunkDeletionNotImplemented();
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to delete file text', message: 'Failed to delete file text', e: $e, fileId: $fileId);
+			return $this->failed(failure: ['action' => 'Failed to delete file text', 'message' => 'Failed to delete file text', 'fileId' => $fileId], e: $e);
 		}//end try
 	}//end deleteFileText()
 
@@ -575,24 +576,23 @@ class FileTextController extends Controller {
 	/**
 	 * Log a failed file-text action and answer 500.
 	 *
-	 * @param string     $action  What failed, as the log names it.
-	 * @param string     $message What failed, as the response names it.
-	 * @param \Exception $e       The failure.
-	 * @param int|null   $fileId  The file, when the action had one.
+	 * @param array{action: string, message: string, fileId?: int} $failure What failed, as the log and as the response name it,
+	 *                                                              and the file when the action had one.
+	 * @param \Exception                                           $e       The failure.
 	 *
 	 * @return JSONResponse The 500 response.
 	 */
-	private function failed(string $action, string $message, \Exception $e, ?int $fileId=null): JSONResponse {
+	private function failed(array $failure, \Exception $e): JSONResponse {
 		$context = ['file' => __FILE__, 'line' => __LINE__];
-		if ($fileId !== null) {
-			$context['file_id'] = $fileId;
+		if (isset($failure['fileId']) === true) {
+			$context['file_id'] = $failure['fileId'];
 		}
 
 		$context['error'] = $e->getMessage();
-		$this->services->session->logger->error(message: '[FileTextController] '.$action, context: $context);
+		$this->services->session->logger->error(message: '[FileTextController] '.$failure['action'], context: $context);
 
 		return new JSONResponse(
-			data: ['success' => false, 'message' => $message.': '.$e->getMessage()],
+			data: ['success' => false, 'message' => $failure['message'].': '.$e->getMessage()],
 			statusCode: 500
 		);
 	}//end failed()

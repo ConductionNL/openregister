@@ -121,16 +121,14 @@ class PromotionService implements PromotionServiceInterface {
 	 * Constructor.
 	 *
 	 * @param OrganisationMapperInterface     $organisations The organisations.
-	 * @param PromotionPackageReaderInterface $package       What the source organisation holds.
-	 * @param PromotionLandingInterface       $landing       The draft set the package lands in.
+	 * @param PromotionTransport              $transport     What the source organisation holds and where it lands.
 	 * @param AuditEntryWriterInterface       $auditEntries  The audit trail.
 	 * @param IUserSession                    $userSession   Who promotes.
 	 * @param LoggerInterface                 $logger        The logger.
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
-		private readonly PromotionPackageReaderInterface $package,
-		private readonly PromotionLandingInterface $landing,
+		private readonly PromotionTransport $transport,
 		private readonly AuditEntryWriterInterface $auditEntries,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
@@ -160,7 +158,7 @@ class PromotionService implements PromotionServiceInterface {
 		$drafts     = self::drafts(components: $components, remap: new PromotionRemap(targetUuid: $targetUuid, uuids: $remapped));
 
 		$result = [
-			'set' => $this->landing->land(...self::setLabels(source: $source, target: $target), drafts: $drafts),
+			'set' => $this->transport->landing->land(...self::setLabels(source: $source, target: $target), drafts: $drafts),
 			'source' => $sourceUuid,
 			'target' => $targetUuid,
 			'components' => self::countsByType(components: $components),
@@ -202,7 +200,7 @@ class PromotionService implements PromotionServiceInterface {
 	 * @throws PromotionRefusedException When there is nothing to promote.
 	 */
 	private function componentsToPromote(string $sourceUuid): array {
-		$components = $this->package->componentsOf(organisationUuid: $sourceUuid);
+		$components = $this->transport->package->componentsOf(organisationUuid: $sourceUuid);
 		if ($components !== []) {
 			return $components;
 		}

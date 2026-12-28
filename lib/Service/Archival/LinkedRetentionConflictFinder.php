@@ -402,13 +402,12 @@ class LinkedRetentionConflictFinder {
 	 */
 	private function derivesDateFrom(ObjectEntity $linked, ObjectEntity $entry): bool {
 		$archive = $this->archiveOf(schemaId: (string) $linked->getSchema());
-		$method = ($archive['afleidingswijze'] ?? null);
-		if (is_string($method) === false || $this->dates->isRelationMethod(afleidingswijze: $method) === false) {
+		if ($this->usesRelationMethod(archive: $archive) === false) {
 			return false;
 		}
 
-		$relation = ($archive['sourceRelation'] ?? null);
-		if (is_string($relation) === false || $relation === '') {
+		$relation = $this->sourceRelationOf(archive: $archive);
+		if ($relation === null) {
 			return false;
 		}
 
@@ -417,6 +416,35 @@ class LinkedRetentionConflictFinder {
 
 		return in_array((string) $entry->getUuid(), $pointed, true);
 	}//end derivesDateFrom()
+
+	/**
+	 * Whether an archive configuration derives its date through a relation.
+	 *
+	 * @param array<string, mixed> $archive The archive configuration.
+	 *
+	 * @return bool
+	 */
+	private function usesRelationMethod(array $archive): bool {
+		$method = ($archive['afleidingswijze'] ?? null);
+
+		return is_string($method) === true && $this->dates->isRelationMethod(afleidingswijze: $method) === true;
+	}//end usesRelationMethod()
+
+	/**
+	 * The property an archive configuration derives its date from, or null when it names none.
+	 *
+	 * @param array<string, mixed> $archive The archive configuration.
+	 *
+	 * @return string|null
+	 */
+	private function sourceRelationOf(array $archive): ?string {
+		$relation = ($archive['sourceRelation'] ?? null);
+		if (is_string($relation) === false || $relation === '') {
+			return null;
+		}
+
+		return $relation;
+	}//end sourceRelationOf()
 
 	/**
 	 * A schema's archive configuration, read once per call; empty when it cannot be read.

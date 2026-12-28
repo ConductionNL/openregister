@@ -107,7 +107,11 @@ class GitHubRepoReader {
 			return ['files' => [], 'truncated' => false, 'source' => self::SOURCE_NONE];
 		}
 
-		return $this->filesOneByOne(read: $read, paths: array_values(array_filter($blobs, $wanted)), maxBytes: $maxBytes, maxFiles: $maxFiles);
+		return $this->filesOneByOne(
+			read: $read,
+			paths: array_values(array_filter($blobs, $wanted)),
+			bounds: ['bytes' => $maxBytes, 'files' => $maxFiles]
+		);
 	}//end files()
 
 	/**
@@ -240,20 +244,19 @@ class GitHubRepoReader {
 	/**
 	 * Read the given files one contents call each, stopping at the bounds.
 	 *
-	 * @param GitHubRepoRead     $read     The repository, ref and identity.
-	 * @param array<int, string> $paths    The wanted file paths.
-	 * @param int                $maxBytes The byte bound.
-	 * @param int                $maxFiles The file bound.
+	 * @param GitHubRepoRead                $read   The repository, ref and identity.
+	 * @param array<int, string>            $paths  The wanted file paths.
+	 * @param array{bytes: int, files: int} $bounds The most bytes the files may hold together, and the most files.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 */
-	private function filesOneByOne(GitHubRepoRead $read, array $paths, int $maxBytes, int $maxFiles): array {
+	private function filesOneByOne(GitHubRepoRead $read, array $paths, array $bounds): array {
 		sort($paths, SORT_STRING);
 		$files     = [];
 		$bytes     = 0;
 		$truncated = false;
 		foreach ($paths as $path) {
-			if (count($files) >= $maxFiles) {
+			if (count($files) >= $bounds['files']) {
 				$truncated = true;
 				break;
 			}
@@ -263,7 +266,7 @@ class GitHubRepoReader {
 				continue;
 			}
 
-			if ($bytes + strlen($contents) > $maxBytes) {
+			if ($bytes + strlen($contents) > $bounds['bytes']) {
 				$truncated = true;
 				break;
 			}

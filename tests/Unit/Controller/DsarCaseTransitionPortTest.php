@@ -54,7 +54,7 @@ final class DsarCaseTransitionPortTest extends TestCase {
 
 	public function testTheLifecycleEngineAnswersThePort(): void {
 		$this->assertTrue(is_subclass_of(TransitionEngine::class, LifecycleTransitionInterface::class));
-		$this->assertSame(TransitionEngine::class, FlowWiring::BINDINGS[LifecycleTransitionInterface::class]);
+		$this->assertSame(TransitionEngine::class, FlowWiring::bindings()[LifecycleTransitionInterface::class]);
 	}
 
 	public function testTheEndpointMovesTheCaseThroughThePort(): void {

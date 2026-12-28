@@ -38,6 +38,13 @@ final class ConfidentialityAnnotationValidator {
 	public const ANNOTATION = Schema::CONFIDENTIALITY_ANNOTATION;
 
 	/**
+	 * The property entries a block must name; the ground and release entries are optional.
+	 *
+	 * @var list<string>
+	 */
+	private const REQUIRED_PROPERTY_KEYS = ['tierProperty'];
+
+	/**
 	 * The faults in a block, empty when it can be honoured.
 	 *
 	 * @param mixed                $block      The block as written.
@@ -54,7 +61,7 @@ final class ConfidentialityAnnotationValidator {
 
 		$errors = array_merge(
 			$this->tierErrors(tiers: ($block['tiers'] ?? null)),
-			$this->propertyErrors(property: ($block['tierProperty'] ?? null), properties: $properties, key: 'tierProperty', required: true)
+			$this->propertyErrors(property: ($block['tierProperty'] ?? null), properties: $properties, key: 'tierProperty')
 		);
 		if ($errors !== []) {
 			return $errors;
@@ -62,7 +69,7 @@ final class ConfidentialityAnnotationValidator {
 
 		return array_merge(
 			$this->clearanceErrors(block: $block),
-			$this->propertyErrors(property: ($block['groundProperty'] ?? null), properties: $properties, key: 'groundProperty', required: false),
+			$this->propertyErrors(property: ($block['groundProperty'] ?? null), properties: $properties, key: 'groundProperty'),
 			$this->releaseErrors(property: ($block['releaseAtProperty'] ?? null), properties: $properties)
 		);
 	}//end validate()
@@ -127,17 +134,16 @@ final class ConfidentialityAnnotationValidator {
 	}//end tierEntryError()
 
 	/**
-	 * A property name the schema declares.
+	 * A property name the schema declares. An entry outside REQUIRED_PROPERTY_KEYS may be left out.
 	 *
 	 * @param mixed                $property   The property name as written.
 	 * @param array<string, mixed> $properties The schema's properties.
 	 * @param string               $key        Where the name was written, for the message.
-	 * @param bool                 $required   Whether the entry must be present.
 	 *
 	 * @return array<int, string>
 	 */
-	private function propertyErrors(mixed $property, array $properties, string $key, bool $required): array {
-		if ($property === null && $required === false) {
+	private function propertyErrors(mixed $property, array $properties, string $key): array {
+		if ($property === null && in_array($key, self::REQUIRED_PROPERTY_KEYS, true) === false) {
 			return [];
 		}
 
@@ -251,7 +257,7 @@ final class ConfidentialityAnnotationValidator {
 	 * @return array<int, string>
 	 */
 	private function releaseErrors(mixed $property, array $properties): array {
-		$errors = $this->propertyErrors(property: $property, properties: $properties, key: 'releaseAtProperty', required: false);
+		$errors = $this->propertyErrors(property: $property, properties: $properties, key: 'releaseAtProperty');
 		if ($errors !== [] || $property === null) {
 			return $errors;
 		}

@@ -87,12 +87,12 @@ final class TriggerCalendarMoment {
 			return null;
 		}
 
-		[$sign, $interval] = self::duration(offset: $offset);
+		$duration = self::duration(offset: $offset);
 		if ($calendar === null) {
-			return self::shiftedPlainly(date: $date, duration: [$sign, $interval]);
+			return self::shiftedPlainly(date: $date, duration: $duration);
 		}
 
-		return $this->counted(date: $date, sign: $sign, interval: $interval, calendar: $calendar);
+		return $this->counted(date: $date, duration: $duration, calendar: $calendar);
 	}//end moment()
 
 	/**
@@ -130,14 +130,14 @@ final class TriggerCalendarMoment {
 	/**
 	 * The offset counted in the calendar's working time, then moved to an opening.
 	 *
-	 * @param DateTimeImmutable $date     The date, in the calendar's zone.
-	 * @param integer           $sign     1 or -1.
-	 * @param DateInterval      $interval The unsigned offset.
-	 * @param WorkingCalendar   $calendar The calendar.
+	 * @param DateTimeImmutable              $date     The date, in the calendar's zone.
+	 * @param array{0: int, 1: DateInterval} $duration The sign (1 or -1) and the unsigned offset.
+	 * @param WorkingCalendar                $calendar The calendar.
 	 *
 	 * @return DateTimeImmutable The moment.
 	 */
-	private function counted(DateTimeImmutable $date, int $sign, DateInterval $interval, WorkingCalendar $calendar): DateTimeImmutable {
+	private function counted(DateTimeImmutable $date, array $duration, WorkingCalendar $calendar): DateTimeImmutable {
+		[$sign, $interval] = $duration;
 		$months = new DateInterval(sprintf('P%dY%dM', $interval->y, $interval->m));
 		$moment = $date->add($months);
 		if ($sign < 0) {

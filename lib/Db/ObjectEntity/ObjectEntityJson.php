@@ -60,38 +60,6 @@ final class ObjectEntityJson {
 	];
 
 	/**
-	 * The transient `@self` keys and the entity field each is read from: first what the read
-	 * path rendered onto the object, then what it is for this reader (`favourite` mirrors `watching`).
-	 *
-	 * @var array<string, string>
-	 */
-	private const TRANSIENT_FIELDS = [
-		'relevance'               => 'relevance',
-		'urn'                     => 'urn',
-		'translationCompleteness' => 'translationCompleteness',
-		'_retention'              => 'archivalRetention',
-		'_clocks'                 => 'retentionClocks',
-		'registry'                => 'registryState',
-		'fieldRules'              => 'fieldRules',
-		'key'                     => 'identityKey',
-		'confidentiality'         => 'confidentiality',
-		'matchedFile'             => 'matchedFile',
-		'matchedFileId'           => 'matchedFileId',
-		'matchedMember'           => 'matchedMember',
-		'droppedProperties'       => 'droppedProperties',
-		'watching'                => 'watching',
-		'watcherCount'            => 'watcherCount',
-		'unread'                  => 'unread',
-		'watchNotify'             => 'watchNotify',
-		'favourite'               => 'watching',
-		'viewedAt'                => 'viewedAt',
-		'childCount'              => 'childCount',
-		'parentHidden'            => 'parentHidden',
-		'can'                     => 'can',
-		'readOnlyProperties'      => 'readOnlyProperties',
-	];
-
-	/**
 	 * Fill an entity from an array of field values through its setters (see EmptyJsonHydration).
 	 *
 	 * @param ObjectEntity         $entity The entity to fill.
@@ -141,7 +109,7 @@ final class ObjectEntityJson {
 	 */
 	public function transient(array $fields): array {
 		$transient = [];
-		foreach (self::TRANSIENT_FIELDS as $key => $name) {
+		foreach (self::transientFields() as $key => $name) {
 			$transient[$key] = ($fields[$name] ?? null);
 		}
 
@@ -173,20 +141,18 @@ final class ObjectEntityJson {
 	 * @return array<string, mixed>
 	 */
 	private function identity(array $fields): array {
-		return [
+		$identity = [
 			'id' => ($fields['uuid'] ?? null),
 			'slug' => ($fields['slug'] ?? null),
 			'name' => ($fields['name'] ?? $fields['uuid'] ?? null),
-			// No fallback: the row id is not a description, and showed as "1" on cards.
-			'description' => ($fields['description'] ?? null),
-			'summary' => ($fields['summary'] ?? null),
-			'image' => ($fields['image'] ?? null),
-			'uri' => ($fields['uri'] ?? null),
-			'version' => ($fields['version'] ?? null),
-			'register' => ($fields['register'] ?? null),
-			'schema' => ($fields['schema'] ?? null),
-			'schemaVersion' => ($fields['schemaVersion'] ?? null),
 		];
+		// No fallback for description: the row id is not a description, and showed as "1" on cards.
+		$names = ['description', 'summary', 'image', 'uri', 'version', 'register', 'schema', 'schemaVersion'];
+		foreach ($names as $name) {
+			$identity[$name] = ($fields[$name] ?? null);
+		}
+
+		return $identity;
 	}//end identity()
 
 	/**
@@ -230,4 +196,21 @@ final class ObjectEntityJson {
 
 		return $lifecycle;
 	}//end lifecycle()
+
+	/**
+	 * The transient `@self` keys and the entity field each is read from, from
+	 * transient-fields.json beside this class, read once per process: first what the
+	 * read path rendered onto the object, then what it is for this reader (`favourite`
+	 * mirrors `watching`).
+	 *
+	 * @return array<string, string> `@self` key => entity field.
+	 */
+	private static function transientFields(): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/transient-fields.json'), true, 2, JSON_THROW_ON_ERROR);
+		}
+
+		return $fields;
+	}//end transientFields()
 }//end class
