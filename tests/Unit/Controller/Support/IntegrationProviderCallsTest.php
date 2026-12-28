@@ -20,11 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use OCA\OpenRegister\Controller\Support\IntegrationEntityCall;
 use OCA\OpenRegister\Controller\Support\IntegrationProviderCalls;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCA\OpenRegister\Service\Integration\RefIntegrationProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -199,9 +201,9 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$provider->expects($this->once())->method('delete');
 		$calls = $this->calls();
 
-		$this->assertSame(['id' => 'e1'], $calls->get(provider: $provider, ref: $this->ref(), entityId: 'e1'));
-		$this->assertSame(['id' => 'e1', 'changed' => true], $calls->update(provider: $provider, ref: $this->ref(), entityId: 'e1', payload: ['x' => 1]));
-		$calls->delete(provider: $provider, ref: $this->ref(), entityId: 'e1');
+		$this->assertSame(['id' => 'e1'], $calls->get(provider: $provider, call: new IntegrationEntityCall(ref: $this->ref(), entityId: 'e1')));
+		$this->assertSame(['id' => 'e1', 'changed' => true], $calls->update(provider: $provider, call: (new IntegrationEntityCall(ref: $this->ref(), entityId: 'e1'))->withPayload(payload: ['x' => 1])));
+		$calls->delete(provider: $provider, call: new IntegrationEntityCall(ref: $this->ref(), entityId: 'e1'));
 	}//end testGetUpdateAndDeleteGoToTheProvider()
 
 	/**
@@ -212,10 +214,7 @@ final class IntegrationProviderCallsTest extends TestCase {
 	public function testACreateRunsTheProvider(): void {
 		$result = $this->calls()->create(
 			provider: $this->provider([]),
-			integrationId: 'notes',
-			ref: $this->ref(),
-			payload: ['title' => 't'],
-			key: ''
+			request: new IntegrationCreateRequest(key: '', integrationId: 'notes', object: $this->ref(), payload: ['title' => 't'])
 		);
 
 		$this->assertSame(['id' => 'new'], $result['answer']);

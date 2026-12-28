@@ -7104,3 +7104,4 @@ Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Controller/Support/IntegrationEntityCall.php,,Controller,,,,,Integrations

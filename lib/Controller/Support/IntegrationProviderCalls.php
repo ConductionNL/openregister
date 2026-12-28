@@ -158,71 +158,59 @@ final class IntegrationProviderCalls {
 	/**
 	 * Fetch one linked thing.
 	 *
-	 * @param IntegrationProvider $provider The resolved provider.
-	 * @param ObjectRef $ref      The object.
-	 * @param string    $entityId Linked-thing id.
+	 * @param IntegrationProvider   $provider The resolved provider.
+	 * @param IntegrationEntityCall $call     The object and the linked thing's id.
 	 *
 	 * @return array<mixed> The provider's answer.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function get(IntegrationProvider $provider, ObjectRef $ref, string $entityId): array {
-		return $this->invoker->get($provider, $ref, $entityId);
+	public function get(IntegrationProvider $provider, IntegrationEntityCall $call): array {
+		return $this->invoker->get($provider, $call->ref, $call->entityId);
 	}//end get()
 
 	/**
 	 * Update one linked thing.
 	 *
-	 * @param IntegrationProvider $provider The resolved provider.
-	 * @param ObjectRef            $ref      The object.
-	 * @param string               $entityId Linked-thing id.
-	 * @param array<string, mixed> $payload  The update payload.
+	 * @param IntegrationProvider   $provider The resolved provider.
+	 * @param IntegrationEntityCall $call     The object, the linked thing's id and the update payload.
 	 *
 	 * @return array<mixed> The provider's answer.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function update(IntegrationProvider $provider, ObjectRef $ref, string $entityId, array $payload): array {
-		return $this->invoker->update($provider, $ref, $entityId, $payload);
+	public function update(IntegrationProvider $provider, IntegrationEntityCall $call): array {
+		return $this->invoker->update($provider, $call->ref, $call->entityId, $call->payload());
 	}//end update()
 
 	/**
 	 * Delete one linked thing.
 	 *
-	 * @param IntegrationProvider $provider The resolved provider.
-	 * @param ObjectRef $ref      The object.
-	 * @param string    $entityId Linked-thing id.
+	 * @param IntegrationProvider   $provider The resolved provider.
+	 * @param IntegrationEntityCall $call     The object and the linked thing's id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function delete(IntegrationProvider $provider, ObjectRef $ref, string $entityId): void {
-		$this->invoker->delete($provider, $ref, $entityId);
+	public function delete(IntegrationProvider $provider, IntegrationEntityCall $call): void {
+		$this->invoker->delete($provider, $call->ref, $call->entityId);
 	}//end delete()
 
 	/**
 	 * Run the provider's create once per Idempotency-Key: a repeated key gets the remembered answer.
 	 *
-	 * @param IntegrationProvider $provider      The resolved provider.
-	 * @param string               $integrationId Integration id.
-	 * @param ObjectRef            $ref           The object.
-	 * @param array<string, mixed> $payload       The create payload.
-	 * @param string               $key           The Idempotency-Key header, empty when none was sent.
+	 * @param IntegrationProvider      $provider The resolved provider.
+	 * @param IntegrationCreateRequest $request  The integration, the object, the payload and the Idempotency-Key (empty when none was sent).
 	 *
 	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function create(IntegrationProvider $provider, string $integrationId, ObjectRef $ref, array $payload, string $key): array {
+	public function create(IntegrationProvider $provider, IntegrationCreateRequest $request): array {
 		return $this->idempotency->run(
-			request: new IntegrationCreateRequest(
-				key: $key,
-				integrationId: $integrationId,
-				object: $ref,
-				payload: $payload
-			),
-			create: fn (): array => $this->invoker->create($provider, $ref, $payload)
+			request: $request,
+			create: fn (): array => $this->invoker->create($provider, $request->object, $request->payload)
 		);
 	}//end create()
 }//end class
