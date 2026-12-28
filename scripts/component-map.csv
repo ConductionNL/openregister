@@ -6907,3 +6907,12 @@ Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
 Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
+Service/Audit/AuditSealCaps.php,,Service,,,,,Compliance
+Service/Audit/AuditSealPass.php,,Service,,,,,Compliance
+Service/Audit/EditedValue.php,,Service,,,,,Compliance
+Service/File/DocumentCopySlot.php,,Service,,,,,Core
+Service/File/DocumentFileVersions.php,,Service,,,,,Core
+Service/Object/DraftBaseAndLive.php,,Service,,,,,Core
+Service/Object/ObjectPreloadScope.php,,Service,,,,,Core
+Service/Schemas/IdentityBreaches.php,,Service,,,,,Core
+Service/Search/SearchFieldSchema.php,,Service,,,,,Core
