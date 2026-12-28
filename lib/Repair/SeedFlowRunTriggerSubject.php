@@ -54,6 +54,13 @@ use Throwable;
 class SeedFlowRunTriggerSubject implements IRepairStep {
 
 	/**
+	 * The runs read per page; see everyRun().
+	 *
+	 * @var int
+	 */
+	private const PAGE = 500;
+
+	/**
 	 * The `openregister_flow_runs` columns a page is read with; see everyRun().
 	 *
 	 * @var array<int, string>
@@ -234,39 +241,37 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
 	private function everyRun(FlowRunMapperInterface $runs): iterable {
-		$page = 500;
 		$offset = 0;
 
 		while (true) {
-			$batch = $this->pageOfRuns(runs: $runs, limit: $page, offset: $offset);
+			$batch = $this->pageOfRuns(runs: $runs, offset: $offset);
 			foreach ($batch as $run) {
 				yield $run;
 			}
 
-			if (count($batch) < $page) {
+			if (count($batch) < self::PAGE) {
 				return;
 			}
 
-			$offset += $page;
+			$offset += self::PAGE;
 		}
 
 	}//end everyRun()
 
 	/**
-	 * One page of runs, with only the columns this step reads.
+	 * One page of PAGE runs, with only the columns this step reads.
 	 *
 	 * @param FlowRunMapperInterface $runs   The mapper.
-	 * @param int                    $limit  The page size.
 	 * @param int                    $offset The first row.
 	 *
 	 * @return array<int, FlowRun> The page.
 	 */
-	private function pageOfRuns(FlowRunMapperInterface $runs, int $limit, int $offset): array {
+	private function pageOfRuns(FlowRunMapperInterface $runs, int $offset): array {
 		// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
 		// writing it once already produced a repair that threw, reported
 		// itself skipped, and let the upgrade go green having done nothing.
 		return $runs->findAllRuns(
-			listing: new FlowRunListing(limit: $limit, offset: $offset, columns: self::COLUMNS),
+			listing: new FlowRunListing(limit: self::PAGE, offset: $offset, columns: self::COLUMNS),
 			viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
 		);
 	}//end pageOfRuns()

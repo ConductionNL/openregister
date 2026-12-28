@@ -117,11 +117,11 @@ class DeferredObjectEventJobSessionTest extends TestCase {
 					registers: $this->createMock(RegisterMapperInterface::class),
 					schemas: $this->createMock(SchemaMapperInterface::class),
 					tables: $objects
-				)
+				),
+				snapshots: $this->createMock(DeferredEventSnapshots::class)
 			),
 			new DeferredObjectEventActor($session, $users),
-			new DeferredObjectEventPlatform($this->createMock(IEventDispatcher::class), new NullLogger()),
-			$this->createMock(DeferredEventSnapshots::class)
+			new DeferredObjectEventPlatform($this->createMock(IEventDispatcher::class), new NullLogger())
 		);
 
 		$method = new \ReflectionMethod(DeferredObjectEventJob::class, 'run');

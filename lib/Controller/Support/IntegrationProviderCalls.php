@@ -106,7 +106,10 @@ final class IntegrationProviderCalls {
 	): array {
 		$rows = $this->invoker->list($provider, $ref, $filters);
 		$envelope = PaginatedResults::envelope(
-			$this->withTimelineVisibility(integrationId: $integrationId, rows: $rows, viewer: ['object' => $object, 'requested' => $visibilityParam])
+			$this->withTimelineVisibility(
+				rows: $rows,
+				viewer: ['integrationId' => $integrationId, 'object' => $object, 'requested' => $visibilityParam]
+			)
 		);
 
 		return array_merge($envelope, $this->declaredExtras(provider: $provider, rows: $rows));
@@ -136,16 +139,17 @@ final class IntegrationProviderCalls {
 	 * gets the public rows whatever it asked for, so dropping the query
 	 * parameter is not a way around the flag.
 	 *
-	 * @param string                                                 $integrationId The leaf being listed.
-	 * @param array<int,mixed>                                       $rows          The rows the provider returned.
-	 * @param array{object: ObjectEntity|null, requested: string|null} $viewer        The resolved object and the requested visibility.
+	 * @param array<int,mixed>                                                                $rows   The rows the provider returned.
+	 * @param array{integrationId: string, object: ObjectEntity|null, requested: string|null} $viewer The leaf being listed, the
+	 *                                                                                                resolved object and the
+	 *                                                                                                requested visibility.
 	 *
 	 * @return array<int,mixed> The rows the caller may see.
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
-	private function withTimelineVisibility(string $integrationId, array $rows, array $viewer): array {
-		if ($this->visibility->isTimelineIntegration(integrationId: $integrationId) === false) {
+	private function withTimelineVisibility(array $rows, array $viewer): array {
+		if ($this->visibility->isTimelineIntegration(integrationId: $viewer['integrationId']) === false) {
 			return $rows;
 		}
 

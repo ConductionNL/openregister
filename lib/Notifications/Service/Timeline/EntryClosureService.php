@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\EntryClosureMapper;
@@ -121,7 +122,9 @@ class EntryClosureService implements EntryClosureCheckInterface {
 		}
 
 		$written = $this->closures->insert(entity: $this->newClosure(object: $object, reason: $reason));
-		$this->visibility->auditTimelineEvent(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure());
+		$this->visibility->auditTimelineEvent(
+			event: new ObjectAuditEntry(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure())
+		);
 
 		return $written->closure();
 	}//end close()
@@ -184,9 +187,11 @@ class EntryClosureService implements EntryClosureCheckInterface {
 
 		$this->closures->deleteForObject(objectUuid: $uuid);
 		$this->visibility->auditTimelineEvent(
-			object: $object,
-			action: self::REOPEN_AUDIT_ACTION,
-			context: ['closed' => $existing->closure(), 'by' => $this->callerUid()]
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::REOPEN_AUDIT_ACTION,
+				context: ['closed' => $existing->closure(), 'by' => $this->callerUid()]
+			)
 		);
 
 		return true;
