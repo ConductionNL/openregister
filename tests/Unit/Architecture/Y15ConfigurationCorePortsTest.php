@@ -45,7 +45,7 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	 */
 	public function testTheRowStoreResolvesToTheAuditTrailMapper(): void {
 		self::assertContains(RowStoreInterface::class, class_implements(AuditTrailMapperInterface::class));
-		self::assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[RowStoreInterface::class] ?? null);
+		self::assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[RowStoreInterface::class] ?? null);
 		self::assertTrue(method_exists(RowStoreInterface::class, 'insertAuditTrails'));
 	}//end testTheRowStoreResolvesToTheAuditTrailMapper()
 
@@ -56,7 +56,7 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	 * @return void
 	 */
 	public function testConfigurationBindsTheImportPort(): void {
-		self::assertSame(AppConfigurationImporterInterface::class, ContractBindings::BINDINGS[AppConfigurationImportInterface::class] ?? null);
+		self::assertSame(AppConfigurationImporterInterface::class, ContractBindings::bindings()[AppConfigurationImportInterface::class] ?? null);
 		self::assertArrayNotHasKey(AppConfigurationImportInterface::class, CoreServiceBindings::BINDINGS);
 	}//end testConfigurationBindsTheImportPort()
 

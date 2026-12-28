@@ -230,7 +230,6 @@ class WorkingCalendarService implements WorkingCalendarServiceInterface {
 		return new ResolvedWorkingCalendar(
 			calendar: $overlaid,
 			scope: $plain->scope,
-			pattern: ResolvedWorkingCalendar::PATTERN_PERSON,
 			person: $plain->person,
 			patternSource: $pattern['source']
 		);

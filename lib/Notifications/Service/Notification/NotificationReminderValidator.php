@@ -87,7 +87,7 @@ final class NotificationReminderValidator {
 
 		return array_merge(
 			$this->anchorErrors(rule: $rule, anchor: ($reminder['anchor'] ?? null)),
-			$this->amountErrors(rule: $rule, refused: ['reminder.offset', ($reminder['offset'] ?? null)], positive: false),
+			$this->amountErrors(rule: $rule, refused: ['reminder.offset', ($reminder['offset'] ?? null)]),
 			$this->repeatErrors(rule: $rule, reminder: $reminder),
 			$this->stopErrors(rule: $rule, reminder: $reminder)
 		);
@@ -135,18 +135,35 @@ final class NotificationReminderValidator {
 	}//end anchorProblem()
 
 	/**
-	 * An amount must be `{value, unit}` with a number and a timer unit; an interval must also be positive.
+	 * An interval is an amount whose value is also above zero; a zero or negative number is refused before its unit is read.
 	 *
-	 * @param NotificationRuleContext    $rule     The rule.
-	 * @param array{0: string, 1: mixed} $refused  The field path, for the error, and the declared amount.
-	 * @param bool                       $positive Whether the value must be above zero.
+	 * @param NotificationRuleContext    $rule    The rule.
+	 * @param array{0: string, 1: mixed} $refused The field path, for the error, and the declared amount.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function amountErrors(NotificationRuleContext $rule, array $refused, bool $positive): array {
+	private function intervalErrors(NotificationRuleContext $rule, array $refused): array {
+		[$field, $amount] = $refused;
+		[$value] = self::amountParts(amount: $amount);
+		if (self::isNumber(value: $value) === true && $value <= 0) {
+			return [$this->error(rule: $rule, refused: $refused, message: sprintf('%s.value must be above zero', $field))];
+		}
+
+		return $this->amountErrors(rule: $rule, refused: $refused);
+	}//end intervalErrors()
+
+	/**
+	 * An amount must be `{value, unit}` with a number and a timer unit.
+	 *
+	 * @param NotificationRuleContext    $rule    The rule.
+	 * @param array{0: string, 1: mixed} $refused The field path, for the error, and the declared amount.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function amountErrors(NotificationRuleContext $rule, array $refused): array {
 		[$field, $amount] = $refused;
 		[$value, $unit] = self::amountParts(amount: $amount);
-		$problem        = (self::valueProblem(field: $field, value: $value, positive: $positive) ?? self::unitProblem(field: $field, unit: $unit));
+		$problem        = (self::valueProblem(field: $field, value: $value) ?? self::unitProblem(field: $field, unit: $unit));
 		if ($problem === null) {
 			return [];
 		}
@@ -170,23 +187,16 @@ final class NotificationReminderValidator {
 	}//end amountParts()
 
 	/**
-	 * What is wrong with an amount's value: not a number, or not above zero where it must be.
+	 * What is wrong with an amount's value: not a number.
 	 *
-	 * @param string $field    The field path, for the message.
-	 * @param mixed  $value    The declared value.
-	 * @param bool   $positive Whether the value must be above zero.
+	 * @param string $field The field path, for the message.
+	 * @param mixed  $value The declared value.
 	 *
-	 * @return string|null Null when the value is fine.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the amount's declared constraint, passed through.
+	 * @return string|null Null when the value is a number.
 	 */
-	private static function valueProblem(string $field, mixed $value, bool $positive): ?string {
+	private static function valueProblem(string $field, mixed $value): ?string {
 		if (self::isNumber(value: $value) === false) {
 			return sprintf('%s must be {"value": <number>, "unit": <unit>}', $field);
-		}
-
-		if ($positive === true && $value <= 0) {
-			return sprintf('%s.value must be above zero', $field);
 		}
 
 		return null;
@@ -237,7 +247,7 @@ final class NotificationReminderValidator {
 			return [$this->error(rule: $rule, refused: ['reminder.repeat', $repeat], message: 'reminder.repeat must be an object with interval and max')];
 		}
 
-		$errors = $this->amountErrors(rule: $rule, refused: ['reminder.repeat.interval', ($repeat['interval'] ?? null)], positive: true);
+		$errors = $this->intervalErrors(rule: $rule, refused: ['reminder.repeat.interval', ($repeat['interval'] ?? null)]);
 		return array_merge($errors, $this->repeatMaxErrors(rule: $rule, max: ($repeat['max'] ?? null)));
 	}//end repeatErrors()
 
