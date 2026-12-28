@@ -469,3 +469,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T13:23:54Z cb-6 end ConductionNL/portaliq#5104 no new work pushed; progress comment posted
 - 2026-12-28T13:23:54Z cb-6 run-end 30m reason:other: no stack to run e2e specs; priority PRs all waiting on CI (#20082 re-queued) stories:ConductionNL/portaliq#5104
 2026-12-28T13:26:52Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:37:11Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:42:20Z cb-1 end ConductionNL/decidiq#3492 PR #3501 opened
+- 2026-12-28T13:42:20Z cb-1 run-end 25m reason:other: priority PRs wait on #20082 CI re-run; review queue empty; sonnet-eligible claimed story finished and PR opened stories:ConductionNL/decidiq#3492
