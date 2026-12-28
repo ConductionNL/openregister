@@ -394,7 +394,7 @@ class GenericStoreController extends Controller {
 		// Only a whole install is recorded: a card that says "Installed in"
 		// for an item half of which was refused would say too much.
 		if (($report['success'] ?? false) === true) {
-			$this->services->install->ledger->record(appId: $this->appName, slug: $plan->choice->slug, target: $plan->choice->target);
+			$this->services->install->ledger->record(appId: $this->appName, choice: $plan->choice);
 		}
 
 		return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);
