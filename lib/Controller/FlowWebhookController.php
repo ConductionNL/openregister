@@ -111,10 +111,7 @@ class FlowWebhookController extends Controller {
 			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
 		}
 
-		$admitted = $this->services->admission->admitted(
-			token: $token,
-			delivery: new FlowWebhookDelivery(raw: $raw, request: $this->request)
-		);
+		$admitted = $this->services->admission->admitted(token: $token, delivery: new FlowWebhookDelivery(raw: $raw, request: $this->request));
 		if ($admitted instanceof JSONResponse) {
 			return $admitted;
 		}
