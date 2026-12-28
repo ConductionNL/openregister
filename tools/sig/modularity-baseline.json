@@ -843,6 +843,7 @@
   "lib/Kernel/Contracts/ReadPurposeRefusalReaderInterface.php",
   "lib/Kernel/Contracts/ReadRuleMatch.php",
   "lib/Kernel/Contracts/ReadRuleResolverInterface.php",
+  "lib/Kernel/Contracts/ReadableAuditTrailInterface.php",
   "lib/Kernel/Contracts/RecentLensInterface.php",
   "lib/Kernel/Contracts/RedactionProfileApplierInterface.php",
   "lib/Kernel/Contracts/RedactionVerdictReaderInterface.php",
@@ -981,7 +982,7 @@
   "lib/Lifecycle/LifecycleGuardInterface.php",
   "lib/Lifecycle/LifecycleInputsInterface.php",
   "lib/Listener/CoreListenerRegistrar.php",
-  "lib/Listener/ListenerRegistrar.php",
+  "lib/Listener/ListenerBootstrap.php",
   "lib/Listener/NotificationsAnnotationInstallListener.php",
   "lib/Listener/NotifyPushBatchInterface.php",
   "lib/Listener/PresencePushInterface.php",
@@ -1319,13 +1320,13 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16725,
+  "Core": 16726,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14164,
+  "Kernel": 14170,
   "Notifications": 578,
   "Platform": 0,
-  "Processes": 615,
+  "Processes": 364,
   "Search": 346
  },
  "kernel_files": [
@@ -1851,6 +1852,7 @@
   "lib/Kernel/Contracts/ReadPurposeRefusalReaderInterface.php",
   "lib/Kernel/Contracts/ReadRuleMatch.php",
   "lib/Kernel/Contracts/ReadRuleResolverInterface.php",
+  "lib/Kernel/Contracts/ReadableAuditTrailInterface.php",
   "lib/Kernel/Contracts/RecentLensInterface.php",
   "lib/Kernel/Contracts/RedactionProfileApplierInterface.php",
   "lib/Kernel/Contracts/RedactionVerdictReaderInterface.php",
@@ -2129,7 +2131,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17009,
- "total_loc": 604339,
+ "kernel_loc": 17015,
+ "total_loc": 606673,
  "violation_degree": 0.0018
 }
