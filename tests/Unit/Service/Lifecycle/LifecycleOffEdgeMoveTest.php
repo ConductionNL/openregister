@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove;
@@ -218,7 +217,7 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 					$this->createMock(IEventDispatcher::class),
 					new LifecycleWriteBoundary($this->actions),
 					$this->createMock(LifecycleActionProviderRegistry::class),
-					new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+					new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class))
 				),
 				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
 				permissionHandler: $this->createMock(ObjectAccessInterface::class),
@@ -283,7 +282,7 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 					$this->createMock(IEventDispatcher::class),
 					new LifecycleWriteBoundary($this->actions),
 					$this->createMock(LifecycleActionProviderRegistry::class),
-					new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+					new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class))
 				),
 				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
 				permissionHandler: $this->createMock(ObjectAccessInterface::class)

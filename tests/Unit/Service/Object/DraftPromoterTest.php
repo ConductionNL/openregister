@@ -39,6 +39,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\DraftAccess;
+use OCA\OpenRegister\Service\Object\DraftBaseAndLive;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -239,14 +240,14 @@ final class DraftPromoterTest extends TestCase {
 	public function testConflictsIgnoreAFieldTheObjectAlreadyHasTheDraftsValueFor(): void {
 		self::assertSame(
 			[],
-			DraftPromoter::conflicts(delta: ['status' => 'in_behandeling'], base: ['status' => 'nieuw'], live: ['status' => 'in_behandeling'])
+			DraftPromoter::conflicts(delta: ['status' => 'in_behandeling'], states: new DraftBaseAndLive(base: ['status' => 'nieuw'], live: ['status' => 'in_behandeling']))
 		);
 		self::assertSame(
 			[['field' => 'notitie', 'draft' => 'x', 'live' => 'y']],
-			DraftPromoter::conflicts(delta: ['notitie' => 'x'], base: [], live: ['notitie' => 'y']),
+			DraftPromoter::conflicts(delta: ['notitie' => 'x'], states: new DraftBaseAndLive(base: [], live: ['notitie' => 'y'])),
 			'A field added on the published object since the base is a change on that side.'
 		);
-		self::assertSame([], DraftPromoter::conflicts(delta: ['notitie' => 'x'], base: [], live: []));
+		self::assertSame([], DraftPromoter::conflicts(delta: ['notitie' => 'x'], states: new DraftBaseAndLive(base: [], live: [])));
 	}
 
 	public function testACallerWithoutWriteAccessMayNotPromoteEvenTheirOwnDraft(): void {

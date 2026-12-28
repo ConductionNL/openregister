@@ -141,9 +141,11 @@ final class HarvestTombstonePass {
 	 */
 	private function deleteTombstoned(Source $source, TombstoneMoment $moment): int {
 		$permanent = (self::strategyOf(source: $source) === self::STRATEGY_HARD_DELETE);
+		$target    = new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema());
 		$deleted   = 0;
 		foreach ($this->records->objectUuidsTombstonedAt(moment: $moment) as $uuid) {
-			if ($this->deleteObject(source: $source, uuid: $uuid, permanent: $permanent) === true) {
+			$deletion = new ObjectDeletion(uuid: $uuid, target: $target, permanent: $permanent);
+			if ($this->deleteObject(source: $source, deletion: $deletion) === true) {
 				$deleted++;
 			}
 		}
@@ -154,25 +156,18 @@ final class HarvestTombstonePass {
 	/**
 	 * Delete one tombstoned object; a failure is logged and the pass goes on.
 	 *
-	 * @param Source $source    The source.
-	 * @param string $uuid      The object.
-	 * @param bool   $permanent Whether the delete is permanent.
+	 * @param Source         $source   The source, named in the log on a failure.
+	 * @param ObjectDeletion $deletion The object, in the source's target register and schema, and whether the delete is permanent.
 	 *
 	 * @return bool Whether the object was deleted.
 	 */
-	private function deleteObject(Source $source, string $uuid, bool $permanent): bool {
+	private function deleteObject(Source $source, ObjectDeletion $deletion): bool {
 		try {
-			return $this->objects->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $uuid,
-					target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
-					permanent: $permanent
-				)
-			);
+			return $this->objects->deleteObject(deletion: $deletion);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[HarvestTombstonePass] Could not delete a tombstoned object: '.$e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getId(), 'object' => $uuid]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getId(), 'object' => $deletion->uuid]
 			);
 			return false;
 		}

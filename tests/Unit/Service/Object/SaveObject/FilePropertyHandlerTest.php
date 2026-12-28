@@ -2694,8 +2694,8 @@ class FilePropertyHandlerTest extends TestCase {
 	public function testTheFetchGoesThroughTheSharedFetcher(): void {
 		$fetcher = $this->createMock(UrlFileFetcher::class);
 		$fetcher->expects($this->exactly(2))
-			->method('fetch')
-			->with('http://93.184.216.34/a.pdf', PHP_INT_MAX, false)
+			->method('fetchLenient')
+			->with('http://93.184.216.34/a.pdf', PHP_INT_MAX)
 			->willReturnOnConsecutiveCalls(
 				'%PDF-1.4 bytes',
 				$this->throwException(new \OCA\OpenRegister\Service\File\UrlFetchRefused(reason: 'status', message: 'The URL answered with status 404.'))

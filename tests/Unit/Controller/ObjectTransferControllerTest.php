@@ -42,6 +42,7 @@ use RuntimeException;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectTransferController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransferInput::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectGraphTransferRefusal::class)]
 #[UsesClass(WriteCause::class)]

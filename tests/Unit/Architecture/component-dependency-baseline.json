@@ -138,6 +138,7 @@
   ".*/conftest[.]py"
  ],
  "forbidden_edges": [
+  "lib/AppHost/Repair/GenericInitializeActions.php -> lib/AppHost/Service/GenericActionAuthService.php",
   "lib/AppInfo/Application.php -> lib/AppHost/AppHostRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/FeatureToggleRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/ObservabilityRegistrar.php",
@@ -164,8 +165,6 @@
   "lib/BackgroundJob/BlobMigrationRun.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/ExternalGrantLapseJob.php -> lib/Service/Rbac/RbacChecks.php",
   "lib/BackgroundJob/SharerAccessSweepJob.php -> lib/Service/Rbac/SharerFolderAccess.php",
-  "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/MagicMapperInterface.php",
-  "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Capabilities/IntegrationsCapability.php -> lib/Service/Integration/IntegrationAdminView.php",
@@ -269,7 +268,6 @@
   "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
-  "lib/Repair/InitializeFlowActions.php -> lib/AppHost/Repair/GenericInitializeActions.php",
   "lib/Repair/KeyAuditHashChain.php -> lib/Service/AuditRechainInterface.php",
   "lib/Repair/MigratedFlowOrigins.php -> lib/Db/MagicMapperInterface.php",
   "lib/Repair/ProtectStoredSecrets.php -> lib/Db/Support/SecretAtRest.php",
@@ -295,7 +293,6 @@
   "lib/Service/Archival/LegalHoldRecords.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Archival/RetentionScanStores.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Archival/SelectielijstStorage.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/Service/Audit/AccessLinkUseRecorder.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Audit/AuditEntryWriter.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Audit/EntityEditAuditor.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Audit/ObjectHistoryServices.php -> lib/Db/AuditTrailMapperInterface.php",

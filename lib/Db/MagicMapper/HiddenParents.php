@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
  */
 final class HiddenParents
 {
@@ -58,7 +58,7 @@ final class HiddenParents
 	 *
 	 * @return bool True when the parent is hidden.
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	public function covers(?string $parentId): bool {
 		return $parentId !== null && in_array($parentId, $this->uuids, true) === true;

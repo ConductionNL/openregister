@@ -106,7 +106,7 @@ final class ReferenceFilterParser {
 
 		$filters = [];
 		foreach ($raw as $key => $block) {
-			$filters = array_merge($filters, $this->filtersForBlock(key: (string)$key, block: $block, schema: $schema));
+			$filters = array_merge($filters, $this->filtersForBlock(entry: ['key' => (string)$key, 'block' => $block], schema: $schema));
 		}
 
 		return $filters;
@@ -137,8 +137,8 @@ final class ReferenceFilterParser {
 			throw new InvalidArgumentException(sprintf('%s: a facet names the property without a suffix.', $path));
 		}
 
-		$referenced = $this->referencedSchema(property: $name, schema: $schema, path: $path);
-		$this->assertFields(block: [$field => null], referenced: $referenced, path: $path);
+		$referenced = $this->referencedSchema(schema: $schema, named: ['property' => $name, 'path' => $path]);
+		$this->assertFields(block: [$field => null], target: ['schema' => $referenced, 'path' => $path]);
 
 		return $referenced;
 	}//end facetTarget()
@@ -163,25 +163,26 @@ final class ReferenceFilterParser {
 	/**
 	 * The filter one `_ref[<property>]` block asks for.
 	 *
-	 * @param string $key    The block key: the property, optionally with a `:n` suffix.
-	 * @param mixed  $block  The block's conditions.
-	 * @param Schema $schema The schema being queried.
+	 * @param array{key: string, block: mixed} $entry  The block key (the property, optionally with a `:n` suffix) and the block's conditions.
+	 * @param Schema                          $schema The schema being queried.
 	 *
 	 * @return array<int, RelatedRowFilter> The filter.
 	 *
 	 * @throws InvalidArgumentException When the block is unusable.
 	 */
-	private function filtersForBlock(string $key, mixed $block, Schema $schema): array {
+	private function filtersForBlock(array $entry, Schema $schema): array {
+		$key      = $entry['key'];
+		$block    = $entry['block'];
 		$property = self::propertyName(key: $key);
 		$path     = sprintf('%s[%s]', self::KEY, $key);
 
-		$referenced = $this->referencedSchema(property: $property, schema: $schema, path: $path);
+		$referenced = $this->referencedSchema(schema: $schema, named: ['property' => $property, 'path' => $path]);
 
 		if (is_array($block) === false || $block === []) {
 			throw self::refused(format: '%s must carry at least one condition.', args: [$path]);
 		}
 
-		$this->assertFields(block: $block, referenced: $referenced, path: $path);
+		$this->assertFields(block: $block, target: ['schema' => $referenced, 'path' => $path]);
 
 		// The operator grammar is RelatedRowFilterParser's; reuse it on the
 		// equivalent forward block so `_ref` and `_referenced` cannot drift apart.
@@ -280,15 +281,16 @@ final class ReferenceFilterParser {
 	/**
 	 * The schema a reference property of the queried schema points to.
 	 *
-	 * @param string $property The property.
-	 * @param Schema $schema   The schema being queried.
-	 * @param string $path     The block path, for the message.
+	 * @param Schema                                $schema The schema being queried.
+	 * @param array{property: string, path: string} $named  The property, and the block path for the message.
 	 *
 	 * @return Schema The referenced schema.
 	 *
 	 * @throws InvalidArgumentException When the property is unknown, not a reference, or its schema cannot be found.
 	 */
-	private function referencedSchema(string $property, Schema $schema, string $path): Schema {
+	private function referencedSchema(Schema $schema, array $named): Schema {
+		['property' => $property, 'path' => $path] = $named;
+
 		$config = ($schema->getProperties()[$property] ?? null);
 		if (is_array($config) === false) {
 			throw self::refused(format: '%s: the schema has no property \'%s\'.', args: [$path, $property]);
@@ -327,16 +329,16 @@ final class ReferenceFilterParser {
 	/**
 	 * Refuse a field the referenced schema lacks, or one that reaches through a second reference.
 	 *
-	 * @param array<string|int, mixed> $block      The block's conditions, keyed by field.
-	 * @param Schema                   $referenced The referenced schema.
-	 * @param string                   $path       The block path, for the message.
+	 * @param array<string|int, mixed>              $block  The block's conditions, keyed by field.
+	 * @param array{schema: Schema, path: string} $target The referenced schema, and the block path for the message.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a field is unknown or a chain.
 	 */
-	private function assertFields(array $block, Schema $referenced, string $path): void {
-		$properties = $referenced->getProperties();
+	private function assertFields(array $block, array $target): void {
+		$path       = $target['path'];
+		$properties = $target['schema']->getProperties();
 		foreach ($block as $field => $value) {
 			$name = trim((string)$field);
 			self::assertNotAChain(name: $name, path: $path);
@@ -347,22 +349,22 @@ final class ReferenceFilterParser {
 				);
 			}
 
-			$this->assertNotNested(config: $properties[$name], value: $value, path: sprintf('%s[%s]', $path, $name));
+			$this->assertNotNested(config: $properties[$name], condition: ['value' => $value, 'path' => sprintf('%s[%s]', $path, $name)]);
 		}
 	}//end assertFields()
 
 	/**
 	 * Refuse `_ref[a][b][c]` where `b` is itself a reference and `c` is not an operator: a second hop.
 	 *
-	 * @param mixed  $config The field's declaration on the referenced schema.
-	 * @param mixed  $value  The condition as written.
-	 * @param string $path   The condition path, for the message.
+	 * @param mixed                             $config    The field's declaration on the referenced schema.
+	 * @param array{value: mixed, path: string} $condition The condition as written, and its path for the message.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When it is a chain.
 	 */
-	private function assertNotNested(mixed $config, mixed $value, string $path): void {
+	private function assertNotNested(mixed $config, array $condition): void {
+		$value = $condition['value'];
 		if (is_array($config) === false || self::isOperatorMap(value: $value) === false) {
 			return;
 		}
@@ -373,7 +375,7 @@ final class ReferenceFilterParser {
 
 		$operators = array_map(static fn (string|int $key): string => trim((string)$key), array_keys($value));
 		if (array_diff($operators, RelatedRowFilterParser::OPERATORS) !== []) {
-			throw self::chain(path: $path);
+			throw self::chain(path: $condition['path']);
 		}
 	}//end assertNotNested()
 

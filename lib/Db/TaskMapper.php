@@ -956,7 +956,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return string The predicate.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function assigneeMatchesCaller(IQueryBuilder $qb, TaskInboxCriteria $criteria): string {
 		return $qb->expr()->in(

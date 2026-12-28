@@ -29,7 +29,7 @@ use OCP\DB\Exception as DbException;
  * scope key, instance wide; Configuration keeps the counters and binds its
  * answer in its own wiring.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 interface RunningNumbersInterface {
 
@@ -42,7 +42,7 @@ interface RunningNumbersInterface {
 	 *
 	 * @throws DbException When the counter cannot be read or advanced.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function reserveNext(string $scopeKey): int;
 
@@ -56,7 +56,7 @@ interface RunningNumbersInterface {
 	 *
 	 * @throws DbException When the counter cannot be read or advanced.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	public function advanceTo(string $scopeKey, int $reserved): void;
 }//end interface

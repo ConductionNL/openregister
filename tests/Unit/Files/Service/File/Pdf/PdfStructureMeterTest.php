@@ -50,6 +50,22 @@ class PdfStructureMeterTest extends TestCase {
 	}//end testTheTagCountComesFromTheInspector()
 
 	/**
+	 * The baseline carries the caller's option and the count measured on the document before replacement.
+	 *
+	 * @return void
+	 */
+	public function testTheBaselineHoldsTheOptionAndTheCountBefore(): void {
+		$doc       = $this->createMock(PDFDoc::class);
+		$inspector = $this->createMock(PdfStructureInspector::class);
+		$inspector->expects($this->once())->method('countStructElements')->with($doc)->willReturn(7);
+
+		$baseline = (new PdfStructureMeter(structureInspector: $inspector))->baseline(doc: $doc, preserveStructure: false);
+
+		$this->assertFalse($baseline->rawOption);
+		$this->assertSame(7, $baseline->tagCountBefore);
+	}//end testTheBaselineHoldsTheOptionAndTheCountBefore()
+
+	/**
 	 * A tagged document whose streams were not modified is attested as preserved.
 	 *
 	 * @return void

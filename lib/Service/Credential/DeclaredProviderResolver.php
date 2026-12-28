@@ -173,11 +173,16 @@ class DeclaredProviderResolver {
 	/**
 	 * The discovered declaration of an identifier, or null outside the declared space or when none.
 	 *
+	 * DeclaredProviderDecisions reads the declaration it decides on here, so it
+	 * sees exactly the declaration this resolver admits.
+	 *
 	 * @param string $identifier The provider identifier.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
-	private function declarationOf(string $identifier): ?array {
+	public function declarationOf(string $identifier): ?array {
 		if ($this->isDeclaredIdentifier(identifier: $identifier) === false) {
 			return null;
 		}

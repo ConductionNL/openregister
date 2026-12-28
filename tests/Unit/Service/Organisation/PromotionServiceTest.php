@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
+use OCA\OpenRegister\Service\Organisation\PromotionAudit;
 use OCA\OpenRegister\Service\Organisation\PromotionComponent;
 use OCA\OpenRegister\Service\Organisation\PromotionPackageReaderInterface;
 use OCA\OpenRegister\Service\Organisation\PromotionTransport;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(PromotionService::class)]
+#[UsesClass(PromotionAudit::class)]
 #[UsesClass(PromotionRemap::class)]
 #[UsesClass(PromotionComponent::class)]
 #[UsesClass(PromotionRefusedException::class)]
@@ -115,8 +117,7 @@ final class PromotionServiceTest extends TestCase {
 		return new PromotionService(
 			organisations: $this->organisations,
 			transport: new PromotionTransport(package: $this->package, landing: $this->landing),
-			auditEntries: $this->audit,
-			userSession: $session,
+			audits: new PromotionAudit(auditEntries: $this->audit, userSession: $session),
 			logger: $this->logger
 		);
 	}

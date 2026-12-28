@@ -154,15 +154,24 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	 * @return bool True when a column or index was added.
 	 */
 	private function extendEmailLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable(self::TABLE_NAME);
-		$changed = false;
+		$table   = $schema->getTable(self::TABLE_NAME);
+		$changed = $this->addSchemaId(table: $table, output: $output);
+		$changed = ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::EMAIL_COLUMNS]) || $changed);
+		return ($this->addMessageIndex(table: $table, output: $output) || $changed);
+	}//end extendEmailLinksTable()
 
+	/**
+	 * Add the schema_id column and its index, each when missing.
+	 *
+	 * @param object  $table  The email links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column or the index was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		$changed = false;
 		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
+			$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
 			$output->info('Added schema_id column to openregister_email_links');
 			$changed = true;
 		}
@@ -173,21 +182,26 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::EMAIL_COLUMNS]) === true) {
-			$changed = true;
-		}
-
-		if ($table->hasIndex('idx_email_object_message') === false) {
-			$table->addUniqueIndex(
-				['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'],
-				'idx_email_object_message'
-			);
-			$output->info('Added idx_email_object_message unique index to openregister_email_links');
-			$changed = true;
-		}
-
 		return $changed;
-	}//end extendEmailLinksTable()
+	}//end addSchemaId()
+
+	/**
+	 * Add the unique (object, account, message id, message uid) index when missing.
+	 *
+	 * @param object  $table  The email links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the index was added.
+	 */
+	private function addMessageIndex(object $table, IOutput $output): bool {
+		if ($table->hasIndex('idx_email_object_message') === true) {
+			return false;
+		}
+
+		$table->addUniqueIndex(['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'], 'idx_email_object_message');
+		$output->info('Added idx_email_object_message unique index to openregister_email_links');
+		return true;
+	}//end addMessageIndex()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.

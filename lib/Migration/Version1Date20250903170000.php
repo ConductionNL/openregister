@@ -64,6 +64,26 @@ class Version1Date20250903170000 extends SimpleMigrationStep {
 	];
 
 	/**
+	 * The indexes this step leaves out, reported after the single-column ones: text fields and complex
+	 * indexes could exceed MySQL's key size limit. TODO: add them after the app is enabled.
+	 */
+	private const SKIPPED_LINES = [
+		"Skipping 'name', 'summary', 'description' indexes due to MySQL key size limits",
+		'Skipping complex index creation to avoid MySQL key length issues',
+		'Skipping complex multi-column indexes to avoid MySQL key size limits',
+		'Focus on basic indexes that provide maximum performance benefit',
+	];
+
+	/**
+	 * The lines reported when an index was added.
+	 */
+	private const COMPLETED_LINES = [
+		'=== Performance Index Migration Completed Successfully ===',
+		'Expected performance improvement: 80-95% reduction in query time',
+		'Target: 30 second queries should now run in <1 second',
+	];
+
+	/**
 	 * Perform the migration to add comprehensive performance indexes.
 	 *
 	 * @param IOutput $output The output interface for logging
@@ -74,10 +94,6 @@ class Version1Date20250903170000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		// Skip if table doesn't exist.
@@ -89,26 +105,14 @@ class Version1Date20250903170000 extends SimpleMigrationStep {
 
 		$changed = $this->addSingleColumnIndexes(schema: $schema, output: $output);
 
-		// Skip problematic text field indexes that would exceed key size limit.
-		$output->info("Skipping 'name', 'summary', 'description' indexes due to MySQL key size limits");
+		$this->report(output: $output, lines: self::SKIPPED_LINES);
 
-		// Skip complex index creation for now to avoid MySQL key length issues.
-		// TODO: Add indexes after app is enabled.
-		$output->info(message: 'Skipping complex index creation to avoid MySQL key length issues');
-
-		// Skip other complex indexes that may cause key size issues.
-		$output->info(message: 'Skipping complex multi-column indexes to avoid MySQL key size limits');
-		$output->info(message: 'Focus on basic indexes that provide maximum performance benefit');
-
-		// Log completion.
 		if ($changed === false) {
 			$output->info(message: '=== All Performance Indexes Already Exist ===');
 			return $schema;
 		}
 
-		$output->info(message: '=== Performance Index Migration Completed Successfully ===');
-		$output->info('Expected performance improvement: 80-95% reduction in query time');
-		$output->info('Target: 30 second queries should now run in <1 second');
+		$this->report(output: $output, lines: self::COMPLETED_LINES);
 
 		return $schema;
 	}//end changeSchema()
@@ -127,19 +131,50 @@ class Version1Date20250903170000 extends SimpleMigrationStep {
 		$table   = $schema->getTable('openregister_objects');
 		$changed = false;
 		foreach (self::SINGLE_COLUMN_INDEXES as $column => $config) {
-			if ($table->hasColumn($column) === true && $table->hasIndex($config['name']) === false) {
-				// Only add indexes for columns that won't exceed key size limits.
-				if ($config['length'] !== null) {
-					$output->info("Skipped index: {$config['name']} due to potential key size limit");
-					continue;
-				}
-
-				$table->addIndex([$column], $config['name']);
-				$output->info("Added performance index: {$config['name']} on column '{$column}'");
-				$changed = true;
-			}
+			$changed = $this->addSingleColumnIndex(table: $table, column: $column, config: $config, output: $output) || $changed;
 		}
 
 		return $changed;
 	}//end addSingleColumnIndexes()
+
+	/**
+	 * Add one single-column index when its column exists, the index does not, and it has no prefix length.
+	 *
+	 * Only indexes without a prefix length are added: the others could exceed the key size limit.
+	 *
+	 * @param object                                    $table  The objects table (ITable or Doctrine Table).
+	 * @param string                                    $column The column to index.
+	 * @param array{name: string, length: int|null}     $config The index name and prefix length.
+	 * @param IOutput                                   $output Migration output.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addSingleColumnIndex(object $table, string $column, array $config, IOutput $output): bool {
+		if ($table->hasColumn($column) === false || $table->hasIndex($config['name']) === true) {
+			return false;
+		}
+
+		if ($config['length'] !== null) {
+			$output->info("Skipped index: {$config['name']} due to potential key size limit");
+			return false;
+		}
+
+		$table->addIndex([$column], $config['name']);
+		$output->info("Added performance index: {$config['name']} on column '{$column}'");
+		return true;
+	}//end addSingleColumnIndex()
+
+	/**
+	 * Report each line, in order.
+	 *
+	 * @param IOutput            $output Migration output.
+	 * @param array<int, string> $lines  The lines.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, array $lines): void {
+		foreach ($lines as $line) {
+			$output->info(message: $line);
+		}
+	}//end report()
 }//end class

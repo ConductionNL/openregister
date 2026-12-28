@@ -743,8 +743,7 @@ final class ConfigurationServiceFactories {
 			sets: $container->get(ConfigurationDraftSetMapperInterface::class),
 			drafts: $container->get(ConfigurationDraftMapperInterface::class),
 			store: $container->get(ConfigurationValueStore::class),
-			session: $container->get('OCP\IUserSession'),
-			appConfig: $container->get('OCP\IAppConfig')
+			session: $container->get('OCP\IUserSession')
 		);
 	}//end buildConfigurationDraftService()
 

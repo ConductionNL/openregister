@@ -58,6 +58,8 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
@@ -885,10 +887,8 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example.test'.$path);
 
 		return new AccessLinkService(
-			mapper: $mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger()),
-			secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)),
-			urlGenerator: $urls
+			ledger: new AccessLinkLedger(mapper: $mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger())),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)), urlGenerator: $urls)
 		);
 	}//end linkService()
 

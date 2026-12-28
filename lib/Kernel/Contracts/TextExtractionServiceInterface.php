@@ -38,17 +38,14 @@ interface TextExtractionServiceInterface {
 	 * 3. Performs extraction if needed using ObjectHandler
 	 *
 	 * @param int $objectId Object ID
-	 * @param bool $forceReExtract Force re-extraction even if object hasn't changed
 	 *
 	 * @return void
 	 *
 	 * @throws Exception If extraction fails
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Boolean flag needed for force re-extraction behavior
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function extractObject(int $objectId, bool $forceReExtract = false): void;
+	public function extractObject(int $objectId): void;
 
 	/**
 	 * Extract a file's text again, chunk it and detect entities, even when its chunks are up to date.

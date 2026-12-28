@@ -82,8 +82,21 @@ class TaskSequenceDecisionGuard {
 			return;
 		}
 
-		$deciding = trim((string)$actor);
+		self::refuseSelfDecision(deciding: trim((string)$actor), requester: $requester);
+		$this->refuseDelegatedSelfDecision(task: $task, requester: $requester);
+	}//end assertDecidable()
 
+	/**
+	 * Refuse the requester deciding their own approval.
+	 *
+	 * @param string $deciding  The deciding user.
+	 * @param string $requester The binding requester.
+	 *
+	 * @throws TaskSeparationOfDutiesException When the deciding user is the requester.
+	 *
+	 * @return void
+	 */
+	private static function refuseSelfDecision(string $deciding, string $requester): void {
 		if ($deciding === $requester) {
 			throw new TaskSeparationOfDutiesException(
 				message: sprintf(
@@ -92,9 +105,7 @@ class TaskSequenceDecisionGuard {
 				)
 			);
 		}
-
-		$this->refuseDelegatedSelfDecision(task: $task, requester: $requester);
-	}//end assertDecidable()
+	}//end refuseSelfDecision()
 
 	/**
 	 * Refuse a decision made on behalf of the requester: a delegated

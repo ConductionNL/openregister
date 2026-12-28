@@ -379,12 +379,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 				subject: new UnaryTestValue(value: self::PROBES[$column['type']], type: $column['type'])
 			);
 		} catch (DecisionEvaluationException $e) {
-			return sprintf(
-				'column "%s": the cell "%s" cannot be executed (%s)',
-				$column['name'],
-				$expression,
-				$e->getErrorCode()
-			);
+			return sprintf('column "%s": the cell "%s" cannot be executed (%s)', $column['name'], $expression, $e->getErrorCode());
 		}
 
 		return null;
