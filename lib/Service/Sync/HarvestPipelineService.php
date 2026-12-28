@@ -443,7 +443,8 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		$repeated = $this->collisions->repeatedStatus(item: $item);
 		if ($repeated !== null) {
-			$this->settleUnwritten(item: $item, status: $repeated, objectUuid: $item->trackedUuid());
+			$item->record->setObjectUuid($item->trackedUuid());
+			$this->settleUnwritten(item: $item, status: $repeated);
 			return self::SUMMARY_KEY_BY_STATUS[$repeated];
 		}
 
@@ -453,8 +454,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 
 		$item->record->setConflictReason($reason);
-		$decision = $this->collisionDecision(source: $target->source, item: $item);
-		return $this->settleCollision(source: $target->source, item: $item, decision: $decision, objectUuid: $localUuid);
+		return $this->settleCollision(item: $item, collision: new HarvestCollision(source: $target->source, objectUuid: $localUuid));
 	}//end importRecord()
 
 	/**
@@ -481,33 +481,50 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 * Settle a collision by the strategy's decision.
 	 *
 	 * Apply: the local object is updated (its previous state stays a version)
-	 * and the record is imported. Keep local: shadowed, payload kept. Defer:
-	 * conflict, payload kept for a person. Reject: rejected, payload cleared,
-	 * never linked.
+	 * and the record is imported. Any other decision settles the record
+	 * without a write (settleByDecision()).
 	 *
-	 * @param Source          $source     The source.
-	 * @param HarvestedRecord $item       The record being imported.
-	 * @param string          $decision   The resolver's decision.
-	 * @param string|null     $objectUuid The local object the collision concerns.
+	 * @param HarvestedRecord  $item      The record being imported, its conflict reason already set.
+	 * @param HarvestCollision $collision The source and the local object the collision concerns.
 	 *
 	 * @return string The summary counter.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
-	private function settleCollision(Source $source, HarvestedRecord $item, string $decision, ?string $objectUuid): string {
+	private function settleCollision(HarvestedRecord $item, HarvestCollision $collision): string {
+		$decision = $this->collisionDecision(source: $collision->source, item: $item);
 		if ($decision === SyncConflictResolver::APPLY_SOURCE) {
-			return $this->writer->writeAndSettle(source: $source, item: $item, objectUuid: $objectUuid);
+			return $this->writer->writeAndSettle(source: $collision->source, item: $item, objectUuid: $collision->objectUuid);
 		}
 
+		$item->record->setObjectUuid($collision->objectUuid);
+		return $this->settleByDecision(item: $item, decision: $decision);
+	}//end settleCollision()
+
+	/**
+	 * Settle a collided record that the decision does not write.
+	 *
+	 * Keep local: shadowed, payload kept. Defer: conflict, payload kept for a
+	 * person. Reject: rejected, payload cleared, never linked. Anything else
+	 * defers. The record already names the local object the collision concerns.
+	 *
+	 * @param HarvestedRecord $item     The record being imported.
+	 * @param string          $decision The resolver's decision.
+	 *
+	 * @return string The summary counter.
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 */
+	private function settleByDecision(HarvestedRecord $item, string $decision): string {
 		if ($decision === SyncConflictResolver::REJECT_SOURCE) {
 			$item->record->setRawData(null);
-			$objectUuid = null;
+			$item->record->setObjectUuid(null);
 		}
 
 		$status = (self::UNWRITTEN_STATUS_BY_DECISION[$decision] ?? SyncRecordStatus::CONFLICT);
-		$this->settleUnwritten(item: $item, status: $status, objectUuid: $objectUuid);
+		$this->settleUnwritten(item: $item, status: $status);
 		return self::SUMMARY_KEY_BY_STATUS[$status];
-	}//end settleCollision()
+	}//end settleByDecision()
 
 	/**
 	 * Map a fetched record and find the earlier tracking row for its external id.
@@ -518,12 +535,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 * @return HarvestedRecord The record with its mapped content, hash and earlier row
 	 */
 	private function harvested(SourceMapping $target, SyncRecord $record): HarvestedRecord {
-		$mapped = $this->writablePayload(
-			source: $target->source,
-			mapping: $target->mapping,
-			raw: ($record->getRawData() ?? []),
-			externalId: (string)$record->getExternalId()
-		);
+		$mapped = $this->writablePayload(target: $target, record: $record);
 
 		return new HarvestedRecord(
 			record: $record,
@@ -561,33 +573,35 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 * removed, and the provenance properties set after mapping so the mapping
 	 * cannot override them.
 	 *
-	 * @param Source               $source     The source.
-	 * @param Mapping|null         $mapping    The source's mapping (null: pass-through).
-	 * @param array<string, mixed> $raw        The raw item.
-	 * @param string               $externalId The item's external id.
+	 * @param SourceMapping $target The source and its mapping (null mapping: pass-through).
+	 * @param SyncRecord    $record The harvested record: its raw item and external id.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
-	public function writablePayload(Source $source, ?Mapping $mapping, array $raw, string $externalId): array {
-		$mapped = $this->applyMapping(mapping: $mapping, raw: $raw);
+	public function writablePayload(SourceMapping $target, SyncRecord $record): array {
+		$mapped = $this->applyMapping(mapping: $target->mapping, raw: ($record->getRawData() ?? []));
 
-		return HarvestSourceRules::guarded(source: $source, payload: $mapped, externalId: $externalId);
+		return HarvestSourceRules::guarded(
+			source: $target->source,
+			payload: $mapped,
+			externalId: (string)$record->getExternalId()
+		);
 	}//end writablePayload()
 
 	/**
 	 * Settle a record that was not written.
 	 *
-	 * @param HarvestedRecord $item       The record being imported.
-	 * @param string          $status     The new status.
-	 * @param string|null     $objectUuid The local object the record names (null: none).
+	 * The caller has already set the local object the record names (null: none).
+	 *
+	 * @param HarvestedRecord $item   The record being imported.
+	 * @param string          $status The new status.
 	 *
 	 * @return void
 	 */
-	private function settleUnwritten(HarvestedRecord $item, string $status, ?string $objectUuid): void {
+	private function settleUnwritten(HarvestedRecord $item, string $status): void {
 		$item->record->setContentHash($item->hash);
-		$item->record->setObjectUuid($objectUuid);
 		// No write: the last harvest write is still the one the previous record names.
 		$item->record->setLastAppliedAt($item->tracked?->getLastAppliedAt());
 		$this->syncRecordMapper->transitionStatus(record: $item->record, newStatus: $status);

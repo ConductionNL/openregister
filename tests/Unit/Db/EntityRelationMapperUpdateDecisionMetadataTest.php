@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Exception\CustomValidationException;
@@ -88,9 +89,8 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->db,
-					$this->auditTrailMapper,
+					new EntityRelationDecisionNotices($this->auditTrailMapper, new EntityEventPublisher(dispatcher: $this->eventDispatcher)),
 					$this->userSession,
-					new EntityEventPublisher(dispatcher: $this->eventDispatcher),
 					$this->logger,
 				]
 			)
@@ -710,7 +710,7 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 	public function testARelationThatIsNotTheRowIsReadByItsId(): void {
 		$row = new EntityRelation();
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
-			->setConstructorArgs([$this->db, $this->auditTrailMapper, $this->userSession, new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger])
+			->setConstructorArgs([$this->db, new EntityRelationDecisionNotices($this->auditTrailMapper, new EntityEventPublisher(dispatcher: $this->eventDispatcher)), $this->userSession, $this->logger])
 			->onlyMethods(['update', 'find'])
 			->getMock();
 		$mapper->expects($this->exactly(2))->method('find')->with(7)->willReturn($row);

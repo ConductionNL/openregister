@@ -86,7 +86,7 @@ final class FlowNodeInvoker {
 		}
 
 		$execute = [$node, 'execute'];
-		if ($this->form->takesObject(implementer: $node, method: 'execute', parameterClass: FlowNodeCall::class) === true) {
+		if ($this->form->takesObject(target: [$node, 'execute'], parameterClass: FlowNodeCall::class) === true) {
 			return $execute($call);
 		}
 

@@ -136,23 +136,26 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 	 */
 	public function backfill(): array {
 		$administrative = $this->markAdministrative();
+		$rest           = $this->connection->getQueryBuilder();
+		$rest->update(self::TABLE)
+			->set('category', $rest->createNamedParameter(AuditCategory::DOMAIN, IQueryBuilder::PARAM_STR))
+			->where($rest->expr()->isNull('category'));
+		$domain = $rest->executeStatement();
 
-		return [AuditCategory::ADMINISTRATIVE => $administrative, AuditCategory::DOMAIN => $this->markRestAsDomain()];
+		return [AuditCategory::ADMINISTRATIVE => $administrative, AuditCategory::DOMAIN => $domain];
 	}//end backfill()
 
 	/**
-	 * Mark every uncategorised row whose action has an administrative prefix as administrative.
+	 * Set `category` to administrative on every uncategorised row whose action has an administrative prefix.
 	 *
-	 * @return int The rows marked.
+	 * @return int The rows updated.
 	 */
 	private function markAdministrative(): int {
 		$qb   = $this->connection->getQueryBuilder();
 		$like = [];
 		foreach (AuditCategory::ADMINISTRATIVE_PREFIXES as $prefix) {
-			$like[] = $qb->expr()->like(
-				'action',
-				$qb->createNamedParameter($this->connection->escapeLikeParameter($prefix) . '%', IQueryBuilder::PARAM_STR)
-			);
+			$pattern = $this->connection->escapeLikeParameter($prefix) . '%';
+			$like[]  = $qb->expr()->like('action', $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR));
 		}
 
 		$qb->update(self::TABLE)
@@ -161,17 +164,4 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 			->andWhere($qb->expr()->orX(...$like));
 		return $qb->executeStatement();
 	}//end markAdministrative()
-
-	/**
-	 * Mark every row that is still uncategorised as domain.
-	 *
-	 * @return int The rows marked.
-	 */
-	private function markRestAsDomain(): int {
-		$rest = $this->connection->getQueryBuilder();
-		$rest->update(self::TABLE)
-			->set('category', $rest->createNamedParameter(AuditCategory::DOMAIN, IQueryBuilder::PARAM_STR))
-			->where($rest->expr()->isNull('category'));
-		return $rest->executeStatement();
-	}//end markRestAsDomain()
 }//end class

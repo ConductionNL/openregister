@@ -198,14 +198,10 @@ class PdfTextReplacer {
 	 * @return array{0: mixed, 1: array<string, mixed>} The `structurePreservation` block and the replace stats.
 	 */
 	private function replaceMeasured(PDFDoc $doc, RedactionPlan $plan): array {
-		$tagCountBefore = $this->structureMeter->tagCount(doc: $doc);
-		$stats          = $this->replaceText(doc: $doc, substitutions: $plan->substitutions);
-		$structure      = $this->structureMeter->attestReplaced(
-			doc: $doc,
-			rawOption: $plan->preserveStructure,
-			tagCountBefore: $tagCountBefore,
-			streamsModified: (int)($stats['streams_modified'] ?? 0)
-		);
+		$before    = $this->structureMeter->baseline(doc: $doc, preserveStructure: $plan->preserveStructure);
+		$stats     = $this->replaceText(doc: $doc, substitutions: $plan->substitutions);
+		$structure = $this->structureMeter->measureReplaced(doc: $doc, before: $before)
+			->attest(streamsModified: (int)($stats['streams_modified'] ?? 0));
 
 		return [$structure, $stats];
 	}//end replaceMeasured()

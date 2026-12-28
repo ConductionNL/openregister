@@ -1,0 +1,132 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "message_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "conversation_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "agent_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "user_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "organisation": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "comment": "positive or negative"
+            }
+        ],
+        "comment": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "Optional user comment about the feedback"
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ]
+    },
+    "indexes": {
+        "openregister_feedback_uuid": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "openregister_feedback_message": [
+            [
+                "message_id"
+            ],
+            false
+        ],
+        "openregister_feedback_conv": [
+            [
+                "conversation_id"
+            ],
+            false
+        ],
+        "openregister_feedback_agent": [
+            [
+                "agent_id"
+            ],
+            false
+        ],
+        "openregister_feedback_user": [
+            [
+                "user_id"
+            ],
+            false
+        ],
+        "openregister_feedback_org": [
+            [
+                "organisation"
+            ],
+            false
+        ],
+        "openregister_feedback_type": [
+            [
+                "type"
+            ],
+            false
+        ],
+        "openregister_feedback_msg_user": [
+            [
+                "message_id",
+                "user_id"
+            ],
+            false
+        ]
+    }
+}

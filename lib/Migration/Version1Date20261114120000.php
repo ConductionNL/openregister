@@ -81,12 +81,18 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 		 * @var ISchemaWrapper $schema
 		 */
 
-		$schema   = $schemaClosure();
-		$previews = $this->extendPreviews(schema: $schema);
-		$rows     = $schema->hasTable(self::ROWS) === true
-			&& $this->addMissingColumns(table: $schema->getTable(self::ROWS), columns: self::ROW_COLUMNS) === true;
+		$schema = $schemaClosure();
+		$changed = in_array(
+			true,
+			[
+				$this->extendPreviews(schema: $schema),
+				$schema->hasTable(self::ROWS) === true
+					&& $this->addMissingColumns(table: $schema->getTable(self::ROWS), columns: self::ROW_COLUMNS) === true,
+			],
+			true
+		);
 
-		if ($previews === true || $rows === true) {
+		if ($changed === true) {
 			$output->info('Added the import run lineage, prune mark, submitted row and row outcome columns');
 		}
 
@@ -107,6 +113,7 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 
 		$table   = $schema->getTable(self::PREVIEWS);
 		$changed = $this->addCauseRun(table: $table);
+
 		if ($table->hasColumn('rows_pruned_at') === false) {
 			$table->addColumn('rows_pruned_at', Types::DATETIME, ['notnull' => false]);
 			$changed = true;
@@ -116,13 +123,13 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 	}//end extendPreviews()
 
 	/**
-	 * Add the run that caused a preview, with its index, when it is missing.
+	 * Add the cause_run column and its index, when the column is missing.
 	 *
-	 * @param object $table The previews table (ITable or Doctrine Table).
+	 * @param mixed $table The previews table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
 	 *
-	 * @return bool True when the column was added.
+	 * @return bool Whether the column was added.
 	 */
-	private function addCauseRun(object $table): bool {
+	private function addCauseRun($table): bool {
 		if ($table->hasColumn('cause_run') === true) {
 			return false;
 		}

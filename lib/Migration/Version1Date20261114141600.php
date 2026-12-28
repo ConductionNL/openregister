@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -29,18 +29,13 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * Create the `openregister_foreign_ids` table.
  */
 class Version1Date20261114141600 extends TargetedMigrationStep {
-
-	/**
-	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
-	 * and its indexes (name => [columns, unique]). The primary key is `id`.
-	 */
-	private const TABLE_FILE = __DIR__ . '/foreign-ids-table.json';
 	/**
 	 * Change the database schema.
 	 *
@@ -50,21 +45,44 @@ class Version1Date20261114141600 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null when no change.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+		/*
+		 * @var ISchemaWrapper $schema
+		 */
+
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_foreign_ids') === true) {
 			return $schema;
 		}
 
-		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
-		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
-		$blueprint->createIn(schema: $schema, tableName: 'openregister_foreign_ids');
+		$table = $schema->createTable('openregister_foreign_ids');
+		$this->addColumns(table: $table);
+
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['issuer', 'value'], 'idx_or_fid_issuer_value');
+		$table->addIndex(['object_uuid'], 'idx_or_fid_object');
+
 		$output->info('Created openregister_foreign_ids table');
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the columns of openregister_foreign_ids.
+	 *
+	 * @param mixed $table The new table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 *
+	 * @return void
+	 */
+	private function addColumns($table): void {
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
+		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('issuer', Types::STRING, ['notnull' => true, 'length' => 128]);
+		$table->addColumn('value', Types::STRING, ['notnull' => true, 'length' => 191]);
+		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
+	}//end addColumns()
 }//end class

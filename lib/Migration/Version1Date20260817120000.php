@@ -49,6 +49,26 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260817120000 extends SimpleMigrationStep {
 	/**
+	 * The new column: not null, off by default.
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => true,
+		'default' => false,
+		'comment' => 'Whether a schema-scoped Smart Picker provider is functionally active for this schema',
+	];
+
+	/**
+	 * What the migration says once the column is added, in order.
+	 */
+	private const ADDED_LINES = [
+		'✅ Added smart_picker_enabled column with default value false',
+		'🎯 This enables per-schema Smart Picker provider gating:',
+		'   • smart_picker_enabled = true  → schema-scoped Smart Picker provider is active',
+		'   • smart_picker_enabled = false → schema-scoped Smart Picker provider is functionally inert',
+		'🚀 Existing schemas default to false — opt-in, unlike the searchable flag!',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $connection Database connection
@@ -76,38 +96,34 @@ class Version1Date20260817120000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		$output->info(message: '🔧 Adding smart_picker_enabled column to schemas table...');
-
-		if ($schema->hasTable('openregister_schemas') === true) {
-			$table = $schema->getTable('openregister_schemas');
-
-			if ($table->hasColumn('smart_picker_enabled') === false) {
-				$table->addColumn(
-					'smart_picker_enabled',
-					Types::BOOLEAN,
-					[
-						'notnull' => true,
-						'default' => false,
-						'comment' => 'Whether a schema-scoped Smart Picker provider is functionally active for this schema',
-					]
-				);
-
-				$output->info(message: '✅ Added smart_picker_enabled column with default value false');
-				$output->info('🎯 This enables per-schema Smart Picker provider gating:');
-				$output->info(message: '   • smart_picker_enabled = true  → schema-scoped Smart Picker provider is active');
-				$output->info(message: '   • smart_picker_enabled = false → schema-scoped Smart Picker provider is functionally inert');
-				$output->info(message: '🚀 Existing schemas default to false — opt-in, unlike the searchable flag!');
-
-				return $schema;
-			}
-
-			$output->info(message: 'ℹ️  smart_picker_enabled column already exists, skipping...');
+		if ($schema->hasTable('openregister_schemas') === false) {
+			$output->info(message: '⚠️  Schemas table not found, skipping smart_picker_enabled column addition');
 			return $schema;
-		}//end if
+		}
 
-		$output->info(message: '⚠️  Schemas table not found, skipping smart_picker_enabled column addition');
-
+		$this->addSmartPickerColumn(table: $schema->getTable('openregister_schemas'), output: $output);
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the smart_picker_enabled column, off by default, unless the table already has it.
+	 *
+	 * @param object  $table  The schemas table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addSmartPickerColumn(object $table, IOutput $output): void {
+		if ($table->hasColumn('smart_picker_enabled') === true) {
+			$output->info(message: 'ℹ️  smart_picker_enabled column already exists, skipping...');
+			return;
+		}
+
+		$table->addColumn('smart_picker_enabled', Types::BOOLEAN, self::COLUMN_OPTIONS);
+		foreach (self::ADDED_LINES as $line) {
+			$output->info(message: $line);
+		}
+	}//end addSmartPickerColumn()
 
 	/**
 	 * Ensure all existing schemas have smart_picker_enabled set to false
@@ -126,25 +142,37 @@ class Version1Date20260817120000 extends SimpleMigrationStep {
 		// constraint, all existing records should already have
 		// smart_picker_enabled = 0.
 		try {
-			$sql = 'SELECT COUNT(*) as total FROM `oc_openregister_schemas`';
-			$result = $this->connection->executeQuery($sql);
-			$row = $result->fetch();
-			$totalSchemas = $row['total'] ?? 0;
-
-			if ($totalSchemas > 0) {
-				$schemaMsg = "Found {$totalSchemas} existing schemas - all automatically set to smart_picker_enabled=false";
-				$output->info(message: $schemaMsg);
-			}
-
-			if ($totalSchemas === 0) {
-				$output->info(message: 'ℹ️  No existing schemas found - ready for new schemas with Smart Picker gating');
-			}
-
-			$output->info(message: '🎯 All schemas are now properly configured for schema-scoped Smart Picker gating');
+			$this->reportSchemaCount(output: $output);
 		} catch (\Exception $e) {
 			$output->info('❌ Failed to verify schemas: ' . $e->getMessage());
 			$output->info(message: '⚠️  This may indicate an issue with the smart_picker_enabled column');
 			$output->info('💡 Manual check: SELECT smart_picker_enabled FROM oc_openregister_schemas LIMIT 1');
 		}//end try
 	}//end postSchemaChange()
+
+	/**
+	 * Count the existing schemas and say what the new column means for them.
+	 *
+	 * The database may return the count as a string, and a string '0' matches neither branch.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When the count query fails; postSchemaChange() reports it.
+	 */
+	private function reportSchemaCount(IOutput $output): void {
+		$result       = $this->connection->executeQuery('SELECT COUNT(*) as total FROM `oc_openregister_schemas`');
+		$row          = $result->fetch();
+		$totalSchemas = $row['total'] ?? 0;
+		if ($totalSchemas > 0) {
+			$output->info(message: "Found {$totalSchemas} existing schemas - all automatically set to smart_picker_enabled=false");
+		}
+
+		if ($totalSchemas === 0) {
+			$output->info(message: 'ℹ️  No existing schemas found - ready for new schemas with Smart Picker gating');
+		}
+
+		$output->info(message: '🎯 All schemas are now properly configured for schema-scoped Smart Picker gating');
+	}//end reportSchemaCount()
 }//end class

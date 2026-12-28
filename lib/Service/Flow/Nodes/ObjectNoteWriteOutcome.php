@@ -73,7 +73,8 @@ final class ObjectNoteWriteOutcome {
 			$reason = $note['reason'];
 		}
 
-		$json[FlowWriteOutcomes::ITEM_KEY] = (new FlowWriteOutcomes())->record(outcome: $outcome, error: $reason);
+		$outcomes = new FlowWriteOutcomes();
+		$json[FlowWriteOutcomes::ITEM_KEY] = $outcomes->withError(record: $outcomes->record(outcome: $outcome), error: $reason);
 		$item[FlowItems::JSON] = $json;
 
 		return $item;

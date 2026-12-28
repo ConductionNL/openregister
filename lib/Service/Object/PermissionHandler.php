@@ -1146,7 +1146,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return string|null The refusal, naming the requirement and its scope.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorRefusal(PermissionAsk $ask): ?string {
 		if ($ask->action !== 'read') {
@@ -1455,7 +1455,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		$evaluator = $this->ruleEvaluator();
 		if ($evaluator->refusesAnonymousWrite(authorization: $check->authorization, action: $check->action) === true) {
-			$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: true);
+			$this->recordAnonymousRefusal(check: $check, failClosedWrite: true);
 			return false;
 		}
 
@@ -1463,7 +1463,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return true;
 		}
 
-		$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: false);
+		$this->recordAnonymousRefusal(check: $check, failClosedWrite: false);
 		return false;
 	}//end anonymousVerdict()
 
@@ -1556,17 +1556,18 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * can tell "no authorization block names this verb" (`no-rule`) from "a rule names
 	 * the verb and does not admit `public`" (`rule-refused`). `failClosedWrite` says the
 	 * anonymous write default (#1955) decided it rather than the read rules. A list that
-	 * refuses many rows records one line, keyed through the shared evaluator.
+	 * refuses many rows records one line: the evaluator keeps the per-request memory in
+	 * static state, so the fresh instance this method takes remembers every earlier refusal.
 	 *
-	 * @param AuthorizationRuleEvaluator $evaluator       The evaluator holding the per-request memory.
-	 * @param PermissionCheck            $check           The refused check.
-	 * @param bool                       $failClosedWrite Whether the anonymous write default refused it.
+	 * @param PermissionCheck $check           The refused check.
+	 * @param bool            $failClosedWrite Whether the anonymous write default refused it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
-	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
+	private function recordAnonymousRefusal(PermissionCheck $check, bool $failClosedWrite): void {
+		$evaluator     = $this->ruleEvaluator();
 		$authorization = $check->authorization;
 		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $authorization, userId: null) === true) {
 			$this->recordDefaultRefusal(evaluator: $evaluator, check: $check);

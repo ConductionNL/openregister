@@ -107,10 +107,10 @@ class JurisdictionPatternSets {
 		}
 
 		if ($isRegex === true) {
-			$entities = self::without(entities: $entities, covered: $found, type: EntityVocabulary::ENTITY_TYPE_PHONE);
+			$entities = self::withoutOverlappingPhones(entities: $entities, covered: $found);
 		}
 
-		return array_merge(array_values($entities), self::without(entities: $found, covered: $entities, type: null));
+		return array_merge(array_values($entities), self::withoutOverlaps(entities: $found, covered: $entities));
 	}//end merge()
 
 	/**
@@ -175,23 +175,39 @@ class JurisdictionPatternSets {
 	}//end set()
 
 	/**
-	 * The entities (of one type, or of any type when null) that overlap none of the covered spans.
+	 * The entities that overlap none of the covered spans.
 	 *
 	 * @param array<int, array<string, mixed>> $entities The entities filtered.
 	 * @param array<int, array<string, mixed>> $covered  The entities whose spans win.
-	 * @param string|null                      $type     Only entities of this type are dropped; null drops any.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function without(array $entities, array $covered, ?string $type): array {
+	private static function withoutOverlaps(array $entities, array $covered): array {
 		return array_values(
 			array_filter(
 				$entities,
-				static fn (array $entity): bool => ($type !== null && $entity['type'] !== $type)
+				static fn (array $entity): bool => self::overlapsAny(entity: $entity, covered: $covered) === false
+			)
+		);
+	}//end withoutOverlaps()
+
+	/**
+	 * The entities without the phone numbers that overlap a covered span; other types are all kept.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The entities filtered.
+	 * @param array<int, array<string, mixed>> $covered  The entities whose spans win.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function withoutOverlappingPhones(array $entities, array $covered): array {
+		return array_values(
+			array_filter(
+				$entities,
+				static fn (array $entity): bool => $entity['type'] !== EntityVocabulary::ENTITY_TYPE_PHONE
 					|| self::overlapsAny(entity: $entity, covered: $covered) === false
 			)
 		);
-	}//end without()
+	}//end withoutOverlappingPhones()
 
 	/**
 	 * Whether an entity's span overlaps any covered span.
