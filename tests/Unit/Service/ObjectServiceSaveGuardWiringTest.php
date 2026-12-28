@@ -22,6 +22,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -80,6 +81,7 @@ class ObjectServiceSaveGuardWiringTest extends TestCase {
 		(new ReflectionProperty(ObjectService::class, 'logger'))->setValue($service, $this->createMock(LoggerInterface::class));
 		(new ReflectionProperty(ObjectService::class, 'saveHandler'))->setValue($service, $handler);
 		(new ReflectionProperty(ObjectService::class, 'dateTimeNormalizer'))->setValue($service, $this->createMock(DateTimeNormalizer::class));
+		(new ReflectionProperty(ObjectService::class, 'container'))->setValue($service, $this->createMock(IAppContainer::class));
 
 		return (new ReflectionMethod(ObjectService::class, 'prepareObjectForSave'))
 			->invoke($service, $object, ['uuid' => null, 'isCreate' => true]);

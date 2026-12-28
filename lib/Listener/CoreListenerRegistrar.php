@@ -57,6 +57,8 @@ use InvalidArgumentException;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every listener
  *   and every event it subscribes to; that coupling is what it is for.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Each listener position is its own public slot,
+ *   called by the registrar that owns the ordered list.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -117,6 +119,8 @@ final class CoreListenerRegistrar {
 		'uniqueConstraints' => [
 			[ObjectCreatingEvent::class, UniqueConstraintListener::class],
 			[ObjectUpdatingEvent::class, UniqueConstraintListener::class],
+			[ObjectCreatingEvent::class, WriteValidationMetadataListener::class],
+			[ObjectUpdatingEvent::class, WriteValidationMetadataListener::class],
 		],
 		// A register's share into Files follows its filesShare switch at once, not only at the daily reconcile.
 		'registerFilesShare' => [[RegisterUpdatedEvent::class, RegisterFilesShareListener::class]],

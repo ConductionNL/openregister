@@ -200,6 +200,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "gen-2",
@@ -270,6 +276,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -542,6 +554,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -572,6 +590,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -890,6 +914,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-new",
@@ -958,6 +988,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -1273,6 +1309,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "chosen-2",
@@ -1342,6 +1384,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -1700,6 +1748,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -1730,6 +1784,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -2058,6 +2118,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-2",
@@ -2148,6 +2214,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -2290,16 +2362,8 @@
         }
     },
     "contact and reference fail": {
-        "result": {
-            "entity": "created-1",
-            "data": {
-                "id": "created-1",
-                "title": "x",
-                "always": 1,
-                "expression": 1,
-                "seeded": 1
-            }
-        },
+        "threw": "Exception",
+        "message": "references down",
         "calls": [
             [
                 "logger.debug",
@@ -2414,98 +2478,9 @@
                 ]
             ],
             [
-                "saveHandler.clearAllCaches",
-                []
-            ],
-            [
-                "saveHandler.saveObject",
-                [
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    {
-                        "title": "x",
-                        "always": 1,
-                        "expression": 1,
-                        "seeded": 1
-                    },
-                    null,
-                    true,
-                    true,
-                    true,
-                    false,
-                    true,
-                    null,
-                    null,
-                    false,
-                    false,
-                    false,
-                    null
-                ]
-            ],
-            [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
-                ]
-            ],
-            [
-                "logger.warning",
-                [
-                    "[ObjectService] Skipped contact-match cache invalidation: invalidation failed",
-                    {
-                        "exception": "contacts down",
-                        "uuid": "created-1",
-                        "register": 4,
-                        "schema": 9
-                    }
-                ]
-            ],
-            [
-                "container.get",
-                [
-                    "OCP\\Collaboration\\Reference\\IReferenceManager"
-                ]
-            ],
-            [
-                "logger.warning",
-                [
-                    "[ObjectService] Skipped Smart Picker cache invalidation: invalidation failed",
-                    {
-                        "exception": "references down",
-                        "uuid": "created-1",
-                        "register": 4,
-                        "schema": 9
-                    }
-                ]
-            ],
-            [
-                "render.renderEntity",
-                [
-                    {
-                        "entity": "created-1",
-                        "data": {
-                            "id": "created-1",
-                            "title": "x",
-                            "always": 1,
-                            "expression": 1,
-                            "seeded": 1
-                        }
-                    },
-                    [],
-                    0,
-                    [],
-                    [],
-                    [],
-                    null,
-                    null,
-                    [],
-                    [],
-                    true,
-                    true
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ]
         ],
@@ -2640,6 +2615,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -2670,6 +2651,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -2956,6 +2943,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -2987,6 +2980,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -3296,6 +3295,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "chosen-1",
@@ -3365,6 +3370,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -3631,6 +3642,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "gen-1",
@@ -3701,6 +3718,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -3979,6 +4002,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "gen-1",
@@ -4050,6 +4079,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -4325,6 +4360,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -4355,6 +4396,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -4653,6 +4700,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-9",
@@ -4746,6 +4799,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -5028,6 +5087,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-1",
@@ -5122,6 +5187,12 @@
                     true,
                     true,
                     "portal:abc"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -5390,6 +5461,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "gen-1",
@@ -5460,6 +5537,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -5764,6 +5847,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-1",
@@ -5854,6 +5943,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -6120,6 +6215,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "gen-3",
@@ -6190,6 +6291,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -6819,6 +6926,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -6849,6 +6962,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -7121,6 +7240,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -7151,6 +7276,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -7562,6 +7693,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
@@ -7632,6 +7769,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -7906,6 +8049,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
@@ -7994,6 +8143,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -8249,6 +8404,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
@@ -8331,6 +8492,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -8452,16 +8619,8 @@
         }
     },
     "reference cache fails": {
-        "result": {
-            "entity": "created-1",
-            "data": {
-                "id": "created-1",
-                "title": "x",
-                "always": 1,
-                "expression": 1,
-                "seeded": 1
-            }
-        },
+        "threw": "Exception",
+        "message": "references down",
         "calls": [
             [
                 "logger.debug",
@@ -8576,98 +8735,9 @@
                 ]
             ],
             [
-                "saveHandler.clearAllCaches",
-                []
-            ],
-            [
-                "saveHandler.saveObject",
-                [
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    {
-                        "title": "x",
-                        "always": 1,
-                        "expression": 1,
-                        "seeded": 1
-                    },
-                    null,
-                    true,
-                    true,
-                    true,
-                    false,
-                    true,
-                    null,
-                    null,
-                    false,
-                    false,
-                    false,
-                    null
-                ]
-            ],
-            [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
-                ]
-            ],
-            [
-                "contacts.invalidateCacheForObject",
-                [
-                    {
-                        "id": "created-1",
-                        "title": "x",
-                        "always": 1,
-                        "expression": 1,
-                        "seeded": 1
-                    }
-                ]
-            ],
-            [
-                "container.get",
-                [
-                    "OCP\\Collaboration\\Reference\\IReferenceManager"
-                ]
-            ],
-            [
-                "logger.warning",
-                [
-                    "[ObjectService] Skipped Smart Picker cache invalidation: invalidation failed",
-                    {
-                        "exception": "references down",
-                        "uuid": "created-1",
-                        "register": 4,
-                        "schema": 9
-                    }
-                ]
-            ],
-            [
-                "render.renderEntity",
-                [
-                    {
-                        "entity": "created-1",
-                        "data": {
-                            "id": "created-1",
-                            "title": "x",
-                            "always": 1,
-                            "expression": 1,
-                            "seeded": 1
-                        }
-                    },
-                    [],
-                    0,
-                    [],
-                    [],
-                    [],
-                    null,
-                    null,
-                    [],
-                    [],
-                    true,
-                    true
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ]
         ],
@@ -8794,6 +8864,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -8824,6 +8900,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -9088,6 +9170,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -9118,6 +9206,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ]
         ],
@@ -9248,6 +9342,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -9278,6 +9378,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -9482,6 +9588,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -9512,6 +9624,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -9827,6 +9945,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "sid-1",
@@ -9898,6 +10022,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -10155,6 +10285,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -10185,6 +10321,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -10551,6 +10693,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -10585,6 +10733,12 @@
                     false,
                     null,
                     "org-share"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -10882,6 +11036,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-1",
@@ -10970,6 +11130,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -11255,6 +11421,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "objectMapper.find",
                 [
                     "u-1",
@@ -11348,6 +11520,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
@@ -11726,6 +11904,12 @@
                 ]
             ],
             [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
+                ]
+            ],
+            [
                 "saveHandler.clearAllCaches",
                 []
             ],
@@ -11757,6 +11941,12 @@
                     false,
                     false,
                     null
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\Object\\WriteValidatorPipeline"
                 ]
             ],
             [
