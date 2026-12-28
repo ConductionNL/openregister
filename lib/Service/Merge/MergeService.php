@@ -1295,7 +1295,10 @@ class MergeService implements ObjectMergerInterface {
 
 		$moves = [];
 		foreach ($this->heldReverseFkSources(run: $run, descriptor: $descriptor) as $object) {
-			$move = $this->repointSource(run: $run, object: $object, referenceField: $descriptor['referenceField']);
+			$move = $this->repointSource(
+				run: $run,
+				source: ['object' => $object, 'referenceField' => $descriptor['referenceField']]
+			);
 			if ($move !== null) {
 				$moves[] = $move;
 			}
@@ -1307,14 +1310,15 @@ class MergeService implements ObjectMergerInterface {
 	/**
 	 * Point one source object's back-reference at the survivor and save it.
 	 *
-	 * @param MergeRun     $run            The merge.
-	 * @param ObjectEntity $object         The source object.
-	 * @param string       $referenceField Its back-reference field.
+	 * @param MergeRun                                              $run    The merge.
+	 * @param array{object: ObjectEntity, referenceField: string} $source The source object and its back-reference field.
 	 *
 	 * @return array{sourceUuid: string, referenceField: string, prior: string}|null The move, or null when the save failed.
 	 */
-	private function repointSource(MergeRun $run, ObjectEntity $object, string $referenceField): ?array {
-		$data = self::normaliseRoundTripDates(data: $object->getObject());
+	private function repointSource(MergeRun $run, array $source): ?array {
+		$object         = $source['object'];
+		$referenceField = $source['referenceField'];
+		$data           = self::normaliseRoundTripDates(data: $object->getObject());
 		$data[$referenceField] = $run->instruction->into;
 		$object->setObject($data);
 		if ($this->saveMovedSource(object: $object) === false) {
