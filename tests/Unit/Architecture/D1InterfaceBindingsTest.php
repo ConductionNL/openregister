@@ -174,7 +174,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 */
 	public function testContractBindingsBindsNoDbClass(): void {
 		$dbClasses = array_filter(
-			ContractBindings::BINDINGS,
+			ContractBindings::bindings(),
 			static fn (string $class): bool => str_starts_with($class, 'OCA\\OpenRegister\\Db\\')
 		);
 
