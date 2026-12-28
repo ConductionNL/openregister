@@ -52,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/specs/schema-import/spec.md
  */
-class ShippedConfigurationGuard {
+class ShippedConfigurationGuard implements ShippedConfigurationGuardInterface {
 
 	/**
 	 * The audit action a deliberate reset carries.
