@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\HandoffException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -61,11 +62,12 @@ class HandoffAggregateServiceTest extends TestCase {
 	/**
 	 * The service over a source schema with one aggregate handoff and a provider that binds the payload.
 	 *
-	 * @param bool $providerHoldsKey Whether the provider already holds every idempotency key.
+	 * @param bool                       $providerHoldsKey Whether the provider already holds every idempotency key.
+	 * @param ObjectAccessInterface|null $access           The permission check; a permissive mock when null.
 	 *
 	 * @return HandoffAggregateService
 	 */
-	private function service(bool $providerHoldsKey=false): HandoffAggregateService {
+	private function service(bool $providerHoldsKey=false, ?ObjectAccessInterface $access=null): HandoffAggregateService {
 		$source = new Schema();
 		$source->setConfiguration(
 			[
@@ -123,7 +125,7 @@ class HandoffAggregateServiceTest extends TestCase {
 				objectService: $this->objectService,
 				schemaMapper: $schemas,
 				objectMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
-				permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class),
+				permissionHandler: ($access ?? $this->createMock(originalClassName: ObjectAccessInterface::class)),
 			),
 			providers: new HandoffProviders(semanticTypeResolver: $resolver, mappingEvaluator: new HandoffMappingEvaluator()),
 		);
@@ -188,6 +190,33 @@ class HandoffAggregateServiceTest extends TestCase {
 		self::assertSame(expected: [], actual: array_values(array: $targets));
 		self::assertSame(expected: ['synced', 'synced'], actual: array_column(array: $results, column_key: 'status'));
 	}//end testAHeldKeyCreatesNoSecondTarget()
+
+	/**
+	 * The caller needs create permission on the provider schema; without it nothing is read, written or created.
+	 *
+	 * @return void
+	 */
+	public function testACallerWithoutCreatePermissionOnTheProviderChangesNothing(): void {
+		$asked  = null;
+		$access = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$access->expects($this->once())->method('checkPermission')->willReturnCallback(
+			static function (mixed $schema, string $action) use (&$asked): void {
+				$asked = [$schema->getId(), $action];
+				throw new NotAuthorizedException(message: 'no create');
+			}
+		);
+		$service = $this->service(access: $access);
+		$this->objectService->expects($this->never())->method('findAll');
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		try {
+			$service->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+			self::fail(message: 'A caller without create permission must be refused.');
+		} catch (NotAuthorizedException) {
+			self::assertSame(expected: [7, 'create'], actual: $asked);
+			self::assertSame(expected: [], actual: $this->saves);
+		}
+	}//end testACallerWithoutCreatePermissionOnTheProviderChangesNothing()
 
 	/**
 	 * An entry that is not declared, or declares no aggregate, is refused.
