@@ -1284,3 +1284,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T08:38:03Z rc-1 run-end 35m reason:other: claim lock push lost the race 3 times on thematiq#3742; review queue held by another worker; priority PRs all waiting on runners or other accounts stories:none
 2026-12-28T08:45:16Z rc-7 end ConductionNL/stackiq#3284 PR #3465 merges main into feature/refactoring (25 test conflicts); stackiq#3453, humaniq#1960, humaniq#1956 conflicts resolved and handed back FIXED; follow-up story shillinq#4925 (draft)
 - 2026-12-28T08:45:16Z rc-7 run-end 42m reason:other: 45-minute budget used; review queue empty at last look stories:ConductionNL/shillinq#4906,ConductionNL/stackiq#3284,ConductionNL/integriq#5665,ConductionNL/shillinq#4925
+2026-12-28T08:50:47Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
