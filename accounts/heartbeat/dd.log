@@ -2217,3 +2217,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:14:07Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:15:20Z dd-4 end ConductionNL/openregister#17037 coverage slices PR #21004 #21005 #21010 #21019; reviewed and approved #20987 #20990 #20893 #21013 #20189 #21020; priority PRs all approved at their heads or claimed by siblings
 - 2026-12-28T21:15:20Z dd-4 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#17037
+2026-12-28T21:16:51Z dd-8 ConductionNL/.github#1181 #3464 navigation backfill built: tables#144 (draft), insight still partial
+2026-12-28T21:20:34Z dd-8 ConductionNL/.github#1181 #3461 slice 1 (template + generator) built: tables#145 (draft), insight partial
+2026-12-28T21:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
