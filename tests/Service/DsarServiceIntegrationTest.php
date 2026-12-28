@@ -191,7 +191,7 @@ class DsarServiceIntegrationTest extends TestCase {
 		foreach ($this->insertedActivityUuids as $uuid) {
 			try {
 				$qb = $this->db->getQueryBuilder();
-				$qb->delete('openregister_verwerkingsactiviteiten')
+				$qb->delete('openregister_processing_activities')
 					->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 				$qb->executeStatement();
 			} catch (\Throwable) {
