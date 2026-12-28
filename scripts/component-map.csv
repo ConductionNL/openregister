@@ -41,7 +41,7 @@ AppHost/Observability/Source/TableCountQuery.php,110,AppHost,Platform,Platform/A
 AppHost/Observability/Source/TableMetricSource.php,134,AppHost,Platform,Platform/AppHost/Observability/Source/TableMetricSource.php,1,,Integrations
 AppHost/ObservabilityRegistrar.php,136,AppHost,Platform,Platform/AppHost/ObservabilityRegistrar.php,0,,Integrations
 AppHost/Reference/AbstractSchemaReferenceProvider.php,131,AppHost,Platform,Platform/AppHost/Reference/AbstractSchemaReferenceProvider.php,0,,Integrations
-AppHost/Repair/GenericInitializeActions.php,85,AppHost,Platform,Platform/AppHost/Repair/GenericInitializeActions.php,8,,Integrations
+AppHost/Repair/GenericInitializeActions.php,85,AppHost,Platform,Platform/AppHost/Repair/GenericInitializeActions.php,8,,Platform
 AppHost/Repair/GenericInitializeSettings.php,118,AppHost,Platform,Platform/AppHost/Repair/GenericInitializeSettings.php,1,,Integrations
 AppHost/Routes.php,114,AppHost,Platform,Platform/AppHost/Routes.php,48,,Integrations
 AppHost/Scheduling/CronScheduleEvaluator.php,24,AppHost,Platform,Platform/AppHost/Scheduling/CronScheduleEvaluator.php,0,,Integrations

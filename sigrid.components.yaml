@@ -3726,7 +3726,8 @@ components:
       - ".*/lib/AppHost/Observability/StorageHealthChecks[.]php"
       - ".*/lib/AppHost/Observability/Source/[^/]*"
       - ".*/lib/AppHost/Reference/[^/]*"
-      - ".*/lib/AppHost/Repair/[^/]*"
+      - ".*/lib/AppHost/Repair/CredentialOnboarding[.]php"
+      - ".*/lib/AppHost/Repair/GenericInitializeSettings[.]php"
       - ".*/lib/AppHost/Scheduling/CronScheduleEvaluator[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleActionNodes[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleManifest[.]php"
@@ -4792,6 +4793,7 @@ components:
       - ".*/lib/Service/Notification/ReferencedAddressResolver[.]php"
   - name: Platform
     include:
+      - ".*/lib/AppHost/Repair/GenericInitializeActions[.]php"
       - ".*/lib/AppInfo/[^/]*"
       - ".*/lib/Capabilities/[^/]*"
       - ".*/lib/Collaboration/[^/]*"

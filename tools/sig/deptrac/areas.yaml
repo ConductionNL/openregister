@@ -7428,7 +7428,9 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Reference/[^/]*$'
         - type: directory
-          value: 'lib/AppHost/Repair/[^/]*$'
+          value: 'lib/AppHost/Repair/CredentialOnboarding[.]php$'
+        - type: directory
+          value: 'lib/AppHost/Repair/GenericInitializeSettings[.]php$'
         - type: directory
           value: 'lib/AppHost/Scheduling/CronScheduleEvaluator[.]php$'
         - type: directory
@@ -9551,6 +9553,8 @@ deptrac:
           value: 'lib/Service/Notification/ReferencedAddressResolver[.]php$'
     - name: Platform
       collectors:
+        - type: directory
+          value: 'lib/AppHost/Repair/GenericInitializeActions[.]php$'
         - type: directory
           value: 'lib/AppInfo/[^/]*$'
         - type: directory
