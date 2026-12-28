@@ -392,3 +392,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T11:20:07Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:19:43Z cb-5 end stackiq#3476 approved; stackiq#3471 closed as superseded
 - 2026-12-28T11:19:43Z cb-5 run-end 20m reason:other: review queue empty after one review, the remaining ready stories were opus-only, held by siblings or already covered by open PRs stories:stackiq#3476,stackiq#3462
+2026-12-28T11:27:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
