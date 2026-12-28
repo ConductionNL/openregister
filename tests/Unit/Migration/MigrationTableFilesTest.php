@@ -12,9 +12,9 @@ use OCP\DB\Types;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The text-extraction, approval, conversation and contact-link migrations keep their tables in JSON files beside
- * them. Each file holds the tables in creation order, every column as [type, options] and every index as
- * [columns, unique], with the values the migrations held as constants before.
+ * Migrations keep their tables, column lists, renames and summary lines in JSON files beside them. Each file holds
+ * them in the shape and order the migration used as constants before: tables in creation order, columns as
+ * [type, options] or [name, type, options], indexes as [columns, unique] or name => column.
  *
  * @covers \OCA\OpenRegister\Migration\MigrationData
  *
@@ -116,5 +116,90 @@ class MigrationTableFilesTest extends TestCase {
 		}
 
 		$this->assertSame(['type' => Types::STRING, 'options' => ['notnull' => false, 'length' => 512, 'default' => null]], $columns['avatar_url']);
+	}
+
+	public function testTheProcessingActivityRenamesMapEveryDutchColumnAndLegalBasis(): void {
+		$data = self::read('processing-activity-renames.json');
+
+		$this->assertSame(['column_map', 'legal_basis_value_map'], array_keys($data));
+		$this->assertCount(13, $data['column_map']);
+		$this->assertSame('legal_basis', $data['column_map']['rechtsgrond']);
+		$this->assertSame('dpo_contact_details', $data['column_map']['contactgegevens_fg']);
+		$this->assertSame(
+			['consent', 'contract', 'legal_obligation', 'vital_interests', 'public_task', 'legitimate_interest'],
+			array_values($data['legal_basis_value_map'])
+		);
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function columnFiles(): array {
+		return [
+			'organisation lifecycle' => ['organisation-lifecycle-columns.json', 'organisation_columns', 'status'],
+			'configuration source'   => ['configuration-source-columns.json', 'columns', 'source_type'],
+		];
+	}
+
+	/**
+	 * @param string $name  The data file's name in lib/Migration.
+	 * @param string $key   The key that holds the columns.
+	 * @param string $first The first column added.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider columnFiles
+	 */
+	public function testEachColumnFileHoldsTypeAndOptionsPerColumn(string $name, string $key, string $first): void {
+		$columns = self::read($name)[$key];
+
+		$this->assertSame($first, array_key_first($columns));
+		foreach ($columns as $column => [$type, $options]) {
+			$this->assertIsString($type, $column);
+			$this->assertIsArray($options, $column);
+		}
+	}
+
+	public function testTheConfigurationSourceIndexesNameColumnsItAdds(): void {
+		$data = self::read('configuration-source-columns.json');
+
+		$this->assertSame(['openregister_config_source_type_idx' => 'source_type', 'openregister_config_app_idx' => 'app'], $data['indexes']);
+		$this->assertSame([Types::STRING, ['notnull' => false, 'length' => 255, 'default' => 'main']], $data['columns']['github_branch']);
+		$this->assertSame([Types::INTEGER, ['notnull' => false, 'default' => null]], $data['columns']['organisation']);
+	}
+
+	public function testTheSourceSyncColumnsAreListedPerTableAsNameTypeOptions(): void {
+		$columns = self::read('source-sync-columns.json')['columns'];
+
+		$this->assertSame(['openregister_sources', 'openregister_sync_records'], array_keys($columns));
+		$this->assertSame(['max_items_per_run', Types::INTEGER, ['notnull' => false, 'unsigned' => true]], $columns['openregister_sources'][9]);
+		$this->assertSame(['tombstoned', Types::BOOLEAN, ['notnull' => false, 'default' => false]], $columns['openregister_sync_records'][1]);
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function summaryFiles(): array {
+		return [
+			'embedding model'        => ['embedding-model-summary.json', '🎉 Embedding model tracking added successfully!'],
+			'organisation hierarchy' => ['organisation-hierarchy-summary.json', '🎉 Organisation hierarchy support added successfully!'],
+		];
+	}
+
+	/**
+	 * @param string $name     The data file's name in lib/Migration.
+	 * @param string $headline The summary's headline.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider summaryFiles
+	 */
+	public function testEachSummaryIsAListOfLinesFramedByBlanks(string $name, string $headline): void {
+		$summary = self::read($name)['summary'];
+
+		$this->assertTrue(array_is_list($summary));
+		$this->assertCount(18, $summary);
+		$this->assertSame(['', $headline], array_slice($summary, 0, 2));
+		$this->assertSame('', end($summary));
 	}
 }
