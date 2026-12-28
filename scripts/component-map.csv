@@ -3357,6 +3357,7 @@ Service/Object/DeletionRecording.php,,Service,,,,,Core
 Service/Object/DeletionChecks.php,,Service,,,,,Core
 Service/Object/DeletionDelegates.php,,Service,,,,,Core
 Service/Object/CascadeChildren.php,,Service,,,,,Core
+Service/Object/CascadeLink.php,,Service,,,,,Core
 Service/Object/CascadeScope.php,,Service,,,,,Core
 Service/Object/CascadeShapes.php,,Service,,,,,Core
 Service/Object/DeletedObjectCaches.php,,Service,,,,,Core
