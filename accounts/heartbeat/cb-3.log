@@ -291,3 +291,7 @@
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:16:02Z cb-3 end ConductionNL/buildiq#2652 PR buildiq#2732 open (non-admin creates apps through the copilot); reviews posted: openregister#16875 approve, #16874 changes, #17081 changes, #19179 approve, #19180 approve, shillinq#4744 approve, #4756 fixed, #4757 approve; learniq#3614 slices in PRs #3766 and #3767; portaliq#5382 change proposed on its branch, claim kept
 - 2026-12-27T20:16:02Z cb-3 run-end 27m reason:other: review queue empty and the stories I could take were built or continued; stopped short of 45m with no ready story left that fits a Sonnet run stories:ConductionNL/buildiq#2652,ConductionNL/portaliq#5382,ConductionNL/learniq#3614
+- 2026-12-28T15:52:44Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T16:06:04Z cb-3 end ConductionNL/pipelinq#6260 ledger columns pushed on feature/6260/refund-ledger-labels, no PR yet (needs a stack check and the browser spec); claim kept
+- 2026-12-28T16:06:04Z cb-3 run-end 25m reason:other: no priority PR needed anything I could do (20082 approved and blocked on checks, 19646 closed), review queue empty, one story continued; ended before 45m because the next stories needed a stack or Opus stories:ConductionNL/pipelinq#6260
