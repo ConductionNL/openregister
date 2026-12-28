@@ -196,39 +196,23 @@ class MagicBulkUpsertSql {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
 	 */
 	private static function columnChanged(string $column, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
-		$frozen = ($column === '_slug' && $freezeSlug === true);
+		$stored = "`{$column}`";
+		$fresh  = "VALUES(`{$column}`)";
 		if ($isPostgres === true) {
-			return self::postgresColumnChanged(column: $column, fullTableName: $fullTableName, frozen: $frozen);
+			$stored = "\"{$fullTableName}\".\"{$column}\"";
+			$fresh  = "EXCLUDED.\"{$column}\"";
 		}
 
-		$incoming = "VALUES(`{$column}`)";
-		if ($frozen === true) {
-			$incoming = "COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))";
+		if ($column === '_slug' && $freezeSlug === true) {
+			$fresh = "COALESCE(NULLIF({$stored}, ''), {$fresh})";
 		}
 
-		return "NOT (`{$column}` <=> {$incoming})";
+		if ($isPostgres === true) {
+			return "({$stored})::text IS DISTINCT FROM ({$fresh})::text";
+		}
+
+		return "NOT ({$stored} <=> {$fresh})";
 	}//end columnChanged()
-
-	/**
-	 * Whether one column's stored value would change, on PostgreSQL.
-	 *
-	 * @param string $column        The column name.
-	 * @param string $fullTableName The table name, qualifying the stored value.
-	 * @param bool   $frozen        Whether the column is a `_slug` that keeps its stored value.
-	 *
-	 * @return string The condition.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whether the slug is frozen is the one fact the condition varies on.
-	 */
-	private static function postgresColumnChanged(string $column, string $fullTableName, bool $frozen): string {
-		$stored   = "\"{$fullTableName}\".\"{$column}\"";
-		$incoming = "EXCLUDED.\"{$column}\"";
-		if ($frozen === true) {
-			$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
-		}
-
-		return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
-	}//end postgresColumnChanged()
 
 	/**
 	 * The `_slug` assignment that keeps a stored slug and only fills an empty one.
