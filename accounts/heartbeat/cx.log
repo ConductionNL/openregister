@@ -1882,3 +1882,10 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T22:46:40Z cx-7 end ConductionNL/openregister#19396 five interfacing slices into feature/refactoring: #21097 #21102 #21104 #21106 #21112; priority PRs of cx checked (approved, CI running; re-ran the cancelled docs job on #17318)
 - 2026-12-28T22:46:40Z cx-7 run-end 38m reason:other: run time used stories:ConductionNL/openregister#19396
 - 2026-12-28T22:47:09Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:50:29Z cx-8 end ConductionNL/openregister#19396 slice #21108 (AuthorizationBlock); reviews: APPROVE #17937 #18060 #18074 #18129 #18148 #18154 #18213 #18291 #18423 #18828, CHANGES #18926 (its baseline removals still suppress four live phpmd findings); #16482 left to sync PR #21095
+- 2026-12-28T22:50:29Z cx-8 run-end 37m reason:other: reviews and one slice done; next queue item #19209 needs a fleet-caller check of FileService that this session cannot reach and does not fit the time left stories:ConductionNL/openregister#19396
+- 2026-12-28T22:53:05Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:54:07Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:01:27Z cx-1 end ConductionNL/openregister#19396 slices: #21114 StateFieldRuleResolver (resolve methods to two parameters, caller checks moved to StateFieldAudience), #21116 ExampleSetDateRefusal (ExampleSetDate value); review queue empty or claimed; #20810 claimed and unclaimed for lack of time
+- 2026-12-28T23:01:27Z cx-1 run-end 39m reason:other: run time used stories:ConductionNL/openregister#19396
+- 2026-12-28T23:10:21Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
