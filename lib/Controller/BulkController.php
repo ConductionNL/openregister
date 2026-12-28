@@ -31,6 +31,7 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
 use OCA\OpenRegister\Controller\Support\BulkRefusals;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
+use OCA\OpenRegister\Controller\Support\BulkSaveSummaries;
 use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
 use OCA\OpenRegister\Controller\Support\BulkSaveReport;
 use OCA\OpenRegister\Controller\Support\BulkStore;
@@ -494,12 +495,12 @@ class BulkController extends Controller {
 		}
 
 		$status  = $this->streamRows(batch: $batch);
-		$summary = BulkSaveResponses::streamedSummary(status: $status, requestedCount: count($batch->objects));
+		$summary = BulkSaveSummaries::streamedSummary(status: $status, requestedCount: count($batch->objects));
 
 		return BulkSaveResponses::bulkSaveResponse(
 			report: new BulkSaveReport(
 				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $status, summary: $summary),
+				outcome: BulkSaveSummaries::saveOutcome(result: $status, summary: $summary),
 				partial: $batch->partial
 			)
 		);
@@ -533,12 +534,12 @@ class BulkController extends Controller {
 	 */
 	private function writeCheckedBatch(BulkSaveBatch $batch): JSONResponse {
 		$savedObjects = $this->saveChecked(batch: $batch);
-		$summary = BulkSaveResponses::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
+		$summary = BulkSaveSummaries::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
 
 		return BulkSaveResponses::bulkSaveResponse(
 			report: new BulkSaveReport(
 				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $savedObjects, summary: $summary),
+				outcome: BulkSaveSummaries::saveOutcome(result: $savedObjects, summary: $summary),
 				partial: $batch->partial
 			)
 		);
