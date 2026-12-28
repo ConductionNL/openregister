@@ -2790,7 +2790,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function propertyLeafConditions(SearchLeaf $leaf): array {
 		$conditions = [];
 		foreach ($this->searchableProperties(scope: $leaf->scope) as $propName => $propDef) {
-			$conditions[] = $this->propertyLeafCondition(leaf: $leaf, propName: $propName, propDef: $propDef);
+			$conditions[] = $this->propertyLeafCondition(leaf: $leaf, property: new SearchedProperty(field: (string)$propName, config: $propDef));
 		}
 
 		return $conditions;
@@ -2799,15 +2799,14 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The search condition of one searchable property.
 	 *
-	 * @param SearchLeaf $leaf     The search leaf.
-	 * @param int|string $propName The property name.
-	 * @param array      $propDef  The property definition.
+	 * @param SearchLeaf       $leaf     The search leaf.
+	 * @param SearchedProperty $property The property name and its (array) definition.
 	 *
 	 * @return string The condition.
 	 */
-	private function propertyLeafCondition(SearchLeaf $leaf, int|string $propName, array $propDef): string {
-		$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-		$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
+	private function propertyLeafCondition(SearchLeaf $leaf, SearchedProperty $property): string {
+		$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $property->field);
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property->config);
 		// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
 		// It takes text, and an object or array property is a jsonb column, so the column is cast on both
 		// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
@@ -2815,7 +2814,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 		}
 
-		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propDef);
+		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $property->config);
 
 		return $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
 	}//end propertyLeafCondition()
@@ -6657,7 +6656,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function leafPropertyConditionsQbSql(SearchLeafRun $run): array {
 		$conditions = [];
 		foreach ($this->searchableProperties(scope: $run->leaf->scope) as $field => $propertyConfig) {
-			$conditions[] = $this->leafPropertyConditionQbSql(run: $run, field: $field, propertyConfig: $propertyConfig);
+			$conditions[] = $this->leafPropertyConditionQbSql(run: $run, property: new SearchedProperty(field: (string)$field, config: $propertyConfig));
 		}
 
 		return $conditions;
@@ -6666,27 +6665,26 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The condition of one literal term on one searchable property.
 	 *
-	 * @param SearchLeafRun $run            The leaf: query builder, term and its bound pattern.
-	 * @param int|string    $field          The property name.
-	 * @param mixed         $propertyConfig The property's schema definition.
+	 * @param SearchLeafRun    $run      The leaf: query builder, term and its bound pattern.
+	 * @param SearchedProperty $property The property name and its (array) definition.
 	 *
 	 * @return string The condition.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @SuppressWarnings(PHPMD.StaticAccess) Same pure reader as buildSearchLeafSql().
 	 */
-	private function leafPropertyConditionQbSql(SearchLeafRun $run, int|string $field, mixed $propertyConfig): string {
-		$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $field);
-		$matchType = $this->searchProfile()->matchTypeFor(property: $propertyConfig);
+	private function leafPropertyConditionQbSql(SearchLeafRun $run, SearchedProperty $property): string {
+		$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $property->field);
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property->config);
 		// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
 		if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $this->canMatchFuzzily(isPostgres: $run->leaf->scope->isPostgres) === true) {
 			return $this->leafFuzzyConditionQbSql(run: $run, quotedCol: $quotedCol);
 		}
 
-		$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType, property: $propertyConfig);
+		$columnPattern = $this->leafColumnPatternQbSql(run: $run, property: $property->config);
 		$column        = "t.{$quotedCol}";
 		// A json column has no '' value for COALESCE, so PostgreSQL compares its text.
-		if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $propertyConfig) === true) {
+		if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $property->config) === true) {
 			$column .= '::text';
 		}
 
@@ -6747,15 +6745,15 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The bound pattern a property compares with: the term's own for a
 	 * full-text property, else one shaped for its match type
 	 *
-	 * @param SearchLeafRun $run       The leaf: query builder, term and its bound pattern.
-	 * @param string        $matchType The property's match type.
-	 * @param array         $property  The property definition; a list matches per element.
+	 * @param SearchLeafRun $run      The leaf: query builder, term and its bound pattern.
+	 * @param array         $property The property definition: its match type, and a list matches per element.
 	 *
 	 * @return string The bound parameter
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function leafColumnPatternQbSql(SearchLeafRun $run, string $matchType, array $property = []): string {
+	private function leafColumnPatternQbSql(SearchLeafRun $run, array $property): string {
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property);
 		if ($matchType === PropertySearchProfileInterface::MATCH_FULLTEXT) {
 			return $run->patternParam;
 		}
