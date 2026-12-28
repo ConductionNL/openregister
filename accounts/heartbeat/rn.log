@@ -791,3 +791,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T01:25:41Z rn-6 end ConductionNL/larpinq#1453 slice PR #1580 (mapper dispatch citations)
 - 2026-12-28T01:25:41Z rn-6 run-end 20m reason:other: ladder exhausted; own PRs all waiting on review or merge, review queue empty, ready stories already claimed, one coverage slice built stories:ConductionNL/larpinq#1453
 2026-12-28T01:22:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:33:33Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:40:56Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:48:04Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:54:26Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:54:44Z rn-2 end ConductionNL/larpinq#1453 slice user-settings spec aligned, PR 1590; reviewed stackiq#3412, humaniq#1912, dossiq#10735 (approved); closed stackiq#3395
+- 2026-12-28T01:54:44Z rn-2 run-end 40m reason:other: sandbox slow, ladder worked through; stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3395
