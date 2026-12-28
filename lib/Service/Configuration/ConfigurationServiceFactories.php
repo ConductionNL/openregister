@@ -543,11 +543,15 @@ final class ConfigurationServiceFactories {
 				objects: $container->get(ObjectReaderInterface::class),
 				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
 			),
-			mappingMapper: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
-			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(
+				mappings: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
+				flows: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)
+			),
 			logger: $container->get('Psr\Log\LoggerInterface'),
-			readableObjects: $container->get(ReadableExportObjects::class),
-			groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			scoping: new ExportHandlerScoping(
+				readableObjects: $container->get(ReadableExportObjects::class),
+				groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			)
 		);
 
 		return $exportHandler;
