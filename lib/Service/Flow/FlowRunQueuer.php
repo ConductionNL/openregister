@@ -90,7 +90,9 @@ final class FlowRunQueuer {
 		// firing stops. Treating a stored trigger as standing authorization would
 		// make revocation cosmetic for exactly the runs nobody is watching.
 		$consent = new FlowRunConsentGate(runs: $this->runs, container: $this->container, logger: $this->logger);
-		$park    = $consent->check(flowId: $flowId, trigger: $trigger, attribution: $attribution);
+		$park    = $consent->check(
+			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
+		);
 
 		$run = (new FlowQueuedRow(container: $this->container))->build(
 			flowId: $flowId,
