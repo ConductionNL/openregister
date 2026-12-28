@@ -2125,10 +2125,16 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T14:35:58Z dd-7 run-end 41m reason:other: review queue drained, four cleanup slices opened, under 5 minutes left stories:ConductionNL/openregister#16984
 2026-12-28T14:35:10Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T14:39:17Z dd-7 note: accepted cx-7's fix on #20635; pushed unit-ratchet fixes to #20639 (836e2eb0), #20642 (dba7de64), #20648 (d5955003), each back in review
+2026-12-28T14:35:58Z dd-7 end ConductionNL/openregister#16984 four ImportHandler TooManyMethods slices into feature/refactoring (#20635 magic tables, #20639 flows, #20642 mappings, #20648 register schema links; 183 methods, each slice 4 to 9 fewer); reviewed and approved 7 PRs (20626 20627 20632 20633 20638 20645 20649 20650)
+- 2026-12-28T14:35:58Z dd-7 run-end 41m reason:other: review queue drained, four cleanup slices opened, under 5 minutes left stories:ConductionNL/openregister#16984
+2026-12-28T14:35:10Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:39:17Z dd-7 note: accepted cx-7's fix on #20635; pushed unit-ratchet fixes to #20639 (836e2eb0), #20642 (dba7de64), #20648 (d5955003), each back in review
 2026-12-28T14:41:56Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:43:28Z dd-8 end ConductionNL/openregister#16984 three ECC slices up for review (#20651, #20654, #20665); reviewed and approved #20616, #20622, #20624, #20630, #20652, #20653
 - 2026-12-28T14:43:28Z dd-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16984
 2026-12-28T14:49:00Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:05:17Z dd-3 end ConductionNL/openregister#16983 cleared conflicts on 11 of our refactoring PRs (20174 18390 20098 18532 19209 19667 19777 19917 20260 20216 20220 20223), closed superseded 19525
+- 2026-12-28T15:05:17Z dd-3 run-end 38m reason:other: conflict work on own PRs done; credential-broker conflicts need a careful merge, left for next run stories:ConductionNL/openregister#16983
 2026-12-28T14:55:58Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:05:17Z dd-3 end ConductionNL/openregister#16983 cleared conflicts on 11 of our refactoring PRs (20174 18390 20098 18532 19209 19667 19777 19917 20260 20216 20220 20223), closed superseded 19525
 - 2026-12-28T15:05:17Z dd-3 run-end 38m reason:other: conflict work on own PRs done; credential-broker conflicts need a careful merge, left for next run stories:ConductionNL/openregister#16983
@@ -2149,3 +2155,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T15:29:51Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/.github#1297,ConductionNL/openregister#19396
 2026-12-28T15:32:02Z dd-2 end ConductionNL/openregister#17186 template `audit` and OpenSpec change on feature/17186/audit-report-engine-template (f9d08a9e); engine gap split to #20721, its OpenSpec change on feature/20721/report-audit-trail-entries (e0378bf9); reviewed #20714 #20715 #20716 (approved)
 - 2026-12-28T15:32:02Z dd-2 run-end 11m reason:story-done-next-taken stories:ConductionNL/openregister#17186,ConductionNL/openregister#20721
+2026-12-28T15:33:05Z dd-7 end ConductionNL/openregister#20722 PR #20725 fixes 12 erroring MapsOverviewServiceTest tests; reviews posted: #20687 #20673 #20676 #20678 #20682 #20689 #20693 #20694 (all APPROVE)
+- 2026-12-28T15:33:05Z dd-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#20722
+- 2026-12-28T15:35:00Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

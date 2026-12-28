@@ -507,6 +507,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T14:26:51Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:29:57Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:54:54Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:57:53Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:02:18Z cb-4 end ConductionNL/filinq#3351 PR #3382 opened
+- 2026-12-28T15:02:18Z cb-4 run-end 25m reason:other: one story done, context/tool limits; ladder items empty stories:ConductionNL/filinq#3351
 2026-12-28T14:38:39Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:11:36Z cb-1 end ConductionNL/humaniq#1830 merge conflict fixed and handed back (FIXED); approved versioniq#1374
@@ -530,3 +533,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T15:27:28Z cb-3 run-end 35m reason:budget-of-context-and-time stories:ConductionNL/pipelinq#6287,ConductionNL/learniq#3845,ConductionNL/filinq#3352,ConductionNL/keepiq#2743
 2026-12-28T15:30:17Z cb-5 end ConductionNL/openregister#20309 imagick added to the PHPUnit leg, PR .github#1307
 - 2026-12-28T15:30:17Z cb-5 run-end 33m reason:other: queue saturated by sibling workers (reviews, stories and slices all held); one fix built stories:ConductionNL/openregister#20309
+2026-12-28T15:33:38Z cb-6 end ConductionNL/larpinq#1453 slice staff-roles PR #1633; reviewed thematiq#4027, learniq#3976, pipelinq#6385 (approved)
+2026-12-28T15:38:22Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
