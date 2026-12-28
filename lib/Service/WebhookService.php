@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookInterception;
 use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
@@ -580,7 +581,7 @@ class WebhookService {
 		}
 
 		return OwnedWebhookView::mayQueue(webhook: $webhook, eventName: $eventName) === false
-			|| $this->passesFilters(webhook: $webhook, payload: $payload) === false;
+			|| (new WebhookPayloadFilter())->passes(webhook: $webhook, payload: $payload) === false;
 	}//end ownedWebhookSkipsEvent()
 
 	/**
@@ -685,7 +686,7 @@ class WebhookService {
 	 */
 	private function sendableDelivery(WebhookDelivery $delivery): ?WebhookDelivery {
 		$webhook = $delivery->webhook;
-		$skipReason = $this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload);
+		$skipReason = (new WebhookPayloadFilter())->skipReason(webhook: $webhook, payload: $delivery->event->payload);
 		if ($skipReason === null) {
 			return $this->ownerView(delivery: $delivery);
 		}
@@ -894,93 +895,6 @@ class WebhookService {
 			timeoutCapSeconds: $delivery->timeoutCapSeconds
 		);
 	}//end ownerView()
-
-	/**
-	 * Why a delivery is skipped: the webhook is disabled or its filters do not match.
-	 *
-	 * @param Webhook $webhook Webhook configuration
-	 * @param array   $payload Event payload
-	 *
-	 * @return string|null The log message for the skip, or null when the delivery goes ahead
-	 */
-	private function deliverySkipReason(Webhook $webhook, array $payload): ?string {
-		if ($webhook->getEnabled() === false) {
-			return '[WebhookService] Webhook is disabled, skipping delivery';
-		}
-
-		if ($this->passesFilters(webhook: $webhook, payload: $payload) === false) {
-			return '[WebhookService] Webhook filters did not match, skipping delivery';
-		}
-
-		return null;
-	}//end deliverySkipReason()
-
-	/**
-	 * Check if payload passes webhook filters
-	 *
-	 * @param Webhook $webhook Webhook configuration
-	 * @param array $payload Event payload
-	 *
-	 * @return bool
-	 */
-	private function passesFilters(Webhook $webhook, array $payload): bool {
-		$filters = $webhook->getFiltersArray();
-
-		if (empty($filters) === true) {
-			return true;
-		}
-
-		foreach ($filters as $key => $value) {
-			// Support dot notation for nested keys.
-			$actualValue = $this->getNestedValue(array: $payload, key: $key);
-			if ($this->filterMatches(expected: $value, actual: $actualValue) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end passesFilters()
-
-	/**
-	 * Whether one payload value satisfies one filter value.
-	 *
-	 * @param mixed $expected The filter value; a list means "one of these" (loose comparison).
-	 * @param mixed $actual   The payload value.
-	 *
-	 * @return bool
-	 */
-	private function filterMatches(mixed $expected, mixed $actual): bool {
-		// If filter value is array, check if actual value is in array.
-		if (is_array($expected) === true) {
-			return in_array($actual, $expected);
-		}
-
-		return $actual === $expected;
-	}//end filterMatches()
-
-	/**
-	 * Get nested value from array using dot notation
-	 *
-	 * @param array $array Array to search
-	 * @param string $key Dot-notated key
-	 *
-	 * @return mixed
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md
-	 */
-	private function getNestedValue(array $array, string $key) {
-		$keys = explode('.', $key);
-
-		foreach ($keys as $k) {
-			if (isset($array[$k]) === false) {
-				return null;
-			}
-
-			$array = $array[$k];
-		}
-
-		return $array;
-	}//end getNestedValue()
 
 	/**
 	 * The payload a delivery of this webhook would send for one event, without sending it

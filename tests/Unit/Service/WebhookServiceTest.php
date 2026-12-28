@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookRequestOptions;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
@@ -286,7 +287,7 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName), the interception helpers to WebhookInterception; the old names still reach them.
+	 * getShortEventName), the interception helpers to WebhookInterception, the filters to WebhookPayloadFilter; the old names still reach them.
 	 *
 	 * @param object $object     The service
 	 * @param string $methodName The method name as the service used to have it
@@ -302,8 +303,15 @@ class WebhookServiceTest extends TestCase {
 			'eventTypeToEventClass' => ['interception', 'eventTypeToEventClass'],
 			'shouldProcessResponse' => ['interception', 'shouldProcessResponse'],
 			'findWebhooksForInterception' => ['interception', 'findWebhooksForInterception'],
+			'passesFilters' => ['filter', 'passes'],
+			'getNestedValue' => ['filter', 'nestedValue'],
 		];
 		$target = $object;
+		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'filter') {
+			$filter = new WebhookPayloadFilter();
+			return (new \ReflectionMethod(objectOrMethod: $filter, method: $moved[$methodName][1]))->invokeArgs($filter, $args);
+		}
+
 		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'interception') {
 			$target = (new \ReflectionMethod(objectOrMethod: $object, method: 'interception'))->invoke($object);
 			$method = new \ReflectionMethod(objectOrMethod: $target, method: $moved[$methodName][1]);

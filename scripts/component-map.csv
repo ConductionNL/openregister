@@ -5633,6 +5633,7 @@ Service/Webhook/OwnedWebhookFieldRules.php,170,Service,,,,,Integrations
 Service/Webhook/OwnedObjectReader.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
+Service/Webhook/WebhookPayloadFilter.php,,Service,,,,,Integrations
 Service/Webhook/WebhookInterception.php,,Service,,,,,Integrations
 Service/Webhook/WebhookResponseBodyPreview.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
