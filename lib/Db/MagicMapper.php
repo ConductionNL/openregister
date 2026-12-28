@@ -17667,17 +17667,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$total      = $this->perTableTotal(countQuery: $countQuery, pairs: $tables['pairs']);
 		$this->requestMemo()->unionRowTotal = null;
 		$results = $this->searchAcrossMultipleTables(query: array_replace($request['search'], $flags), registerSchemaPairs: $tables['pairs']);
+		$total ??= ($this->requestMemo()->unionRowTotal
+			?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs']));
+
+		return array_merge(['results' => $results, 'total' => $total], self::globalSearchScope(tables: $tables));
+	}//end globalSearchPage()
+
+	/**
+	 * The part of a global search page that names what was searched: the registers and schemas,
+	 * no ignored filters, and the magic mapper as the source.
+	 *
+	 * @param array $tables The resolved tables: `registers` and `schemas` as the page reports them.
+	 *
+	 * @return array{registers: mixed, schemas: mixed, ignoredFilters: array, '@self': array{source: string}}
+	 */
+	private static function globalSearchScope(array $tables): array {
 		return [
-			'results' => $results,
-			'total' => ($total
-				?? $this->requestMemo()->unionRowTotal
-				?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs'])),
 			'registers' => $tables['registers'],
 			'schemas' => $tables['schemas'],
 			'ignoredFilters' => [],
 			'@self' => ['source' => 'magic_mapper'],
 		];
-	}//end globalSearchPage()
+	}//end globalSearchScope()
 
 	/**
 	 * The per-table count a property filter needs, or null when nothing filters.
