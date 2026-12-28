@@ -870,4 +870,17 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T14:29:35Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:41:24Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:55:29Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:53:30Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:59:39Z cc-1 end ConductionNL/learniq#3614 slice ImportDecision test, PR 3972
+- 2026-12-28T14:59:39Z cc-1 run-end 18m reason:other: slice claims lost races repeatedly, one coverage slice done stories:ConductionNL/learniq#3614
+2026-12-28T15:00:21Z cc-7 end ConductionNL/openregister#17549 element fields as columns and skolem subjects added to PR #20600 (now Closes), story in review
+2026-12-28T15:00:21Z cc-7 end ConductionNL/pipelinq#5664 tests read both widget shapes, sizeToContent restored on branch 272944fa; sandbox screenshots show the conversion is not render-parity yet; blocked on nextcloud-vue#3746 (new), #3734, #3696, #3731; claim released
+2026-12-28T15:00:21Z cc-7 end ConductionNL/learniq#3614 coverage slices #3969 #3970 #3973; drift story learniq#3971
+2026-12-28T15:00:21Z cc-7 end reviews: approved planninq#1864 promotion by its parts; openregister#18053 delivers #16967 (in review); unassigned openregister#17614 (not due until 2 Jan)
+- 2026-12-28T15:00:21Z cc-7 run-end 38m reason:other: 45-minute budget nearly used, last slice pushed stories:ConductionNL/openregister#17549,ConductionNL/pipelinq#5664,ConductionNL/learniq#3614,ConductionNL/planninq#1874,ConductionNL/openregister#16967
+2026-12-28T15:05:42Z cc-8 end ConductionNL/openregister#19841 built as openregister#20666 (approve is archivist-or-admin, queues TransferExecutionJob, audits archival.transfer_approved; 10 new tests); claim kept until merge
+2026-12-28T15:05:42Z cc-8 end reviews: approved openregister#20660, portaliq#5766, stackiq#3490, dossiq#10865, openregister#20691; planninq#1864 promotion approval refused by the session safety check, review released
+2026-12-28T15:05:42Z cc-8 end learniq#3614: slice.py claim returned 'held by another worker' with no holder for competency-spec-markers and school-structure-spec; no slice taken
+- 2026-12-28T15:05:42Z cc-8 run-end 41m reason:other: story built and in review, review queue emptied, coverage slice locks unavailable stories:ConductionNL/openregister#19841
