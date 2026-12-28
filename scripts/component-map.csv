@@ -7153,3 +7153,4 @@ Service/LogServiceInterface.php,,Service,,,,,Compliance
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
 Service/Schema/SchemaSlugMove.php,,Service,,,,,Core
 Service/Lifecycle/LifecycleEdgeShape.php,,Service,,,,,Processes
+Service/Reference/PreviewedObject.php,,Service,,,,,Configuration
