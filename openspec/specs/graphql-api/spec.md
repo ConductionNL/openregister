@@ -812,12 +812,14 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 - **GIVEN** a register with one schema
 - **WHEN** a developer opens API from the register screen and runs the list operation
 - **THEN** the page shows the response from their own data and a curl sample for the same call
+- @e2e tests/e2e/ci/api-explorer.spec.ts
 
 #### Scenario: the explorer works under a strict policy
 
 - **GIVEN** an instance that blocks outside scripts
 - **WHEN** a developer opens the GraphQL explorer
 - **THEN** the explorer loads and runs a query
+- @e2e tests/e2e/ci/api-explorer.spec.ts
 
 ## Current Implementation Status
 
