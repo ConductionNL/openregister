@@ -437,10 +437,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	#[\Override]
 	public function importConfiguration(ConfigurationJsonImport $import): array {
 		$this->enableOpenConnectorFor(data: $import->data);
-		return $this->getImportHandler()->importFromJson(
-			data: $import->data, configuration: $import->configuration, owner: $import->owner(),
-			appId: $import->appId(), version: $import->version(), force: $import->force()
-		);
+		return $this->getImportHandler()->importConfiguration(import: $import);
 	}//end importConfiguration()
 
 	/**

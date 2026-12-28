@@ -208,8 +208,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 			->with([], false, $connector)->willReturn(['ok' => true]);
 		$this->importHandler->expects($this->once())->method('setOpenConnectorConfigurationService')->with($connector);
 		$data = ['components' => ['sources' => [['name' => 'src']]]];
-		$this->importHandler->expects($this->once())->method('importFromJson')
-			->with($data, null, 'me', 'app', '1.0.0', true)->willReturn(['registers' => []]);
+		$this->importHandler->expects($this->once())->method('importConfiguration')
+			->with($this->importOf(fields: [$data, null, 'me', 'app', '1.0.0', true]))->willReturn(['registers' => []]);
 
 		$service = $this->service();
 		self::assertSame(['ok' => true], $service->exportConfig());
@@ -239,7 +239,7 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	public function testAnImportWithoutConnectorPartsSkipsTheConnector(): void {
 		$this->appManager->expects($this->never())->method('isInstalled');
 		$this->importHandler->expects($this->never())->method('setOpenConnectorConfigurationService');
-		$this->importHandler->expects($this->once())->method('importFromJson')->willReturn(['schemas' => []]);
+		$this->importHandler->expects($this->once())->method('importConfiguration')->willReturn(['schemas' => []]);
 
 		self::assertSame(['schemas' => []], $this->service()->importFromJson(data: ['components' => ['schemas' => []]]));
 	}//end testAnImportWithoutConnectorPartsSkipsTheConnector()
@@ -255,14 +255,36 @@ class ConfigurationServiceDelegationTest extends TestCase {
 		$configuration = new Configuration();
 		$data          = ['components' => ['schemas' => []]];
 		$this->importHandler->expects($this->never())->method('setOpenConnectorConfigurationService');
-		$this->importHandler->expects($this->once())->method('importFromJson')
-			->with($data, $configuration, 'me', 'app', '1.0.0', true)->willReturn(['schemas' => ['s']]);
+		$this->importHandler->expects($this->once())->method('importConfiguration')
+			->with($this->importOf(fields: [$data, $configuration, 'me', 'app', '1.0.0', true]))->willReturn(['schemas' => ['s']]);
 
 		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))
 			->ownedBy(owner: 'me')->forApp(appId: 'app')->atVersion(version: '1.0.0')->forced(force: true);
 
 		self::assertSame(['schemas' => ['s']], $this->service()->importConfiguration(import: $import));
 	}//end testTheTypedImportPassesEveryFieldToTheImportHandler()
+
+	/**
+	 * A constraint on the import the handler receives: its data, configuration, owner, app ID, version and force flag.
+	 *
+	 * @param array<int, mixed> $fields The expected fields, in that order.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<ConfigurationJsonImport>
+	 */
+	private function importOf(array $fields): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(callback: static fn (ConfigurationJsonImport $import): bool => self::fieldsOf(import: $import) === $fields);
+	}//end importOf()
+
+	/**
+	 * The fields of an import, in the order of importFromJson()'s parameters.
+	 *
+	 * @param ConfigurationJsonImport $import The import.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function fieldsOf(ConfigurationJsonImport $import): array {
+		return [$import->data, $import->configuration, $import->owner(), $import->appId(), $import->version(), $import->force()];
+	}//end fieldsOf()
 
 	/**
 	 * The deprecated six-parameter wrapper makes the same handler call and gives the same result as the typed form.
@@ -275,9 +297,9 @@ class ConfigurationServiceDelegationTest extends TestCase {
 		$configuration = new Configuration();
 		$data          = ['components' => ['registers' => []]];
 		$calls         = [];
-		$this->importHandler->expects($this->exactly(2))->method('importFromJson')->willReturnCallback(
-			function (...$args) use (&$calls): array {
-				$calls[] = $args;
+		$this->importHandler->expects($this->exactly(count: 2))->method('importConfiguration')->willReturnCallback(
+			function (ConfigurationJsonImport $import) use (&$calls): array {
+				$calls[] = self::fieldsOf(import: $import);
 				return ['registers' => ['r']];
 			}
 		);
