@@ -879,6 +879,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T05:05:41Z rn-1 end ConductionNL/dossiq#10374 slices: CaseDeadlineMirror, PublicSurvivorView, LifecycleCasesAction, RecallEstimator, ScoringValue (PRs 10773, 10775, 10776, 10785, 10786); stackiq#3284 fix PR 3438; reviewed 14 PRs, approved promotion launchpad#4755
 - 2026-12-28T05:05:41Z rn-1 run-end 38m reason:other: used the time on 14 reviews, 6 refactor PRs and the stackiq promotion fix stories:ConductionNL/dossiq#10374,ConductionNL/stackiq#3284
 2026-12-28T05:09:30Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:13:12Z rn-2 end ConductionNL/versioniq#1333 PR #1336 takes PHPUnit deprecations 458 to 16; also PRs shillinq#4886 (4468), portaliq#5719 (5353); reviewed launchpad#4997, #4998, humaniq#1940, buildiq#2760, stackiq#3434, integriq#5652: approved
+- 2026-12-28T05:13:12Z rn-2 run-end 38m reason:other: review queue emptied, three stories built, remaining time spent on versioniq slice stories:ConductionNL/shillinq#4468,ConductionNL/portaliq#5353,ConductionNL/versioniq#1333
 - 2026-12-28T05:17:11Z rn-5 end ConductionNL/humaniq#1913 three ShortVariable slices as PRs #1953 #1956 #1957; reviewed humaniq#1947 and openregister#19880 (approved)
 - 2026-12-28T05:17:11Z rn-5 run-end 16m reason:other: sandbox session ended after the review queue emptied and three slices were pushed stories:ConductionNL/humaniq#1913,ConductionNL/versioniq#1207
 2026-12-28T05:09:30Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -895,3 +897,12 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T05:22:48Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:33:13Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:41:01Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:47:50Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:49:20Z rn-6 end ConductionNL/pipelinq#6321 PR #6368 removes portal cleanup and admin; claim kept for next slice
+- 2026-12-28T05:49:20Z rn-6 run-end 41m reason:other: 11 reviews approved, openregister#19899 built (PR #19908), pipelinq#6321 slice 1 (PR #6368), stackiq#3284 duplicate PR closed stories:ConductionNL/openregister#19899,ConductionNL/pipelinq#6321,ConductionNL/stackiq#3284
+2026-12-28T05:55:09Z rn-7 end ConductionNL/pipelinq#6146 built in PR pipelinq#6369 (death mutation marks the contact, stops sends, deletes after retention); reviews: humaniq#1950, opencatalogi#4054, opencatalogi#4072, opencatalogi#4073 (fixed), thematiq#3947, workspace-demo#415, shillinq#4870, shillinq#4818, integriq#5660; stackiq#3284 promotion PHPUnit fix in stackiq#3449
+- 2026-12-28T05:55:09Z rn-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/pipelinq#6146,ConductionNL/stackiq#3284,ConductionNL/.github#1205
+2026-12-28T06:01:22Z rn-8 end reviews: 20 posted (18 APPROVE, 1 FIXED pipelinq#6370 backslash form-action, 1 CHANGES portaliq#5691 untested forward scenario); opened dossiq#10792 (spec drift)
+- 2026-12-28T06:01:22Z rn-8 run-end 40m reason:other: review queue empty for rn at end, no time for a new slice stories:ConductionNL/dossiq#10792
