@@ -257,8 +257,7 @@ class GroupReconcilerRightsTest extends TestCase {
 	public function testRemovingEveryUndeclaredRightNeverLeavesAnOpenBlock(): void {
 		$repair = $this->rightsReconciler()->repairBlock(
 			live: ['read' => ['woo-redactie'], 'update' => ['woo-redactie']],
-			declared: [],
-			managed: ['woo-redactie']
+			want: ['declared' => [], 'groups' => ['woo-redactie']]
 		);
 
 		// An empty block would be open to everyone; both actions stay, refused to all.
@@ -272,8 +271,7 @@ class GroupReconcilerRightsTest extends TestCase {
 	public function testAnUndeclaredActionGoesBackToAbsentWhenOtherRulesRemain(): void {
 		$repair = $this->rightsReconciler()->repairBlock(
 			live: ['read' => ['public'], 'delete' => ['woo-redactie']],
-			declared: ['read' => ['public']],
-			managed: ['woo-redactie']
+			want: ['declared' => ['read' => ['public']], 'groups' => ['woo-redactie']]
 		);
 
 		$this->assertSame(['read' => ['public']], $repair['block']);
@@ -288,8 +286,7 @@ class GroupReconcilerRightsTest extends TestCase {
 
 		$repair = $this->rightsReconciler()->repairBlock(
 			live: $live,
-			declared: ['read' => ['public'], 'roles' => ['beheerder' => ['woo-beheer']]],
-			managed: ['woo-redactie', 'woo-beheer']
+			want: ['declared' => ['read' => ['public'], 'roles' => ['beheerder' => ['woo-beheer']]], 'groups' => ['woo-redactie', 'woo-beheer']]
 		);
 
 		$this->assertSame(['redacteur' => ['woo-redactie']], $repair['block']['roles'], 'the role map is not repaired as a rule list');
