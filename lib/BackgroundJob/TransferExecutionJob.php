@@ -211,6 +211,10 @@ class TransferExecutionJob extends QueuedJob {
 			return;
 		}
 
+		if ($this->isTransferable(list: $list, transferListId: $transferListId) === false) {
+			return;
+		}
+
 		$run->list = $list;
 		$this->attempt(run: $run);
 
@@ -237,6 +241,33 @@ class TransferExecutionJob extends QueuedJob {
 
 		return $list;
 	}//end transferList()
+
+	/**
+	 * Whether the list may be transferred: only an approved or an in-progress list is.
+	 *
+	 * A completed, failed, rejected or in-review list is left untouched and a warning
+	 * names it, so a stray or repeated job cannot reopen it.
+	 *
+	 * @param array<string, mixed> $list           The loaded transfer list.
+	 * @param string               $transferListId The transfer list id.
+	 *
+	 * @return bool True when an attempt may run.
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function isTransferable(array $list, string $transferListId): bool {
+		$status = (string)($list['status'] ?? '');
+		if ($status === TransferListServiceInterface::STATUS_APPROVED || $status === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return true;
+		}
+
+		$this->logger->warning(
+			message: '[TransferExecutionJob] Transfer list is not approved or in progress — no attempt made',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => $transferListId, 'status' => $status]
+		);
+
+		return false;
+	}//end isTransferable()
 
 	/**
 	 * The transfer list id from the job argument, or null (logged) when it is missing.
