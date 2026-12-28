@@ -202,4 +202,30 @@ class MigrationTableFilesTest extends TestCase {
 		$this->assertSame(['', $headline], array_slice($summary, 0, 2));
 		$this->assertSame('', end($summary));
 	}
+
+	public function testTheGroupsColumnsAreListedPerTable(): void {
+		$tables = self::read('groups-columns.json')['missing_columns'];
+
+		$this->assertSame(['openregister_objects', 'openregister_schemas', 'openregister_registers'], array_keys($tables));
+		$this->assertSame(['groups', 'immutable', 'configuration'], array_keys($tables['openregister_schemas']));
+		$this->assertSame([Types::JSON, ['notnull' => false]], $tables['openregister_objects']['groups']);
+	}
+
+	public function testThePublicationFieldsKeepTheirNounsAndCommentTemplates(): void {
+		$data = self::read('publication-fields.json');
+
+		$this->assertSame(['tables', 'comments', 'closing'], array_keys($data));
+		$this->assertSame(['openregister_schemas' => 'schema', 'openregister_registers' => 'register'], $data['tables']);
+		$this->assertSame(['published', 'depublished'], array_keys($data['comments']));
+		$this->assertStringContainsString('%s', $data['comments']['published']);
+		$this->assertSame('✅ Publication fields added successfully', $data['closing'][0]);
+	}
+
+	public function testTheOrganisationUuidColumnsKeepTheirLengths(): void {
+		$data = self::read('organisation-uuid-columns.json');
+
+		$this->assertSame(['configurations' => 36, 'agents' => 255, 'applications' => 255], $data['integer_tables']);
+		$this->assertTrue(array_is_list($data['summary']));
+		$this->assertCount(7, $data['summary']);
+	}
 }
