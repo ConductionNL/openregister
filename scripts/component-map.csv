@@ -7197,3 +7197,4 @@ Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
 Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
+Search/Service/OData/ODataFilterParser.php,,Search,,,,,Search
