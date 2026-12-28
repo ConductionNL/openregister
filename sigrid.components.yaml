@@ -2531,6 +2531,7 @@ components:
       - ".*/lib/Service/Decision/DecisionVisibilityInterface[.]php"
       - ".*/lib/Service/Decision/DecisionVisibilityPlatform[.]php"
       - ".*/lib/Service/Decision/GivenDecision[.]php"
+      - ".*/lib/Service/Decision/RelationDecisionGuards[.]php"
       - ".*/lib/Service/Decision/RelationDecisionService[.]php"
       - ".*/lib/Service/Decision/RelationDecisionServiceInterface[.]php"
       - ".*/lib/Service/Decision/RelationDecisionStores[.]php"

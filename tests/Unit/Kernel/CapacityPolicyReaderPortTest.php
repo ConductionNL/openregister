@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Service\ContractBindings;
-use OCA\OpenRegister\Service\Decision\RelationDecisionService;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -50,9 +50,9 @@ final class CapacityPolicyReaderPortTest extends TestCase {
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, CapacityPolicyReaderInterface::class));
 	}
 
-	public function testTheDecisionServiceTypesAgainstThePortAndKeepsItOptional(): void {
+	public function testTheDecisionGuardsTypeAgainstThePortAndKeepItOptional(): void {
 		$parameter = null;
-		foreach ((new ReflectionClass(RelationDecisionService::class))->getConstructor()?->getParameters() ?? [] as $candidate) {
+		foreach ((new ReflectionClass(RelationDecisionGuards::class))->getConstructor()?->getParameters() ?? [] as $candidate) {
 			if ($candidate->getName() === 'fileSettings') {
 				$parameter = $candidate;
 			}
