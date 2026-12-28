@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\ICache;
 use OCP\ICacheFactory;
 
 /**
@@ -59,7 +60,6 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * @param ScheduledObjectSources        $sources      Schemas, objects and the filter evaluator.
 	 * @param ScheduledNotificationDelivery $delivery     Dispatcher, dedup state, app config and logger.
 	 * @param ICacheFactory                 $cacheFactory Distributed cache factory.
-	 * @param ScheduledFireFingerprint|null $fingerprints Watched fields and fingerprints of a fire.
 	 *
 	 * @return void
 	 */
@@ -68,32 +68,49 @@ final class ScheduledNotificationJob extends TimedJob {
 		ScheduledObjectSources $sources,
 		ScheduledNotificationDelivery $delivery,
 		ICacheFactory $cacheFactory,
-		?ScheduledFireFingerprint $fingerprints=null,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 60);
 
-		$stateCache = null;
-		try {
-			$stateCache = $cacheFactory->createDistributed('openregister_scheduled_notifs');
-		} catch (\Throwable $e) {
-			$stateCache = null;
-		}
-
-		$ruleRun        = new ScheduledRuleRun(
-			sources: $sources,
-			delivery: $delivery,
-			fingerprints: ($fingerprints ?? new ScheduledFireFingerprint()),
-			dispatch: new ScheduledDedupedDispatch(delivery: $delivery)
-		);
 		$this->scanPass = new ScheduledScanPass(
 			sources: $sources,
 			delivery: $delivery,
-			ruleRun: $ruleRun,
-			retention: new ScheduledDedupeRetention(delivery: $delivery),
-			stateCache: $stateCache
+			ruleRun: self::ruleRun(sources: $sources, delivery: $delivery),
+			stateCache: self::stateCache(cacheFactory: $cacheFactory)
 		);
 	}//end __construct()
+
+	/**
+	 * The pass that evaluates one rule and dispatches its due notifications once.
+	 *
+	 * @param ScheduledObjectSources        $sources  Schemas, objects and the filter evaluator.
+	 * @param ScheduledNotificationDelivery $delivery Dispatcher, dedup state, app config and logger.
+	 *
+	 * @return ScheduledRuleRun The rule run.
+	 */
+	private static function ruleRun(ScheduledObjectSources $sources, ScheduledNotificationDelivery $delivery): ScheduledRuleRun {
+		return new ScheduledRuleRun(
+			sources: $sources,
+			delivery: $delivery,
+			fingerprints: new ScheduledFireFingerprint(),
+			dispatch: new ScheduledDedupedDispatch(delivery: $delivery)
+		);
+	}//end ruleRun()
+
+	/**
+	 * The distributed cache that remembers the scan state, or null when none is available.
+	 *
+	 * @param ICacheFactory $cacheFactory Distributed cache factory.
+	 *
+	 * @return ICache|null The cache, or null when the factory cannot make one.
+	 */
+	private static function stateCache(ICacheFactory $cacheFactory): ?ICache {
+		try {
+			return $cacheFactory->createDistributed('openregister_scheduled_notifs');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end stateCache()
 
 	/**
 	 * Iterate every schema and fire any due scheduled notifications.

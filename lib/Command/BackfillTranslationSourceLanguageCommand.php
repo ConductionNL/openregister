@@ -72,21 +72,31 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 		$this->setName(name: 'openregister:translations:backfill-source-language')
 			->setDescription(
 				'Back-fill openregister_translations.source_language from each register default. Idempotent.'
-			)
-			->addOption(
-				'batch-size',
-				null,
-				InputOption::VALUE_REQUIRED,
-				'Maximum rows updated per register pass.',
-				'1000'
-			)
-			->addOption(
-				'dry-run',
-				null,
-				InputOption::VALUE_NONE,
-				'Report rows that would be updated without writing.'
 			);
+		$this->addRunOptions();
 	}//end configure()
+
+	/**
+	 * Add the batch size and dry-run options.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 */
+	private function addRunOptions(): void {
+		$this->addOption(
+			name: 'batch-size',
+			shortcut: null,
+			mode: InputOption::VALUE_REQUIRED,
+			description: 'Maximum rows updated per register pass.',
+			default: '1000'
+		)->addOption(
+			name: 'dry-run',
+			shortcut: null,
+			mode: InputOption::VALUE_NONE,
+			description: 'Report rows that would be updated without writing.'
+		);
+	}//end addRunOptions()
 
 	/**
 	 * Execute the back-fill.

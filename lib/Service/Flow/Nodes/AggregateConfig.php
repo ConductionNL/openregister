@@ -53,23 +53,35 @@ final class AggregateConfig {
 	 */
 	public static function decoded(array $config): array {
 		foreach (['groupBy', 'reducers'] as $key) {
-			if (is_string($config[$key] ?? null) === false) {
-				continue;
-			}
-
-			if (trim($config[$key]) === '') {
-				unset($config[$key]);
-				continue;
-			}
-
-			$decoded = json_decode($config[$key], true);
-			if (is_array($decoded) === true) {
-				$config[$key] = $decoded;
+			if (is_string($config[$key] ?? null) === true) {
+				$config = self::decodedKey(config: $config, key: $key);
 			}
 		}
 
 		return $config;
 	}//end decoded()
+
+	/**
+	 * Decode one textarea value: an empty one is dropped, valid JSON becomes its array, anything else stays.
+	 *
+	 * @param array<string, mixed> $config The step configuration, with a string at `$key`.
+	 * @param string               $key    The configuration key to decode.
+	 *
+	 * @return array<string, mixed> The configuration with that key decoded.
+	 */
+	private static function decodedKey(array $config, string $key): array {
+		if (trim($config[$key]) === '') {
+			unset($config[$key]);
+			return $config;
+		}
+
+		$decoded = json_decode($config[$key], true);
+		if (is_array($decoded) === true) {
+			$config[$key] = $decoded;
+		}
+
+		return $config;
+	}//end decodedKey()
 
 	/**
 	 * Refuse a group list or a reducer map the step cannot compute.

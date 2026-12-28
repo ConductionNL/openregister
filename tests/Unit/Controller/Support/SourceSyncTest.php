@@ -23,7 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\SourceSync;
+use OCA\OpenRegister\Controller\Support\SourcesDatabase;
+use OCA\OpenRegister\Controller\Support\SourcesDatabaseReading;
 use OCA\OpenRegister\Controller\Support\SourcesDomain;
+use OCA\OpenRegister\Controller\Support\SourcesFetching;
+use OCA\OpenRegister\Controller\Support\SourcesHarvesting;
+use OCA\OpenRegister\Controller\Support\SourcesWriting;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
@@ -179,12 +184,14 @@ class SourceSyncTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$domain = new SourcesDomain(
-			fetcherRegistry: $this->fetchers,
-			pipeline: $this->pipeline,
-			connectionFactory: $this->createMock(DbalConnectionsInterface::class),
-			introspectionService: $this->createMock(DatabaseIntrospectionInterface::class),
-			queryPreview: $this->createMock(QueryPreviewInterface::class),
-			flows: $flows
+			harvesting: new SourcesHarvesting(
+				fetching: new SourcesFetching(fetcherRegistry: $this->fetchers, pipeline: $this->pipeline),
+				writing: new SourcesWriting(flows: $flows)
+			),
+			database: new SourcesDatabase(
+				reading: new SourcesDatabaseReading(connectionFactory: $this->createMock(DbalConnectionsInterface::class), introspectionService: $this->createMock(DatabaseIntrospectionInterface::class)),
+				queryPreview: $this->createMock(QueryPreviewInterface::class)
+			)
 		);
 		return new SourceSync(domain: $domain, sourceMapper: $this->mapper, l10n: $l10n);
 	}//end sync()

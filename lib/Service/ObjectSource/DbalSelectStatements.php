@@ -27,7 +27,7 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 
 /**
  * The SELECT side of the database object source, kept apart from the provider
@@ -44,7 +44,7 @@ final class DbalSelectStatements {
 	 * Hard cap on rows returned by a single findAll() for a NUMERIC limit.
 	 *
 	 * An explicit unlimited (`limit=false`) bypasses it; an oversized number
-	 * does not. See {@see \OCA\OpenRegister\Support\QueryLimit}.
+	 * does not. See {@see \OCA\OpenRegister\Db\MagicMapper\QueryLimit}.
 	 *
 	 * @var int
 	 */

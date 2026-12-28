@@ -27,7 +27,12 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\SourceDatabaseCalls;
+use OCA\OpenRegister\Controller\Support\SourcesDatabase;
+use OCA\OpenRegister\Controller\Support\SourcesDatabaseReading;
 use OCA\OpenRegister\Controller\Support\SourcesDomain;
+use OCA\OpenRegister\Controller\Support\SourcesFetching;
+use OCA\OpenRegister\Controller\Support\SourcesHarvesting;
+use OCA\OpenRegister\Controller\Support\SourcesWriting;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface;
@@ -209,11 +214,14 @@ class SourceDatabaseCallsTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$domain = new SourcesDomain(
-			fetcherRegistry: $this->createMock(SourceFetcherLookupInterface::class),
-			pipeline: $this->createMock(HarvestPipelineServiceInterface::class),
-			connectionFactory: $this->connections,
-			introspectionService: $this->introspection,
-			queryPreview: $this->preview
+			harvesting: new SourcesHarvesting(
+				fetching: new SourcesFetching(fetcherRegistry: $this->createMock(SourceFetcherLookupInterface::class), pipeline: $this->createMock(HarvestPipelineServiceInterface::class)),
+				writing: new SourcesWriting()
+			),
+			database: new SourcesDatabase(
+				reading: new SourcesDatabaseReading(connectionFactory: $this->connections, introspectionService: $this->introspection),
+				queryPreview: $this->preview
+			)
 		);
 		return new SourceDatabaseCalls(domain: $domain, l10n: $l10n, logger: $this->logger);
 	}//end calls()

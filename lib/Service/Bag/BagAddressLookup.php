@@ -85,33 +85,57 @@ final class BagAddressLookup {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public function find(string $postcode, string $number, ?string $letter=null, ?string $addition=null): array {
-		$postcode = self::normalisePostcode(postcode: $postcode);
-		$number   = self::normaliseNumber(number: $number);
-		$letter   = self::normaliseLetter(letter: $letter);
-		$addition = self::normaliseAddition(addition: $addition);
+		$asked = [
+			'postcode' => self::normalisePostcode(postcode: $postcode),
+			'number' => self::normaliseNumber(number: $number),
+			'letter' => self::normaliseLetter(letter: $letter),
+			'addition' => self::normaliseAddition(addition: $addition),
+		];
 
-		$rows = $this->objects->searchObjectsBySlug(
+		$results = self::answersFor(rows: $this->rowsAt(asked: $asked), asked: $asked);
+
+		return ['results' => $results, 'total' => count($results)];
+	}//end find()
+
+	/**
+	 * The stored address rows at the asked postcode and house number, up to the limit.
+	 *
+	 * Read without RBAC or multitenancy: the BAG is public reference data.
+	 *
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked The normalised address asked for.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function rowsAt(array $asked): array {
+		return (array) $this->objects->searchObjectsBySlug(
 			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA),
-			filters: ['postcode' => $postcode, 'huisnummer' => $number, '_limit' => self::LIMIT],
+			filters: ['postcode' => $asked['postcode'], 'huisnummer' => $asked['number'], '_limit' => self::LIMIT],
 			_rbac: false,
 			_multitenancy: false
 		);
+	}//end rowsAt()
 
-		$asked   = ['postcode' => $postcode, 'number' => $number, 'letter' => $letter, 'addition' => $addition];
+	/**
+	 * The answers for the rows that match the asked letter and addition, in answer order.
+	 *
+	 * @param array<int, mixed>                                                         $rows  The stored rows.
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked The normalised address asked for.
+	 *
+	 * @return list<array<string, mixed>> The answers.
+	 */
+	private static function answersFor(array $rows, array $asked): array {
 		$results = [];
-		foreach ((array) $rows as $row) {
+		foreach ($rows as $row) {
 			$address = self::dataOf(row: $row);
-			if (self::matches(address: $address, asked: $asked) === false) {
-				continue;
+			if (self::matches(address: $address, asked: $asked) === true) {
+				$results[] = self::answer(address: $address);
 			}
-
-			$results[] = self::answer(address: $address);
 		}
 
 		usort($results, static fn (array $a, array $b): int => self::compareAnswers(a: $a, b: $b));
 
-		return ['results' => $results, 'total' => count($results)];
-	}//end find()
+		return $results;
+	}//end answersFor()
 
 	/**
 	 * A postcode as stored: four digits not starting with 0, then two upper case letters, no space.
@@ -268,7 +292,7 @@ final class BagAddressLookup {
 	private static function verblijfsobject(array $address): ?string {
 		$object = ($address['adresseerbaarObject'] ?? ($address['verblijfsobject'] ?? null));
 		if (is_array($object) === true) {
-			$object = ($object['identificatie'] ?? ($object['id'] ?? null));
+			$object = self::identifierOf(object: $object);
 		}
 
 		if ($object === null || $object === '') {
@@ -277,6 +301,17 @@ final class BagAddressLookup {
 
 		return (string) $object;
 	}//end verblijfsobject()
+
+	/**
+	 * The identifier an embedded object carries: its `identificatie`, else its `id`.
+	 *
+	 * @param array<string, mixed> $object The embedded object.
+	 *
+	 * @return mixed
+	 */
+	private static function identifierOf(array $object): mixed {
+		return ($object['identificatie'] ?? ($object['id'] ?? null));
+	}//end identifierOf()
 
 	/**
 	 * Order answers by letter, then addition; the plain number first.

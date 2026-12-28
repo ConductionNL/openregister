@@ -83,6 +83,6 @@ final class Y21ProcessesPortsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(FlowNodeRightsGuardInterface::class, FlowNodeRightsListInterface::class));
 		$this->assertTrue(is_subclass_of(ScheduleRefusalReportInterface::class, ScheduleRefusalsInterface::class));
 		$this->assertSame(FlowNodeRightsGuard::class, ProcessesServiceBindings::BINDINGS[FlowNodeRightsListInterface::class] ?? null);
-		$this->assertSame(ScheduleRefusals::class, FlowWiring::BINDINGS[ScheduleRefusalsInterface::class] ?? null);
+		$this->assertSame(ScheduleRefusals::class, FlowWiring::bindings()[ScheduleRefusalsInterface::class] ?? null);
 	}//end testPortsAreExtendedAndBound()
 }//end class

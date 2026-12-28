@@ -38,7 +38,9 @@ use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -49,6 +51,36 @@ use Psr\Log\LoggerInterface;
  * Golden audit rows and baselines of ShippedConfigurationGuard.
  */
 class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
+
+	/**
+	 * The reset rules built alongside the last guard.
+	 *
+	 * @var ShippedPartReset|null
+	 */
+	private ?ShippedPartReset $lastResets = null;
+
+	/**
+	 * The audit trail built alongside the last guard.
+	 *
+	 * @var ShippedAuditTrail|null
+	 */
+	private ?ShippedAuditTrail $lastTrail = null;
+
+	/**
+	 * The reset rules over the same seams as guard().
+	 */
+	private function resetsOf(?array $baseline, ?string $actor = null, ?ShippedAuthorizationDecision $decision = null): ShippedPartReset {
+		$this->guard(baseline: $baseline, actor: $actor, decision: $decision);
+		return $this->lastResets;
+	}//end resetsOf()
+
+	/**
+	 * The audit trail over the same seams as guard().
+	 */
+	private function trailOf(?array $baseline, ?string $actor = null, ?ShippedAuthorizationDecision $decision = null): ShippedAuditTrail {
+		$this->guard(baseline: $baseline, actor: $actor, decision: $decision);
+		return $this->lastTrail;
+	}//end trailOf()
 
 	/**
 	 * Audit rows written: action, user and changed payload.
@@ -110,12 +142,14 @@ class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
 
+		$trail = new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class));
+		$this->lastTrail = $trail;
+		$this->lastResets = new ShippedPartReset(baselines: $store, comparator: $comparator, trail: $trail);
+
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator, decision: $decision),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
+			trail: $trail,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end guard()
@@ -219,19 +253,19 @@ class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
 		$baseline = ['properties' => ['t' => ['maxLength' => 500]]];
 		$live = ['properties' => ['t' => ['maxLength' => 2000]]];
 
-		$refused = $this->guard(baseline: $baseline)->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength');
+		$refused = $this->resetsOf(baseline: $baseline)->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength');
 		$this->assertFalse($refused['applied']);
 		$this->assertSame($live, $refused['definition']);
 
-		$unchanged = $this->guard(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $baseline, path: 'properties.t.maxLength');
+		$unchanged = $this->resetsOf(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $baseline, path: 'properties.t.maxLength');
 		$this->assertFalse($unchanged['applied']);
 		$this->assertSame('"properties.t.maxLength" already matches what was shipped', $unchanged['reason']);
 		$this->assertSame([], $this->rows);
 
-		$neither = $this->guard(baseline: $baseline, actor: 'beheerder')->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'nope'));
+		$neither = $this->resetsOf(baseline: $baseline, actor: 'beheerder')->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'nope'));
 		$this->assertSame(['applicable' => false, 'reason' => '"nope" is in neither the shipped baseline nor the live definition', 'from' => null, 'to' => null, 'definition' => $live], $neither);
 
-		$applied = $this->guard(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength');
+		$applied = $this->resetsOf(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength');
 		$this->assertTrue($applied['applied']);
 		$this->assertSame($baseline, $applied['definition']);
 		$this->assertSame(
@@ -240,7 +274,7 @@ class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
 		);
 
 		$this->rows = [];
-		$this->guard(baseline: $baseline, actor: 'beheerder')->recordPartReset(slug: 's', reset: new PartReset(path: 'p', from: 1, to: 2));
+		$this->resetsOf(baseline: $baseline, actor: 'beheerder')->recordPartReset(slug: 's', reset: new PartReset(path: 'p', from: 1, to: 2));
 		$this->assertSame([['action' => ShippedConfigurationGuard::ACTION_RESET, 'user' => 'beheerder', 'changed' => ['schema' => 's', 'path' => 'p', 'from' => 1, 'to' => 2]]], $this->rows);
 	}//end testResetRowsAllowedAndRefused()
 
@@ -262,7 +296,7 @@ class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
 				'to' => null,
 				'definition' => $live,
 			],
-			$this->guard(baseline: $baseline)->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength')
+			$this->resetsOf(baseline: $baseline)->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength')
 		);
 		$this->assertSame([], $this->rows);
 
@@ -274,7 +308,7 @@ class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
 				'to' => 500,
 				'definition' => $baseline,
 			],
-			$this->guard(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $baseline, path: 'properties.t.maxLength')
+			$this->resetsOf(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $baseline, path: 'properties.t.maxLength')
 		);
 
 		$applied = [
@@ -286,13 +320,13 @@ class ShippedConfigurationGuardAuditGoldenTest extends TestCase {
 		];
 		$this->assertSame(
 			$applied,
-			$this->guard(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength', record: false)
+			$this->resetsOf(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength', record: false)
 		);
 		$this->assertSame([], $this->rows, 'record: false leaves the row to the caller');
 
 		$this->assertSame(
 			$applied,
-			$this->guard(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength')
+			$this->resetsOf(baseline: $baseline, actor: 'beheerder')->resetToBaseline(slug: 'zaak', live: $live, path: 'properties.t.maxLength')
 		);
 		$this->assertCount(1, $this->rows);
 	}//end testResetOutcomesArePinnedWhole()

@@ -77,28 +77,55 @@ class FileRestrictionStore {
 		$ids = array_values(array_unique(array_filter(array_map('intval', $fileIds), static fn (int $id): bool => $id > 0)));
 		$rows = [];
 		foreach (array_chunk($ids, self::CHUNK) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('file_id', 'user_ids', 'group_ids', 'reason', 'set_by', 'set_at')
-				->from(Version1Date20261024200000::TABLE)
-				->where($qb->expr()->in('file_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
-			$result = $qb->executeQuery();
-			while (($row = $result->fetch()) !== false) {
-				$fileId = (int)$row['file_id'];
-				$rows[$fileId] = [
-					'fileId' => $fileId,
-					'users' => $this->decodeList(value: $row['user_ids'] ?? null),
-					'groups' => $this->decodeList(value: $row['group_ids'] ?? null),
-					'reason' => (string)($row['reason'] ?? ''),
-					'setBy' => (string)($row['set_by'] ?? ''),
-					'setAt' => $this->isoDate(value: $row['set_at'] ?? null),
-				];
-			}
-
-			$result->closeCursor();
+			$rows = array_replace($rows, $this->chunkRows(chunk: $chunk));
 		}
 
 		return $rows;
 	}//end findMany()
+
+	/**
+	 * The restrictions of one chunk of file ids, keyed by file id.
+	 *
+	 * @param list<int> $chunk At most CHUNK positive file ids.
+	 *
+	 * @return array<int, array{fileId: int, users: list<string>, groups: list<string>, reason: string, setBy: string, setAt: string}> The rows.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-file-in-an-objects-folder-can-carry-a-read-restriction-req-pfrr-001
+	 */
+	private function chunkRows(array $chunk): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id', 'user_ids', 'group_ids', 'reason', 'set_by', 'set_at')
+			->from(Version1Date20261024200000::TABLE)
+			->where($qb->expr()->in('file_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+		$result = $qb->executeQuery();
+		$rows   = [];
+		while (($row = $result->fetch()) !== false) {
+			$rows[(int)$row['file_id']] = $this->restrictionOf(row: $row);
+		}
+
+		$result->closeCursor();
+		return $rows;
+	}//end chunkRows()
+
+	/**
+	 * One stored row as a restriction: decoded user and group lists, an ISO set-at date.
+	 *
+	 * @param array<string, mixed> $row The database row.
+	 *
+	 * @return array{fileId: int, users: list<string>, groups: list<string>, reason: string, setBy: string, setAt: string}
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-file-in-an-objects-folder-can-carry-a-read-restriction-req-pfrr-001
+	 */
+	private function restrictionOf(array $row): array {
+		return [
+			'fileId' => (int)$row['file_id'],
+			'users'  => $this->decodeList(value: $row['user_ids'] ?? null),
+			'groups' => $this->decodeList(value: $row['group_ids'] ?? null),
+			'reason' => (string)($row['reason'] ?? ''),
+			'setBy'  => (string)($row['set_by'] ?? ''),
+			'setAt'  => $this->isoDate(value: $row['set_at'] ?? null),
+		];
+	}//end restrictionOf()
 
 	/**
 	 * Store the restriction of one file, replacing the one it had.

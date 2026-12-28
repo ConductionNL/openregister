@@ -76,4 +76,20 @@ final class FlowRunTableParts {
 		$this->flowCounts    = new FlowRunFlowCounts(db: $db, table: $table, conditions: $this->support);
 		$this->retention     = new FlowRunRetentionSweep(db: $db, table: $table);
 	}//end __construct()
+
+	/**
+	 * The fair-share rule over the flows that have queued runs.
+	 *
+	 * Built here so the mapper hands it its two reads without naming the class.
+	 *
+	 * @param \Closure $waitingFlows Reads the flow ids that have queued runs, given a maximum.
+	 * @param \Closure $queuedRuns   Reads one flow's queued runs, given the flow id and a maximum.
+	 *
+	 * @return FlowRunFairShares The rule.
+	 *
+	 * @spec openspec/specs/flow-queue-fairness/spec.md
+	 */
+	public function fairShares(\Closure $waitingFlows, \Closure $queuedRuns): FlowRunFairShares {
+		return new FlowRunFairShares(waitingFlows: $waitingFlows, queuedRuns: $queuedRuns);
+	}//end fairShares()
 }//end class

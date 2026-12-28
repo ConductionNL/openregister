@@ -101,6 +101,19 @@ class ActionRightsController extends Controller {
 			return new JSONResponse(['error' => '"groups" must be an object of action to group ids.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->storedRights(groups: $groups, map: $map) ?? $this->current();
+	}//end update()
+
+	/**
+	 * Store the node map (when given) and the action groups; a refused value
+	 * puts the previous node map back.
+	 *
+	 * @param array $groups The action to group ids.
+	 * @param mixed $map    The node rights map, or null to leave it as it is.
+	 *
+	 * @return JSONResponse|null The 400 for a refused value, or null when both were stored.
+	 */
+	private function storedRights(array $groups, mixed $map): ?JSONResponse {
 		$previousMap = $this->nodeRights->adminMap();
 		try {
 			if ($map !== null) {
@@ -113,8 +126,8 @@ class ActionRightsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->current();
-	}//end update()
+		return null;
+	}//end storedRights()
 
 	/**
 	 * The rights and the node map.

@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use Exception;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -74,7 +75,7 @@ class GitHubHandlerTest extends TestCase {
 			->with('openregister_github_configs')
 			->willReturn($this->cache);
 
-		$this->handler = new GitHubHandler(
+		$this->handler = (new GitHubHandlerFactory())->build(
 			client: $this->client,
 			appConfig: $this->appConfig,
 			config: $this->config,

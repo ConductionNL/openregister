@@ -21,6 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\InboundMessageController;
+use OCA\OpenRegister\Controller\Support\InboundMessageAccess;
+use OCA\OpenRegister\Controller\Support\InboundMessageReader;
+use OCA\OpenRegister\Controller\Support\InboundMessageServices;
+use OCA\OpenRegister\Controller\Support\InboundMessageViewing;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent;
@@ -105,7 +109,21 @@ final class InboundMessageControllerFrameTest extends TestCase {
 			new RemoteContentConsent($config, $this->createMock(OperatorActionAuditInterface::class), $this->createMock(LoggerInterface::class))
 		);
 
-		return new InboundMessageController($this->createMock(IRequest::class), $view, $session, $root, $this->createMock(LoggerInterface::class));
+		return new InboundMessageController(
+			request: $this->createMock(IRequest::class),
+			services: new InboundMessageServices(
+				viewing: new InboundMessageViewing(
+					view: $view,
+					logger: $this->createMock(LoggerInterface::class)
+				),
+				access: new InboundMessageAccess(
+					reader: new InboundMessageReader(
+						userSession: $session,
+						rootFolder: $root
+					)
+				)
+			)
+		);
 	}//end controller()
 
 	/**

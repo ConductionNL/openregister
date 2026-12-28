@@ -240,18 +240,30 @@ class VeventSearchShape {
 			return $this->closeComponent(stack: $stack, name: $name);
 		}
 
-		if ($stack === []) {
-			return ['stack' => $stack, 'done' => null];
+		if ($stack !== []) {
+			$stack = $this->applyProperty(line: $line, stack: $stack);
 		}
 
+		return ['stack' => $stack, 'done' => null];
+	}//end readLine()
+
+	/**
+	 * Add a property line to the innermost open component; any other line leaves the stack as it is.
+	 *
+	 * @param string                                                     $line  The line.
+	 * @param array<int, array{name: string, props: array<string, mixed>}> $stack The open components, at least one.
+	 *
+	 * @return array<int, array{name: string, props: array<string, mixed>}> The stack with the property added.
+	 */
+	private function applyProperty(string $line, array $stack): array {
 		$property = $this->property(line: $line);
 		if ($property !== null) {
 			$top = (count($stack) - 1);
 			$stack[$top]['props'] = $this->withProperty(props: $stack[$top]['props'], property: $property);
 		}
 
-		return ['stack' => $stack, 'done' => null];
-	}//end readLine()
+		return $stack;
+	}//end applyProperty()
 
 	/**
 	 * Close the innermost component: it is the result when it is the one sought, else it nests in its parent.

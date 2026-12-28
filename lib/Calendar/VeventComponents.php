@@ -48,24 +48,23 @@ class VeventComponents {
 	 * (`$object['UID']`, `new VCalendar($results)`). Rows break the wrapper, so a
 	 * calendar answers that call with components.
 	 *
-	 * @param string             $pattern          The searched value.
-	 * @param array<int, string> $searchProperties The properties searched in.
-	 * @param array              $options          The search options.
+	 * @param CalDavWrapperSearch $search  The searched value and the properties searched in.
+	 * @param array               $options The search options.
 	 *
 	 * @return bool True for the CalDAV wrapper's call: `search('')`, or a search on `UID` or `X-FILENAME` alone.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function wantsComponents(string $pattern, array $searchProperties, array $options): bool {
+	public function wantsComponents(CalDavWrapperSearch $search, array $options): bool {
 		if ($options !== []) {
 			return false;
 		}
 
-		if ($searchProperties === []) {
-			return $pattern === '';
+		if ($search->properties === []) {
+			return $search->pattern === '';
 		}
 
-		return $searchProperties === ['UID'] || $searchProperties === ['X-FILENAME'];
+		return $search->properties === ['UID'] || $search->properties === ['X-FILENAME'];
 	}//end wantsComponents()
 
 	/**
@@ -74,87 +73,77 @@ class VeventComponents {
 	 * An empty pattern keeps every result; a `UID` search keeps the result with
 	 * that UID; an `X-FILENAME` search keeps the result whose name `<UID>.ics` is.
 	 *
-	 * @param array<int, array<string, mixed>> $results          The search result rows.
-	 * @param array<int, string>               $searchProperties The properties searched in.
-	 * @param string                           $pattern          The searched value.
+	 * @param array<int, array<string, mixed>> $results The search result rows.
+	 * @param CalDavWrapperSearch              $search  The searched value and the properties searched in.
 	 *
 	 * @return array<int, Component> The VEVENT components.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function components(array $results, array $searchProperties, string $pattern): array {
+	public function components(array $results, CalDavWrapperSearch $search): array {
 		$components = [];
 		foreach ($results as $result) {
 			$vevent = ($result['objects'][0] ?? null);
-			if (is_array($vevent) === false || $this->isWanted(vevent: $vevent, searchProperties: $searchProperties, pattern: $pattern) === false) {
+			if (is_array($vevent) === false || $search->matches(vevent: $vevent) === false) {
 				continue;
 			}
 
-			$document     = new VCalendar();
-			$components[] = $this->toComponent(document: $document, name: (string)($result['type'] ?? 'VEVENT'), props: $vevent);
+			$name         = (string)($result['type'] ?? 'VEVENT');
+			$components[] = $this->toComponent(document: new VCalendar(), named: [$name => $vevent]);
 		}
 
 		return $components;
 	}//end components()
 
 	/**
-	 * Whether one VEVENT matches the wrapper's search.
-	 *
-	 * @param array<string, mixed> $vevent           The VEVENT properties.
-	 * @param array<int, string>   $searchProperties The properties searched in.
-	 * @param string               $pattern          The searched value.
-	 *
-	 * @return bool True when it matches.
-	 */
-	private function isWanted(array $vevent, array $searchProperties, string $pattern): bool {
-		if ($pattern === '') {
-			return true;
-		}
-
-		$uid = (string)($vevent['UID'][0] ?? '');
-		if (in_array('UID', $searchProperties, true) === true && $uid === $pattern) {
-			return true;
-		}
-
-		return in_array('X-FILENAME', $searchProperties, true) === true && $uid . '.ics' === $pattern;
-	}//end isWanted()
-
-	/**
 	 * One component built from its property map: `[value, parameters]` pairs,
 	 * lists of pairs for a repeated property, lists of maps for nested components.
 	 *
-	 * @param VCalendar            $document The document the component belongs to.
-	 * @param string               $name     The component name.
-	 * @param array<string, mixed> $props    The property map.
+	 * @param VCalendar                           $document The document the component belongs to.
+	 * @param array<string, array<string, mixed>> $named    The property map, keyed by the component name.
 	 *
 	 * @return Component The component.
 	 */
-	private function toComponent(VCalendar $document, string $name, array $props): Component {
+	private function toComponent(VCalendar $document, array $named): Component {
+		$name      = (string)array_key_first($named);
+		$props     = $named[$name];
 		$component = $document->createComponent($name, [], false);
 		if ($name === 'VEVENT') {
 			$component = $this->newEvent(document: $document);
 		}
 
 		foreach ($props as $propName => $entry) {
-			if (is_array($entry) === false || $entry === []) {
-				continue;
+			foreach ($this->additionsOf(document: $document, named: [(string)$propName => $entry]) as $addition) {
+				$component->add(...$addition);
 			}
-
-			if ($this->isComponentList(entry: $entry) === true) {
-				foreach ($entry as $child) {
-					$component->add($this->toComponent(document: $document, name: (string)$propName, props: $child));
-				}
-
-				continue;
-			}
-
-			foreach ($this->pairsOf(entry: $entry) as $pair) {
-				$component->add((string)$propName, $pair[0], (array)($pair[1] ?? []));
-			}
-		}//end foreach
+		}
 
 		return $component;
 	}//end toComponent()
+
+	/**
+	 * What one property map entry adds to its component, in order: a nested
+	 * component per child for a component list, else one property per value pair.
+	 * An empty or non-array entry adds nothing.
+	 *
+	 * @param VCalendar            $document The document the component belongs to.
+	 * @param array<string, mixed> $named    The entry, keyed by its property or component name.
+	 *
+	 * @return array<int, array<int, mixed>> The argument lists for Component::add().
+	 */
+	private function additionsOf(VCalendar $document, array $named): array {
+		$name  = (string)array_key_first($named);
+		$entry = $named[$name];
+		if (is_array($entry) === false || $entry === []) {
+			return [];
+		}
+
+		if ($this->isComponentList(entry: $entry) === true) {
+			return array_map(fn (array $child): array => [$this->toComponent(document: $document, named: [$name => $child])], array_values($entry));
+		}
+
+		return array_map(fn (array $pair): array => [$name, $pair[0], (array)($pair[1] ?? [])], array_values($this->pairsOf(entry: $entry)));
+	}//end additionsOf()
 
 	/**
 	 * A property entry as a list of value pairs.
@@ -183,43 +172,7 @@ class VeventComponents {
 	 * @return VEvent The empty event.
 	 */
 	private function newEvent(VCalendar $document): VEvent {
-		return new class($document, 'VEVENT', [], false) extends VEvent {
-			/**
-			 * Whether a property (by name) or a child (by index) exists.
-			 *
-			 * @param mixed $offset The property name or index.
-			 *
-			 * @return bool True when it exists.
-			 *
-			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-			 */
-			#[\Override]
-			public function offsetExists($offset): bool {
-				if (is_string($offset) === true) {
-					return $this->__isset(name: $offset);
-				}
-
-				return parent::offsetExists(offset: $offset);
-			}//end offsetExists()
-
-			/**
-			 * The first property with that name, or the child at that index.
-			 *
-			 * @param mixed $offset The property name or index.
-			 *
-			 * @return mixed The property or child.
-			 *
-			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-			 */
-			#[\Override]
-			public function offsetGet($offset): mixed {
-				if (is_string($offset) === true) {
-					return $this->__get(name: $offset);
-				}
-
-				return parent::offsetGet(offset: $offset);
-			}//end offsetGet()
-		};
+		return new KeyedVEvent($document, 'VEVENT', [], false);
 	}//end newEvent()
 
 	/**

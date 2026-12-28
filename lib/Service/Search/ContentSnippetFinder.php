@@ -55,14 +55,20 @@ final class ContentSnippetFinder {
 	public const COPY_MARKER = '_anonymized';
 
 	/**
-	 * Constructor.
+	 * Builds the passage under the safety rules.
+	 *
+	 * @var SnippetBuilder
+	 */
+	private readonly SnippetBuilder $snippets;
+
+	/**
+	 * Constructor. The snippet builder holds no state, so the finder builds it itself.
 	 *
 	 * @param ChunkMapperInterface             $chunks       The extracted text of a file, chunk by chunk.
 	 * @param ObjectFileRecordsInterface       $files        The files in an object's folder.
 	 * @param RedactionVerdictReaderInterface  $verdicts     The verdict stored on a copy.
 	 * @param FileReadRestrictionInterface     $restrictions Whether the caller may read a file.
 	 * @param LoggerInterface                  $logger       Where an unreadable fact is noted.
-	 * @param SnippetBuilder                   $snippets     Builds the passage under the safety rules.
 	 *
 	 * @return void
 	 */
@@ -72,8 +78,8 @@ final class ContentSnippetFinder {
 		private readonly RedactionVerdictReaderInterface $verdicts,
 		private readonly FileReadRestrictionInterface $restrictions,
 		private readonly LoggerInterface $logger,
-		private readonly SnippetBuilder $snippets = new SnippetBuilder(),
 	) {
+		$this->snippets = new SnippetBuilder();
 	}//end __construct()
 
 	/**
@@ -211,9 +217,7 @@ final class ContentSnippetFinder {
 			yield new ContentSnippetSource(
 				fileId: $fileId,
 				text: (string) $chunk->getTextContent(),
-				anonymisedCopy: true,
-				verdict: SnippetBuilder::CLEAN_VERDICT,
-				published: true,
+				copy: new SnippetCopyState(anonymisedCopy: true, verdict: SnippetBuilder::CLEAN_VERDICT, published: true),
 				readableByCaller: $readable,
 			);
 		}

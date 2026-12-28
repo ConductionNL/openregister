@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Middleware;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
 use OCA\OpenRegister\Middleware\Support\SecretBearingPaths;
 use OCA\OpenRegister\Middleware\Support\StandardProtocolPaths;
-use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemStatement;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
@@ -58,39 +58,6 @@ class ProblemDetailsMiddleware extends Middleware {
 	 * @var string
 	 */
 	private const API_PATH_MARKER = '/api/';
-
-	/**
-	 * The HTTP reason phrase used as `title` for each error status.
-	 *
-	 * @var array<int, string>
-	 */
-	private const TITLES = [
-		400 => 'Bad Request',
-		401 => 'Unauthorized',
-		402 => 'Payment Required',
-		403 => 'Forbidden',
-		404 => 'Not Found',
-		405 => 'Method Not Allowed',
-		406 => 'Not Acceptable',
-		408 => 'Request Timeout',
-		409 => 'Conflict',
-		410 => 'Gone',
-		412 => 'Precondition Failed',
-		413 => 'Content Too Large',
-		415 => 'Unsupported Media Type',
-		422 => 'Unprocessable Content',
-		423 => 'Locked',
-		424 => 'Failed Dependency',
-		428 => 'Precondition Required',
-		429 => 'Too Many Requests',
-		451 => 'Unavailable For Legal Reasons',
-		500 => 'Internal Server Error',
-		501 => 'Not Implemented',
-		502 => 'Bad Gateway',
-		503 => 'Service Unavailable',
-		504 => 'Gateway Timeout',
-		507 => 'Insufficient Storage',
-	];
 
 	/**
 	 * Constructor.
@@ -153,13 +120,22 @@ class ProblemDetailsMiddleware extends Middleware {
 			return false;
 		}
 
+		return $this->isOwnApiPath();
+	}//end qualifies()
+
+	/**
+	 * Whether the request is on the API and not on a standard protocol path that keeps its own error form.
+	 *
+	 * @return bool True for an own API path.
+	 */
+	private function isOwnApiPath(): bool {
 		$path = $this->request->getPathInfo();
 		if (is_string($path) === false || str_contains($path, self::API_PATH_MARKER) === false) {
 			return false;
 		}
 
 		return StandardProtocolPaths::matches(path: $path) === false;
-	}//end qualifies()
+	}//end isOwnApiPath()
 
 	/**
 	 * The problem details form of an error body, or null when the body is a list.
@@ -178,16 +154,26 @@ class ProblemDetailsMiddleware extends Middleware {
 			return null;
 		}
 
-		$problem = $this->problems->build(
+		return array_merge($this->problemMembers(data: $data, status: $status), $data);
+	}//end problemFor()
+
+	/**
+	 * The standard problem members for an error body.
+	 *
+	 * @param array<array-key, mixed> $data   The error body.
+	 * @param int                     $status The response status.
+	 *
+	 * @return array<array-key, mixed> The type, title, status, detail and instance members.
+	 */
+	private function problemMembers(array $data, int $status): array {
+		return $this->problems->build(
 			statement: new ProblemStatement(
 				status: $status,
-				title: (self::TITLES[$status] ?? 'Error'),
+				title: (self::titles()[$status] ?? 'Error'),
 				description: new ProblemDescription(detail: $this->detailOf(data: $data), instance: $this->instance())
 			)
 		);
-
-		return array_merge($problem, $data);
-	}//end problemFor()
+	}//end problemMembers()
 
 	/**
 	 * The explanation an error body already gives, from `message` or else `error`.
@@ -229,4 +215,20 @@ class ProblemDetailsMiddleware extends Middleware {
 
 		return substr($uri, 0, $queryAt);
 	}//end instance()
+
+	/**
+	 * The HTTP reason phrase used as `title` for each error status.
+	 *
+	 * Read once per process from problem-titles.json beside this class.
+	 *
+	 * @return array<int, string> The titles by status code.
+	 */
+	private static function titles(): array {
+		static $titles = null;
+		if ($titles === null) {
+			$titles = json_decode((string) file_get_contents(__DIR__ . '/problem-titles.json'), true, 2, JSON_THROW_ON_ERROR);
+		}
+
+		return $titles;
+	}//end titles()
 }//end class

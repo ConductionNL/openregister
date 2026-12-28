@@ -378,14 +378,25 @@ class ExtendInputNode extends ObjectNodeBase implements
 			return false;
 		}
 
-		foreach ($value as $entry) {
+		return self::allReferences(list: $value);
+	}//end holdsReferences()
+
+	/**
+	 * Whether every entry of a list is a reference.
+	 *
+	 * @param array<int, mixed> $list The list.
+	 *
+	 * @return bool True when no entry is anything but a reference.
+	 */
+	private static function allReferences(array $list): bool {
+		foreach ($list as $entry) {
 			if (self::isReference(value: $entry) === false) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end holdsReferences()
+	}//end allReferences()
 
 	/**
 	 * Whether a value is one reference: non-empty text or an id.

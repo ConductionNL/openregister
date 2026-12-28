@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
@@ -90,7 +89,6 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicColumnDriftInterface::class,
 		MagicDecimalWideningInterface::class,
 		MagicFolderLookupInterface::class,
-		MagicIdentifierLookupInterface::class,
 		MagicMultiTableSearchInterface::class,
 		MagicTrashListingInterface::class,
 		MagicTrashPageInterface::class,
@@ -128,7 +126,7 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	private const CALLERS = [
 		'Command/MagicTableSelection.php' => MagicTableLocatorInterface::class,
-		'Controller/CalculationsController.php' => MagicTableRowReaderInterface::class,
+		'Controller/Support/CalculationsControllerServices.php' => MagicTableRowReaderInterface::class,
 		'Controller/ContentReportController.php' => MagicObjectFinderInterface::class,
 		'Controller/EntityRelationsController.php' => MagicObjectFinderInterface::class,
 		'Controller/TranslationController.php' => MagicObjectFinderInterface::class,
@@ -214,8 +212,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('roles')]
 	public function testTheRoleIsBound(string $role): void {
-		$this->assertArrayHasKey($role, DbRegistrar::BINDINGS);
-		$this->assertSame(MagicMapper::class, DbRegistrar::BINDINGS[$role]);
+		$this->assertArrayHasKey($role, DbRegistrar::bindings());
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[$role]);
 	}//end testTheRoleIsBound()
 
 	/**
