@@ -377,6 +377,7 @@ empty answer string. This node SHALL NOT copy it.
 - **WHEN** the step executes with `onError: stop`
 - **THEN** the run status is not `completed`
 - **AND** the run log records the step as failed with the validation error
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeFailureInARunTest::testARejectedWriteUnderStopFailsTheRunAndLogsTheValidationError
 
 #### Scenario: The onError policy is honoured
 
@@ -384,6 +385,7 @@ empty answer string. This node SHALL NOT copy it.
 - **WHEN** the run executes
 - **THEN** the run continues past the step
 - **AND** the failure is still recorded in the run log
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeFailureInARunTest::testARejectedWriteUnderContinueCarriesOnAndKeepsTheFailureInTheLog
 
 #### Scenario: Failure never yields a hollow success
 
@@ -466,6 +468,7 @@ ConductionNL/openregister#1638 already cost this codebase once.
 - **GIVEN** a step whose schema belongs to another organisation
 - **WHEN** the step executes as the run owner
 - **THEN** the step fails rather than writing into that organisation
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeFailureInARunTest::testAWriteIntoASchemaOfAnotherOrganisationFailsTheStep
 
 #### Scenario: A delete is scoped to the configured register and schema
 
@@ -513,6 +516,7 @@ the match rather than narrow it (REQ-OWN-014).
 - **GIVEN** a payload missing a required property
 - **WHEN** the step executes
 - **THEN** the run log records the validator's message for that property
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeFailureInARunTest::testTheValidatorsMessageForTheMissingPropertyReachesTheRunLog
 
 #### Scenario: An unresolved placeholder does not become an empty string
 
@@ -965,6 +969,7 @@ write amplifier bounded only by the size of someone else's API.
 - **GIVEN** the same step configured with `onError: dead_letter`
 - **WHEN** the step executes
 - **THEN** the run is dead-lettered rather than reported successful
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeFailureInARunTest::testExceedingTheCapUnderDeadLetterDeadLettersTheRun
 
 #### Scenario: Deletes count against the cap
 
