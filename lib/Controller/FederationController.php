@@ -408,9 +408,11 @@ class FederationController extends Controller {
 	private function requestedPage(FederatedShare $share): array {
 		return $this->pages->served(
 			share: $share,
-			limit: (int)$this->request->getParam('_limit', 50),
-			offset: (int)$this->request->getParam('_offset', 0),
-			search: $this->request->getParam('_search')
+			page: [
+				'limit' => (int)$this->request->getParam('_limit', 50),
+				'offset' => (int)$this->request->getParam('_offset', 0),
+				'search' => $this->request->getParam('_search'),
+			]
 		);
 	}//end requestedPage()
 

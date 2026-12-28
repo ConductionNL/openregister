@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Schema;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use RuntimeException;
@@ -117,6 +118,26 @@ class UniqueUuidIndex {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function duplicates(string $tableName, int $limit = self::SAMPLE): array {
+		$result     = $this->duplicatesQuery(tableName: $tableName, limit: $limit)->executeQuery();
+		$duplicates = [];
+		while (($row = $result->fetch()) !== false) {
+			$duplicates[(string)$row['_uuid']] = (int)$row['cnt'];
+		}
+
+		$result->closeCursor();
+
+		return $duplicates;
+	}//end duplicates()
+
+	/**
+	 * The query for the uuids more than one row carries, with their row count, in uuid order.
+	 *
+	 * @param string $tableName The magic table, without the instance prefix.
+	 * @param int    $limit     How many to list.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function duplicatesQuery(string $tableName, int $limit): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('_uuid')
 			->selectAlias($qb->func()->count('*'), 'cnt')
@@ -127,16 +148,8 @@ class UniqueUuidIndex {
 			->orderBy('_uuid')
 			->setMaxResults($limit);
 
-		$result = $qb->executeQuery();
-		$duplicates = [];
-		while (($row = $result->fetch()) !== false) {
-			$duplicates[(string)$row['_uuid']] = (int)$row['cnt'];
-		}
-
-		$result->closeCursor();
-
-		return $duplicates;
-	}//end duplicates()
+		return $qb;
+	}//end duplicatesQuery()
 
 	/**
 	 * Add the unique uuid index.

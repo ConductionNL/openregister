@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
@@ -120,7 +121,8 @@ class TimelineVisibilityServiceTest extends TestCase {
 	}
 
 	private function allowUpdate(bool $allowed): void {
-		$this->schemaMapper->method('find')->willReturn(new Schema());
+		// The schema is read without RBAC or multitenancy: the permission check itself decides.
+		$this->schemaMapper->method('find')->with($this->anything(), $this->anything(), false, false)->willReturn(new Schema());
 		$this->permissionHandler->method('hasPermission')->willReturn($allowed);
 	}
 
@@ -317,7 +319,8 @@ class TimelineVisibilityServiceTest extends TestCase {
 	public function testALostAuditEntryIsLoggedRatherThanThrown(): void {
 		$this->auditTrailMapper->method('writeObjectEvent')
 			->willThrowException(new \RuntimeException('trail unavailable'));
-		$this->logger->expects($this->once())->method('error');
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('Visibility of note 42 moved from internal to public'));
 
 		$this->assertFalse(
 			$this->service->auditNoteMove(object: $this->object(), move: new NoteVisibilityMove(noteId: 42, from: 'internal', to: 'public'))
@@ -330,7 +333,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 			->method('writeObjectEvent')
 			->with(AuditTrailEvents::matching([$object, 'timeline.entry.withdrawn', ['entry' => 'entry-1', 'reason' => 'wrongly filed']]));
 
-		$this->assertTrue($this->service->auditTimelineEvent(object: $object, action: 'timeline.entry.withdrawn', context: ['entry' => 'entry-1', 'reason' => 'wrongly filed']));
+		$this->assertTrue($this->service->auditTimelineEvent(event: new ObjectAuditEntry(object: $object, action: 'timeline.entry.withdrawn', context: ['entry' => 'entry-1', 'reason' => 'wrongly filed'])));
 	}
 
 	public function testALostTimelineEventIsLoggedRatherThanThrown(): void {
@@ -338,6 +341,6 @@ class TimelineVisibilityServiceTest extends TestCase {
 			->willThrowException(new \RuntimeException('trail unavailable'));
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertFalse($this->service->auditTimelineEvent(object: $this->object(), action: 'timeline.entry.withdrawn', context: []));
+		$this->assertFalse($this->service->auditTimelineEvent(event: new ObjectAuditEntry(object: $this->object(), action: 'timeline.entry.withdrawn', context: [])));
 	}
 }

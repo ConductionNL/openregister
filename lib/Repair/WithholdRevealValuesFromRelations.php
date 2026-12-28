@@ -162,7 +162,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 */
 	private function rebuildTable(MagicTableTarget $target): int {
 		$properties = $this->reveal::explicitProperties(schema: $target->schema);
-		$columns = array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties);
+		$reveal     = array_combine($properties, array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties));
 
 		$rewritten = 0;
 		$lastId = 0;
@@ -170,7 +170,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 			$rows = $this->page(tableName: $target->tableName, afterId: $lastId);
 			foreach ($rows as $row) {
 				$lastId = (int)$row['_id'];
-				$rewritten += $this->rewriteRow(target: $target, row: $row, properties: $properties, columns: $columns);
+				$rewritten += $this->rewriteRow(target: $target, row: $row, reveal: $reveal);
 			}
 		} while (count($rows) === self::PAGE);
 
@@ -180,20 +180,19 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	/**
 	 * Rewrite one row's relations without its reveal values, when that changes them.
 	 *
-	 * @param MagicTableTarget     $target     The table.
-	 * @param array<string, mixed> $row        The row.
-	 * @param list<string>         $properties The explicit-reveal property names.
-	 * @param list<string>         $columns    Their column names.
+	 * @param MagicTableTarget      $target The table.
+	 * @param array<string, mixed>  $row    The row.
+	 * @param array<string, string> $reveal The explicit-reveal property names, each to its column name.
 	 *
 	 * @return int 1 when the row was rewritten, 0 when its relations already hold no reveal value.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	private function rewriteRow(MagicTableTarget $target, array $row, array $properties, array $columns): int {
+	private function rewriteRow(MagicTableTarget $target, array $row, array $reveal): int {
 		$relations = RevealRelations::withoutRevealValues(
 			relations: self::decode(value: $row['_relations'] ?? null),
-			properties: $properties,
-			values: self::revealValues(row: $row, columns: $columns)
+			properties: array_map('strval', array_keys($reveal)),
+			values: self::revealValues(row: $row, columns: array_values($reveal))
 		);
 		if ($relations === null) {
 			return 0;

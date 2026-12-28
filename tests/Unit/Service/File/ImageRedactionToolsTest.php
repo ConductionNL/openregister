@@ -17,14 +17,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
+use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The bundle keeps the tools it is given and locates values with a locator of its own.
+ * The bundle keeps the tools it is given, and locates values and reads text layers with tools of its own.
  *
  * @covers \OCA\OpenRegister\Service\File\ImageRedactionTools
  *
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 class ImageRedactionToolsTest extends TestCase {
 
 	/**
-	 * The bundle keeps its detectors and burner, and the optional tools default to none.
+	 * The bundle keeps its detectors and burner, and the optional readers and burner default to none.
 	 *
 	 * @return void
 	 */
@@ -47,8 +48,22 @@ class ImageRedactionToolsTest extends TestCase {
 		$this->assertSame(expected: $burner, actual: $tools->burner);
 		$this->assertNull(actual: $tools->media);
 		$this->assertNull(actual: $tools->pdfImages);
-		$this->assertNull(actual: $tools->textLayer);
 	}//end testTheBundleKeepsItsTools()
+
+	/**
+	 * The bundle builds its own text-layer reader, which finds no words in bytes that are no PDF.
+	 *
+	 * @return void
+	 */
+	public function testTheBundleReadsTextLayersWithItsOwnReader(): void {
+		$tools = new ImageRedactionTools(
+			detectors: $this->createMock(originalClassName: ImageRegionDetectorRegistry::class),
+			burner: $this->createMock(originalClassName: ImageBurnerInterface::class)
+		);
+
+		$this->assertInstanceOf(expected: PdfTextLayerWords::class, actual: $tools->textLayer);
+		$this->assertSame(expected: [], actual: $tools->textLayer->words(bytes: 'not a pdf'));
+	}//end testTheBundleReadsTextLayersWithItsOwnReader()
 
 	/**
 	 * The bundle's own locator finds a value among OCR words.

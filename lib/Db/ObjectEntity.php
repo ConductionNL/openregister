@@ -1431,7 +1431,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {
-		foreach (ObjectEntityFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ObjectEntityFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -2256,12 +2256,10 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			throw new Exception('No user logged in');
 		}
 
-		$now = new DateTime();
-
 		$this->setFrozen(
 			[
 				'by' => $currentUser->getUID(),
-				'at' => $now->format('c'),
+				'at' => (new DateTime())->format('c'),
 				'reason' => $terms->reason,
 				'state' => $terms->state,
 			]

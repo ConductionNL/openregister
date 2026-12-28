@@ -492,7 +492,8 @@ class JourneyAuthoringValidator {
 				continue;
 			}
 
-			$findings = array_merge($findings, $this->targetFindings(write: $write, target: $target, value: $value, stepId: $step->stepId));
+			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
+			$findings    = array_merge($findings, $this->targetFindings(write: $targetWrite, value: $value, stepId: $step->stepId));
 		}
 
 		return $findings;
@@ -501,17 +502,15 @@ class JourneyAuthoringValidator {
 	/**
 	 * The findings of one target of a write that sends each item to its own target, each naming the value it is about.
 	 *
-	 * @param array<string, mixed> $write  The write.
-	 * @param array<string, mixed> $target The target `{ register?, schema }`.
+	 * @param array<string, mixed> $write  The write, its `register` and `schema` those of the target.
 	 * @param int|string           $value  The value the target is for.
 	 * @param string               $stepId The step declaring the write.
 	 *
 	 * @return list<array<string, mixed>> The findings.
 	 */
-	private function targetFindings(array $write, array $target, int|string $value, string $stepId): array {
-		$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
-		$findings    = [];
-		foreach ($this->destinationFindings(write: $targetWrite, stepId: $stepId) as $finding) {
+	private function targetFindings(array $write, int|string $value, string $stepId): array {
+		$findings = [];
+		foreach ($this->destinationFindings(write: $write, stepId: $stepId) as $finding) {
 			$finding['product'] = $value;
 			$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
 			$findings[] = $finding;

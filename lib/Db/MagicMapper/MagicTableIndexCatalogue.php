@@ -53,26 +53,43 @@ final class MagicTableIndexCatalogue {
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function names(string $fullTableName, bool $isPostgres): array {
-		$sql = 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
-		if ($isPostgres === true) {
-			$sql = 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
-		} else if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-			$sql = "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
-		}
-
-		$result = $this->db->executeQuery($sql, ['tbl' => $fullTableName]);
-		$names  = [];
-		foreach ($result->fetchAll() as $row) {
-			$name = self::rowName(row: $row);
-			if ($name !== '') {
-				$names[] = $name;
-			}
-		}
-
+		$result = $this->db->executeQuery($this->catalogueSql(isPostgres: $isPostgres), ['tbl' => $fullTableName]);
+		$rows   = $result->fetchAll();
 		$result->closeCursor();
 
-		return array_values(array_unique($names));
+		return self::uniqueNames(rows: $rows);
 	}//end names()
+
+	/**
+	 * The catalogue query of the platform, with the table name bound as `:tbl`.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string The SQL.
+	 */
+	private function catalogueSql(bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
+		}
+
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
+		}
+
+		return 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
+	}//end catalogueSql()
+
+	/**
+	 * The non-empty index names of the catalogue rows, each once, in row order.
+	 *
+	 * @param array<int, mixed> $rows The catalogue rows.
+	 *
+	 * @return array<int, string> The index names.
+	 */
+	private static function uniqueNames(array $rows): array {
+		$names = array_filter(array_map(static fn (mixed $row): string => self::rowName(row: $row), $rows), static fn (string $name): bool => $name !== '');
+		return array_values(array_unique($names));
+	}//end uniqueNames()
 
 	/**
 	 * The index name a catalogue row holds, or '' when it holds none.

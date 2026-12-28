@@ -24,15 +24,15 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use Psr\Log\LoggerInterface;
 
@@ -57,11 +57,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private const MAX_TABLES_TO_SCAN = 50;
 
 	/**
-	 * Magic mapper for object operations.
+	 * The object rows of the magic tables.
 	 *
-	 * @var MagicMapperInterface
+	 * @var LinkedObjectRowsInterface
 	 */
-	private readonly MagicMapperInterface $magicMapper;
+	private readonly LinkedObjectRowsInterface $magicMapper;
 
 	/**
 	 * Schema mapper.
@@ -78,11 +78,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private readonly RegisterMapperInterface $registerMapper;
 
 	/**
-	 * Organisation mapper.
+	 * The organisation list.
 	 *
-	 * @var OrganisationMapperInterface
+	 * @var OrganisationListInterface
 	 */
-	private readonly OrganisationMapperInterface $organisationMapper;
+	private readonly OrganisationListInterface $organisationMapper;
 
 	/**
 	 * Integration registry, the authoritative type-id source.

@@ -373,20 +373,49 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 		}
 
 		try {
-			foreach ($this->selectBackfillRows(batchSize: $batchSize, afterId: $afterId) as $row) {
-				$tally['last_id'] = (int)$row['id'];
-				$tally[$this->backfillRow(row: $row, columnDimension: $columnDimension)]++;
-			}
-
+			$rows  = $this->selectBackfillRows(batchSize: $batchSize, afterId: $afterId);
+			$tally = array_replace($tally, $this->tallyRows(rows: $rows, columnDimension: $columnDimension));
 			$tally['remaining'] = $this->countRemainingBackfill(columnDimension: $columnDimension);
+			return $tally;
 		} catch (Exception $e) {
-			$this->logBackfillFailure(error: $e);
-
-			$tally['remaining'] = 0;
+			return $this->failedBatch(tally: $tally, error: $e);
 		}//end try
+	}//end backfillEmbeddingVectors()
+
+	/**
+	 * The tally of a batch the database failed on: logged, and nothing counted as remaining.
+	 *
+	 * @param array{converted: int, failed: int, last_id: int, remaining: int} $tally The tally so far.
+	 * @param Exception                                                         $error The failure.
+	 *
+	 * @return array{converted: int, failed: int, last_id: int, remaining: int} The tally with `remaining` 0.
+	 */
+	private function failedBatch(array $tally, Exception $error): array {
+		$this->logBackfillFailure(error: $error);
+		$tally['remaining'] = 0;
 
 		return $tally;
-	}//end backfillEmbeddingVectors()
+	}//end failedBatch()
+
+	/**
+	 * Convert a batch of BLOB rows and count the outcomes.
+	 *
+	 * Never throws: backfillRow() logs and counts a row it cannot convert.
+	 *
+	 * @param array<int, array<string, mixed>> $rows            The selected vector rows, in id order.
+	 * @param int                              $columnDimension Sidecar column dimension.
+	 *
+	 * @return array{converted: int, failed: int, last_id?: int} The counts, and the last row's id when there was a row.
+	 */
+	private function tallyRows(array $rows, int $columnDimension): array {
+		$tally = ['converted' => 0, 'failed' => 0];
+		foreach ($rows as $row) {
+			$tally['last_id'] = (int)$row['id'];
+			$tally[$this->backfillRow(row: $row, columnDimension: $columnDimension)]++;
+		}
+
+		return $tally;
+	}//end tallyRows()
 
 	/**
 	 * The tally of a backfill batch before any row is processed.

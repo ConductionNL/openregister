@@ -49,23 +49,52 @@ final class OdtHouseStyle {
 	public const MAX_LINE_LENGTH = 200;
 
 	/**
+	 * The table header background as `#rrggbb`, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $headBackground;
+
+	/**
+	 * The table header text colour as `#rrggbb`, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $headText;
+
+	/**
+	 * The logo in the page header, or null for none; set through withLogo().
+	 *
+	 * @var OdtLogo|null
+	 */
+	public private(set) OdtLogo|null $logo = null;
+
+	/**
+	 * The embedded heading font, or null for the default font; set through withFonts().
+	 *
+	 * @var OdtFont|null
+	 */
+	public private(set) OdtFont|null $headingFont = null;
+
+	/**
+	 * The embedded body font, or null for the default font; set through withFonts().
+	 *
+	 * @var OdtFont|null
+	 */
+	public private(set) OdtFont|null $bodyFont = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string|null  $headBackground The table header background as `#rrggbb`, or null for the default.
-	 * @param string|null  $headText       The table header text colour as `#rrggbb`, or null for the default.
-	 * @param list<string> $footerLines    The footer lines printed above the page number.
-	 * @param OdtLogo|null $logo           The logo in the page header, or null for none.
-	 * @param OdtFont|null $headingFont    The embedded heading font, or null for the default font.
-	 * @param OdtFont|null $bodyFont       The embedded body font, or null for the default font.
+	 * @param OdtTableColours|null $colours     The table header colours, or null for the defaults.
+	 * @param list<string>         $footerLines The footer lines printed above the page number.
 	 */
 	public function __construct(
-		public readonly string|null $headBackground = null,
-		public readonly string|null $headText = null,
+		OdtTableColours|null $colours = null,
 		public readonly array $footerLines = [],
-		public readonly OdtLogo|null $logo = null,
-		public readonly OdtFont|null $headingFont = null,
-		public readonly OdtFont|null $bodyFont = null,
 	) {
+		$this->headBackground = $colours?->headBackground;
+		$this->headText       = $colours?->headText;
 	}//end __construct()
 
 	/**
@@ -120,14 +149,11 @@ final class OdtHouseStyle {
 			return $style;
 		}
 
-		return new self(
-			headBackground: $style?->headBackground,
-			headText: $style?->headText,
-			footerLines: ($style->footerLines ?? []),
-			logo: $style?->logo,
-			headingFont: $heading,
-			bodyFont: $body
-		);
+		$copy = clone ($style ?? new self());
+		$copy->headingFont = $heading;
+		$copy->bodyFont    = $body;
+
+		return $copy;
 	}//end withFonts()
 
 	/**
@@ -166,14 +192,10 @@ final class OdtHouseStyle {
 			return $style;
 		}
 
-		return new self(
-			headBackground: $style?->headBackground,
-			headText: $style?->headText,
-			footerLines: ($style->footerLines ?? []),
-			logo: $logo,
-			headingFont: $style?->headingFont,
-			bodyFont: $style?->bodyFont
-		);
+		$copy = clone ($style ?? new self());
+		$copy->logo = $logo;
+
+		return $copy;
 	}//end withLogo()
 
 	/**
@@ -193,10 +215,8 @@ final class OdtHouseStyle {
 			return null;
 		}
 
-		$colours = self::section(profile: $profile, key: 'colours');
 		$style = new self(
-			headBackground: self::colour(value: ($colours['primary'] ?? null)),
-			headText: self::colour(value: ($colours['primaryText'] ?? null)),
+			colours: self::tableColours(colours: self::section(profile: $profile, key: 'colours')),
 			footerLines: self::footerLines(footer: self::section(profile: $profile, key: 'footer'))
 		);
 
@@ -238,6 +258,20 @@ final class OdtHouseStyle {
 	public function carriesNothing(): bool {
 		return $this->headBackground === null && $this->headText === null && $this->footerLines === [];
 	}//end carriesNothing()
+
+	/**
+	 * The table header colours of the profile's colours section; a value that is not a hex colour is dropped.
+	 *
+	 * @param array<string, mixed> $colours The colours section.
+	 *
+	 * @return OdtTableColours
+	 */
+	private static function tableColours(array $colours): OdtTableColours {
+		return new OdtTableColours(
+			headBackground: self::colour(value: ($colours['primary'] ?? null)),
+			headText: self::colour(value: ($colours['primaryText'] ?? null))
+		);
+	}//end tableColours()
 
 	/**
 	 * One array section of the profile, or an empty array.

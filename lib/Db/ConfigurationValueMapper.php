@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
@@ -55,22 +56,20 @@ class ConfigurationValueMapper extends QBMapper {
 	/**
 	 * The value at one address, when one has been recorded.
 	 *
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference, null at instance level.
-	 * @param string      $configKey The configuration key.
+	 * @param ConfigurationAddress $address The layer, the layer reference (null at instance level) and the key.
 	 *
 	 * @return ConfigurationValue|null The value row, or null when there is none.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	public function findAtAddress(string $layer, ?string $layerRef, string $configKey): ?ConfigurationValue {
+	public function findAtAddress(ConfigurationAddress $address): ?ConfigurationValue {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('layer', $qb->createNamedParameter($layer)))
-			->andWhere($qb->expr()->eq('config_key', $qb->createNamedParameter($configKey)))
+			->where($qb->expr()->eq('layer', $qb->createNamedParameter($address->layer)))
+			->andWhere($qb->expr()->eq('config_key', $qb->createNamedParameter($address->configKey)))
 			->setMaxResults(1);
-		$qb->andWhere($this->layerRefMatch(qb: $qb, layerRef: $layerRef));
+		$qb->andWhere($this->layerRefMatch(qb: $qb, layerRef: $address->layerRef));
 
 		return $this->findOneOrNull(qb: $qb);
 	}//end findAtAddress()
@@ -193,14 +192,11 @@ class ConfigurationValueMapper extends QBMapper {
 		}
 
 		$now = new DateTime();
-		if ($value->getCreated() === null) {
-			$value->setCreated($now);
-		}
+		$value->setCreated($value->getCreated() ?? $now);
 
 		$value->setUpdated($now);
 
 		return $this->insert(entity: $value);
-
 	}//end createFromArray()
 
 	/**

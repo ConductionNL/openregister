@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Archival\ArchivalOverviewService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -51,20 +52,18 @@ class ArchivalOverviewController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                  $appName      The app name.
 	 * @param IRequest                $request      The request.
 	 * @param ArchivalOverviewService $overview     Gathers the overview.
 	 * @param IUserSession            $userSession  Who is asking.
 	 * @param IGroupManager           $groupManager Whether they may.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly ArchivalOverviewService $overview,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
