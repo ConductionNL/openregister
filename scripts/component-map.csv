@@ -3967,6 +3967,8 @@ Service/Schemas/UniqueConstraintEvaluator.php,131,Service,Service,Service/Schema
 Service/ScriptManifestLoader.php,48,Service,Flows,Flows/Service/ScriptManifestLoader.php,0,,Kernel
 Service/Search/ContentSnippetSource.php,14,Service,Service,Service/Search/ContentSnippetSource.php,0,,Core
 Service/Search/SnippetCopyState.php,,Service,,,,,Core
+Service/Search/SnippetCopyRecords.php,,Service,,,,,Core
+Service/Search/SnippetCopyText.php,,Service,,,,,Core
 Service/Search/DictionaryExpansion.php,41,Service,Service,Service/Search/DictionaryExpansion.php,0,,Core
 Service/Search/HistoryNarrowing.php,48,Service,Service,Service/Search/HistoryNarrowing.php,0,,Core
 Service/Search/HistoryPredicate.php,115,Service,Service,Service/Search/HistoryPredicate.php,0,,Core
