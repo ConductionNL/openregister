@@ -270,7 +270,6 @@
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
   "lib/Repair/KeyAuditHashChain.php -> lib/Service/AuditRechainInterface.php",
   "lib/Repair/MigratedFlowOrigins.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Repair/ProtectStoredSecrets.php -> lib/Db/Support/SecretAtRest.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/IntakeSourceRegisterSlugsInterface.php",
   "lib/Search/BackgroundJob/Support/ReportRenderSources.php -> lib/Db/MagicMapperInterface.php",
