@@ -55,10 +55,11 @@ final class CorrectionWrite {
 	/**
 	 * Check the reason and the values, then save the corrected record.
 	 *
-	 * @param string           $actor  The id of the correcting user, who holds the right.
-	 * @param CorrectionTarget $target The register, schema and object the correction is made on.
-	 * @param array            $values The properties to correct, mapped to their corrected values.
-	 * @param string|null      $reason Why the values are wrong. Required.
+	 * The sent correction is checked here: its reason trimmed and required, and
+	 * its values stripped of metadata, internal and identity keys.
+	 *
+	 * @param string     $actor The id of the correcting user, who holds the right.
+	 * @param Correction $sent  The record, the reason and the values as sent, not yet checked.
 	 *
 	 * @return array{object: ObjectEntity, context: array} The corrected record and the correction context.
 	 *
@@ -66,8 +67,12 @@ final class CorrectionWrite {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
-	public function apply(string $actor, CorrectionTarget $target, array $values, ?string $reason): array {
-		$correction = new Correction(target: $target, reason: self::requiredReason(reason: $reason), values: self::correctableValues(values: $values));
+	public function apply(string $actor, Correction $sent): array {
+		$correction = new Correction(
+			target: $sent->target,
+			reason: self::requiredReason(reason: $sent->reason),
+			values: self::correctableValues(values: $sent->values)
+		);
 
 		return $this->save(actor: $actor, correction: $correction);
 	}//end apply()
@@ -86,7 +91,7 @@ final class CorrectionWrite {
 		$target    = $correction->target;
 		$existing  = $this->storedRecord(target: $target);
 		$before    = $existing->getObject();
-		$corrected = $this->saveOver(existing: $existing, target: $target, values: array_merge($before, $correction->values));
+		$corrected = $this->saveOver(existing: $existing, correction: $correction);
 
 		$fields  = self::fieldChanges(before: $before, values: $correction->values);
 		$context = ['correction' => ['reason' => $correction->reason, 'right' => CorrectionService::RIGHT, 'actor' => $actor, 'fields' => $fields]];
@@ -94,17 +99,18 @@ final class CorrectionWrite {
 	}//end save()
 
 	/**
-	 * Save the merged values over the stored record, through the normal save path.
+	 * Save the stored values with the corrections merged in over the stored record, through the normal save path.
 	 *
-	 * @param ObjectEntity     $existing The stored record.
-	 * @param CorrectionTarget $target   The register, schema and object id.
-	 * @param array            $values   The stored values with the corrections merged in.
+	 * @param ObjectEntity $existing   The stored record.
+	 * @param Correction   $correction The register, schema and object id, and the checked values.
 	 *
 	 * @return ObjectEntity The corrected record.
 	 */
-	private function saveOver(ObjectEntity $existing, CorrectionTarget $target, array $values): ObjectEntity {
+	private function saveOver(ObjectEntity $existing, Correction $correction): ObjectEntity {
+		$target = $correction->target;
+
 		return $this->objectService->saveObject(
-			object: $values,
+			object: array_merge($existing->getObject(), $correction->values),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
 				uuid: $existing->getUuid()

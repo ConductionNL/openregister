@@ -134,7 +134,10 @@ class CorrectionService implements CorrectionServiceInterface {
 	#[\Override]
 	public function correct(CorrectionTarget $target, array $values, ?string $reason): array {
 		$user    = $this->correctingUser();
-		$written = $this->write->apply(actor: $user->getUID(), target: $target, values: $values, reason: $reason);
+		$written = $this->write->apply(
+			actor: $user->getUID(),
+			sent: new Correction(target: $target, reason: (string)$reason, values: $values)
+		);
 
 		return ['object' => $written['object'], 'audit' => $this->recorder->record(object: $written['object'], context: $written['context'])];
 	}//end correct()
