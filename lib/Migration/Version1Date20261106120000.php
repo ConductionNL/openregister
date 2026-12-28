@@ -74,15 +74,22 @@ class Version1Date20261106120000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$query = $this->connection->getQueryBuilder();
-		$this->connection->executeStatement(
-			sprintf(
-				'ALTER TABLE %s RENAME COLUMN %s TO %s',
-				$query->getTableName(self::TABLE),
-				$query->getColumnName('row_number'),
-				$query->getColumnName('source_row')
-			)
-		);
+		$this->connection->executeStatement($this->renameStatement());
 		$output->info('Renamed row_number to source_row on '.self::TABLE);
 	}//end beforeTargetedSchemaChange()
+
+	/**
+	 * The statement that renames row_number to source_row, with the table and column names quoted for this database.
+	 *
+	 * @return string The ALTER TABLE statement.
+	 */
+	private function renameStatement(): string {
+		$query = $this->connection->getQueryBuilder();
+		return sprintf(
+			'ALTER TABLE %s RENAME COLUMN %s TO %s',
+			$query->getTableName(self::TABLE),
+			$query->getColumnName('row_number'),
+			$query->getColumnName('source_row')
+		);
+	}//end renameStatement()
 }//end class
