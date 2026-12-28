@@ -906,3 +906,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T16:23:33Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:26:28Z cc-2 end reviews: openregister#18926 CHANGES, launchpad#4920 APPROVE, openregister#19192 CHANGES, workspace-demo#429 APPROVE, portaliq#5725 APPROVE, humaniq#1945 APPROVE
 - 2026-12-28T16:26:28Z cc-2 run-end 40m reason:other: review queue worked, remaining PRs held by sibling workers or red stories:ConductionNL/openregister#18926,ConductionNL/launchpad#4920,ConductionNL/openregister#19192,ConductionNL/workspace-demo#429,ConductionNL/portaliq#5725,ConductionNL/humaniq#1945
+2026-12-28T16:30:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
