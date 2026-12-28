@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientResolver;
 use OCA\OpenRegister\Service\Credential\OAuth2CodeExchange;
@@ -73,7 +73,7 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2UpstreamRevoker
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CodeRedemption
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance

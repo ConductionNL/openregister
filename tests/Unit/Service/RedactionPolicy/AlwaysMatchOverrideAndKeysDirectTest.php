@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;

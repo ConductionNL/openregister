@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 
 /**

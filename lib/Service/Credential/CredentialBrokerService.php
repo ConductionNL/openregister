@@ -69,6 +69,7 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use DateTimeImmutable;
 use InvalidArgumentException;
