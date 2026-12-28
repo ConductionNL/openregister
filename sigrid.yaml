@@ -3677,7 +3677,6 @@ components:
       - ".*/lib/Service/Quality/QualityAuditPassRunner[.]php"
       - ".*/lib/Service/Quality/QualityAuditRefusedException[.]php"
       - ".*/lib/Service/Quality/QualityAuditService[.]php"
-      - ".*/lib/Service/Quality/QualityAuditServiceInterface[.]php"
       - ".*/lib/Service/Quality/QualityAuditStores[.]php"
       - ".*/lib/Service/Rbac/AuditRowWriter[.]php"
       - ".*/lib/Service/Retention/ExpiredObjectSweeper[.]php"
