@@ -90,11 +90,18 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 
 		$nodeId = (string)($step['id'] ?? $type);
 
-		return $this->route(
+		$probeBefore = memory_get_usage();
+		memory_reset_peak_usage();
+		$probeOut = $this->route(
 			node: $node,
 			step: $step,
 			dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
 		);
+		if (file_exists('/tmp/or-memprobe') === true) {
+			file_put_contents('/tmp/or-stepprobe.log', sprintf("%s %d in=%d out=%d before=%.1f after=%.1f peak=%.1f\n", $nodeId, 0, count($items), count($probeOut), $probeBefore / 1048576, memory_get_usage() / 1048576, memory_get_peak_usage() / 1048576), FILE_APPEND);
+		}
+
+		return $probeOut;
 	}//end dispatch()
 
 	/**

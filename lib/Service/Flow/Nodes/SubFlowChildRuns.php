@@ -80,6 +80,17 @@ final class SubFlowChildRuns {
 		// The parent's own token instance is merged into, so this is what
 		// the parent's later steps read. The child wins on a conflicting key —
 		// it ran later and is the more specific writer.
+		if (file_exists('/tmp/or-memprobe') === true) {
+			static $probeEnd = false;
+			if ($probeEnd === false) {
+				$probeEnd = true;
+				register_shutdown_function(static function (): void {
+					file_put_contents('/tmp/or-memprobe.log', 'END '.memory_get_usage().' '.memory_get_peak_usage()."\n", FILE_APPEND);
+				});
+			}
+			file_put_contents('/tmp/or-memprobe.log', $child->getUuid().' '.memory_get_usage().' '.memory_get_peak_usage().' '.memory_get_usage(true).' '.(string)$run->target->flowId."\n", FILE_APPEND);
+		}
+
 		$run->absorb(child: $child);
 		$produced = $this->itemsFrom(run: $child, flowId: $run->target->flowId);
 
