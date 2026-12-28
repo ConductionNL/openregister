@@ -478,3 +478,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T13:49:27Z cb-8 end ConductionNL/portaliq#5544 PR #5763 (e2e + trace lines, Refs); dark renders show a light page ground from the site's hard-coded tokens; tokensDark branch pushed (281941d0, no PR yet); priority reviews all held by siblings
 - 2026-12-28T13:49:27Z cb-8 run-end 45m reason:other: time used stories:ConductionNL/portaliq#5544
 2026-12-28T13:50:51Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:58:16Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
