@@ -13,6 +13,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowCalendarDue;
@@ -141,7 +142,7 @@ class FlowCalendarIndexTest extends TestCase {
 
 	public function testAMovedDateMovesTheMomentAndMakesItWaitAgain(): void {
 		$existing = self::moment(dateValue: '2027-03-31', due: '2027-03-01T00:00:00+00:00', fired: new DateTime('2027-03-01T00:05:00+00:00'));
-		$this->moments->method('findMoment')->with('flow-1', 'reminder', 'contract-1')->willReturn($existing);
+		$this->moments->method('findMoment')->with(new FlowMomentKey(flowUuid: 'flow-1', nodeId: 'reminder'), 'contract-1')->willReturn($existing);
 		$this->moments->expects($this->never())->method('insert');
 		$this->moments->expects($this->once())->method('update')->with($existing);
 

@@ -108,19 +108,19 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 	public function testStatementPerPlatform(): void {
 		$this->assertSame(
 			'ALTER TABLE "oc_or_1_2" ALTER COLUMN "req" SET NOT NULL',
-			(new MagicNullabilityChange(sync: $this->sync(true), nullable: false))->statement('req', 'TEXT')
+			(new MagicNullabilityChange(sync: $this->sync(true), nullable: false))->statement(columnName: 'req', restated: ['type' => 'TEXT'])
 		);
 		$this->assertSame(
 			'ALTER TABLE "oc_or_1_2" ALTER COLUMN "opt" DROP NOT NULL',
-			(new MagicNullabilityChange(sync: $this->sync(true), nullable: true))->statement('opt', 'TEXT')
+			(new MagicNullabilityChange(sync: $this->sync(true), nullable: true))->statement(columnName: 'opt', restated: ['type' => 'TEXT'])
 		);
 		$this->assertSame(
 			'ALTER TABLE `oc_or_1_2` MODIFY COLUMN `req` VARCHAR(255) NOT NULL CHECK (x)',
-			(new MagicNullabilityChange(sync: $this->sync(false), nullable: false))->statement('req', 'VARCHAR(255)', ' CHECK (x)')
+			(new MagicNullabilityChange(sync: $this->sync(false), nullable: false))->statement(columnName: 'req', restated: ['type' => 'VARCHAR(255)', 'check' => ' CHECK (x)'])
 		);
 		$this->assertSame(
 			'ALTER TABLE `oc_or_1_2` MODIFY COLUMN `opt` INT NULL',
-			(new MagicNullabilityChange(sync: $this->sync(false), nullable: true))->statement('opt', 'INT')
+			(new MagicNullabilityChange(sync: $this->sync(false), nullable: true))->statement(columnName: 'opt', restated: ['type' => 'INT'])
 		);
 	}//end testStatementPerPlatform()
 

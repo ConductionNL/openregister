@@ -40,6 +40,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Oas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement;
+
 /**
  * Builds RFC 7807 problem-details response payloads.
  *
@@ -48,7 +51,7 @@ namespace OCA\OpenRegister\Service\Oas;
  */
 class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 
-	public const DEFAULT_TYPE = 'about:blank';
+	public const DEFAULT_TYPE = ProblemDescription::DEFAULT_TYPE;
 
 	/**
 	 * Build a problem document from a stated problem.

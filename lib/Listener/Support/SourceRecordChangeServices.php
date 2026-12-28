@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Listener\Support;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 
 /**
  * The schemas a source-record change is matched against, the deferral it is queued through and the master recompute it ends in.

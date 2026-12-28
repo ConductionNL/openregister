@@ -61,7 +61,26 @@ class Version1Date20261113120100 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable('openregister_scheduled_reports');
+		$table   = $schema->getTable('openregister_scheduled_reports');
+		$changed = in_array(true, [$this->addReportColumns(table: $table), $this->relaxRegisterId(table: $table)], true);
+		if ($changed === false) {
+			return $schema;
+		}
+
+		$output->info('Added kind and options to openregister_scheduled_reports');
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the kind and options columns when they are missing.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table The scheduled reports table (ITable or Doctrine Table).
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addReportColumns(object $table): bool {
 		$changed = false;
 		if ($table->hasColumn('kind') === false) {
 			$table->addColumn('kind', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'export']);
@@ -73,16 +92,22 @@ class Version1Date20261113120100 extends TargetedMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasColumn('register_id') === true && $table->getColumn('register_id')->getNotnull() === true) {
-			$table->getColumn('register_id')->setNotnull(false);
-			$changed = true;
+		return $changed;
+	}//end addReportColumns()
+
+	/**
+	 * Make register_id nullable when it exists and is still NOT NULL.
+	 *
+	 * @param object $table The scheduled reports table (ITable or Doctrine Table).
+	 *
+	 * @return bool True when the column was changed.
+	 */
+	private function relaxRegisterId(object $table): bool {
+		if ($table->hasColumn('register_id') === false || $table->getColumn('register_id')->getNotnull() === false) {
+			return false;
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
-		$output->info('Added kind and options to openregister_scheduled_reports');
-		return $schema;
-	}//end changeTargetedSchema()
+		$table->getColumn('register_id')->setNotnull(false);
+		return true;
+	}//end relaxRegisterId()
 }//end class

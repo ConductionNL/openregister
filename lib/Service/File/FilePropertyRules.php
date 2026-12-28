@@ -79,11 +79,7 @@ class FilePropertyRules {
 	public function allowedTypes(array $fileConfig): array {
 		$types = ($fileConfig['allowedTypes'] ?? null);
 		if (is_array($types) === false || $types === []) {
-			$editorConfig = ($fileConfig['fileConfiguration'] ?? []);
-			$types = null;
-			if (is_array($editorConfig) === true) {
-				$types = ($editorConfig['allowedMimeTypes'] ?? null);
-			}
+			$types = $this->editorMimeTypes(fileConfig: $fileConfig);
 		}
 
 		if (is_array($types) === false) {
@@ -92,6 +88,22 @@ class FilePropertyRules {
 
 		return array_values(array_filter($types, 'is_string'));
 	}//end allowedTypes()
+
+	/**
+	 * The mime types the editor's `fileConfiguration` lists, or null when it lists none.
+	 *
+	 * @param array<string, mixed> $fileConfig The file property's configuration.
+	 *
+	 * @return mixed
+	 */
+	private function editorMimeTypes(array $fileConfig): mixed {
+		$editorConfig = ($fileConfig['fileConfiguration'] ?? []);
+		if (is_array($editorConfig) === false) {
+			return null;
+		}
+
+		return ($editorConfig['allowedMimeTypes'] ?? null);
+	}//end editorMimeTypes()
 
 	/**
 	 * The largest upload a file property accepts, in bytes.

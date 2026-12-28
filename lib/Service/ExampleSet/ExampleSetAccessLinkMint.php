@@ -27,11 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\AccessLink;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
-use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
-use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -44,7 +41,7 @@ final class ExampleSetAccessLinkMint {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the link service and the mint guard on first use.
+	 * @param ContainerInterface $container Hands out Core's mint port on first use.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -61,24 +58,23 @@ final class ExampleSetAccessLinkMint {
 	 * @return array<string, mixed> The minted link.
 	 *
 	 * @throws ExampleSetException When the guard refuses.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function mint(array $data): array {
 		$object    = (string) $data['object'];
 		$createdBy = (string) $data['createdBy'];
-		if ($this->guard()->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
+		if ($this->port()->mayPublishObject(objectUuid: $object) === false) {
 			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
 		}
 
-		return $this->links()->mint(
-			new LinkMintRequest(
-				minter: $createdBy,
-				subjectType: AccessLink::SUBJECT_OBJECT,
-				subjectId: $object,
-				terms: new AccessLinkTerms(
-					capabilities: array_values((array) ($data['capabilities'] ?? [])),
-					expiresAt: (string) $data['expiresAt'],
-					label: $this->labelOf(data: $data)
-				)
+		return $this->port()->mintObjectLink(
+			minter: $createdBy,
+			objectUuid: $object,
+			terms: new AccessLinkTerms(
+				capabilities: array_values((array) ($data['capabilities'] ?? [])),
+				expiresAt: (string) $data['expiresAt'],
+				label: $this->labelOf(data: $data)
 			)
 		);
 	}//end mint()
@@ -99,20 +95,11 @@ final class ExampleSetAccessLinkMint {
 	}//end labelOf()
 
 	/**
-	 * The link service.
+	 * Core's mint port: the mint guard and the link service behind one Kernel contract.
 	 *
-	 * @return AccessLinkServiceInterface
+	 * @return DeclaredObjectLinkMintInterface
 	 */
-	private function links(): AccessLinkServiceInterface {
-		return $this->container->get(AccessLinkServiceInterface::class);
-	}//end links()
-
-	/**
-	 * The mint guard, which asks whether the acting account may read the object.
-	 *
-	 * @return AccessLinkMintGuard
-	 */
-	private function guard(): AccessLinkMintGuard {
-		return $this->container->get(AccessLinkMintGuard::class);
-	}//end guard()
+	private function port(): DeclaredObjectLinkMintInterface {
+		return $this->container->get(DeclaredObjectLinkMintInterface::class);
+	}//end port()
 }//end class

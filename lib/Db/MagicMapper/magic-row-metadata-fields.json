@@ -1,0 +1,11 @@
+{
+    "notes": {
+        "authorization": "Deliberately not a write field. authoritative() strips it, because per-object RBAC must not be writable by ordinary create and update calls. Listing it would resolve the stripped key to an explicit NULL and the UPDATE would write it, destroying the stored rules on the next save: a private object would silently become visible again and the per-object action overrides would be wiped. Left out, the column is never named in the INSERT or UPDATE (updateObjectInRegisterSchemaTable() only sets keys that are present), so the stored value is carried forward. Writes go through the dedicated authorization-management path.",
+        "archived": "A write field, carried forward on every ordinary update, for the same reason as locked: the value comes from the entity, and setSelfMetadata() never accepts it from a client @self payload, so no write path can archive an object without the endpoint. Left out, updateObjectEntity() would stop naming the column and only the dedicated archive write could ever clear it.",
+        "frozen": "A write field, carried forward like archived.",
+        "status": "A write field, carried forward like frozen: setSelfMetadata() lets a client set draft on create only, and only the submit leaves it."
+    },
+    "write": ["uuid", "slug", "uri", "version", "register", "schema", "owner", "organisation", "application", "folder", "name", "description", "summary", "image", "size", "schema_version", "files", "relations", "locked", "validation", "quality", "deleted", "archived", "frozen", "status", "geo", "retention", "groups", "tmlo", "created", "updated", "last_user_activity", "expires"],
+    "json": ["files", "relations", "locked", "authorization", "validation", "quality", "deleted", "archived", "frozen", "geo", "retention", "groups", "tmlo"],
+    "date": ["created", "updated", "last_user_activity", "expires"]
+}

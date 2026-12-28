@@ -134,13 +134,7 @@ final class CredentialDeletion {
 			return null;
 		}
 
-		return new JSONResponse(
-			[
-				'message'    => $this->stillInUseMessage(),
-				'references' => $references,
-			],
-			Http::STATUS_CONFLICT
-		);
+		return new JSONResponse(['message' => $this->stillInUseMessage(), 'references' => $references], Http::STATUS_CONFLICT);
 	}//end stillReferenced()
 
 	/**

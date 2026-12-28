@@ -181,7 +181,6 @@ class GroupReconcilerRightsTest extends TestCase {
 
 		return new GroupReconciler(
 			$sources,
-			new RbacGroupCollector(),
 			new GroupProvisioner($this->groups, new NullLogger()),
 			new NullLogger(),
 			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger(), new RuntimeGroupRights($config, $rights))

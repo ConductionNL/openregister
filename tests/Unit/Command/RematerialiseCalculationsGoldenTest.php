@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use DateTime;
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -285,7 +286,7 @@ class RematerialiseCalculationsGoldenTest extends TestCase {
 
 		return new RematerialiseCalculationsCommand(
 			new RematerialiseStorage($registers, $schemas, $magic, $objects),
-			new RematerialiseEvaluation($evaluator, $references, $aggregates),
+			new RematerialiseEvaluation($evaluator, new RematerialisePreResolvers($references, $aggregates)),
 			new SchemaTypeConverter()
 		);
 	}//end command()
