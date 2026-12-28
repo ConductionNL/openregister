@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Rules\AdministeredValidations;
@@ -359,7 +360,7 @@ class AdministeredValidationsTest extends TestCase {
 	public function testTheAnnotationIsInTheSchemaVocabulary(): void {
 		$this->assertContains(
 			AdministeredValidations::ANNOTATION,
-			Schema::ANNOTATION_VOCABULARY,
+			AnnotationVocabulary::keys(),
 			'absent from the vocabulary, setConfiguration() drops the checks and every violating object saves happily'
 		);
 	}//end testTheAnnotationIsInTheSchemaVocabulary()
