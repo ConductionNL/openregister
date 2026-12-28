@@ -25,3 +25,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:08:24Z dd-3 end ConductionNL/openregister#16983 slice ObjectIntegrationsController (CBO 23 -> under 13) in PR #18107 into feature/refactoring; review queue had only #17942, claimed by another worker
 - 2026-12-27T03:08:24Z dd-3 run-end 42m reason:other: slice done and PR open, review queue taken, under 5 minutes left stories:ConductionNL/openregister#16983
+2026-12-28T06:27:59Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
