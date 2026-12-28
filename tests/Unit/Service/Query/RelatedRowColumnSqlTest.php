@@ -37,12 +37,12 @@ final class RelatedRowColumnSqlTest extends TestCase {
 	 */
 	public function testAFieldIsAQuotedColumnOrAJsonRead(): void {
 		$sql   = new RelatedRowColumnSql();
-		$field = new RelatedRowField('r', 'case_id');
+		$field = new RelatedRowField(alias: 'r', name: 'case_id');
 
-		$this->assertSame('r."case_id"', $sql->field(target: self::target(engine: RelatedRowExistsClause::ENGINE_POSTGRES, storage: RelatedRowExistsClause::STORAGE_COLUMNS), field: $field));
-		$this->assertSame('r.`case_id`', $sql->field(target: self::target(engine: RelatedRowExistsClause::ENGINE_MARIADB, storage: RelatedRowExistsClause::STORAGE_COLUMNS), field: $field));
-		$this->assertSame("r.object ->> 'case_id'", $sql->field(target: self::target(engine: RelatedRowExistsClause::ENGINE_POSTGRES, storage: RelatedRowExistsClause::STORAGE_JSON), field: $field));
-		$this->assertSame("JSON_UNQUOTE(JSON_EXTRACT(r.object, '$.case_id'))", $sql->field(target: self::target(engine: RelatedRowExistsClause::ENGINE_MARIADB, storage: RelatedRowExistsClause::STORAGE_JSON), field: $field));
+		$this->assertSame('r."case_id"', $sql->field(target: self::pgColumns(), field: $field));
+		$this->assertSame('r.`case_id`', $sql->field(target: self::myColumns(), field: $field));
+		$this->assertSame("r.object ->> 'case_id'", $sql->field(target: self::pgJson(), field: $field));
+		$this->assertSame("JSON_UNQUOTE(JSON_EXTRACT(r.object, '$.case_id'))", $sql->field(target: self::myJson(), field: $field));
 	}//end testAFieldIsAQuotedColumnOrAJsonRead()
 
 	/**
@@ -66,11 +66,11 @@ final class RelatedRowColumnSqlTest extends TestCase {
 	 */
 	public function testAListFieldIsReadAsJson(): void {
 		$sql   = new RelatedRowColumnSql();
-		$field = new RelatedRowField('o', "tag's");
+		$field = new RelatedRowField(alias: 'o', name: "tag's");
 
-		$this->assertSame("o.object -> 'tag''s'", $sql->list(target: self::target(engine: RelatedRowExistsClause::ENGINE_POSTGRES, storage: RelatedRowExistsClause::STORAGE_JSON), field: $field));
-		$this->assertSame("JSON_EXTRACT(o.object, '$.tag''s')", $sql->list(target: self::target(engine: RelatedRowExistsClause::ENGINE_MARIADB, storage: RelatedRowExistsClause::STORAGE_JSON), field: $field));
-		$this->assertSame('o."tags"', $sql->list(target: self::target(engine: RelatedRowExistsClause::ENGINE_POSTGRES, storage: RelatedRowExistsClause::STORAGE_COLUMNS), field: new RelatedRowField('o', 'tags')));
+		$this->assertSame("o.object -> 'tag''s'", $sql->list(target: self::pgJson(), field: $field));
+		$this->assertSame("JSON_EXTRACT(o.object, '$.tag''s')", $sql->list(target: self::myJson(), field: $field));
+		$this->assertSame('o."tags"', $sql->list(target: self::pgColumns(), field: new RelatedRowField(alias: 'o', name: 'tags')));
 	}//end testAListFieldIsReadAsJson()
 
 	/**
@@ -84,6 +84,42 @@ final class RelatedRowColumnSqlTest extends TestCase {
 	}//end testANameThatIsNotAnIdentifierIsRefused()
 
 	/**
+	 * A target on postgres with columns storage.
+	 *
+	 * @return RelatedRowSqlTarget The target.
+	 */
+	private static function pgColumns(): RelatedRowSqlTarget {
+		return self::target(engine: RelatedRowExistsClause::ENGINE_POSTGRES, storage: RelatedRowExistsClause::STORAGE_COLUMNS);
+	}//end pgColumns()
+
+	/**
+	 * A target on mariadb with columns storage.
+	 *
+	 * @return RelatedRowSqlTarget The target.
+	 */
+	private static function myColumns(): RelatedRowSqlTarget {
+		return self::target(engine: RelatedRowExistsClause::ENGINE_MARIADB, storage: RelatedRowExistsClause::STORAGE_COLUMNS);
+	}//end myColumns()
+
+	/**
+	 * A target on postgres with json storage.
+	 *
+	 * @return RelatedRowSqlTarget The target.
+	 */
+	private static function pgJson(): RelatedRowSqlTarget {
+		return self::target(engine: RelatedRowExistsClause::ENGINE_POSTGRES, storage: RelatedRowExistsClause::STORAGE_JSON);
+	}//end pgJson()
+
+	/**
+	 * A target on mariadb with json storage.
+	 *
+	 * @return RelatedRowSqlTarget The target.
+	 */
+	private static function myJson(): RelatedRowSqlTarget {
+		return self::target(engine: RelatedRowExistsClause::ENGINE_MARIADB, storage: RelatedRowExistsClause::STORAGE_JSON);
+	}//end myJson()
+
+	/**
 	 * A target on the given engine and storage.
 	 *
 	 * @param string $engine  The engine.
@@ -92,6 +128,6 @@ final class RelatedRowColumnSqlTest extends TestCase {
 	 * @return RelatedRowSqlTarget The target.
 	 */
 	private static function target(string $engine, string $storage): RelatedRowSqlTarget {
-		return new RelatedRowSqlTarget($engine, 'oc_t', 'o', $storage);
+		return new RelatedRowSqlTarget(engine: $engine, table: 'oc_t', outerAlias: 'o', storage: $storage);
 	}//end target()
 }//end class
