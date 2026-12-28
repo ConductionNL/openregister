@@ -1995,3 +1995,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T11:02:53Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:08:58Z dd-3 end ConductionNL/openregister#16961 eight unit-size slice PRs into feature/refactoring (#20351 #20355 #20367 #20373 #20383 #20388 #20392 #20394, 26 migrations); reviewed openregister#20339 #20349 #20352 #20356 #20361 #20362 #20372 (all APPROVE)
 - 2026-12-28T11:08:58Z dd-3 run-end 41m reason:other: run time used, slices up for review stories:ConductionNL/openregister#16961
+2026-12-28T11:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
