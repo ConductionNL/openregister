@@ -14,7 +14,8 @@ of the validator, not divergent per-site copies.
 #### Scenario: All call sites use the shared validator
 
 - **WHEN** the codebase is scanned for the inline UUID regex literal
-- **THEN** it appears only inside `lib/Formats/UuidFormat.php`
+- **THEN** it appears only inside `lib/Formats/UuidFormat.php`, or at a site that `UuidFormatPatternsGoldenTest::keptPatterns()` lists with the string that proves why it differs
+- @e2e exclude a property of the source tree with no screen of its own; PHPUnit UuidFormatPatternsGoldenTest::testOnlyUuidFormatAndKeptSitesSpellTheUuidPatternOut
 
 #### Scenario: Variant behaviour is preserved
 
@@ -48,4 +49,5 @@ prohibited.
 
 - **WHEN** a controller parses an optional date request parameter
 - **THEN** it delegates to `DateTimeNormalizer`, not `new DateTime($value)`
+- @e2e exclude a property of the source tree with no screen of its own; PHPUnit ControllerDateParsingScanTest::testNoControllerBuildsADateStraightFromAValue
 
