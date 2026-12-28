@@ -118,8 +118,12 @@ final class PersonalStateImport {
 
 		foreach (self::listIn(source: $source, path: PersonalStateMigrator::FEED_TOKENS) as $token) {
 			$label = ($token['label'] ?? '');
+			if (is_scalar($label) === false) {
+				$label = '';
+			}
+
 			$report->skipped(
-				what: 'calendar feed token "' . (is_scalar($label) === true ? (string)$label : '') . '"',
+				what: 'calendar feed token "' . (string)$label . '"',
 				reason: 'a token is not migrated; create a new one on this instance'
 			);
 		}

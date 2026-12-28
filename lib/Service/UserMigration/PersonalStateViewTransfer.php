@@ -77,15 +77,35 @@ final class PersonalStateViewTransfer {
 	 */
 	public function restoreView(array $data, ImportTarget $target): void {
 		$what = 'view "' . (string)($data['name'] ?? '') . '"';
-		$query = $data['query'] ?? null;
-		$missing = $this->missing(query: (is_array($query) === true ? $query : []));
+		$query = ($data['query'] ?? []);
+		if (is_array($query) === false) {
+			$query = [];
+		}
+
+		$missing = $this->missing(query: $query);
 		if ($missing !== []) {
 			$target->report->skipped(what: $what, reason: 'this instance has no ' . implode(', ', $missing));
 			return;
 		}
 
-		$target->store(what: $what, store: fn (): ?string => $this->views->restore(userId: $target->userId, row: $data) === true ? null : 'it could not be stored');
+		$target->store(what: $what, store: fn (): ?string => $this->refusal(userId: $target->userId, data: $data));
 	}//end restoreView()
+
+	/**
+	 * Hand the view to Search's section; null when it was stored, or why not.
+	 *
+	 * @param string               $userId The user on this instance.
+	 * @param array<string, mixed> $data   The view from the export.
+	 *
+	 * @return string|null
+	 */
+	private function refusal(string $userId, array $data): ?string {
+		if ($this->views->restore(userId: $userId, row: $data) === true) {
+			return null;
+		}
+
+		return 'it could not be stored';
+	}//end refusal()
 
 	/**
 	 * The registers and schemas a view's query names that this instance does not hold, each named with its kind.
@@ -98,14 +118,35 @@ final class PersonalStateViewTransfer {
 		$missing = [];
 		foreach (self::REFERENCE_KEYS as $kind => $key) {
 			$references = $query[$key] ?? [];
-			foreach ((is_array($references) === true ? $references : []) as $reference) {
-				$slug = is_scalar($reference) === true ? (string)$reference : '';
-				if ($this->references->local(kind: $kind, reference: $slug) === null) {
-					$missing[] = $kind . ' ' . $slug;
-				}
+			if (is_array($references) === true) {
+				$missing = array_merge($missing, $this->absent(kind: $kind, references: $references));
 			}
 		}
 
 		return $missing;
 	}//end missing()
+
+	/**
+	 * The references of one kind this instance does not hold, each named with its kind; a non-scalar names no slug.
+	 *
+	 * @param string       $kind       RegisterReferences::REGISTER or RegisterReferences::SCHEMA.
+	 * @param array<mixed> $references The slugs from the export.
+	 *
+	 * @return list<string>
+	 */
+	private function absent(string $kind, array $references): array {
+		$absent = [];
+		foreach ($references as $reference) {
+			$slug = '';
+			if (is_scalar($reference) === true) {
+				$slug = (string)$reference;
+			}
+
+			if ($this->references->local(kind: $kind, reference: $slug) === null) {
+				$absent[] = $kind . ' ' . $slug;
+			}
+		}
+
+		return $absent;
+	}//end absent()
 }//end class
