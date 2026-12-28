@@ -55,6 +55,7 @@ final class ObjectSourceWiring {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => ObjectSourceRegistry::class,
 		TablesCatalogueInterface::class => TablesTableReader::class,
 		TablesSchemaReconcilerInterface::class => TablesSchemaSyncService::class,
 		TablesSchemaRetirementInterface::class => TablesSchemaSyncService::class,

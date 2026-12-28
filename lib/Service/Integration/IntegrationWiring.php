@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
 use OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
 use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
@@ -74,7 +75,6 @@ use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\FlowLinkService;
 use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 
 /**
@@ -384,13 +384,13 @@ final class IntegrationWiring {
 	 */
 	public static function bootObjectSources($server): void {
 		try {
-			$registry = $server->get(ObjectSourceRegistry::class);
+			$registry = $server->get(ObjectSourceProvidersInterface::class);
 		} catch (\Throwable $e) {
 			return;
 		}
 
 		$registry->addLoader(
-			static function (ObjectSourceRegistry $registry) use ($server): void {
+			static function (ObjectSourceProvidersInterface $registry) use ($server): void {
 				self::addObjectSourceProviders(server: $server, registry: $registry);
 			}
 		);
@@ -399,12 +399,12 @@ final class IntegrationWiring {
 	/**
 	 * Resolve this component's object-source providers and add them to the registry; one that cannot be resolved is logged and skipped.
 	 *
-	 * @param mixed                $server   Server container.
-	 * @param ObjectSourceRegistry $registry The shared object source registry.
+	 * @param mixed                          $server   Server container.
+	 * @param ObjectSourceProvidersInterface $registry The shared object source registry.
 	 *
 	 * @return void
 	 */
-	private static function addObjectSourceProviders($server, ObjectSourceRegistry $registry): void {
+	private static function addObjectSourceProviders($server, ObjectSourceProvidersInterface $registry): void {
 		foreach (self::OBJECT_SOURCE_PROVIDERS as $providerClass) {
 			try {
 				$registry->addProvider($server->get($providerClass));
