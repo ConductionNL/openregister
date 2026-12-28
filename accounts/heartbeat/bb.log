@@ -1218,3 +1218,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T07:54:09Z bb-1 run-end 20m reason:other: stopped early, session got repeated stall prompts; story kept claimed with progress comment stories:ConductionNL/shillinq#4699
 - 2026-12-28T07:53:28Z bb-2 run-end 6m reason:other: auto mode blocked posting a review on dossiq#10849; claim released stories:ConductionNL/dossiq#10849
 - 2026-12-28T07:55:39Z bb-1 run-end 22m reason:context-full-ish: stopping after three pushed slices of the story; claim kept, progress comments posted stories:ConductionNL/shillinq#4699
+2026-12-28T08:00:22Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
