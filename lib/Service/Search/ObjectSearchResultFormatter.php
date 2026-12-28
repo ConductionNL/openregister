@@ -113,9 +113,12 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		$declared = $this->declarations?->forSchema(schemaId: $hit->schemaId());
 		$card = $this->declarations?->cardFor(schemaId: $hit->schemaId());
 
+		// The search result's own declaration wins over the card's summary.
+		$declaredSubline = ($declared?->subline(object: $hit->object()) ?? self::cardSummary(card: $card, object: $hit->object()));
+
 		return [
 			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
-			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
+			$this->buildSubline(hit: $hit, term: $term, declaredSubline: $declaredSubline),
 		];
 	}//end titleAndSubline()
 
@@ -237,28 +240,20 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * `Open Register` for unclaimed pairs. The excerpt is appended when a
 	 * term-driven match (or fallback summary/description) is available.
 	 *
-	 * @param ObjectSearchHit $hit  The search hit.
-	 * @param string|null     $term The search term, or null for filter-only.
-	 * @param SearchResultDeclaration|null  $declared What the hit's schema declares, or null.
-	 * @param ReferenceCardDeclaration|null $card     The reference card the hit's schema declares, or null.
+	 * @param ObjectSearchHit $hit             The search hit.
+	 * @param string|null     $term            The search term, or null for filter-only.
+	 * @param string|null     $declaredSubline The subline the hit's schema declares (its search result, else its card's summary), or null.
 	 *
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function buildSubline(
-		ObjectSearchHit $hit,
-		?string $term,
-		?SearchResultDeclaration $declared = null,
-		?ReferenceCardDeclaration $card = null
-	): string {
+	private function buildSubline(ObjectSearchHit $hit, ?string $term, ?string $declaredSubline=null): string {
 		$subline = implode(' · ', $this->sublineParts(hit: $hit));
 
 		// A declared subline takes the excerpt's place; the owner, register
 		// and schema in front of it stay, so the result still says whose it is.
-		// The search result's own declaration wins over the card's summary.
-		$declaredSubline = ($declared?->subline(object: $hit->object()) ?? self::cardSummary(card: $card, object: $hit->object()));
 		if ($declaredSubline !== null) {
 			return $subline . ' — ' . $declaredSubline;
 		}

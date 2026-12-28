@@ -53,6 +53,8 @@ use UnexpectedValueException;
  *   node uses for its authored values.
  */
 class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+	use FormFieldsTrait;
+
 	/**
 	 * The step type.
 	 *
@@ -115,18 +117,12 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'for',
-				'label' => $this->l10n->t('Wait for'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A duration like "30 minutes" or "2 days"; a bare number is seconds. Fill this or "Wait until".'),
-			],
-			[
-				'key' => 'until',
-				'label' => $this->l10n->t('Wait until'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A moment like "2027-01-31 09:00" or "next monday 09:00". When both are set, this one wins.'),
-			],
+			$this->field(field: new NodeFormField(key: 'for', label: $this->l10n->t('Wait for'), type: 'text', help: $this->l10n->t(
+				'A duration like "30 minutes" or "2 days"; a bare number is seconds. Fill this or "Wait until".'
+			))),
+			$this->field(field: new NodeFormField(key: 'until', label: $this->l10n->t('Wait until'), type: 'text', help: $this->l10n->t(
+				'A moment like "2027-01-31 09:00" or "next monday 09:00". When both are set, this one wins.'
+			))),
 		];
 	}//end configForm()
 

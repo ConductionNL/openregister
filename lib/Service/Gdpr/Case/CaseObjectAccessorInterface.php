@@ -1,7 +1,7 @@
 <?php
 
 /**
- * CaseObjectAccessorInterface: what callers outside the Service component use of CaseObjectAccessor.
+ * CaseObjectAccessorInterface: what the DSAR services and controllers use of the case accessor.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Gdpr\Case;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
- * Where DSAR cases are stored, and loading and saving one.
+ * Where DSAR cases are stored, and loading, saving, listing and sweeping them.
  */
 interface CaseObjectAccessorInterface {
 
@@ -66,4 +66,28 @@ interface CaseObjectAccessorInterface {
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
 	public function save(ObjectEntity $case, array $data): ObjectEntity;
+	/**
+	 * Every case object as a live entity, under the caller's RBAC + tenant scope.
+	 *
+	 * Used by the retention sweep, which needs the entities (not rendered
+	 * arrays) so it can consult legal hold and immutability on each.
+	 *
+	 * @return ObjectEntity[] The case entities (possibly empty).
+	 *
+	 * @spec openspec/specs/dsar-retention-sweep/spec.md
+	 */
+	public function findAllCaseEntities(): array;
+
+	/**
+	 * Delete a case dossier, flagged as a retention sweep.
+	 *
+	 * The delete is still RBAC + tenant scoped and audited.
+	 *
+	 * @param string $caseUuid The case object uuid.
+	 *
+	 * @return bool True when the dossier was deleted.
+	 *
+	 * @spec openspec/specs/dsar-retention-sweep/spec.md
+	 */
+	public function deleteForSweep(string $caseUuid): bool;
 }//end interface

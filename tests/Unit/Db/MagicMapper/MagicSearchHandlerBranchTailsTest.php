@@ -42,7 +42,11 @@ use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\MagicMapper\SearchTermRun;
 use OCA\OpenRegister\Db\MagicMapper\SortRequest;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
+use OCA\OpenRegister\Db\MagicMapper\TableQuery;
+use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
@@ -187,6 +191,28 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$this->assertSame(8, $this->call('registerIdFromQuery', ['register' => '8']));
 		$this->assertNull($this->call('registerIdFromQuery', ['register' => 'eight']));
 	}//end testTheRegisterIdIsReadFromAnIntOrADigitString()
+
+	public function testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns(): void {
+		$search = new TableSearch(table: new RegisterSchema(register: new Register(), schema: $this->schema()), tableName: 'magic', dateTimeColumns: ['created']);
+		$views  = ['u-1' => '2026-12-01 10:00:00'];
+
+		$sort = $this->call('sortRequestOf', new TableQuery(query: ['_search' => ' kaas ', '_recentViews' => $views], tableSearch: $search));
+
+		$this->assertSame('kaas', $sort->searchTerm);
+		$this->assertSame($views, $sort->recentViews);
+		$this->assertSame(['created'], $sort->dateTimeColumns);
+		$this->assertNull($sort->referenceOrder);
+	}//end testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns()
+
+	public function testASortRequestWithoutASearchHasNoTermAndNoFolding(): void {
+		$search = new TableSearch(table: new RegisterSchema(register: new Register(), schema: $this->schema()), tableName: 'magic');
+
+		$sort = $this->call('sortRequestOf', new TableQuery(query: ['_search' => '  '], tableSearch: $search));
+
+		$this->assertNull($sort->searchTerm);
+		$this->assertNull($sort->folding);
+		$this->assertNull($sort->recentViews);
+	}//end testASortRequestWithoutASearchHasNoTermAndNoFolding()
 
 	public function testATableWithoutARegisterTakesTheQueryRegister(): void {
 		$schema = $this->schema();

@@ -387,8 +387,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return void
 	 */
 	private function wirePlatformServices(ObjectWritePlatform $platform, IL10N $l10n): void {
-		$this->lifecycle = new ObjectWriteLifecycleImport(platform: $platform, l10n: $l10n);
-		$this->simulatedValidation = new ObjectWriteSimulatedValidation(validator: $platform->validator);
+		$this->lifecycle = new ObjectWriteLifecycleImport(services: $platform->lifecycle, l10n: $l10n);
+		$this->simulatedValidation = new ObjectWriteSimulatedValidation(validator: $platform->checks->validator);
 		$this->owners = new ObjectWriteOwner(platform: $platform, l10n: $l10n);
 	}//end wirePlatformServices()
 

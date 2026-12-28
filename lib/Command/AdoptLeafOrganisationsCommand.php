@@ -53,8 +53,6 @@ namespace OCA\OpenRegister\Command;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use DateTime;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -129,17 +127,15 @@ class AdoptLeafOrganisationsCommand extends Command {
 	/**
 	 * Wire the mappers and the object reader.
 	 *
-	 * @param OrganisationMapperInterface $organisationMapper The Organisation mapper.
-	 * @param ObjectOperationsInterface      $objectService      Reader for the leaf objects.
-	 * @param LoggerInterface    $logger             Logger.
+	 * @param LeafOrganisationStores $stores The Organisation mapper and the reader for the leaf objects.
+	 * @param LoggerInterface        $logger Logger.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	public function __construct(
-		private readonly OrganisationMapperInterface $organisationMapper,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly LeafOrganisationStores $stores,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct();
@@ -228,7 +224,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 		$uuids = self::rowUuids(rows: $rows);
 		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
 		if ($uuids !== []) {
-			$tally = (new AdoptionRollback(organisationMapper: $this->organisationMapper))->run(uuids: $uuids, output: $output, dryRun: $dryRun);
+			$tally = (new AdoptionRollback(organisationMapper: $this->stores->organisationMapper))->run(uuids: $uuids, output: $output, dryRun: $dryRun);
 		}
 
 		$output->writeln(
@@ -369,7 +365,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @return mixed The rows, or a count when the reader returns one.
 	 */
 	private function searchLeafRows(RegisterSchemaSlugs $slugs): mixed {
-		return $this->objectService->searchObjectsBySlug(
+		return $this->stores->objectService->searchObjectsBySlug(
 			target: $slugs,
 			filters: ['_limit' => false],
 			_rbac: false,
@@ -545,7 +541,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 */
 	private function tryInsert(AdoptionRun $run, LeafMatch $leaf): ?Organisation {
 		try {
-			return $this->organisationMapper->insert(
+			return $this->stores->organisationMapper->insert(
 				self::buildOrganisation(fields: $leaf->fields, mergeTarget: $leaf->target)
 			);
 		} catch (Throwable $e) {
@@ -886,7 +882,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 */
 	private function existingOrganisations(): array {
 		$candidates = [];
-		foreach ($this->organisationMapper->findAll(limit: 10000, offset: 0, filters: []) as $organisation) {
+		foreach ($this->stores->organisationMapper->findAll(limit: 10000, offset: 0, filters: []) as $organisation) {
 			$candidates[(string)$organisation->getUuid()] = self::toCandidate(organisation: $organisation);
 		}
 

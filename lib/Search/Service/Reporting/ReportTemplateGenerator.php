@@ -143,16 +143,34 @@ class ReportTemplateGenerator {
 		$memory     = new ReportSectionMemory(within: $within);
 		$byPosition = [];
 		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$placed  = ['template' => $template, 'section' => $sections[$position]];
-			$current = $this->resolvedSection(placed: $placed, period: $period, sets: $memory->sets());
-			$current = $memory->limit(section: $placed['section'], current: $current);
-			$memory->record(section: $placed['section'], current: $current);
-			$byPosition[$position] = $this->periodBlocks(placed: $placed, period: $period, current: $current);
+			$placed = ['template' => $template, 'section' => $sections[$position]];
+			$byPosition[$position] = $this->sectionWidgets(placed: $placed, period: $period, memory: $memory);
 		}
 
 		ksort($byPosition);
 		return array_merge(...array_values($byPosition));
 	}//end resolvedWidgets()
+
+	/**
+	 * One section's widgets: the section limited to its `within` section's groups, between its period blocks.
+	 *
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The period.
+	 * @param ReportSectionMemory                                                   $memory The groups of the sections so far; this one is added.
+	 *
+	 * @return list<array<string, mixed>> The earlier-period blocks, the section, then the compared-period blocks.
+	 *
+	 * @throws InvalidArgumentException When the section is invalid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function sectionWidgets(array $placed, ReportPeriod $period, ReportSectionMemory $memory): array {
+		$current = $this->resolvedSection(placed: $placed, period: $period, sets: $memory->sets());
+		$current = $memory->limit(section: $placed['section'], current: $current);
+		$memory->record(section: $placed['section'], current: $current);
+		$around = $this->periodBlocks(placed: $placed, period: $period);
+		return array_merge($around['earlier'], [$current], $around['compared']);
+	}//end sectionWidgets()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -352,23 +370,23 @@ class ReportTemplateGenerator {
 
 
 	/**
-	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
+	 * A section's blocks around the requested period: the earlier years, oldest first, and the compared periods.
 	 *
-	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed  The section and the template it sits in.
-	 * @param ReportPeriod                                                          $period  The requested period.
-	 * @param array{widget: array<string, mixed>, data: array<string, mixed>}       $current The section over the requested period.
+	 * The caller puts the section over the requested period between the two.
 	 *
-	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The requested period.
+	 *
+	 * @return array{earlier: list<array<string, mixed>>, compared: list<array<string, mixed>>} Each block as a widget and its data.
 	 */
-	private function periodBlocks(array $placed, ReportPeriod $period, array $current): array {
-		$blocks = [];
+	private function periodBlocks(array $placed, ReportPeriod $period): array {
+		$blocks = ['earlier' => [], 'compared' => []];
 		foreach ($this->earlierPeriods(section: $placed['section'], period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(placed: $placed, period: $earlier);
+			$blocks['earlier'][] = $this->resolvedSection(placed: $placed, period: $earlier);
 		}
 
-		$blocks[] = $current;
 		foreach ($this->comparedPeriods(section: $placed['section'], period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(placed: $placed, period: $compared);
+			$blocks['compared'][] = $this->resolvedSection(placed: $placed, period: $compared);
 		}
 
 		return $blocks;
