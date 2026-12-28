@@ -1352,6 +1352,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:30:33Z rc-1 end - nothing built: continue-stories wait on merges/review (integriq#5647, stackiq#3392), coverage saturated (planninq, larpinq, versioniq), shillinq#4224 waits on seed PR #4741
 - 2026-12-28T05:30:33Z rc-1 run-end 8m reason:other: no buildable story found for a Sonnet worker in this run; every candidate waits on a merge, review or real instance stories:none
+2026-12-28T05:34:59Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:05:18Z rc-2 end ConductionNL/integriq#5633 fixed the stale Postman package copy on PR #5647 (95e104db); progress comment posted, claim kept. Reviews approved: openregister#19647, #19637, stackiq#3444, versioniq#1316, integriq#5616
+- 2026-12-28T06:05:18Z rc-2 run-end 30m reason:other: review queue claimed by sibling workers (about 15 lost claims), no free coverage slice buildable without a browser stories:ConductionNL/integriq#5633
 2026-12-28T05:44:28Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:49:41Z rc-4 start
