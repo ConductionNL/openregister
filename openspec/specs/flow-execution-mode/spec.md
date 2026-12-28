@@ -67,3 +67,4 @@ retry and resume tooling applies unchanged.
 - **WHEN** a `sync` flow suspends part-way through
 - **THEN** the triggering call returns without waiting for the suspension to elapse
 - **AND** the run is resumed later by the run worker
+- @e2e exclude engine-internal execution mode, observable only in the run queue; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerExecutionModeTest::testASuspendedSyncFlowReturnsAndLeavesTheRunForTheWorker
