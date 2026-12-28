@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\LikeOperatorInterface;
-use OCA\OpenRegister\Support\NullFilter;
+use OCA\OpenRegister\Db\MagicMapper\NullFilter;
 use OCA\OpenRegister\Exception\ConditionGroupException;
 
 /**

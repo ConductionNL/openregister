@@ -87,7 +87,7 @@ final class ObjectWriteOwner {
 	 */
 	public function __construct(ObjectWritePlatform $platform, private readonly IL10N $l10n) {
 		$this->platform  = $platform;
-		$this->ownership = $platform->ownership;
+		$this->ownership = $platform->checks->ownership;
 		$this->port      = new ObjectWriteOwnerPort();
 	}//end __construct()
 

@@ -96,12 +96,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function readable(ObjectRef $ref): ObjectEntity {
-		try {
-			$object = $this->findUnderRbac(id: $ref->id, register: $ref->register, schema: $ref->schema, multitenancy: true);
-		} catch (Throwable $e) {
-			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
-		}
-
+		$object = $this->findForRead(ref: $ref);
 		if ($object instanceof ObjectEntity === false
 			|| $this->mayUseFiles(object: $object, verb: self::READ_FILES) === false
 		) {
@@ -110,6 +105,27 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 
 		return $object;
 	}//end readable()
+
+	/**
+	 * The object an ObjectRef names, found under RBAC and multitenancy; any failure reads as not readable.
+	 *
+	 * @param ObjectRef $ref The register, schema and object references from the route.
+	 *
+	 * @return mixed What the finder returned; the caller checks that it is an ObjectEntity.
+	 *
+	 * @throws ObjectFileAccessDeniedException With 404 when the lookup fails.
+	 */
+	private function findForRead(ObjectRef $ref) {
+		try {
+			return $this->findUnderRbac(
+				id: $ref->id,
+				where: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+				multitenancy: true
+			);
+		} catch (Throwable $e) {
+			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
+		}
+	}//end findForRead()
 
 	/**
 	 * The object an ObjectRef names, when the caller may change it.
@@ -182,8 +198,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 		try {
 			return $this->findUnderRbac(
 				id: $identifier,
-				register: $object->getRegister(),
-				schema: $object->getSchema(),
+				where: new ObjectFindOptions(register: $object->getRegister(), schema: $object->getSchema()),
 				multitenancy: $multitenancy
 			);
 		} catch (Throwable $e) {
@@ -194,10 +209,9 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	/**
 	 * Find an object under the caller's RBAC, inside the lookup audit-cause frame.
 	 *
-	 * @param string          $id           The object's uuid or id.
-	 * @param string|int|null $register     The register to find it in.
-	 * @param string|int|null $schema       The schema to find it in.
-	 * @param bool            $multitenancy Whether the organisation filter applies.
+	 * @param string            $id           The object's uuid or id.
+	 * @param ObjectFindOptions $where        The register and schema to find it in.
+	 * @param bool              $multitenancy Whether the organisation filter applies.
 	 *
 	 * @return mixed What the object service finds.
 	 *
@@ -206,10 +220,10 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
 	 */
-	private function findUnderRbac(string $id, string|int|null $register, string|int|null $schema, bool $multitenancy) {
+	private function findUnderRbac(string $id, ObjectFindOptions $where, bool $multitenancy) {
 		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: $register, schema: $schema),
+			options: $where,
 			_rbac: true,
 			_multitenancy: $multitenancy
 		));
