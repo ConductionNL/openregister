@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: A report template can list audit trail entries
-A template with data source `auditTrail` MAY carry a section of type `entries`. It MUST list each audit trail entry the rendering user may read in the period, one row each, newest first and then by id, with the columns the section names from `created`, `action`, `objectUuid`, `objectName`, `user`, `userName` and `changed`. Another column MUST be refused with 400, `ipAddress` included: the scoped audit list withholds an entry's address, session and request from every reader, so the entry list cannot show them. A section over stored objects that asks for an entry list MUST be refused with 400.
+A template with data source `auditTrail` MAY carry a section of type `entries`. It MUST list each audit trail entry the rendering user may read in the period, one row each, newest first and then the later id first, with the columns the section names from `created`, `action`, `objectUuid`, `objectName`, `user`, `userName` and `changed`. Another column MUST be refused with 400, `ipAddress` included: the scoped audit list withholds an entry's address, session and request from every reader, so the entry list cannot show them. A section over stored objects that asks for an entry list MUST be refused with 400.
 
 #### Scenario: An entry list section on the audit trail
 - GIVEN audit trail entries in a period
 - WHEN a template with data source `auditTrail` renders a section of type `entries` with columns `created`, `action`, `objectUuid`, `objectName`, `user` and `changed`
-- THEN each readable entry in the period is one row, newest first and then by id, the changed column names the changed fields joined by `, `, and every writer renders the rows as a table
+- THEN each readable entry in the period is one row, newest first and then the later id first, the changed column names the changed fields joined by `, `, and every writer renders the rows as a table
 
 #### Scenario: Rights
 - GIVEN a user who may not read some objects
