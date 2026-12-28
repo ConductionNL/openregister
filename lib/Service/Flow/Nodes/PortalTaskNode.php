@@ -80,7 +80,6 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag;
-use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -535,14 +534,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 			actor: $actor
 		);
 
-		$this->bridge->record(
-			entry: new TaskAuditEntry(
-				uuid: (string)$task->getUuid(),
-				action: 'match',
-				actor: $actor,
-				reason: sprintf("Matched party role '%s' on case '%s' to '%s' (cycle %d).", $role, $caseUuid, $round->partyReference(), $round->cycle())
-			)
-		);
+		$this->bridge->record(entry: PortalTaskMatchAudit::entry(task: $task, actor: $actor, round: $round, role: $role, caseUuid: $caseUuid));
 
 		$this->deliver(round: $round, task: $task);
 
