@@ -1899,3 +1899,29 @@
 2026-12-28T06:34:23Z stackiq feature/refactoring #3094 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
 2026-12-28T06:34:25Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
 2026-12-28T06:35:06Z versioniq feature/refactoring #1337 held: needs-review: needs a reviewer (author coordinator, head 7ae0fb26)
+2026-12-28T08:20:24Z integriq feature/refactoring #5653 held: new red: PHP Quality (phpcs);
+2026-12-28T08:20:27Z integriq feature/refactoring #5653 red told on integriq#5155 (story #5662)
+2026-12-28T08:20:50Z learniq feature/refactoring #3886 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T08:21:08Z portaliq feature/refactoring #5726 held: new red: Hydra Gates;
+2026-12-28T08:21:10Z portaliq story portaliq#5746 not linked under epic #5080
+2026-12-28T08:21:11Z portaliq feature/refactoring #5726 red told on portaliq#5080 (story #5746)
+2026-12-28T08:21:23Z humaniq feature/refactoring #1944 held: new red: PHP Quality (phpmd) Quality Report;
+2026-12-28T08:21:26Z humaniq feature/refactoring #1944 red told on humaniq#1737 (story #1977)
+2026-12-28T08:21:30Z humaniq feature/test-coverage #1945 held: new red: Quality Report Vue Quality (eslint);
+2026-12-28T08:21:34Z humaniq feature/test-coverage #1945 red told on humaniq#1737 (story #1978)
+2026-12-28T08:21:50Z thematiq feature/refactoring #3982 held: new red: PHP Quality (psalm);
+2026-12-28T08:21:54Z thematiq feature/refactoring #3982 red told on thematiq#3740 (story #3998)
+2026-12-28T08:22:45Z keepiq feature/refactoring #2509 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-28T08:23:10Z opencatalogi feature/refactoring #4052 held: needs-review: needs a reviewer (author coordinator, head d3ead493)
+2026-12-28T08:23:31Z buildiq feature/refactoring #2764 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T08:23:33Z buildiq feature/refactoring #2764 red told on buildiq#2601 (story #2782)
+2026-12-28T08:23:37Z buildiq feature/test-coverage #2765 held: new red: Vue Quality (eslint) lint-check;
+2026-12-28T08:23:41Z buildiq feature/test-coverage #2765 red told on buildiq#2601 (story #2807)
+2026-12-28T08:24:04Z stackiq feature/refactoring #3094 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T08:24:06Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
+2026-12-28T08:24:10Z stackiq feature/test-coverage #3439 held: new red: Frontend Tests (unit);
+2026-12-28T08:24:13Z stackiq feature/test-coverage #3439 red told on stackiq#3016 (story #3463)
+2026-12-28T08:24:38Z larpinq feature/test-coverage #1598 held: new red: Vue Quality (eslint) lint-check;
+2026-12-28T08:24:42Z larpinq feature/test-coverage #1598 red told on larpinq#1451 (story #1616)
+2026-12-28T08:24:56Z planninq feature/test-coverage #1864 held: new red: Vue Quality (eslint) lint-check;
+2026-12-28T08:24:59Z planninq feature/test-coverage #1864 red told on planninq#1740 (story #1874)
