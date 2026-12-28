@@ -5338,6 +5338,7 @@ Service/File/DocumentStore.php,219,Service,Service,Service/File/DocumentStore.ph
 Repair/ImportRedactionPolicyRegister.php,14,Repair,Platform,Platform/Repair/ImportRedactionPolicyRegister.php,0,,Platform
 Service/RedactionPolicy/PolicyIndex.php,47,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndex.php,0,,Configuration
 Service/RedactionPolicy/PolicyIndexCache.php,25,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndexCache.php,0,,Configuration
+Service/RedactionPolicy/PolicyLookup.php,10,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyLookup.php,0,,Configuration
 Service/RedactionPolicy/PolicyMatch.php,21,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyMatch.php,0,,Configuration
 Service/RedactionPolicy/TermDetection.php,13,Service,Configuration,Configuration/Service/RedactionPolicy/TermDetection.php,0,,Configuration
 Service/RedactionPolicy/TermRule.php,101,Service,Configuration,Configuration/Service/RedactionPolicy/TermRule.php,0,,Configuration
