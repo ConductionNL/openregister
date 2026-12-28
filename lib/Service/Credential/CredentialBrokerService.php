@@ -726,8 +726,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		$this->writes()->rewrite(
-			data: $data,
-			uuid: (string)$credential->getUuid(),
+			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
 			secret: $secret,
 			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
 			appId: $request->appId
@@ -804,8 +803,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$uuid = (string)$credential->getUuid();
 
 		return $this->writes()->updateFields(
-			data: $data,
-			uuid: $uuid,
+			slot: InjectableSecretWrites::slotOf(uuid: $uuid, data: $data),
 			changes: $changes,
 			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
