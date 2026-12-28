@@ -3301,6 +3301,7 @@ components:
       - ".*/lib/Service/Import/InstanceAppConfigReader[.]php"
       - ".*/lib/Service/Import/InstanceFileCollector[.]php"
       - ".*/lib/Service/Import/InstanceSecretFilter[.]php"
+      - ".*/lib/Service/Import/InstanceSetActor[.]php"
       - ".*/lib/Service/Import/InstanceSetJobs[.]php"
       - ".*/lib/Service/Import/InstanceSetJobsServices[.]php"
       - ".*/lib/Service/Import/InstanceSetLoader[.]php"
