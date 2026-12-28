@@ -159,8 +159,8 @@ final class CredentialBrokerCalls {
 			$nonce = trim((string)$this->request->getParam('appNonce', ''));
 		}
 
-		if ($nonce === '') {
-			return $nonces->required() === false;
+		if ($nonce === '' && $nonces->required() === false) {
+			return true;
 		}
 
 		return $this->verifiedAndLogged(nonces: $nonces, appId: $appId, nonce: $nonce);
@@ -168,6 +168,9 @@ final class CredentialBrokerCalls {
 
 	/**
 	 * Verify a nonce for an app, logging the refusal when it does not admit it.
+	 *
+	 * An empty nonce (none sent while one is required) never verifies, so that
+	 * refusal is logged too.
 	 *
 	 * @param BrokerSessionNonce $nonces The nonce helper.
 	 * @param string             $appId  The app id the call named.
