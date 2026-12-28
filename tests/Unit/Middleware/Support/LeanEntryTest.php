@@ -118,4 +118,32 @@ class LeanEntryTest extends TestCase {
 		putenv('NEXTCLOUD_CONFIG_DIR=');
 		self::assertSame('/nc/config/', LeanEntry::configDir(root: '/nc'));
 	}//end testConfigDir()
+
+	/**
+	 * A failed boot is raised as a warning with display_errors off, so it is logged and never echoed into
+	 * the response, and display_errors is restored afterwards.
+	 *
+	 * @return void
+	 */
+	public function testBootFailureIsLoggedNotDisplayed(): void {
+		$before = ini_get('display_errors');
+		ini_set('display_errors', '1');
+		$seen = [];
+		set_error_handler(
+			static function (int $level, string $message) use (&$seen): bool {
+				$seen[] = [$level, $message, ini_get('display_errors')];
+				return true;
+			}
+		);
+		try {
+			LeanEntry::logBootFailure(exception: new \RuntimeException('database unreachable'));
+		} finally {
+			restore_error_handler();
+			$after = ini_get('display_errors');
+			ini_set('display_errors', (string) $before);
+		}
+
+		self::assertSame([[E_USER_WARNING, 'OpenRegister lean boot failed: database unreachable', '0']], $seen);
+		self::assertSame('1', $after);
+	}//end testBootFailureIsLoggedNotDisplayed()
 }//end class

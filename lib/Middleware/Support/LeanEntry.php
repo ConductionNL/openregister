@@ -241,12 +241,33 @@ final class LeanEntry {
 			LeanBoot::boot(root: $this->root);
 		} catch (\Throwable $exception) {
 			// Past this point Nextcloud's own front controller cannot run in this process any more.
-			trigger_error('OpenRegister lean boot failed: ' . $exception->getMessage(), E_USER_WARNING);
+			self::logBootFailure(exception: $exception);
 			self::fail(message: '');
 		}
 
 		$this->serveMinimalBooted();
 	}//end serveMinimal()
+
+	/**
+	 * Log a failed lean boot to the PHP error log, never into the response: with display_errors on, a
+	 * warning would otherwise be echoed to the caller with the exception's message in it.
+	 *
+	 * @param \Throwable $exception Why the boot failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function logBootFailure(\Throwable $exception): void {
+		$display = ini_set('display_errors', '0');
+		try {
+			trigger_error('OpenRegister lean boot failed: ' . $exception->getMessage(), E_USER_WARNING);
+		} finally {
+			if ($display !== false) {
+				ini_set('display_errors', $display);
+			}
+		}
+	}//end logBootFailure()
 
 	/**
 	 * Dispatch the minimal-booted request, or finish OC::init() and let Nextcloud answer.
