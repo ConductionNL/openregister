@@ -238,7 +238,7 @@ class JourneyRunService {
 		$destination      = $this->saveDestination(journey: $journey);
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
-		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId, ownerScope: self::TOKEN_SCOPE, ownerReference: $owner);
+		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId)->ownedBy(scope: self::TOKEN_SCOPE, reference: $owner);
 		$draft  = $this->store->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $input->answers, submitter: $scoped));
 		if ($minted !== null) {
 			$draft['token'] = $minted;
@@ -338,7 +338,7 @@ class JourneyRunService {
 			throw $this->noSuchRun();
 		}
 
-		return $submitter->rescoped(scope: $run->journeyId, draftId: $run->runId, ownerScope: self::TOKEN_SCOPE, ownerReference: $owner);
+		return $submitter->rescoped(scope: $run->journeyId, draftId: $run->runId)->ownedBy(scope: self::TOKEN_SCOPE, reference: $owner);
 	}//end runSubmitter()
 
 	/**
@@ -699,12 +699,7 @@ class JourneyRunService {
 	 * @return FormSubmitter The scoped submitter.
 	 */
 	private function scoped(string $journeyId, FormSubmitter $submitter): FormSubmitter {
-		return $submitter->rescoped(
-			scope: $journeyId,
-			draftId: $submitter->draftId,
-			ownerScope: self::TOKEN_SCOPE,
-			ownerReference: null
-		);
+		return $submitter->rescoped(scope: $journeyId, draftId: $submitter->draftId);
 	}//end scoped()
 
 }//end class
