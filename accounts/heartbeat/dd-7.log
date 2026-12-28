@@ -34,3 +34,6 @@
 2026-12-28T09:32:52Z dd-7 end ConductionNL/openregister#16983 SourcesController slice #18813 approved; superseded draft #17858 closed
 - 2026-12-28T09:32:52Z dd-7 run-end 41m reason:other: run time used; review queue empty at last check stories:ConductionNL/openregister#16983
 2026-12-28T16:56:22Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:33:15Z dd-7 note reviewed openregister #20776 (approve); #20777, #20795, #20796, thematiq #4022 and #4005 were held by other workers; used git stash once by mistake in the thematiq clone (popped at once, nothing lost)
+2026-12-28T17:33:15Z dd-7 end ConductionNL/thematiq#3742 slices #4035 (app menu tile text tokens) and #4036 (nav primary action box) in review; caption margin slice pushed on feature/3742/nav-caption-spaced without PR; claim released
+- 2026-12-28T17:33:15Z dd-7 run-end 41m reason:other: run time used; review queue held by other workers at each check stories:ConductionNL/thematiq#3742
