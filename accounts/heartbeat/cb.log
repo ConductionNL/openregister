@@ -302,3 +302,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T08:00:47Z cb-7 end ConductionNL/dossiq#10353 slices dossiq#10847, #10849, #10851 (Refs); drift story dossiq#10848
 - 2026-12-28T08:00:47Z cb-7 end reviews: approved larpinq#1602, openregister#19493 (priority), #20107, #20108, #20110, #20138, #20139, #20141, keepiq#2768, decidiq#3495, hermiq#2923; released buildiq#2798 (too large for the time left)
 - 2026-12-28T08:00:47Z cb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/pipelinq#5924,ConductionNL/portaliq#5104,ConductionNL/dossiq#10353
+2026-12-28T08:04:40Z cb-8 end ConductionNL/.github#1178 #3474 form widget slice on tables#142 (5ce333f): widget, page-delete and import handling, reader notice; reviews: stackiq#3457 approve, decidiq#3490 changes, opencatalogi#4080 approve, openregister#20143 approve, buildiq#2800 approve
+- 2026-12-28T08:04:40Z cb-8 run-end 41m reason:other: run time used stories:ConductionNL/.github#1178
+- 2026-12-28T08:07:09Z cb-4 end ConductionNL/openregister#18835 PR #20167 (transfer job status guard)
+- 2026-12-28T08:07:09Z cb-4 run-end 25m reason:tool-limit stories:ConductionNL/openregister#18835
+- 2026-12-28T08:09:02Z cb-4 end ConductionNL/openregister#17330 slice 1 pushed on branch, delivery next
