@@ -852,3 +852,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T03:41:47Z rn-5 run-end 40m reason:other: review queue and ladder worked, remaining items claimed by siblings or waiting on checks stories:openregister#19729,decidiq#3368,decidiq#3477,.github#1205
 2026-12-28T03:48:10Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:54:29Z rn-7 end ConductionNL/portaliq#5084 eight coverage slice PRs (#5709-#5716, 4 new node tests); reviews: thematiq#3971 FIXED, keepiq#2509 and opencatalogi#3942 promotions APPROVE, openregister#19779 APPROVE, openregister#19776 CHANGES (hermiq builds RepoFilesPublish with the old constructor); nldesign-theme slice push blocked by auto mode
+- 2026-12-28T03:54:29Z rn-7 run-end 41m reason:other: 45-minute budget nearly used after the last review stories:ConductionNL/portaliq#5084,ConductionNL/thematiq#3971,ConductionNL/keepiq#2509,ConductionNL/opencatalogi#3942,ConductionNL/openregister#19779,ConductionNL/openregister#19776
