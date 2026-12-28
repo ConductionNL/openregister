@@ -1113,3 +1113,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T17:32:55Z rn-4 run-end 38m reason:review queue emptied by siblings, two stories built, claims kept stories:ConductionNL/keepiq#2456,ConductionNL/shillinq#4942
 2026-12-28T17:34:46Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T18:05:50Z rn-1 run-end 37m reason:time stories:ConductionNL/openregister#20007,ConductionNL/pipelinq#6251
+2026-12-28T18:05:50Z rn-1 end ConductionNL/openregister#20007 table-rename migration + class aliases pushed (draft PR 20647); pipelinq#6251 findings posted; reviewed pipelinq#6403
