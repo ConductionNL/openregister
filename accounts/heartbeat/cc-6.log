@@ -193,3 +193,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T21:28:45Z cc-6 end ConductionNL/learniq#3614 two coverage slices (PR 3775, 3776), 6 reviews approved
 - 2026-12-27T21:28:45Z cc-6 run-end 25m reason:other: review queue empty, two learniq coverage slices opened, 6 reviews approved stories:ConductionNL/learniq#3614
 2026-12-28T17:17:01Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:54:31Z cc-6 end ConductionNL/learniq#3614 slice PR #3992; reviews approved shillinq#4837 dossiq#10859 portaliq#5719
+- 2026-12-28T17:54:31Z cc-6 run-end 54m reason:other: review queue emptied, one coverage slice opened stories:ConductionNL/learniq#3614
