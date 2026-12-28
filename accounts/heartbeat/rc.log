@@ -1367,3 +1367,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:58:16Z rc-8 end ConductionNL/shillinq#4224 seed and both hour comparisons fixed on PR #4741 (4 defects found on a live stack); both comparisons exit 0 on seeded data; reviews: opencatalogi#4060 humaniq#1957 humaniq#1958 learniq#3888 learniq#3891 learniq#3892 dossiq#10789 pipelinq#6367 approved, planninq#1866 changes
 - 2026-12-28T05:58:16Z rc-8 run-end 41m reason:other: 45-minute budget nearly used stories:ConductionNL/shillinq#4224,ConductionNL/integriq#5178
+2026-12-28T06:10:04Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
