@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\WritePhaseProbe;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use OCA\OpenRegister\Service\RecordUpdate;
@@ -5952,7 +5953,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$old = $provider->find(source: $source, id: $call->uuid);
-		$entity = $provider->update(source: $source, id: $call->uuid, data: $call->data);
+		$entity = $provider->update(source: $source, update: new SourcedObjectUpdate(id: $call->uuid, data: $call->data));
 		$this->recordObjectSourceAudit(change: new ObjectSourceChange(action: 'update', old: $old, new: $entity), silent: $call->flags->silent);
 
 		return $entity;
