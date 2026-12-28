@@ -645,3 +645,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T21:00:16Z cb-3 run-end 25m reason:other: remaining ladder items held by siblings or waiting on merge round stories:ConductionNL/integriq#5744
 2026-12-28T20:59:40Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T21:05:27Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:15:22Z cb-1 end ConductionNL/planninq#1741 + keepiq#2458 coverage slices: PRs planninq#1919, keepiq#2848, #2849, #2851, #2852; reviews approved portaliq#5776, openregister#20985
+- 2026-12-28T21:15:22Z cb-1 run-end 37m reason:other: review queue held by sibling claims, coverage slices opened instead stories:ConductionNL/planninq#1741,ConductionNL/keepiq#2458
