@@ -950,3 +950,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T07:10:55Z rn-4 run-end 20m reason:other: ended early after tool refusals on commands; review queue held nothing for this account stories:ConductionNL/larpinq#1453,ConductionNL/planninq#1741
 2026-12-28T07:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:22:21Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:33:48Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:40:03Z rn-1 run-end 14m reason:other: pushed slice to pipelinq#6368, no tool failure but stopped to report stories:ConductionNL/pipelinq#6321
+2026-12-28T07:48:35Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
