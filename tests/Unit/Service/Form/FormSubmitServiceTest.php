@@ -314,7 +314,7 @@ class FormSubmitServiceTest extends TestCase {
 
 		$appData = new MemoryAppData();
 		$this->locks = new MemoryLockingProvider();
-		$this->uploads = new FormUploadStore(storage: new FormFileStorage(appData: $appData, time: $time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->uploads = new FormUploadStore(storage: new FormFileStorage(appData: $appData, time: $time), temp: $temp, l10n: $l10n);
 
 		$this->service = new FormSubmitService(
 			destinations: new FormSubmitDestinations(
