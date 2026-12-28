@@ -844,8 +844,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SchemaMigrationMappers[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/SchemaMigrationRuns[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/SchemaPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaProviderAccess[.]php$'
@@ -855,8 +853,6 @@ deptrac:
           value: 'lib/Controller/Support/SchemaProvidersControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaRemoval[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/SchemaRunGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaSemantics[.]php$'
         - type: directory
