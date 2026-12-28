@@ -407,6 +407,7 @@ register filter.
 - WHEN a cross-schema search runs
 - THEN that schema is skipped and logged
 - AND results from the other searchable schemas are still returned
+- @e2e exclude the search bar is Nextcloud's own; a table whose search fails (as a missing table's does) being logged as an error and skipped while the other tables still answer is asserted by phpunit:Db\MagicMapper\MagicMapperSequentialPairsGoldenTest::testSequentialPairsMatchGolden (pair case "failing-middle")
 
 ### Requirement: Cross-schema search MUST use bounded, batched fan-out that stays under database limits
 
