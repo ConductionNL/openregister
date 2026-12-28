@@ -64,6 +64,8 @@ interface MappingWritesInterface {
 	 * @return Entity The mapping.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flag (tenancy), passed by name.
 	 */
 	public function find(int|string $id, bool $includeNullOrg = true): Entity;
 
@@ -75,6 +77,8 @@ interface MappingWritesInterface {
 	 * @return array<string,string> Slug => id.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flag (tenancy), passed by name.
 	 */
 	public function getSlugToIdMap(bool $includeNullOrg = true): array;
 }//end interface
