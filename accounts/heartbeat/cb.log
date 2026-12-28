@@ -160,4 +160,23 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T00:35:29Z cb-4 run-end 39m reason:other: time budget used, review queue empty at last check stories:ConductionNL/openregister#16954
 2026-12-28T00:44:07Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:50:40Z cb-6 end reviews:launchpad#4973,buildiq#2743,buildiq#2742,buildiq#2741,openregister#19506,stackiq#3396,stackiq#3397,keepiq#2720,keepiq#2721(fixed),openregister#19540,#19542,#19545,#19547,#19546; PRs:openregister#19527,#19536,#19539,#19543,#19554,#19559,#19563,#19569
+- 2026-12-28T00:50:40Z cb-6 run-end 39m reason:other: review queue emptied repeatedly, then slices; ran out of the 45 minutes stories:ConductionNL/openregister#17037,ConductionNL/openregister#16954,ConductionNL/openregister#16985,ConductionNL/launchpad#4758
 - 2026-12-28T00:48:46Z cb-2 run-end 4m reason:other: auto mode blocked posting the review verdict on openregister#19561 stories:ConductionNL/pipelinq#6301
+2026-12-28T00:52:20Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:00:58Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:59:12Z cb-7 end ConductionNL/humaniq#1907 built in full, PR #1911 open (re-homed from shillinq#4611)
+2026-12-28T00:59:12Z cb-7 end ConductionNL/humaniq#1910 FeatureToggleState, settings API and Modules section pushed on feature/1910/feature-toggle-surface (19f3772); e2e and PR next, claim kept
+- 2026-12-28T00:59:12Z cb-7 run-end 38m reason:other: remaining queue PRs claimed by siblings or too large for the time left stories:ConductionNL/humaniq#1907,ConductionNL/humaniq#1910,ConductionNL/shillinq#4611,ConductionNL/keepiq#2713,ConductionNL/integriq#5582,ConductionNL/larpinq#1576,ConductionNL/dossiq#10723
+2026-12-28T01:05:40Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:10:02Z cb-3 end reviews approved: opencatalogi#4036, opencatalogi#4031, dossiq#10705, dossiq#10700, stackiq#3410, humaniq#1904; design-system#1608 returned unreviewed
+- 2026-12-28T01:10:02Z cb-3 run-end 19m reason:other: review post on design-system#1608 refused by the auto-mode classifier, queue otherwise empty for my claims stories:none
+- 2026-12-28T01:26:43Z cb-5 end ConductionNL/portaliq#5382 render check partly done, form needs keepiq#2701; reviewed filinq#3333, opencatalogi#4034, pipelinq#6304, larpinq#1578, decidiq#3474 (all approved)
+- 2026-12-28T01:26:43Z cb-5 run-end 33m reason:context-full stories:ConductionNL/portaliq#5382
+2026-12-28T01:18:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:26:27Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:30:13Z cb-4 end ConductionNL/pipelinq#5603 slices my-work, klachtenregistratie, loyalty-program, lead-management (PRs 6307 6308 6309 6312 6313 6314); reviewed integriq#5565, shillinq#4751, decidiq#3460 (approved); launchpad#4794 tests pushed, claim released to cb-6
+2026-12-28T01:32:36Z cb-4 end ConductionNL/pipelinq#5603 more slices: lead-management 10, 28, 45-47 (PRs 6313 6314 6315)
+- 2026-12-28T01:32:36Z cb-4 run-end 32m reason:other: reviews empty, launchpad#4794 and learniq stories taken by others, then coverage slices on pipelinq#5603; ended early on my own estimate of remaining value, not a budget stop stories:ConductionNL/pipelinq#5603,ConductionNL/launchpad#4794
