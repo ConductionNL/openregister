@@ -15,6 +15,9 @@ It never merges past the ruleset and never touches a conflicting PR (the review 
 Ruben decided on 27 Dec 2026 that auto-merge without "tested against the latest main" is enough.
 """
 import argparse
+import threading
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 import os
@@ -61,7 +64,7 @@ def approved_prs():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max", type=int, default=300)
+    ap.add_argument("--max", type=int, default=1000)
     ap.add_argument("--minutes", type=float, default=25, help="stop starting new PRs after this long")
     a = ap.parse_args()
     deadline = time.time() + a.minutes * 60
@@ -72,54 +75,63 @@ def main():
     if prs:
         k = int(time.time() // 900) * 37 % len(prs)
         prs = prs[k:] + prs[:k]
-    for r, n in prs[: a.max]:
+    # Six PRs at a time; merges into one repository stay one at a time, because a merge moves the base under the next
+    # (28 Dec 2026: one at a time reached about 120 of 790 approved PRs per run).
+    locks = defaultdict(threading.Lock)
+
+    def handle(r, n):
         if time.time() > deadline:
-            print("time budget used, the next run continues")
-            break
+            return "late"
         ref = f"{rq.ORG}/{r}#{n}"
         try:
             pr = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}")
         except RuntimeError:
-            continue
+            return "skipped"
         b, h = pr["base"]["ref"], pr["head"]["ref"]
         live = "development" if r == "nextcloud-vue" else "main"
         if pr["state"] != "open" or pr["draft"] or pr["user"]["login"] not in trusted \
                 or any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]) \
                 or not ((b == live and rq.INTO_MAIN.match(h)) or rq.STREAMS.match(b)):
-            counts["skipped"] += 1
-            continue
-        state, why, _ = rq.verdict(rq.ORG, r, pr)
-        if state not in ("approved", "exempt"):
-            counts["skipped"] += 1
-            continue
-        # No waiting for GitHub to compute mergeability: an unknown state simply gets auto-merge, which waits for it.
+            return "skipped"
+        # A conflict is skipped before the review lookup, which costs several calls (the review queue hands it to a worker).
         mg = pr.get("mergeable_state")
         if mg == "dirty":
-            counts["skipped"] += 1
-            continue
+            return "skipped"
+        state, why, _ = rq.verdict(rq.ORG, r, pr)
+        if state not in ("approved", "exempt"):
+            return "skipped"
         if DRY:
             direct = mg in ('clean', 'unstable', 'has_hooks') or rq.STREAMS.match(b)
             print(f"{ref}: {'merge' if direct else 'auto-merge'} ({mg}; {why})")
-            continue
+            return "skipped"
         # A workstream branch has no ruleset, so GitHub refuses auto-merge there and allows a direct merge of any PR that
         # does not conflict.
         if mg in ("clean", "unstable", "has_hooks") or rq.STREAMS.match(b):
             try:
-                res = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/merge", "-X", "PUT",
-                            data={"merge_method": "merge", "sha": pr["head"]["sha"]})
+                with locks[r]:
+                    res = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/merge", "-X", "PUT",
+                                data={"merge_method": "merge", "sha": pr["head"]["sha"]})
                 print(f"{ref}: merged {res.get('sha', '')[:8]}")
-                counts["merged"] += 1
-                continue
+                return "merged"
             except RuntimeError as e:
                 print(f"{ref}: merge refused ({str(e)[:120]})")
         if rq.STREAMS.match(b):
-            continue
+            return "skipped"
+        result = "skipped"
         if not pr.get("auto_merge"):
             print(f"{ref}: {helper('auto', ref)[0]}")
-            counts["auto"] += 1
-        out = helper("kick", ref)[0]
-        if "re-ran 0" not in out:
+            result = "auto"
+        if "re-ran 0" not in helper("kick", ref)[0]:
             counts["kicked"] += 1
+        return result
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for res in pool.map(lambda x: handle(*x), prs[: a.max]):
+            if res == "late":
+                continue
+            counts[res] += 1
+    if time.time() > deadline:
+        print("time budget used, the next run continues")
     print("auto-merge-worker: " + json.dumps(counts))
 
 
