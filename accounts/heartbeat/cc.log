@@ -1797,9 +1797,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T06:28:54Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:33:32Z cc-3 end ConductionNL/buildiq#2746 seven refactoring slices opened as PRs #2775-#2781; reviews approved: dossiq#10795, shillinq#4815, dossiq#10811, openregister#20008
 - 2026-12-28T06:33:32Z cc-3 run-end 41m reason:other: review queue empty and refactoring slices tried until the time was used stories:ConductionNL/buildiq#2746
+2026-12-28T06:39:58Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:53:31Z cc-1 end ConductionNL/buildiq#2746 slice ApplicationVersionsController params, PR #2784
+- 2026-12-28T06:53:31Z cc-1 run-end 22m reason:other: one slice built and opened for review; review queue otherwise empty stories:ConductionNL/buildiq#2746
 2026-12-28T06:46:47Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:52:05Z cc-2 end ConductionNL/buildiq#2746 slice PR #2785 (deleteApplication flag split)
 - 2026-12-28T06:52:05Z cc-2 run-end 11m reason:other: only ~11 min used, ended early after one slice stories:ConductionNL/buildiq#2746
 2026-12-28T06:54:07Z cc-2 end ConductionNL/buildiq#2746 slice PR #2786 (override upsert context)
 - 2026-12-28T06:54:07Z cc-2 run-end ~13m reason:other: ended after two slices, the sandbox clock showed little time used stories:ConductionNL/buildiq#2746
+- 2026-12-28T06:52:57Z cc-8 end ConductionNL/portaliq#5242 rendered the environment page (1440/390, NL/EN); #5732 server pairs allowlist and card fixed; stackiq#3454 Noorderwaard app versions; #5698 phone-width finding; stackiq#3360 body corrected for re-review
+- 2026-12-28T06:52:57Z cc-8 run-end 43m reason:other: run time used; next step (theme tokens, Details action, final render) handed over in the story's progress comment stories:ConductionNL/portaliq#5242,ConductionNL/stackiq#3360,ConductionNL/stackiq#3454
