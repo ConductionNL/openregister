@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Retention;
 
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
+use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -35,12 +35,12 @@ final class RetentionSweepSources {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param CaseObjectAccessor        $accessor   RBAC-scoped case query + audited delete.
+	 * @param CaseObjectAccessorInterface        $accessor   RBAC-scoped case query + audited delete.
 	 * @param DataSubjectRequestServiceInterface $dsrService Reused evidence-PII scrub (erase pseudonymise).
-	 * @param ITimeFactory              $time       Time source for the `retainUntil` cut-off.
+	 * @param ITimeFactory                       $time       Time source for the `retainUntil` cut-off.
 	 */
 	public function __construct(
-		public readonly CaseObjectAccessor $accessor,
+		public readonly CaseObjectAccessorInterface $accessor,
 		public readonly DataSubjectRequestServiceInterface $dsrService,
 		public readonly ITimeFactory $time,
 	) {

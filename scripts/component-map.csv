@@ -1177,6 +1177,7 @@ Event/ObjectEventSubscription.php,129,Event,Event,Event/ObjectEventSubscription.
 Event/ObjectLockedEvent.php,14,Event,Event,Event/ObjectLockedEvent.php,6,,Kernel
 Event/ObjectRevertedEvent.php,20,Event,Event,Event/ObjectRevertedEvent.php,5,,Kernel
 Event/ObjectNoteAddedEvent.php,40,Event,Event,Event/ObjectNoteAddedEvent.php,0,,Kernel
+Event/AddedNote.php,,Event,,,,,Kernel
 Event/ObjectTransitionedEvent.php,59,Event,Event,Event/ObjectTransitionedEvent.php,523,,Kernel
 Event/ObjectUnlockedEvent.php,14,Event,Event,Event/ObjectUnlockedEvent.php,6,,Kernel
 Event/ObjectUpdatedEvent.php,22,Event,Event,Event/ObjectUpdatedEvent.php,851,,Kernel
@@ -1902,6 +1903,7 @@ Notifications/Service/NotificationRules.php,26,Notifications,Notifications,Notif
 Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifications/Service/ObjectTimeline.php,0,,Notifications
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
+Service/BindingMap.php,,Service,,,,,Configuration
 Service/ConditionMatcherInterface.php,,Service,,,,,Core
 Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
@@ -2503,11 +2505,15 @@ Service/ContentScanService.php,198,Service,Compliance,Compliance/Service/Content
 Service/ContractBindings.php,96,Service,Configuration,Configuration/Service/ContractBindings.php,0,,Configuration
 Service/CospendLinkService.php,365,Service,Integrations,Integrations/Service/CospendLinkService.php,0,,Integrations
 Service/CountedRegisterImport.php,120,Service,Configuration,Configuration/Service/CountedRegisterImport.php,0,,Configuration
+Service/Credential/BrokerCallGuard.php,60,Service,Integrations,Integrations/Service/Credential/BrokerCallGuard.php,0,,Integrations
+Service/Credential/BrokerHttpCall.php,45,Service,Integrations,Integrations/Service/Credential/BrokerHttpCall.php,0,,Integrations
 Service/Credential/CredentialAccessDeniedException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialAccessDeniedException.php,22,,Integrations
 Service/Credential/CredentialAppTokenService.php,113,Service,Integrations,Integrations/Service/Credential/CredentialAppTokenService.php,2,253,Integrations
+Service/Credential/CredentialAdmission.php,140,Service,Integrations,Integrations/Service/Credential/CredentialAdmission.php,0,,Integrations
 Service/Credential/CredentialAdmissionRequest.php,15,Service,Integrations,Integrations/Service/Credential/CredentialAdmissionRequest.php,0,,Integrations
 Service/Credential/CredentialBrokerService.php,552,Service,Integrations,Integrations/Service/Credential/CredentialBrokerService.php,497,,Integrations
 Service/Credential/CredentialLock.php,58,Service,Integrations,Integrations/Service/Credential/CredentialLock.php,0,,Integrations
+Service/Credential/CredentialLookup.php,35,Service,Integrations,Integrations/Service/Credential/CredentialLookup.php,0,,Integrations
 Service/Credential/CredentialRelinkNotifier.php,51,Service,Integrations,Integrations/Service/Credential/CredentialRelinkNotifier.php,0,,Integrations
 Service/Credential/CredentialRelinkRequiredException.php,5,Service,Integrations,Integrations/Service/Credential/CredentialRelinkRequiredException.php,5,,Integrations
 Service/Credential/CredentialStore.php,8,Service,Integrations,Integrations/Service/Credential/CredentialStore.php,0,,Integrations
@@ -2522,6 +2528,7 @@ Service/Credential/HmacSecretMatch.php,,Service,,,,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
 Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
 Service/Credential/VaultBacklogStores.php,,Service,Integrations,Integrations/Service/Credential/VaultBacklogStores.php,0,,Integrations
+Service/Credential/OAuth2TokenSetAccess.php,30,Service,Integrations,Integrations/Service/Credential/OAuth2TokenSetAccess.php,0,,Integrations
 Service/Credential/OAuth2AccountIdentity.php,68,Service,Integrations,Integrations/Service/Credential/OAuth2AccountIdentity.php,0,,Integrations
 Service/Credential/OAuth2ClientNotConfiguredException.php,5,Service,Integrations,Integrations/Service/Credential/OAuth2ClientNotConfiguredException.php,0,,Integrations
 Service/Credential/OAuth2ClientResolver.php,49,Service,Integrations,Integrations/Service/Credential/OAuth2ClientResolver.php,0,,Integrations
@@ -2549,6 +2556,7 @@ Service/Credential/VaultReference.php,25,Service,Integrations,Integrations/Servi
 Service/CrossRegisterExistenceService.php,166,Service,Service,Service/CrossRegisterExistenceService.php,0,,Core
 Service/DateTimeNormalizer.php,76,Service,Service,Service/DateTimeNormalizer.php,3,,Core
 Service/Dbal/DatabaseIntrospectionService.php,393,Service,Service,Service/Dbal/DatabaseIntrospectionService.php,0,,Core
+Service/Dbal/DbalSourceKeys.php,,Service,,,,,Core
 Service/Dbal/DbalConnectionException.php,6,Service,Service,Service/Dbal/DbalConnectionException.php,0,,Kernel
 Service/Dbal/DbalConnectionFactory.php,116,Service,Service,Service/Dbal/DbalConnectionFactory.php,0,,Core
 Service/Dbal/QueryPreviewException.php,50,Service,Service,Service/Dbal/QueryPreviewException.php,0,,Kernel
@@ -2765,7 +2773,11 @@ Service/File/FileVersioningHandler.php,139,Service,Service,Service/File/FileVers
 Service/File/FolderManagementHandler.php,636,Service,Service,Service/File/FolderManagementHandler.php,0,31,Core
 Service/File/FolderBindActor.php,,Service,,,,,Core
 Service/File/FolderBindGuard.php,,Service,,,,,Core
+Service/File/FolderCaller.php,,Service,,,,,Core
 Service/File/FolderManagementHandlerServices.php,,Service,,,,,Core
+Service/File/FolderRecordMappers.php,,Service,,,,,Core
+Service/File/FolderSignals.php,,Service,,,,,Core
+Service/File/FolderTree.php,,Service,,,,,Core
 Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGate.php,0,,Files
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
 Service/File/MalwareScanRefusal.php,47,Service,Service,Service/File/MalwareScanRefusal.php,0,,Files
@@ -2891,6 +2903,8 @@ Service/Flow/FlowSuspension.php,16,Service,Flows,Flows/Service/Flow/FlowSuspensi
 Service/Flow/FlowTaskBridge.php,210,Service,Flows,Flows/Service/Flow/FlowTaskBridge.php,0,,Processes
 Service/Flow/TaskOutcomeFields.php,40,Service,Flows,Flows/Service/Flow/TaskOutcomeFields.php,0,,Processes
 Service/Flow/FlowTaskMootness.php,71,Service,Flows,Flows/Service/Flow/FlowTaskMootness.php,0,,Processes
+Service/Flow/FlowTaskNodeBridgeInterface.php,,Service,,,,,Processes
+Service/Flow/FlowTaskOutcomeBag.php,,Service,,,,,Processes
 Service/Flow/FlowToken.php,44,Service,Flows,Flows/Service/Flow/FlowToken.php,0,,Processes
 Service/Flow/FlowTokenRouter.php,166,Service,Flows,Flows/Service/Flow/FlowTokenRouter.php,0,,Processes
 Service/Flow/FlowTriggerDerivation.php,133,Service,Flows,Flows/Service/Flow/FlowTriggerDerivation.php,0,,Processes
@@ -3554,6 +3568,7 @@ Service/ObjectSource/NcEntitySemanticMap.php,91,Service,Platform,Platform/Servic
 Service/ObjectSource/ObjectSourceProvider.php,13,Service,Service,Service/ObjectSource/ObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistrar.php,169,Service,Service,Service/ObjectSource/ObjectSourceRegistrar.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectSource/ObjectSourceRegistry.php,0,,Core
+Service/ObjectSource/ObjectSourceRegistryInterface.php,,Service,,,,,Core
 Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Kernel
 Service/ObjectSource/SourcedTable.php,,Service,,,,,Kernel
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
@@ -3889,6 +3904,7 @@ Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/S
 Service/Schemas/PropertySourceException.php,5,Service,Service,Service/Schemas/PropertySourceException.php,0,,Core
 Service/Schemas/PropertyValidatorHandler.php,740,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
 Service/Schemas/PropertyVocabulary.php,136,Service,Service,Service/Schemas/PropertyVocabulary.php,0,,Core
+Service/Schemas/PropertyVocabularyTables.php,,Service,,,,,Core
 Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Core
 Service/Schemas/ReferenceFilterDeclaration.php,113,Service,Service,Service/Schemas/ReferenceFilterDeclaration.php,0,251,Core
 Service/Schemas/ReferenceFilterException.php,23,Service,Service,Service/Schemas/ReferenceFilterException.php,0,460,Core
@@ -3907,6 +3923,7 @@ Service/Schemas/SemanticRoleHandler.php,120,Service,Service,Service/Schemas/Sema
 Service/Schemas/UniqueConstraintEvaluator.php,131,Service,Service,Service/Schemas/UniqueConstraintEvaluator.php,0,217,Core
 Service/ScriptManifestLoader.php,48,Service,Flows,Flows/Service/ScriptManifestLoader.php,0,,Kernel
 Service/Search/ContentSnippetSource.php,14,Service,Service,Service/Search/ContentSnippetSource.php,0,,Core
+Service/Search/SnippetCopyState.php,,Service,,,,,Core
 Service/Search/DictionaryExpansion.php,41,Service,Service,Service/Search/DictionaryExpansion.php,0,,Core
 Service/Search/HistoryNarrowing.php,48,Service,Service,Service/Search/HistoryNarrowing.php,0,,Core
 Service/Search/HistoryPredicate.php,115,Service,Service,Service/Search/HistoryPredicate.php,0,,Core
@@ -4283,6 +4300,8 @@ Service/File/ArchiveWalk.php,,Service,,,,,Files
 Service/File/FetchedFile.php,,Service,,,,,Files
 Service/File/UrlFetchRefused.php,,Service,,,,,Kernel
 Service/File/UrlFileFetcher.php,,Service,,,,,Files
+Service/File/UrlFileIntake.php,,Service,,,,,Files
+Service/File/UrlFileProvenance.php,,Service,,,,,Files
 Service/File/UrlFileSource.php,,Service,,,,,Files
 Service/File/UrlStreamOpener.php,,Service,,,,,Files
 Service/Flow/,,Service,,,,,Processes
@@ -4991,7 +5010,9 @@ Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Kernel
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaCascadeRun.php,,Service,,,,,Compliance
+Service/SchemaDefinitionMappers.php,,Service,,,,,Compliance
 Service/SchemaDeletionStores.php,,Service,,,,,Compliance
+Service/SchemaObjectPorts.php,,Service,,,,,Compliance
 Service/SchemaMagicTables.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Kernel
@@ -5898,6 +5919,16 @@ Service/MigrationPack/MigrationPackReaderInterface.php,,Service,,,,,Configuratio
 Service/MigrationPack/MigrationPackWriterInterface.php,,Service,,,,,Configuration
 Service/Resilience/OutboundBreaker.php,,Service,,,,,Platform
 Repair/Support/SequenceMigrationRun.php,,Repair,,,,,Processes
+Repair/Support/FederationShareLifetimeStore.php,,Repair,,,,,Platform
+Repair/Support/FlowTimerTables.php,,Repair,,,,,Processes
+Repair/Support/OrganisationAdoptionStore.php,,Repair,,,,,Core
+Repair/Support/OrganisationlessRowTargets.php,,Repair,,,,,Core
+Repair/Support/RepairStore.php,,Repair,,,,,Platform
+Repair/Support/ScheduleSources.php,,Repair,,,,,Processes
+Repair/Support/SpecialRightsStore.php,,Repair,,,,,Core
+Repair/Support/UniqueUuidIndexTargets.php,,Repair,,,,,Core
+Repair/Support/CalendarTimeZoneSources.php,,Repair,,,,,Processes
+Repair/Support/DeclaredJobSources.php,,Repair,,,,,Platform
 Service/Audit/ObjectTrailReader.php,,Service,,,,,Compliance
 Db/AuditTrail/ActionScope.php,,Db,,,,,Kernel
 Command/Support/PurgeSwitches.php,,Command,,,,,Core
@@ -6895,6 +6926,7 @@ Db/TranslationSourceLanguageBackfill.php,,Db,,,,,Core
 Files/Service/File/DossierFiles.php,,Files,,,,,Files
 Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
+Controller/Support/QualityAuditLookup.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 Kernel/Contracts/Core/Import/MatchLookupFailedException.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
@@ -6996,6 +7028,7 @@ Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
+Listener/GeneratedIdentifierCounter.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
 Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
@@ -7034,7 +7067,18 @@ Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
 Service/Organisation/PromotionTransport.php,,Service,,,,,Core
+Command/EncryptedColumns.php,,Command,,,,,Core
+Command/FieldKeyRewrap.php,,Command,,,,,Core
+Command/LeafOrganisationStores.php,,Command,,,,,Core
+Command/TablesSyncServices.php,,Command,,,,,Integrations
+Command/Support/OccActor.php,,Command,,,,,Configuration
+Command/Support/OccAdministrators.php,,Command,,,,,Configuration
 Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
+Db/TenantedTable.php,,Db,,,,,Integrations
+Db/SourceMapperServices.php,,Db,,,,,Integrations
+Db/MappingMapperServices.php,,Db,,,,,Integrations
+Db/ObjectIndexMapperServices.php,,Db,,,,,Core
+Db/ApplicationMapperServices.php,,Db,,,,,Configuration

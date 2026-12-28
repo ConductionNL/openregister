@@ -47,7 +47,6 @@ use OCA\OpenRegister\Db\FlowRunLookupInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskState;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -58,44 +57,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 /**
  * Creates the node's task, reads it back, and continues the run it parked.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) TaskState is a stateless published
- * vocabulary and FlowAdvanceBudget a value object with named constructors;
- * calling either statically is the design, an instance would be a second copy.
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowAdvanceBudget is a value object
+ * with named constructors and FlowTaskOutcomeBag a pure function; calling
+ * either statically is the design, an instance would be a second copy.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) This class IS the coupling
  * point between the task layer (service, entity, state vocabulary) and the run
  * layer (run, mapper, service, advancer, engine constant, resume state). Every
  * name it imports is one side or the other; splitting it would put the two
  * halves of "a task the graph raised" in two files that must agree.
  */
-class FlowTaskBridge implements FlowTaskBridgeInterface {
+class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInterface {
 
-	/**
-	 * Resume-slot key holding the created task's uuid.
-	 *
-	 * @var string
-	 */
-	public const SLOT_TASK_UUID = 'taskUuid';
-
-	/**
-	 * Resume-slot key holding when the task was created. Written ONCE.
-	 *
-	 * @var string
-	 */
-	public const SLOT_ASKED_AT = 'askedAt';
-
-	/**
-	 * Resume-slot key holding the node's stored `advance` budget.
-	 *
-	 * @var string
-	 */
-	public const SLOT_ADVANCE = 'advance';
-
-	/**
-	 * Prefix of the actor a propagation records itself as.
-	 *
-	 * @var string
-	 */
-	public const ACTOR_PREFIX = 'flow-run:';
+	// The resume-slot keys and ACTOR_PREFIX are FlowTaskNodeBridgeInterface's constants.
 
 	/**
 	 * Constructor.
@@ -330,33 +303,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	}//end taskOrNull()
 
 	/**
-	 * What a terminal task tells the steps downstream.
-	 *
-	 * A fixed bag rather than the task row: the row is fifty columns of which
-	 * a Switch needs six, and a delegated approval must be routable as
-	 * "approved by the deputy under mandate X", which is a different fact from
-	 * "approved by the manager". `decided` is what separates a person's
-	 * decision from a task that merely ENDED (terminated, expired, waived):
-	 * both are terminal, only one is an answer, and collapsing them would let
-	 * an expired approval read as an approval (D-6).
-	 *
-	 * 🔴 `answers` IS PART OF THE BAG, and was not. A step may declare a form;
-	 * the values are validated against the subject schema and written to
-	 * `task.responses`. Every hop of that had a test — the declaration is
-	 * refused if it names a field the schema lacks, the form is rendered, the
-	 * values are validated on completion, the row is stored. None of them
-	 * asked whether a LATER STEP could read the value, and none could: this
-	 * bag omitted the key while {@see PortalTaskNode} has placed one since it
-	 * was written. So every answer a person typed into a user-task form was
-	 * collected and then discarded.
-	 *
-	 * Placed HERE rather than in each node, so the two callers cannot drift
-	 * apart again — the asymmetry was the whole defect.
-	 *
-	 * ALWAYS PRESENT, sometimes empty. A missing key would make a downstream
-	 * `answers.reason` fail one way when the performer skipped the form and
-	 * another way when the step declared none, which teaches every author to
-	 * write two guards for one question.
+	 * What a terminal task tells the steps downstream; see FlowTaskOutcomeBag.
 	 *
 	 * @param Task $task The terminal task.
 	 *
@@ -365,20 +312,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-outcome-is-written-onto-every-item-not-only-onto-the-run
 	 */
 	public static function outcomeBagFor(Task $task): array {
-		$state = (string)$task->getState();
-		$decided = ($state === Task::STATE_COMPLETED);
-		$outcome = (new TaskOutcomeFields())->shownOutcome(task: $task);
-
-		return [
-			'taskUuid' => $task->getUuid(),
-			'state' => $state,
-			'decided' => $decided,
-			'outcome' => $outcome,
-			'rejected' => ($decided === true && TaskState::isRejectingOutcome(outcome: $outcome) === true),
-			'comment' => $task->getComment(),
-			'result' => $task->getResultText(),
-			'answers' => ($task->getResponses() ?? []),
-		] + (new TaskOutcomeFields())->completionFields(task: $task);
+		return FlowTaskOutcomeBag::of(task: $task);
 	}//end outcomeBagFor()
 
 	/**

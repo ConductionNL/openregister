@@ -89,23 +89,21 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * Initializes mapper with database connection and required dependencies
 	 * for multi-tenancy, RBAC, and event dispatching.
 	 *
-	 * @param IDBConnection $db Database connection for queries
-	 * @param MapperTenancyInterface $tenancy Multi-tenancy and RBAC checks (Core's port)
-	 * @param ApplicationEventsInterface $entityEvents Announces application events
+	 * @param IDBConnection             $db       Database connection for queries
+	 * @param ApplicationMapperServices $services The tenancy port (Core's port) and the application event announcer
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IDBConnection $db,
-		MapperTenancyInterface $tenancy,
-		ApplicationEventsInterface $entityEvents,
+		ApplicationMapperServices $services,
 	) {
 		// Initialize parent mapper with table name and entity class.
 		parent::__construct(db: $db, tableName: 'openregister_applications', entityClass: Application::class);
 
 		// No app config and no logger: this mapper never handed the trait either, so the port gets neither.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_applications');
-		$this->entityEvents = $entityEvents;
+		$this->tenancy = $services->tenancy->forTable(tableName: 'openregister_applications');
+		$this->entityEvents = $services->entityEvents;
 	}//end __construct()
 
 	/**

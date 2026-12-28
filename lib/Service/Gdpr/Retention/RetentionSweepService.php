@@ -9,7 +9,7 @@
  * scrubs the case's evidence PII by reusing
  * {@see DataSubjectRequestServiceInterface::erase(mode=pseudonymise)} (never a hand-rolled
  * scrub, ADR-011), and hard-deletes the case dossier through
- * {@see CaseObjectAccessor} — every destructive action audited.
+ * {@see CaseObjectAccessorInterface} — every destructive action audited.
  *
  * The sweep is legal-hold aware: it consults
  * {@see RetentionService::hasActiveLegalHold} and
@@ -42,7 +42,7 @@ namespace OCA\OpenRegister\Service\Gdpr\Retention;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
+use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\OpenRegister\Service\RetentionServiceInterface;

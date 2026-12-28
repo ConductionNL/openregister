@@ -553,6 +553,7 @@ final class ProcessesServiceBindings {
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface::class => \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class,
 		FlowTaskBridgeInterface::class                   => FlowTaskBridge::class,
+		\OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class => FlowTaskBridge::class,
 		GroupPrincipalResolverInterface::class           => GroupPrincipalResolver::class,
 		KillSwitchCheckInterface::class                  => KillSwitchCheck::class,
 		ObjectQuotaServiceInterface::class               => ObjectQuotaService::class,

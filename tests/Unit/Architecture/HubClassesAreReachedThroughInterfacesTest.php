@@ -125,6 +125,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		TimelineVisibilityService::class => TimelineVisibilityServiceInterface::class,
 		\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class => \OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface::class,
 		\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class => \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface::class,
+		\OCA\OpenRegister\Service\Flow\FlowTaskBridge::class => \OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class,
 	];
 
 	/**
@@ -135,7 +136,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	public function testEveryInterfaceIsImplementedAndBound(): void {
 		foreach (self::HUBS as $class => $interface) {
 			$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
-			$bound = (ContractBindings::BINDINGS + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::BINDINGS + NotificationsWiring::BINDINGS)[$interface] ?? null;
+			$bound = (ContractBindings::bindings() + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::BINDINGS + NotificationsWiring::BINDINGS)[$interface] ?? null;
 			$this->assertSame($class, $bound, $interface . ' is bound');
 		}
 	}//end testEveryInterfaceIsImplementedAndBound()
