@@ -981,3 +981,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T21:26:24Z cc-5 run-end 25m reason:other: review queue emptied for what fit (approved integriq#5767, partial review hydra#982 handed back); no coverage slice with logic found, slice locks held by siblings stories:ConductionNL/integriq#5767,ConductionNL/hydra#982,ConductionNL/learniq#3614
 - 2026-12-28T21:29:20Z cc-3 end ConductionNL/decidiq#3477 7 psalm slices as PRs #3506-#3512 into feature/refactoring
 - 2026-12-28T21:29:20Z cc-3 run-end 41m reason:other: 45-minute window used on slices stories:ConductionNL/decidiq#3477
+2026-12-28T21:29:06Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
