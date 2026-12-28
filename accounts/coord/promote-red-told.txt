@@ -484,3 +484,11 @@ stackiq#3094@3932dcb5
 stackiq#3439@100a5ff0
 larpinq#1598@ef1f4325
 planninq#1864@1c985b40
+pipelinq#6360@d7450c2c
+integriq#5654@0bcb5360
+learniq#3886@7b12d9ec
+learniq#3887@2d53070e
+filinq#3342@86f37470
+keepiq#2742@bba22c3c
+hermiq#2911@1487a828
+versioniq#1338@49c4c66d
