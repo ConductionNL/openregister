@@ -921,6 +921,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:12:06Z rn-4 end ConductionNL/portaliq#5729 change plan pushed (565f4dce), build next run
 - 2026-12-28T06:12:06Z rn-4 run-end 26m reason:other: 4 reviews approved (shillinq#4820, integriq#5661, buildiq#2775), portaliq#5731 released (depends on unmerged #5514), portaliq#5729 planned and claim kept stories:ConductionNL/portaliq#5729
+2026-12-28T06:29:20Z rn-6 end reviews: 3 APPROVE (buildiq#2776, openregister#19979, larpinq#1600; two more reviews were taken by other workers first); hermiq#2905 green and waiting for a reviewer; portaliq#5731 unassigned (waits on #5514)
+- 2026-12-28T06:29:20Z rn-6 run-end 30m reason:other: review queue empty, ready stories blocked or claimed, coverage and refactoring slices already named or open as PRs stories:ConductionNL/buildiq#2776,ConductionNL/openregister#19979,ConductionNL/larpinq#1600,ConductionNL/hermiq#2863
 - 2026-12-28T06:20:50Z rn-3 end ConductionNL/stackiq#3284 gate 122 findings in CmdbWorkbookReader fixed in stackiq#3453; five reviews approved (stackiq#3447, #3448, openregister#19942, #19940, #19944)
 - 2026-12-28T06:20:50Z rn-3 run-end 36m reason:other: review queue emptied, one priority-1 slice built, remaining ready stories claimed or too deep for the time left stories:ConductionNL/stackiq#3284
 2026-12-28T06:18:55Z rn-4 end ConductionNL/portaliq#5729 PR #5733 opened
