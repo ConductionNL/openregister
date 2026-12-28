@@ -47,6 +47,18 @@ import {
 			@pageSizeChanged="onPageSizeChanged"
 			@viewModeChange="schemaStore.setViewMode($event)"
 			@select="onSelect">
+			<template #header-actions>
+				<NcButton
+					class="or-import-from-provider"
+					@click="
+						() => {
+							navigationStore.setTransferData(null)
+							navigationStore.setModal('importSchemaWizard')
+						}
+					">
+					{{ t('openregister', 'Import from provider') }}
+				</NcButton>
+			</template>
 			<!-- TODO: Convert EditSchema.vue to a component in @conduction/nextcloud-vue -->
 
 			<!-- Custom card template -->
@@ -106,7 +118,7 @@ import {
 
 <script>
 import { CnIndexPage } from '@conduction/nextcloud-vue'
-import { NcAppContent } from '@nextcloud/vue'
+import { NcAppContent, NcButton } from '@nextcloud/vue'
 import RegisterSchemaCard from '../../components/cards/RegisterSchemaCard.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ManagedBadge from '../../components/shared/ManagedBadge.vue'
@@ -149,6 +161,7 @@ export default {
 		IndexRowDescription,
 		ActionMenu,
 		NcAppContent,
+		NcButton,
 		CnIndexPage,
 		ManagedBadge,
 		RegisterSchemaCard,
