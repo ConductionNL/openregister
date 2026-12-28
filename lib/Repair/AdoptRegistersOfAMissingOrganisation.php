@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCA\OpenRegister\Repair\Support\RepairStore;
+use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -73,11 +73,11 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param RepairStore     $store  The database, and the app config that holds the default organisation.
+	 * @param OrganisationAdoptionStore $store  The database, and the app config that holds the default organisation.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		RepairStore $store,
+		OrganisationAdoptionStore $store,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->db        = $store->db;

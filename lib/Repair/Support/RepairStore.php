@@ -26,9 +26,9 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 
 /**
- * The database a repair step changes and the app config that holds its settings and done flags.
+ * The database a repair step changes and the app config that holds its done flag.
  *
- * @spec exclude Constructor bundle for repair steps, no behaviour of its own.
+ * @spec exclude Constructor bundle for the EnsureTaskKeyUniqueIndex repair step, no behaviour of its own.
  */
 final class RepairStore {
 	/**
@@ -37,7 +37,7 @@ final class RepairStore {
 	 * @param IDBConnection $db     The database.
 	 * @param IAppConfig    $config The app config.
 	 *
-	 * @spec exclude Constructor bundle for repair steps, no behaviour of its own.
+	 * @spec exclude Constructor bundle for the EnsureTaskKeyUniqueIndex repair step, no behaviour of its own.
 	 */
 	public function __construct(
 		public readonly IDBConnection $db,

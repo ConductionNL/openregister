@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
+use OCA\OpenRegister\Repair\Support\RegisterFlowStores;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
@@ -66,8 +67,7 @@ class MigrateRegisterFlowsToTableTest extends TestCase {
 		});
 
 		$this->step = new MigrateRegisterFlowsToTable(
-			$this->flowMapper,
-			$this->objectService,
+			new RegisterFlowStores($this->flowMapper, $this->objectService),
 			$this->createMock(LoggerInterface::class)
 		);
 	}
