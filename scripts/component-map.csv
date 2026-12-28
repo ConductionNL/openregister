@@ -2614,6 +2614,11 @@ Service/ExampleSet/ExampleSetRegisters.php,82,Service,Configuration,Configuratio
 Service/ExampleSet/ExampleSetRemover.php,242,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetRemover.php,0,,Configuration
 Service/ExampleSet/ExampleSetRewriter.php,120,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetRewriter.php,0,,Configuration
 Service/ExampleSet/ExampleSetStore.php,339,Service,Access,Access/Service/ExampleSet/ExampleSetStore.php,0,66,Configuration
+Service/ExampleSet/ExampleSetCreate.php,60,Service,Access,Access/Service/ExampleSet/ExampleSetCreate.php,0,,Configuration
+Service/ExampleSet/ExampleSetOwnership.php,60,Service,Access,Access/Service/ExampleSet/ExampleSetOwnership.php,0,,Configuration
+Service/ExampleSet/ExampleSetSchemaReads.php,120,Service,Access,Access/Service/ExampleSet/ExampleSetSchemaReads.php,0,,Configuration
+Service/ExampleSet/ExampleSetStoreParts.php,80,Service,Access,Access/Service/ExampleSet/ExampleSetStoreParts.php,0,,Configuration
+Service/ExampleSet/ExampleSetValidation.php,60,Service,Access,Access/Service/ExampleSet/ExampleSetValidation.php,0,,Configuration
 Service/ExampleSet/ExampleSetTalkConversations.php,143,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTalkConversations.php,0,,Configuration
 Service/ExampleSet/ExampleSetTalkStore.php,68,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTalkStore.php,0,,Configuration
 Service/ExampleSet/ExampleSetTaskChecklist.php,37,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTaskChecklist.php,0,,Configuration
@@ -3844,6 +3849,7 @@ Service/Search/SearchTermSqlCompiler.php,22,Service,Service,Service/Search/Searc
 Service/Search/SnippetBuilder.php,107,Service,Service,Service/Search/SnippetBuilder.php,0,,Core
 Service/Search/VectorResultFilter.php,135,Service,Service,Service/Search/VectorResultFilter.php,0,,Search
 Service/Search/VectorSearchFacade.php,81,Service,Search,Service/Search/VectorSearchFacade.php,0,,Search
+Service/Search/VectorSearchAvailability.php,40,Service,Search,Service/Search/VectorSearchAvailability.php,0,,Search
 Service/SearchTrailService.php,511,Service,Compliance,Compliance/Service/SearchTrailService.php,0,38,Compliance
 Service/Security/OutboundAddressGuard.php,106,Service,Integrations,Integrations/Service/Security/OutboundAddressGuard.php,0,262,Kernel
 Service/SecurityService.php,391,Service,Service,Service/SecurityService.php,3,56,Core
@@ -3913,6 +3919,7 @@ Service/Survey/SurveyExportShaper.php,57,Service,Work,Work/Service/Survey/Survey
 Service/Survey/SurveyPlace.php,51,Service,Work,Work/Service/Survey/SurveyPlace.php,0,,Processes
 Service/Survey/SurveyRecords.php,90,Service,Work,Work/Service/Survey/SurveyRecords.php,0,,Processes
 Service/Survey/SurveyAnswerTable.php,45,Service,Work,Work/Service/Survey/SurveyAnswerTable.php,0,,Processes
+Service/Survey/SurveyAnswerCsv.php,,Service,,,,,Processes
 Service/Survey/SurveyResultsWithheldException.php,43,Service,Work,Work/Service/Survey/SurveyResultsWithheldException.php,0,,Processes
 Service/Survey/SurveyResults.php,177,Service,Work,Work/Service/Survey/SurveyResults.php,0,,Processes
 Service/Survey/SurveyRules.php,121,Service,Work,Work/Service/Survey/SurveyRules.php,0,,Processes
@@ -4653,6 +4660,7 @@ Exception/ObjectLookupFailedException.php,,Exception,,,,,Core
 Exception/ObjectStateMarker.php,,Exception,,,,,Kernel
 Exception/ReferenceCycle.php,,Exception,,,,,Core
 Exception/RuleRefusedException.php,,Exception,,,,,Kernel
+Calendar/CalendarDateValues.php,,Calendar,,,,,Integrations
 Listener/ChainGateRun.php,,Listener,,,,,Processes
 Listener/ConsentApplyRun.php,,Listener,,,,,Processes
 Listener/DecisionTableValidationListenerInterface.php,,Listener,,,,,Processes
@@ -4660,6 +4668,7 @@ Listener/DeclaredFlowRun.php,,Listener,,,,,Processes
 Listener/GeneratedIdentifierFreezeRun.php,,Listener,,,,,Core
 Listener/GeneratedIdentifierIssueRun.php,,Listener,,,,,Core
 Listener/LifecycleAttempt.php,,Listener,,,,,Processes
+Listener/LifecycleConditionCheck.php,,Listener,,,,,Processes
 Listener/LifecycleCreate.php,,Listener,,,,,Processes
 Listener/LifecycleDeclaration.php,,Listener,,,,,Processes
 Listener/LifecycleEdit.php,,Listener,,,,,Processes
@@ -5053,6 +5062,7 @@ Files/Service/TextExtraction/PatternSet/JurisdictionPatternSets.php,75,Files,Fil
 Files/Service/TextExtraction/PatternSet/NlLicensePlates.php,61,Files,Files,Files/Service/TextExtraction/PatternSet/NlLicensePlates.php,0,,Files
 Formats/LicensePlateNlFormat.php,47,Formats,Formats,Formats/LicensePlateNlFormat.php,0,,Kernel
 Service/Settings/EntityPatternSetSetting.php,46,Service,Configuration,Configuration/Service/Settings/EntityPatternSetSetting.php,0,,Configuration
+Service/Settings/FileSettingsStore.php,43,Service,Configuration,Configuration/Service/Settings/FileSettingsStore.php,0,,Configuration
 BackgroundJob/SchemaChangeNoticeJob.php,,BackgroundJob,,,,,Core
 Controller/SchemaChangeFollowersController.php,,Controller,,,,,Core
 Db/SchemaFollower.php,,Db,,,,,Core
@@ -5136,6 +5146,12 @@ Service/Import/BaseTable.php,14,Service,Configuration,Configuration/Service/Impo
 Service/Import/BaseSet.php,33,Service,Configuration,Configuration/Service/Import/BaseSet.php,0,,Configuration
 Service/Import/BaseHistoryTables.php,60,Service,Configuration,Configuration/Service/Import/BaseHistoryTables.php,0,,Configuration
 Service/Import/BaseImportHistory.php,50,Service,Configuration,Configuration/Service/Import/BaseImportHistory.php,0,,Configuration
+Service/Import/BaseSchemaWrite.php,120,Service,Configuration,Configuration/Service/Import/BaseSchemaWrite.php,0,,Configuration
+Service/Import/BaseTableImport.php,150,Service,Configuration,Configuration/Service/Import/BaseTableImport.php,0,,Configuration
+Service/Import/BaseImportQueue.php,90,Service,Configuration,Configuration/Service/Import/BaseImportQueue.php,0,,Configuration
+Service/Import/BaseImportReports.php,60,Service,Configuration,Configuration/Service/Import/BaseImportReports.php,0,,Configuration
+Service/Import/BaseImportStart.php,110,Service,Configuration,Configuration/Service/Import/BaseImportStart.php,0,,Configuration
+Service/Import/BaseImportWork.php,110,Service,Configuration,Configuration/Service/Import/BaseImportWork.php,0,,Configuration
 Service/Import/BaseSetReaderInterface.php,8,Service,Configuration,Configuration/Service/Import/BaseSetReaderInterface.php,0,,Configuration
 Service/Import/BaserowBaseReader.php,160,Service,Configuration,Configuration/Service/Import/BaserowBaseReader.php,0,,Configuration
 Service/Import/BaserowCells.php,41,Service,Configuration,Configuration/Service/Import/BaserowCells.php,0,,Configuration
@@ -6085,6 +6101,8 @@ Service/Operations/ReindexProgress.php,,Service,,,,,Core
 Kernel/Contracts/JobRunProgressInterface.php,,Kernel,,,,,Kernel
 Service/Operations/ReindexSelectionService.php,,Service,,,,,Core
 Service/Operations/ReindexSelectionServiceInterface.php,,Service,,,,,Core
+Service/Operations/ReindexRunStore.php,,Service,,,,,Core
+Service/Operations/ObjectReextraction.php,,Service,,,,,Core
 BackgroundJob/ReindexSelectionJob.php,,BackgroundJob,,,,,Core
 BackgroundJob/SearchIndexSyncJob.php,,BackgroundJob,,,,,Core
 Command/RebuildObjectIndexCommand.php,,Command,,,,,Core
@@ -6907,3 +6925,4 @@ Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
 Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
+Service/Organisation/PromotionTransport.php,,Service,,,,,Core

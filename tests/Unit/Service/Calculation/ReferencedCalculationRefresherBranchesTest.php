@@ -106,15 +106,20 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	}
 
 	private function refresher(?\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface $queue=null): ReferencedCalculationRefresher {
+		$types     = new \OCA\OpenRegister\Service\Object\SchemaTypeConverter();
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($this->objects);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				ObjectOperationsInterface::class => $this->objects,
+				\OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface::class => $types,
+			}
+		);
 
 		return new ReferencedCalculationRefresher(
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->rows),
 			$container,
 			$this->logger,
-			$queue,
-			new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
+			$queue
 		);
 	}
 

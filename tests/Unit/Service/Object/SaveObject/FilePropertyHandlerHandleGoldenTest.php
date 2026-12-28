@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use PHPUnit\Framework\TestCase;
@@ -124,7 +125,7 @@ class FilePropertyHandlerHandleGoldenTest extends TestCase {
 		);
 
 		$handler = $this->getMockBuilder(FilePropertyHandler::class)
-			->setConstructorArgs([$logger, $fileService])
+			->setConstructorArgs([new FilePropertyParts($logger, $fileService)])
 			->onlyMethods(['processSingleFileProperty'])
 			->getMock();
 		$nextId = 100;

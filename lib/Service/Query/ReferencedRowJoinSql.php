@@ -34,12 +34,13 @@ class ReferencedRowJoinSql {
 	/**
 	 * The table resolver and the subquery builder.
 	 *
-	 * @param RelatedRowLookups $lookups The register/schema-to-table resolver.
-	 * @param RelatedRowSql     $sql     The subquery builder.
+	 * @param RelatedRowLookups $lookups The register/schema-to-table resolver; ReferencedRowJoiner
+	 *                                   checks the referenced table through it too.
+	 * @param RelatedRowSql     $sql     The subquery builder; ReferencedRowJoiner starts its runs with it.
 	 */
 	public function __construct(
-		private readonly RelatedRowLookups $lookups,
-		private readonly RelatedRowSql $sql,
+		public readonly RelatedRowLookups $lookups,
+		public readonly RelatedRowSql $sql,
 	) {
 	}//end __construct()
 

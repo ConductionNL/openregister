@@ -119,10 +119,12 @@ class RegisterFilesShareListenerTest extends TestCase {
 
 		$share = new RegisterFilesShare(
 			folders: $folders,
-			schemas: $schemas,
-			appConfig: $appConfig,
+			refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+				schemas: $schemas,
+				appConfig: $appConfig,
+				groupManager: $groups
+			),
 			shareManager: $manager,
-			groupManager: $groups,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

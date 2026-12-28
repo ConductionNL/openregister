@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\SurveyResultsController
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerCsv
  * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

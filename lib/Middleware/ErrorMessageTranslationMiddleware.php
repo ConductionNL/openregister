@@ -511,9 +511,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 
 		return $this->withSummaryReplaced(
 			data: $data,
-			original: $original,
-			summary: $summary,
-			rebuilt: $this->summaryOf(errors: ($data['errors'] ?? null))
+			swap: ['original' => $original, 'summary' => $summary, 'rebuilt' => $this->summaryOf(errors: ($data['errors'] ?? null))]
 		);
 	}//end withRebuiltSummary()
 
@@ -521,14 +519,15 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * The body with every message member that carried the original summary set to the rebuilt one,
 	 * at the top level and inside `errors`.
 	 *
-	 * @param array<mixed> $data     The translated body.
-	 * @param array<mixed> $original The body as the controller returned it.
-	 * @param string       $summary  The original joined summary.
-	 * @param string|null  $rebuilt  The summary rebuilt from the translated findings.
+	 * @param array<mixed>                                                      $data The translated body.
+	 * @param array{original: array<mixed>, summary: string, rebuilt: ?string} $swap The body as the controller returned it,
+	 *                                                                              the original joined summary and the summary
+	 *                                                                              rebuilt from the translated findings.
 	 *
 	 * @return array<mixed>
 	 */
-	private function withSummaryReplaced(array $data, array $original, string $summary, ?string $rebuilt): array {
+	private function withSummaryReplaced(array $data, array $swap): array {
+		['original' => $original, 'summary' => $summary, 'rebuilt' => $rebuilt] = $swap;
 		foreach (self::MESSAGE_MEMBERS as $member) {
 			if (($original[$member] ?? null) === $summary) {
 				$data[$member] = $rebuilt;
