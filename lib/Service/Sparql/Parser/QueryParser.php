@@ -1224,7 +1224,7 @@ final class QueryParser {
 		$this->tokens->expect(value: '(');
 		$distinct  = $this->tokens->accept(value: 'DISTINCT');
 		$arguments = [];
-		if ($this->tokens->accept(value: '*') === false) {
+		if ($name !== 'COUNT' || $this->tokens->accept(value: '*') === false) {
 			$arguments[] = $this->expression();
 		}
 

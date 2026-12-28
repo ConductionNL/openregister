@@ -117,6 +117,19 @@ final class QueryParserTest extends TestCase {
 	}//end testTheShortConstructFormRefusesMoreThanTriples()
 
 	/**
+	 * Only COUNT takes `*`.
+	 *
+	 * @return void
+	 */
+	public function testOnlyCountTakesAStar(): void {
+		$parsed = (new QueryParser())->parse(text: 'SELECT (COUNT(*) AS ?n) { ?s ?p ?o }');
+		$this->assertSame(expected: [], actual: $parsed['algebra']['pattern']['expr']['args']);
+
+		$this->expectException(SparqlSyntaxException::class);
+		(new QueryParser())->parse(text: 'SELECT (SUM(*) AS ?n) { ?s ?p ?o }');
+	}//end testOnlyCountTakesAStar()
+
+	/**
 	 * Grouping, having, select expressions, VALUES, MINUS, GRAPH and the filter of a group nest in spec order.
 	 *
 	 * @return void
