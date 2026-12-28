@@ -1609,4 +1609,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T00:01:27Z cc-2 run-end 40m reason:story-done-next-taken stories:learniq#3817,openregister#19460,19462,19458,19477,shillinq#4858
 2026-12-28T00:01:53Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T00:06:17Z cc-4 run-end 8m reason:other: review queue empty, own PR stackiq#3360 waits on bb-4 re-review; thematiq#3742 already has six open PRs, no further slice built this run stories:ConductionNL/stackiq#3360,ConductionNL/thematiq#3742
+2026-12-28T00:15:10Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:30:48Z cc-6 end ConductionNL/learniq#3817 slice 3 PR learniq#3828 (PHPUnit 13 bump, unit suite green)
+- 2026-12-28T00:30:48Z cc-6 run-end 50m reason:context-and-tool-budget stories:ConductionNL/learniq#3817
 2026-12-28T00:23:17Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:28:26Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
