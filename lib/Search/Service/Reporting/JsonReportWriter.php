@@ -14,6 +14,8 @@
  *         "groups": [{"key": "...", "value": 12}],
  *         "table": {"columns": [...], "rows": [[...]]},   // only for a pivot or several metrics
  *         "metric": {"value": 1.5, "decimals": 1, "unit": "%", "level": "...", "thresholds": [...]},  // only for a metric
+ *         "forecast": {"method": "linear", "periods": 3, "note": "..."},  // only for a series with a forecast;
+ *                                                                         // its projected groups carry "forecast": true
  *         "auditChain": {"valid": true, "entriesVerified": 12, "brokenAt": null, "range": {"from": 1, "to": 40}}  // only for an audit-chain section
  *       }
  *     ]
@@ -110,7 +112,7 @@ final class JsonReportWriter {
 			'groups' => array_values((array)($data['groups'] ?? [])),
 		];
 
-		foreach (['table', 'metric', 'auditChain'] as $extra) {
+		foreach (['table', 'metric', 'forecast', 'auditChain'] as $extra) {
 			if (is_array($data[$extra] ?? null) === true) {
 				$section[$extra] = $data[$extra];
 			}
