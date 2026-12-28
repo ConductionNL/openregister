@@ -61,4 +61,30 @@ final class ReminderProgress {
 			stopped: $state->getReminderStopped()
 		);
 	}//end fromState()
+
+	/**
+	 * This progress, stopped by a condition: the sent count stays as it is.
+	 *
+	 * @param string $reason The condition that stopped the reminder.
+	 *
+	 * @return self The stopped progress.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function stoppedBy(string $reason): self {
+		return new self(fingerprint: $this->fingerprint, sent: $this->sent, stopped: $reason);
+	}//end stoppedBy()
+
+	/**
+	 * This progress after sending the reminder with the given sequence number.
+	 *
+	 * @param integer $sequence The sequence number of the reminder just sent.
+	 *
+	 * @return self The progress, running, with that many reminders sent.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function sentAs(int $sequence): self {
+		return new self(fingerprint: $this->fingerprint, sent: $sequence);
+	}//end sentAs()
 }//end class

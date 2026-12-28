@@ -495,7 +495,7 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 * Constructor: declare field types so the mapper hydrates them correctly.
 	 */
 	public function __construct() {
-		foreach (CaseItemFieldTypes::TYPES as $fieldName => $type) {
+		foreach (CaseItemFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

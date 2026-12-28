@@ -83,20 +83,13 @@ final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 		$this->assertSame('', $this->call($handler, 'hashToStore', $run));
 	}
 
-	private function handlerWithRecorder(AppImportJobRecorder $recorder): ImportHandler {
-		$handler = (new ReflectionClass(ImportHandler::class))->newInstanceWithoutConstructor();
-		(new \ReflectionProperty(ImportHandler::class, 'importJobRecorder'))->setValue($handler, $recorder);
-
-		return $handler;
-	}
-
 	public function testAFinishedJobIdIsReturnedOnlyWhenTheRecorderKeptIt(): void {
 		$recorder = $this->createMock(AppImportJobRecorder::class);
 		$recorder->method('recordFinished')->willReturnOnConsecutiveCalls(true, false);
-		$handler = $this->handlerWithRecorder($recorder);
+		$run = new \OCA\OpenRegister\Service\Configuration\AppImportJobRun(recorder: $recorder);
 		$job = new FinishedImportJob(appId: 'demo', importJobId: 'job-1', version: '1.0.0', objectsWritten: 3);
 
-		$this->assertSame('job-1', $this->call($handler, 'recordedJobId', $job));
-		$this->assertNull($this->call($handler, 'recordedJobId', $job));
+		$this->assertSame('job-1', $run->recordedJobId(job: $job));
+		$this->assertNull($run->recordedJobId(job: $job));
 	}
 }

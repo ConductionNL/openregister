@@ -223,9 +223,16 @@ class AuditTrailRecorderTest extends TestCase {
 			}
 		);
 
-		(new AuditTrailRecorder($mapper))->recordExport(outcome: 'refused', summary: ['rule' => 'r'], register: 5, schema: 9, actorId: 'alice');
+		$export = new ExportOutcome(
+			outcome: 'refused',
+			summary: ['rule' => 'r'],
+			target: new AuditedObject(register: 5, schema: 9),
+			actorId: 'alice'
+		);
+		(new AuditTrailRecorder($mapper))->recordExport(export: $export);
 
 		$this->assertCount(1, $seen);
+		$this->assertSame($export, $seen[0]);
 		$this->assertSame('refused', $seen[0]->outcome);
 		$this->assertSame(['rule' => 'r'], $seen[0]->summary);
 		$this->assertSame(5, $seen[0]->target->register);
@@ -244,7 +251,7 @@ class AuditTrailRecorderTest extends TestCase {
 			}
 		);
 
-		(new AuditTrailRecorder($mapper))->recordExport(outcome: 'key-created', summary: ['fingerprint' => 'f']);
+		(new AuditTrailRecorder($mapper))->recordExport(export: new ExportOutcome(outcome: 'key-created', summary: ['fingerprint' => 'f']));
 
 		$this->assertNull($seen[0]->target->register);
 		$this->assertNull($seen[0]->target->schema);
