@@ -80,6 +80,10 @@ final class HandoffKindContracts {
 			'mandatory' => ['counterparty', 'currency', 'totalAmount', 'source'],
 			'optional' => ['lines', 'dueDate'],
 		],
+		self::NAMESPACE_URI . 'Batch' => [
+			'mandatory' => ['members', 'idempotencyKey'],
+			'optional' => ['group', 'memberIds'],
+		],
 	];
 
 	/**

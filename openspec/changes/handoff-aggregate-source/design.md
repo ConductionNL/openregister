@@ -5,7 +5,7 @@
 ```json
 {
   "id": "time-entries-to-invoice",
-  "targetSemanticType": "https://openregister.app/ns#InvoiceIntake",
+  "targetSemanticType": "https://openregister.app/ns#Batch",
   "trigger": "manual",
   "aggregate": {
     "select": { "status": "approved", "billed": false },
@@ -45,5 +45,5 @@ One payload per group:
 
 - D-1 Aggregate sits beside `HandoffSourceRef`, not inside it: a single-object handoff keeps its exact code path, so the fourth scenario holds by construction.
 - D-2 Grouping and the key are pure functions (`HandoffAggregateGrouper`) with no Nextcloud dependency, so they are unit-tested without a stack.
-- D-3 The receiver is the provider of the target kind, as for a single-object handoff. Each group becomes one target object, created through `ObjectService::saveObject` under the caller's create permission on the provider schema. The kind contract of an aggregate target declares the fields `group`, `members`, `memberIds` and `idempotencyKey`, and the provider's `handoffContract` binds them like any other contract field. Before creating, the engine looks for a target object with the same `idempotencyKey`; when one exists the group counts as accepted and no second object is created, so a repeat is harmless on the receiving side too.
+- D-3 The receiver is the provider of the target kind, as for a single-object handoff. Each group becomes one target object, created through `ObjectService::saveObject` under the caller's create permission on the provider schema. An aggregate targets the kind `https://openregister.app/ns#Batch`, whose contract has the mandatory fields `members` and `idempotencyKey` and the optional fields `group` and `memberIds`, and the provider's `handoffContract` binds them like any other contract field. Before creating, the engine looks for a target object with the same `idempotencyKey`; when one exists the group counts as accepted and no second object is created, so a repeat is harmless on the receiving side too.
 - D-4 Orchestration lives in its own service (`HandoffAggregateService`), not in `HandoffService`, which is already at its size limit. It reuses `HandoffBindings` to resolve the provider and `HandoffObjectAccess` for the reads, writes and permission checks. `HandoffAggregateRun` stays the tested core; the service only supplies its `deliver` and `writeStatus` callables.
