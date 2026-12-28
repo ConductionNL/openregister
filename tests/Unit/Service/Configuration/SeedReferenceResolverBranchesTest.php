@@ -72,7 +72,7 @@ final class SeedReferenceResolverBranchesTest extends TestCase {
 			'members2' => 'anna',
 		];
 
-		$out = $this->resolver()->resolve($data, $properties, 'board');
+		$out = $this->resolver()->resolve($data, ['slug' => 'board', 'properties' => $properties]);
 
 		$this->assertSame(
 			[
@@ -100,7 +100,7 @@ final class SeedReferenceResolverBranchesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyLookupAnswerIsUnresolved(): void {
-		$out = $this->resolver()->resolve(['chair' => 'empty'], ['chair' => ['$ref' => 'person']], 'board');
+		$out = $this->resolver()->resolve(['chair' => 'empty'], ['slug' => 'board', 'properties' => ['chair' => ['$ref' => 'person']]]);
 
 		$this->assertSame(['chair' => 'empty'], $out);
 		$this->assertCount(1, $this->warnings);

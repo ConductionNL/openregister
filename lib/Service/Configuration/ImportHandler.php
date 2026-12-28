@@ -5450,7 +5450,9 @@ class ImportHandler {
 			logger: $this->logger
 		);
 
-		return $resolver->resolve(data: $data, properties: ($object->schema?->getProperties() ?? []), schemaSlug: (string)$object->schema?->getSlug());
+		$schema = ['slug' => (string)$object->schema?->getSlug(), 'properties' => ($object->schema?->getProperties() ?? [])];
+
+		return $resolver->resolve(data: $data, schema: $schema);
 	}//end withSeedReferencesResolved()
 
 	/**

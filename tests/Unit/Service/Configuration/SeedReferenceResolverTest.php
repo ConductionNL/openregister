@@ -86,8 +86,7 @@ final class SeedReferenceResolverTest extends TestCase {
 
 		$data = $this->resolver()->resolve(
 			data: ['chair' => 'anna', 'members' => ['anna', 'bert'], 'title' => 'bert'],
-			properties: $properties,
-			schemaSlug: 'committee'
+			schema: ['slug' => 'committee', 'properties' => $properties]
 		);
 
 		self::assertSame(['chair' => self::ANNA, 'members' => [self::ANNA, self::BERT], 'title' => 'bert'], $data);
@@ -111,8 +110,7 @@ final class SeedReferenceResolverTest extends TestCase {
 
 		$data = $this->resolver()->resolve(
 			data: ['chair' => strtoupper(self::BERT), 'deputy' => '', 'members' => [7, ['id' => 'x']], 'notes' => 'anna'],
-			properties: $properties,
-			schemaSlug: 'committee'
+			schema: ['slug' => 'committee', 'properties' => $properties]
 		);
 
 		self::assertSame(['chair' => strtoupper(self::BERT), 'deputy' => '', 'members' => [7, ['id' => 'x']], 'notes' => 'anna'], $data);
@@ -127,8 +125,7 @@ final class SeedReferenceResolverTest extends TestCase {
 	public function testAnUnknownSlugIsKeptWithAWarning(): void {
 		$data = $this->resolver()->resolve(
 			data: ['chair' => 'carla', 'members' => ['anna', 'dirk']],
-			properties: ['chair' => ['$ref' => 'person'], 'members' => ['type' => 'array', 'items' => ['$ref' => 'person']]],
-			schemaSlug: 'committee'
+			schema: ['slug' => 'committee', 'properties' => ['chair' => ['$ref' => 'person'], 'members' => ['type' => 'array', 'items' => ['$ref' => 'person']]]]
 		);
 
 		self::assertSame(['chair' => 'carla', 'members' => [self::ANNA, 'dirk']], $data);
@@ -154,8 +151,7 @@ final class SeedReferenceResolverTest extends TestCase {
 
 		$data = $resolver->resolve(
 			data: ['chair' => 'anna', 'members' => ['anna']],
-			properties: ['chair' => ['type' => 'string', '$ref' => 90], 'members' => ['type' => 'array', 'items' => ['$ref' => 90]]],
-			schemaSlug: 'committee'
+			schema: ['slug' => 'committee', 'properties' => ['chair' => ['type' => 'string', '$ref' => 90], 'members' => ['type' => 'array', 'items' => ['$ref' => 90]]]]
 		);
 
 		self::assertSame(['chair' => self::ANNA, 'members' => [self::ANNA]], $data);
@@ -170,8 +166,7 @@ final class SeedReferenceResolverTest extends TestCase {
 	public function testAPropertyWithoutAUsableRefIsNotAReference(): void {
 		$data = $this->resolver()->resolve(
 			data: ['a' => 'anna', 'b' => 'anna', 'c' => ['anna'], 'd' => 'anna'],
-			properties: ['a' => ['$ref' => ''], 'b' => ['$ref' => ['person']], 'd' => ['$ref' => 0], 'c' => ['type' => 'array', 'items' => 'person']],
-			schemaSlug: 'committee'
+			schema: ['slug' => 'committee', 'properties' => ['a' => ['$ref' => ''], 'b' => ['$ref' => ['person']], 'd' => ['$ref' => 0], 'c' => ['type' => 'array', 'items' => 'person']]]
 		);
 
 		self::assertSame(['a' => 'anna', 'b' => 'anna', 'c' => ['anna'], 'd' => 'anna'], $data);
