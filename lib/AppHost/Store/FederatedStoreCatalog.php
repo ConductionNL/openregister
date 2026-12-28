@@ -171,8 +171,7 @@ class FederatedStoreCatalog {
 		// paths every page load reads, such as a setup wizard's status. The
 		// answer is kept for a minute, keyed by app, types and terms.
 		return $this->searchCache->remember(
-			appId: $descriptor->appId,
-			parts: ['federated', implode(',', $descriptor->types), (string)$search->query, (string)$search->kind],
+			key: $descriptor->searchKey(parts: ['federated', implode(',', $descriptor->types), (string)$search->query, (string)$search->kind]),
 			fetch: fn (): array => $this->searchLive(descriptor: $descriptor, search: $search)
 		);
 	}//end search()

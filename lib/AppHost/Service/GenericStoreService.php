@@ -220,8 +220,7 @@ class GenericStoreService {
 		}
 
 		return $this->registry->searchCache->remember(
-			appId: $descriptor->appId,
-			parts: $this->searchCacheParts(descriptor: $descriptor, params: $params),
+			key: $descriptor->searchKey(parts: $this->searchCacheParts(descriptor: $descriptor, params: $params)),
 			fetch: fn (): array => $this->searchFetched(descriptor: $descriptor, params: $params)
 		);
 	}//end searchStore()
