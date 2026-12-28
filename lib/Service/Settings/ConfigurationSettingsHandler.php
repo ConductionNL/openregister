@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Settings;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\AuditArchiveAge;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
@@ -225,6 +226,8 @@ class ConfigurationSettingsHandler {
 				) ?? [],
 				// REQ-HSA-011: how long administrative audit rows are kept.
 				'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
+				// How old a row is before the archive job moves it; '' when archiving is off.
+				'archiveAfter' => (new AuditArchiveAge(appConfig: $this->appConfig))->period(),
 			],
 		];
 	}//end operationalSettings()
@@ -434,6 +437,8 @@ class ConfigurationSettingsHandler {
 	private function storeSubmittedSections(array $data): void {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
 		$retention = $this->submittedAdministrativeRetention(audit: $data['audit'] ?? null);
+		$archiveAge = new AuditArchiveAge(appConfig: $this->appConfig);
+		$archiveAfter = $archiveAge->submitted(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
@@ -444,6 +449,10 @@ class ConfigurationSettingsHandler {
 		$this->storeAuditSettings(audit: $data['audit'] ?? null);
 		if ($retention !== null) {
 			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $retention);
+		}
+
+		if ($archiveAfter !== null) {
+			$archiveAge->store(period: $archiveAfter);
 		}
 
 		foreach (['multitenancy', 'retention'] as $key) {
