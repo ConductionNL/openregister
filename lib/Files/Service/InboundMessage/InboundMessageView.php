@@ -86,7 +86,7 @@ final class InboundMessageView {
 		}
 
 		$held = $this->render(structure: $structure, allowed: false)['remoteHeld'];
-		$this->consent->allow(uid: $uid, fileId: $fileId, held: $held);
+		$this->consent->allow(uid: $uid, message: ['fileId' => $fileId, 'held' => $held]);
 
 		return $this->render(structure: $structure, allowed: true);
 	}//end allowRemote()

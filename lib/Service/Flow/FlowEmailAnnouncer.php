@@ -47,12 +47,12 @@ class FlowEmailAnnouncer {
 	 *
 	 * @param IEventDispatcher $eventDispatcher The dispatcher the event goes through.
 	 * @param LoggerInterface $logger Logs a listener that throws.
-	 * @param FlowRunContext|null $runContext The ambient step frame, for the sending step's node id.
+	 * @param FlowRunContextInterface|null $runContext The ambient step frame, for the sending step's node id.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly LoggerInterface $logger,
-		private readonly ?FlowRunContext $runContext = null,
+		private readonly ?FlowRunContextInterface $runContext = null,
 	) {
 
 	}//end __construct()
@@ -129,7 +129,7 @@ class FlowEmailAnnouncer {
 
 		return new FlowEmailOrigin(
 			flowId: FlowScalarText::orNull(value: ($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? null)),
-			runId: FlowScalarText::orNull(value: ($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
+			runId: FlowScalarText::orNull(value: ($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
 			stepName: $this->stepName(fallback: $send->stepName),
 			actingUser: $send->actor
 		);

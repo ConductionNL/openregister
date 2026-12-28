@@ -46,8 +46,8 @@ final class Y51IntegrationsCorePortsTest extends TestCase {
 	public function testTheLinkedEntityStoresAreBoundToCoreMappersByTheirPorts(): void {
 		$this->assertTrue(is_subclass_of(MagicMapper::class, LinkedObjectRowsInterface::class));
 		$this->assertTrue(is_subclass_of(OrganisationMapper::class, OrganisationListInterface::class));
-		$this->assertSame(MagicMapper::class, DbRegistrar::BINDINGS[LinkedObjectRowsInterface::class] ?? null);
-		$this->assertSame(OrganisationMapper::class, DbRegistrar::BINDINGS[OrganisationListInterface::class] ?? null);
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[LinkedObjectRowsInterface::class] ?? null);
+		$this->assertSame(OrganisationMapper::class, DbRegistrar::bindings()[OrganisationListInterface::class] ?? null);
 	}//end testTheLinkedEntityStoresAreBoundToCoreMappersByTheirPorts()
 
 	public function testTheLinkedEntityServiceNamesNoCoreMapper(): void {
