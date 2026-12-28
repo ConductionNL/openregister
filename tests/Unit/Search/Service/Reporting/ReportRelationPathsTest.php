@@ -27,6 +27,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelationSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -94,7 +95,7 @@ final class ReportRelationPathsTest extends TestCase {
 	}
 
 	private function fill(array $rows, array $fields): array {
-		return (new ReportRelationPaths(reader: $this->reader))->fill(register: $this->register, schema: $this->source, rows: $rows, fields: $fields);
+		return (new ReportRelationPaths(reader: $this->reader))->fill(source: (new ReportRelationSource(register: $this->register, schema: $this->source))->reading(fields: $fields), rows: $rows);
 	}
 
 	private function relationGroups(): ReportRelationGroups {
@@ -201,7 +202,7 @@ final class ReportRelationPathsTest extends TestCase {
 		$groups = $this->relationGroups();
 		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
 
-		$result = $groups->groups(source: $source, section: ['type' => 'grouped', 'groupBy' => 'person.department'], filter: ['status' => 'open']);
+		$result = $groups->groups(source: $source, call: ['section' => ['type' => 'grouped', 'groupBy' => 'person.department'], 'filter' => ['status' => 'open']]);
 
 		self::assertSame(
 			[['key' => 'Finance', 'value' => 1], ['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 3]],
@@ -217,7 +218,7 @@ final class ReportRelationPathsTest extends TestCase {
 		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
 
 		$this->expectException(InvalidArgumentException::class);
-		$groups->groups(source: $source, section: ['groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'], filter: []);
+		$groups->groups(source: $source, call: ['section' => ['groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'], 'filter' => []]);
 	}
 
 	public function testADateDifferenceMayReadADateThroughARelation(): void {

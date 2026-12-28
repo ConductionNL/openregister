@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 
@@ -64,17 +63,33 @@ class ReportRelationPaths {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function split(string $field): ?array {
-		if (str_starts_with($field, '@self.') === true || str_starts_with($field, '_') === true) {
-			return null;
-		}
-
-		$dot = strpos($field, '.');
-		if ($dot === false || $dot === 0 || $dot === strlen($field) - 1) {
+		$dot = self::dotOf(field: $field);
+		if ($dot === null) {
 			return null;
 		}
 
 		return ['relation' => substr($field, 0, $dot), 'field' => substr($field, $dot + 1)];
 	}//end split()
+
+	/**
+	 * The position of the dot that ends a path's relation, or null for a plain field or metadata.
+	 *
+	 * @param string $field The field as a section names it.
+	 *
+	 * @return int|null
+	 */
+	private static function dotOf(string $field): ?int {
+		if (preg_match('/^(@self\.|_)/', $field) === 1) {
+			return null;
+		}
+
+		$dot = strpos($field, '.');
+		if ($dot === false || in_array($dot, [0, strlen($field) - 1], true) === true) {
+			return null;
+		}
+
+		return $dot;
+	}//end dotOf()
 
 	/**
 	 * The fields a section reads on its own source: a path reads its relation.
@@ -96,12 +111,10 @@ class ReportRelationPaths {
 	}//end sourceFields()
 
 	/**
-	 * The rows with every relation path among the fields set, keyed by the path.
+	 * The rows with every relation path the source reads set, keyed by the path.
 	 *
-	 * @param Register                         $register The source register.
-	 * @param Schema                           $schema   The source schema.
-	 * @param list<array<string, mixed>>       $rows     The source objects.
-	 * @param list<string>                     $fields   The fields the section reads; plain ones are left alone.
+	 * @param ReportRelationSource       $source The source, with the fields it reads (ReportRelationSource::reading()).
+	 * @param list<array<string, mixed>> $rows   The source objects.
 	 *
 	 * @return list<array<string, mixed>>
 	 *
@@ -109,74 +122,105 @@ class ReportRelationPaths {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function fill(Register $register, Schema $schema, array $rows, array $fields): array {
-		$byRelation = [];
-		foreach ($fields as $field) {
-			$path = self::split(field: $field);
-			if ($path !== null) {
-				$byRelation[$path['relation']][$field] = $path['field'];
-			}
-		}
-
-		foreach ($byRelation as $relation => $paths) {
-			$related = $this->related(register: $register, schema: $schema, rows: $rows, request: ['relation' => $relation, 'fields' => array_values($paths)]);
-			foreach ($rows as $index => $row) {
-				$target = ($related[(string)self::relatedId(value: ($row[$relation] ?? null))] ?? null);
-				foreach ($paths as $path => $relatedField) {
-					$rows[$index][$path] = null;
-					if ($target !== null) {
-						$rows[$index][$path] = ReportRowFields::valueOf(row: $target, field: $relatedField);
-					}
-				}
-			}
+	public function fill(ReportRelationSource $source, array $rows): array {
+		foreach ($source->paths() as $relation => $paths) {
+			$request = ['relation' => $relation, 'fields' => array_values($paths), 'ids' => self::idsOf(rows: $rows, relation: $relation)];
+			$related = $this->related(source: $source, request: $request);
+			$rows = self::joined(rows: $rows, join: ['relation' => $relation, 'paths' => $paths, 'related' => $related]);
 		}
 
 		return $rows;
 	}//end fill()
 
 	/**
-	 * The readable related objects of one relation, by id, in one read.
+	 * The rows with the paths of one relation set from the related objects.
 	 *
-	 * @param Register                   $register The source register.
-	 * @param Schema                     $schema   The source schema.
-	 * @param list<array<string, mixed>> $rows     The source objects.
-	 * @param array{relation: string, fields: list<string>} $request The relation and the related fields read.
+	 * @param list<array<string, mixed>> $rows The source objects.
+	 * @param array<string, mixed>       $join `{relation, paths, related}`: the relation, its paths
+	 *                                         (`[path => related field]`) and the readable related objects by id.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return list<array<string, mixed>>
 	 *
-	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRowFields::valueOf() is a pure read of a row.
 	 */
-	private function related(Register $register, Schema $schema, array $rows, array $request): array {
-		$targetRef = self::targetRef(schema: $schema, relation: $request['relation']);
+	private static function joined(array $rows, array $join): array {
+		foreach ($rows as $index => $row) {
+			$target = ($join['related'][(string)self::relatedId(value: ($row[$join['relation']] ?? null))] ?? []);
+			foreach ($join['paths'] as $path => $relatedField) {
+				$rows[$index][$path] = ReportRowFields::valueOf(row: $target, field: $relatedField);
+			}
+		}
+
+		return $rows;
+	}//end joined()
+
+	/**
+	 * The distinct related ids the rows hold in one relation, as keys.
+	 *
+	 * @param list<array<string, mixed>> $rows     The source objects.
+	 * @param string                     $relation The relation property.
+	 *
+	 * @return array<string, true>
+	 */
+	private static function idsOf(array $rows, string $relation): array {
 		$ids = [];
 		foreach ($rows as $row) {
-			$id = self::relatedId(value: ($row[$request['relation']] ?? null));
+			$id = self::relatedId(value: ($row[$relation] ?? null));
 			if ($id !== null) {
 				$ids[$id] = true;
 			}
 		}
 
-		if ($ids === []) {
+		return $ids;
+	}//end idsOf()
+
+	/**
+	 * The readable related objects of one relation, by id, in one read.
+	 *
+	 * @param ReportRelationSource $source  The source.
+	 * @param array<string, mixed> $request `{relation, fields, ids}`: the relation, the related fields read
+	 *                                      and the related ids as keys.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
+	 */
+	private function related(ReportRelationSource $source, array $request): array {
+		$targetRef = self::targetRef(schema: $source->schema, relation: $request['relation']);
+		if ($request['ids'] === []) {
 			return [];
 		}
 
-		[$targetRegister, $target] = $this->reader->pair(registerRef: (string)$register->getId(), schemaRef: $targetRef);
-		$byId = [];
+		[$targetRegister, $target] = $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
 		try {
-			$found = $this->reader->rows(register: $targetRegister, schema: $target, filter: ['_ids' => array_keys($ids)], fields: $request['fields']);
-			foreach ($found as $object) {
-				$uuid = ($object['@self']['uuid'] ?? $object['@self']['id'] ?? $object['id'] ?? null);
-				if (is_string($uuid) === true && isset($ids[$uuid]) === true) {
-					$byId[$uuid] = $object;
-				}
-			}
+			$filter = ['_ids' => array_keys($request['ids'])];
+			$found = $this->reader->rows(register: $targetRegister, schema: $target, filter: $filter, fields: $request['fields']);
+			return self::byId(found: $found, ids: $request['ids']);
 		} catch (NotAuthorizedException) {
 			// The caller may not read the related schema or field: every path stays empty.
 			return [];
 		}
+	}//end related()
+
+	/**
+	 * The found objects whose id was asked for, by id.
+	 *
+	 * @param iterable<array<string, mixed>> $found The objects read.
+	 * @param array<string, true>            $ids   The ids asked for, as keys.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function byId(iterable $found, array $ids): array {
+		$byId = [];
+		foreach ($found as $object) {
+			$uuid = ($object['@self']['uuid'] ?? $object['@self']['id'] ?? $object['id'] ?? null);
+			if (is_string($uuid) === true && isset($ids[$uuid]) === true) {
+				$byId[$uuid] = $object;
+			}
+		}
 
 		return $byId;
-	}//end related()
+	}//end byId()
 
 	/**
 	 * The schema reference a relation property points at.

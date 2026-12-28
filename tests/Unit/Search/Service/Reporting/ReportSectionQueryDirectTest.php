@@ -282,9 +282,9 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$runner->expects($this->never())->method('runAdhocByRef');
 		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
 		$relations->expects($this->once())->method('groups')
-			->with($this->anything(), $this->callback(static fn (array $section): bool => $section['groupBy'] === 'person.department'), ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']])
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['groupBy'] === 'person.department' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
 			->willReturn([['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]);
-		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), relationGroups: $relations);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
 
 		$data = $query->data(self::source(), ['type' => 'grouped', 'groupBy' => 'person.department', 'rows' => ['Finance', 'Sales']], self::period());
 

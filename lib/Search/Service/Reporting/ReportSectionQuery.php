@@ -44,15 +44,14 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportObjectMetrics|null      $objects        Answers DATEDIFF, SUMPRODUCT and status history sections; without it they are refused.
-	 * @param ReportCurrentValueFilter|null $current        Counts the rows that meet a related object's current value; else `currentValue` is refused.
-	 * @param ReportRelationGroups|null     $relationGroups Counts a section grouped by a relation path; without it such a section is refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT and status history sections; without it they are refused.
+	 * @param ReportRelatedReaders|null     $related  Counts sections through a related object (`currentValue`, a relation path);
+	 *                                                without it those sections are refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportObjectMetrics $objects = null,
-		private readonly ?ReportCurrentValueFilter $current = null,
-		private readonly ?ReportRelationGroups $relationGroups = null,
+		private readonly ?ReportRelatedReaders $related = null,
 	) {
 	}//end __construct()
 
@@ -139,8 +138,6 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		if (isset($section['currentValue']) === true) {
@@ -155,37 +152,37 @@ class ReportSectionQuery {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
-		if (ReportRelationGroups::groupsBy(groupBy: (string)$section['groupBy']) === true) {
-			$relationGroups = $this->relationGroups(section: $section, source: $source, filter: $filter);
-			return (new ReportSectionRows())->withListedRows(groups: $relationGroups, rows: ($section['rows'] ?? []));
-		}
-
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$groups = $this->groupedBy(source: $source, call: ['section' => $section, 'metric' => $metric, 'field' => $field, 'filter' => $filter]);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
 
 	/**
-	 * The groups of a section grouped by a relation path.
+	 * The groups of a grouped section: per value of its field, or of its relation path.
 	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, metric, field, filter}`, the filter narrowed to the period.
 	 *
-	 * @return list<array{key: string, value: int}>
+	 * @return array<int, array<string, mixed>> The groups.
 	 *
-	 * @throws InvalidArgumentException When no relation reader is wired.
+	 * @throws InvalidArgumentException When the section groups by a relation path and no relation reader is wired.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function relationGroups(array $section, ReportSectionSource $source, array $filter): array {
-		if ($this->relationGroups === null) {
-			throw new InvalidArgumentException('Grouping by a relation path is not available here');
+	private function groupedBy(ReportSectionSource $source, array $call): array {
+		$groupBy = (string)$call['section']['groupBy'];
+		if (ReportRelationGroups::groupsBy(groupBy: $groupBy) === true) {
+			$related = ($this->related ?? new ReportRelatedReaders());
+			return $related->groups()->groups(source: $source, call: ['section' => $call['section'], 'filter' => $call['filter']]);
 		}
 
-		return $this->relationGroups->groups(source: $source, section: $section, filter: $filter);
-	}//end relationGroups()
+		$layout = new AggregationLayout(groupBy: ['field' => $groupBy]);
+		$query = $this->query(metric: $call['metric'], field: $call['field'], filter: $call['filter'], layout: $layout);
+
+		return ($this->run(source: $source, query: $query)['groups'] ?? []);
+	}//end groupedBy()
 
 	/**
 	 * A total or grouped count over the rows that meet a related object's current value.
@@ -202,11 +199,8 @@ class ReportSectionQuery {
 	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
 	 */
 	private function currentValueGroups(ReportSectionSource $source, ReportCurrentValueRule $rule): array {
-		if ($this->current === null) {
-			throw new InvalidArgumentException('`currentValue` is not available here');
-		}
-
-		$rows = $this->current->rows(source: $source, rule: $rule);
+		$related = ($this->related ?? new ReportRelatedReaders());
+		$rows = $related->current()->rows(source: $source, rule: $rule);
 		$section = $rule->section();
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => count($rows)]];

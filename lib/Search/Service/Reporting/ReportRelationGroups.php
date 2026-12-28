@@ -72,9 +72,9 @@ class ReportRelationGroups {
 	/**
 	 * The count per value of the section's relation path, as `[{key, value}]`, keys sorted, `unknown` last.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section; its `groupBy` is a relation path.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section, whose `groupBy` is a relation path,
+	 *                                     and the source filter narrowed to the period.
 	 *
 	 * @return list<array{key: string, value: int}>
 	 *
@@ -83,26 +83,46 @@ class ReportRelationGroups {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function groups(ReportSectionSource $source, array $section, array $filter): array {
-		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
+	public function groups(ReportSectionSource $source, array $call): array {
+		$metric = (string)($call['section']['metric'] ?? AggregationQuery::METRIC_COUNT);
 		if ($metric !== AggregationQuery::METRIC_COUNT) {
 			throw new InvalidArgumentException('A section grouped by a relation path counts objects; its metric must be "count"');
 		}
 
-		$path = (string)$section['groupBy'];
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$rows = iterator_to_array(
-			$this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $this->paths->sourceFields(fields: [$path])),
-			false
-		);
-		$rows = $this->paths->fill(register: $register, schema: $schema, rows: $rows, fields: [$path]);
-
+		$path = (string)$call['section']['groupBy'];
 		$counts = [];
-		foreach ($rows as $row) {
+		foreach ($this->filledRows(source: $source, read: ['path' => $path, 'filter' => $call['filter']]) as $row) {
 			$key = self::groupKey(value: ($row[$path] ?? null));
 			$counts[$key] = (($counts[$key] ?? 0) + 1);
 		}
 
+		return self::sorted(counts: $counts);
+	}//end groups()
+
+	/**
+	 * The section's objects with the relation path filled in.
+	 *
+	 * @param ReportSectionSource                           $source Where the section counts.
+	 * @param array{path: string, filter: array<string, mixed>} $read The relation path and the filter.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function filledRows(ReportSectionSource $source, array $read): array {
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$fields = $this->paths->sourceFields(fields: [$read['path']]);
+		$rows = iterator_to_array($this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $fields), false);
+
+		return $this->paths->fill(source: (new ReportRelationSource(register: $register, schema: $schema))->reading(fields: [$read['path']]), rows: $rows);
+	}//end filledRows()
+
+	/**
+	 * The counts as `[{key, value}]`, keys sorted, `unknown` last.
+	 *
+	 * @param array<string|int, int> $counts The count per key.
+	 *
+	 * @return list<array{key: string, value: int}>
+	 */
+	private static function sorted(array $counts): array {
 		$unknown = ($counts[self::UNKNOWN] ?? null);
 		unset($counts[self::UNKNOWN]);
 		ksort($counts, SORT_STRING);
@@ -116,7 +136,7 @@ class ReportRelationGroups {
 		}
 
 		return $groups;
-	}//end groups()
+	}//end sorted()
 
 	/**
 	 * The group a related value counts under; empty and non-scalar values are `unknown`.
