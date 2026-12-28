@@ -1333,3 +1333,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:02:31Z bb-1 end ConductionNL/workspace-demo#403 PR #429 open (docs: OpenProject keeps its own sign-in)
 - 2026-12-28T14:02:31Z bb-1 run-end 20m reason:no-more-free-work (review claimed by sibling; all remaining keepiq slices held) stories:ConductionNL/workspace-demo#403,ConductionNL/keepiq#2458
+2026-12-28T13:56:40Z bb-3 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
