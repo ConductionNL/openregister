@@ -277,7 +277,7 @@ class FormBodyValidationListener implements IEventListener {
 	 * Stop the save with the reason and the findings.
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                                                          $event   The event.
-	 * @param array{message: string, findings: list<array{path: string, keyword: string, message: string}>} $refusal The reason and the findings behind it.
+	 * @param array{message: string, findings: list<array{path: string, keyword: string, message: string}>} $refusal The reason and its findings.
 	 *
 	 * @return void
 	 */

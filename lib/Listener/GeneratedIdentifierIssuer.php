@@ -140,7 +140,8 @@ final class GeneratedIdentifierIssuer {
 	 */
 	private function numberFor(GeneratedIdentifierIssueRun $run, string $field): ?string {
 		$declaration = $run->declarations[$field];
-		$counter     = new GeneratedIdentifierCounter(declaration: $declaration, partition: $this->partitionOf(declaration: $declaration, data: $run->data));
+		$partition   = $this->partitionOf(declaration: $declaration, data: $run->data);
+		$counter     = new GeneratedIdentifierCounter(declaration: $declaration, partition: $partition);
 		$supplied    = (string)($run->data[$field] ?? '');
 		if ($supplied !== '') {
 			$this->advancePast(counter: $counter, value: $supplied);

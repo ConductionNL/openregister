@@ -562,10 +562,11 @@ class ChangeGateListener implements IEventListener {
 			$requester = $submitter;
 		}
 
+		$base    = $pending['base'];
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
-			anchor: $service->anchorOf(objectUuid: (string)$pending['base']->getUuid(), requesterId: $requester, registerId: self::registerIdOf(object: $pending['base']))
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
 
