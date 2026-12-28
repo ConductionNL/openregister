@@ -165,7 +165,7 @@ class GitHubRepoReader {
 	 */
 	public function get(GitHubRepoRead $read, string $path): array {
 		$fullPath = $read->apiPath() . $path;
-		if ($read->credentialId !== null) {
+		if ($read->access->credentialId !== null) {
 			$brokered = $this->brokeredGet(read: $read, fullPath: $fullPath);
 			if ($brokered !== null) {
 				return $brokered;
@@ -186,12 +186,12 @@ class GitHubRepoReader {
 	private function brokeredGet(GitHubRepoRead $read, string $fullPath): ?array {
 		try {
 			$result = $this->transport->broker->request(
-				credentialId: $read->credentialId,
-				appId: $read->identity->appId,
+				credentialId: $read->access->credentialId,
+				appId: $read->access->identity->appId,
 				method: 'GET',
 				path: $fullPath,
 				headers: ['Accept' => 'application/vnd.github+json'],
-				actingUserId: $read->identity->actingUserId
+				actingUserId: $read->access->identity->actingUserId
 			);
 			return self::answer(response: ['status' => (int)($result['status'] ?? 0), 'body' => (string)($result['body'] ?? '')], brokerUsed: true);
 		} catch (Throwable $e) {

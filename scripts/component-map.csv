@@ -3420,6 +3420,7 @@ Service/Object/MoveObject.php,191,Service,Service,Service/Object/MoveObject.php,
 Service/Object/CopyPayload.php,,Service,,,,,Core
 Service/Object/CopyObject.php,,Service,,,,,Core
 Service/Object/CopyFiles.php,,Service,,,,,Files
+Service/Object/ObjectCopyPair.php,,Service,,,,,Files
 Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.php,0,,Core
 Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
@@ -3724,6 +3725,7 @@ Service/Rbac/ClassificationClearanceRules.php,,Service,,,,,Core
 Service/Rbac/ClassificationScale.php,219,Service,Access,Access/Service/Rbac/ClassificationScale.php,0,,Core
 Service/Rbac/ClearanceResolver.php,97,Service,Access,Access/Service/Rbac/ClearanceResolver.php,0,,Core
 Service/Rbac/SecondFactorReadGate.php,248,Service,Access,Access/Service/Rbac/SecondFactorReadGate.php,0,,Core
+Service/Rbac/SecondFactorProviders.php,,Service,Access,Access/Service/Rbac/SecondFactorProviders.php,0,,Core
 Service/Rbac/CrossOrganisationMarkerChange.php,46,Service,Access,Access/Service/Rbac/CrossOrganisationMarkerChange.php,0,393,Core
 Service/Rbac/DefinitionWriteRights.php,34,Service,Access,Access/Service/Rbac/DefinitionWriteRights.php,0,433,Core
 Service/Rbac/DenyEnforcementMode.php,59,Service,Access,Access/Service/Rbac/DenyEnforcementMode.php,0,356,Core
@@ -4066,6 +4068,7 @@ Service/Survivorship/SourceRecordResolver.php,170,Service,Service,Service/Surviv
 Service/Survivorship/SurvivorshipAnnotationValidator.php,140,Service,Service,Service/Survivorship/SurvivorshipAnnotationValidator.php,0,,Core
 Service/Survivorship/SurvivorshipResolver.php,271,Service,Service,Service/Survivorship/SurvivorshipResolver.php,0,,Core
 Service/Survivorship/TrustTierResolver.php,104,Service,Service,Service/Survivorship/TrustTierResolver.php,0,,Core
+Service/Sync/HarvestCollision.php,8,Service,Integrations,Integrations/Service/Sync/HarvestCollision.php,0,,Integrations
 Service/Sync/HarvestPipelineService.php,236,Service,Integrations,Integrations/Service/Sync/HarvestPipelineService.php,0,90,Integrations
 Service/Sync/QueueAudience.php,,Service,,,,,Integrations
 Service/Sync/RestApiSourceFetcher.php,135,Service,Access,Access/Service/Sync/RestApiSourceFetcher.php,0,,Integrations
@@ -4356,6 +4359,7 @@ Service/Form/ContextDataInfo.php,,Service,,,,,Processes
 Service/Form/PublicFormDefinition.php,,Service,,,,,Processes
 Service/Gdpr/,,Service,,,,,Compliance
 Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,249,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,0,,Compliance
+Service/Gdpr/Subject/SubjectTextMatch.php,20,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectTextMatch.php,0,,Compliance
 Service/Geo/,,Service,,,,,Core
 Service/GraphQL/,,Service,,,,,Core
 Service/Handoff/,,Service,,,,,Integrations
@@ -5338,6 +5342,7 @@ Service/File/DocumentStore.php,219,Service,Service,Service/File/DocumentStore.ph
 Repair/ImportRedactionPolicyRegister.php,14,Repair,Platform,Platform/Repair/ImportRedactionPolicyRegister.php,0,,Platform
 Service/RedactionPolicy/PolicyIndex.php,47,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndex.php,0,,Configuration
 Service/RedactionPolicy/PolicyIndexCache.php,25,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndexCache.php,0,,Configuration
+Service/RedactionPolicy/PolicyLookup.php,10,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyLookup.php,0,,Configuration
 Service/RedactionPolicy/PolicyMatch.php,21,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyMatch.php,0,,Configuration
 Service/RedactionPolicy/TermDetection.php,13,Service,Configuration,Configuration/Service/RedactionPolicy/TermDetection.php,0,,Configuration
 Service/RedactionPolicy/TermRule.php,101,Service,Configuration,Configuration/Service/RedactionPolicy/TermRule.php,0,,Configuration
@@ -5540,6 +5545,7 @@ Service/File/DocumentCopyRun.php,114,Service,Service,Service/File/DocumentCopyRu
 Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMoveOutcome.php,0,,Core
 Service/File/DocumentStoreMoveOptions.php,60,Service,Service,Service/File/DocumentStoreMoveOptions.php,0,,Core
 Service/File/DocumentMoveTarget.php,51,Service,Service,Service/File/DocumentMoveTarget.php,0,,Core
+Service/File/DocumentRegisterMove.php,10,Service,Service,Service/File/DocumentRegisterMove.php,0,,Core
 Service/File/DocumentStoreMovePlatform.php,57,Service,Service,Service/File/DocumentStoreMovePlatform.php,0,,Core
 Service/File/DocumentStoreMoveRecords.php,52,Service,Service,Service/File/DocumentStoreMoveRecords.php,0,,Core
 Service/File/DocumentStoreMoveContent.php,47,Service,Service,Service/File/DocumentStoreMoveContent.php,0,,Core
@@ -6149,6 +6155,7 @@ Kernel/Contracts/SourceHarvesterInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SourceHarvestRefused.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StoredFlowWriterInterface.php,,Kernel,,,,,Kernel
 Service/Sync/SourceHarvester.php,,Service,,,,,Integrations
+Service/Sync/SourceSyncLedger.php,,Service,,,,,Integrations
 Service/Flow/ScheduleIdentityCheck.php,,Service,,,,,Processes
 Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
 Service/Dmn/UnaryTestValue.php,,Service,,,,,Processes
@@ -7198,3 +7205,5 @@ Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
 Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
+Search/Service/Reporting/TransparencyAnnualTables.php,,Search,,,,,Search
+Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
