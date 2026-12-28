@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\OrderParameter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Support\OrderParameter
- */
+#[CoversClass(\OCA\OpenRegister\Support\OrderParameter::class)]
 class OrderParameterTest extends TestCase {
 	/**
 	 * The forms and what they ask for.

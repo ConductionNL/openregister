@@ -20,13 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
- */
+#[CoversClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 class PdfPageTreeGuardTest extends TestCase {
 
 	protected function setUp(): void {

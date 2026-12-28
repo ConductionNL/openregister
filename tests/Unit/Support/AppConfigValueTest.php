@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\AppConfigValue;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * AppConfigValue.
- *
- * @covers \OCA\OpenRegister\Support\AppConfigValue
  */
+#[CoversClass(\OCA\OpenRegister\Support\AppConfigValue::class)]
 class AppConfigValueTest extends TestCase {
 
 	private function config(string $value): IAppConfig {

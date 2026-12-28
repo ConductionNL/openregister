@@ -26,13 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\RouteUrlTemplate;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Support\RouteUrlTemplate
- */
+#[CoversClass(\OCA\OpenRegister\Support\RouteUrlTemplate::class)]
 class RouteUrlTemplateTest extends TestCase {
 
 	/** @var array<int, array<string, string|int|null>> The parameters each linkToRoute() call got. */

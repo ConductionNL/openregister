@@ -31,19 +31,19 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter
- * @covers \OCA\OpenRegister\Service\FormsAppRows
- * @covers \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
- * @covers \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Db\Consumer
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FormsAppRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\ConsumerGrantListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 
 	public function testScopeCountsReadsFilesAndTimeline(): void {

@@ -25,15 +25,15 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange
- * @covers \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
 final class ColumnDriftAndScopeObjectsTest extends TestCase {
 
 	private function drift(): MagicColumnDrift {
