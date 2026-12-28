@@ -832,3 +832,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T02:56:21Z rn-8 run-end 35m reason:other: about 35 minutes by the session clock, remaining work needs a server tree for OpenAPI and does not fit; claims kept stories:ConductionNL/stackiq#3284,ConductionNL/.github#1176
 2026-12-28T02:55:01Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:02:06Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
