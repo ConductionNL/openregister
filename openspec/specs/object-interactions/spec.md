@@ -589,6 +589,7 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - @e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (phpunit)
 
 #### Scenario: Admin can delete any interaction
+@e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (a note), tests/Unit/Controller/AdminDeletesAnyInteractionTest.php::testAdministratorDeletesATaskAnotherUserCreated (a task) and ::testAdministratorDeletesAFileAnotherUserUploaded (a file), all phpunit
 - **GIVEN** an admin user
 - **WHEN** the admin deletes a note, task, or file on any object
 - **THEN** the operation MUST succeed regardless of who created the interaction
