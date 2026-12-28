@@ -66,3 +66,4 @@ can be listed.
 - **GIVEN** two active persons, one updated a year ago and one yesterday
 - **WHEN** the list is queried with `_registry[state]=active` and `_registry[updatedBefore]` of a month ago
 - **THEN** only the person updated a year ago is returned
+- @e2e exclude query lens with no screen of its own; asserted on the condition it adds to the list query by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\RegistryLensTest::testStateAndMomentNarrowToStaleSubscriptions and phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicSearchHandlerLensFiltersTest::testRegistryLensBindsStatesAndMoment
