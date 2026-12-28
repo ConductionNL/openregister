@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ReadRecorderInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadLog;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
@@ -219,4 +220,31 @@ class ReportReadLogTest extends TestCase {
 		$this->expectExceptionMessage('`logReads` MUST be true or false');
 		$generator->generate($this->template(['logReads' => 'yes']), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testANonBooleanOptionIsRefusedBeforeAnythingIsRead()
+
+	/**
+	 * An audit-trail section counts trail entries, not objects, so a render with read logging on
+	 * asks the row reader for nothing and writes no read entries.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testAnAuditTrailSectionLogsNoObjectReads(): void {
+		$rows = $this->createMock(ReportRowReader::class);
+		$rows->expects($this->never())->method('pair');
+		$rows->expects($this->never())->method('entities');
+		$trail = $this->createMock(ReportAuditTrailCounts::class);
+		$trail->expects($this->once())->method('data')->willReturn(['groups' => []]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
+		$generator = new ReportTemplateGenerator(
+			$this->createMock(ReportSectionQuery::class),
+			$render,
+			auditTrail: $trail,
+			readLog: new ReportReadLog($rows, $this->recorder())
+		);
+
+		$template = ['id' => 'tpl-trail', 'logReads' => true, 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'grouped', 'groupBy' => 'action']]];
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+
+		$this->assertSame([], $this->entries);
+	}//end testAnAuditTrailSectionLogsNoObjectReads()
 }//end class
