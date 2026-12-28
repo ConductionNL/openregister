@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Sparql\Parser;
 
 /**
  * A path made only of IRIs, inverse IRIs and sequences becomes plain triple patterns joined on
- * fresh variables (`?_path1`, ...), subject and object swapped for an inverse step. Any other path
+ * fresh variables (`path:1`, ...), subject and object swapped for an inverse step. Any other path
  * stays a `path` node. One instance per request, so fresh variables never collide within it.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.3
@@ -75,7 +75,8 @@ final class PathExpansion {
 	private function chainTerms(array $node, int $count): array {
 		$terms = [$node['subject']];
 		for ($index = 1; $index < $count; $index++) {
-			$terms[] = ['type' => 'var', 'value' => '_path'.(++$this->fresh)];
+			// A written variable name cannot contain ':', so a fresh one never joins a variable of the query.
+			$terms[] = ['type' => 'var', 'value' => 'path:'.(++$this->fresh)];
 		}
 
 		$terms[] = $node['object'];
