@@ -34,6 +34,13 @@ class Version1Date20241030131427Test extends TestCase {
 	 */
 	private array $changes = [];
 
+	/**
+	 * The audit-log table as created: columns (name, type, options), key and indexes, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $created = [];
+
 	public function testAnOldSchemaGetsTheColumnsDefaultsAndAuditTable(): void {
 		$schema = $this->schema(columns: ['source', 'table_prefix'], schemaColumns: [], hasAudit: false);
 
@@ -53,6 +60,25 @@ class Version1Date20241030131427Test extends TestCase {
 				'create openregister_object_audit_logs',
 			],
 			$this->changes
+		);
+		$this->assertSame(
+			[
+				'id bigint {"autoincrement":true,"notnull":true}',
+				'uuid string {"notnull":true,"length":255}',
+				'schema_id string {"notnull":true,"length":255}',
+				'object_id string {"notnull":true,"length":255}',
+				'user_id string {"notnull":false,"length":255}',
+				'session_id string {"notnull":false,"length":255}',
+				'changes json {"notnull":false}',
+				'expires datetime {"notnull":false}',
+				'created datetime {"notnull":true,"default":"CURRENT_TIMESTAMP"}',
+				'key id',
+				'index object_audit_log_uuid uuid',
+				'index object_audit_log_schema_id schema_id',
+				'index object_audit_log_object_id object_id',
+				'index object_audit_log_user_id user_id',
+			],
+			$this->created
 		);
 	}
 
@@ -97,7 +123,20 @@ class Version1Date20241030131427Test extends TestCase {
 		$schema->method('hasTable')->with('openregister_object_audit_logs')->willReturn($hasAudit);
 		$schema->method('createTable')->willReturnCallback(function (string $name) {
 			$this->changes[] = 'create ' . $name;
-			return $this->createTableMock();
+			$table           = $this->createTableMock();
+			$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options) {
+				$this->created[] = $column . ' ' . $type . ' ' . json_encode($options);
+				return $this->createColumnMock();
+			});
+			$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use ($table) {
+				$this->created[] = 'key ' . implode(',', $columns);
+				return $table;
+			});
+			$table->method('addIndex')->willReturnCallback(function (array $columns, string $index) use ($table) {
+				$this->created[] = 'index ' . $index . ' ' . implode(',', $columns);
+				return $table;
+			});
+			return $table;
 		});
 		return $schema;
 	}

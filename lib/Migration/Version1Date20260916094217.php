@@ -85,7 +85,7 @@ class Version1Date20260916094217 extends TargetedMigrationStep {
 		$added = 0;
 
 		foreach (self::TABLES as $tableName) {
-			if ($this->addSharedWith(schema: $schema, tableName: $tableName, output: $output) === true) {
+			if ($this->addSharedWith(output: $output, target: ['schema' => $schema, 'table' => $tableName]) === true) {
 				$added++;
 			}
 		}
@@ -104,13 +104,15 @@ class Version1Date20260916094217 extends TargetedMigrationStep {
 	/**
 	 * Add the shared_with column to the table when the table exists and lacks it.
 	 *
-	 * @param ISchemaWrapper $schema    The schema being changed.
-	 * @param string         $tableName The register or schema table.
-	 * @param IOutput        $output    Migration output, warned when the table is absent.
+	 * @param IOutput              $output Migration output, warned when the table is absent.
+	 * @param array<string, mixed> $target The schema being changed (`schema`) and the register or schema table (`table`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
 	 *
 	 * @return bool Whether the column was added.
 	 */
-	private function addSharedWith(ISchemaWrapper $schema, string $tableName, IOutput $output): bool {
+	private function addSharedWith(IOutput $output, array $target): bool {
+		[$schema, $tableName] = [$target['schema'], $target['table']];
 		if ($schema->hasTable($tableName) === false) {
 			$output->warning('shared master data: table ' . $tableName . ' is absent, skipping');
 			return false;
