@@ -477,11 +477,8 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			try {
 				$values[(string)$name] = $this->evaluatedValue(payload: $row['payload'], spec: $spec);
 			} catch (\Throwable $e) {
-				$run->fail(
-					id: (string)$row['entity']->getUuid(),
-					reason: RecomputeResult::REASON_CALCULATION,
-					message: sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage())
-				);
+				$run->fail(id: (string)$row['entity']->getUuid(), reason: RecomputeResult::REASON_CALCULATION);
+				$run->output->writeln(sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage()));
 			}
 		}
 
