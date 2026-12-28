@@ -867,3 +867,6 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-28T08:00:29Z rn-3 run-end 25m reason:other: auto mode blocked posting a review approval on openregister#17529 stories:ConductionNL/pipelinq#6321
 2026-12-28T08:07:57Z rn-5 end ConductionNL/opencatalogi#4074 read-only triage, progress comment on gate 66
 - 2026-12-28T08:07:57Z rn-5 run-end 28m reason:other: priority PRs already approved and waiting on CI, review queue empty, own PRs waiting on reviewers; only a progress comment posted, no code built stories:ConductionNL/opencatalogi#4074
+2026-12-28T08:09:15Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:16:04Z rn-6 end ConductionNL/hermiq#2604 four tag slices #2929 to #2932; shillinq#4834 relabelled in-review
+- 2026-12-28T08:16:04Z rn-6 run-end 12m reason:other: siblings hold every story and sample queue empty; four coverage slices opened stories:ConductionNL/hermiq#2604
