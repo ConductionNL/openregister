@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\JourneyRunServices;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunLookup;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
@@ -30,7 +32,6 @@ use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
-use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
@@ -64,24 +65,45 @@ class JourneyRunController extends Controller {
 	public const THROTTLE_ACTION = 'openregister_journey_run';
 
 	/**
+	 * Drives the run.
+	 *
+	 * @var JourneyRunService
+	 */
+	private readonly JourneyRunService $runs;
+
+	/**
+	 * The signed-in subject, when there is one.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Counts attempts on unknown journeys.
+	 *
+	 * @var IThrottler
+	 */
+	private readonly IThrottler $throttler;
+
+	/**
+	 * Logs a throttler failure.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Wire the controller.
 	 *
-	 * @param string            $appName     The app id.
-	 * @param IRequest          $request     The request.
-	 * @param JourneyRunService $runs        Drives the run.
-	 * @param IUserSession      $userSession The signed-in subject, when there is one.
-	 * @param IThrottler        $throttler   Counts attempts on unknown journeys.
-	 * @param LoggerInterface   $logger      Logs a throttler failure.
+	 * @param IRequest           $request  The HTTP request.
+	 * @param JourneyRunServices $services The controller's services.
 	 */
-	public function __construct(
-		string $appName,
-		IRequest $request,
-		private readonly JourneyRunService $runs,
-		private readonly IUserSession $userSession,
-		private readonly IThrottler $throttler,
-		private readonly LoggerInterface $logger,
-	) {
-		parent::__construct(appName: $appName, request: $request);
+	public function __construct(IRequest $request, JourneyRunServices $services) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->runs        = $services->runs;
+		$this->userSession = $services->userSession;
+		$this->throttler   = $services->throttler;
+		$this->logger      = $services->logger;
 	}//end __construct()
 
 	/**

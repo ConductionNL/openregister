@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
 
 /**
- * What a sharer access sweep needs: the sharer folder access it revokes through and the folders and
- * objects it walks.
+ * What a sharer access sweep needs: the sharer folder access it revokes through and the view of the
+ * folders and objects it walks.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -35,13 +35,13 @@ final class SharerAccessSweepSources {
 	 * Bundle the services.
 	 *
 	 * @param SharerFolderAccess     $sharerAccess Grants and revokes a sharer's folder access.
-	 * @param SharerAccessSweepReads $reads        The managed folders and the object reader.
+	 * @param SharerViewSource       $source       The managed folders and the objects behind them.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		public readonly SharerFolderAccess $sharerAccess,
-		public readonly SharerAccessSweepReads $reads,
+		public readonly SharerViewSource $source,
 	) {
 	}//end __construct()
 }//end class

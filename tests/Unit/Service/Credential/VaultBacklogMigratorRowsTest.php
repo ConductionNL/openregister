@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Credential\CredentialStoreResolver;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Credential\VaultBacklogMigrator;
+use OCA\OpenRegister\Service\Credential\VaultBacklogStores;
 use OCA\OpenRegister\Tests\Support\ResultRowReaderTrait;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -44,6 +45,7 @@ use RuntimeException;
  * The vault listing and the throwing credential lookup.
  *
  * @covers \OCA\OpenRegister\Service\Credential\VaultBacklogMigrator
+ * @covers \OCA\OpenRegister\Service\Credential\VaultBacklogStores
  * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Service\CauseFrame
@@ -102,7 +104,7 @@ class VaultBacklogMigratorRowsTest extends TestCase {
 			$this->callback(static fn (array $ctx): bool => $ctx['error'] === 'lookup down')
 		);
 
-		$migrator = new VaultBacklogMigrator($resolver, $doriath, $this->createMock(ICredentialsManager::class), $db, new OAuth2CredentialObjects($objects), $logger);
+		$migrator = new VaultBacklogMigrator(new VaultBacklogStores($resolver, $doriath, $this->createMock(ICredentialsManager::class), $db), new OAuth2CredentialObjects($objects), $logger);
 
 		$this->assertSame(['migrated' => 0, 'cleared' => 0, 'kept' => 2], $migrator->migrate(limit: 7));
 		$this->assertSame(['u-1', 'u-2'], $seen);

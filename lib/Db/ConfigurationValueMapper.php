@@ -193,14 +193,11 @@ class ConfigurationValueMapper extends QBMapper {
 		}
 
 		$now = new DateTime();
-		if ($value->getCreated() === null) {
-			$value->setCreated($now);
-		}
+		$value->setCreated($value->getCreated() ?? $now);
 
 		$value->setUpdated($now);
 
 		return $this->insert(entity: $value);
-
 	}//end createFromArray()
 
 	/**

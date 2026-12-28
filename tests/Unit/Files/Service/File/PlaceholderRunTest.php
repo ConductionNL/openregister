@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
+use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
 use OCA\OpenRegister\Files\Service\File\PlaceholderRun;
 use PHPUnit\Framework\TestCase;
 
@@ -50,9 +51,8 @@ class PlaceholderRunTest extends TestCase {
 	private function lookup(array $skipped=[], array $rows=[], array $grounds=[], array $masks=[]): PlaceholderLookup {
 		return new PlaceholderLookup(
 			skippedValues: $skipped,
-			entityRows: $rows,
+			stored: new PlaceholderStoredRows(entityRows: $rows, grounds: $grounds),
 			translator: PlaceholderIdTranslator::perDocument(),
-			grounds: $grounds,
 			maskForms: $masks
 		);
 	}//end lookup()

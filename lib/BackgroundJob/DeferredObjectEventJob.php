@@ -130,14 +130,25 @@ class DeferredObjectEventJob extends QueuedJob {
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
-			// Do not leave the impersonation standing for whatever job the
-			// worker runs next out of the same process.
-			if ($restored === true) {
-				$this->actor->userSession->setUser(null);
-			}
+			$this->releaseActingUser(restored: $restored);
 		}//end try
 
 	}//end run()
+
+	/**
+	 * End the impersonation a run set up, so it does not stand for whatever job the worker runs next out of the same process.
+	 *
+	 * @param bool $restored Whether the run set a user on the session.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 */
+	private function releaseActingUser(bool $restored): void {
+		if ($restored === true) {
+			$this->actor->userSession->setUser(null);
+		}
+	}//end releaseActingUser()
 
 	/**
 	 * The reference of the object a job is for.
@@ -217,17 +228,31 @@ class DeferredObjectEventJob extends QueuedJob {
 		}
 
 		if ($actingUser === null) {
-			$this->platform->logger->warning(
-				message: '[DeferredObjectEventJob] No acting user for ' . $uuid
-					. '; listeners that read organisation-scoped data will see nothing.',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'uid' => $uid]
-			);
+			$this->warnNoActingUser(uid: $uid, uuid: $uuid);
 			return false;
 		}
 
 		$this->actor->userSession->setUser($actingUser);
 		return true;
 	}//end restoreActingUser()
+
+	/**
+	 * Log that no acting user could be restored for an object.
+	 *
+	 * @param string $uid  The captured uid, empty when none was captured.
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 */
+	private function warnNoActingUser(string $uid, string $uuid): void {
+		$this->platform->logger->warning(
+			message: '[DeferredObjectEventJob] No acting user for ' . $uuid
+				. '; listeners that read organisation-scoped data will see nothing.',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'uid' => $uid]
+		);
+	}//end warnNoActingUser()
 
 	/**
 	 * Dispatch the event the job was queued for.

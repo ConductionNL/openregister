@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
@@ -56,6 +57,7 @@ use RuntimeException;
 #[CoversClass(PublishedDigestService::class)]
 #[CoversClass(PublishedDownloadGuard::class)]
 #[CoversClass(PublishedDigestVerifyJob::class)]
+#[CoversClass(PublishedDigestRecords::class)]
 #[UsesClass(FileDigest::class)]
 #[UsesClass(PublishedFileChangedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
@@ -194,19 +196,10 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 		);
 
 		$job = new PublishedDigestVerifyJob(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $this->logger()
-			),
-			sources: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(
-				records: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(
-					digests: $digests,
-					service: $this->service(digests: $digests)
-				),
-				targets: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(
-					root: $root,
-					objects: $objects
-				)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger()),
+			work: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(
+				records: new PublishedDigestRecords($digests, $root, $objects),
+				service: $this->service(digests: $digests)
 			)
 		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);

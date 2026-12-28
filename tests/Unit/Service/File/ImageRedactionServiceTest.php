@@ -44,7 +44,6 @@ use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
-use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -344,8 +343,7 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				burner: new ImageBurner(),
-				textLayer: new PdfTextLayerWords()
+				burner: new ImageBurner()
 			)
 		);
 		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'BSN 123456782');

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
@@ -151,20 +152,8 @@ class PublishedDigestVerifyJobTest extends TestCase {
 		);
 
 		$job = new PublishedDigestVerifyJob(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $logger
-			),
-			sources: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(
-				records: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(
-					digests: $digests,
-					service: $service
-				),
-				targets: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(
-					root: $root,
-					objects: $objects
-				)
-			)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(records: new PublishedDigestRecords($digests, $root, $objects), service: $service)
 		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
@@ -207,19 +196,10 @@ class PublishedDigestVerifyJobTest extends TestCase {
 
 	public function testItRunsDaily(): void {
 		$job = new PublishedDigestVerifyJob(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $this->createMock(LoggerInterface::class)
-			),
-			sources: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(
-				records: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(
-					digests: $this->createMock(FileDigestMapper::class),
-					service: $this->createMock(PublishedDigestService::class)
-				),
-				targets: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(
-					root: $this->createMock(IRootFolder::class),
-					objects: $this->createMock(MagicObjectFinderInterface::class)
-				)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(
+				records: new PublishedDigestRecords($this->createMock(FileDigestMapper::class), $this->createMock(IRootFolder::class), $this->createMock(MagicObjectFinderInterface::class)),
+				service: $this->createMock(PublishedDigestService::class)
 			)
 		);
 

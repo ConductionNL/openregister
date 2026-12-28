@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Archival\DestructionDryRun;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCP\AppFramework\Controller;
@@ -51,24 +53,45 @@ class ArchivalHeldBackController extends Controller {
 	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
+	 * What the next destruction run would do.
+	 *
+	 * @var DestructionDryRun
+	 */
+	private readonly DestructionDryRun $dryRun;
+
+	/**
+	 * Who is asking.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Whether they may.
+	 *
+	 * @var IGroupManager
+	 */
+	private readonly IGroupManager $groupManager;
+
+	/**
+	 * Translates the reasons.
+	 *
+	 * @var IL10N
+	 */
+	private readonly IL10N $l10n;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string            $appName      The app name.
-	 * @param IRequest          $request      The request.
-	 * @param DestructionDryRun $dryRun       What the next destruction run would do.
-	 * @param IUserSession      $userSession  Who is asking.
-	 * @param IGroupManager     $groupManager Whether they may.
-	 * @param IL10N             $l10n         Translates the reasons.
+	 * @param IRequest                 $request  The HTTP request.
+	 * @param ArchivalHeldBackServices $services The controller's services.
 	 */
-	public function __construct(
-		string $appName,
-		IRequest $request,
-		private readonly DestructionDryRun $dryRun,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly IL10N $l10n,
-	) {
-		parent::__construct(appName: $appName, request: $request);
+	public function __construct(IRequest $request, ArchivalHeldBackServices $services) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->dryRun       = $services->dryRun;
+		$this->userSession  = $services->userSession;
+		$this->groupManager = $services->groupManager;
+		$this->l10n         = $services->l10n;
 	}//end __construct()
 
 	/**

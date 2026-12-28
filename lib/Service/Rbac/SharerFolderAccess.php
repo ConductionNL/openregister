@@ -118,7 +118,7 @@ class SharerFolderAccess {
 			return;
 		}
 
-		$this->openView(folder: $folder, owner: $owner, uid: $uid, held: $viewRights);
+		$this->openView(folder: $folder, owner: $owner, grantee: ['uid' => $uid, 'held' => $viewRights]);
 	}//end ensureFor()
 
 	/**
@@ -392,14 +392,14 @@ class SharerFolderAccess {
 	/**
 	 * Share the folder from the openregister account with the user, as a marked sharer view.
 	 *
-	 * @param Folder $folder The object's folder.
-	 * @param string $owner  The openregister account's uid.
-	 * @param string $uid    The user.
-	 * @param int    $held   The rights the user holds on the object's files.
+	 * @param Folder                        $folder  The object's folder.
+	 * @param string                        $owner   The openregister account's uid.
+	 * @param array{uid: string, held: int} $grantee The user, and the rights they hold on the object's files.
 	 *
 	 * @return void
 	 */
-	private function openView(Folder $folder, string $owner, string $uid, int $held): void {
+	private function openView(Folder $folder, string $owner, array $grantee): void {
+		['uid' => $uid, 'held' => $held] = $grantee;
 		$view = $this->shareManager->newShare();
 		$view->setNode($folder);
 		$view->setSharedBy($owner);

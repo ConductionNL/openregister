@@ -16,13 +16,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding
  * @covers \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices
- * @covers \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncPlatform
  * @covers \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex
  * @covers \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources
- * @covers \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords
- * @covers \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets
- * @covers \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources
- * @covers \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepReads
+ * @covers \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork
  * @covers \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources
  * @covers \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionActor
  * @covers \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun
@@ -69,15 +65,6 @@ class JobBundlesTest extends TestCase {
 		$this->assertSame($entries, $bundle->entries);
 	}//end testDeferredEntryJobServicesKeepsWhatItWasGiven()
 
-	public function testSearchIndexSyncPlatformKeepsWhatItWasGiven(): void {
-		$db = $this->createMock(\OCP\IDBConnection::class);
-		$config = $this->createMock(\OCP\IConfig::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncPlatform(db: $db, config: $config);
-
-		$this->assertSame($db, $bundle->db);
-		$this->assertSame($config, $bundle->config);
-	}//end testSearchIndexSyncPlatformKeepsWhatItWasGiven()
-
 	public function testSearchIndexSyncIndexKeepsWhatItWasGiven(): void {
 		$store = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore::class);
 		$state = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState::class);
@@ -88,67 +75,32 @@ class JobBundlesTest extends TestCase {
 	}//end testSearchIndexSyncIndexKeepsWhatItWasGiven()
 
 	public function testSearchIndexSyncSourcesKeepsWhatItWasGiven(): void {
-		$platformDb = $this->createMock(\OCP\IDBConnection::class);
-		$platformConfig = $this->createMock(\OCP\IConfig::class);
-		$platform = new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncPlatform(db: $platformDb, config: $platformConfig);
+		$objectTables = new \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables(db: $this->createMock(\OCP\IDBConnection::class), config: $this->createMock(\OCP\IConfig::class), logger: $this->createMock(\Psr\Log\LoggerInterface::class));
 		$indexStore = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore::class);
 		$indexState = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState::class);
 		$index = new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex(store: $indexStore, state: $indexState);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources(platform: $platform, index: $index);
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources(objectTables: $objectTables, index: $index);
 
-		$this->assertSame($platform, $bundle->platform);
+		$this->assertSame($objectTables, $bundle->objectTables);
 		$this->assertSame($index, $bundle->index);
 	}//end testSearchIndexSyncSourcesKeepsWhatItWasGiven()
 
-	public function testPublishedDigestRecordsKeepsWhatItWasGiven(): void {
-		$digests = $this->createMock(\OCA\OpenRegister\Db\FileDigestMapper::class);
+	public function testPublishedDigestWorkKeepsWhatItWasGiven(): void {
+		$records = new \OCA\OpenRegister\Service\File\PublishedDigestRecords($this->createMock(\OCA\OpenRegister\Db\FileDigestMapper::class), $this->createMock(\OCP\Files\IRootFolder::class), $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface::class));
 		$service = $this->createMock(\OCA\OpenRegister\Service\File\PublishedDigestService::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(digests: $digests, service: $service);
-
-		$this->assertSame($digests, $bundle->digests);
-		$this->assertSame($service, $bundle->service);
-	}//end testPublishedDigestRecordsKeepsWhatItWasGiven()
-
-	public function testPublishedDigestTargetsKeepsWhatItWasGiven(): void {
-		$root = $this->createMock(\OCP\Files\IRootFolder::class);
-		$objects = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(root: $root, objects: $objects);
-
-		$this->assertSame($root, $bundle->root);
-		$this->assertSame($objects, $bundle->objects);
-	}//end testPublishedDigestTargetsKeepsWhatItWasGiven()
-
-	public function testPublishedDigestSourcesKeepsWhatItWasGiven(): void {
-		$recordsDigests = $this->createMock(\OCA\OpenRegister\Db\FileDigestMapper::class);
-		$recordsService = $this->createMock(\OCA\OpenRegister\Service\File\PublishedDigestService::class);
-		$records = new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(digests: $recordsDigests, service: $recordsService);
-		$targetsRoot = $this->createMock(\OCP\Files\IRootFolder::class);
-		$targetsObjects = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface::class);
-		$targets = new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(root: $targetsRoot, objects: $targetsObjects);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(records: $records, targets: $targets);
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(records: $records, service: $service);
 
 		$this->assertSame($records, $bundle->records);
-		$this->assertSame($targets, $bundle->targets);
-	}//end testPublishedDigestSourcesKeepsWhatItWasGiven()
-
-	public function testSharerAccessSweepReadsKeepsWhatItWasGiven(): void {
-		$folders = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class);
-		$objects = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepReads(folders: $folders, objects: $objects);
-
-		$this->assertSame($folders, $bundle->folders);
-		$this->assertSame($objects, $bundle->objects);
-	}//end testSharerAccessSweepReadsKeepsWhatItWasGiven()
+		$this->assertSame($service, $bundle->service);
+	}//end testPublishedDigestWorkKeepsWhatItWasGiven()
 
 	public function testSharerAccessSweepSourcesKeepsWhatItWasGiven(): void {
 		$sharerAccess = $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class);
-		$readsFolders = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class);
-		$readsObjects = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
-		$reads = new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepReads(folders: $readsFolders, objects: $readsObjects);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources(sharerAccess: $sharerAccess, reads: $reads);
+		$source = new \OCA\OpenRegister\BackgroundJob\Support\SharerViewSource(folders: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class), objects: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class));
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources(sharerAccess: $sharerAccess, source: $source);
 
 		$this->assertSame($sharerAccess, $bundle->sharerAccess);
-		$this->assertSame($reads, $bundle->reads);
+		$this->assertSame($source, $bundle->source);
 	}//end testSharerAccessSweepSourcesKeepsWhatItWasGiven()
 
 	public function testAutoTransitionActorKeepsWhatItWasGiven(): void {

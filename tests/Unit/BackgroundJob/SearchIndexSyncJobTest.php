@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob;
+use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -153,6 +154,7 @@ final class InMemorySearchIndexState extends SearchIndexState {
 
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob
+ * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables
  * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState
  * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText
  */
@@ -302,19 +304,10 @@ class SearchIndexSyncJobTest extends TestCase {
 		$config->method('getSystemValueString')->willReturn('oc_');
 
 		return new SearchIndexSyncJob(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $this->logger
-			),
+			time: $this->createMock(ITimeFactory::class),
 			sources: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources(
-				platform: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncPlatform(
-					db: $db,
-					config: $config
-				),
-				index: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex(
-					store: $this->store,
-					state: $this->state
-				)
+				objectTables: new SearchIndexObjectTables(db: $db, config: $config, logger: $this->logger),
+				index: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex(store: $this->store, state: $this->state)
 			)
 		);
 	}//end job()

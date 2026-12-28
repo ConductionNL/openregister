@@ -13,7 +13,7 @@
  * map a sentence to itself, which is exactly what IL10N::t() and IL10N::n()
  * return for a key they do not hold. The full list stays the hand-kept source,
  * because the spec requires every fixed refusal sentence and every
- * ErrorMessageTranslationMiddleware::TEMPLATES entry to be an English key.
+ * ErrorMessageTemplates::all() entry to be an English key.
  * Nextcloud's language scan reads l10n/*.json only, so l10n/source/ is
  * invisible to it.
  *

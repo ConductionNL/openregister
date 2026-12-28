@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables;
+
 /**
- * What the search index sync reads from and writes to: the database platform and the index.
+ * What the search index sync reads from and writes to: the object tables and the index.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -31,13 +33,13 @@ final class SearchIndexSyncSources {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SearchIndexSyncPlatform $platform The database and app config.
-	 * @param SearchIndexSyncIndex    $index    The index store and its sync state.
+	 * @param SearchIndexObjectTables $objectTables The object tables the index covers.
+	 * @param SearchIndexSyncIndex    $index        The index store and its sync state.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		public readonly SearchIndexSyncPlatform $platform,
+		public readonly SearchIndexObjectTables $objectTables,
 		public readonly SearchIndexSyncIndex $index,
 	) {
 	}//end __construct()

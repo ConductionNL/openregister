@@ -2712,12 +2712,25 @@ class ObjectsController extends Controller implements
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			)
+			load: self::lookupLoader(objectService: $objectService, register: $registerEntity, schema: $schemaEntity)
 		);
 	}//end draftKeysAnnotation()
+
+	/**
+	 * A loader that finds one object of the listing by uuid, unrendered and without an audit row.
+	 *
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param mixed                     $register      The listing's register entity, or null.
+	 * @param Schema                    $schema        The listing's schema.
+	 *
+	 * @return \Closure(string): mixed The loader.
+	 */
+	private static function lookupLoader(ObjectOperationsInterface $objectService, mixed $register, Schema $schema): \Closure {
+		return fn (string $uuid): mixed => $objectService->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false)
+		);
+	}//end lookupLoader()
 
 	/**
 	 * Several object list reads in one request: `POST /api/objects/reads`.
@@ -3938,9 +3951,8 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$version = trim((string)$this->request->getParam('version', ''));
-		if (DraftVersionRead::namesADraft(version: $version) === true) {
-			return $this->draftShow(show: $show, read: $read, object: $shown->entity, version: $version);
+		if (DraftVersionRead::namesADraft(version: $this->draftVersion()) === true) {
+			return $this->draftShow(shown: $shown, read: $read);
 		}
 
 		return $this->renderedShow(shown: $shown, read: $read);
@@ -3952,24 +3964,33 @@ class ObjectsController extends Controller implements
 	 * A draft that does not exist, or that the caller may not see, answers 404
 	 * like a missing object, so the answer does not tell which drafts exist.
 	 *
-	 * @param ObjectShow        $show    The request.
-	 * @param ObjectReadOptions $read    The read options.
-	 * @param ObjectEntity      $object  The live object, already read under the caller's access.
-	 * @param string            $version The draft key.
+	 * @param ShownEntity       $shown The request and the live object, already read under the caller's access.
+	 * @param ObjectReadOptions $read  The read options.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
-	private function draftShow(ObjectShow $show, ObjectReadOptions $read, ObjectEntity $object, string $version): JSONResponse {
-		$draft = $this->draftOf(live: new ShownEntity(show: $show, entity: $object, extend: $read->extend), version: $version);
+	private function draftShow(ShownEntity $shown, ObjectReadOptions $read): JSONResponse {
+		$draft = $this->draftOf(live: $shown, version: $this->draftVersion());
 		if ($draft === null) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$shown = new ShownEntity(show: $show, entity: $draft->entity, extend: $read->extend);
-		return self::stampedDraft(response: $this->renderedShow(shown: $shown, read: $read), draft: $draft);
+		$drafted = new ShownEntity(show: $shown->show, entity: $draft->entity, extend: $read->extend);
+		return self::stampedDraft(response: $this->renderedShow(shown: $drafted, read: $read), draft: $draft);
 	}//end draftShow()
+
+	/**
+	 * The draft key the request asks for in `version`, trimmed; '' when it names none.
+	 *
+	 * @return string The draft key.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+	 */
+	private function draftVersion(): string {
+		return trim((string)$this->request->getParam('version', ''));
+	}//end draftVersion()
 
 	/**
 	 * The draft at a version key, read as the current user, or null when the schema did not resolve

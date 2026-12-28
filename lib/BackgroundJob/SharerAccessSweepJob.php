@@ -22,14 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources;
-use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\BackgroundJob\Support\SharerViewSource;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\TimedJob;
-use OCP\Files\NotFoundException;
 use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,28 +50,21 @@ class SharerAccessSweepJob extends TimedJob {
 	private const INTERVAL_SECONDS = 3600;
 
 	/**
-	 * SharerAccess, taken from the constructor bundle.
+	 * Reads and ends the sharer views.
 	 *
 	 * @var SharerFolderAccess
 	 */
 	private readonly SharerFolderAccess $sharerAccess;
 
 	/**
-	 * Folders, taken from the constructor bundle.
+	 * The account that gives the views, and the object each one shows.
 	 *
-	 * @var ManagedFolderRootInterface
+	 * @var SharerViewSource
 	 */
-	private readonly ManagedFolderRootInterface $folders;
+	private readonly SharerViewSource $source;
 
 	/**
-	 * Objects, taken from the constructor bundle.
-	 *
-	 * @var ObjectReaderInterface
-	 */
-	private readonly ObjectReaderInterface $objects;
-
-	/**
-	 * Logger, taken from the constructor bundle.
+	 * Diagnostics.
 	 *
 	 * @var LoggerInterface
 	 */
@@ -84,17 +73,16 @@ class SharerAccessSweepJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param JobRuntime               $runtime The job runtime: scheduler clock and run log.
-	 * @param SharerAccessSweepSources $sources The sharer folder access and the folders and objects it walks.
+	 * @param JobRuntime               $runtime Time factory for TimedJob, and diagnostics.
+	 * @param SharerAccessSweepSources $sources The sharer views, the account that gives them and the object each one shows.
 	 */
 	public function __construct(
 		JobRuntime $runtime,
 		SharerAccessSweepSources $sources,
 	) {
 		$this->sharerAccess = $sources->sharerAccess;
-		$this->folders = $sources->reads->folders;
-		$this->objects = $sources->reads->objects;
-		$this->logger = $runtime->logger;
+		$this->source       = $sources->source;
+		$this->logger       = $runtime->logger;
 		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 		$this->setTimeSensitivity(sensitivity: self::TIME_SENSITIVE);
@@ -127,7 +115,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function sweep(): int {
-		$owner = $this->folders->getOpenRegisterUserFolder()->getOwner()?->getUID();
+		$owner = $this->source->owner();
 		if ($owner === null) {
 			return 0;
 		}
@@ -151,7 +139,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 */
 	private function endIfStale(IShare $view): int {
 		try {
-			$object = $this->objectOf(view: $view);
+			$object = $this->source->objectOf(view: $view);
 		} catch (Throwable $e) {
 			// A lookup that failed says nothing about access; the next run tries again.
 			return 0;
@@ -159,27 +147,4 @@ class SharerAccessSweepJob extends TimedJob {
 
 		return $this->sharerAccess->endStaleViews(object: $object, views: [$view]);
 	}//end endIfStale()
-
-	/**
-	 * The object whose folder a view shows, or null when the folder or the object is gone.
-	 *
-	 * @param IShare $view The view.
-	 *
-	 * @return ObjectEntity|null
-	 *
-	 * @throws Throwable When the lookup itself fails.
-	 */
-	private function objectOf(IShare $view): ?ObjectEntity {
-		try {
-			$name = $view->getNode()->getName();
-		} catch (NotFoundException $e) {
-			return null;
-		}
-
-		try {
-			return $this->objects->find(identifier: $name, _rbac: false, _multitenancy: false);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end objectOf()
 }//end class

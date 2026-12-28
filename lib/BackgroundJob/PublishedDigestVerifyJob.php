@@ -22,16 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork;
 use OCA\OpenRegister\Db\FileDigest;
-use OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources;
-use OCA\OpenRegister\Db\FileDigestMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -61,35 +58,21 @@ class PublishedDigestVerifyJob extends TimedJob {
 	private const PAGE_SIZE = 200;
 
 	/**
-	 * Digests, taken from the constructor bundle.
+	 * The open records and the file and object each one names.
 	 *
-	 * @var FileDigestMapper
+	 * @var PublishedDigestRecords
 	 */
-	private readonly FileDigestMapper $digests;
+	private readonly PublishedDigestRecords $records;
 
 	/**
-	 * Service, taken from the constructor bundle.
+	 * Verifies a file and records a mismatch.
 	 *
 	 * @var PublishedDigestService
 	 */
 	private readonly PublishedDigestService $service;
 
 	/**
-	 * Root, taken from the constructor bundle.
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $root;
-
-	/**
-	 * Objects, taken from the constructor bundle.
-	 *
-	 * @var MagicObjectFinderInterface
-	 */
-	private readonly MagicObjectFinderInterface $objects;
-
-	/**
-	 * Logger, taken from the constructor bundle.
+	 * Raises the mismatch for operations.
 	 *
 	 * @var LoggerInterface
 	 */
@@ -98,18 +81,16 @@ class PublishedDigestVerifyJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
-	 * @param PublishedDigestSources $sources The recorded digests and the files and objects they cover.
+	 * @param JobRuntime          $runtime The job runtime: scheduler clock and run log.
+	 * @param PublishedDigestWork $work    The open digest records and the verifying service.
 	 */
 	public function __construct(
 		JobRuntime $runtime,
-		PublishedDigestSources $sources,
+		PublishedDigestWork $work,
 	) {
-		$this->digests = $sources->records->digests;
-		$this->service = $sources->records->service;
-		$this->root = $sources->targets->root;
-		$this->objects = $sources->targets->objects;
-		$this->logger = $runtime->logger;
+		$this->records = $work->records;
+		$this->service = $work->service;
+		$this->logger  = $runtime->logger;
 		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
@@ -131,7 +112,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 		$counts = ['checked' => 0, 'changed' => 0];
 		$afterId = 0;
 		do {
-			$page    = $this->digests->findOpenAfter(afterId: $afterId, limit: self::PAGE_SIZE);
+			$page    = $this->records->openAfter(afterId: $afterId, limit: self::PAGE_SIZE);
 			$afterId = $this->checkPage(page: $page, counts: $counts);
 		} while (count($page) === self::PAGE_SIZE);
 
@@ -189,7 +170,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 */
 	private function findProblem(FileDigest $record): ?array {
 		try {
-			$file = $this->root->getFirstNodeById((int)$record->getFileId());
+			$file = $this->records->fileOf(record: $record);
 			if ($file instanceof File === false) {
 				return ['current' => '', 'reason' => 'the file is gone'];
 			}
@@ -256,7 +237,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 */
 	private function writeAuditRow(FileDigest $record, string $current): void {
 		try {
-			$object = $this->findOwner(record: $record);
+			$object = $this->records->ownerOf(record: $record);
 			if ($object instanceof ObjectEntity === true) {
 				$this->service->recordMismatch(object: $object, record: $record, current: $current);
 			}
@@ -267,17 +248,4 @@ class PublishedDigestVerifyJob extends TimedJob {
 			);
 		}
 	}//end writeAuditRow()
-
-	/**
-	 * Find the object a file belongs to, as the system and including deleted objects.
-	 *
-	 * @param FileDigest $record The open record.
-	 *
-	 * @return mixed The object, or whatever the finder returns when there is none.
-	 */
-	private function findOwner(FileDigest $record): mixed {
-		$find = new MagicIdentifierFind(identifier: (string)$record->getObjectUuid(), includeDeleted: true);
-
-		return $this->objects->findAcross(find: $find, _rbac: false, _multitenancy: false)['object'];
-	}//end findOwner()
 }//end class

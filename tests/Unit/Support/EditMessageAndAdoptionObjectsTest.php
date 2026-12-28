@@ -34,6 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\DatabaseConstraintMessages;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
+use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
 use OCA\OpenRegister\Files\Service\PendingExtractionWalk;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\LifecycleEdit;
@@ -249,9 +250,8 @@ final class EditMessageAndAdoptionObjectsTest extends TestCase {
 	public function testPlaceholderLookups(): void {
 		$lookup = new PlaceholderLookup(
 			['', 'n.v.t.'],
-			['Jan Jansen' => ['entityId' => 'e-1']],
+			new PlaceholderStoredRows(['Jan Jansen' => ['entityId' => 'e-1']], ['Jan Jansen' => ['5.1.2e']]),
 			PlaceholderIdTranslator::perDocument(),
-			['Jan Jansen' => ['5.1.2e']],
 			['person' => ['form' => 'initials']]
 		);
 

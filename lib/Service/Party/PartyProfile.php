@@ -129,7 +129,7 @@ final class PartyProfile {
 			return [$this->typeMismatch(declared: $declared, type: $type, path: $path)];
 		}
 
-		return $this->compareContents(type: $type, expected: $expected, declared: $declared, path: $path);
+		return $this->compareContents(expected: $expected, declared: $declared, path: $path);
 	}//end compareProperty()
 
 	/**
@@ -151,14 +151,14 @@ final class PartyProfile {
 	/**
 	 * Compare what an object property holds, or what an array property's items hold.
 	 *
-	 * @param mixed                $type     The profile's type, when it names one.
-	 * @param array<string, mixed> $expected The profile's definition.
+	 * @param array<string, mixed> $expected The profile's definition, its type under `type` when it names one.
 	 * @param array<string, mixed> $declared The schema's definition.
 	 * @param string               $path     The dotted path of the property.
 	 *
 	 * @return array<int, array{code: string, message: string}> The departures.
 	 */
-	private function compareContents(mixed $type, array $expected, array $declared, string $path): array {
+	private function compareContents(array $expected, array $declared, string $path): array {
+		$type = ($expected['type'] ?? null);
 		if ($type === 'object' && is_array(($expected['properties'] ?? null)) === true) {
 			return $this->compare(
 				expected: $expected['properties'],

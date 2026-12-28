@@ -37,6 +37,48 @@ use RuntimeException;
 class OrganisationHierarchy {
 
 	/**
+	 * Database connection
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * System configuration (DB table prefix)
+	 *
+	 * @var IConfig
+	 */
+	private readonly IConfig $config;
+
+	/**
+	 * The unprefixed organisations table
+	 *
+	 * @var string
+	 */
+	private readonly string $table;
+
+	/**
+	 * Logger interface
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * The mapper this hierarchy belongs to
+	 *
+	 * @var OrganisationMapperInterface
+	 */
+	private readonly OrganisationMapperInterface $mapper;
+
+	/**
+	 * Chains shared across requests, or null to read every time
+	 *
+	 * @var OrganisationReadCache|null
+	 */
+	private readonly ?OrganisationReadCache $reads;
+
+	/**
 	 * The recursive hierarchy queries, per chain: the SQL (`{table}` is the
 	 * prefixed organisations table), the debug log key, and the log noun.
 	 * Each walks at most ten levels to prevent infinite loops.
@@ -105,23 +147,20 @@ class OrganisationHierarchy {
 	private array $parentChainCache = [];
 
 	/**
-	 * OrganisationHierarchy constructor
+	 * Bundle the services.
 	 *
-	 * @param IDBConnection              $db         Database connection
-	 * @param LoggerInterface            $logger     Logger interface
-	 * @param IConfig                    $config     System configuration (DB table prefix)
-	 * @param OrganisationReadCache|null $reads      Chains shared across requests, or null to read every time
-	 * @param string                     $table      The unprefixed organisations table
-	 * @param OrganisationMapperInterface $mapper    The mapper this hierarchy belongs to
+	 * @param OrganisationHierarchyStorage $storage The connection, the configuration and the table.
+	 * @param OrganisationHierarchyReading $reading The mapper, the cache and the logger.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md
 	 */
-	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly IConfig $config,
-		private readonly ?OrganisationReadCache $reads,
-		private readonly string $table,
-		private readonly OrganisationMapperInterface $mapper,
-	) {
+	public function __construct(OrganisationHierarchyStorage $storage, OrganisationHierarchyReading $reading) {
+		$this->db     = $storage->database->db;
+		$this->config = $storage->database->config;
+		$this->table  = $storage->table;
+		$this->logger = $reading->logger;
+		$this->mapper = $reading->lookups->mapper;
+		$this->reads  = $reading->lookups->reads;
 	}//end __construct()
 
 	/**
