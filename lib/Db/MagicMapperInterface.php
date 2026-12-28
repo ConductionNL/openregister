@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionRecordRowsInterface;
 
 /**
  * Every public method of MagicMapper, as the union of its role interfaces.
@@ -69,6 +70,7 @@ interface MagicMapperInterface extends
 	ObjectTablesInterface,
 	ObjectTableReconcileInterface,
 	ObjectTableScanInterface,
-	MagicTableResaveInterface {
+	MagicTableResaveInterface,
+	RetentionRecordRowsInterface {
 	// TABLE_PREFIX (without the 'oc_' prefix the QueryBuilder adds) is declared on ObjectTablesInterface.
 }//end interface

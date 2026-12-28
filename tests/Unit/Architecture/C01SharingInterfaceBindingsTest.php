@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use PHPUnit\Framework\Attributes\DataProvider;

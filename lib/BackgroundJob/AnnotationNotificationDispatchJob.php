@@ -43,10 +43,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -66,9 +65,9 @@ class AnnotationNotificationDispatchJob extends QueuedJob {
 	 * Wire the dispatcher.
 	 *
 	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface           $forwarded  Runs the work as the actor captured with the entries.
+	 * @param DeferredEntryObjects                 $entries    Runs the entries as the actor captured with them, each with
+	 *                                                         its current object (a gone object is skipped).
 	 * @param LoggerInterface                      $logger     Logs an entry whose dispatch failed.
-	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
 	 * @param NotificationRulesInterface           $dispatcher Notification dispatcher doing the real work.
 	 *
 	 * @return void
@@ -77,9 +76,8 @@ class AnnotationNotificationDispatchJob extends QueuedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly DeferredEntryObjects $entries,
 		private readonly LoggerInterface $logger,
-		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly NotificationRulesInterface $dispatcher,
 	) {
 		parent::__construct(time: $time);
@@ -96,32 +94,12 @@ class AnnotationNotificationDispatchJob extends QueuedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$this->forwarded->runForwarded(
+		$this->entries->each(
 			argument: $argument,
 			job: self::class,
-			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+			work: fn (array $entry, ObjectEntity $object) => $this->dispatchSafely(entry: $entry, object: $object)
 		);
 	}//end run()
-
-	/**
-	 * Replay the inline listener's dispatch calls for every live entry.
-	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param list<array<string, mixed>> $entries The restored deferred entries.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	private function runDeferred(array $entries): void {
-		foreach ($entries as $entry) {
-			$object = $this->resolver->resolve(entry: $entry);
-			if ($object !== null) {
-				$this->dispatchSafely(entry: $entry, object: $object);
-			}
-		}
-	}//end runDeferred()
 
 	/**
 	 * Dispatch one entry, logging a failure without aborting the chunk.

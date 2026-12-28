@@ -88,26 +88,23 @@ class Version1Date20250830120000 extends SimpleMigrationStep {
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
+		if ($schema->hasTable('openregister_configurations') === false) {
+			return;
+		}
 
-		// Check if the configurations table exists.
-		if ($schema->hasTable('openregister_configurations') === true) {
-			$table = $schema->getTable('openregister_configurations');
+		// Only when both 'owner' and 'app' columns exist: copy the data, then drop 'owner'.
+		$table = $schema->getTable('openregister_configurations');
+		if ($table->hasColumn('owner') === false || $table->hasColumn('app') === false) {
+			return;
+		}
 
-			// If both 'owner' and 'app' columns exist, copy data and drop 'owner'.
-			if ($table->hasColumn('owner') === true && $table->hasColumn('app') === true) {
-				// Copy data from 'owner' to 'app' column using raw SQL.
-				$this->connection->executeStatement(
-					'UPDATE `*PREFIX*openregister_configurations` SET `app` = `owner`'
-				);
+		$this->connection->executeStatement('UPDATE `*PREFIX*openregister_configurations` SET `app` = `owner`');
 
-				// Drop the old 'owner' column.
-				$schema = $schemaClosure();
-				$table = $schema->getTable('openregister_configurations');
-				if ($table->hasColumn('owner') === true) {
-					$table->dropColumn('owner');
-				}
-			}
-		}//end if
+		// Drop the old 'owner' column, on a freshly read schema.
+		$table = $schemaClosure()->getTable('openregister_configurations');
+		if ($table->hasColumn('owner') === true) {
+			$table->dropColumn('owner');
+		}
 	}//end postSchemaChange()
 
 	/**

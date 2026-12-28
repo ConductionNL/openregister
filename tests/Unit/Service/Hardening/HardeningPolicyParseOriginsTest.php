@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * The stored allowed-origins setting is a comma list: each entry trimmed and
  * lower-cased, blanks dropped, the first of each duplicate kept, order kept.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 #[CoversClass(HardeningPolicy::class)]
 final class HardeningPolicyParseOriginsTest extends TestCase {

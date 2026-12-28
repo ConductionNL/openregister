@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -114,7 +115,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	public function testSeveralCallsAreCountedAtOnce(): void {
 		$this->outcomes = [1, 0, 1];
 		$mapper = $this->mapper();
-		$key    = new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1');
+		$key    = new ApiCallKey(principal: 'leverancier', call: new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), apiVersion: '1');
 		$moment = new DateTime('2026-03-04 05:06:07');
 
 		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 5));
@@ -136,7 +137,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 		$this->assertTrue(
 			$this->mapper()->count(
-				key: new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1'),
+				key: new ApiCallKey(principal: 'leverancier', call: new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), apiVersion: '1'),
 				moment: new DateTime('2026-03-04 05:06:07'),
 				calls: 0
 			)

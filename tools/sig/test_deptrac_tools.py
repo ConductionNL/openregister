@@ -5,7 +5,7 @@
 
     python3 -m unittest discover -s tools/sig -p 'test_*.py' -v
 
-AreasConfigTest fails when tools/sig/deptrac/areas.yaml no longer matches sigrid.components.yaml.
+AreasConfigTest pins how areas.yaml is rendered from sigrid.components.yaml (CI generates both).
 SummaryTest pins how a deptrac JSON report is counted: occurrences per layer pair, and distinct
 class pairs.
 """
@@ -23,8 +23,15 @@ class AreasConfigTest(unittest.TestCase):
     def tearDown(self):
         os.environ.pop("SIG_COMPONENTS_YAML", None)
 
-    def test_config_is_fresh(self):
-        self.assertEqual(deptrac_areas.main(["--check"]), 0, "run python3 tools/sig/deptrac_areas.py")
+    def test_config_renders_a_layer_per_area(self):
+        # areas.yaml is generated and a pull request does not commit it (openregister#20275):
+        # CI writes it before this test, so only the rendering itself is checked here.
+        text = deptrac_areas.render()
+        self.assertIn("  layers:\n    - name: Kernel\n", text)
+        layers = text.split("  layers:\n", 1)[1].split("  ruleset:\n", 1)[0]
+        ruleset = text.split("  ruleset:\n", 1)[1]
+        names = [line.split(": ", 1)[1] for line in layers.splitlines() if line.startswith("    - name: ")]
+        self.assertEqual(names, [line.strip().split(":")[0] for line in ruleset.splitlines() if not line.startswith("      ")])
 
     def test_every_area_may_use_the_areas_below_it(self):
         text = deptrac_areas.render()

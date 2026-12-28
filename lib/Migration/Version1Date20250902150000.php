@@ -53,6 +53,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20250902150000 extends SimpleMigrationStep {
 	/**
+	 * The options of the facets column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'Pre-computed facetable field configurations for performance optimization',
+	];
+
+	/**
 	 * Add facets column to schemas table for performance optimization
 	 *
 	 * @param IOutput $output Migration output interface
@@ -73,15 +84,7 @@ class Version1Date20250902150000 extends SimpleMigrationStep {
 
 		// Add facets column for pre-computed facet configurations.
 		if ($table->hasColumn('facets') === false) {
-			$table->addColumn(
-				'facets',
-				Types::JSON,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Pre-computed facetable field configurations for performance optimization',
-				]
-			);
+			$table->addColumn('facets', Types::JSON, self::COLUMN_OPTIONS);
 			$output->info(message: 'Added facets column to openregister_schemas table for facet caching');
 		}
 

@@ -120,7 +120,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function applyOrganizationFilter(IQueryBuilder $qb, OrganisationBoundary $boundary): void {
 		$scope = $this->resolveOrganizationScope(
@@ -282,7 +282,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function scopeOf(bool $adminBypassEnabled, OrganisationScopeTable $table): array {
 		// Code acting for an organisation reads that organisation (and its

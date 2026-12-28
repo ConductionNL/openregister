@@ -56,7 +56,7 @@ final class SharedHolderLookup {
 	 *
 	 * @return array<int, string> The holder UUIDs to widen by.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function holdersFor(OrganisationScopeTable $table, array $consumerOrgUuids): array {
 		if ($table->isNamed() === false) {

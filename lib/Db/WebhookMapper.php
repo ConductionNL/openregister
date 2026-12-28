@@ -35,7 +35,6 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -112,8 +111,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * Initializes mapper with database connection and multi-tenancy/RBAC dependencies.
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
-	 * @param IDBConnection                          $db                Database connection
-	 * @param MapperTenancyInterface                 $tenancy           Multi-tenancy and RBAC checks (Core's port)
+	 * @param TenantedTable                          $table             Database connection and the tenancy port (Core's port)
 	 * @param IAppConfig                             $appConfig         App configuration for the multitenancy settings, handed to the port
 	 * @param WebhookInterceptionCacheInterface|null $interceptionCache Interception-flag cache invalidated on webhook CRUD;
 	 *                                                                  null skips invalidation (no cache backend)
@@ -122,16 +120,15 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return void
 	 */
 	public function __construct(
-		IDBConnection $db,
-		MapperTenancyInterface $tenancy,
+		TenantedTable $table,
 		IAppConfig $appConfig,
 		private readonly ?WebhookInterceptionCacheInterface $interceptionCache = null,
 		?SecretAtRest $secrets = null,
 	) {
-		parent::__construct(db: $db, tableName: 'openregister_webhooks', entityClass: Webhook::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_webhooks', entityClass: Webhook::class);
 		$this->secretSeal = new WebhookSecretSeal(secrets: $secrets);
 		// No logger: this mapper never handed the trait one, so the port gets none either.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_webhooks', appConfig: $appConfig);
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_webhooks', appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -311,7 +308,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	#[\Override]
 	public function findOwnedBy(string $uid): array {
@@ -341,7 +338,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return int How many webhooks were disabled.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	#[\Override]
 	public function disableOwnedBy(string $uid): int {
@@ -625,7 +622,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return Webhook
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	#[\Override]
 	public function createOwnedFromArray(array $data, string $owner): Webhook {

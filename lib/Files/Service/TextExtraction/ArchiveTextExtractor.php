@@ -228,12 +228,26 @@ class ArchiveTextExtractor {
 			reading: new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction)
 		);
 
-		if ($listing->stoppedAt() !== null) {
-			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
-		}
+		self::noteStop(listing: $listing, extraction: $extraction);
 
 		return $extraction;
 	}//end extractPath()
+
+	/**
+	 * Record the member the listing stopped at, when a bound stopped it, as not read.
+	 *
+	 * @param ArchiveListing    $listing    The members under the bounds.
+	 * @param ArchiveExtraction $extraction The extraction to note it on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 */
+	private static function noteStop(ArchiveListing $listing, ArchiveExtraction $extraction): void {
+		if ($listing->stoppedAt() !== null) {
+			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
+		}
+	}//end noteStop()
 
 	/**
 	 * The zip archive at a path, opened read-only, or null when it cannot be opened.
