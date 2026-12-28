@@ -32,13 +32,13 @@ use InvalidArgumentException;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
-use OCA\OpenRegister\BackgroundJob\WebhookDeliveryJob;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+use OCA\OpenRegister\Service\Webhook\WebhookDeliveryQueue;
 use OCA\OpenRegister\Service\Webhook\WebhookInterception;
 use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
@@ -52,7 +52,6 @@ use OCP\EventDispatcher\Event;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * WebhookService handles webhook delivery and request interception
@@ -369,58 +368,19 @@ class WebhookService {
 			return;
 		}
 
-		$queued = $this->queueDeliveries(webhooks: $webhooks, event: $event);
-		$this->logDispatch(eventName: $eventName, counts: ['count' => count($webhooks), 'queued' => $queued]);
+		$queue  = $this->deliveryQueue();
+		$queued = $queue->queueDeliveries(webhooks: $webhooks, event: $event, skips: $this->broadcastSkips(...));
+		$queue->logDispatch(eventName: $eventName, counts: ['count' => count($webhooks), 'queued' => $queued]);
 	}//end dispatch()
 
 	/**
-	 * Enqueue the delivery job of each webhook the event is not skipped for.
+	 * The queue of this service's delivery jobs.
 	 *
-	 * Delivery (including the FIRST attempt) is a background job so the
-	 * object-write response never blocks on an external endpoint: with N
-	 * webhooks each up to a 30s timeout, synchronous delivery made write
-	 * latency a function of third-party uptime (async-webhook-delivery /
-	 * ADR-009 Rule 5). WebhookDeliveryJob performs the same delivery + logging.
-	 *
-	 * @param iterable<Webhook> $webhooks The webhooks subscribed to the event.
-	 * @param WebhookEvent      $event    The event name and payload.
-	 *
-	 * @return int The number of jobs queued (skipped and refused ones excluded).
+	 * @return WebhookDeliveryQueue
 	 */
-	private function queueDeliveries(iterable $webhooks, WebhookEvent $event): int {
-		$queued = 0;
-		foreach ($webhooks as $webhook) {
-			if ($this->broadcastSkips(webhook: $webhook, event: $event) === false
-				&& $this->queueDeliveryJob(arguments: $this->deliveryJobArguments(webhook: $webhook, event: $event)) === true
-			) {
-				$queued++;
-			}
-		}
-
-		return $queued;
-	}//end queueDeliveries()
-
-	/**
-	 * Log that an event goes out to its webhooks.
-	 *
-	 * @param string                         $eventName The event class name.
-	 * @param array{count: int, queued: int} $counts    The number of webhooks subscribed to it, and of
-	 *                                                  delivery jobs queued (skipped and refused ones excluded).
-	 *
-	 * @return void
-	 */
-	private function logDispatch(string $eventName, array $counts): void {
-		$this->logger->info(
-			message: '[WebhookService] Dispatching event to webhooks',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'event' => $eventName,
-				'webhook_count' => $counts['count'],
-				'queued' => $counts['queued'],
-			]
-		);
-	}//end logDispatch()
+	private function deliveryQueue(): WebhookDeliveryQueue {
+		return new WebhookDeliveryQueue(jobList: $this->dispatch->jobList, logger: $this->logger);
+	}//end deliveryQueue()
 
 	/**
 	 * Whether a broadcast of this event queues no job for this webhook.
@@ -442,74 +402,6 @@ class WebhookService {
 
 		return $webhook->deliversPerTarget();
 	}//end broadcastSkips()
-
-	/**
-	 * The arguments of the first delivery job of an event to a webhook.
-	 *
-	 * @param Webhook      $webhook The webhook.
-	 * @param WebhookEvent $event   The event name and payload.
-	 *
-	 * @return array{webhook_id: int, event_name: string, payload: array, attempt: int}
-	 */
-	private function deliveryJobArguments(Webhook $webhook, WebhookEvent $event): array {
-		return [
-			'webhook_id' => $webhook->getId(),
-			'event_name' => $event->name,
-			'payload' => $event->payload,
-			'attempt' => 1,
-		];
-	}//end deliveryJobArguments()
-
-	/**
-	 * Queue a delivery job; a refusal by the job list is logged and the delivery is lost.
-	 *
-	 * Nextcloud refuses a job argument over 4000 characters (32 and 33) or 32000
-	 * (34 and later), and the payload is the whole event. The refusal must not
-	 * abort the webhooks after this one, nor surface as an exception in the
-	 * listener (where it is only a log line); the log says which delivery and why.
-	 *
-	 * @param array<string, mixed> $arguments The job arguments (with `target_url` for a per-target delivery).
-	 *
-	 * @return bool True when the job was queued.
-	 *
-	 * @psalm-suppress UnusedReturnValue dispatch() deliberately ignores it: a refusal is already logged by
-	 *                                    logNotQueued() and must not stop the other webhooks; dispatchTo() returns it.
-	 */
-	private function queueDeliveryJob(array $arguments): bool {
-		try {
-			$this->dispatch->jobList->add(WebhookDeliveryJob::class, $arguments);
-		} catch (Throwable $e) {
-			$this->logNotQueued(arguments: $arguments, error: $e);
-			return false;
-		}
-
-		return true;
-	}//end queueDeliveryJob()
-
-	/**
-	 * Log a delivery job the job list refused.
-	 *
-	 * @param array<string, mixed> $arguments The refused job arguments.
-	 * @param Throwable            $error     The refusal.
-	 *
-	 * @return void
-	 */
-	private function logNotQueued(array $arguments, Throwable $error): void {
-		$message = '[WebhookService] A per-target webhook delivery could not be enqueued and was not sent';
-		$context = [
-			'file' => __FILE__,
-			'line' => __LINE__,
-			'webhook_id' => $arguments['webhook_id'],
-			'event' => $arguments['event_name'],
-		];
-		if (isset($arguments['target_url']) === false) {
-			$message = '[WebhookService] A webhook delivery could not be enqueued and was not sent';
-			$context['payload_length'] = strlen((string)json_encode($arguments['payload']));
-		}
-
-		$context['error'] = $error->getMessage();
-		$this->logger->error(message: $message, context: $context);
-	}//end logNotQueued()
 
 	/**
 	 * Enqueue one delivery of an event to a URL the caller names, under a per-target webhook.
@@ -539,9 +431,10 @@ class WebhookService {
 
 		$this->assertSafeWebhookUri(uri: $url, allowPrivate: $this->allowsPrivateTargets(webhook: $webhook));
 
-		$arguments = $this->deliveryJobArguments(webhook: $webhook, event: $event);
+		$queue     = $this->deliveryQueue();
+		$arguments = $queue->deliveryJobArguments(webhook: $webhook, event: $event);
 		$arguments['target_url'] = $url;
-		return $this->queueDeliveryJob(arguments: $arguments);
+		return $queue->queueDeliveryJob(arguments: $arguments);
 	}//end dispatchTo()
 
 	/**
