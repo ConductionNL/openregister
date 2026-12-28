@@ -151,7 +151,9 @@ final class ReportParameters {
 				continue;
 			}
 
+			// An optional parameter without a value leaves the filters that name it out.
 			$this->assertOptional(parameter: $parameter);
+			$bound[$name] = null;
 		}
 
 		return $bound;
@@ -300,12 +302,18 @@ final class ReportParameters {
 	 *
 	 * @return array<mixed, mixed>
 	 *
-	 * @throws InvalidArgumentException When a marker names a parameter without a value.
+	 * @throws InvalidArgumentException When a marker names a parameter the template does not declare.
 	 */
 	private function replace(array $node, array $bound): array {
 		foreach ($node as $key => $value) {
-			if (is_array($value) === true) {
-				$node[$key] = $this->replaceValue(value: $value, bound: $bound);
+			if (is_array($value) === false) {
+				continue;
+			}
+
+			$node[$key] = $this->replaceValue(value: $value, bound: $bound);
+			if ($node[$key] === null) {
+				// The marker of an optional parameter without a value: no filter, rather than a filter on nothing.
+				unset($node[$key]);
 			}
 		}
 
@@ -320,7 +328,7 @@ final class ReportParameters {
 	 *
 	 * @return mixed
 	 *
-	 * @throws InvalidArgumentException When a marker names a parameter without a value.
+	 * @throws InvalidArgumentException When a marker names a parameter the template does not declare.
 	 */
 	private function replaceValue(array $value, array $bound): mixed {
 		if (array_keys($value) !== [self::MARKER]) {
@@ -329,7 +337,7 @@ final class ReportParameters {
 
 		$name = (string)$value[self::MARKER];
 		if (array_key_exists($name, $bound) === false) {
-			throw new InvalidArgumentException(sprintf('Parameter `%s` is used in a filter but has no value or default.', $name));
+			throw new InvalidArgumentException(sprintf('Parameter `%s` is used in a filter but not declared by the template.', $name));
 		}
 
 		return $bound[$name];

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -119,8 +120,7 @@ class AuditReportEngineParityTest extends TestCase {
 		foreach ($register['components']['objects'] as $object) {
 			if (($object['slug'] ?? null) === 'audit') {
 				// Rendered without the optional `user` parameter: no actor filter, as the old report without userId.
-				unset($object['dataSource']['filters']);
-				return $object;
+				return (new ReportParameters())->bind(template: $object, values: []);
 			}
 		}
 
@@ -168,6 +168,10 @@ class AuditReportEngineParityTest extends TestCase {
 		}
 
 		return $data;
+	}
+
+	public function testWithoutTheUserParameterTheTrailIsNotNarrowedToAnActor(): void {
+		$this->assertSame([], self::template()['dataSource']['filters']);
 	}
 
 	public function testTheTotalEqualsTheOldReport(): void {

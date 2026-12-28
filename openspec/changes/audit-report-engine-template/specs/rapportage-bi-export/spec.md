@@ -17,3 +17,11 @@ OpenRegister MUST ship a report template with slug `audit` and app `openregister
 - GIVEN openregister main after this change
 - WHEN the tree is searched for `AuditReportController`, `AuditReport`, `AuditReportFile` and `AuditReportServices`
 - THEN they no longer exist, the route `/api/reports/audit` is removed or answers from the engine render, and gate-119's count for the app is not higher
+
+### Requirement: An optional parameter without a value leaves its filter out
+When a template is rendered without a value for an optional parameter that has no default, a filter whose value is that parameter's marker (`{"$param": "<name>"}`) MUST be left out, so the render is not narrowed by it. A marker naming a parameter the template does not declare MUST still be refused with 400.
+
+#### Scenario: The audit template without a user
+- GIVEN the template `audit`, whose `user` filter is the marker of the optional parameter `user`
+- WHEN it is rendered without `user`, or with an empty `user`
+- THEN the trail is not narrowed to an actor, as the old report without `userId`

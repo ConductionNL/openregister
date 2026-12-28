@@ -30,5 +30,8 @@ Each is a difference the parity test names explicitly, not an accident.
 ## Engine support
 The entry list and the top ten come from change `report-audit-trail-entries` (story 20721): an `entries` section on the audit trail source and `limit` on a grouped section. `AuditReportEngineParityTest` renders the shipped template and the old `AuditReport` over one fixture and finds the same total, the same count per action, the same top ten in the same order and the same entry rows.
 
+## Parameters
+An optional parameter without a value or default used to make a render fail as soon as a filter named it. The template's `user` parameter is optional, so `ReportParameters` now leaves such a filter out instead: no user means no actor filter, as in the old report.
+
 ## Not in this change
 The content report (`ContentReportService`) and report removal (`ReportRemoval`), which are separate reports.

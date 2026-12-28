@@ -60,6 +60,24 @@ final class ReportParametersTest extends TestCase {
 		$this->assertSame('{"$ne":"x"}', $bound['dataSource']['filters']['type']);
 	}
 
+	public function testAnOptionalParameterWithoutAValueLeavesItsFilterOut(): void {
+		$template = [
+			'parameters' => [['name' => 'user', 'type' => 'string', 'required' => false]],
+			'dataSource' => ['type' => 'auditTrail', 'filters' => ['user' => ['$param' => 'user'], 'action' => 'update']],
+			'sections'   => [['type' => 'total', 'filters' => ['nested' => ['by' => ['$param' => 'user']]]]],
+		];
+
+		$unset = (new ReportParameters())->bind(template: $template, values: []);
+		$this->assertSame(['action' => 'update'], $unset['dataSource']['filters']);
+		$this->assertSame(['nested' => []], $unset['sections'][0]['filters']);
+
+		$empty = (new ReportParameters())->bind(template: $template, values: ['user' => '']);
+		$this->assertSame(['action' => 'update'], $empty['dataSource']['filters']);
+
+		$set = (new ReportParameters())->bind(template: $template, values: ['user' => 'ann']);
+		$this->assertSame(['user' => 'ann', 'action' => 'update'], $set['dataSource']['filters']);
+	}
+
 	public function testATemplateWithoutParametersIsReturnedAsIs(): void {
 		$template = ['sections' => [['type' => 'total', 'filters' => ['a' => 1]]]];
 
