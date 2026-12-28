@@ -558,6 +558,33 @@ class TaskMapper extends QBMapper {
 	}//end findOpenByRunUuid()
 
 	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * Reads the `(kind, is_terminal)` index. A caller that must revisit every
+	 * open task of its own kind, outside any one person's inbox (an app that
+	 * refreshes the candidates of its decisions after a role handover), asks
+	 * this instead of paging inboxes.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return; floored at one.
+	 *
+	 * @return array<int, Task> The open tasks, ascending by id.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function findOpenByKind(string $kind, int $limit): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('kind', $qb->createNamedParameter($kind)))
+			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
+			->orderBy('id', 'ASC')
+			->setMaxResults(max(1, $limit));
+
+		return $this->findEntities(query: $qb);
+	}//end findOpenByKind()
+
+	/**
 	 * One page of a person's open tasks, in id order after a watermark.
 	 *
 	 * Reads the `(assignee, is_terminal, due_at)` index; the substitution job
