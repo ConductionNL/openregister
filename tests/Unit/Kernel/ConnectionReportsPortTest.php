@@ -45,8 +45,8 @@ class ConnectionReportsPortTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegrationsBindsThePortToTheReporter(): void {
-		$this->assertSame(expected: ConnectionReporter::class, actual: IntegrationWiring::BINDINGS[ConnectionReportsInterface::class]);
-		$this->assertSame(expected: ConnectionReporter::class, actual: IntegrationWiring::BINDINGS[ConnectionReporterInterface::class]);
+		$this->assertSame(expected: ConnectionReporter::class, actual: IntegrationWiring::bindings()[ConnectionReportsInterface::class]);
+		$this->assertSame(expected: ConnectionReporter::class, actual: IntegrationWiring::bindings()[ConnectionReporterInterface::class]);
 	}//end testIntegrationsBindsThePortToTheReporter()
 
 	/**
