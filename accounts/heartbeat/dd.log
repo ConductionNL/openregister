@@ -2207,3 +2207,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T17:38:38Z dd-8 run-end 36m reason:other: review queue empty and priority PRs claimed by siblings; cleanup slices until the time was used stories:ConductionNL/openregister#17037,ConductionNL/openregister#18065
 2026-12-28T17:42:04Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:49:04Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:09:55Z dd-4 end ConductionNL/openregister#20721 built, PR #20810 open; reviewed and approved #20614 and #20803; #17186 built on its branch (stacked on #20810), PR and progress comment refused by the session safety check
+- 2026-12-28T18:09:55Z dd-4 run-end 34m reason:other: PR for #17186 refused by safety check stories:ConductionNL/openregister#20721,ConductionNL/openregister#17186
