@@ -74,28 +74,26 @@ class Version1Date20261116230000 extends TargetedMigrationStep {
 
 		$table = $schema->getTable(self::TABLE);
 		foreach (self::COLUMNS as $column) {
-			$this->addMetricColumn(table: $table, column: $column, output: $output);
+			$output->info($this->addMetricColumn(table: $table, column: $column));
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
 
 	/**
-	 * Add one request metric column, or say it is already there.
+	 * Add one request metric column unless it is already there.
 	 *
-	 * @param object  $table  The table being changed (ITable or Doctrine Table).
-	 * @param string  $column The column.
-	 * @param IOutput $output The migration output.
+	 * @param object $table  The table being changed (ITable or Doctrine Table).
+	 * @param string $column The column.
 	 *
-	 * @return void
+	 * @return string The line to log.
 	 */
-	private function addMetricColumn(object $table, string $column, IOutput $output): void {
+	private function addMetricColumn(object $table, string $column): string {
 		if ($table->hasColumn($column) === true) {
-			$output->info($column . ' already present on ' . self::TABLE . '; nothing to do.');
-			return;
+			return $column . ' already present on ' . self::TABLE . '; nothing to do.';
 		}
 
 		$table->addColumn($column, Types::BIGINT, ['notnull' => false, 'default' => null]);
-		$output->info('Added ' . $column . ' on ' . self::TABLE . ' for the request metrics.');
+		return 'Added ' . $column . ' on ' . self::TABLE . ' for the request metrics.';
 	}//end addMetricColumn()
 }//end class
