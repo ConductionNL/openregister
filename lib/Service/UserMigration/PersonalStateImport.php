@@ -116,7 +116,23 @@ final class PersonalStateImport {
 	private static function reportSkipped(IImportSource $source, ImportReport $report): void {
 		self::reportRecents(recents: count(self::listIn(source: $source, path: PersonalStateMigrator::RECENTS)), report: $report);
 
-		foreach (self::listIn(source: $source, path: PersonalStateMigrator::FEED_TOKENS) as $token) {
+		self::reportFeedTokens(tokens: self::listIn(source: $source, path: PersonalStateMigrator::FEED_TOKENS), report: $report);
+
+		$notes = count(self::listIn(source: $source, path: PersonalStateMigrator::NOTES));
+		$archived = ($notes + count(self::listIn(source: $source, path: PersonalStateMigrator::TIMELINE)));
+		self::reportArchived(archived: $archived, report: $report);
+	}//end reportSkipped()
+
+	/**
+	 * Report the calendar feed tokens the export lists, which are never migrated.
+	 *
+	 * @param list<array<string, mixed>> $tokens The tokens from the export.
+	 * @param ImportReport               $report The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportFeedTokens(array $tokens, ImportReport $report): void {
+		foreach ($tokens as $token) {
 			$label = ($token['label'] ?? '');
 			if (is_scalar($label) === false) {
 				$label = '';
@@ -127,11 +143,7 @@ final class PersonalStateImport {
 				reason: 'a token is not migrated; create a new one on this instance'
 			);
 		}
-
-		$notes = count(self::listIn(source: $source, path: PersonalStateMigrator::NOTES));
-		$archived = ($notes + count(self::listIn(source: $source, path: PersonalStateMigrator::TIMELINE)));
-		self::reportArchived(archived: $archived, report: $report);
-	}//end reportSkipped()
+	}//end reportFeedTokens()
 
 	/**
 	 * Report the recently opened objects the export lists, which are not restored.
