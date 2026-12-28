@@ -2177,7 +2177,7 @@ class ObjectsController extends Controller implements
 	private function paginateMagicResults(array $listing, int $rowsOnPage): array {
 		$query = $listing['query'];
 		$limit = (int)($query['_limit'] ?? 20);
-		$total = $this->totalFromShortPage(query: $query, limit: $limit, rowsOnPage: $rowsOnPage);
+		$total = $this->totalFromShortPage(query: $query, rowsOnPage: $rowsOnPage);
 		if ($total === null || $this->wantsListingTotal(params: $listing['params']) === false) {
 			$total = $this->countMagicTotal(listing: $listing);
 		}
@@ -2211,8 +2211,7 @@ class ObjectsController extends Controller implements
 	 * A full page may have more rows behind it, and an empty page past the
 	 * first may lie beyond the end, so both are counted by the caller.
 	 *
-	 * @param array $query      The search query.
-	 * @param int   $limit      The page size.
+	 * @param array $query      The search query; its `_limit` is the page size (20 when absent).
 	 * @param int   $rowsOnPage The number of rows the page query returned.
 	 *
 	 * @psalm-param array<string, mixed> $query
@@ -2221,7 +2220,8 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	private function totalFromShortPage(array $query, int $limit, int $rowsOnPage): ?int {
+	private function totalFromShortPage(array $query, int $rowsOnPage): ?int {
+		$limit = (int)($query['_limit'] ?? 20);
 		if ($this->isShortPage(limit: $limit, rowsOnPage: $rowsOnPage) === false) {
 			return null;
 		}
@@ -4773,7 +4773,7 @@ class ObjectsController extends Controller implements
 		$id = $this->sampleIdParam();
 
 		$ref = new ObjectRef(register: $register, schema: $schema, id: (string)$id);
-		$refusal = $this->sampleRefusal(ref: $ref, schemaEntity: $resolved['schemaEntity'], update: $id !== null);
+		$refusal = $this->sampleRefusal(ref: $ref, schemaEntity: $resolved['schemaEntity']);
 
 		return $refusal ?? $this->sampleVerdict(resolved: $resolved, objectService: $objectService);
 	}//end validateSample()
@@ -4817,16 +4817,17 @@ class ObjectsController extends Controller implements
 	/**
 	 * Why the caller may not ask for a verdict on this sample, or null when they may.
 	 *
+	 * The sample updates an object when the reference names one (its id is not empty).
+	 *
 	 * @param ObjectRef $ref          The register, schema and, on an update, the object.
 	 * @param mixed     $schemaEntity The resolved schema.
-	 * @param bool      $update       Whether the sample updates an object.
 	 *
 	 * @return JSONResponse|null 404 for an object the caller cannot read, 403 without the right, or null.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
-	private function sampleRefusal(ObjectRef $ref, mixed $schemaEntity, bool $update): ?JSONResponse {
-		if ($update === false) {
+	private function sampleRefusal(ObjectRef $ref, mixed $schemaEntity): ?JSONResponse {
+		if ($ref->id === '') {
 			$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 			return self::sampleCreateRefusal(permissions: $permissions, schemaEntity: $schemaEntity);
 		}
