@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Import\BaseImportRun;
 /**
  * How a whole-base import runs and is rolled back.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewBaseRunning {
 	/**
@@ -37,7 +37,7 @@ final class ImportPreviewBaseRunning {
 	 * @param BaseImportRun|null      $baseRun      Queues a confirmed whole-base import.
 	 * @param BaseImportRollback|null $baseRollback Rolls a whole-base import back.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ?BaseImportRun $baseRun = null,

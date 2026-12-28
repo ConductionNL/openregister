@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
@@ -97,7 +98,7 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 			->willReturn(3);
 		$outcome = $this->outcome();
 
-		$changed = $this->move()->rewriteReferences(register: $this->registers[0], copy: self::copy(), outcome: $outcome);
+		$changed = $this->move()->rewriteReferences(move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome), copy: self::copy());
 
 		$this->assertSame(3, $changed);
 		$this->assertFalse($outcome->isRefused());
@@ -123,7 +124,7 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 		$this->objects->method('rewrite')->willThrowException(new RuntimeException('the object table is locked'));
 		$outcome = $this->outcome();
 
-		$changed = $this->move()->rewriteReferences(register: $this->registers[0], copy: self::copy(), outcome: $outcome);
+		$changed = $this->move()->rewriteReferences(move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome), copy: self::copy());
 
 		$this->assertSame(0, $changed);
 		$this->assertSame(DocumentMoveOutcome::REFUSED, $outcome->state);
@@ -138,7 +139,7 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 		$this->objects->method('rewrite')->willReturn(1);
 		$outcome = $this->outcome();
 
-		$changed = $this->move()->rewriteReferences(register: $this->registers[0], copy: self::copy(), outcome: $outcome);
+		$changed = $this->move()->rewriteReferences(move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome), copy: self::copy());
 
 		$this->assertSame(1, $changed);
 		$this->assertFalse($outcome->isRefused());
@@ -151,9 +152,8 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 		$outcome = $this->outcome();
 
 		$changed = $this->move()->rewriteReferences(
-			register: $this->registers[0],
-			copy: ['moved' => [], 'kinds' => [], 'withoutVersions' => []],
-			outcome: $outcome
+			move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome),
+			copy: ['moved' => [], 'kinds' => [], 'withoutVersions' => []]
 		);
 
 		$this->assertSame(0, $changed);

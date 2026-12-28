@@ -85,32 +85,23 @@ final class IntegrationProviderCalls {
 	 * ({@see DeclaresListExtraKeys}) gets exactly those passed through,
 	 * unchanged, next to the envelope; every other key is dropped.
 	 *
-	 * @param IntegrationProvider $provider        The provider that lists them.
-	 * @param ObjectRef            $ref             The object listed for.
-	 * @param string               $integrationId   The leaf being listed.
-	 * @param array<string, mixed> $filters         Filter and pagination params of the request.
-	 * @param ObjectEntity|null    $object          The resolved object, for the timeline filter.
-	 * @param string|null          $visibilityParam The `visibility` query parameter, when it is a string.
+	 * `$call` holds `ref` (the object listed for), `integrationId` (the leaf being listed), `filters` (the
+	 * request's filter and pagination params), `object` (the resolved object, for the timeline filter) and
+	 * `requested` (the `visibility` query parameter when it is a string).
+	 *
+	 * @param IntegrationProvider  $provider The provider that lists them.
+	 * @param array<string, mixed> $call     The object, the leaf, the filters, the resolved object and the visibility.
+	 *
+	 * @psalm-param array{ref: ObjectRef, integrationId: string, filters: array<string, mixed>, object: ObjectEntity|null, requested: string|null} $call
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor}` envelope, plus any declared extra keys.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-an-integration-may-declare-extra-top-level-keys-of-its-list-answer
 	 */
-	public function list(
-		IntegrationProvider $provider,
-		ObjectRef $ref,
-		string $integrationId,
-		array $filters,
-		?ObjectEntity $object,
-		?string $visibilityParam
-	): array {
-		$rows = $this->invoker->list($provider, $ref, $filters);
-		$envelope = PaginatedResults::envelope(
-			$this->withTimelineVisibility(
-				rows: $rows,
-				viewer: ['integrationId' => $integrationId, 'object' => $object, 'requested' => $visibilityParam]
-			)
-		);
+	public function list(IntegrationProvider $provider, array $call): array {
+		$rows     = $this->invoker->list($provider, $call['ref'], $call['filters']);
+		$viewer   = ['integrationId' => $call['integrationId'], 'object' => $call['object'], 'requested' => $call['requested']];
+		$envelope = PaginatedResults::envelope($this->withTimelineVisibility(rows: $rows, viewer: $viewer));
 
 		return array_merge($envelope, $this->declaredExtras(provider: $provider, rows: $rows));
 	}//end list()
@@ -146,7 +137,7 @@ final class IntegrationProviderCalls {
 	 *
 	 * @return array<int,mixed> The rows the caller may see.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	private function withTimelineVisibility(array $rows, array $viewer): array {
 		if ($this->visibility->isTimelineIntegration(integrationId: $viewer['integrationId']) === false) {
@@ -208,25 +199,27 @@ final class IntegrationProviderCalls {
 	/**
 	 * Run the provider's create once per Idempotency-Key: a repeated key gets the remembered answer.
 	 *
-	 * @param IntegrationProvider $provider      The resolved provider.
-	 * @param string               $integrationId Integration id.
-	 * @param ObjectRef            $ref           The object.
-	 * @param array<string, mixed> $payload       The create payload.
-	 * @param string               $key           The Idempotency-Key header, empty when none was sent.
+	 * @param IntegrationProvider                                                     $provider The resolved provider.
+	 * @param array{integrationId: string, ref: ObjectRef, payload: array, key: string} $call     The integration, the object,
+	 *                                                                                           the create payload and the
+	 *                                                                                           Idempotency-Key (empty when
+	 *                                                                                           none was sent).
 	 *
 	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function create(IntegrationProvider $provider, string $integrationId, ObjectRef $ref, array $payload, string $key): array {
+	public function create(IntegrationProvider $provider, array $call): array {
+		$request = new IntegrationCreateRequest(
+			key: $call['key'],
+			integrationId: $call['integrationId'],
+			object: $call['ref'],
+			payload: $call['payload']
+		);
+
 		return $this->idempotency->run(
-			request: new IntegrationCreateRequest(
-				key: $key,
-				integrationId: $integrationId,
-				object: $ref,
-				payload: $payload
-			),
-			create: fn (): array => $this->invoker->create($provider, $ref, $payload)
+			request: $request,
+			create: fn (): array => $this->invoker->create($provider, $request->object, $request->payload)
 		);
 	}//end create()
 }//end class

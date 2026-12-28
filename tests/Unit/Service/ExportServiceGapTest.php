@@ -56,7 +56,8 @@ class ExportServiceGapTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			)
 		);
 	}

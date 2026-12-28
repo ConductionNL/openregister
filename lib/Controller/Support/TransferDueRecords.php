@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\RetentionServiceInterface;
 /**
  * The records due for transfer and those already on an active transfer list.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferDueRecords {
 	/**
@@ -37,7 +37,7 @@ final class TransferDueRecords {
 	 * @param RetentionServiceInterface|null $retention   Finds the records due for transfer.
 	 * @param TransferListRunInterface|null  $transferRun Names the records already on an active transfer list.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly ?RetentionServiceInterface $retention = null,

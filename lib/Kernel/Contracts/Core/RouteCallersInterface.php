@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * A schema change notice (Core) shows and tells the callers of a schema's routes; the
  * platform keeps the caller record and binds its answer in its own wiring.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+ * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
  */
 interface RouteCallersInterface {
 
@@ -34,7 +34,7 @@ interface RouteCallersInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function isRecording(): bool;
 
@@ -46,7 +46,7 @@ interface RouteCallersInterface {
 	 *
 	 * @return array<int, array{principal: string, calls: int, lastSeen: string|null}> The callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function callersOf(RouteCallWindow $window, int $limit): array;
 
@@ -57,7 +57,7 @@ interface RouteCallersInterface {
 	 *
 	 * @return int The number of distinct principals.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function countCallersOf(RouteCallWindow $window): int;
 }//end interface

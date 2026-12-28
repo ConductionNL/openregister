@@ -33,17 +33,16 @@ use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
  */
 interface TenancyUserOrganisationsInterface {
 	/**
-	 * The organisations of the current user.
+	 * The organisations of the current user, from the request cache when it holds them.
 	 *
-	 * @param bool $_useCache Whether to use the session cache.
+	 * The implementing service keeps its own cache flag for its internal
+	 * re-read; a caller of this contract never bypasses the cache.
 	 *
 	 * @return OrganisationInterface[] The user's organisations.
 	 *
 	 * @psalm-return list<OrganisationInterface>
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag mirrors the implementing service.
-	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function getUserOrganisations(bool $_useCache = true): array;
+	public function getUserOrganisations(): array;
 }//end interface

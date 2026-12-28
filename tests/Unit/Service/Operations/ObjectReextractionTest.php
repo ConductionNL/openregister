@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ObjectReextraction;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -36,10 +37,12 @@ final class ObjectReextractionTest extends TestCase {
 	public function testTheObjectIsForcedThenEveryAttachedFile(): void {
 		$extractor = $this->createMock(TextExtractionServiceInterface::class);
 		$files = $this->createMock(ObjectFileRecordsInterface::class);
+		$objects = $this->createMock(ObjectTextReextractorInterface::class);
 		$calls = [];
-		$extractor->expects($this->once())->method('extractObject')
-			->willReturnCallback(function (int $objectId, bool $forceReExtract) use (&$calls): void {
-				$calls[] = ['object', $objectId, $forceReExtract];
+		$extractor->expects($this->never())->method('extractObject');
+		$objects->expects($this->once())->method('reextractObject')
+			->willReturnCallback(function (int $objectId) use (&$calls): void {
+				$calls[] = ['object', $objectId];
 			});
 		$files->expects($this->once())->method('getFileIdsForObjects')->with(['u-1'])->willReturn(['u-1' => ['7', 9]]);
 		$extractor->expects($this->exactly(2))->method('reextractFile')
@@ -47,28 +50,30 @@ final class ObjectReextractionTest extends TestCase {
 				$calls[] = ['file', $fileId];
 			});
 
-		(new ObjectReextraction($extractor, $files))->reextract(object: $this->object());
+		(new ObjectReextraction($extractor, $files, $objects))->reextract(object: $this->object());
 
-		$this->assertSame([['object', 42, true], ['file', 7], ['file', 9]], $calls);
+		$this->assertSame([['object', 42], ['file', 7], ['file', 9]], $calls);
 	}
 
 	public function testAnObjectWithoutFilesReextractsOnlyItself(): void {
 		$extractor = $this->createMock(TextExtractionServiceInterface::class);
 		$files = $this->createMock(ObjectFileRecordsInterface::class);
-		$extractor->expects($this->once())->method('extractObject');
+		$objects = $this->createMock(ObjectTextReextractorInterface::class);
+		$objects->expects($this->once())->method('reextractObject');
 		$files->method('getFileIdsForObjects')->willReturn([]);
 		$extractor->expects($this->never())->method('reextractFile');
 
-		(new ObjectReextraction($extractor, $files))->reextract(object: $this->object());
+		(new ObjectReextraction($extractor, $files, $objects))->reextract(object: $this->object());
 	}
 
 	public function testAFailedExtractionIsPassedOn(): void {
 		$extractor = $this->createMock(TextExtractionServiceInterface::class);
-		$extractor->method('extractObject')->willThrowException(new RuntimeException('no text'));
 		$files = $this->createMock(ObjectFileRecordsInterface::class);
+		$objects = $this->createMock(ObjectTextReextractorInterface::class);
+		$objects->method('reextractObject')->willThrowException(new RuntimeException('no text'));
 		$files->expects($this->never())->method('getFileIdsForObjects');
 
 		$this->expectExceptionMessage('no text');
-		(new ObjectReextraction($extractor, $files))->reextract(object: $this->object());
+		(new ObjectReextraction($extractor, $files, $objects))->reextract(object: $this->object());
 	}
 }

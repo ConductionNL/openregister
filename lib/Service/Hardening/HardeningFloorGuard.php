@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ class HardeningFloorGuard {
 	 *
 	 * @throws HardeningFloorException When the value would weaken the control.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
@@ -106,7 +106,7 @@ class HardeningFloorGuard {
 	 *
 	 * @throws HardeningFloorException When the floor would be weaker than the baseline.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument

@@ -86,37 +86,6 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	}//end getDescription()
 
 	/**
-	 * The function definitions, one row each: [name, subject, action,
-	 * description, [parameter => [type, description]], required], expanded
-	 * by {@see ToolFunctionTable::expand()}.
-	 *
-	 * @var array<int, array<int, mixed>>
-	 */
-	protected const FUNCTIONS = [
-		['list_applications', 'application', 'list', 'List all accessible applications with basic information.', [
-			'limit' => ['integer', 'Maximum number of results to return (default: 50)'],
-			'offset' => ['integer', 'Number of results to skip for pagination (default: 0)'],
-		], []],
-		['get_application', 'application', 'get', 'Get detailed application information by UUID.', [
-			'uuid' => ['string', 'UUID of the application to retrieve'],
-		], ['uuid']],
-		['create_application', 'application', 'create', 'Create a new application with unique name.', [
-			'name' => ['string', 'Name of the application (required)'],
-			'description' => ['string', 'Description of what the application does'],
-			'domain' => ['string', 'Domain or URL where the application is hosted'],
-		], ['name']],
-		['update_application', 'application', 'update', 'Update application (owner/update permission required). Provide UUID and fields to update.', [
-			'uuid' => ['string', 'UUID of the application to update'],
-			'name' => ['string', 'New name for the application'],
-			'description' => ['string', 'New description'],
-			'domain' => ['string', 'New domain or URL'],
-		], ['uuid']],
-		['delete_application', 'application', 'delete', 'Permanently delete application (owner/delete permission required). Cannot be undone.', [
-			'uuid' => ['string', 'UUID of the application to delete'],
-		], ['uuid']],
-	];
-
-	/**
 	 * List applications
 	 *
 	 * @param int $limit Maximum number of results (default: 50)

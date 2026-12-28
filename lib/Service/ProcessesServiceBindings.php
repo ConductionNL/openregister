@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
@@ -400,6 +402,7 @@ final class ProcessesServiceBindings {
 		AggregateReferenceResolverInterface::class       => AggregateReferenceResolver::class,
 		AppointmentAttendeeServiceInterface::class       => AppointmentAttendeeService::class,
 		FlowRunSubjectsInterface::class                  => FlowRunSubjects::class,
+		RegisterFlowWriteThroughInterface::class         => RegisterFlowWriteThroughListener::class,
 		FlowDryRunServiceInterface::class                => FlowDryRunService::class,
 		FlowPublishedGraphInterface::class               => FlowPublishedGraph::class,
 		WorkingCalendarInterface::class                  => WorkingCalendar::class,

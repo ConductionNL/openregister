@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Service\Audit;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UsedAccessLink;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 
@@ -44,10 +44,10 @@ final class AccessLinkUseRecorder implements AccessLinkUseRecorderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrail The trail, which owns the hash chain.
+	 * @param EventRecorderInterface $auditTrail The trail, which owns the hash chain.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly EventRecorderInterface $auditTrail,
 	) {
 	}//end __construct()
 
