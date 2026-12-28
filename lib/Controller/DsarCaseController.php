@@ -60,7 +60,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use DateTimeImmutable;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -136,6 +136,13 @@ class DsarCaseController extends Controller {
 	private readonly DsarPolicyPackResolverInterface $packResolver;
 
 	/**
+	 * Parses the request's received date.
+	 *
+	 * @var DateTimeNormalizerInterface
+	 */
+	private readonly DateTimeNormalizerInterface $dates;
+
+	/**
 	 * Identity-verify seam registry (pack-selector-driven, fail-closed).
 	 *
 	 * @var IdentityVerifyRegistryInterface
@@ -171,6 +178,7 @@ class DsarCaseController extends Controller {
 		$this->redactionService = $services->disclosure->redactionService;
 		$this->bundleService = $services->disclosure->bundleService;
 		$this->packResolver = $services->disclosure->packResolver;
+		$this->dates = $services->dates;
 
 	}//end __construct()
 
@@ -265,9 +273,8 @@ class DsarCaseController extends Controller {
 			return $body;
 		}
 
-		try {
-			$received = new DateTimeImmutable($receivedAt);
-		} catch (Throwable) {
+		$received = $this->dates->normalize(value: $receivedAt);
+		if ($received === null) {
 			return $body;
 		}
 

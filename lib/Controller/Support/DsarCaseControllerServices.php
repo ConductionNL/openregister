@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+
 /**
  * The service bundles of the dsar case API.
  *
@@ -35,6 +37,7 @@ final class DsarCaseControllerServices {
 	 * @param DsarCaseDisclosure $disclosure The disclosure bundle.
 	 * @param DsarCaseRegistries $registries The registries bundle.
 	 * @param DsarCasePlatform   $platform   The platform bundle.
+	 * @param DateTimeNormalizerInterface $dates Parses the request's received date.
 	 *
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
@@ -43,6 +46,7 @@ final class DsarCaseControllerServices {
 		public readonly DsarCaseDisclosure $disclosure,
 		public readonly DsarCaseRegistries $registries,
 		public readonly DsarCasePlatform $platform,
+		public readonly DateTimeNormalizerInterface $dates,
 	) {
 	}//end __construct()
 }//end class
