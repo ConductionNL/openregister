@@ -40,3 +40,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T11:28:56Z bb-3 end ConductionNL/versioniq#1207 PR #1352 (AlertText test); re-approved openregister#17222
 - 2026-12-28T11:28:56Z bb-3 run-end 35m reason:other: hermiq BudgetScopes test written and passing locally but its commit/push/PR call was refused by the session safety check, not retried stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604
 2026-12-28T12:56:38Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:57:58Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:32:25Z bb-3 end ConductionNL/pipelinq#5693 reviews: approved pipelinq#5693, openregister#20956, integriq#5766, pipelinq#5895; partial review openregister#17546 (parser files belong to #17541/#17536)
+- 2026-12-28T20:32:25Z bb-3 run-end 43m reason:other: review queue drained (other workers held every remaining PR) and every integriq refactoring slice lock was held by siblings; no story built stories:ConductionNL/pipelinq#5693,ConductionNL/openregister#20956,ConductionNL/integriq#5766,ConductionNL/pipelinq#5895
