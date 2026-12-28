@@ -1188,6 +1188,7 @@ pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
 2026-12-28T06:43:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:51:14Z bb-1 run-end 15m reason:other: review queue claimed by others, own stories waiting on open PRs (nextcloud-vue#3719, portaliq#5720), assigned stories contended; no code built stories:ConductionNL/pipelinq#5616,ConductionNL/portaliq#5354,ConductionNL/versioniq#1207
 2026-12-28T06:50:05Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:08:53Z bb-8 end ConductionNL/integriq#5658 PR #5667 fixes composer audit (xmlseclibs 5.0.3), check:specs, schema-l10n, canary golden and stub, Newman URL check; sig-floor blocked on ConductionNL/.github#1299 (QUESTION to Ruben)
 2026-12-28T07:08:53Z bb-8 end ConductionNL/integriq#5668 six refactor slices into feature/refactoring: #5669 #5670 #5672 #5673 #5674 #5675
 - 2026-12-28T07:08:53Z bb-8 run-end 37m reason:other: next slice (FilePartRules) would not fit cleanly before the 45-minute mark; progress comments posted stories:ConductionNL/integriq#5658,ConductionNL/.github#1299,ConductionNL/integriq#5668,ConductionNL/stackiq#3158,ConductionNL/shillinq#4860
