@@ -824,3 +824,21 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T12:43:47Z cc-5 end ConductionNL/keepiq#2458 slice RotationRaise test up as keepiq#2815
 - 2026-12-28T12:43:47Z cc-5 run-end 35m reason:other: review queue empty, learniq/keepiq slice claims initially failed on a stale shallow state clone (depth 50 diverged), fixed mid-run; one slice PR opened stories:ConductionNL/keepiq#2458
 2026-12-28T12:54:07Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:01:25Z cc-7 end ConductionNL/integriq#5687 PRs #5707 (PHPUnit: stale JiraTempoSyncJob test, info.xml read) and #5708 (gate-46 slugs) into feature/test-coverage; claim kept
+2026-12-28T13:01:25Z cc-7 end ConductionNL/launchpad#5020 closed: promotion #4755 merged as 4b4e13f6
+2026-12-28T13:01:25Z cc-7 end ConductionNL/learniq#3614 six coverage slices #3954 #3958 #3959 #3960 #3961 #3962 (53 to 45 uncovered once merged); claim released
+2026-12-28T13:01:25Z cc-7 end ConductionNL/planninq#1874 fixes #1880 #1881 approved, waiting for merge round; claim kept
+2026-12-28T13:01:25Z cc-7 end reviews: approved openregister#20493, stackiq#3478, stackiq#3482
+- 2026-12-28T13:01:25Z cc-7 run-end 42m reason:other: 45-minute budget reached stories:ConductionNL/integriq#5687,ConductionNL/launchpad#5020,ConductionNL/learniq#3614,ConductionNL/planninq#1874
+- 2026-12-28T13:08:58Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:11:07Z cc-8 end ConductionNL/portaliq#5339 reviewed and fixed #5749 (FIXED, handed back), rendered ticket list and ticket page en/nl at 1440 and 390, all English; claim kept until #5749 merges
+- 2026-12-28T13:11:07Z cc-8 run-end 42m reason:other: render task done, story waits on #5749 merge stories:ConductionNL/portaliq#5339,ConductionNL/portaliq#5749
+2026-12-28T13:16:19Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:18:44Z cc-2 end ConductionNL/.github#1304 openregister#20563 up (bare-PR links via branch name), 15 stories linked, 8 nothing-to-read linked; approved pipelinq#5944 and stackiq#3192
+- 2026-12-28T13:18:44Z cc-2 run-end 38m reason:other: ladder worked down to coverage slices, review queue and slice locks held by siblings stories:ConductionNL/.github#1304
+- 2026-12-28T13:16:33Z cc-5 end ConductionNL/integriq#5710,ConductionNL/planninq#1895 reviewed and approved
+- 2026-12-28T13:16:33Z cc-5 run-end 12m reason:other: stopped early by choice after two reviews; review queue empty, no cleanup slice started stories:ConductionNL/integriq#5710,ConductionNL/planninq#1895
+- 2026-12-28T13:22:30Z cc-3 run-end 30m reason:other: slices locked by siblings; shillinq#4891 built by bb-8 meanwhile stories:ConductionNL/learniq#3614
+2026-12-28T13:22:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:26:34Z cc-6 start (reclone)
+2026-12-28T13:29:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
