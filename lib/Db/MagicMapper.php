@@ -9199,18 +9199,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// A table without any row holds no deleted row for anyone: it is not counted.
 		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
 		foreach ($this->tablesWithRows(tables: $tables) as $info) {
-			try {
-				$total += $this->countDeletedInTable(
-					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
-					filter: $filter
-				);
-			} catch (\Exception $e) {
-				continue;
-			}
-		}//end foreach
+			$total += $this->countDeletedOrNone(
+				scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
+				filter: $filter
+			);
+		}
 
 		return $total;
 	}//end countDeletedAcrossAllMagicTables()
+
+	/**
+	 * The soft-deleted objects of one table the caller may read, or 0 when the table cannot be counted.
+	 *
+	 * A table that fails its count is passed by, so one broken table does not hide the trash of the others.
+	 *
+	 * @param DeletedScanTable $scan   The table and the access checks to apply.
+	 * @param DeletedFilter    $filter The trash filter.
+	 *
+	 * @return int The count.
+	 */
+	private function countDeletedOrNone(DeletedScanTable $scan, DeletedFilter $filter): int {
+		try {
+			return $this->countDeletedInTable(scan: $scan, filter: $filter);
+		} catch (\Exception $e) {
+			return 0;
+		}
+	}//end countDeletedOrNone()
 
 	/**
 	 * How many soft-deleted objects the caller may read, in all and since each given moment, from one walk.
@@ -14100,12 +14114,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$defer  = $this->takeDeferNextAnnouncement();
 		$target = $this->insertTargetOf(insert: $insert, table: $table);
 
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectIn(
-			table: $target,
-			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
-		);
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
+		$insertedEntity = $this->insertRow(insert: $insert, target: $target);
 
 		// A created-event listener may write this same object (an on-create step),
 		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
@@ -14117,6 +14126,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $insertedEntity;
 	}//end insertWith()
+
+	/**
+	 * Write the insert's row to its table, with events on, between the `mm:pre` and `mm:DB-INSERT` write phases.
+	 *
+	 * @param MagicObjectInsert $insert The insert request.
+	 * @param RegisterSchema    $target The register and schema it writes to.
+	 *
+	 * @return ObjectEntity The inserted entity.
+	 */
+	private function insertRow(MagicObjectInsert $insert, RegisterSchema $target): ObjectEntity {
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
+		$insertedEntity = $this->insertObjectIn(
+			table: $target,
+			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
+		);
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
+
+		return $insertedEntity;
+	}//end insertRow()
 
 	/**
 	 * The register and schema an insert writes to: the given table, else the entity's own.
