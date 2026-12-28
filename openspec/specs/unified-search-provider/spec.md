@@ -273,28 +273,33 @@ security applies to excerpt content.
 
 ### Requirement: The unified-search provider MUST search extracted file text
 
-`ObjectsProvider` SHALL pass `_content_search: true` to
-`searchObjectsPaginated()`, so a `_search` term matches text extracted from
-attached files as well as object fields. Results SHALL be the owning OBJECT,
-never a bare chunk.
+`ObjectsProvider` SHALL let a term match text extracted from attached files
+as well as object fields. With the file arm wired (the default), the file text
+is searched by its own bounded chunk query and answered as a file hit that
+links to its owning object ("The provider searches file content beside object
+data"); the object query then no longer carries `_content_search`. Without the
+file arm, the provider passes `_content_search: true` to
+`searchObjectsPaginated()`, so the owning object itself is returned. A result
+SHALL never be a bare chunk without its owning object.
 
 #### Scenario: A term found only inside an attached file returns its object
 
 - **GIVEN** an object whose own fields do not contain a term, with an attached
   file whose extracted text does
 - **WHEN** an entitled user searches Nextcloud for that term
-- **THEN** the owning object is returned, with its deep-link URL, title and
-  icon
-- **AND** the same search BEFORE this change returns nothing — asserted, so the
-  test measures the change rather than the fixture
+- **THEN** the result links to the owning object's deep-link URL: as one file
+  hit naming the file when the file arm is wired, or as the object itself,
+  through `_content_search`, when it is not
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject and OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testWithoutTheFileArmTheOlderWideningStays
 
 #### Scenario: Object-field matches are unaffected
 
 - **GIVEN** the searches that worked before this change
-- **THEN** they return the same objects, in the same order
+- **THEN** they return the same objects, in the same order, ahead of any file hit
 - **NOTE** content search widens a result set. A change that reorders or drops
   existing hits is a regression in the fleet's main search bar, and would be
   noticed as "search got worse" rather than as this change
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAnObjectHitIsMarkedAsAnObjectBesideTheFileHit
 
 #### Scenario: A user gets no file-text hit from an object they may not read
 
@@ -330,7 +335,8 @@ unbounded keyword pass. The latency cost SHALL be measured before and after.
 
 - **GIVEN** a term matching a very large number of chunks
 - **THEN** the provider returns within its declared bound rather than scanning
-  the corpus
+  the corpus: the chunk query carries an explicit candidate limit
+- @e2e exclude the search bar is Nextcloud's own; the bound on the chunk query is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject
 
 #### Scenario: The cost is recorded, not assumed
 
