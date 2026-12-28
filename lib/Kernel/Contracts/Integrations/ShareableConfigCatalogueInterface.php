@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 
 /**

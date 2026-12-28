@@ -154,7 +154,19 @@ function defaultReset(newType, oldType) {
 }
 
 /**
- * The form fields a change of type resets.
+ * Whether a type carries number bounds: number and integer do.
+ *
+ * @param {string} type The type.
+ * @return {boolean}
+ */
+function isNumeric(type) {
+	return type === 'number' || type === 'integer'
+}
+
+/**
+ * The form fields a change of type resets. The number bounds are cleared
+ * when the new type is neither number nor integer, and kept between those
+ * two, because they still apply.
  *
  * @param {string} newType The new type.
  * @param {string} oldType The previous type.
@@ -166,7 +178,7 @@ export function typeChangeResets(newType, oldType) {
 	}
 	return {
 		...defaultReset(newType, oldType),
-		...(newType === 'integer' ? NUMBER_RESETS : {}),
+		...(isNumeric(newType) ? {} : NUMBER_RESETS),
 		...(newType !== 'array' ? ARRAY_RESETS : {}),
 	}
 }

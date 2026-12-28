@@ -210,13 +210,6 @@ class ImportHandler {
 	private readonly MagicMapperInterface $objectEntityMapper;
 
 	/**
-	 * The register, schema and magic-table mappers, as the seed helpers take them.
-	 *
-	 * @var RegisterSchemaCatalogInterface
-	 */
-	private readonly RegisterSchemaCatalogInterface $catalog;
-
-	/**
 	 * Magic mapper instance for handling magic table operations.
 	 *
 	 * @var MagicMapperInterface|null The magic mapper instance (optional, set via setter).
@@ -327,9 +320,9 @@ class ImportHandler {
 	 * Decides the slug of a seed object so it cannot take a slug another live
 	 * object holds (#4037); null sets the seed slug as sent.
 	 *
-	 * @var \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler|null
+	 * @var \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface|null
 	 */
-	private ?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler $slugHandler = null;
+	private ?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface $slugHandler = null;
 
 	/**
 	 * Optional provisioner that gives every register an app import returns its Files folder.
@@ -560,13 +553,6 @@ class ImportHandler {
 	private ?SeedReferenceTargets $seedReferenceTargets = null;
 
 	/**
-	 * The register, schema and magic-table mappers, through the Kernel port.
-	 *
-	 * @var RegisterSchemaCatalogInterface
-	 */
-	private readonly RegisterSchemaCatalogInterface $catalog;
-
-	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -580,7 +566,6 @@ class ImportHandler {
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
-		$this->catalog = $catalog;
 		$this->configurationMapper = $records->configurations;
 		$this->mappingMapper = $records->mappings;
 		$this->appConfig = $records->appConfig;
@@ -722,13 +707,13 @@ class ImportHandler {
 	/**
 	 * Inject the slug handler that decides the slug of a seed object (#4037).
 	 *
-	 * @param \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler|null $slugHandler Optional slug handler.
+	 * @param \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface|null $slugHandler Optional slug handler.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
-	public function setSlugHandler(?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler $slugHandler): void {
+	public function setSlugHandler(?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface $slugHandler): void {
 		$this->slugHandler = $slugHandler;
 	}//end setSlugHandler()
 
@@ -1547,7 +1532,7 @@ class ImportHandler {
 		}
 
 		try {
-			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
+			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug]);
 		} catch (Exception $e) {
 			$this->logger->debug(
 				message: '[ImportHandler] Existing mapping lookup failed, will create new',
@@ -3382,7 +3367,7 @@ class ImportHandler {
 			return;
 		}
 
-		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap(includeNullOrg: true);
+		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap();
 		$this->logMappingImportStart(run: $run);
 		$this->importEachMapping(run: $run);
 	}//end importMappingComponents()
