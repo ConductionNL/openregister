@@ -1484,3 +1484,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T04:19:09Z cx-3 end ConductionNL/openregister#16961 slice PR #19779 (InternalTagHider); remaining units all in flight
 2026-12-28T04:19:09Z cx-3 end ConductionNL/openregister#17037 seven slice PRs #19781 #19791 #19795 #19812 #19816 #19818 #19819, sixteen classes tested
 - 2026-12-28T04:19:09Z cx-3 run-end 40m reason:other: 45-minute budget reached stories:ConductionNL/openregister#19773,ConductionNL/openregister#19790,ConductionNL/openregister#16961,ConductionNL/openregister#17037
+2026-12-28T04:25:58Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
