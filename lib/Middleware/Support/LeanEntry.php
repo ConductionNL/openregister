@@ -366,6 +366,8 @@ final class LeanEntry {
 	 * @param \Throwable $exception Why the boot failed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function logBootFailure(\Throwable $exception): void {
 		ini_set('display_errors', '0');
