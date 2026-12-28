@@ -205,7 +205,7 @@ components:
       - ".*/lib/AppHost/Store/Source/[^/]*"
       - ".*/lib/BackgroundJob/(ActorForwardedJob|CalendarRecomputeJobInterface|HandoffQueueDrainJob|OAuth2TokenRefreshJob|SyncDataJob|WebhookDeliveryJob|WebhookRetryJob)[.]php"
       - ".*/lib/Calendar/[^/]*"
-      - ".*/lib/Command/(BackfillTranslationSourceLanguageCommand|FederationShareRightsCommand|TablesSyncCommand|TimeReconcileCommand)[.]php"
+      - ".*/lib/Command/(BackfillTranslationSourceLanguageCommand|FederationShareRightsCommand|TablesSyncCommand|TablesSyncServices|TimeReconcileCommand)[.]php"
       - ".*/lib/Contacts/[^/]*"
       - ".*/lib/Contacts/Support/[^/]*"
       - ".*/lib/ContextChat/[^/]*"
