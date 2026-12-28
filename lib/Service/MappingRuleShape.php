@@ -76,24 +76,33 @@ final class MappingRuleShape {
 	 *                     holding a variable path or a function call.
 	 */
 	private function classify(Environment $twig, string $template): string|null {
-		if (preg_match('/^\{\{[-~]?(.*?)[-~]?\}\}$/s', $template, $matches) !== 1) {
-			return null;
-		}
-
-		try {
-			$tokens = $this->tokens(twig: $twig, template: $template);
-		} catch (SyntaxError $e) {
-			return null;
-		}
-
-		if (self::isOneOutputTag(tokens: $tokens) === false
-			|| $this->isSingleExpression(tokens: array_slice($tokens, 1, count($tokens) - 2)) === false
+		if (preg_match('/^\{\{[-~]?(.*?)[-~]?\}\}$/s', $template, $matches) !== 1
+			|| $this->holdsOneExpression(twig: $twig, template: $template) === false
 		) {
 			return null;
 		}
 
 		return trim($matches[1]);
-	}//end classify()
+		}//end classify()
+
+	/**
+	 * Whether the template lexes to one `{{ }}` tag holding a variable path or a function call.
+	 *
+	 * @param Environment $twig     The mapping environment.
+	 * @param string      $template The trimmed template.
+	 *
+	 * @return bool True for one output tag holding one expression; false when it does not lex.
+	 */
+	private function holdsOneExpression(Environment $twig, string $template): bool {
+		try {
+			$tokens = $this->tokens(twig: $twig, template: $template);
+		} catch (SyntaxError $e) {
+			return false;
+		}
+
+		return self::isOneOutputTag(tokens: $tokens) === true
+			&& $this->isSingleExpression(tokens: array_slice($tokens, 1, count($tokens) - 2)) === true;
+	}//end holdsOneExpression()
 
 	/**
 	 * Whether the tokens are exactly one `{{ ... }}` output tag with something inside.
@@ -201,22 +210,34 @@ final class MappingRuleShape {
 	 */
 	private function closesAtEnd(array $tokens): bool {
 		$depth = 0;
-		$last  = count($tokens) - 1;
 		foreach ($tokens as $index => $token) {
-			if ($this->isSymbol(token: $token, symbol: '(') === true) {
-				$depth++;
-			}
-
-			if ($this->isSymbol(token: $token, symbol: ')') === true) {
-				$depth--;
-				if ($depth === 0) {
-					return $index === $last;
-				}
+			$depth += $this->depthChange(token: $token);
+			if ($depth === 0 && $this->isSymbol(token: $token, symbol: ')') === true) {
+				return $index === count($tokens) - 1;
 			}
 		}
 
 		return false;
-	}//end closesAtEnd()
+		}//end closesAtEnd()
+
+	/**
+	 * How a token changes the parenthesis depth.
+	 *
+	 * @param Token $token The token.
+	 *
+	 * @return int 1 for `(`, -1 for `)`, 0 for anything else.
+	 */
+	private function depthChange(Token $token): int {
+		if ($this->isSymbol(token: $token, symbol: '(') === true) {
+			return 1;
+		}
+
+		if ($this->isSymbol(token: $token, symbol: ')') === true) {
+			return -1;
+		}
+
+		return 0;
+	}//end depthChange()
 
 	/**
 	 * Whether the tokens are a name followed by `.key` and `[key]` steps.
