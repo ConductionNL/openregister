@@ -268,3 +268,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T15:42:41Z cc-5 end ConductionNL/learniq#3971 PR #3979
 - 2026-12-28T15:42:41Z cc-5 end ConductionNL/portaliq#5754 PR #5770
 - 2026-12-28T15:42:41Z cc-5 run-end 35m reason:other: priority PRs and review queue held by sibling workers; five story PRs opened, state-branch lock pushes kept losing races stories:ConductionNL/decidiq#3454,ConductionNL/openregister#20419,ConductionNL/thematiq#4018,ConductionNL/learniq#3971,ConductionNL/portaliq#5754
+- 2026-12-28T19:09:38Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
