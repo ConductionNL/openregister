@@ -30,10 +30,10 @@ use OCA\OpenRegister\Db\ConfigurationValueMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
@@ -398,11 +398,7 @@ final class ConfigurationServiceFactories {
 		$importJobRecorder = self::resolveImportJobRecorder(run: $run);
 		$schemaInstaller   = self::resolveSchemaInstaller(run: $run);
 
-		$catalog = new SchemaCatalog(
-			schemas: $run->container->get(SchemaMapperInterface::class),
-			registers: $run->container->get(RegisterMapperInterface::class),
-			tables: $run->container->get(MagicMapperInterface::class)
-		);
+		$catalog = $run->container->get(RegisterSchemaCatalogInterface::class);
 
 		$services = new ImportHandlerServices(
 			records: new ConfigurationImportRecords(
@@ -699,7 +695,6 @@ final class ConfigurationServiceFactories {
 				comparator: $comparator,
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
-			comparator: $comparator,
 			trail: new ShippedAuditTrail(
 				audit: $container->get(RowStoreInterface::class),
 				session: $container->get('OCP\IUserSession'),

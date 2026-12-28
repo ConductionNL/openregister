@@ -85,6 +85,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
@@ -166,6 +167,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Db\MagicMapper\MagicWriteState;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
@@ -179,8 +181,8 @@ use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
-use OCA\OpenRegister\Support\OrderParameter;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -291,7 +293,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * A client asking for `_limit=1000000` is not making a considered request,
 	 * so it is reduced to this. A client asking for `_limit=false` IS making
 	 * one, and that path skips the clause entirely — see the LIMIT/OFFSET block
-	 * in the UNION query and {@see \OCA\OpenRegister\Support\QueryLimit}.
+	 * in the UNION query and {@see \OCA\OpenRegister\Db\MagicMapper\QueryLimit}.
 	 *
 	 * Previously spelled as the literal `1000` inside `min()`, which made it
 	 * invisible to anything that wanted to state or test the bound.
@@ -306,70 +308,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private const METADATA_PREFIX = '_';
 
 	/**
-	 * Whether the last single-object write INSERTED or UPDATED.
+	 * What the last write did, the row it replaced, the held-back insert announcements and the
+	 * writes that may only land on a live row. Read it through writeState(): a mapper built
+	 * without its constructor still gets one.
 	 *
-	 * The mapper is the only layer that knows. `SaveObject` performs its own
-	 * existence lookup and labels the operation from that — but the mapper then
-	 * looks again, and between the two lookups a concurrent writer can land the
-	 * row, so the mapper takes the UPDATE branch on an operation the service
-	 * has already called a create. The audit trail then records `create` for a
-	 * write that updated somebody else's row.
-	 *
-	 * Measured while debugging #2212: three audit `create` entries against a
-	 * single `_id` that was inserted once. The audit trail said three objects
-	 * were created; one was.
-	 *
-	 * Read it with {@see getLastWriteAction()} immediately after the write.
-	 * Per-request state on a per-request service, in the same spirit as the
-	 * `lastRun*` fields elsewhere in the fleet — it is a report of what just
-	 * happened, not a cache.
-	 *
-	 * @var string One of `create` or `update`; empty before any write.
+	 * @var MagicWriteState|null
 	 */
-	private string $lastWriteAction = '';
-
-	/**
-	 * The stored row the last insert() replaced because its identifier was taken, null when it created.
-	 *
-	 * @var ObjectEntity|null
-	 */
-	private ?ObjectEntity $replacedByLastInsert = null;
-
-	/**
-	 * Whether the next insert holds its created/updated event back (deferNextInsertAnnouncement()).
-	 *
-	 * @var boolean
-	 */
-	private bool $deferNextAnnouncement = false;
-
-	/**
-	 * Whether the insert being announced right now holds its event back (set by insertWith()).
-	 *
-	 * @var boolean
-	 */
-	private bool $holdThisInsert = false;
-
-	/**
-	 * Insert announcements held back at the caller's request, by spl_object_id of the inserted entity.
-	 *
-	 * Each entry holds the inserted object, where it was written and the row it replaced, so
-	 * announceDeferredInsert() announces exactly what the insert would have announced itself.
-	 *
-	 * @var array<int, array{entity: ObjectEntity, target: RegisterSchema, replaced: ObjectEntity|null}>
-	 */
-	private array $deferredInsertAnnouncements = [];
-
-	/**
-	 * Writes that may only land on a live row, by uuid, with the refusal to throw when they cannot.
-	 *
-	 * A refused create that is carried out as an update of the stored row may not
-	 * bring a deleted object back, also when the delete lands after the check, for
-	 * instance in an ObjectUpdatingEvent listener. While a uuid is listed here, the
-	 * table write updates only a row whose `_deleted` is empty and never inserts.
-	 *
-	 * @var array<string, HookStoppedException>
-	 */
-	private array $liveRowOnlyWrites = [];
+	private ?MagicWriteState $writeState = null;
 
 	/**
 	 * Number of magic tables probed per UNION ALL query in the locate phase.
@@ -598,18 +543,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private static array $columnTypeCache = [];
 
 	/**
-	 * Registers loaded by a cross-table scan, per scan kind and register id, for the process.
+	 * Registers and schemas loaded by a cross-table scan, per scan kind and id, for the process.
 	 *
-	 * @var array<string, array<int, Register>>
+	 * @var array{registers: array<string, array<int, Register>>, schemas: array<string, array<int, Schema>>}
 	 */
-	private static array $crossTableRegisterCache = [];
-
-	/**
-	 * Schemas loaded by a cross-table scan, per scan kind and schema id, for the process.
-	 *
-	 * @var array<string, array<int, Schema>>
-	 */
-	private static array $crossTableSchemaCache = [];
+	private static array $crossTableCache = ['registers' => [], 'schemas' => []];
 
 	/**
 	 * Handler instances for specialized functionality
@@ -1652,8 +1590,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		(new MagicTableCache())->clear();
 		self::$tableStructureCache = [];
 		self::$calcVersionCache = [];
-		self::$crossTableRegisterCache = [];
-		self::$crossTableSchemaCache = [];
+		self::$crossTableCache = ['registers' => [], 'schemas' => []];
 		MagicMetadataColumnHealer::reset();
 	}//end clearAllStaticCaches()
 
@@ -2232,6 +2169,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $registerSchemaPairs Register/schema pairs.
 	 *
 	 * @return array Merged facet results.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	#[\Override]
 	public function getSimpleFacetsUnion(
@@ -2246,6 +2185,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$tableConfigs = $this->facetTableConfigs(registerSchemaPairs: $registerSchemaPairs);
+
+		return $this->facetsOverTables(tableConfigs: $tableConfigs, query: $query);
+	}//end getSimpleFacetsUnion()
+
+	/**
+	 * The UNION ALL facets over the given tables; no tables, no facets.
+	 *
+	 * @param array $tableConfigs The table name, register and schema of each table to facet.
+	 * @param array $query        Search parameters including _facets configuration.
+	 *
+	 * @return array Merged facet results, empty when there is no table.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function facetsOverTables(array $tableConfigs, array $query): array {
 		if (empty($tableConfigs) === true) {
 			return [];
 		}
@@ -2257,7 +2211,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			tableConfigs: $tableConfigs,
 			query: $query
 		);
-	}//end getSimpleFacetsUnion()
+	}//end facetsOverTables()
 
 	/**
 	 * The register+schema pairs of one register's schemas.
@@ -3066,7 +3020,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
-	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+	private function unionBatchTotal(int|null $sum, int|null $batchTotal): int|null {
 		if ($sum === null || $batchTotal === null) {
 			return null;
 		}
@@ -4539,11 +4493,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
+		$trgm    = $this->trgmProbe();
 		$indexer = new MagicTableIndexer(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			trgm: $trgm,
+			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
 		);
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
@@ -4565,11 +4520,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
+		$trgm    = $this->trgmProbe();
 		$indexer = new MagicTableIndexer(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			trgm: $trgm,
+			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
 		);
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
@@ -4639,7 +4595,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
 	 */
 	private function overTombstone(MagicRowWrite $write, array $stored): MagicRowWrite {
-		if ($write->failIfExists === false && isset($this->liveRowOnlyWrites[(string)$write->uuid]) === false) {
+		if ($write->failIfExists === false && isset($this->writeState()->liveRowOnlyWrites[(string)$write->uuid]) === false) {
 			$write->row = (new MagicTombstoneReuse())->rowOver(stored: $stored, row: $write->row);
 		}
 
@@ -4702,7 +4658,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->closeSavepoint(open: $savepoint, keep: true);
 		$this->logInserted(write: $write);
-		$this->lastWriteAction = 'create';
+		$this->writeState()->lastWriteAction = 'create';
 		return $write->uuid;
 	}//end insertClaimedRow()
 
@@ -4800,7 +4756,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->logWrite(message: '[MagicMapper] Insert lost a race; applying as update', write: $write);
 		$this->updateObjectInRegisterSchemaTable(write: $write);
-		$this->lastWriteAction = 'update';
+		$this->writeState()->lastWriteAction = 'update';
 		return $write->uuid;
 	}//end applyLostInsertRace()
 
@@ -4826,7 +4782,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$this->updateExistingObject(write: $write);
-		$this->lastWriteAction = 'update';
+		$this->writeState()->lastWriteAction = 'update';
 		$this->logWrite(message: '[MagicMapper] Updated object in register+schema table', write: $write);
 		return $write->uuid;
 	}//end updateFoundRow()
@@ -4896,6 +4852,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end logFailedSave()
 
 	/**
+	 * The write state of this mapper, made on first use.
+	 *
+	 * @return MagicWriteState The per-request write state.
+	 */
+	private function writeState(): MagicWriteState {
+		if ($this->writeState === null) {
+			$this->writeState = new MagicWriteState();
+		}
+
+		return $this->writeState;
+	}//end writeState()
+
+	/**
 	 * What the last single-object write actually did.
 	 *
 	 * `create` or `update` — as decided by THIS layer's lookup, which is the
@@ -4910,7 +4879,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function getLastWriteAction(): string {
-		return $this->lastWriteAction;
+		return $this->writeState()->lastWriteAction;
 	}//end getLastWriteAction()
 
 	/**
@@ -5247,7 +5216,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function insertObjectInRegisterSchemaTable(array $data, string $tableName): int {
 		// A write that may only land on a live row never inserts: the row it was meant for is gone.
-		$refusal = ($this->liveRowOnlyWrites[(string)($data[self::METADATA_PREFIX . 'uuid'] ?? '')] ?? null);
+		$refusal = ($this->writeState()->liveRowOnlyWrites[(string)($data[self::METADATA_PREFIX . 'uuid'] ?? '')] ?? null);
 		if ($refusal !== null) {
 			throw $refusal;
 		}
@@ -5440,7 +5409,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws \Throwable The recorded refusal when a live-only write matched no row.
 	 */
 	private function executeLiveGuardedUpdate(IQueryBuilder $qb, string $uuid): int {
-		$liveOnly = ($this->liveRowOnlyWrites[$uuid] ?? null);
+		$liveOnly = ($this->writeState()->liveRowOnlyWrites[$uuid] ?? null);
 		if ($liveOnly !== null) {
 			$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
 		}
@@ -8176,29 +8145,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function identifierUnionBranches(array $tables, MagicIdentifierProbe $probe): array {
-		$prefix     = $this->getTablePrefix();
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
 		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
 
-		$branches = [];
-		foreach ($tables as $tableName) {
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) !== 1) {
-				continue;
-			}
-
-			$branches[] = sprintf(
+		return array_map(
+			fn (string $tableName): string => sprintf(
 				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
 				$tableName,
 				$idCol,
-				$quote($prefix . $tableName),
+				$quote($this->getTablePrefix() . $tableName),
 				$where
-			);
-		}
-
-		return $branches;
+			),
+			self::strictMagicTableNames(tables: $tables)
+		);
 	}//end identifierUnionBranches()
+
+	/**
+	 * The names that match the strict magic table pattern, in their order; every other name is dropped.
+	 *
+	 * @param string[] $tables Unprefixed table names.
+	 *
+	 * @return string[] The magic table names.
+	 */
+	private static function strictMagicTableNames(array $tables): array {
+		return array_values(
+			array_filter(
+				$tables,
+				static fn (string $tableName): bool => preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) === 1
+			)
+		);
+	}//end strictMagicTableNames()
 
 	/**
 	 * The quoted id column and the WHERE clause that matches an id, uuid, slug or uri.
@@ -9869,8 +9847,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$tableInfo  = $scan->tables[(string) array_key_first($match)];
 		$registerId = $tableInfo['registerId'];
 		$schemaId   = $tableInfo['schemaId'];
-		self::$crossTableRegisterCache[$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
-		self::$crossTableSchemaCache[$scan->label][$schemaId]     ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
+		self::$crossTableCache['registers'][$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
+		self::$crossTableCache['schemas'][$scan->label][$schemaId]     ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
 
 		foreach ($this->selectCrossTableRows(scan: $scan, match: $match) as $row) {
 			$row['_register'] = (string) $registerId;
@@ -9923,8 +9901,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		if ($scan->storedRows === true) {
 			return $this->convertRowToObjectEntity(
 				row: $row,
-				_register: self::$crossTableRegisterCache[$scan->label][$row['_register']],
-				_schema: self::$crossTableSchemaCache[$scan->label][$row['_schema']]
+				_register: self::$crossTableCache['registers'][$scan->label][$row['_register']],
+				_schema: self::$crossTableCache['schemas'][$scan->label][$row['_schema']]
 			);
 		}
 
@@ -10351,7 +10329,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function writeClaimingIdentifier(ObjectEntity $entity, array $write): array {
 		// Reset here, after the creating listeners ran, so an insert nested in one of them cannot leave its flag behind.
-		$this->replacedByLastInsert = null;
+		$this->writeState()->replacedByLastInsert = null;
 		if (($write['refusal'] ?? null) !== null) {
 			return [$this->updateRefusedCreate(entity: $entity, write: $write), null];
 		}
@@ -10506,7 +10484,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$updated = $this->updateUnderLiveRowGuard(entity: $entity, target: ($target + ['stored' => $stored]));
 
-		$this->replacedByLastInsert = ($stored ?? clone $entity);
+		$this->writeState()->replacedByLastInsert = ($stored ?? clone $entity);
 		return (string)$updated->getUuid();
 	}//end updateTakenIdentifier()
 
@@ -10546,10 +10524,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return \Throwable|null The refusal that was in place before.
 	 */
 	private function enterLiveRowOnly(string $uuid, ?\Throwable $refusal): ?\Throwable {
-		$outerRefusal = ($this->liveRowOnlyWrites[$uuid] ?? null);
-		unset($this->liveRowOnlyWrites[$uuid]);
+		$outerRefusal = ($this->writeState()->liveRowOnlyWrites[$uuid] ?? null);
+		unset($this->writeState()->liveRowOnlyWrites[$uuid]);
 		if ($refusal !== null) {
-			$this->liveRowOnlyWrites[$uuid] = $refusal;
+			$this->writeState()->liveRowOnlyWrites[$uuid] = $refusal;
 		}
 
 		return $outerRefusal;
@@ -13677,7 +13655,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string
 	 */
-	private function timedTableName(?RegisterSchema $table, ?ObjectEntity $entity=null): string {
+	private function timedTableName(RegisterSchema|null $table, ObjectEntity|null $entity=null): string {
 		if ($table === null && $entity !== null) {
 			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
 			$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
@@ -13698,7 +13676,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return RegisterSchema|null The pair, or null.
 	 */
-	private function registerSchemaOrNull(?Register $register, ?Schema $schema): ?RegisterSchema {
+	private function registerSchemaOrNull(Register|null $register, Schema|null $schema): RegisterSchema|null {
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -14131,10 +14109,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// A created-event listener may write this same object (an on-create step),
 		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
-		$writeAction = $this->lastWriteAction;
-		$this->holdThisInsert = $defer;
+		$writeAction = $this->writeState()->lastWriteAction;
+		$this->writeState()->holdThisInsert = $defer;
 		$this->announceOrHold(inserted: $insertedEntity, target: $target);
-		$this->lastWriteAction = $writeAction;
+		$this->writeState()->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
@@ -14150,7 +14128,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception When neither the table nor the entity names a register and schema.
 	 */
-	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
+	private function insertTargetOf(MagicObjectInsert $insert, RegisterSchema|null $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -14177,7 +14155,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function deferNextInsertAnnouncement(): void {
-		$this->deferNextAnnouncement = true;
+		$this->writeState()->deferNextAnnouncement = true;
 	}//end deferNextInsertAnnouncement()
 
 	/**
@@ -14186,8 +14164,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return bool Whether this insert holds its announcement back.
 	 */
 	private function takeDeferNextAnnouncement(): bool {
-		$defer = $this->deferNextAnnouncement;
-		$this->deferNextAnnouncement = false;
+		$defer = $this->writeState()->deferNextAnnouncement;
+		$this->writeState()->deferNextAnnouncement = false;
 		return $defer;
 	}//end takeDeferNextAnnouncement()
 
@@ -14202,19 +14180,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return void
 	 */
 	private function announceOrHold(ObjectEntity $inserted, RegisterSchema $target): void {
-		$hold = $this->holdThisInsert;
-		$this->holdThisInsert = false;
+		$hold = $this->writeState()->holdThisInsert;
+		$this->writeState()->holdThisInsert = false;
 		if ($hold === false) {
 			$this->announceInsert(inserted: $inserted, target: $target);
 			return;
 		}
 
-		$this->deferredInsertAnnouncements[spl_object_id($inserted)] = [
+		$this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] = [
 			'entity'   => $inserted,
 			'target'   => $target,
-			'replaced' => $this->replacedByLastInsert,
+			'replaced' => $this->writeState()->replacedByLastInsert,
 		];
-		$this->replacedByLastInsert = null;
+		$this->writeState()->replacedByLastInsert = null;
 	}//end announceOrHold()
 
 	/**
@@ -14232,17 +14210,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function announceDeferredInsert(ObjectEntity $inserted): void {
-		$held = ($this->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
+		$held = ($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
 		if ($held === null) {
 			return;
 		}
 
-		unset($this->deferredInsertAnnouncements[spl_object_id($inserted)]);
+		unset($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)]);
 		// A listener writing this object must not change what the insert answers about this row.
-		$writeAction = $this->lastWriteAction;
-		$this->replacedByLastInsert = $held['replaced'];
+		$writeAction = $this->writeState()->lastWriteAction;
+		$this->writeState()->replacedByLastInsert = $held['replaced'];
 		$this->announceInsert(inserted: $held['entity'], target: $held['target']);
-		$this->lastWriteAction = $writeAction;
+		$this->writeState()->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 	}//end announceDeferredInsert()
 
@@ -14261,8 +14239,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-written-as-an-update-is-announced-as-an-update
 	 */
 	private function announceInsert(ObjectEntity $inserted, RegisterSchema $target): void {
-		$replaced = $this->replacedByLastInsert;
-		$this->replacedByLastInsert = null;
+		$replaced = $this->writeState()->replacedByLastInsert;
+		$this->writeState()->replacedByLastInsert = null;
 		if ($this->suppressLifecycleEvents() === true) {
 			$this->freshenFacetsAfterCommit(object: $inserted);
 			return;
@@ -14583,37 +14561,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function updateChange(MagicObjectChange $change, ?RegisterSchema $table=null): ObjectEntity {
-		$entity    = $change->entity;
-		$oldEntity = $change->oldEntity;
-		$register  = $table?->register;
-		$schema    = $table?->schema;
-
-		if ($register === null || $schema === null) {
-			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
-		}
-
-		if ($oldEntity === null) {
-			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
-		}
+		$entity = $change->entity;
+		[$register, $schema] = $this->updateRoute(entity: $entity, table: $table);
+		$oldEntity           = $change->oldEntity ?? $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot update object without register and schema context');
 		}
 
-		$updatedEntity = $this->updateObjectEntity(
-			entity: $entity,
-			register: $register,
-			schema: $schema,
-			oldEntity: $oldEntity
-		);
-
-		$this->dispatchUpdated(
-			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
-			table: new RegisterSchema(register: $register, schema: $schema)
-		);
+		$updatedEntity = $this->updateObjectEntity(entity: $entity, register: $register, schema: $schema, oldEntity: $oldEntity);
+		$written       = new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity);
+		$this->dispatchUpdated(written: $written, table: new RegisterSchema(register: $register, schema: $schema));
 
 		return $updatedEntity;
 	}//end updateChange()
+
+	/**
+	 * The register and schema an update writes to: the ones given, otherwise the ones
+	 * resolved from the object.
+	 *
+	 * @param ObjectEntity        $entity The object about to be written.
+	 * @param RegisterSchema|null $table  The register and schema to route to, or null.
+	 *
+	 * @return array{0: Register|null, 1: Schema|null} The register and schema, either may be null.
+	 */
+	private function updateRoute(ObjectEntity $entity, ?RegisterSchema $table): array {
+		if ($table === null) {
+			return $this->getResolvedRegisterAndSchema(entity: $entity);
+		}
+
+		return [$table->register, $table->schema];
+	}//end updateRoute()
 
 	/**
 	 * Read the object as stored before an update; an update without it is refused.
@@ -15157,41 +15135,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Ultra-fast bulk save operation with automatic routing.
 	 *
 	 * Returns complete objects with database-computed classification (created/updated/unchanged).
+	 * A caller that knows the register, the schema or that nothing downstream reads the
+	 * pre-update rows passes them in a MagicBulkSaveGroup to ultraFastBulkSaveGroup().
 	 *
 	 * @param array $insertObjects Objects to insert/upsert
-	 * @param array $updateObjects Objects to update (legacy parameter)
-	 * @param Register|null $register Optional register context
-	 * @param Schema|null $schema Optional schema context
-	 * @param bool $needsPreUpdateState Whether anything downstream will read the
-	 *                                  pre-update rows (audit changeset or update
-	 *                                  event). False narrows the fetch to the uuid.
+	 * @param array $updateObjects Objects to update (legacy parameter, not read)
 	 *
 	 * @return array Array of complete objects with object_status field
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $updateObjects is part of the AbstractObjectMapper signature.
+	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]
-	public function ultraFastBulkSave(
-		array $insertObjects = [],
-		array $updateObjects = [],
-		?Register $register = null,
-		?Schema $schema = null,
-		bool $needsPreUpdateState = true,
-	): array {
-		$group = new MagicBulkSaveGroup(insertObjects: $insertObjects, needsPreUpdateState: $needsPreUpdateState);
-		$group->register = $register;
-		$group->schema   = $schema;
-		return $this->ultraFastBulkSaveGroup(group: $group);
+	public function ultraFastBulkSave(array $insertObjects = [], array $updateObjects = []): array {
+		return $this->ultraFastBulkSaveGroup(group: new MagicBulkSaveGroup(insertObjects: $insertObjects));
 	}//end ultraFastBulkSave()
 
 	/**
-	 * Bulk save a batch of new objects, split per register+schema when no schema is given (see ultraFastBulkSave()).
+	 * Bulk save a batch of new objects, split per register+schema when no schema is given.
 	 *
 	 * @param MagicBulkSaveGroup $group The objects, the pre-update-state flag and the register and schema, if known.
 	 *
 	 * @return array The saved rows.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function ultraFastBulkSaveGroup(MagicBulkSaveGroup $group): array {
 		$this->logBulkSaveCall(group: $group);
 
@@ -16361,7 +16331,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	#[\Override]
-	public function countAll(?array $_filters = null, ?Schema $schema = null, ?Register $register = null): int {
+	public function countAll(array|null $_filters = null, Schema|null $schema = null, Register|null $register = null): int {
 		// If register+schema context provided, count in the specific table.
 		if ($register !== null && $schema !== null) {
 			return $this->countObjectsInRegisterSchemaTable(
@@ -16924,15 +16894,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $this->searchByIds(request: $request, queryIds: $queryIds);
 		}
 
-		if ($scope['registerId'] === null && $scope['schemaId'] === null) {
-			$answer = $this->searchUnscoped(request: $request);
-			if ($answer !== null) {
-				return $answer;
-			}
+		$answer = $this->unscopedAnswer(request: $request, scope: $scope);
+		if ($answer !== null) {
+			return $answer;
 		}
 
 		return $this->emptySearchWithoutContext();
 	}//end searchWithoutSchema()
+
+	/**
+	 * The relation or text search across every table, when the scope names neither a register nor a schema.
+	 *
+	 * @param array $request The search request: queries and flags
+	 * @param array $scope   The search scope
+	 *
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 */
+	private function unscopedAnswer(array $request, array $scope): ?array {
+		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {
+			return null;
+		}
+
+		return $this->searchUnscoped(request: $request);
+	}//end unscopedAnswer()
 
 	/**
 	 * The empty answer to a search that names no register, schema, ids, relation or term; logs a warning.

@@ -36,7 +36,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;

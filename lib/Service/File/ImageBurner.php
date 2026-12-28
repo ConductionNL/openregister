@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use GdImage;
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 
 /**
  * Decodes with GD (or {@see TiffCodec} for TIFF), paints each region as an opaque fill into the pixel data
@@ -103,7 +103,7 @@ class ImageBurner implements ImageBurnerInterface {
 		$fill = imagecolorallocatealpha($image, 0, 0, 0, 0);
 		foreach ($regions as $region) {
 			self::assertFirstPage(region: $region, fileName: $fileName);
-			$rect = $this->pixels(box: $region->box, width: $width, height: $height, format: $format);
+			$rect = $this->pixels(box: $region->box, size: [$width, $height], format: $format);
 			imagefilledrectangle($image, $rect[0], $rect[1], $rect[2], $rect[3], $fill);
 		}
 
@@ -174,7 +174,7 @@ class ImageBurner implements ImageBurnerInterface {
 			}
 
 			$page = $pages[$index];
-			$rect = $this->pixels(box: $region->box, width: $page['width'], height: $page['height'], format: 'tiff');
+			$rect = $this->pixels(box: $region->box, size: [$page['width'], $page['height']], format: 'tiff');
 			$channels = $page['channels'];
 			$fill = str_repeat("\x00", $channels);
 			if (($channels % 2) === 0) {
@@ -224,13 +224,13 @@ class ImageBurner implements ImageBurnerInterface {
 	 * The pixel rectangle of a box: x0, y0, x1, y1, inclusive.
 	 *
 	 * @param array{x: float, y: float, w: float, h: float} $box    The box.
-	 * @param int                                           $width  The image width.
-	 * @param int                                           $height The image height.
+	 * @param array{0: int, 1: int}                         $size   The image width and height.
 	 * @param string                                        $format The encoding.
 	 *
 	 * @return array{0: int, 1: int, 2: int, 3: int} The rectangle.
 	 */
-	private function pixels(array $box, int $width, int $height, string $format): array {
+	private function pixels(array $box, array $size, string $format): array {
+		[$width, $height] = $size;
 		$left = (int)floor($box['x'] * (float) $width);
 		$top = (int)floor($box['y'] * (float) $height);
 		$right = (int)ceil(($box['x'] + $box['w']) * (float) $width);

@@ -234,12 +234,26 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 			return BulkActionResult::skipped(reason: $skip);
 		}
 
+		return $this->rehearseOrWrite(step: $step, restore: ($record->getPriorValues() ?? []));
+	}//end apply()
+
+	/**
+	 * On a rehearsal, report that the values would go back; on a commit, write them back.
+	 *
+	 * @param BulkStep             $step    The member, rehearsal or commit, and the actor.
+	 * @param array<string, mixed> $restore The prior values to write back.
+	 *
+	 * @return BulkActionResult What happened, or what would happen.
+	 *
+	 * @spec openspec/specs/bulk-action-jobs/spec.md
+	 */
+	private function rehearseOrWrite(BulkStep $step, array $restore): BulkActionResult {
 		if ($step->commit === false) {
 			return BulkActionResult::applied();
 		}
 
-		return $this->write(step: $step, restore: ($record->getPriorValues() ?? []));
-	}//end apply()
+		return $this->write(step: $step, restore: $restore);
+	}//end rehearseOrWrite()
 
 	/**
 	 * Why the object is left as it is, or null when the prior values go back.

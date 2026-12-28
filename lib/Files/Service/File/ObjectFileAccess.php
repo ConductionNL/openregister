@@ -97,7 +97,11 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 */
 	public function readable(ObjectRef $ref): ObjectEntity {
 		try {
-			$object = $this->findUnderRbac(id: $ref->id, register: $ref->register, schema: $ref->schema, multitenancy: true);
+			$object = $this->findUnderRbac(
+				id: $ref->id,
+				where: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+				multitenancy: true
+			);
 		} catch (Throwable $e) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
 		}
@@ -182,8 +186,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 		try {
 			return $this->findUnderRbac(
 				id: $identifier,
-				register: $object->getRegister(),
-				schema: $object->getSchema(),
+				where: new ObjectFindOptions(register: $object->getRegister(), schema: $object->getSchema()),
 				multitenancy: $multitenancy
 			);
 		} catch (Throwable $e) {
@@ -194,10 +197,9 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	/**
 	 * Find an object under the caller's RBAC, inside the lookup audit-cause frame.
 	 *
-	 * @param string          $id           The object's uuid or id.
-	 * @param string|int|null $register     The register to find it in.
-	 * @param string|int|null $schema       The schema to find it in.
-	 * @param bool            $multitenancy Whether the organisation filter applies.
+	 * @param string            $id           The object's uuid or id.
+	 * @param ObjectFindOptions $where        The register and schema to find it in.
+	 * @param bool              $multitenancy Whether the organisation filter applies.
 	 *
 	 * @return mixed What the object service finds.
 	 *
@@ -206,10 +208,10 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
 	 */
-	private function findUnderRbac(string $id, string|int|null $register, string|int|null $schema, bool $multitenancy) {
+	private function findUnderRbac(string $id, ObjectFindOptions $where, bool $multitenancy) {
 		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: $register, schema: $schema),
+			options: $where,
 			_rbac: true,
 			_multitenancy: $multitenancy
 		));
@@ -233,15 +235,25 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 		try {
 			$schema = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
 
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
+			return $this->permissionHandler->hasPermission(ask: self::updateAsk(schema: $schema, object: $object));
 		} catch (Throwable $e) {
 			return false;
 		}
 	}//end mayUpdate()
+
+	/**
+	 * The question whether the caller may update an object under its schema.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return PermissionAsk The update ask, about this object and its owner.
+	 */
+	private static function updateAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
+		return (new PermissionAsk(schema: $schema, action: 'update'))
+			->askedBy(userId: null, objectOwner: $object->getOwner())
+			->about(object: $object, register: null);
+	}//end updateAsk()
 
 	/**
 	 * Whether the caller may change an object's files with this verb.

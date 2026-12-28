@@ -67,6 +67,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
@@ -239,9 +241,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$run->actingUserId = $actingUserId;
 
 		$this->admitCall(run: $run);
-		$resolvedUrl = $this->lockedCallUrl(run: $run);
+		$run->url = $this->lockedCallUrl(run: $run);
 
-		return $this->dispatchCall(run: $run, url: $resolvedUrl);
+		return $this->dispatchCall(run: $run);
 	}//end request()
 
 	/**
@@ -313,8 +315,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	/**
 	 * Inject the credential's value and make the call, once every guard has passed.
 	 *
-	 * @param BrokerCallRun $run The admitted call.
-	 * @param string        $url The resolved, host-locked URL.
+	 * @param BrokerCallRun $run The admitted call, with its resolved, host-locked URL.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream status, headers, and body.
 	 *
@@ -322,7 +323,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function dispatchCall(BrokerCallRun $run, string $url): array {
+	private function dispatchCall(BrokerCallRun $run): array {
 		// All guards passed — resolve the value to inject. For the pre-existing
 		// `secret` kind that is the stored secret verbatim; for `oauth2-token-set`
 		// it is the access token in force after any refresh the margin required.
@@ -331,14 +332,14 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$secret = $this->callSecret(run: $run);
 
 		$started = hrtime(true);
-		$result  = $this->sendWith(run: $run, url: $url, secret: $secret);
+		$result  = $this->sendWith(run: $run, secret: $secret);
 
 		// A cached exchanged token the provider refuses (revoked early, keys rolled) is
 		// replaced once by a fresh exchange; a fresh token's 401 goes back as it is.
 		if ((int)$result['status'] === 401 && $run->tokenFromCache === true) {
 			$run->freshToken = true;
 			$secret = $this->callSecret(run: $run);
-			$result = $this->sendWith(run: $run, url: $url, secret: $secret);
+			$result = $this->sendWith(run: $run, secret: $secret);
 		}
 
 		$this->recordUse(run: $run, status: (int)$result['status'], durationMs: (int)((hrtime(true) - $started) / 1000000));
@@ -349,16 +350,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	/**
 	 * Inject a value into the caller's headers and make the call.
 	 *
-	 * @param BrokerCallRun $run    The admitted call.
-	 * @param string        $url    The resolved, host-locked URL.
+	 * @param BrokerCallRun $run    The admitted call, with its resolved, host-locked URL.
 	 * @param string        $secret The value to inject (never logged).
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
 	 */
-	private function sendWith(BrokerCallRun $run, string $url, #[\SensitiveParameter] string $secret): array {
-		return $this->performCall(run: $run, url: $url, secret: $secret);
+	private function sendWith(BrokerCallRun $run, #[\SensitiveParameter] string $secret): array {
+		return $this->performCall(run: $run, secret: $secret);
 	}//end sendWith()
 
 	/**
@@ -438,7 +438,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function exchangedToken(BrokerCallRun $run): string {
 		$arguments = $this->exchangeArguments(run: $run);
-		$exchange  = $this->outbound->tokens->clientCredentials;
+		$exchange  = $this->outbound->tokens->oauth2->clientCredentials;
 		if ($run->freshToken === true) {
 			$run->tokenFromCache = false;
 			return $exchange->freshAccessToken(...$arguments)['token'];
@@ -461,7 +461,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function exchangeArguments(BrokerCallRun $run): array {
 		$block = ($run->provider['tokenExchange'] ?? null);
-		if ($this->outbound->tokens->clientCredentials === null || is_array($block) === false) {
+		if ($this->outbound->tokens->oauth2->clientCredentials === null || is_array($block) === false) {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
 		}
 
@@ -1987,7 +1987,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'provider declares the oauth2-token-set kind but carries no oauth2 block', credentialId: $run->credentialId);
 		}
 
-		if ($this->outbound->tokens->oauth2Refresh === null) {
+		if ($this->outbound->tokens->oauth2->oauth2Refresh === null) {
 			// Fail CLOSED. Without the refresh service the stored document is a
 			// token SET, not a bearer token, so falling through to the `secret`
 			// branch would inject a JSON blob into an Authorization header and read
@@ -1997,7 +1997,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		$address = new TokenSetAddress(credentialId: $run->credentialId, scope: $run->scope);
 
-		return $this->outbound->tokens->oauth2Refresh->accessTokenFor(
+		return $this->outbound->tokens->oauth2->oauth2Refresh->accessTokenFor(
 			target: new OAuth2RefreshTarget(credential: $run->data, provider: $run->provider, address: $address, actingUserId: $run->actingUserId)
 		);
 	}//end tokenSetAccessToken()
@@ -2198,8 +2198,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * (`http_errors` disabled). Only a transport-level failure throws.
 	 *
 	 * @param BrokerCallRun $run    The admitted call: its upper-cased HTTP method, caller headers, optional raw
-	 *                              request body and credential UUID (for logging).
-	 * @param string        $url    The host-locked resolved URL.
+	 *                              request body, credential UUID (for logging) and host-locked resolved URL.
 	 * @param string        $secret The raw secret injected into this call's headers, redacted out of any
 	 *                              transport failure's message before it is logged or re-thrown (design D1).
 	 *
@@ -2209,10 +2208,10 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-upstream-transport-failures-carry-a-secret-free-real-reason
 	 */
-	private function performCall(BrokerCallRun $run, string $url, #[\SensitiveParameter] string $secret): array {
+	private function performCall(BrokerCallRun $run, #[\SensitiveParameter] string $secret): array {
 		try {
 			$client   = $this->outbound->clientService->newClient();
-			$response = $client->request($run->method, $url, $this->requestOptions(run: $run, secret: $secret));
+			$response = $client->request($run->method, $run->url, $this->requestOptions(run: $run, secret: $secret));
 		} catch (Throwable $e) {
 			// The secret was just injected into these headers a few lines above,
 			// so a transport exception's OWN message can embed it verbatim (e.g.

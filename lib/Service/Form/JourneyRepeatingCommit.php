@@ -126,9 +126,9 @@ final class JourneyRepeatingCommit {
 	public function commit(JourneyStepCommit $step): array {
 		[$once, $repeating] = self::partition(writes: $step->writes);
 
-		$lists   = $this->listsOf(repeating: $repeating, answers: $step->answers);
+		$repeats = $this->repeatsOf(repeating: $repeating, answers: $step->answers);
 		$first   = $this->commitOnce(once: $once, step: $step);
-		$items   = $this->commitItems(repeating: $repeating, lists: $lists, ids: self::idsOf(objects: $first['objects']), step: $step);
+		$items   = $this->commitItems(repeats: $repeats, ids: self::idsOf(objects: $first['objects']), step: $step);
 
 		$complete = in_array(self::REFUSED, array_column($items, 'status'), true) === false;
 
@@ -278,19 +278,18 @@ final class JourneyRepeatingCommit {
 	/**
 	 * Commit every item of every repeating write, each on its own.
 	 *
-	 * @param array<string, array<string, mixed>>          $repeating The repeating writes by name.
-	 * @param array<string, list<array<string, mixed>>>    $lists     The items by write name.
-	 * @param array<string, string>                        $ids       The first commit's ids by write name.
-	 * @param JourneyStepCommit                            $step      The step.
+	 * @param array<string, array{write: array<string, mixed>, items: list<array>}> $repeats The repeating writes and their items, by name.
+	 * @param array<string, string>                                                $ids     The first commit's ids by write name.
+	 * @param JourneyStepCommit                                                    $step    The step.
 	 *
 	 * @return list<array<string, mixed>> The outcome of each item, with its write and index.
 	 */
-	private function commitItems(array $repeating, array $lists, array $ids, JourneyStepCommit $step): array {
+	private function commitItems(array $repeats, array $ids, JourneyStepCommit $step): array {
 		$items = [];
-		foreach ($repeating as $name => $write) {
-			foreach ($lists[$name] as $index => $item) {
-				$repeat  = new JourneyRepeatItem(name: $name, write: $write, item: new JourneyListItem(index: $index, values: $item), ids: $ids);
-				$items[] = array_merge(['write' => $name, 'index' => $index], $this->commitItem(repeat: $repeat, step: $step));
+		foreach ($repeats as $name => $repeat) {
+			foreach ($repeat['items'] as $index => $item) {
+				$repeatItem = new JourneyRepeatItem(name: $name, write: $repeat['write'], item: new JourneyListItem(index: $index, values: $item), ids: $ids);
+				$items[]    = array_merge(['write' => $name, 'index' => $index], $this->commitItem(repeat: $repeatItem, step: $step));
 			}
 		}
 
@@ -543,11 +542,12 @@ final class JourneyRepeatingCommit {
 	 * @param array<string, array<string, mixed>> $repeating The repeating writes by name.
 	 * @param array<string, mixed>                $answers   The answers.
 	 *
-	 * @return array<string, list<array<string, mixed>>> The items by write name; an absent answer has none.
+	 * @return array<string, array{write: array<string, mixed>, items: list<array>}> Each write and its items, by name;
+	 *                                                                                an absent answer has none.
 	 *
 	 * @throws FormSubmitRefusedException 422 naming each list answer that is not a list of items.
 	 */
-	private function listsOf(array $repeating, array $answers): array {
+	private function repeatsOf(array $repeating, array $answers): array {
 		$lists    = [];
 		$findings = [];
 		foreach ($repeating as $name => $write) {
@@ -558,13 +558,13 @@ final class JourneyRepeatingCommit {
 				continue;
 			}
 
-			$lists[$name] = $list;
+			$lists[$name] = ['write' => $write, 'items' => $list];
 		}
 
 		$this->refuseNonLists(findings: $findings);
 
 		return $lists;
-	}//end listsOf()
+	}//end repeatsOf()
 
 	/**
 	 * The finding for a list answer that is not a list of items.

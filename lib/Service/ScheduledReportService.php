@@ -2210,12 +2210,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function buildEmailBodyLines(ScheduledReportInterface&Entity $report, int $rowCount, ?IL10N $l10n = null): array {
 		$lines = [];
-		$lines[] = self::renderedCount(
-			l10n: $l10n,
-			forms: ['Your scheduled report "%s" ran and delivered %n row.', 'Your scheduled report "%s" ran and delivered %n rows.'],
-			count: $rowCount,
-			parameters: [(string)$report->getName()]
-		);
+		$lines[] = self::deliveredLine(l10n: $l10n, rowCount: $rowCount, reportName: (string)$report->getName());
 
 		$lines[] = $this->sourceLine(report: $report, l10n: $l10n);
 		$lines[] = self::rendered(l10n: $l10n, text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
@@ -2325,29 +2320,34 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	}//end rendered()
 
 	/**
-	 * A counted mail string in the translator's language, or the English source without one.
+	 * The mail's line saying how many rows the report delivered, in the translator's language,
+	 * or the English source without one.
 	 *
-	 * @param IL10N|null           $l10n       The translator.
-	 * @param array{0: string, 1: string} $forms The English singular and plural, `%n` for the count.
-	 * @param int                  $count      The count.
-	 * @param array<int, string>   $parameters The other values.
+	 * @param IL10N|null $l10n       The translator.
+	 * @param int        $rowCount   The exported row count.
+	 * @param string     $reportName The report's name.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
-	private static function renderedCount(?IL10N $l10n, array $forms, int $count, array $parameters): string {
+	private static function deliveredLine(?IL10N $l10n, int $rowCount, string $reportName): string {
 		if ($l10n !== null) {
-			return (string)$l10n->n($forms[0], $forms[1], $count, $parameters);
+			return (string)$l10n->n(
+				'Your scheduled report "%s" ran and delivered %n row.',
+				'Your scheduled report "%s" ran and delivered %n rows.',
+				$rowCount,
+				[$reportName]
+			);
 		}
 
-		$form = $forms[1];
-		if ($count === 1) {
-			$form = $forms[0];
+		$form = 'Your scheduled report "%s" ran and delivered %n rows.';
+		if ($rowCount === 1) {
+			$form = 'Your scheduled report "%s" ran and delivered %n row.';
 		}
 
-		return vsprintf(str_replace('%n', (string)$count, $form), $parameters);
-	}//end renderedCount()
+		return sprintf(str_replace('%n', (string)$rowCount, $form), $reportName);
+	}//end deliveredLine()
 
 	/**
 	 * Resolve the instance's default outgoing mail sender, mirroring

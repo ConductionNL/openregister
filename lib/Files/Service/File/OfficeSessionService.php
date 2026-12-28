@@ -131,13 +131,25 @@ class OfficeSessionService {
 		return new OfficeSession(
 			urlSrc: $urlSrc,
 			wopiSrc: $this->wopiSrc(fileId: $grant->fileId()),
-			access: new OfficeSessionToken(
-				token: (string)$wopi->getToken(),
-				tokenTtl: ((int)$wopi->getExpiry() * 1000),
-				readOnly: ($writable === false)
-			)
+			access: $this->sessionToken(wopi: $wopi, writable: $writable)
 		);
 	}//end openSession()
+
+	/**
+	 * The access token the Office frame posts, from the issued WOPI token row.
+	 *
+	 * @param object $wopi     The richdocuments Wopi token row.
+	 * @param bool   $writable Whether the session may write.
+	 *
+	 * @return OfficeSessionToken The token, its lifetime in milliseconds and whether it is read-only.
+	 */
+	private function sessionToken(object $wopi, bool $writable): OfficeSessionToken {
+		return new OfficeSessionToken(
+			token: (string)$wopi->getToken(),
+			tokenTtl: ((int)$wopi->getExpiry() * 1000),
+			readOnly: ($writable === false)
+		);
+	}//end sessionToken()
 
 	/**
 	 * The Office frame URL for the file's MIME type.

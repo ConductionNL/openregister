@@ -150,14 +150,8 @@ class DsarCaseController extends Controller {
 		DsarCaseControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->objectService = $services->cases->objectService;
-		$this->accessor = $services->cases->accessor;
-		$this->accessControl = $services->cases->accessControl;
-		$this->transitionEngine = $services->cases->transitionEngine;
-		$this->userSession = $services->userSession;
-		$this->harvestService = $services->disclosure->harvestService;
-		$this->redactionService = $services->disclosure->redactionService;
-		$this->bundleService = $services->disclosure->bundleService;
+		$this->assignCaseServices(services: $services);
+		$this->assignDisclosureServices(services: $services);
 		$this->responses = new DsarCaseResponses();
 		$this->seams = new DsarCaseSeams(
 			packResolver: $services->disclosure->packResolver,
@@ -166,6 +160,36 @@ class DsarCaseController extends Controller {
 		);
 
 	}//end __construct()
+
+	/**
+	 * Take the case services and the user session from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignCaseServices(DsarCaseControllerServices $services): void {
+		$this->objectService = $services->cases->objectService;
+		$this->accessor = $services->cases->accessor;
+		$this->accessControl = $services->cases->accessControl;
+		$this->transitionEngine = $services->cases->transitionEngine;
+		$this->userSession = $services->userSession;
+
+	}//end assignCaseServices()
+
+	/**
+	 * Take the harvest, redaction and bundle services from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDisclosureServices(DsarCaseControllerServices $services): void {
+		$this->harvestService = $services->disclosure->harvestService;
+		$this->redactionService = $services->disclosure->redactionService;
+		$this->bundleService = $services->disclosure->bundleService;
+
+	}//end assignDisclosureServices()
 
 	/**
 	 * POST /api/gdpr/cases — create a data-subject-request case.

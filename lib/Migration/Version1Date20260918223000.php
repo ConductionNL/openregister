@@ -60,6 +60,37 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 	private const TABLE_EVENTS = 'openregister_flow_timer_events';
 
 	/**
+	 * The timer columns, in order: name => [type, options, the line written when added].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const TIMER_COLUMNS = [
+		'roll_to_working_day' => [Types::STRING, ['notnull' => false, 'length' => 16], 'Added roll_to_working_day to openregister_flow_timers'],
+		'unrolled_at' => [Types::DATETIME, ['notnull' => false]],
+		'rolled_by' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+	];
+
+	/**
+	 * The timer event columns, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const EVENT_COLUMNS = [
+		'unrolled_at' => [Types::DATETIME, ['notnull' => false]],
+		'rolled_by' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+	];
+
+	/**
+	 * Each table's columns, in the order the tables are changed.
+	 *
+	 * @var array<string, array<string, array{0: string, 1: array<string, mixed>, 2?: string}>>
+	 */
+	private const COLUMNS_BY_TABLE = [
+		self::TABLE_TIMERS => self::TIMER_COLUMNS,
+		self::TABLE_EVENTS => self::EVENT_COLUMNS,
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output The migration output.
@@ -78,33 +109,37 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable(tableName: self::TABLE_TIMERS) === true) {
-			$timers = $schema->getTable(self::TABLE_TIMERS);
-			if ($timers->hasColumn('roll_to_working_day') === false) {
-				$timers->addColumn('roll_to_working_day', Types::STRING, ['notnull' => false, 'length' => 16]);
-				$output->info('Added roll_to_working_day to openregister_flow_timers');
-			}
-
-			if ($timers->hasColumn('unrolled_at') === false) {
-				$timers->addColumn('unrolled_at', Types::DATETIME, ['notnull' => false]);
-			}
-
-			if ($timers->hasColumn('rolled_by') === false) {
-				$timers->addColumn('rolled_by', Types::STRING, ['notnull' => false, 'length' => 255]);
-			}
-		}
-
-		if ($schema->hasTable(tableName: self::TABLE_EVENTS) === true) {
-			$events = $schema->getTable(self::TABLE_EVENTS);
-			if ($events->hasColumn('unrolled_at') === false) {
-				$events->addColumn('unrolled_at', Types::DATETIME, ['notnull' => false]);
-			}
-
-			if ($events->hasColumn('rolled_by') === false) {
-				$events->addColumn('rolled_by', Types::STRING, ['notnull' => false, 'length' => 255]);
-			}
+		foreach (array_keys(self::COLUMNS_BY_TABLE) as $tableName) {
+			$this->addMissingColumns(schema: $schema, tableName: $tableName, output: $output);
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add each of these columns the table lacks, when the table exists, writing the column's line when it has one.
+	 *
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The table, a key of COLUMNS_BY_TABLE that holds its columns: name => [type, options, line].
+	 * @param IOutput        $output    Migration output.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
+		if ($schema->hasTable(tableName: $tableName) === false) {
+			return;
+		}
+
+		$table = $schema->getTable($tableName);
+		foreach (self::COLUMNS_BY_TABLE[$tableName] as $name => $column) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $column[0], $column[1]);
+			if (isset($column[2]) === true) {
+				$output->info($column[2]);
+			}
+		}
+	}//end addMissingColumns()
 }//end class

@@ -21,9 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCA\OpenRegister\BackgroundJob\BackfillEmailLinkMessageIdJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
@@ -89,6 +91,22 @@ class Version1Date20261121190000 extends TargetedMigrationStep {
 			$table->addColumn('direction', Types::STRING, ['notnull' => false, 'length' => 16, 'default' => null]);
 		}
 
+		$this->swapUniqueIndex(table: $table);
+
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Drop the Tier-1 unique index and put the per-message one in its place.
+	 *
+	 * No native type hint on $table: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param ITable|Table $table The openregister_email_links table.
+	 *
+	 * @return void
+	 */
+	private function swapUniqueIndex($table): void {
 		if ($table->hasIndex(self::TIER1_UNIQUE_INDEX) === true) {
 			$table->dropIndex(self::TIER1_UNIQUE_INDEX);
 		}
@@ -96,9 +114,7 @@ class Version1Date20261121190000 extends TargetedMigrationStep {
 		if ($table->hasIndex(self::MESSAGE_UNIQUE_INDEX) === false) {
 			$table->addUniqueIndex(['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'], self::MESSAGE_UNIQUE_INDEX);
 		}
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end swapUniqueIndex()
 
 	/**
 	 * Queue the one-shot backfill of the `Message-ID` on existing links.

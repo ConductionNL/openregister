@@ -93,25 +93,17 @@ class Version1Date20260901170000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
 
 		if ($schema->hasTable(self::TABLE_TIMERS) === false) {
 			$this->createTimers(schema: $schema);
-			$changed = true;
 		}
 
 		if ($schema->hasTable(self::TABLE_FIRES) === false) {
 			$this->createFires(schema: $schema);
-			$changed = true;
 		}
 
 		if ($schema->hasTable(self::TABLE_EVENTS) === false) {
 			$this->createEvents(schema: $schema);
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;

@@ -91,7 +91,7 @@ final class DeletedListing {
 		['results' => $results, 'total' => $total] = $this->trashPage(params: $params, filter: $filter, scoped: $scoped);
 		$coverage = [];
 		if ($this->includeDestroyed() === true) {
-			$destroyed = $this->destroyedListing(filter: $filter, scoped: $scoped, deletedTotal: $total, params: $params);
+			$destroyed = $this->destroyedListing(filter: $filter, page: ['scoped' => $scoped, 'deletedTotal' => $total, 'params' => $params]);
 			$results   = array_merge($results, $destroyed['results']);
 			$total    += $destroyed['total'];
 			$coverage  = ['destroyedCoverageFrom' => $destroyed['destroyedCoverageFrom']];
@@ -247,16 +247,17 @@ final class DeletedListing {
 	/**
 	 * The tombstones of destroyed objects that follow the bin rows on this page.
 	 *
-	 * @param DeletedFilter        $filter       The deleted list's filters, with `deletedSince`.
-	 * @param bool                 $scoped       Whether the caller is read-scoped (not an administrator).
-	 * @param int                  $deletedTotal How many bin rows the filter matches.
-	 * @param array<string, mixed> $params       The page parameters.
+	 * @param DeletedFilter                                                     $filter The deleted list's filters, with `deletedSince`.
+	 * @param array{scoped: bool, deletedTotal: int, params: array<string, mixed>} $page   Whether the caller is read-scoped (not an
+	 *                                                                                    administrator), how many bin rows the filter
+	 *                                                                                    matches, and the page parameters.
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, destroyedCoverageFrom: string|null}
 	 *
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
-	private function destroyedListing(DeletedFilter $filter, bool $scoped, int $deletedTotal, array $params): array {
+	private function destroyedListing(DeletedFilter $filter, array $page): array {
+		['scoped' => $scoped, 'deletedTotal' => $deletedTotal, 'params' => $params] = $page;
 		$actor = $this->scopedActor(scoped: $scoped);
 		$tombstones = $this->destroyedTombstones();
 

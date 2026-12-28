@@ -72,25 +72,25 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 
-		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
+		return $this->periodData(section: $section, scope: new ReportSectionScope(source: $source, filter: $filter, sets: $sets));
 	}//end data()
 
 	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportSectionScope   $scope   Where the section counts, the source filter narrowed to the period,
+	 *                                      and the rendered sections by key.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
+	private function periodData(array $section, ReportSectionScope $scope): array {
+		[$source, $filter] = [$scope->source, $scope->filter];
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
 			return $this->computed->metricData(
 				section: $section,
-				scope: new ReportSectionScope(source: $source, filter: $filter, sets: $sets),
+				scope: $scope,
 				measure: fn (array $measure): int|float => $this->scalar(result: $this->run(source: $source, query: $this->query(measure: $measure)))
 			);
 		}
@@ -151,19 +151,31 @@ class ReportSectionQuery {
 		$source = $span->source;
 
 		return $this->services->validator->validate(
-			input: [
-				'field' => $source->dateField,
-				'interval' => $gap,
-				'from' => $span->period->from,
-				'to' => $span->period->exclusiveEnd(),
-				'metric' => AggregationQuery::METRIC_COUNT,
-				'metricField' => null,
-				'filter' => $source->filter,
-				'cumulative' => false,
-			],
+			input: self::seriesInput(span: $span, gap: $gap),
 			schema: $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)
 		);
 	}//end seriesQuery()
+
+	/**
+	 * The raw count-per-interval request of a series section, before validation.
+	 *
+	 * @param ReportSectionSpan $span Where the section counts and the period, its end exclusive.
+	 * @param string            $gap  The interval.
+	 *
+	 * @return array<string, mixed> The aggregation input.
+	 */
+	private static function seriesInput(ReportSectionSpan $span, string $gap): array {
+		return [
+			'field' => $span->source->dateField,
+			'interval' => $gap,
+			'from' => $span->period->from,
+			'to' => $span->period->exclusiveEnd(),
+			'metric' => AggregationQuery::METRIC_COUNT,
+			'metricField' => null,
+			'filter' => $span->source->filter,
+			'cumulative' => false,
+		];
+	}//end seriesInput()
 
 	/**
 	 * The validated query of a total or grouped section.

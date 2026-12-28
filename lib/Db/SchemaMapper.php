@@ -47,6 +47,7 @@ use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
@@ -308,6 +309,22 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->organisationMapper = $tenancy->organisationMapper;
 		$this->userSession        = $tenancy->userSession;
 		$this->groupManager       = $tenancy->groupManager;
+		$this->assignServices(services: $services);
+
+		// Assign appConfig to trait's protected property.
+		$this->appConfig = $appConfig;
+		$this->findCache = new RequestIdentityMap();
+		$this->memo      = new SchemaRequestMemo();
+	}//end __construct()
+
+	/**
+	 * Take the event dispatcher, validator and logger, and build the checks and caches they feed.
+	 *
+	 * @param SchemaMapperServices $services The event dispatcher, property validator and logger.
+	 *
+	 * @return void
+	 */
+	private function assignServices(SchemaMapperServices $services): void {
 		$this->eventDispatcher    = $services->eventDispatcher;
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
@@ -315,12 +332,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
 		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
-
-		// Assign appConfig to trait's protected property.
-		$this->appConfig = $appConfig;
-		$this->findCache = new RequestIdentityMap();
-		$this->memo      = new SchemaRequestMemo();
-	}//end __construct()
+	}//end assignServices()
 
 	/**
 	 * The attribution of schema reads.
@@ -2687,7 +2699,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable,
 				storedSchema: fn (): ?Schema => $this->storedForChecks
 			);
-			$this->eventDispatcher->dispatchTyped($event);
+			$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
 			self::assertKnownSlots(checks: $event->checks());
 			$this->declarationChecks = $event->checks();
 		}

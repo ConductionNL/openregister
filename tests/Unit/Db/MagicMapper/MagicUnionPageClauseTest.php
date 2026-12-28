@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Pins limitClause() and batchQuery() of MagicUnionPage.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  */
 class MagicUnionPageClauseTest extends TestCase {
 

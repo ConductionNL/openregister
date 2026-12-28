@@ -61,6 +61,30 @@ class HmacSecretMatchTest extends TestCase {
 		$this->assertFalse(self::verified(self::signature('sha256', 'hex', $hex, 'anyJsonValue'), self::KEY));
 	}//end testSelectorsPickTheKey()
 
+	public function testGivenIsTrimmedAndOddOrEmptyEncodingsMatchNothing(): void {
+		$raw = hash_hmac('sha256', self::MESSAGE, self::KEY, true);
+		$hex = bin2hex($raw);
+
+		$this->assertTrue(self::verified(self::signature('sha256', 'hex', "  " . $hex . "\n"), self::KEY));
+		$this->assertTrue(self::verified(self::signature('sha256', 'base64', ' ' . base64_encode($raw) . ' '), self::KEY));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', substr($hex, 1)), self::KEY));
+		$this->assertFalse(self::verified(self::signature('sha256', 'base64', '   '), self::KEY));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', '   '), self::KEY));
+	}//end testGivenIsTrimmedAndOddOrEmptyEncodingsMatchNothing()
+
+	public function testJsonSelectorsSkipWhatIsNoKey(): void {
+		$hex   = hash_hmac('sha256', self::MESSAGE, self::KEY);
+		$mixed = (string)json_encode(['n' => 7, 'list' => [self::KEY], 'empty' => '', 'none' => null, 'key' => self::KEY]);
+		$noKey = (string)json_encode(['n' => 7, 'list' => [self::KEY], 'empty' => '']);
+
+		$this->assertTrue(self::verified(self::signature('sha256', 'hex', $hex, 'anyJsonValue'), $mixed));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', $hex, 'anyJsonValue'), $noKey));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', $hex, 'jsonMember:list'), $mixed));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', $hex, 'jsonMember:missing'), $mixed));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', $hex, 'jsonMember:webhookSecret'), '{not json'));
+		$this->assertFalse(self::verified(self::signature('sha256', 'hex', $hex, 'anyJsonValue'), '"' . self::KEY . '"'));
+	}//end testJsonSelectorsSkipWhatIsNoKey()
+
 	/**
 	 * Whether the signature matches the stored secret.
 	 *

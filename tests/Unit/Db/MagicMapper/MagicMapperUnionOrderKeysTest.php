@@ -37,8 +37,8 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  */
 class MagicMapperUnionOrderKeysTest extends TestCase {
 	private function call(string $method, array $args): mixed {

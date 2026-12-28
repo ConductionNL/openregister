@@ -57,14 +57,20 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	public const AUDIT_CANCELLED = 'message.cancelled';
 
 	/**
-	 * Constructor.
+	 * Accepts only a send moment in the future.
+	 *
+	 * @var ScheduledMessagePolicy
+	 */
+	private readonly ScheduledMessagePolicy $policy;
+
+	/**
+	 * Constructor. The policy holds no state, so the scheduler builds it itself.
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityService      $visibility Answers whether the caller holds `update` on an object.
 	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
 	 * @param IUserSession                   $session    The caller.
 	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
-	 * @param ScheduledMessagePolicy         $policy     Accepts only a send moment in the future.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
@@ -72,8 +78,8 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
-		private readonly ScheduledMessagePolicy $policy = new ScheduledMessagePolicy(),
 	) {
+		$this->policy = new ScheduledMessagePolicy();
 	}//end __construct()
 
 	/**

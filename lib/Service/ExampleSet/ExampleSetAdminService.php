@@ -482,13 +482,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		['plan' => $plan, 'password' => $password] = $install;
 		$this->hardening?->recordPlatformAdmins();
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
+		$install['plan'] = $plan;
 		$adopt           = (array) ($run['adopt'] ?? []);
 		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
 		$run = $this->runRecord->installed(run: $run, result: $result);
 		if ($result['refusals'] === []) {
-			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
+			$run = $this->afterInstall(run: $run, install: $install);
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
@@ -520,9 +521,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.
 	 *
-	 * @param array<string, mixed> $run      The finished record.
-	 * @param array<string, mixed> $plan     The gathered set.
-	 * @param string               $password The run password, '' for none.
+	 * @param array<string, mixed>                                $run     The finished record.
+	 * @param array{plan: array<string, mixed>, password: string} $install The gathered set, and the run password ('' for none).
 	 *
 	 * @return array<string, mixed> The record, its result naming the registration and seed hook outcomes.
 	 *
@@ -530,7 +530,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
-	private function afterInstall(array $run, array $plan, string $password): array {
+	private function afterInstall(array $run, array $install): array {
+		['plan' => $plan, 'password' => $password] = $install;
 		$set = (string) $run['set'];
 		if (($run['daily'] ?? false) === true) {
 			$this->daily?->mark(set: $set, daily: true);

@@ -196,6 +196,13 @@ class ImportHandler {
 	private ?ExternalSeedTarget $externalSeedTarget = null;
 
 	/**
+	 * The register, schema and magic-table mappers this handler was given.
+	 *
+	 * @var RegisterSchemaCatalogInterface
+	 */
+	private readonly RegisterSchemaCatalogInterface $catalog;
+
+	/**
 	 * Object mapper instance for handling object operations.
 	 *
 	 * @var MagicMapperInterface The object mapper instance.
@@ -469,11 +476,11 @@ class ImportHandler {
 	private ?DeclaredGroupCollectorInterface $groupCollector = null;
 
 	/**
-	 * Stamps each app import with an import job id; null imports untagged.
+	 * Runs an app import under its own import job id, when there is a job recorder.
 	 *
-	 * @var AppImportJobRecorder|null
+	 * @var AppImportJobRun
 	 */
-	private readonly ?AppImportJobRecorder $importJobRecorder;
+	private readonly AppImportJobRun $importJob;
 
 	/**
 	 * Installs a schema's flows and webhooks when an import fired no SchemaUpdatedEvent.
@@ -495,6 +502,13 @@ class ImportHandler {
 	 * @var FirstPassWrites
 	 */
 	private readonly FirstPassWrites $firstPass;
+
+	/**
+	 * Finds the app's own schema that no register lists yet, made on first use.
+	 *
+	 * @var OwnUnlinkedSchemas|null
+	 */
+	private ?OwnUnlinkedSchemas $ownUnlinkedSchemas = null;
 
 	/**
 	 * The log lines of the seed data import.
@@ -548,13 +562,14 @@ class ImportHandler {
 		$logger      = $services->logger;
 		$records     = $services->records;
 		$schemaSteps = $services->schemaSteps;
+		$this->catalog = $catalog;
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
 		$this->configurationMapper = $records->configurations;
 		$this->mappingMapper = $records->mappings;
 		$this->appConfig = $records->appConfig;
-		$this->importJobRecorder = $records->importJobs;
+		$this->importJob = new AppImportJobRun(recorder: $records->importJobs);
 		$this->schemaInstaller = $schemaSteps->installer;
 		$this->configurationCheck = $schemaSteps->configurationCheck;
 		$this->logger = $logger;
@@ -576,6 +591,15 @@ class ImportHandler {
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The OwnUnlinkedSchemas, made on first use.
+	 *
+	 * @return OwnUnlinkedSchemas
+	 */
+	private function ownUnlinkedSchemas(): OwnUnlinkedSchemas {
+		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $this->catalog);
+	}//end ownUnlinkedSchemas()
 
 	/**
 	 * The SeedImportLog, made on first use.
@@ -601,12 +625,7 @@ class ImportHandler {
 	 * @return ExternalSeedTarget
 	 */
 	private function externalSeedTarget(): ExternalSeedTarget {
-		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(
-			registers: $this->registerMapper,
-			schemas: $this->schemaMapper,
-			tables: $this->objectEntityMapper
-		);
-		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $catalog, logger: $this->logger);
+		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $this->catalog, logger: $this->logger);
 	}//end externalSeedTarget()
 
 	/**
@@ -1513,7 +1532,7 @@ class ImportHandler {
 		}
 
 		try {
-			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
+			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug]);
 		} catch (Exception $e) {
 			$this->logger->debug(
 				message: '[ImportHandler] Existing mapping lookup failed, will create new',
@@ -1636,7 +1655,7 @@ class ImportHandler {
 			return $renamed;
 		}
 
-		$orphan = $this->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
+		$orphan = $this->ownUnlinkedSchemas()->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
 		if ($orphan !== null) {
 			return $orphan;
 		}
@@ -1693,94 +1712,6 @@ class ImportHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug]
 		);
 	}//end noteForeignSchemaId()
-
-	/**
-	 * The importing app's own schema row with this slug that no register
-	 * lists, the highest version when there are several; null without one or
-	 * without an app id.
-	 *
-	 * @param string      $slug  The schema slug.
-	 * @param string|null $appId The importing application id.
-	 *
-	 * @return Schema|null The row to adopt, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
-	 */
-	private function findOwnUnlinkedSchema(string $slug, ?string $appId): ?Schema {
-		// Without an app id (null or '') or a slug there is nothing to adopt.
-		if ((string)$appId === '' || $slug === '') {
-			return null;
-		}
-
-		return $this->newestOwnUnlinkedSchema(slug: $slug, appId: (string)$appId);
-	}//end findOwnUnlinkedSchema()
-
-	/**
-	 * The newest schema with exactly this slug that the app owns and that no configuration links.
-	 *
-	 * @param string $slug  The slug being imported.
-	 * @param string $appId The importing application id.
-	 *
-	 * @return Schema|null The row to adopt, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
-	 */
-	private function newestOwnUnlinkedSchema(string $slug, string $appId): ?Schema {
-		$best = null;
-		foreach ($this->schemasWithExactSlug(slug: $slug) as $candidate) {
-			if ($this->isOwnUnlinkedSchema(candidate: $candidate, appId: $appId) === true) {
-				$best = self::newerSchema(best: $best, candidate: $candidate);
-			}
-		}
-
-		return $best;
-	}//end newestOwnUnlinkedSchema()
-
-	/**
-	 * The schema rows whose slug is exactly this one (at most 50), or none when the lookup fails.
-	 *
-	 * @param string $slug The schema slug.
-	 *
-	 * @return Schema[] The rows, without RBAC.
-	 */
-	private function schemasWithExactSlug(string $slug): array {
-		try {
-			$candidates = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 50), _rbac: false);
-		} catch (\Throwable $e) {
-			return [];
-		}
-
-		return array_values(array_filter($candidates, static fn (Schema $candidate): bool => $candidate->getSlug() === $slug));
-	}//end schemasWithExactSlug()
-
-	/**
-	 * Whether a schema row belongs to the importing app and no register lists it.
-	 *
-	 * @param Schema $candidate The schema row.
-	 * @param string $appId     The importing application id.
-	 *
-	 * @return bool True when the row may be adopted.
-	 */
-	private function isOwnUnlinkedSchema(Schema $candidate, string $appId): bool {
-		return $candidate->getApplication() === $appId
-			&& $this->registerMapper->getAllRegisterIdsWithSchema((int)$candidate->getId()) === [];
-	}//end isOwnUnlinkedSchema()
-
-	/**
-	 * The higher-versioned of two schema rows; the first one found wins a tie.
-	 *
-	 * @param Schema|null $best      The best row so far.
-	 * @param Schema      $candidate The next row.
-	 *
-	 * @return Schema The row to keep.
-	 */
-	private static function newerSchema(?Schema $best, Schema $candidate): Schema {
-		if ($best === null || version_compare((string)($candidate->getVersion() ?? '0'), (string)($best->getVersion() ?? '0')) > 0) {
-			return $candidate;
-		}
-
-		return $best;
-	}//end newerSchema()
 
 	/**
 	 * Historical global (organisation-scoped) fallback: resolve via
@@ -3436,7 +3367,7 @@ class ImportHandler {
 			return;
 		}
 
-		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap(includeNullOrg: true);
+		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap();
 		$this->logMappingImportStart(run: $run);
 		$this->importEachMapping(run: $run);
 	}//end importMappingComponents()
@@ -4632,7 +4563,10 @@ class ImportHandler {
 		// Run under its own import job id so the objects it creates can be
 		// removed by job later (a setup wizard's "remove this example set").
 		$this->takeKeptLocalReport();
-		$result = $this->importFromJsonAsJob(import: $import, configuration: $configuration);
+		$result = $this->importJob->run(
+			import: $import,
+			importJson: fn (): array => $this->importAppJson(import: $import, configuration: $configuration)
+		);
 		$result['keptLocal'] = ['schemas' => $this->takeKeptLocalReport()];
 
 		$update = new ImportedConfigurationUpdate(configuration: $configuration, result: $result);
@@ -4679,94 +4613,6 @@ class ImportHandler {
 
 		$this->ensureMagicTablesForImportedSchemas(schemas: $update->result['schemas'] ?? []);
 	}//end finishAppImport()
-
-	/**
-	 * Run importFromJson() for an app under its own import job id.
-	 *
-	 * Every audit row the import writes carries the id; the stamp is ended in
-	 * `finally`, so a throwing import never leaks it. A job that created
-	 * objects is recorded per app id, and its id is returned as
-	 * `importJobId` (null when nothing traceable was created).
-	 *
-	 * @param AppImport     $import        The app import: its data, app id, version and force flag.
-	 * @param Configuration $configuration The configuration entity.
-	 *
-	 * @return array The importFromJson() result plus `importJobId`.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function importFromJsonAsJob(AppImport $import, Configuration $configuration): array {
-		if ($this->importJobRecorder === null) {
-			return $this->importAppJsonWithoutJob(import: $import, configuration: $configuration);
-		}
-
-		$result = $this->importAppJsonInJob(import: $import, configuration: $configuration);
-		$result['importJobId'] = $this->recordedJobId(
-			job: new FinishedImportJob(
-				appId: $import->appId,
-				importJobId: $result['importJobId'],
-				version: $import->version,
-				objectsWritten: count((array)($result['objects'] ?? []))
-			)
-		);
-
-		return $result;
-	}//end importFromJsonAsJob()
-
-	/**
-	 * Run the app JSON import without an import job recorder; the result names no job.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration entity.
-	 *
-	 * @return array The import result, with a null importJobId.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function importAppJsonWithoutJob(AppImport $import, Configuration $configuration): array {
-		$result = $this->importAppJson(import: $import, configuration: $configuration);
-		$result['importJobId'] = null;
-		return $result;
-	}//end importAppJsonWithoutJob()
-
-	/**
-	 * Run the app JSON import inside a new import job, ending the job whatever happens.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration entity.
-	 *
-	 * @return array The import result, with the id of the job it ran in as importJobId.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function importAppJsonInJob(AppImport $import, Configuration $configuration): array {
-		$importJobId = $this->importJobRecorder->begin();
-		try {
-			$result = $this->importAppJson(import: $import, configuration: $configuration);
-		} finally {
-			$this->importJobRecorder->end();
-		}
-
-		$result['importJobId'] = $importJobId;
-		return $result;
-	}//end importAppJsonInJob()
-
-	/**
-	 * Record a finished import job, and return its id only when the recorder kept it.
-	 *
-	 * @param FinishedImportJob $job The finished job.
-	 *
-	 * @return string|null The job id, or null when it was not recorded.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function recordedJobId(FinishedImportJob $job): ?string {
-		if ($this->importJobRecorder->recordFinished(job: $job) === true) {
-			return $job->importJobId;
-		}
-
-		return null;
-	}//end recordedJobId()
 
 	/**
 	 * Run importFromJson() for an app import, owned by the app.

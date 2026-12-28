@@ -270,6 +270,17 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		}
 
 		$this->defaultOrgRead = true;
+		$this->readDefaultOrganisation();
+
+		return $this->defaultOrgUuid;
+	}//end defaultOrganisation()
+
+	/**
+	 * Read the configured Default Organisation's UUID into the memo; a failure is logged and leaves it as it was.
+	 *
+	 * @return void
+	 */
+	private function readDefaultOrganisation(): void {
 		try {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
 			if (($organisations instanceof OrganisationMapperInterface) === true) {
@@ -281,9 +292,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 		}
-
-		return $this->defaultOrgUuid;
-	}//end defaultOrganisation()
+	}//end readDefaultOrganisation()
 
 	/**
 	 * The value when it is a non-empty string, else null.

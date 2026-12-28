@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\ContactLink;
 
 use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -31,6 +32,15 @@ use OCP\AppFramework\Db\Entity;
  * A role of {@see \OCA\OpenRegister\Db\ContactLinkMapperInterface}, which extends it.
  */
 interface ContactLinkWritesInterface {
+
+	/**
+	 * A new, unsaved row, for a caller that must not name the entity class.
+	 *
+	 * @return PartyLinkRecordInterface&Entity The empty row, ready for insert().
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	public function newPartyLink(): PartyLinkRecordInterface&Entity;
 
 	/**
 	 * Insert one row.
