@@ -371,3 +371,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T10:24:33Z cb-6 end ConductionNL/keepiq#2458 slice secrets PR #2795
 - 2026-12-28T10:24:33Z cb-6 run-end 20m reason:other: siblings held the claimed stories; one coverage slice shipped, filinq#3374 already built by another worker stories:ConductionNL/keepiq#2458,ConductionNL/filinq#3374
 2026-12-28T10:25:27Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:27:11Z cb-4 end dossiq#10467 adviceRequest schema slice pushed (PR #10852), claim released; keepiq#2458 slice PR #2794; learniq#3924 approved
+- 2026-12-28T10:27:11Z cb-4 run-end 33m reason:other: ladder worked, remaining stories held by siblings or Ruben's account, slices low-value stories:dossiq#10467,keepiq#2458,learniq#3924
+2026-12-28T10:38:25Z cb-1 start
+- pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -1312,3 +1312,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T10:28:37Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T10:50:50Z rc-1 end keepiq#2788,keepiq#2785 resolved two conflicts on rc slice PRs; relabelled three built stories status:in-review (shillinq#4901, #4906, openregister#17845)
 - 2026-12-28T10:50:50Z rc-1 run-end ~25m reason:other: every review claim lost to other workers, tool refusals slowed the last steps stories:keepiq#2771,shillinq#4901,shillinq#4906,openregister#17845
+2026-12-28T10:34:50Z rc-4 start
+- 2026-12-28T10:23:15Z rc-4 end ConductionNL/openregister#18118 nine scenarios linked on PR #20140; #19757 built, PR #20316; filinq#3374 PR #3376; versioniq#1207 slice PR #1349; accepted launchpad#4866, humaniq#1936, keepiq#2789; approved filinq#3358
+- 2026-12-28T10:23:15Z rc-4 run-end 42m reason:other: review queue and coverage slices were claimed by other workers; slice and story claim locks kept losing the state-branch push race stories:ConductionNL/openregister#18118,ConductionNL/openregister#19757,ConductionNL/filinq#3374,ConductionNL/versioniq#1207
+2026-12-28T10:42:43Z rc-7 end ConductionNL/thematiq#4003 layout budget green again, PR #4005
+2026-12-28T10:42:43Z rc-7 end ConductionNL/thematiq#4006 Talk sheet, avatar token reach and CSS parser golden green, PR #4007
+- 2026-12-28T10:42:43Z rc-7 run-end 32m reason:other: remaining assigned stories are held by another account (openregister#18108), wait on unmerged PRs (pipelinq#5616, integriq#5662 CI queued, thematiq#3742 next slice needs #4001) or need ConductionNL/tables, which this session cannot reach; review queue empty stories:ConductionNL/thematiq#4003,ConductionNL/thematiq#4006,ConductionNL/thematiq#3742,ConductionNL/integriq#5662,ConductionNL/.github#1185,ConductionNL/pipelinq#5616
+2026-12-28T10:45:08Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
