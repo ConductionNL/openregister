@@ -208,6 +208,22 @@ class ReportTemplateController extends Controller {
 			return (new ReportFiscalYear(startMonth: (int)($template['fiscalYearStart'] ?? 1)))->period(year: (int)$fiscal);
 		}
 
+		$plain = $this->plainPeriod();
+		if ($plain !== null) {
+			return $plain;
+		}
+
+		throw new InvalidArgumentException('`dateRange` ({from, to}), `from` and `to`, or `year` is required');
+	}//end period()
+
+	/**
+	 * The period from flat `from`/`to` (a widget's params), else from the calendar `year`; null when neither is sent.
+	 *
+	 * @return ReportPeriod|null
+	 *
+	 * @throws InvalidArgumentException When a bound is invalid.
+	 */
+	private function plainPeriod(): ?ReportPeriod {
 		$from = (string)$this->request->getParam(key: 'from', default: '');
 		if ($from !== '') {
 			return new ReportPeriod(from: $from, to: (string)$this->request->getParam(key: 'to', default: ''));
@@ -218,8 +234,8 @@ class ReportTemplateController extends Controller {
 			return new ReportPeriod(from: $year . '-01-01', to: $year . '-12-31');
 		}
 
-		throw new InvalidArgumentException('`dateRange` ({from, to}), `from` and `to`, or `year` is required');
-	}//end period()
+		return null;
+	}//end plainPeriod()
 
 	/**
 	 * Load the template's data with the caller's rights.
