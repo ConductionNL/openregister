@@ -13,5 +13,5 @@ ConductionNL/openregister#17321  # 17168 percentiles and histograms (changes req
 ConductionNL/openregister#17536  # 17522 SPARQL parser (conflict, changes requested)
 ConductionNL/openregister#17222  # 17166 pivot section (conflict, changes requested)
 ConductionNL/openregister#19493  # 19449 audit-trail chain section
-ConductionNL/openregister#17459  # 17167 relation path (draft)
+ConductionNL/openregister#20270  # 17167 relation path (replaces draft #17459; classify part split to #20268)
 ConductionNL/openregister#17204  # 17163 conditions and row lists (draft, being split)
