@@ -110,22 +110,22 @@ class KeyAuditHashChain implements IRepairStep {
 	 * @return void
 	 */
 	private function recordVerdict(IOutput $output, array $result): void {
-		$verdict   = (array)$result['unkeyedChain'];
-		$keyedFrom = (int)$result['keyedFrom'];
+		$verdict = (array)$result['unkeyedChain'];
 		$this->config->setValueString('openregister', self::VERDICT_KEY, (string)json_encode(['keyedFrom' => $result['keyedFrom'], 'verdict' => $verdict]));
-		$this->reportVerdict(output: $output, verdict: $verdict, keyedFrom: $keyedFrom);
+		$this->reportVerdict(output: $output, result: $result);
 	}//end recordVerdict()
 
 	/**
 	 * Report the verdict on the unkeyed rows: a warning when broken, otherwise how many were verified.
 	 *
-	 * @param IOutput              $output    Progress output.
-	 * @param array<string, mixed> $verdict   The verdict on the unkeyed rows.
-	 * @param int                  $keyedFrom The first keyed row.
+	 * @param IOutput              $output Progress output.
+	 * @param array<string, mixed> $result The outcome of starting the keyed chain: its unkeyedChain verdict and keyedFrom row.
 	 *
 	 * @return void
 	 */
-	private function reportVerdict(IOutput $output, array $verdict, int $keyedFrom): void {
+	private function reportVerdict(IOutput $output, array $result): void {
+		$verdict   = (array)$result['unkeyedChain'];
+		$keyedFrom = (int)$result['keyedFrom'];
 		if (($verdict['brokenAt'] ?? null) !== null) {
 			$output->warning(
 				sprintf(

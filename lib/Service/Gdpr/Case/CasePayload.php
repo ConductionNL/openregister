@@ -4,7 +4,7 @@
  * OpenRegister Gdpr CasePayload
  *
  * The two small rules every DSAR case write path applies the same way: a case
- * that {@see CaseObjectAccessor::load()} could not load (absent, or not
+ * that {@see CaseObjectAccessorInterface::load()} could not load (absent, or not
  * readable under the caller's RBAC + tenant scope) refuses the operation
  * before anything is read or written, and a list sub-collection of the case
  * (`evidence`, `redactions`) that is missing or not an array starts empty.
@@ -41,7 +41,7 @@ final class CasePayload {
 	/**
 	 * The loaded case, or a refusal when it could not be loaded.
 	 *
-	 * @param ObjectEntity|null $case     What CaseObjectAccessor::load() answered.
+	 * @param ObjectEntity|null $case     What CaseObjectAccessorInterface::load() answered.
 	 * @param string            $caseUuid The requested case uuid.
 	 *
 	 * @return ObjectEntity The loaded case.

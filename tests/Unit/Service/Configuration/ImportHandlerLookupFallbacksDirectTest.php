@@ -13,10 +13,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Configuration\ImportComponent;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
@@ -95,6 +97,33 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		}
 
 		$this->class->getProperty('logger')->setValue($this->handler, $logger);
+		$this->class->getProperty('catalog')->setValue($this->handler, $this->catalogOfTheHandlersMappers());
+	}
+
+	/**
+	 * A catalog that hands out the mappers the handler holds when it is asked, so a test that swaps one sees it.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalogOfTheHandlersMappers(): RegisterSchemaCatalogInterface {
+		$read = fn (string $property): mixed => $this->class->getProperty($property)->getValue($this->handler);
+
+		return new class ($read) implements RegisterSchemaCatalogInterface {
+			public function __construct(private readonly \Closure $read) {
+			}
+
+			public function registers(): RegisterMapperInterface {
+				return ($this->read)('registerMapper');
+			}
+
+			public function schemas(): SchemaMapperInterface {
+				return ($this->read)('schemaMapper');
+			}
+
+			public function tables(): MagicMapperInterface {
+				return ($this->read)('objectEntityMapper');
+			}
+		};
 	}
 
 	/**

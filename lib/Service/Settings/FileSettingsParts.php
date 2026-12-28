@@ -192,4 +192,21 @@ final class FileSettingsParts
 
 		return null;
 	}//end storedReviewDefault()
+
+	/**
+	 * A batch size between 1 and 500.
+	 *
+	 * A zero or negative batch size makes the cron job extract nothing and report
+	 * "no pending files" for a queue that is not empty, and an unbounded one lets
+	 * a single tick attempt MAX_PENDING_WINDOWS x batchSize files.
+	 *
+	 * @param mixed $batchSize The submitted or stored batch size.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
+	 */
+	public function boundedBatchSize(mixed $batchSize): int {
+		return max(1, min((int) $batchSize, 500));
+	}//end boundedBatchSize()
 }//end class

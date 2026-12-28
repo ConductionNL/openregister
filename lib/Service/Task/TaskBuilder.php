@@ -56,69 +56,6 @@ use Throwable;
 class TaskBuilder {
 
 	/**
-	 * Carried text fields: payload key => setter, trimmed, blank as null.
-	 *
-	 * Includes the template FREEZE (id lands with version and snapshot, and
-	 * later evaluation reads only the snapshot) and sequence membership (the
-	 * ordinal is written at provisioning and never re-derived from
-	 * timestamps, flow-approval-consolidation).
-	 */
-	private const STRING_FIELDS = [
-		'key' => 'setTaskKey',
-		'title' => 'setTitle',
-		'description' => 'setDescription',
-		'kind' => 'setKind',
-		'runUuid' => 'setRunUuid',
-		'nodeId' => 'setNodeId',
-		'appId' => 'setAppId',
-		'workflowStepId' => 'setWorkflowStepId',
-		'organisation' => 'setOrganisation',
-		'assignee' => 'setAssignee',
-		'candidateRole' => 'setCandidateRole',
-		'routingStrategy' => 'setRoutingStrategy',
-		'routingFallback' => 'setRoutingFallback',
-		'onBehalfOf' => 'setOnBehalfOf',
-		'mandate' => 'setMandate',
-		'requester' => 'setRequester',
-		'slaUnit' => 'setSlaUnit',
-		'recurrence' => 'setRecurrence',
-		'objectUuid' => 'setObjectUuid',
-		'blockedBy' => 'setBlockedBy',
-		'templateId' => 'setTemplateId',
-		'sequenceUuid' => 'setSequenceUuid',
-	];
-
-	/**
-	 * Carried integer fields: payload key => setter, empty as null.
-	 */
-	private const INT_FIELDS = [
-		'definitionVersion' => 'setDefinitionVersion',
-		'slaValue' => 'setSlaValue',
-		'compliancePeriodDays' => 'setCompliancePeriodDays',
-		'registerId' => 'setRegisterId',
-		'schemaId' => 'setSchemaId',
-		'parentTaskId' => 'setParentTaskId',
-		'epicTaskId' => 'setEpicTaskId',
-		'percentComplete' => 'setPercentComplete',
-		'templateVersion' => 'setTemplateVersion',
-		'sequencePosition' => 'setSequencePosition',
-		'legacyStepId' => 'setLegacyStepId',
-	];
-
-	/**
-	 * Carried array fields: payload key => setter, a non-array as null.
-	 */
-	private const ARRAY_FIELDS = [
-		'metadata' => 'setMetadata',
-		'candidateUsers' => 'setCandidateUsers',
-		'candidateGroups' => 'setCandidateGroups',
-		'watchers' => 'setWatchers',
-		'responses' => 'setResponses',
-		'evidence' => 'setEvidence',
-		'templateSnapshot' => 'setTemplateSnapshot',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param MandateEvidenceInterface|null $catalogue The grantable verbs a
@@ -341,24 +278,41 @@ class TaskBuilder {
 	/**
 	 * Copy the plain carried fields, each through its own normaliser.
 	 *
+	 * The fields are listed in task-builder-fields.json beside this class, per
+	 * type: payload key => setter. Text is trimmed with blank as null, an
+	 * integer is null when empty, and a non-array is null. The text fields
+	 * include the template FREEZE (id lands with version and snapshot, and
+	 * later evaluation reads only the snapshot) and sequence membership (the
+	 * ordinal is written at provisioning and never re-derived from
+	 * timestamps, flow-approval-consolidation).
+	 *
 	 * @param Task $task The task being built.
 	 * @param array<string, mixed> $data The incoming fields.
 	 *
 	 * @return void
 	 */
 	private function carryFields(Task $task, array $data): void {
-		foreach (self::STRING_FIELDS as $key => $setter) {
-			$task->$setter($this->stringOrNull(value: $data[$key] ?? null));
-		}
-
-		foreach (self::INT_FIELDS as $key => $setter) {
-			$task->$setter($this->intOrNull(value: $data[$key] ?? null));
-		}
-
-		foreach (self::ARRAY_FIELDS as $key => $setter) {
-			$task->$setter($this->arrayOrNull(value: $data[$key] ?? null));
+		foreach (self::carriedFields() as $type => $fields) {
+			$normalise = $type . 'OrNull';
+			foreach ($fields as $key => $setter) {
+				$task->$setter($this->$normalise(value: $data[$key] ?? null));
+			}
 		}
 	}//end carryFields()
+
+	/**
+	 * The carried fields from task-builder-fields.json, read once per process.
+	 *
+	 * @return array<string, array<string, string>> Type (string, int, array) => payload key => setter.
+	 */
+	private static function carriedFields(): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/task-builder-fields.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $fields;
+	}//end carriedFields()
 
 	/**
 	 * The typed relations named at creation, as unsaved rows.

@@ -109,9 +109,11 @@ final class OutsideVaultReader {
 	private function secretData(OutsideVaultConnection $connection, VaultReference $reference): array {
 		return $this->call(
 			connection: $reference->connection,
-			method: 'get',
-			url: $connection->address().'/v1/'.$connection->mount.'/data/'.$reference->path,
-			options: ['headers' => ['X-Vault-Token' => $this->token(connection: $connection, reference: $reference), 'Accept' => 'application/json']]
+			request: [
+				'method' => 'get',
+				'url' => $connection->address().'/v1/'.$connection->mount.'/data/'.$reference->path,
+				'options' => ['headers' => ['X-Vault-Token' => $this->token(connection: $connection, reference: $reference), 'Accept' => 'application/json']],
+			]
 		);
 	}//end secretData()
 
@@ -180,26 +182,27 @@ final class OutsideVaultReader {
 	private function appRoleLogin(OutsideVaultConnection $connection, VaultReference $reference): array {
 		return $this->call(
 			connection: $reference->connection,
-			method: 'post',
-			url: $connection->address().'/v1/auth/approle/login',
-			options: ['json' => ['role_id' => (string) $connection->roleId, 'secret_id' => $connection->secret]]
+			request: [
+				'method' => 'post',
+				'url' => $connection->address().'/v1/auth/approle/login',
+				'options' => ['json' => ['role_id' => (string) $connection->roleId, 'secret_id' => $connection->secret]],
+			]
 		);
 	}//end appRoleLogin()
 
 	/**
 	 * One call to the vault, decoded; a transport failure or a non-2xx status raises.
 	 *
-	 * @param string               $connection The connection uuid, for the log.
-	 * @param string               $method     get or post.
-	 * @param string               $url        The URL.
-	 * @param array<string, mixed> $options    The request options.
+	 * @param string                                                         $connection The connection uuid, for the log.
+	 * @param array{method: string, url: string, options: array<string, mixed>} $request    get or post, the URL and the request options.
 	 *
 	 * @return array<string, mixed> The decoded body.
 	 *
 	 * @throws CredentialUpstreamException When the call fails.
 	 */
-	private function call(string $connection, string $method, string $url, array $options): array {
-		$options += ['timeout' => self::TIMEOUT, 'http_errors' => false];
+	private function call(string $connection, array $request): array {
+		['method' => $method, 'url' => $url] = $request;
+		$options = $request['options'] + ['timeout' => self::TIMEOUT, 'http_errors' => false];
 		try {
 			$client = $this->clientService->newClient();
 			$response = match ($method) {
