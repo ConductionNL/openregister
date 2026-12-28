@@ -261,3 +261,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:00:18Z cb-1 run-end 30m reason:other: slices done, session wall time well under 45m but tool output budget used stories:ConductionNL/opencatalogi#4037
 2026-12-28T04:05:00Z cb-4 end ConductionNL/portaliq#5557 PR #5717 opened
 - 2026-12-28T04:05:00Z cb-4 run-end 15m reason:other: claim races on the state branch cost time; one small PR opened stories:ConductionNL/portaliq#5557
+2026-12-28T04:06:31Z cb-8 end ConductionNL/launchpad#4758 promotion red again (phpcs inline if, 68 risky tests); fixed in launchpad#4985 into feature/refactoring
+2026-12-28T04:06:31Z cb-8 end ConductionNL/launchpad#4794 gate 122 fixed on launchpad#4974 (16 units split), Hydra Gates green
+2026-12-28T04:06:31Z cb-8 end ConductionNL/dossiq#10353 slices: dossiq#10755 #10756 #10757 #10758 into feature/test-coverage
+2026-12-28T04:06:31Z cb-8 end ConductionNL/dossiq#10354 slice: dossiq#10765 into feature/test-coverage
+- 2026-12-28T04:06:31Z cb-8 run-end 41m reason:other: reviews and slices until the time ran out (reviewed decidiq#3269 thematiq#3974 thematiq#3977 portaliq#5715 portaliq#5716 pipelinq#6347 humaniq#1929, fixed buildiq#2755) stories:ConductionNL/launchpad#4758,ConductionNL/launchpad#4794,ConductionNL/dossiq#10353,ConductionNL/dossiq#10354
