@@ -79,8 +79,8 @@ final class DetectionPatternRunner {
 				continue;
 			}
 
-			foreach ($found as [$value, $start]) {
-				$detections[] = $this->detection(pattern: $pattern, value: $value, start: $start);
+			foreach ($found as $match) {
+				$detections[] = $this->detection(pattern: $pattern, match: $match);
 			}
 		}
 
@@ -179,14 +179,14 @@ final class DetectionPatternRunner {
 	/**
 	 * One detection.
 	 *
-	 * @param array<string, mixed> $pattern The pattern.
-	 * @param string               $value   The matched text.
-	 * @param int                  $start   Its byte offset.
+	 * @param array<string, mixed>     $pattern The pattern.
+	 * @param array{0: string, 1: int} $match   The matched text and its byte offset.
 	 *
 	 * @return array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod: string, bases: array<int,
 	 *                           string>} The detection.
 	 */
-	private function detection(array $pattern, string $value, int $start): array {
+	private function detection(array $pattern, array $match): array {
+		[$value, $start] = $match;
 		$bases = $pattern['bases'] ?? [];
 		if (is_array($bases) === false) {
 			$bases = [];
