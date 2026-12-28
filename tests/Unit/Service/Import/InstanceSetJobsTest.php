@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
-use OCA\OpenRegister\Service\Exchange\JobKeyCredential;
 use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
@@ -324,8 +323,8 @@ final class InstanceSetJobsTest extends TestCase {
 			$stored['cred-1'] = $key;
 			return 'cred-1';
 		});
-		$jobKeys->method('withKey')->willReturnCallback(static function (JobKeyCredential $credential, callable $work) use (&$stored): mixed {
-			return $work($stored[$credential->credentialId]);
+		$jobKeys->method('withKey')->willReturnCallback(static function (array $entry, callable $work) use (&$stored): mixed {
+			return $work($stored[$entry['credential']]);
 		});
 		$organisation = $this->createMock(ActiveOrganisationReaderInterface::class);
 		$organisation->method('activeOrganisationUuid')->willReturn('org-1');

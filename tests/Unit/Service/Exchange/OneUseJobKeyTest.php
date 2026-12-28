@@ -36,7 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
-use OCA\OpenRegister\Service\Exchange\JobKeyCredential;
 use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,7 +49,6 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Exchange\BrokeredKeys
  * @uses   \OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord
  * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
- * @uses   \OCA\OpenRegister\Service\Exchange\JobKeyCredential
  * @uses   \OCA\OpenRegister\Service\Exchange\JobKeyRequest
  * @uses   \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
  * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
@@ -179,7 +177,7 @@ class OneUseJobKeyTest extends TestCase {
 		$key = random_bytes(32);
 		$id  = $this->jobKey->store(job: new JobKeyRequest(jobName: 'export-42', uid: 'admin', organisation: self::ORG), key: $key);
 
-		$result = $this->jobKey->withKey(credential: new JobKeyCredential(credentialId: $id, organisation: self::ORG), work: static fn (string $k): string => bin2hex($k));
+		$result = $this->jobKey->withKey(entry: ['credential' => $id, 'organisation' => self::ORG], work: static fn (string $k): string => bin2hex($k));
 
 		$this->assertSame(bin2hex($key), $result);
 		$this->assertSame([$id], $this->deletedObjects);
@@ -190,7 +188,7 @@ class OneUseJobKeyTest extends TestCase {
 		$id = $this->jobKey->store(job: new JobKeyRequest(jobName: 'load-7', uid: 'admin', organisation: self::ORG), key: random_bytes(32));
 
 		try {
-			$this->jobKey->withKey(credential: new JobKeyCredential(credentialId: $id, organisation: self::ORG), work: static function (): never {
+			$this->jobKey->withKey(entry: ['credential' => $id, 'organisation' => self::ORG], work: static function (): never {
 				throw new RuntimeException('the load failed');
 			});
 			$this->fail('the job error was swallowed');
@@ -207,7 +205,7 @@ class OneUseJobKeyTest extends TestCase {
 		$ran = false;
 
 		try {
-			$this->jobKey->withKey(credential: new JobKeyCredential(credentialId: 'export-key', organisation: self::ORG), work: static function () use (&$ran): void {
+			$this->jobKey->withKey(entry: ['credential' => 'export-key', 'organisation' => self::ORG], work: static function () use (&$ran): void {
 				$ran = true;
 			});
 			$this->fail('an export key was used as a job key');
@@ -225,7 +223,7 @@ class OneUseJobKeyTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		try {
-			$this->jobKey->withKey(credential: new JobKeyCredential(credentialId: $id, organisation: 'org-b'), work: static fn (): null => null);
+			$this->jobKey->withKey(entry: ['credential' => $id, 'organisation' => 'org-b'], work: static fn (): null => null);
 		} finally {
 			$this->assertSame([], $this->deletedObjects);
 		}

@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
-use OCA\OpenRegister\Service\Exchange\JobKeyCredential;
 use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,7 +41,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InstanceSetEncryption::class)]
 #[UsesClass(EncryptedSetHeader::class)]
 #[UsesClass(JobKeyRequest::class)]
-#[UsesClass(JobKeyCredential::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetException::class)]
 final class InstanceSetEncryptionPathsTest extends TestCase {
 
@@ -189,8 +187,8 @@ final class InstanceSetEncryptionPathsTest extends TestCase {
 	public function testAPassphraseEntryRunsWithTheCarriedHeader(): void {
 		$header = self::passphraseHeader();
 		$this->jobKeys->expects($this->once())->method('withKey')
-			->willReturnCallback(static function (JobKeyCredential $credential, callable $work): mixed {
-				return $work($credential->credentialId.'@'.$credential->organisation);
+			->willReturnCallback(static function (array $entry, callable $work): mixed {
+				return $work($entry['credential'].'@'.$entry['organisation']);
 			});
 
 		$result = $this->encryption()->withKey(
@@ -210,7 +208,7 @@ final class InstanceSetEncryptionPathsTest extends TestCase {
 	public function testAPassphraseEntryPrefersTheFileHeader(): void {
 		$header = self::passphraseHeader();
 		$this->jobKeys->method('withKey')
-			->willReturnCallback(static fn (JobKeyCredential $credential, callable $work): mixed => $work('key'));
+			->willReturnCallback(static fn (array $entry, callable $work): mixed => $work('key'));
 
 		$result = $this->encryption()->withKey(
 			['mode' => 'passphrase', 'credential' => 'cred-1', 'organisation' => 'org-1', 'header' => 'not base64!'],

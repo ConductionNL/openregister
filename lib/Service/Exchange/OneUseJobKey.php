@@ -74,22 +74,14 @@ class OneUseJobKey {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function store(JobKeyRequest $job, #[\SensitiveParameter] string $key): string {
-		return $this->keys->put(
-			record: new BrokeredKeyRecord(
-				provider: BrokeredKeys::JOB_PROVIDER,
-				name: 'Job key ' . $job->jobName,
-				organisation: $job->organisation,
-				owner: $job->uid
-			),
-			key: $key
-		);
+		return $this->keys->put(record: $job->record(), key: $key);
 	}//end store()
 
 	/**
 	 * Run the job's work with its key, and delete the key afterwards whatever happened.
 	 *
-	 * @param JobKeyCredential $credential The credential id from the job argument and the organisation the job runs for.
-	 * @param callable         $work       Receives the 32-byte key; its return value is returned.
+	 * @param array<string, mixed> $entry The job argument's entry: the job key's `credential` id and the `organisation` the job runs for.
+	 * @param callable             $work  Receives the 32-byte key; its return value is returned.
 	 *
 	 * @return mixed What the work returned.
 	 *
@@ -99,15 +91,16 @@ class OneUseJobKey {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
-	public function withKey(JobKeyCredential $credential, callable $work): mixed {
+	public function withKey(array $entry, callable $work): mixed {
 		// The provider and the broker guard are checked before the `finally` is armed: a job
 		// argument naming an export key, or another organisation's job key, is refused and
 		// leaves that credential alone. Only an admitted job key is ever deleted here.
-		$key = $this->keys->get(keyId: $credential->credentialId, provider: BrokeredKeys::JOB_PROVIDER, organisation: $credential->organisation);
+		$credentialId = (string)($entry['credential'] ?? '');
+		$key          = $this->keys->get(keyId: $credentialId, provider: BrokeredKeys::JOB_PROVIDER, organisation: (string)($entry['organisation'] ?? ''));
 		try {
 			return $work($key);
 		} finally {
-			$this->keys->remove(keyId: $credential->credentialId);
+			$this->keys->remove(keyId: $credentialId);
 		}
 	}//end withKey()
 

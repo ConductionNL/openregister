@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
-use OCA\OpenRegister\Service\Exchange\JobKeyCredential;
 use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
@@ -245,12 +244,12 @@ class EncryptedSerialisationTest extends TestCase {
 			}
 		);
 		$jobKeys->method('withKey')->willReturnCallback(
-			function (JobKeyCredential $credential, callable $work): mixed {
-				$key = $this->jobKeys[$credential->credentialId];
+			function (array $entry, callable $work): mixed {
+				$key = $this->jobKeys[$entry['credential']];
 				try {
 					return $work($key);
 				} finally {
-					unset($this->jobKeys[$credential->credentialId]);
+					unset($this->jobKeys[$entry['credential']]);
 				}
 			}
 		);
