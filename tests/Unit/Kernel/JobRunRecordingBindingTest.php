@@ -28,10 +28,10 @@ use OCA\OpenRegister\BackgroundJob\RecordedQueuedJob;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface;
 use OCA\OpenRegister\Service\ContractBindings;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Service\Operations\JobRunRecorder;
 use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -41,8 +41,8 @@ use PHPUnit\Framework\TestCase;
 final class JobRunRecordingBindingTest extends TestCase {
 
 	public function testThePortAndTheRecorderInterfaceResolveToTheSameRecorder(): void {
-		$this->assertSame(JobRunRecorder::class, ContractBindings::BINDINGS[JobRunRecordingInterface::class]);
-		$this->assertSame(JobRunRecorder::class, ContractBindings::BINDINGS[JobRunRecorderInterface::class]);
+		$this->assertSame(JobRunRecorder::class, ContractBindings::bindings()[JobRunRecordingInterface::class]);
+		$this->assertSame(JobRunRecorder::class, ContractBindings::bindings()[JobRunRecorderInterface::class]);
 		$this->assertTrue(is_subclass_of(JobRunRecorderInterface::class, JobRunRecordingInterface::class));
 	}
 

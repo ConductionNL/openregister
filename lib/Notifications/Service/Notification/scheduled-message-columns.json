@@ -1,0 +1,23 @@
+{
+    "written": {
+        "state": "state",
+        "attempts": "attempts",
+        "claimedBy": "claimed_by",
+        "claimedAt": "claimed_at",
+        "lastError": "last_error",
+        "messageId": "message_id",
+        "response": "response"
+    },
+    "row": {
+        "id": "id",
+        "state": "state",
+        "attempts": "attempts",
+        "sendAt": "send_at",
+        "claimedAt": "claimed_at",
+        "source": "source",
+        "path": "path",
+        "body": "body",
+        "headers": "headers",
+        "messageId": "message_id"
+    }
+}

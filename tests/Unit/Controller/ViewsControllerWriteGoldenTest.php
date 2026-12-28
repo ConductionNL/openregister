@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
@@ -123,8 +124,7 @@ class ViewsControllerWriteGoldenTest extends TestCase {
 		$controller = new ViewsController(
 			$request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				$this->viewService($case),
-				$this->createMock(ViewPresentationService::class),
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices($this->viewService($case), $this->createMock(ViewPresentationService::class)),
 				$logger,
 				$this->resolver($case),
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()

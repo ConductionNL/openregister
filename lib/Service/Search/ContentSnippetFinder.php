@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search;
 
+use Generator;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
@@ -54,14 +55,20 @@ final class ContentSnippetFinder {
 	public const COPY_MARKER = '_anonymized';
 
 	/**
-	 * Constructor.
+	 * Builds the passage under the safety rules.
+	 *
+	 * @var SnippetBuilder
+	 */
+	private readonly SnippetBuilder $snippets;
+
+	/**
+	 * Constructor. The snippet builder holds no state, so the finder builds it itself.
 	 *
 	 * @param ChunkMapperInterface             $chunks       The extracted text of a file, chunk by chunk.
 	 * @param ObjectFileRecordsInterface       $files        The files in an object's folder.
 	 * @param RedactionVerdictReaderInterface  $verdicts     The verdict stored on a copy.
 	 * @param FileReadRestrictionInterface     $restrictions Whether the caller may read a file.
 	 * @param LoggerInterface                  $logger       Where an unreadable fact is noted.
-	 * @param SnippetBuilder                   $snippets     Builds the passage under the safety rules.
 	 *
 	 * @return void
 	 */
@@ -71,8 +78,8 @@ final class ContentSnippetFinder {
 		private readonly RedactionVerdictReaderInterface $verdicts,
 		private readonly FileReadRestrictionInterface $restrictions,
 		private readonly LoggerInterface $logger,
-		private readonly SnippetBuilder $snippets = new SnippetBuilder(),
 	) {
+		$this->snippets = new SnippetBuilder();
 	}//end __construct()
 
 	/**
@@ -184,19 +191,8 @@ final class ContentSnippetFinder {
 			return null;
 		}
 
-		$readable = (($this->restrictions->readable(fileIds: [$fileId])[$fileId] ?? false) === true);
-		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
-			$snippet = $this->snippets->forContent(
-				search: $search,
-				source: new ContentSnippetSource(
-					fileId: $fileId,
-					text: (string) $chunk->getTextContent(),
-					anonymisedCopy: true,
-					verdict: $verdict,
-					published: $published,
-					readableByCaller: $readable,
-				)
-			);
+		foreach ($this->cleanSources(fileId: $fileId) as $source) {
+			$snippet = $this->snippets->forContent(search: $search, source: $source);
 			if ($snippet !== null) {
 				return $snippet;
 			}
@@ -204,4 +200,26 @@ final class ContentSnippetFinder {
 
 		return null;
 	}//end fromCopy()
+
+	/**
+	 * The chunks of a published, clean copy as snippet sources, one at a time.
+	 *
+	 * Only a copy that passed fromCopy()'s check gets here, so each source is
+	 * published and carries the clean verdict.
+	 *
+	 * @param int $fileId The copy.
+	 *
+	 * @return Generator<int, ContentSnippetSource>
+	 */
+	private function cleanSources(int $fileId): Generator {
+		$readable = (($this->restrictions->readable(fileIds: [$fileId])[$fileId] ?? false) === true);
+		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
+			yield new ContentSnippetSource(
+				fileId: $fileId,
+				text: (string) $chunk->getTextContent(),
+				copy: new SnippetCopyState(anonymisedCopy: true, verdict: SnippetBuilder::CLEAN_VERDICT, published: true),
+				readableByCaller: $readable,
+			);
+		}
+	}//end cleanSources()
 }//end class

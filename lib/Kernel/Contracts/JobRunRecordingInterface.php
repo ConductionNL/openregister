@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use Throwable;
 
 /**

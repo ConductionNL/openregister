@@ -246,21 +246,28 @@ class DsarController extends Controller {
 			return $this->forbidden();
 		}
 
-		$objectId = (int)($this->request->getParam(key: 'objectId') ?? 0);
-		$changes = $this->request->getParam(key: 'changes', default: []);
-		if ($objectId === 0) {
-			return $this->unprocessable(error: '`objectId` is required');
+		$request = $this->rectificationRequest();
+		if ($request instanceof JSONResponse) {
+			return $request;
 		}
 
-		if (is_array($changes) === false || $changes === []) {
-			return $this->unprocessable(error: '`changes` must be a non-empty object');
-		}
+		[$objectId, $changes] = $request;
 
-		$updated = $this->dsarService->rectifyObjectForSubject(
+		return self::rectified(
 			objectId: $objectId,
-			changes: $changes
+			updated: $this->dsarService->rectifyObjectForSubject(objectId: $objectId, changes: $changes)
 		);
+	}//end rectification()
 
+	/**
+	 * The answer of a rectification: the updated object, or 404 when it was not found or not updated.
+	 *
+	 * @param int                       $objectId The object the rectification named.
+	 * @param array<string, mixed>|null $updated  The updated object, or null.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function rectified(int $objectId, ?array $updated): JSONResponse {
 		if ($updated === null) {
 			return new JSONResponse(
 				data: ['error' => 'Object not found or update failed', 'objectId' => $objectId],
@@ -269,7 +276,26 @@ class DsarController extends Controller {
 		}
 
 		return new JSONResponse(data: $updated);
-	}//end rectification()
+	}//end rectified()
+
+	/**
+	 * The object id and the changes a rectification names, or the 422 refusal.
+	 *
+	 * @return array{0: int, 1: array<string, mixed>}|JSONResponse The pair, or the refusal
+	 */
+	private function rectificationRequest(): array|JSONResponse {
+		$objectId = (int)($this->request->getParam(key: 'objectId') ?? 0);
+		$changes  = $this->request->getParam(key: 'changes', default: []);
+		if ($objectId === 0) {
+			return $this->unprocessable(error: '`objectId` is required');
+		}
+
+		if (is_array($changes) === false || $changes === []) {
+			return $this->unprocessable(error: '`changes` must be a non-empty object');
+		}
+
+		return [$objectId, $changes];
+	}//end rectificationRequest()
 
 	/**
 	 * The subject a subject-rights request names, once the caller is known to be an admin.

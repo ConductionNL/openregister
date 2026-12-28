@@ -75,8 +75,8 @@ final class FolderPathCreator {
 		FolderManagementHandlerServices $services,
 		private readonly ManagedFolderPaths $paths,
 	) {
-		$this->groupManager = $services->groupManager;
-		$this->logger       = $services->logger;
+		$this->groupManager = $services->caller->groupManager;
+		$this->logger       = $services->signals->logger;
 	}//end __construct()
 
 	/**

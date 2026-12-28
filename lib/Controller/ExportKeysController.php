@@ -183,19 +183,42 @@ class ExportKeysController extends Controller {
 		[$uid, $organisation] = $caller;
 
 		try {
-			if ($keyId !== null && $this->isOwnKey(keyId: $keyId, organisation: $organisation) === false) {
-				return $this->noSuchKey();
-			}
-
-			return $action($uid, $organisation);
+			return $this->foreignKeyRefusal(keyId: $keyId, organisation: $organisation) ?? $action($uid, $organisation);
 		} catch (ExportKeyException $e) {
 			return $this->noSuchKey();
 		} catch (Throwable $e) {
-			$this->services->logger->error('[ExportKeysController] an export key action failed', ['reason' => $e::class]);
-
-			return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failed(failure: $e);
 		}
 	}//end guarded()
+
+	/**
+	 * The 404 for a key that is not the organisation's own, or null when there is no key or it is.
+	 *
+	 * @param string|null $keyId        The key the action works on.
+	 * @param string      $organisation The caller's organisation UUID.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function foreignKeyRefusal(?string $keyId, string $organisation): ?JSONResponse {
+		if ($keyId !== null && $this->isOwnKey(keyId: $keyId, organisation: $organisation) === false) {
+			return $this->noSuchKey();
+		}
+
+		return null;
+	}//end foreignKeyRefusal()
+
+	/**
+	 * Log a failed export key action by its class only, and answer 500 without the detail.
+	 *
+	 * @param Throwable $failure What the action threw.
+	 *
+	 * @return JSONResponse
+	 */
+	private function failed(Throwable $failure): JSONResponse {
+		$this->services->logger->error('[ExportKeysController] an export key action failed', ['reason' => $failure::class]);
+
+		return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failed()
 
 	/**
 	 * The signed-in admin's user id and active organisation, or the refusal.

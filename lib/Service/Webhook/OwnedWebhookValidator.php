@@ -27,8 +27,8 @@ namespace OCA\OpenRegister\Service\Webhook;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface;
-use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -68,30 +68,46 @@ class OwnedWebhookValidator {
 	public const DEFAULT_MAX = 20;
 
 	/**
-	 * The configuration keys that stay an administrator's.
+	 * The checks on the webhook's own fields that need no lookup.
 	 *
-	 * @var array<int, string>
+	 * @var OwnedWebhookFieldRules
 	 */
-	private const ADMIN_ONLY_CONFIGURATION = ['interceptRequests', 'allowPrivateTargets'];
+	private readonly OwnedWebhookFieldRules $fields;
+
+
+	/**
+	 * Resolves the register in scope.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * Resolves the schemas in scope.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface  $registers   Resolves the register in scope.
-	 * @param SchemaMapperInterface    $schemas     Resolves the schemas in scope.
-	 * @param SchemaReadRightInterface $permissions The owner's read right on each schema.
-	 * @param WebhookMapperInterface   $webhooks    Counts the webhooks the owner has.
-	 * @param IAppConfig               $appConfig   Holds the per-owner cap.
+	 * @param RegisterSchemaCatalogInterface $catalog     Resolves the register and the schemas in scope.
+	 * @param SchemaReadRightInterface       $permissions The owner's read right on each schema.
+	 * @param WebhookMapperInterface         $webhooks    Counts the webhooks the owner has.
+	 * @param IAppConfig                     $appConfig   Holds the per-owner cap.
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly SchemaReadRightInterface $permissions,
 		private readonly WebhookMapperInterface $webhooks,
 		private readonly IAppConfig $appConfig,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
+		$this->fields    = new OwnedWebhookFieldRules();
 	}//end __construct()
 
 	/**
@@ -108,8 +124,8 @@ class OwnedWebhookValidator {
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function check(array $data, string $owner, bool $creating): array {
-		$refusal = $this->eventsRefusal(events: $data['events'] ?? null)
-			?? $this->configurationRefusal(configuration: $data['configuration'] ?? null)
+		$refusal = $this->fields->eventsRefusal(events: $data['events'] ?? null)
+			?? $this->fields->configurationRefusal(configuration: $data['configuration'] ?? null)
 			?? $this->capRefusal(owner: $owner, creating: $creating);
 		if ($refusal !== null) {
 			return ['refusal' => $refusal, 'data' => $data];
@@ -125,80 +141,9 @@ class OwnedWebhookValidator {
 		return ['refusal' => null, 'data' => $data];
 	}//end check()
 
-	/**
-	 * The refusal of the event list, or null.
-	 *
-	 * @param mixed $events The `events` field.
-	 *
-	 * @return array{field: string, message: string}|null
-	 */
-	private function eventsRefusal(mixed $events): ?array {
-		$events = $this->decoded(value: $events);
-		if (is_array($events) === false || $events === []) {
-			return self::refuse(field: 'events', message: 'an owned webhook must name one or more of the object created, updated and deleted events');
-		}
 
-		if (self::onlyObjectEvents(events: $events) === false) {
-			return self::refuse(field: 'events', message: 'an owned webhook may only subscribe to the object created, updated and deleted events');
-		}
 
-		return null;
-	}//end eventsRefusal()
 
-	/**
-	 * Whether every event is one of the object events an owner may subscribe to.
-	 *
-	 * @param array<mixed> $events The events.
-	 *
-	 * @return bool
-	 */
-	private static function onlyObjectEvents(array $events): bool {
-		foreach ($events as $event) {
-			if (is_string($event) === false || in_array($event, OwnedWebhookView::EVENTS, true) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end onlyObjectEvents()
-
-	/**
-	 * The refusal of an administrator-only configuration key, or null.
-	 *
-	 * @param mixed $configuration The `configuration` field.
-	 *
-	 * @return array{field: string, message: string}|null
-	 */
-	private function configurationRefusal(mixed $configuration): ?array {
-		$configuration = $this->decoded(value: $configuration);
-		if ($configuration === null || $configuration === '') {
-			return null;
-		}
-
-		if (is_array($configuration) === false) {
-			return self::refuse(field: 'configuration', message: 'configuration must be an object');
-		}
-
-		return self::adminOnlyRefusal(configuration: $configuration);
-	}//end configurationRefusal()
-
-	/**
-	 * The refusal of the first administrator-only key the configuration sets, or null.
-	 *
-	 * @param array<mixed> $configuration The decoded configuration.
-	 *
-	 * @return array{field: string, message: string}|null
-	 */
-	private static function adminOnlyRefusal(array $configuration): ?array {
-		foreach (self::ADMIN_ONLY_CONFIGURATION as $key) {
-			$value = $configuration[$key] ?? null;
-			if ($value !== null && $value !== false) {
-				return self::refuse(field: 'configuration.' . $key, message: 'an owned webhook may not set ' . $key);
-			}
-		}
-
-		return null;
-	}//end adminOnlyRefusal()
 
 	/**
 	 * The refusal of one webhook more than the owner may have, or null.
@@ -217,11 +162,11 @@ class OwnedWebhookValidator {
 		try {
 			$owned = count($this->webhooks->findOwnedBy(uid: $owner));
 		} catch (Throwable) {
-			return self::refuse(field: 'owner', message: 'the webhooks you own could not be counted');
+			return $this->fields->refusal(field: 'owner', message: 'the webhooks you own could not be counted');
 		}
 
 		if ($owned >= $max) {
-			return self::refuse(field: 'owner', message: 'a person may own at most ' . $max . ' webhooks');
+			return $this->fields->refusal(field: 'owner', message: 'a person may own at most ' . $max . ' webhooks');
 		}
 
 		return null;
@@ -236,8 +181,8 @@ class OwnedWebhookValidator {
 	 * @return array{filters?: array<string, mixed>, refusal?: array{field: string, message: string}}
 	 */
 	private function scope(mixed $filters, string $owner): array {
-		$filters = $this->decoded(value: $filters);
-		$refusal = self::scopeShapeRefusal(filters: $filters);
+		$filters = $this->fields->decoded(value: $filters);
+		$refusal = $this->scopeShapeRefusal(filters: $filters);
 		if ($refusal !== null) {
 			return ['refusal' => $refusal];
 		}
@@ -253,17 +198,17 @@ class OwnedWebhookValidator {
 	 *
 	 * @return array{field: string, message: string}|null
 	 */
-	private static function scopeShapeRefusal(mixed $filters): ?array {
+	private function scopeShapeRefusal(mixed $filters): ?array {
 		if (is_array($filters) === false) {
-			return self::refuse(field: 'filters.register', message: 'an owned webhook must name a register');
+			return $this->fields->refusal(field: 'filters.register', message: 'an owned webhook must name a register');
 		}
 
 		if (self::isNamedId(value: $filters['register'] ?? null) === false) {
-			return self::refuse(field: 'filters.register', message: 'an owned webhook must name exactly one register');
+			return $this->fields->refusal(field: 'filters.register', message: 'an owned webhook must name exactly one register');
 		}
 
 		if (self::schemaList(value: $filters['schema'] ?? null) === []) {
-			return self::refuse(field: 'filters.schema', message: 'an owned webhook must name one or more schemas');
+			return $this->fields->refusal(field: 'filters.schema', message: 'an owned webhook must name one or more schemas');
 		}
 
 		return null;
@@ -282,13 +227,13 @@ class OwnedWebhookValidator {
 		try {
 			$registerId = (string)$this->registers->find(id: $filters['register'])->getId();
 		} catch (Throwable) {
-			return ['refusal' => self::refuse(field: 'filters.register', message: 'the register does not exist or you cannot read it')];
+			return ['refusal' => $this->fields->refusal(field: 'filters.register', message: 'the register does not exist or you cannot read it')];
 		}
 
 		$schemas   = self::schemaList(value: $filters['schema'] ?? null);
 		$schemaIds = $this->readableSchemaIds(schemas: $schemas, scope: ['owner' => $owner, 'register' => $registerId]);
 		if ($schemaIds === null) {
-			return ['refusal' => self::refuse(field: 'filters.schema', message: 'a schema does not exist or you cannot read it')];
+			return ['refusal' => $this->fields->refusal(field: 'filters.schema', message: 'a schema does not exist or you cannot read it')];
 		}
 
 		$filters['register'] = $registerId;
@@ -380,33 +325,5 @@ class OwnedWebhookValidator {
 		return (string)$entity->getId();
 	}//end readableSchemaId()
 
-	/**
-	 * A JSON string decoded; anything else as given.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function decoded(mixed $value): mixed {
-		if (is_string($value) === true && $value !== '') {
-			$decoded = json_decode($value, true);
-			if (is_array($decoded) === true) {
-				return $decoded;
-			}
-		}
 
-		return $value;
-	}//end decoded()
-
-	/**
-	 * A refusal naming its field.
-	 *
-	 * @param string $field   The field.
-	 * @param string $message Why.
-	 *
-	 * @return array{field: string, message: string}
-	 */
-	private static function refuse(string $field, string $message): array {
-		return ['field' => $field, 'message' => $field . ': ' . $message];
-	}//end refuse()
 }//end class

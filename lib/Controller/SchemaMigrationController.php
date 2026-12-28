@@ -267,6 +267,27 @@ class SchemaMigrationController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function previewMigration(int $id): JSONResponse {
+		$plan = $this->validPlan(id: $id);
+		if ($plan instanceof JSONResponse) {
+			return $plan;
+		}
+
+		$registerId = $this->registerIdOf(id: $id);
+		if ($registerId instanceof JSONResponse) {
+			return $registerId;
+		}
+
+		return $this->previewSample(request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan));
+	}//end previewMigration()
+
+	/**
+	 * The migration plan the caller sent, or the refusal when the schema is missing or the plan is invalid.
+	 *
+	 * @param int $id The schema id.
+	 *
+	 * @return array<int|string, mixed>|JSONResponse The plan, or a 404/422 refusal.
+	 */
+	private function validPlan(int $id): array|JSONResponse {
 		$plan = $this->requestedPlan(id: $id);
 		if ($plan instanceof JSONResponse) {
 			return $plan;
@@ -277,19 +298,24 @@ class SchemaMigrationController extends Controller {
 			return new JSONResponse(['error' => 'Invalid migration plan', 'problems' => $problems], 422);
 		}
 
-		$registerId = $this->registerIdOf(id: $id);
-		if ($registerId instanceof JSONResponse) {
-			return $registerId;
-		}
+		return $plan;
+	}//end validPlan()
 
-		$request = new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan);
+	/**
+	 * The preview of a migration on a sample of the schema's objects, with the rename warnings.
+	 *
+	 * @param MigrationRequest $request The migration to preview.
+	 *
+	 * @return JSONResponse
+	 */
+	private function previewSample(MigrationRequest $request): JSONResponse {
 		return new JSONResponse(
 			[
 				'results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->sampleSize()),
-				'warnings' => $this->renameWarnings(plan: $plan),
+				'warnings' => $this->renameWarnings(plan: $request->plan),
 			]
 		);
-	}//end previewMigration()
+	}//end previewSample()
 
 	/**
 	 * The flows, notification rules and saved views that still name what the plan renames.

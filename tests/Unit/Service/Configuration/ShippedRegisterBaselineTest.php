@@ -38,9 +38,9 @@ use OCA\OpenRegister\Service\Configuration\SchemaImportOptions;
 use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
 use OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -177,9 +177,7 @@ final class ShippedRegisterBaselineTest extends TestCase {
 		$guard = new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: $this->createMock(GuardedDescriptorMerge::class),
-			comparator: $this->createMock(DivergenceComparator::class),
-			audit: $this->createMock(AuditTrailMapperInterface::class),
-			session: $this->createMock(IUserSession::class),
+			trail: new ShippedAuditTrail(audit: $this->createMock(AuditTrailMapperInterface::class), session: $this->createMock(IUserSession::class), logger: $this->createMock(LoggerInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

@@ -34,10 +34,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCP\App\IAppManager;
-use OCP\ICache;
-use OCP\ICacheFactory;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,20 +66,11 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	public const REASON_APP_NOT_INSTALLED = 'app-not-installed';
 
 	/**
-	 * The cache, or null when none could be created (the list is then built every time).
-	 *
-	 * @var ICache|null
-	 */
-	private ?ICache $cache = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SchemaCatalogInterface $catalog      The register and schema mappers.
 	 * @param SemanticTypeResolver   $resolver     Computes implemented types and owning apps.
-	 * @param IAppManager            $appManager   Decides whether a provider's app is usable.
-	 * @param IUserSession           $userSession  Keys the cache by user (the schema list is RBAC-scoped).
-	 * @param ICacheFactory          $cacheFactory Creates the distributed cache.
+	 * @param SemanticProviderViewer $viewer       The caller's cached list and the state of an app for them.
 	 * @param LoggerInterface        $logger       Logs a failed enumeration.
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
@@ -91,16 +78,9 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly SemanticTypeResolver $resolver,
-		private readonly IAppManager $appManager,
-		private readonly IUserSession $userSession,
-		ICacheFactory $cacheFactory,
+		private readonly SemanticProviderViewer $viewer,
 		private readonly LoggerInterface $logger,
 	) {
-		try {
-			$this->cache = $cacheFactory->createDistributed(self::CACHE_PREFIX);
-		} catch (Throwable) {
-			$this->cache = null;
-		}
 	}//end __construct()
 
 	/**
@@ -112,14 +92,13 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	 */
 	#[\Override]
 	public function list(): array {
-		$key    = $this->cacheKey();
-		$cached = $this->cache?->get($key);
-		if (is_array($cached) === true) {
+		$cached = $this->viewer->cached();
+		if ($cached !== null) {
 			return $cached;
 		}
 
 		$rows = $this->build();
-		$this->cache?->set($key, $rows, self::TTL);
+		$this->viewer->remember(rows: $rows);
 
 		return $rows;
 	}//end list()
@@ -132,7 +111,7 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
 	 */
 	public function clear(): void {
-		$this->cache?->clear();
+		$this->viewer->forget();
 		$this->resolver->clearCache();
 	}//end clear()
 
@@ -153,6 +132,18 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 			return [];
 		}
 
+		return self::sorted(rows: $this->allRows(schemas: $schemas, registers: $registers));
+	}//end build()
+
+	/**
+	 * The rows of every schema, in schema order.
+	 *
+	 * @param array<mixed> $schemas   Every schema the user can see.
+	 * @param array<mixed> $registers Every register the user can see.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function allRows(array $schemas, array $registers): array {
 		$rows = [];
 		foreach ($schemas as $schema) {
 			foreach ($this->rowsFor(schema: $schema, registers: $registers) as $row) {
@@ -160,13 +151,24 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 			}
 		}
 
+		return $rows;
+	}//end allRows()
+
+	/**
+	 * The rows ordered by type uri, then by schema slug.
+	 *
+	 * @param list<array<string, mixed>> $rows The rows.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function sorted(array $rows): array {
 		usort(
 			$rows,
 			static fn (array $a, array $b): int => [$a['uri'], (string) $a['schemaSlug']] <=> [$b['uri'], (string) $b['schemaSlug']]
 		);
 
 		return $rows;
-	}//end build()
+	}//end sorted()
 
 	/**
 	 * One row per semantic type a schema provides.
@@ -182,26 +184,38 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 			return [];
 		}
 
-		$register = $this->registerOf(schema: $schema, registers: $registers);
-		$appId    = $this->resolver->owningAppOf(schema: $schema);
-		$reason   = $this->unavailableReason(appId: $appId);
+		$provider = $this->providerRow(schema: $schema, register: $this->registerOf(schema: $schema, registers: $registers));
 
 		$rows = [];
 		foreach ($types as $uri) {
-			$rows[] = [
-				'uri'          => $uri,
-				'register'     => $register?->getId(),
-				'registerSlug' => $register?->getSlug(),
-				'schema'       => $schema->getId(),
-				'schemaSlug'   => $schema->getSlug(),
-				'appId'        => $appId,
-				'available'    => $reason === null,
-				'reason'       => $reason,
-			];
+			$rows[] = ['uri' => $uri] + $provider;
 		}
 
 		return $rows;
 	}//end rowsFor()
+
+	/**
+	 * What every row of a schema shares: its register, the schema, the owning app and whether that app is available.
+	 *
+	 * @param Schema        $schema   The schema.
+	 * @param Register|null $register The register the schema is in, if any.
+	 *
+	 * @return array<string, mixed> The row without its type uri.
+	 */
+	private function providerRow(Schema $schema, ?Register $register): array {
+		$appId  = $this->resolver->owningAppOf(schema: $schema);
+		$reason = $this->unavailableReason(appId: $appId);
+
+		return [
+			'register'     => $register?->getId(),
+			'registerSlug' => $register?->getSlug(),
+			'schema'       => $schema->getId(),
+			'schemaSlug'   => $schema->getSlug(),
+			'appId'        => $appId,
+			'available'    => $reason === null,
+			'reason'       => $reason,
+		];
+	}//end providerRow()
 
 	/**
 	 * The first register whose schema list holds the schema, or null.
@@ -259,28 +273,14 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
 	 */
 	private function appStateReason(string $appId): string|null {
-		if ($this->appManager->isEnabledForUser($appId) === true) {
+		if ($this->viewer->appEnabled(appId: $appId) === true) {
 			return null;
 		}
 
-		if ($this->appManager->isInstalled($appId) === true) {
+		if ($this->viewer->appInstalled(appId: $appId) === true) {
 			return self::REASON_APP_DISABLED;
 		}
 
 		return self::REASON_APP_NOT_INSTALLED;
 	}//end appStateReason()
-
-	/**
-	 * The cache key for the current user; the schema list is RBAC-scoped per user.
-	 *
-	 * @return string
-	 */
-	private function cacheKey(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'providers:';
-		}
-
-		return 'providers:'.$user->getUID();
-	}//end cacheKey()
 }//end class

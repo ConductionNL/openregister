@@ -49,8 +49,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReadPosture
  */

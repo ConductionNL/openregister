@@ -49,8 +49,8 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
@@ -199,7 +199,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function readLoggingConfig(ObjectEntity $anchor): ?array {
-		$config = $this->resolveProcessingConfig(schemaId: $anchor->getSchema(), registerId: $anchor->getRegister());
+		$config = (new ProcessingConfigResolver(catalog: $this->catalog))->resolve(schemaId: $anchor->getSchema(), registerId: $anchor->getRegister());
 		if ($config === null || ($config['logReads'] ?? false) !== true) {
 			return null;
 		}
@@ -215,7 +215,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * @return ProcessingLogEntry
 	 */
 	private function newEntry(ReadCaptureRun $run): ProcessingLogEntry {
-		$activityUuid = $this->resolveAttribution(run: $run);
+		$activityUuid = (new ProcessingAttribution(vrwMapper: $this->vrwMapper))->activityUuid(run: $run);
 
 		$entry = new ProcessingLogEntry();
 		$entry->setActivityId($activityUuid);
@@ -370,111 +370,6 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 		return count($this->buffer);
 	}//end pendingCount()
 
-	/**
-	 * Resolve the effective processing config for a schema, inheriting
-	 * the new dialect or the legacy string from schema then register.
-	 *
-	 * @param string|int|null $schemaId Schema identifier.
-	 * @param string|int|null $registerId Register identifier.
-	 *
-	 * @return array<string, mixed>|null Normalised config, or null when none.
-	 */
-	private function resolveProcessingConfig($schemaId, $registerId): ?array {
-		$schemaConfig = $this->readAnnotation(loader: fn () => $this->loadSchemaConfig(schemaId: $schemaId));
-		$registerConfig = $this->readAnnotation(loader: fn () => $this->loadRegisterConfig(registerId: $registerId));
-
-		// Schema-level wins; fall back to register-level field by field.
-		if ($schemaConfig === null) {
-			return $registerConfig;
-		}
-
-		$effective = array_merge(($registerConfig ?? []), $schemaConfig);
-		// Attribution merges per-key, schema overriding register.
-		$effective['attribution'] = array_merge(($registerConfig['attribution'] ?? []), ($schemaConfig['attribution'] ?? []));
-
-		return $effective;
-	}//end resolveProcessingConfig()
-
-	/**
-	 * Normalise an annotation block from either the new dialect or the
-	 * legacy single-string key, through the reader data subject discovery uses too.
-	 *
-	 * @param callable $loader Returns the raw configuration array or null.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
-	 */
-	private function readAnnotation(callable $loader): ?array {
-		return (new ProcessingAnnotationReader())->read(config: $loader());
-	}//end readAnnotation()
-
-	/**
-	 * Resolve the attributed activity uuid for the run's action, falling back
-	 * to the seeded flagged fallback activity of the anchor's organisation when nothing resolves.
-	 *
-	 * @param ReadCaptureRun $run The capture: its configuration, action and anchor.
-	 *
-	 * @return string Resolved (or fallback) activity uuid.
-	 */
-	private function resolveAttribution(ReadCaptureRun $run): string {
-		$attribution = $this->asArray(value: ($run->config['attribution'] ?? null));
-		$reference = ($attribution[$run->read->action] ?? $attribution['default'] ?? null);
-
-		if (is_string($reference) === true && $reference !== '') {
-			$resolved = $this->vrwMapper->resolveReference(reference: $reference);
-			// A draft/retired/non-existent target falls through to fallback.
-			if ($resolved !== null && $this->isAttributable(activity: $resolved) === true) {
-				return (string)$resolved->getUuid();
-			}
-		}
-
-		return $this->fallbackActivityUuid(organisationId: (string)$run->anchor->getOrganisation());
-	}//end resolveAttribution()
-
-	/**
-	 * Whether an activity may receive new attribution.
-	 *
-	 * `retired`/`archived` activities remain resolvable for history but
-	 * MUST NOT accept new processing — they fall back instead.
-	 *
-	 * @param Verwerkingsactiviteit $activity Candidate activity.
-	 *
-	 * @return bool
-	 */
-	private function isAttributable(Verwerkingsactiviteit $activity): bool {
-		$status = (string)$activity->getStatus();
-		return in_array($status, ['retired', 'archived'], true) === false;
-	}//end isAttributable()
-
-	/**
-	 * Find-or-create the per-organisation flagged fallback activity.
-	 *
-	 * @param string $organisationId Tenant scope.
-	 *
-	 * @return string Fallback activity uuid.
-	 */
-	private function fallbackActivityUuid(string $organisationId): string {
-		$existing = $this->vrwMapper->findByCode(code: self::FALLBACK_CODE);
-		if ($existing !== null) {
-			return (string)$existing->getUuid();
-		}
-
-		$activity = new Verwerkingsactiviteit();
-		$activity->setCode(self::FALLBACK_CODE);
-		$activity->setName('Niet-geclassificeerde verwerking');
-		$activity->setPurpose('Catch-all for processing whose activity attribution did not resolve (AVG accountability gap marker).');
-		// Bugfix (verwerkingsregister-i18n): the old call, setRechtsgrond('public-task'), used a
-		// hyphenated value that was never a member of RECHTSGROND_VOCABULARY (which required the
-		// underscored 'publieke_taak') — the seeded fallback activity's legal basis has been
-		// silently invalid since this was written. Corrected to the valid renamed value.
-		$activity->setLegalBasis('public_task');
-		if ($organisationId !== '') {
-			$activity->setOrganisationId($organisationId);
-		}
-
-		return (string)$this->vrwMapper->insert(entity: $activity)->getUuid();
-	}//end fallbackActivityUuid()
 
 	/**
 	 * Extract the data-subject identifier from the object, using the
@@ -533,37 +428,6 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 		return 'ui';
 	}//end detectChannel()
 
-	/**
-	 * Load a schema's configuration array, RBAC/multitenancy bypassed.
-	 *
-	 * @param string|int|null $schemaId Schema identifier.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function loadSchemaConfig($schemaId): ?array {
-		if ($schemaId === null || $schemaId === '' || $schemaId === 0) {
-			return null;
-		}
-
-		$schema = $this->catalog->schemas()->find($schemaId, _rbac: false, _multitenancy: false);
-		return $schema->getConfiguration();
-	}//end loadSchemaConfig()
-
-	/**
-	 * Load a register's configuration array, RBAC/multitenancy bypassed.
-	 *
-	 * @param string|int|null $registerId Register identifier.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function loadRegisterConfig($registerId): ?array {
-		if ($registerId === null || $registerId === '' || $registerId === 0) {
-			return null;
-		}
-
-		$register = $this->catalog->registers()->find($registerId, _multitenancy: false);
-		return $register->getConfiguration();
-	}//end loadRegisterConfig()
 
 	/**
 	 * Coerce a value to an array, returning an empty array when it is not one.

@@ -30,8 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IAppConfig;
-use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -71,21 +69,17 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Constructor
 	 *
-	 * @param IDBConnection          $db           Database connection
-	 * @param MapperTenancyInterface $tenancy      Multi-tenancy and RBAC checks (Core's port)
-	 * @param SourceEventsInterface  $entityEvents Announces source events
-	 * @param IAppConfig             $appConfig    App configuration, for the multitenancy settings
+	 * @param TenantedTable        $table    Database connection and the tenancy port (Core's port)
+	 * @param SourceMapperServices $services The source event announcer and the app configuration for the multitenancy settings
 	 */
 	public function __construct(
-		IDBConnection $db,
-		MapperTenancyInterface $tenancy,
-		SourceEventsInterface $entityEvents,
-		IAppConfig $appConfig,
+		TenantedTable $table,
+		SourceMapperServices $services,
 	) {
-		parent::__construct(db: $db, tableName: 'openregister_sources', entityClass: Source::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_sources', entityClass: Source::class);
 		// No logger: this mapper never handed the trait one, so the port gets none either.
-		$this->tenancy      = $tenancy->forTable(tableName: 'openregister_sources', appConfig: $appConfig);
-		$this->entityEvents = $entityEvents;
+		$this->tenancy      = $table->tenancy->forTable(tableName: 'openregister_sources', appConfig: $services->appConfig);
+		$this->entityEvents = $services->entityEvents;
 	}//end __construct()
 
 	/**
@@ -110,7 +104,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 			);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -141,7 +135,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findList()

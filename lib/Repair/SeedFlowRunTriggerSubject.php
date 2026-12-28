@@ -238,13 +238,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 		$offset = 0;
 
 		while (true) {
-			// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
-			// writing it once already produced a repair that threw, reported
-			// itself skipped, and let the upgrade go green having done nothing.
-			$batch = $runs->findAllRuns(
-				listing: new FlowRunListing(limit: $page, offset: $offset, columns: self::COLUMNS),
-				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
-			);
+			$batch = $this->pageOfRuns(runs: $runs, limit: $page, offset: $offset);
 			foreach ($batch as $run) {
 				yield $run;
 			}
@@ -257,4 +251,23 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 		}
 
 	}//end everyRun()
+
+	/**
+	 * One page of runs, with only the columns this step reads.
+	 *
+	 * @param FlowRunMapperInterface $runs   The mapper.
+	 * @param int                    $limit  The page size.
+	 * @param int                    $offset The first row.
+	 *
+	 * @return array<int, FlowRun> The page.
+	 */
+	private function pageOfRuns(FlowRunMapperInterface $runs, int $limit, int $offset): array {
+		// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
+		// writing it once already produced a repair that threw, reported
+		// itself skipped, and let the upgrade go green having done nothing.
+		return $runs->findAllRuns(
+			listing: new FlowRunListing(limit: $limit, offset: $offset, columns: self::COLUMNS),
+			viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
+		);
+	}//end pageOfRuns()
 }//end class

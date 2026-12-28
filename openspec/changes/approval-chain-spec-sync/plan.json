@@ -1,0 +1,21 @@
+{
+  "change": "approval-chain-spec-sync",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17742,
+  "feature_branch": "feature/17742/approval-chain-spec-sync",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 REMOVED delta for Multi-Step Approval Chains, each scenario mapped to its flow-approval-consolidation replacement",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Archive and sync the delta into openspec/specs/workflow-operations/spec.md",
+      "status": "todo"
+    }
+  ]
+}
