@@ -2,6 +2,8 @@
 
 ### Requirement: The consistency check finds orphaned relations and follows where objects live
 
+- @e2e exclude {background consistency probe with no screen of its own; the four scenarios are asserted by ConsistencyCheckShippedProbesTest (the object-index subquery on both probes, and no query while the index is incomplete)}
+
 #### Scenario: A relation to a live object is not reported
 
 - **GIVEN** an object stored in a magic table and a relation row whose `target_uuid` is that object
