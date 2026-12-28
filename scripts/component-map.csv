@@ -5362,6 +5362,7 @@ Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
 Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Kernel
 Service/File/OcrWordLocator.php,,Service,,,,,Files
 Service/File/OcrWords.php,,Service,,,,,Kernel
+Service/File/OfficeDocument.php,,Service,,,,,Files
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
 Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
