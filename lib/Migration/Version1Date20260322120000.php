@@ -77,19 +77,27 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 		}
 
 		$platform  = get_class($this->connection->getDatabasePlatform());
-		$tableName = $this->config->getSystemValueString('dbtableprefix', 'oc_') . 'openregister_objects';
 		if (str_contains($platform, 'PostgreSQL') === true) {
-			$this->createPostgreSqlIndex(tableName: $tableName, output: $output);
+			$this->createPostgreSqlIndex(tableName: $this->objectsTable(), output: $output);
 			return;
 		}
 
 		if (str_contains($platform, 'MariaDb') === true || str_contains($platform, 'MySQL') === true) {
-			$this->createMariaDbIndexes(tableName: $tableName, output: $output);
+			$this->createMariaDbIndexes(tableName: $this->objectsTable(), output: $output);
 			return;
 		}
 
 		$output->info('Skipping retention JSON index: unsupported database platform');
 	}//end postSchemaChange()
+
+	/**
+	 * The objects table's full name, with the instance's table prefix.
+	 *
+	 * @return string The prefixed table name.
+	 */
+	private function objectsTable(): string {
+		return $this->config->getSystemValueString('dbtableprefix', 'oc_') . 'openregister_objects';
+	}//end objectsTable()
 
 	/**
 	 * Create a GIN index on PostgreSQL using jsonb cast.
