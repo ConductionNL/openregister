@@ -315,3 +315,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:59:41Z cb-7 run-end 41m reason:other: review queue emptied (approved integriq#5638 integriq#5639 buildiq#2759 openregister#19832), then built until the clock reached 41 of 45 minutes stories:ConductionNL/portaliq#5544,ConductionNL/.github#1178
 2026-12-28T05:07:06Z cb-8 end ConductionNL/dossiq#10353 six coverage PRs (#10766 #10768 #10769 #10772 #10774 #10777) link 16 A to M scenarios, two with new tests; follow-up stories #10767 and #10771; reviews: approved humaniq#1939 humaniq#1940 dossiq#10773 buildiq#2761 stackiq#3437 pipelinq#6355 keepiq#2738, fixed keepiq#2739
 - 2026-12-28T05:07:06Z cb-8 run-end 41m reason:other: run time used, review queue empty of free PRs stories:ConductionNL/dossiq#10353,ConductionNL/launchpad#4758
+- 2026-12-28T05:09:39Z cb-4 end ConductionNL/pipelinq#6320 backend slice pushed, rest waits on #6321/#6322
+- 2026-12-28T05:09:39Z cb-4 run-end 33m reason:other: reviews all claimed by others, one story slice pushed and noted stories:ConductionNL/pipelinq#6320,ConductionNL/integriq#5562
