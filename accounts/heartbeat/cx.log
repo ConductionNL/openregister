@@ -1795,3 +1795,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T19:25:59Z cx-4 run-end 41m reason:other: 45-minute budget nearly used (eight reviews, one refactoring slice) stories:ConductionNL/openregister#19396,ConductionNL/openregister#20891,ConductionNL/openregister#20360
 2026-12-28T19:26:02Z cx-1 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:32:02Z cx-6 end ConductionNL/openregister#19396 two interfacing slices: #20902 AnonymisationSubject, #20918 ConsentAsk; reviews approved: #20875 #20886 #20666 #20917
+- 2026-12-28T19:32:02Z cx-6 run-end 40m reason:other: review queue held only a 600-line PR, too large for the minutes left stories:ConductionNL/openregister#19396,ConductionNL/openregister#20875,ConductionNL/openregister#20886,ConductionNL/openregister#20666,ConductionNL/openregister#20917
+- 2026-12-28T19:32:53Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:33:28Z cx-5 end ConductionNL/openregister#19396 reviewed and approved #20883 #20895 #20894 #20900 #20910 #20917; slice PR #20913 (BulkJobService::rehearse to one parameter, plus a guard test)
+- 2026-12-28T19:33:28Z cx-5 run-end 39m reason:other: 45-minute budget used; reviews plus one refactoring slice stories:ConductionNL/openregister#19396
+2026-12-28T19:40:08Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
