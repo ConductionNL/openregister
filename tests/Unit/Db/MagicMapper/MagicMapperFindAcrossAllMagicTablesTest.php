@@ -1055,7 +1055,8 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$index->method('locate')->willReturn($tables);
 
 		$property = new \ReflectionProperty(MagicMapper::class, 'objectIndex');
-		MagicMapperFields::set('statisticsHandler', $mapper, $index);
+		$property->setAccessible(true);
+		$property->setValue($mapper, $index);
 
 		return $index;
 	}//end withIndex()

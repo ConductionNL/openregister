@@ -1053,7 +1053,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			guard: new PropertyReadGuard(container: $this->container, logger: $this->logger)
 		);
 		return new RelatedRowQueryApplier(
-			lookups: new RelatedRowLookups(schemaMapper: $this->schemaMapper, tableHandler: $this->slots()->tableHandler, registerMapper: $this->registerMapper),
+			lookups: new RelatedRowLookups(
+				schemaMapper: $this->schemaMapper,
+				tableHandler: $this->slots()->tableHandler,
+				registerMapper: $this->registerMapper
+			),
 			db: $this->db,
 			logger: $this->logger,
 			access: $relatedRowAccess
@@ -1994,7 +1998,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// A table missing a column its schema declares is synced once and counted again.
 		return (new MagicColumnDriftRetry())->run(
-			read: fn () => $this->slots()->searchHandler->searchTable(query: $countQuery, tableSearch: new TableSearch(table: $table, tableName: $target->tableName)),
+			read: fn () => $this->slots()->searchHandler->searchTable(
+				query: $countQuery,
+				tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
+			),
 			repair: fn () => $this->repairColumnDrift(table: $table, tableName: $target->tableName)
 		);
 	}//end runCountQuery()
@@ -9943,7 +9950,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		}
 
-		return (new RbacRowPredicate(rbac: $this->slots()->rbacHandler))->forCall(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
+		$call = (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName);
+		return (new RbacRowPredicate(rbac: $this->slots()->rbacHandler))->forCall(call: $call);
 	}//end rbacRowPredicateSql()
 
 	/**

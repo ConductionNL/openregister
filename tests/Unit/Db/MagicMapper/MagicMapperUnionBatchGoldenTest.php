@@ -455,7 +455,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 */
 	private function unionRowTotal(MagicMapper $mapper): ?int {
 		$property = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
-		return MagicMapperFields::get($cache, $mapper);
+		return $property->getValue($mapper);
 	}//end unionRowTotal()
 
 	private function pair(string $name): array {
