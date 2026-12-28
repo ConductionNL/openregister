@@ -67,10 +67,12 @@ final class AdvisoryAnnotationChecks {
 		$annotation = new SchemaAnnotation(schema: $schema, key: $rule->key);
 		if ($annotation->isBlock() === true) {
 			$this->warn(
-				family: $rule->key,
 				schema: $schema,
-				errors: ($rule->errors)($annotation, $schema),
-				text: $annotation->label() . ' is invalid and was ignored (' . $rule->consequence . ')'
+				fault: new AnnotationFault(
+					family: $rule->key,
+					errors: ($rule->errors)($annotation, $schema),
+					text: $annotation->label() . ' is invalid and was ignored (' . $rule->consequence . ')'
+				)
 			);
 		}
 	}//end checkContributed()
@@ -90,10 +92,12 @@ final class AdvisoryAnnotationChecks {
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-quality');
 		if ($annotation->isBlock() === true) {
 			$this->warn(
-				family: 'x-openregister-quality',
 				schema: $schema,
-				errors: MasterDataAnnotationValidators::quality()->validate($annotation->shape()),
-				text: $annotation->label() . ' is invalid and was ignored (quality score not materialised)'
+				fault: new AnnotationFault(
+					family: 'x-openregister-quality',
+					errors: MasterDataAnnotationValidators::quality()->validate($annotation->shape()),
+					text: $annotation->label() . ' is invalid and was ignored (quality score not materialised)'
+				)
 			);
 		}
 	}//end checkQuality()
@@ -114,10 +118,12 @@ final class AdvisoryAnnotationChecks {
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-dedup');
 		if ($annotation->isBlock() === true) {
 			$this->warn(
-				family: 'x-openregister-dedup',
 				schema: $schema,
-				errors: MasterDataAnnotationValidators::dedup()->validate($annotation->shape()),
-				text: $annotation->label() . ' is invalid and was ignored (declared match rules not used)'
+				fault: new AnnotationFault(
+					family: 'x-openregister-dedup',
+					errors: MasterDataAnnotationValidators::dedup()->validate($annotation->shape()),
+					text: $annotation->label() . ' is invalid and was ignored (declared match rules not used)'
+				)
 			);
 		}
 	}//end checkDedup()
@@ -145,10 +151,12 @@ final class AdvisoryAnnotationChecks {
 		}
 
 		$this->warn(
-			family: 'hinge',
 			schema: $schema,
-			errors: SchemaAnnotationValidators::hinge()->validate(['properties' => ($schema->getProperties())] + $declared),
-			text: 'Hinge annotations on schema "' . ((string)($schema->getSlug() ?? '')) . '" are invalid and were ignored'
+			fault: new AnnotationFault(
+				family: 'hinge',
+				errors: SchemaAnnotationValidators::hinge()->validate(['properties' => ($schema->getProperties())] + $declared),
+				text: 'Hinge annotations on schema "' . ((string)($schema->getSlug() ?? '')) . '" are invalid and were ignored'
+			)
 		);
 	}//end checkHinge()
 
@@ -167,10 +175,12 @@ final class AdvisoryAnnotationChecks {
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-survivorship');
 		if ($annotation->isBlock() === true) {
 			$this->warn(
-				family: 'x-openregister-survivorship',
 				schema: $schema,
-				errors: SchemaAnnotationValidators::survivorship()->validate($annotation->shape()),
-				text: $annotation->label() . ' is invalid and was ignored (golden record not materialised)'
+				fault: new AnnotationFault(
+					family: 'x-openregister-survivorship',
+					errors: SchemaAnnotationValidators::survivorship()->validate($annotation->shape()),
+					text: $annotation->label() . ' is invalid and was ignored (golden record not materialised)'
+				)
 			);
 		}
 	}//end checkSurvivorship()
@@ -191,30 +201,28 @@ final class AdvisoryAnnotationChecks {
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-merge');
 		if ($annotation->isBlock() === true) {
 			$this->warn(
-				family: 'x-openregister-merge',
 				schema: $schema,
-				errors: MasterDataAnnotationValidators::merge()->validate($annotation->shape()),
-				text: $annotation->label() . ' is invalid and was ignored (merge falls back to defaults)'
+				fault: new AnnotationFault(
+					family: 'x-openregister-merge',
+					errors: MasterDataAnnotationValidators::merge()->validate($annotation->shape()),
+					text: $annotation->label() . ' is invalid and was ignored (merge falls back to defaults)'
+				)
 			);
 		}
 	}//end checkMerge()
 
 	/**
-	 * Log the given text with the messages of the errors, if there are any.
+	 * Log a fault with the messages of its errors, and record it as discarded, if it has any.
 	 *
-	 * @param string                             $family The annotation family.
-	 * @param Schema                             $schema The schema being saved.
-	 * @param array<int, array{message: string}> $errors The validator's errors.
-	 * @param string                             $text   What the fault means for the schema.
+	 * @param Schema          $schema The schema being saved.
+	 * @param AnnotationFault $fault  The annotation's family, errors and meaning.
 	 *
 	 * @return void
 	 */
-	private function warn(string $family, Schema $schema, array $errors, string $text): void {
-		if (count($errors) > 0) {
-			$this->logger->warning(
-				$text . ': ' . implode(' ', array_map(static fn (array $err) => $err['message'], $errors))
-			);
-			$this->discarded?->record(family: $family, schema: $schema, errors: $errors);
+	private function warn(Schema $schema, AnnotationFault $fault): void {
+		if ($fault->found() === true) {
+			$this->logger->warning($fault->message());
+			$this->discarded?->record(family: $fault->family, schema: $schema, errors: $fault->errors);
 		}
 	}//end warn()
 }//end class
