@@ -49,7 +49,6 @@ use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex RAG context retrieval with multiple search strategies
  */
 class ContextRetrievalHandler {
 
@@ -152,7 +151,7 @@ class ContextRetrievalHandler {
 			$results = $this->limitObjectsToViews(results: $results, views: $settings['viewFilters']);
 		}
 
-		$context = $this->buildContext(results: $results, settings: $settings);
+		$context = (new RetrievedContextBuilder(logger: $this->logger))->build(results: $results, settings: $settings);
 		$this->logRetrievedContext(context: $context, settings: $settings);
 
 		return ['text' => $context['text'], 'sources' => $context['sources']];
@@ -203,6 +202,18 @@ class ContextRetrievalHandler {
 			return $agentViews;
 		}
 
+		return $this->sharedViews(agentViews: $agentViews, selectedViews: $selectedViews);
+	}//end resolveViewFilters()
+
+	/**
+	 * The views both the agent and the chat name, logged with the counts that led to them.
+	 *
+	 * @param array $agentViews    The views the agent is configured with.
+	 * @param array $selectedViews The views the chat selected.
+	 *
+	 * @return array The views in both lists.
+	 */
+	private function sharedViews(array $agentViews, array $selectedViews): array {
 		$viewFilters = array_values(array_intersect($agentViews, $selectedViews));
 		$this->logViews(
 			message: '[ContextRetrievalHandler] Using filtered views',
@@ -213,7 +224,7 @@ class ContextRetrievalHandler {
 			]
 		);
 		return $viewFilters;
-	}//end resolveViewFilters()
+	}//end sharedViews()
 
 	/**
 	 * The views the chat selected when the agent has none configured, or null when it selected none.
@@ -353,121 +364,6 @@ class ContextRetrievalHandler {
 
 		return [];
 	}//end entityTypeFilter()
-
-	/**
-	 * Turn the search results into sources and context text, up to the limit per source type.
-	 *
-	 * @param array $results  The search results.
-	 * @param array $settings The search settings.
-	 *
-	 * @return array{text: string, sources: list<array<string, mixed>>, fileSources: int, objectSources: int}
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function buildContext(array $results, array $settings): array {
-		$context = ['text' => '', 'sources' => [], 'fileSources' => 0, 'objectSources' => 0, 'settings' => $settings];
-		foreach ($results as $result) {
-			if ($this->acceptsResult(result: $result, context: $context) === false) {
-				continue;
-			}
-			$context = $this->withSource(context: $context, result: $result);
-			if ($this->hasAllSources(context: $context) === true) {
-				break;
-			}
-		}//end foreach
-
-		unset($context['settings']);
-		return $context;
-	}//end buildContext()
-
-	/**
-	 * Whether a result becomes a source: it is an array, and its type is searched and has room.
-	 *
-	 * A result that is not an array is logged and skipped.
-	 *
-	 * @param mixed $result  The search result.
-	 * @param array $context The context so far, with the settings and the counts per type.
-	 *
-	 * @return bool True when the result becomes a source.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function acceptsResult(mixed $result, array $context): bool {
-		if (is_array($result) === false) {
-			$this->warning(
-				message: '[ContextRetrievalHandler] Skipping non-array result',
-				context: ['resultType' => gettype($result), 'resultValue' => $result]
-			);
-			return false;
-		}
-
-		return $this->typeHasRoom(result: $result, context: $context);
-	}//end acceptsResult()
-
-	/**
-	 * Whether a result's type is searched and its type still has room under its limit.
-	 *
-	 * @param array $result  The search result.
-	 * @param array $context The context so far, with the settings and the counts per type.
-	 *
-	 * @return bool True when the result's type takes another source.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function typeHasRoom(array $result, array $context): bool {
-		$settings = $context['settings'];
-		$type = ($result['entity_type'] ?? '');
-		if ($type === 'file') {
-			return $settings['includeFiles'] !== false && ($context['fileSources'] >= $settings['numSourcesFiles']) === false;
-		}
-
-		if ($type === 'object') {
-			return $settings['includeObjects'] !== false && ($context['objectSources'] >= $settings['numSourcesObjects']) === false;
-		}
-
-		return true;
-	}//end typeHasRoom()
-
-	/**
-	 * The context with the result added as a source: in the sources, the count of its type and the text.
-	 *
-	 * @param array $context The context so far.
-	 * @param array $result  The search result.
-	 *
-	 * @return array The context with the source added.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function withSource(array $context, array $result): array {
-		$source = (new RetrievedSource(result: $result))->toArray();
-		$context['sources'][] = $source;
-		$type = ($result['entity_type'] ?? '');
-		if ($type === 'file') {
-			$context['fileSources']++;
-		} elseif ($type === 'object') {
-			$context['objectSources']++;
-		}
-
-		$context['text'] .= "Source: {$source['name']}\n";
-		$context['text'] .= "{$source['text']}\n\n";
-		return $context;
-	}//end withSource()
-
-	/**
-	 * Whether every searched source type has reached its limit.
-	 *
-	 * @param array $context The context so far, with the settings and the counts per type.
-	 *
-	 * @return bool True when no more sources are needed.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function hasAllSources(array $context): bool {
-		$settings = $context['settings'];
-		$filesDone = $settings['includeFiles'] === false || $context['fileSources'] >= $settings['numSourcesFiles'];
-		$objectsDone = $settings['includeObjects'] === false || $context['objectSources'] >= $settings['numSourcesObjects'];
-		return $filesDone === true && $objectsDone === true;
-	}//end hasAllSources()
 
 	/**
 	 * Log what the retrieval found, and the first source.
@@ -622,12 +518,7 @@ class ContextRetrievalHandler {
 			return [];
 		}
 
-		$allowed = [];
-		foreach ($found as $object) {
-			$allowed[] = $object->getUuid();
-		}
-
-		return $allowed;
+		return array_values(array_map(static fn ($object) => $object->getUuid(), $found));
 	}//end foundUuids()
 
 	/**

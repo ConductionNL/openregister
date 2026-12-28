@@ -51,8 +51,6 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The commit joins the run, its
  * steps, its streams and its claims in ONE transaction; each mapper is one of
  * the rows that transaction must write together.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Continue, split, join, park, end and
- * finalize are each one branch of a token's life, and each must be in the same lock.
  * @SuppressWarnings(PHPMD.StaticAccess) FlowStream's path helpers are pure functions on a value object.
  */
 class FlowRunCommit {

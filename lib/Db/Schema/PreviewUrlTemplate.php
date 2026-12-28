@@ -74,16 +74,28 @@ final class PreviewUrlTemplate {
 			return null;
 		}
 
-		if (strlen($template) > self::MAX_LENGTH) {
-			throw new InvalidArgumentException('previewUrl is longer than ' . self::MAX_LENGTH . ' characters.');
-		}
-
+		self::assertWithinLength(template: $template);
 		if (self::isAbsoluteWebUrl(url: self::checkedSample(template: $template)) === false) {
 			throw new InvalidArgumentException('previewUrl must be an absolute http or https URL.');
 		}
 
 		return $template;
 	}//end validated()
+
+	/**
+	 * Refuse a template longer than the limit.
+	 *
+	 * @param string $template The trimmed template.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the template is too long.
+	 */
+	private static function assertWithinLength(string $template): void {
+		if (strlen($template) > self::MAX_LENGTH) {
+			throw new InvalidArgumentException('previewUrl is longer than ' . self::MAX_LENGTH . ' characters.');
+		}
+	}//end assertWithinLength()
 
 	/**
 	 * The declared value trimmed, or null when nothing is declared.
@@ -107,7 +119,6 @@ final class PreviewUrlTemplate {
 		if ($template === '') {
 			return null;
 		}
-
 		return $template;
 	}//end declaredTemplate()
 
@@ -134,14 +145,7 @@ final class PreviewUrlTemplate {
 	 * @throws InvalidArgumentException When a placeholder is unknown or a brace is unbalanced.
 	 */
 	private static function checkedSample(string $template): string {
-		preg_match_all('/\{([^{}]*)\}/', $template, $matches);
-		$unknown = array_values(array_diff($matches[1], self::PLACEHOLDERS));
-		if ($unknown !== []) {
-			throw new InvalidArgumentException(
-				'previewUrl uses an unknown placeholder {' . $unknown[0] . '}; use ' . self::placeholderList() . '.'
-			);
-		}
-
+		self::refuseUnknownPlaceholder(template: $template);
 		$sample = self::fill(template: $template, uuid: 'uuid', version: 'version', token: 'token');
 		if (str_contains($sample, '{') === true || str_contains($sample, '}') === true) {
 			throw new InvalidArgumentException('previewUrl has an unbalanced brace; use ' . self::placeholderList() . '.');
@@ -149,6 +153,25 @@ final class PreviewUrlTemplate {
 
 		return $sample;
 	}//end checkedSample()
+
+	/**
+	 * Refuse a template that names a placeholder the preview link does not fill.
+	 *
+	 * @param string $template The trimmed template.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a placeholder is unknown.
+	 */
+	private static function refuseUnknownPlaceholder(string $template): void {
+		preg_match_all('/\{([^{}]*)\}/', $template, $matches);
+		$unknown = array_values(array_diff($matches[1], self::PLACEHOLDERS));
+		if ($unknown !== []) {
+			throw new InvalidArgumentException(
+				'previewUrl uses an unknown placeholder {' . $unknown[0] . '}; use ' . self::placeholderList() . '.'
+			);
+		}
+	}//end refuseUnknownPlaceholder()
 
 	/**
 	 * The template with its placeholders filled, each value URL-encoded.

@@ -123,26 +123,23 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetAdminPorts       $ports   The catalogue, run record, installer and remover.
-	 * @param ExampleSetAdminRuntime     $runtime App config, job list, lock, crypto, clock and logger.
-	 * @param ExampleSetAdminExtras|null $extras  The optional daily marks, hardening, sign-up routing and seed hooks.
+	 * @param ExampleSetAdminParts   $parts   The catalogue, run record, installer and remover, and the optional helpers.
+	 * @param ExampleSetAdminRuntime $runtime App config, job list, lock, crypto, clock and logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ExampleSetAdminPorts $ports,
+		ExampleSetAdminParts $parts,
 		private readonly ExampleSetAdminRuntime $runtime,
-		?ExampleSetAdminExtras $extras=null,
 	) {
-		$this->catalogue = $ports->catalogue;
-		$this->record    = $ports->record;
-		$this->installer = $ports->installer;
-		$this->remover   = $ports->remover;
-		$extras        ??= new ExampleSetAdminExtras();
-		$this->daily     = $extras->daily;
-		$this->hardening = $extras->hardening;
-		$this->signUp    = $extras->signUp;
-		$this->seeds     = $extras->seeds;
+		$this->catalogue = $parts->ports->catalogue;
+		$this->record    = $parts->ports->record;
+		$this->installer = $parts->ports->installer;
+		$this->remover   = $parts->ports->remover;
+		$this->daily     = $parts->extras->daily;
+		$this->hardening = $parts->extras->hardening;
+		$this->signUp    = $parts->extras->signUp;
+		$this->seeds     = $parts->extras->seeds;
 		$this->runRecord = new ExampleSetRunRecord();
 	}//end __construct()
 
@@ -402,29 +399,32 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$password = $this->takePassword(run: $run);
-		unset($run['password']);
-		$run['state']     = 'running';
-		$run['startedAt'] = $this->runtime->time->getTime();
+		$run      = $this->runRecord->running(run: $run, now: $this->runtime->time->getTime());
 		$this->writeRun(run: $run);
 
+		$run = $this->performOrFail(run: $run, password: $password);
+		$this->writeRun(run: $this->runRecord->closed(run: $run, now: $this->runtime->time->getTime()));
+	}//end runQueued()
+
+	/**
+	 * Run the check, install or removal, and record a failure on the run instead of throwing.
+	 *
+	 * @param array<string, mixed> $run      The running record.
+	 * @param string               $password The run password, '' for one per new account.
+	 *
+	 * @return array<string, mixed> The finished or failed record.
+	 */
+	private function performOrFail(array $run, string $password): array {
 		try {
-			$run = $this->perform(run: $run, password: $password);
+			return $this->perform(run: $run, password: $password);
 		} catch (Throwable $e) {
 			$this->runtime->logger->error(
 				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
-				['app' => AppIdentity::APP_ID, 'set' => $set, 'exception' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'set' => (string) $run['set'], 'exception' => $e->getMessage()]
 			);
-			$run['state']   = 'failed';
-			$run['ok']      = false;
-			$run['message'] = $e->getMessage();
+			return $this->runRecord->failed(run: $run, message: $e->getMessage());
 		}
-
-		$run['finishedAt'] = $this->runtime->time->getTime();
-		// What the run cost, so an operator can compare it with the cron memory_limit.
-		$run['peakMemory']  = memory_get_peak_usage(true);
-		$run['memoryLimit'] = (string) ini_get('memory_limit');
-		$this->writeRun(run: $run);
-	}//end runQueued()
+	}//end performOrFail()
 
 	/**
 	 * Run the check, install or removal and fold its result into the run.
@@ -482,13 +482,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		['plan' => $plan, 'password' => $password] = $install;
 		$this->hardening?->recordPlatformAdmins();
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
+		$install['plan'] = $plan;
 		$adopt           = (array) ($run['adopt'] ?? []);
 		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
-		$run = $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		$run = $this->runRecord->installed(run: $run, result: $result);
 		if ($result['refusals'] === []) {
-			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
+			$run = $this->afterInstall(run: $run, install: $install);
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
@@ -520,9 +521,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.
 	 *
-	 * @param array<string, mixed> $run      The finished record.
-	 * @param array<string, mixed> $plan     The gathered set.
-	 * @param string               $password The run password, '' for none.
+	 * @param array<string, mixed>                                $run     The finished record.
+	 * @param array{plan: array<string, mixed>, password: string} $install The gathered set, and the run password ('' for none).
 	 *
 	 * @return array<string, mixed> The record, its result naming the registration and seed hook outcomes.
 	 *
@@ -530,7 +530,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
-	private function afterInstall(array $run, array $plan, string $password): array {
+	private function afterInstall(array $run, array $install): array {
+		['plan' => $plan, 'password' => $password] = $install;
 		$set = (string) $run['set'];
 		if (($run['daily'] ?? false) === true) {
 			$this->daily?->mark(set: $set, daily: true);
@@ -606,17 +607,9 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function readRun(string $set): ?array {
-		$raw = $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '');
-		if ($raw === '') {
-			return null;
-		}
-
-		$run = json_decode($raw, true);
-		if (is_array($run) === false) {
-			return null;
-		}
-
-		return $run;
+		return $this->runRecord->parsed(
+			raw: $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '')
+		);
 	}//end readRun()
 
 	/**

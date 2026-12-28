@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface;
+
 /**
  * The single source of truth for "do these bytes look executable?".
  *
@@ -49,7 +51,7 @@ namespace OCA\OpenRegister\Service\File;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class ExecutableContentDetector {
+class ExecutableContentDetector implements ExecutableContentScreenInterface {
 
 	/**
 	 * How many leading bytes are examined for shebangs and embedded PHP tags.
@@ -203,6 +205,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function matchExecutableSignature(string $content): ?string {
 		foreach (self::EXECUTABLE_SIGNATURES as $signature => $description) {
 			if (strpos($content, (string)$signature) === 0) {
@@ -227,6 +230,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function hasScriptShebang(string $content): bool {
 		$firstLines = substr($content, 0, self::SCAN_PREFIX_LENGTH);
 
@@ -257,6 +261,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function containsEmbeddedPhpTag(string $content, string $fileName): bool {
 		if ($this->shouldScanForEmbeddedPhp(content: $content, fileName: $fileName) === false) {
 			return false;
@@ -295,6 +300,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function shouldScanForEmbeddedPhp(string $content, string $fileName): bool {
 		if ($this->sniffBinaryContentType(content: $content) === null) {
 			// Not a recognised binary container — scan, as before.
@@ -324,6 +330,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function sniffBinaryContentType(string $content): ?string {
 		if ($content === '') {
 			return null;
@@ -383,6 +390,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function hasAlwaysScannedExtension(string $fileName): bool {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
@@ -392,4 +400,17 @@ class ExecutableContentDetector {
 
 		return in_array($extension, self::ALWAYS_SCANNED_EXTENSIONS, true);
 	}//end hasAlwaysScannedExtension()
+	/**
+	 * Whether an extension (lower case, without the dot) is never accepted as an upload.
+	 *
+	 * @param string $extension The extension, for example `exe`.
+	 *
+	 * @return bool True when the extension is in {@see DangerousFileExtensions::ALL}.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function isDangerousExtension(string $extension): bool {
+		return in_array($extension, DangerousFileExtensions::ALL, true);
+	}//end isDangerousExtension()
 }//end class

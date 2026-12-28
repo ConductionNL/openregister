@@ -209,7 +209,7 @@ class DecisionTableStore {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
 	 */
-	private function lookup(string $reference, bool $asCaller=false): ?array {
+	private function lookup(string $reference, bool $asCaller=false): array|null {
 		$byKey  = [];
 		$byUuid = null;
 		foreach ($this->tableRows(asCaller: $asCaller) as $entity) {
@@ -223,8 +223,8 @@ class DecisionTableStore {
 				continue;
 			}
 
-			if ($byUuid === null && (string)$entity->getUuid() === $reference) {
-				$byUuid = $data;
+			if ((string)$entity->getUuid() === $reference) {
+				$byUuid ??= $data;
 			}
 		}
 

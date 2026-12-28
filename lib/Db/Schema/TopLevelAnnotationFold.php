@@ -77,23 +77,47 @@ final class TopLevelAnnotationFold {
 		$annotations = $this->annotations(object: $object);
 		$object = array_diff_key($object, $annotations);
 		$existingConfig = array_replace($this->existingConfiguration(object: $object), $annotations);
-		$annotationsFolded = ($annotations !== []);
-
-		foreach (self::MARKERS as $marker) {
-			if ($this->foldsMarker(object: $object, existingConfig: $existingConfig, marker: $marker) === true) {
-				$existingConfig[$marker] = $object[$marker];
-				$annotationsFolded = true;
-			}
-
-			unset($object[$marker]);
-		}
-
-		if ($annotationsFolded === true) {
+		$markers = $this->foldedMarkers(object: $object, existingConfig: $existingConfig);
+		$existingConfig = $this->withMarkers(config: $existingConfig, object: $object, markers: $markers);
+		$object = array_diff_key($object, array_flip(self::MARKERS));
+		if ($annotations !== [] || $markers !== []) {
 			$object['configuration'] = $existingConfig;
 		}
 
 		return $object;
 	}//end folded()
+
+	/**
+	 * The configuration with each folded marker's value taken from the object, in marker order.
+	 *
+	 * @param array<string, mixed> $config  The configuration so far.
+	 * @param array<string, mixed> $object  The schema data, annotations already taken out.
+	 * @param array<int, string>   $markers The markers to fold.
+	 *
+	 * @return array<string, mixed> The configuration with the markers.
+	 */
+	private function withMarkers(array $config, array $object, array $markers): array {
+		foreach ($markers as $marker) {
+			$config[$marker] = $object[$marker];
+		}
+
+		return $config;
+	}//end withMarkers()
+
+	/**
+	 * The markers the object carries that the configuration does not have yet, in MARKERS order.
+	 *
+	 * @param array<string, mixed> $object         The schema data, annotations already taken out.
+	 * @param array<string, mixed> $existingConfig The configuration so far.
+	 *
+	 * @return array<int, string> The markers to fold.
+	 */
+	private function foldedMarkers(array $object, array $existingConfig): array {
+		return array_filter(
+			self::MARKERS,
+			fn (string $marker): bool => $this->foldsMarker(object: $object, existingConfig: $existingConfig, marker: $marker)
+		);
+	}//end foldedMarkers()
 
 	/**
 	 * The top-level `x-openregister-*` blocks of the input, in input order.

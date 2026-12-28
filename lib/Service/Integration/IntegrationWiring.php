@@ -205,6 +205,7 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\ActivityFilterServiceInterface::class => \OCA\OpenRegister\Service\ActivityFilterService::class,
 		\OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsSeriesService::class,
 		\OCA\OpenRegister\Service\Connection\ConnectionReporterInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
 		\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface::class
 			=> \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\PersonByBsnLookupInterface::class

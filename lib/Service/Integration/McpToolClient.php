@@ -31,9 +31,10 @@ use OCA\OpenRegister\Kernel\Contracts\McpToolCall;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use stdClass;
 use Throwable;
 
@@ -71,14 +72,14 @@ final class McpToolClient implements McpToolCallerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IClientService          $clients The app's outbound client service (administered proxy).
-	 * @param CredentialBrokerService $broker  Resolves or proxies the call's credential.
+	 * @param IClientService            $clients The app's outbound client service (administered proxy).
+	 * @param CredentialBrokerInterface $broker  Resolves or proxies the call's credential.
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
 	public function __construct(
 		private readonly IClientService $clients,
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerInterface $broker,
 	) {
 	}//end __construct()
 
@@ -164,23 +165,48 @@ final class McpToolClient implements McpToolCallerInterface {
 			return fn (McpPost $post): array => $this->postDirect(url: $serverUrl, post: $post);
 		}
 
-		try {
-			$secret = $this->broker->resolveInjectable(credentialId: $credentialId, appId: self::APP_ID, actingUserId: $endpoint->actingUserId);
-		} catch (CredentialAccessDeniedException) {
-			throw new McpToolCallRefused(message: 'The credential for the MCP server may not be used by this flow.');
-		}
-
+		$secret = $this->injectableSecret(endpoint: $endpoint, credentialId: $credentialId);
 		if ($secret !== null) {
-			$auth = ['Authorization' => 'Bearer '.$secret];
-			return fn (McpPost $post): array => $this->postDirect(
-				url: $serverUrl,
-				post: new McpPost(message: $post->message, headers: [...$post->headers, ...$auth])
-			);
+			return $this->bearerTransport(serverUrl: $serverUrl, secret: $secret);
 		}
 
 		$brokered = new McpEndpoint(url: $serverUrl, credentialId: $credentialId, actingUserId: $endpoint->actingUserId);
 		return fn (McpPost $post): array => $this->postBrokered(endpoint: $brokered, post: $post);
 	}//end transport()
+
+	/**
+	 * The secret the broker lets this flow inject for the endpoint's credential, or null when it brokers the call instead.
+	 *
+	 * @param McpEndpoint $endpoint     The MCP endpoint and the user the credential resolves as.
+	 * @param string      $credentialId The trimmed credential id.
+	 *
+	 * @return string|null The secret, or null for a brokered call.
+	 *
+	 * @throws McpToolCallRefused When the credential may not be used by this flow.
+	 */
+	private function injectableSecret(McpEndpoint $endpoint, string $credentialId): ?string {
+		try {
+			return $this->broker->resolveInjectable(credentialId: $credentialId, appId: self::APP_ID, actingUserId: $endpoint->actingUserId);
+		} catch (CredentialAccessDeniedException) {
+			throw new McpToolCallRefused(message: 'The credential for the MCP server may not be used by this flow.');
+		}
+	}//end injectableSecret()
+
+	/**
+	 * A transport that posts straight to the server with the secret as a bearer token.
+	 *
+	 * @param string $serverUrl The MCP endpoint.
+	 * @param string $secret    The injectable secret.
+	 *
+	 * @return callable(McpPost): array{status: int, headers: array<string, mixed>, body: string}
+	 */
+	private function bearerTransport(string $serverUrl, string $secret): callable {
+		$auth = ['Authorization' => 'Bearer '.$secret];
+		return fn (McpPost $post): array => $this->postDirect(
+			url: $serverUrl,
+			post: new McpPost(message: $post->message, headers: [...$post->headers, ...$auth])
+		);
+	}//end bearerTransport()
 
 	/**
 	 * The path and query of the server URL, which is all the broker takes.
@@ -225,17 +251,28 @@ final class McpToolClient implements McpToolCallerInterface {
 			throw new McpToolCallRefused(message: 'The MCP server could not be reached.');
 		}
 
+		return $this->checked(answer: self::answerOf(response: $response));
+	}//end postDirect()
+
+	/**
+	 * A server response as an answer: its status, its headers and its body read as a string.
+	 *
+	 * @param IResponse $response The server's response.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The answer.
+	 */
+	private static function answerOf(IResponse $response): array {
 		$body = $response->getBody();
 		if (is_resource($body) === true) {
 			$body = (string)stream_get_contents($body);
 		}
 
-		return $this->checked(answer: [
+		return [
 			'status' => $response->getStatusCode(),
 			'headers' => $response->getHeaders(),
 			'body' => (string)$body,
-		]);
-	}//end postDirect()
+		];
+	}//end answerOf()
 
 	/**
 	 * Post one message through the broker's constrained proxy.
@@ -250,15 +287,7 @@ final class McpToolClient implements McpToolCallerInterface {
 	 */
 	private function postBrokered(McpEndpoint $endpoint, McpPost $post): array {
 		try {
-			$answer = $this->broker->request(
-				credentialId: (string)$endpoint->credentialId,
-				appId: self::APP_ID,
-				method: 'POST',
-				path: $this->pathOf(serverUrl: $endpoint->url),
-				headers: [...$this->baseHeaders(), ...$post->headers],
-				body: json_encode($post->message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-				actingUserId: $endpoint->actingUserId
-			);
+			$answer = $this->brokerPost(endpoint: $endpoint, post: $post);
 		} catch (CredentialAccessDeniedException) {
 			throw new McpToolCallRefused(message: 'The credential for the MCP server may not be used by this flow.');
 		} catch (CredentialUpstreamException) {
@@ -267,6 +296,26 @@ final class McpToolClient implements McpToolCallerInterface {
 
 		return $this->checked(answer: $answer);
 	}//end postBrokered()
+
+	/**
+	 * Ask the broker to post one message to the endpoint's path with its credential.
+	 *
+	 * @param McpEndpoint $endpoint The MCP endpoint, the host-locked credential and the user it resolves as.
+	 * @param McpPost     $post     The JSON-RPC message and the session headers.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
+	 */
+	private function brokerPost(McpEndpoint $endpoint, McpPost $post): array {
+		return $this->broker->request(
+			credentialId: (string)$endpoint->credentialId,
+			appId: self::APP_ID,
+			method: 'POST',
+			path: $this->pathOf(serverUrl: $endpoint->url),
+			headers: [...$this->baseHeaders(), ...$post->headers],
+			body: json_encode($post->message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+			actingUserId: $endpoint->actingUserId
+		);
+	}//end brokerPost()
 
 	/**
 	 * The headers every post carries.

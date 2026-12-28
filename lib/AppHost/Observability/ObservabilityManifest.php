@@ -306,8 +306,6 @@ final class ObservabilityManifest {
 	 * @param string[] $diagnostics Diagnostics collected so far; appended to.
 	 *
 	 * @return MetricDescriptor[]
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MetricDescriptor is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function parseMetrics(mixed $rawMetrics, array &$diagnostics): array {
 		if (is_array($rawMetrics) === false) {
@@ -315,6 +313,20 @@ final class ObservabilityManifest {
 			return [];
 		}
 
+		return self::descriptorsOf(rawMetrics: $rawMetrics, diagnostics: $diagnostics);
+	}//end parseMetrics()
+
+	/**
+	 * Every metric of the metrics array that parses, with a diagnostic for each one that does not.
+	 *
+	 * @param array<int|string, mixed> $rawMetrics  The `observability.metrics` array.
+	 * @param string[]                 $diagnostics Diagnostics collected so far; appended to.
+	 *
+	 * @return MetricDescriptor[]
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MetricDescriptor is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function descriptorsOf(array $rawMetrics, array &$diagnostics): array {
 		$metrics = [];
 		foreach ($rawMetrics as $index => $rawMetric) {
 			if (is_array($rawMetric) === false) {
@@ -330,7 +342,7 @@ final class ObservabilityManifest {
 		}
 
 		return $metrics;
-	}//end parseMetrics()
+	}//end descriptorsOf()
 
 	/**
 	 * Build the default config for an app with no (or an unusable)

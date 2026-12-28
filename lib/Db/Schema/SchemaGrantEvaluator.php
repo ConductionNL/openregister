@@ -44,7 +44,8 @@ final class SchemaGrantEvaluator {
 	 * Fail-closed (rbac-default-deny): once a schema opts into authorization
 	 * (non-empty block), an action that is not explicitly listed is denied,
 	 * including the `public` pseudo-group. The empty-block open-default and the
-	 * admin/owner bypasses still apply. Kept consistent with the active
+	 * admin/owner bypasses still apply, and a schema without an authorization
+	 * block grants everyone every permission. Kept consistent with the active
 	 * enforcement paths (PermissionHandlerInterface / MagicRbacHandler) even
 	 * though this entity-level helper currently has no lib/ enforcement callers.
 	 *
@@ -58,7 +59,6 @@ final class SchemaGrantEvaluator {
 			return true;
 		}
 
-		// If no authorization is set, everyone has all permissions.
 		if (empty($authorization) === true) {
 			return true;
 		}
