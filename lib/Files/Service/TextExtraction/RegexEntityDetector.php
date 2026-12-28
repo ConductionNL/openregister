@@ -42,41 +42,11 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
 class RegexEntityDetector implements EntityVocabulary {
 
 	/**
-	 * The regex pattern definitions the regex method detects with: entity type, pattern,
-	 * category and confidence.
+	 * The regex pattern definitions, read once from regex-entity-patterns.json beside this class.
 	 *
-	 * @var array<array{type: string, pattern: string, category: string, confidence: float}>
+	 * @var array<array{type: string, pattern: string, category: string, confidence: float}>|null
 	 */
-	private const PATTERNS = [
-		[
-			'type' => self::ENTITY_TYPE_EMAIL,
-			'pattern' => '/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/',
-			'category' => self::CATEGORY_PERSONAL_DATA,
-			'confidence' => 0.9,
-		],
-		[
-			'type' => self::ENTITY_TYPE_PHONE,
-			// A phone number, not any run of digits: an international number
-			// (+ or 00, a country code, 7-13 digits, an optional (0)), a Dutch
-			// national one (0 and nine more digits) or a 3-3-4 number with
-			// separators, each standing alone. The old `\+?[1-9]\d{1,14}` read
-			// every year and amount as a phone (a PDF's CreationDate then
-			// failed redaction) and cut '06-12345678' to '12345678'.
-			'pattern' => '/(?<![\w+])(?:'
-				.'(?:\+|00)[1-9]\d{0,2}(?:[\s.-]?\(0\))?(?:[\s.-]?\d){6,12}'
-				.'|0(?:[\s.-]?\d){9}'
-				.'|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}'
-				.')(?!\w)/',
-			'category' => self::CATEGORY_PERSONAL_DATA,
-			'confidence' => 0.7,
-		],
-		[
-			'type' => self::ENTITY_TYPE_IBAN,
-			'pattern' => '/[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}([A-Z0-9]?){0,16}/',
-			'category' => self::CATEGORY_SENSITIVE_PII,
-			'confidence' => 0.8,
-		],
-	];
+	private static ?array $patterns = null;
 
 	/**
 	 * The regex pattern definitions.
@@ -86,7 +56,12 @@ class RegexEntityDetector implements EntityVocabulary {
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function patterns(): array {
-		return self::PATTERNS;
+		if (self::$patterns === null) {
+			$json = (string)file_get_contents(__DIR__ . '/regex-entity-patterns.json');
+			self::$patterns = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['patterns'];
+		}
+
+		return self::$patterns;
 	}//end patterns()
 
 	/**
@@ -117,7 +92,7 @@ class RegexEntityDetector implements EntityVocabulary {
 	 */
 	public function match(EntityDetectionQuery $query): array {
 		$entities = [];
-		foreach (self::PATTERNS as $patternDef) {
+		foreach ($this->patterns() as $patternDef) {
 			// Skip entity types not requested.
 			if ($query->wants(type: $patternDef['type']) === false) {
 				continue;

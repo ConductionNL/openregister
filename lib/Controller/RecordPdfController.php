@@ -40,7 +40,6 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -91,11 +90,11 @@ class RecordPdfController extends Controller {
 	private readonly ExportGateInterface $exportGate;
 
 	/**
-	 * Logs a failed export.
+	 * The refusals and the download of this export.
 	 *
-	 * @var LoggerInterface
+	 * @var RecordPdfRefusals
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly RecordPdfRefusals $refusals;
 
 	/**
 	 * Constructor.
@@ -109,7 +108,7 @@ class RecordPdfController extends Controller {
 		$this->objectService = $services->objectService;
 		$this->exportService = $services->exportService;
 		$this->exportGate    = $services->exportGate;
-		$this->logger        = $services->logger;
+		$this->refusals      = $services->refusals;
 	}//end __construct()
 
 	/**
@@ -164,7 +163,7 @@ class RecordPdfController extends Controller {
 	 * @return RecordPdfRefusals The helper.
 	 */
 	private function refusals(): RecordPdfRefusals {
-		return new RecordPdfRefusals(logger: $this->logger);
+		return $this->refusals;
 	}//end refusals()
 
 	/**
