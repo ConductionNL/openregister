@@ -3181,6 +3181,7 @@ components:
       - ".*/lib/Controller/Support/SearchTrailPageLinks[.]php"
       - ".*/lib/Controller/Support/SearchTrailQueryParams[.]php"
       - ".*/lib/Controller/Support/SelectielijstControllerServices[.]php"
+      - ".*/lib/Controller/Support/TransferArchivist[.]php"
       - ".*/lib/Controller/Support/TransferControllerServices[.]php"
       - ".*/lib/Controller/Support/VerwerkingsactiviteitenControllerServices[.]php"
       - ".*/lib/Db/(AuditTrailFilterTerm|AuditTrailMapper|AuditTrailPageQuery|AuditTrailPageQueryInterface|AuditTrailPayloadHelper|ComplianceMapperBindings|ComplianceMapperRegistrar|ContentReport|ContentReportCopyHash|ContentReportMapper|ContentReportMapperInterface|ErasurePreview|ErasurePreviewMapper|ErasurePreviewMapperInterface|GdprEntity|GdprEntityMapper|GdprEntityMapperInterface|NewRowStamps|ProcessingLogEntry|ProcessingLogMapper|ProcessingLogMapperInterface|ProcessingLogReadScope|ProcessingPurpose|ProcessingPurposeMapper|ProcessingPurposeMapperInterface|QualityAudit|QualityAuditFailure|QualityAuditMapper|QualityAuditMapperInterface|QualityAuditRun|QualityAuditRunMapper|QualityAuditRunMapperInterface|SearchTrail|SearchTrailCleanupInterface|SearchTrailCriteria|SearchTrailMapper|SearchTrailMapperInterface|SearchTrailOutcome|StatusVocabularyTrait|SubjectExport|SubjectExportMapper|SubjectExportMapperInterface|TrailRetentionTrait|Verwerkingsactiviteit|VerwerkingsactiviteitMapper|VerwerkingsactiviteitMapperInterface)[.]php"
