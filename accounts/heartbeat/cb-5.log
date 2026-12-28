@@ -287,3 +287,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T08:14:25Z cb-5 end ConductionNL/buildiq#2605 slice builder-undo-redo, PR #2803
 - 2026-12-28T08:14:25Z cb-5 run-end 35m reason:other: tool refusals and queue/claims held by siblings; one coverage slice done stories:ConductionNL/buildiq#2605
 - 2026-12-28T22:04:07Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:22:13Z cb-5 end ConductionNL/versioniq#1207 slice DiscoveryListing, PR #1395; reviewed openregister#21088, #19908 (approved)
+- 2026-12-28T22:22:13Z cb-5 run-end 30m reason:other: reviews done, one coverage slice; stopped by session limits on the check-in prompts stories:ConductionNL/versioniq#1207
