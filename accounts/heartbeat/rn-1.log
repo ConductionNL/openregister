@@ -164,3 +164,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T15:41:11Z rn-1 end ConductionNL/integriq#5551,pipelinq#6201,pipelinq#6202 approved 3 test-only PRs
 2026-12-27T15:41:11Z rn-1 run-end 15m reason:other: stopped early after three reviews, a promotion PR and a story were left untouched stories:none
 - 2026-12-27T19:33:40Z rn-1 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+- 2026-12-28T03:33:52Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
