@@ -128,7 +128,7 @@ final class EntityRelationDecisionWriter {
 		} catch (\Throwable $writeError) {
 			$this->store->db->rollBack();
 			$message = '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back';
-			$this->logDecisionFailure(message: $message, change: $change, error: $writeError);
+			$this->logger->error(message: $message, context: $this->failureContext(change: $change, error: $writeError));
 			throw $writeError;
 		}
 
@@ -157,31 +157,27 @@ final class EntityRelationDecisionWriter {
 			);
 		} catch (\Throwable $dispatchError) {
 			$message = '[EntityRelationMapper] Failed to dispatch EntityRelationDecisionUpdatedEvent';
-			$this->logDecisionFailure(message: $message, change: $change, error: $dispatchError);
+			$this->logger->error(message: $message, context: $this->failureContext(change: $change, error: $dispatchError));
 		}
 	}//end notifyDecisionUpdated()
 
 	/**
-	 * Log a failed decision-metadata write or dispatch with the relation and the changed keys.
+	 * The log context of a failed decision-metadata write or dispatch: the relation and the changed keys.
 	 *
-	 * @param string                 $message The log message.
-	 * @param DecisionMetadataChange $change  The change being stored.
-	 * @param \Throwable             $error   The failure.
+	 * @param DecisionMetadataChange $change The change being stored.
+	 * @param \Throwable             $error  The failure.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The context to log with the failure's message.
 	 */
-	private function logDecisionFailure(string $message, DecisionMetadataChange $change, \Throwable $error): void {
-		$this->logger->error(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'relation_id' => (int)$change->relation->getId(),
-				'changedKeys' => array_keys($change->changedFields),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logDecisionFailure()
+	private function failureContext(DecisionMetadataChange $change, \Throwable $error): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'relation_id' => (int)$change->relation->getId(),
+			'changedKeys' => array_keys($change->changedFields),
+			'error' => $error->getMessage(),
+		];
+	}//end failureContext()
 
 	/**
 	 * Emit one audit-trail entry summarising a decision-metadata write.
