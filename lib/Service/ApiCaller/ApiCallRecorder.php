@@ -43,10 +43,8 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
-use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -55,15 +53,10 @@ use Throwable;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\ApiCaller
+ *
+ * @spec openspec/specs/api-surface-governance/spec.md
  */
 class ApiCallRecorder implements ApiCallRecorderInterface {
-
-	/**
-	 * The app the switch lives under.
-	 *
-	 * @var string
-	 */
-	private const APP_ID = 'openregister';
 
 	/**
 	 * Configuration key switching the record off.
@@ -107,18 +100,16 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ApiCallRecordMapperInterface $mapper Writes the record.
-	 * @param IUserSession $userSession Names the caller.
-	 * @param IAppConfig $appConfig Reads the switch.
-	 * @param LoggerInterface $logger Records a write that did not happen.
-	 * @param ICacheFactory|null $cacheFactory Gives the cache that counts calls between writes.
+	 * @param ApiCallRecordMapperInterface $mapper       Writes the record.
+	 * @param ApiCallRecordingContext      $context      Reads the switch and names the caller.
+	 * @param LoggerInterface              $logger       Records a write that did not happen.
+	 * @param ICacheFactory|null           $cacheFactory Gives the cache that counts calls between writes.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ApiCallRecordMapperInterface $mapper,
-		private readonly IUserSession $userSession,
-		private readonly IAppConfig $appConfig,
+		private readonly ApiCallRecordingContext $context,
 		private readonly LoggerInterface $logger,
 		?ICacheFactory $cacheFactory=null,
 	) {
@@ -134,11 +125,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
 	public function isEnabled(): bool {
-		try {
-			return $this->appConfig->getValueBool(self::APP_ID, self::ENABLED_KEY, true);
-		} catch (Throwable) {
-			return false;
-		}
+		return $this->context->isEnabled();
 
 	}//end isEnabled()
 
@@ -151,16 +138,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 */
 	#[\Override]
 	public function principal(): string {
-		try {
-			$user = $this->userSession->getUser();
-			if ($user !== null) {
-				return $user->getUID();
-			}
-		} catch (Throwable) {
-			return '';
-		}
-
-		return '';
+		return $this->context->principal();
 
 	}//end principal()
 
