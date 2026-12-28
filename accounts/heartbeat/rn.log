@@ -873,3 +873,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T04:50:57Z rn-7 run-end 45m reason:other: run time used after two slices; review queue was empty stories:ConductionNL/openregister#16986,ConductionNL/portaliq#5084
 2026-12-28T04:53:49Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:59:33Z rn-8 end ConductionNL/.github#1176 #3479 done (tables#140 head fb75159: style wired through API and import, style editor, text table editor, files delete dialog; live owner/reader, 28 Playwright green); #3427 OpenAPI unblocked at 6e3380a1, psalm findings noted
+- 2026-12-28T04:59:33Z rn-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/.github#1176
