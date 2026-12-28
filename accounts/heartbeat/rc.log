@@ -1314,3 +1314,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T04:16:38Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:24:58Z rc-4 end ConductionNL/larpinq#1453,ConductionNL/stackiq#3027 two coverage slices on stackiq (#3430, #3431), one on larpinq (#1595); opened stackiq#3432 (element pickers 404)
 - 2026-12-28T04:24:58Z rc-4 run-end 36m reason:other: ladder reached cleanup streams; own PRs and review queue empty, ready stories built or waiting on open PRs; coverage slices opened, stack left stopped stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3027,ConductionNL/stackiq#3432
+2026-12-28T04:28:06Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
