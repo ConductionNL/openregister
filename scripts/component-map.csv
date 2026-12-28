@@ -5732,6 +5732,7 @@ Service/Anonymisation/PersonRegisterSource.php,,Service,,,,,Kernel
 Service/Anonymisation/RegisterNameReader.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterMatcher.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterRun.php,,Service,,,,,Files
+Service/Anonymisation/PersonRegisterSettings.php,,Service,,,,,Files
 Migration/Version1Date20261114230000.php,,Migration,,,,,Platform
 Service/Rules/NamedConditionScope.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeEvaluation.php,,Service,,,,,Processes
