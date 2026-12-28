@@ -197,11 +197,15 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function projectTotals(): array {
+		$sum = '_ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0)';
+
+		$average = $average;
+
 		return [
 			'regels'  => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
 			'aantal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.regels|length }}', 'evaluateOn' => 'save']],
-			'totaal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0) }}', 'evaluateOn' => 'save']],
-			'gemiddeld' => ['type' => 'integer', 'computed' => ['expression' => '{{ (_ref_list.regels|length) > 0 ? (_ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0)) / (_ref_list.regels|length) : 0 }}', 'evaluateOn' => 'save']],
+			'totaal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ '.$sum.' }}', 'evaluateOn' => 'save']],
+			'gemiddeld' => ['type' => 'integer', 'computed' => ['expression' => '{{ (_ref_list.regels|length) > 0 ? ('.$sum.') / (_ref_list.regels|length) : 0 }}', 'evaluateOn' => 'save']],
 		];
 	}//end projectTotals()
 
