@@ -305,3 +305,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:25:56Z cb-5 run-end 30m reason:other: ten slices of launchpad#4810 and two approved reviews done; remaining entries each need a wider change stories:ConductionNL/launchpad#4810
 2026-12-28T04:26:44Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:53:17Z cb-1 end ConductionNL/launchpad#4810 slices #4998 #4999 #5000 opened; reviews approved: integriq#5644 #5645, learniq#3873, thematiq#3978
+- 2026-12-28T04:53:17Z cb-1 run-end 17m reason:other: review queue empty and the remaining launchpad phpmd entries need class-level splits or public API changes, which I did not start; stopped early against rule 2 stories:ConductionNL/launchpad#4810
