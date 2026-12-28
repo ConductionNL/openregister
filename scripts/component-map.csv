@@ -628,6 +628,7 @@ Controller/Support/ObjectReadControllers.php,50,Controller,Service,Service/Contr
 Controller/Support/ObjectReadList.php,80,Controller,Service,Service/Controller/Support/ObjectReadList.php,0,,Core
 Controller/Support/ObjectReadRateLimit.php,45,Controller,Service,Service/Controller/Support/ObjectReadRateLimit.php,0,,Core
 Controller/Support/ObjectReadResult.php,90,Controller,Service,Service/Controller/Support/ObjectReadResult.php,0,,Core
+Controller/Support/ObjectReadRun.php,60,Controller,Service,Service/Controller/Support/ObjectReadRun.php,0,,Core
 Controller/Support/ObjectReadRequest.php,95,Controller,Service,Service/Controller/Support/ObjectReadRequest.php,0,,Core
 Controller/Support/ObjectsControllerServices.php,12,Controller,Service,Service/Controller/Support/ObjectsControllerServices.php,0,,Core
 Controller/Support/ObjectsExtensions.php,12,Controller,Service,Service/Controller/Support/ObjectsExtensions.php,0,,Core
