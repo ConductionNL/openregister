@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The archived and frozen refusals, byte for byte.
- *
- * @covers \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
  */
+#[CoversClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
 class ObjectStateWriteExceptionGoldenTest extends TestCase {
 	/**
 	 * A fully stamped archive marker names actor, date and reason.

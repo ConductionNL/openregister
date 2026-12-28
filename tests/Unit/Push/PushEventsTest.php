@@ -28,8 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PushEvents constants.
- *
- * @coversDefaultClass \OCA\OpenRegister\Push\PushEvents
  */
 class PushEventsTest extends TestCase {
 	/**

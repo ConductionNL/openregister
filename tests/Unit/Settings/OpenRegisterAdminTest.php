@@ -33,8 +33,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for OpenRegisterAdmin settings.
- *
- * @coversDefaultClass \OCA\OpenRegister\Settings\OpenRegisterAdmin
  */
 class OpenRegisterAdminTest extends TestCase {
 

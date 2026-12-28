@@ -11,15 +11,15 @@ use OCA\OpenRegister\Migration\Version1Date20260829160000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The schema-level drop of the thirteen old Dutch processing-activity columns.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260829160000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260829160000::class)]
 class Version1Date20260829160000Test extends TestCase {
 	use SchemaTableMockTrait;
 

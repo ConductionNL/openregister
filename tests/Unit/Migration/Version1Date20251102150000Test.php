@@ -13,17 +13,17 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The views table moved from a configuration blob to query + favourites, and the register/schema
  * `source` columns made nullable with an `internal` default.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102150000
- * @covers \OCA\OpenRegister\Migration\Version1Date20250626031231
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251102150000::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250626031231::class)]
 class Version1Date20251102150000Test extends TestCase {
 	use SchemaTableMockTrait;
 

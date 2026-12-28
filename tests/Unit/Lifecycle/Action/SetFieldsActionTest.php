@@ -31,9 +31,6 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Lifecycle\Action\SetFieldsAction
- */
 class SetFieldsActionTest extends TestCase {
 	private SetFieldsAction $action;
 
