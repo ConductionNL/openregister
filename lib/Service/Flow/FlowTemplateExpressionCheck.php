@@ -95,19 +95,32 @@ final class FlowTemplateExpressionCheck {
 				continue;
 			}
 
-			throw new InvalidArgumentException(
-				sprintf(
-					'Node "%s" (%s), config "%s": "%s" is an expression, and flow templates only substitute {{ dotted.path }}. '
-					. 'Compute the value in an earlier step (for example openregister.set-fields) and refer to its path.',
-					(string)($node['id'] ?? ''),
-					(string)$node['type'],
-					$found['path'],
-					$found['expression']
-				)
-			);
+			self::refuse(node: $node, found: $found);
 		}
-
 	}//end check()
+
+	/**
+	 * Refuse a node whose config writes an expression where only a path substitutes.
+	 *
+	 * @param array                                    $node  The node.
+	 * @param array{path: string, expression: string} $found Where the expression sits, and the expression.
+	 *
+	 * @return never
+	 *
+	 * @throws InvalidArgumentException Always.
+	 */
+	private static function refuse(array $node, array $found): never {
+		throw new InvalidArgumentException(
+			sprintf(
+				'Node "%s" (%s), config "%s": "%s" is an expression, and flow templates only substitute {{ dotted.path }}. '
+				. 'Compute the value in an earlier step (for example openregister.set-fields) and refer to its path.',
+				(string)($node['id'] ?? ''),
+				(string)$node['type'],
+				$found['path'],
+				$found['expression']
+			)
+		);
+	}//end refuse()
 
 	/**
 	 * Whether the node is one of OpenRegister's own template-rendering nodes.

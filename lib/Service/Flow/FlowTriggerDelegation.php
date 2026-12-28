@@ -228,14 +228,26 @@ final class FlowTriggerDelegation {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'savedBy' => $savedBy, 'runAs' => $runAs]
 			);
 
-			throw new InvalidArgumentException(
-				sprintf(
-					'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
-					. 'The trigger has not been saved.',
-					$savedBy,
-					$runAs
-				)
-			);
+			throw self::storeUnavailable(savedBy: $savedBy, runAs: $runAs);
 		}//end try
 	}//end delegationService()
+
+	/**
+	 * The refusal for a delegation that cannot be verified because the store is unavailable.
+	 *
+	 * @param string $savedBy The user saving the trigger.
+	 * @param string $runAs   The identity the trigger runs as.
+	 *
+	 * @return InvalidArgumentException The refusal.
+	 */
+	private static function storeUnavailable(string $savedBy, string $runAs): InvalidArgumentException {
+		return new InvalidArgumentException(
+			sprintf(
+				'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
+				. 'The trigger has not been saved.',
+				$savedBy,
+				$runAs
+			)
+		);
+	}//end storeUnavailable()
 }//end class

@@ -131,9 +131,7 @@ class TokenGrantLapseJob extends TimedJob {
 		$grant = TokenGrant::fromStored(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
 
 		return $this->notifyIfLapsing(
-			grant: $grant,
-			holder: $consumer['holder'],
-			name: $consumer['name'],
+			warning: ['grant' => $grant, 'holder' => $consumer['holder'], 'name' => $consumer['name']],
 			now: $now
 		);
 	}//end warnFor()
@@ -155,7 +153,7 @@ class TokenGrantLapseJob extends TimedJob {
 			return 0;
 		}
 
-		return $this->notifyIfLapsing(grant: $grant, holder: $uid, name: $grant->tokenId, now: $now);
+		return $this->notifyIfLapsing(warning: ['grant' => $grant, 'holder' => $uid, 'name' => $grant->tokenId], now: $now);
 	}//end warnForPersonal()
 
 	/**
@@ -164,14 +162,13 @@ class TokenGrantLapseJob extends TimedJob {
 	 * The notification's object is the grant's token id, so a new warning
 	 * replaces the previous one for the same token instead of stacking.
 	 *
-	 * @param TokenGrant|null   $grant  The grant, or null for none.
-	 * @param string            $holder The user to warn.
-	 * @param string            $name   The token's name in the warning.
-	 * @param DateTimeInterface $now    The sweep's moment.
+	 * @param array{grant: TokenGrant|null, holder: string, name: string} $warning The grant or null, the user to warn, the token's name.
+	 * @param DateTimeInterface                                           $now     The sweep's moment.
 	 *
 	 * @return int 1 when the holder was warned, else 0.
 	 */
-	private function notifyIfLapsing(?TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): int {
+	private function notifyIfLapsing(array $warning, DateTimeInterface $now): int {
+		['grant' => $grant, 'holder' => $holder, 'name' => $name] = $warning;
 		if ($this->lapsesSoon(grant: $grant, now: $now) === false || $this->isUser(uid: $holder) === false) {
 			return 0;
 		}

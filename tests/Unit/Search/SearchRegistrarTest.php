@@ -20,7 +20,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -91,7 +91,8 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(33, $expected);
+		$this->assertCount(34, $expected);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\PersonalViews::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
@@ -114,8 +115,8 @@ final class SearchRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => AggregationDeclarationCheckListener::class],
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => UniqueHintDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => AggregationDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => UniqueHintDeclarationCheckListener::class],
 			],
 			array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
 		);
