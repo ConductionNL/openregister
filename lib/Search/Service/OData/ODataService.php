@@ -170,7 +170,7 @@ class ODataService {
 
 		$rows = [];
 		foreach (($result['results'] ?? []) as $item) {
-			$rows[] = $this->entity(schema: $schema, item: $item, translator: $translator, select: $options['select']);
+			$rows[] = self::selected(entity: $this->entity(schema: $schema, item: $item, translator: $translator), select: $options['select']);
 		}
 
 		$context = $serviceRoot.'$metadata#'.self::entitySetName(register: $register, schema: $schema)
@@ -414,16 +414,15 @@ class ODataService {
 	}//end edmType()
 
 	/**
-	 * One row as an OData entity, after the read rules, with `$select` applied.
+	 * One row as an OData entity, after the read rules; the caller applies `$select`.
 	 *
-	 * @param Schema                    $schema     The schema.
-	 * @param mixed                     $item       The search result row.
-	 * @param ODataQueryTranslator      $translator Knows which names are metadata.
-	 * @param list<string>|null         $select     The selected names, null for all.
+	 * @param Schema               $schema     The schema.
+	 * @param mixed                $item       The search result row.
+	 * @param ODataQueryTranslator $translator Knows which names are metadata.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator, ?array $select): array {
+	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator): array {
 		$readable = fn (array $probe): array => $this->rules->propertyRbac->filterReadableProperties($schema, $probe);
 		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 
@@ -436,9 +435,7 @@ class ODataService {
 			}
 		}
 
-		$entity = array_replace($entity, self::metadataOf(meta: $meta, translator: $translator));
-
-		return self::selected(entity: $entity, select: $select);
+		return array_replace($entity, self::metadataOf(meta: $meta, translator: $translator));
 	}//end entity()
 
 	/**

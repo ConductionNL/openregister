@@ -123,6 +123,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		TaskMapper::class => TaskMapperInterface::class,
 		TaskService::class => TaskServiceInterface::class,
 		TimelineVisibilityService::class => TimelineVisibilityServiceInterface::class,
+		\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class => \OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface::class,
 		\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class => \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface::class,
 	];
 

@@ -3,8 +3,8 @@
 /**
  * CredentialMint — what a new brokered credential is: its name, provider, owner and connection metadata.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Value
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Value;
 
 /**
  * The required half of a mint (ADR-011 Rule 2); {@see CredentialMintOptions} carries the optional half.

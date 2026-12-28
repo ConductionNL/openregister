@@ -118,7 +118,8 @@ class SyncRecordsController extends Controller {
 			return $source;
 		}
 
-		$outcome = $this->resolveOne(source: $source, recordId: $recordId, request: $this->request->getParams(), scope: ResolutionScope::Single);
+		$ask     = $this->resolutionAsk(request: $this->request->getParams(), scope: ResolutionScope::Single);
+		$outcome = $this->resolveOne(source: $source, recordId: $recordId, ask: $ask);
 		if (isset($outcome['error']) === true) {
 			return new JSONResponse(data: ['error' => $outcome['error']], statusCode: $outcome['status']);
 		}
@@ -167,7 +168,7 @@ class SyncRecordsController extends Controller {
 		foreach (array_values($items) as $item) {
 			$item     = (array)$item;
 			$recordId = (int)($item['recordId'] ?? 0);
-			$outcome  = $this->resolveOne(source: $source, recordId: $recordId, request: $item, scope: ResolutionScope::BulkItem);
+			$outcome  = $this->resolveOne(source: $source, recordId: $recordId, ask: $this->resolutionAsk(request: $item, scope: ResolutionScope::BulkItem));
 			$results[] = ['recordId' => $recordId] + $outcome;
 		}
 
@@ -177,20 +178,18 @@ class SyncRecordsController extends Controller {
 	/**
 	 * Resolve one record and report its outcome instead of throwing.
 	 *
-	 * @param Source               $source   The source.
-	 * @param int                  $recordId The record id.
-	 * @param array<string, mixed> $request  The action and fields.
-	 * @param ResolutionScope      $scope    On its own, or part of a bulk resolution.
+	 * @param Source        $source   The source.
+	 * @param int           $recordId The record id.
+	 * @param ResolutionAsk $ask      The current user's ask: the action, the fields and the scope.
 	 *
 	 * @return array{status: int, record?: array<string, mixed>, error?: string}
 	 */
-	private function resolveOne(Source $source, int $recordId, array $request, ResolutionScope $scope): array {
+	private function resolveOne(Source $source, int $recordId, ResolutionAsk $ask): array {
 		$record = $this->services->records->findOfSource(sourceId: (int)$source->getId(), recordId: $recordId);
 		if ($record === null) {
 			return ['status' => 404, 'error' => 'This source has no such record'];
 		}
 
-		$ask = $this->resolutionAsk(request: $request, scope: $scope);
 		try {
 			$settled = $this->services->resolver->resolve(conflict: new ConflictCase(source: $source, record: $record), ask: $ask);
 		} catch (ResolutionRefused $refused) {

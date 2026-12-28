@@ -25,6 +25,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -244,7 +245,7 @@ class GitHubHandlerSearchGoldenTest extends TestCase {
 			);
 		}
 
-		$handler = new GitHubHandler(
+		$handler = (new GitHubHandlerFactory())->build(
 			client: $client,
 			appConfig: $appConfig,
 			config: $this->createMock(IConfig::class),

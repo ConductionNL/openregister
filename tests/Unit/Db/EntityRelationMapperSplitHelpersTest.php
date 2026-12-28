@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionRules;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRows;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -43,8 +43,8 @@ class EntityRelationMapperSplitHelpersTest extends TestCase
 			return $method->invoke(new EntityRelationDecisionRules(), ...$args);
 		}
 
-		$method = new ReflectionMethod(EntityRelationMapper::class, $name);
-		return $method->invoke(null, ...$args);
+		// The row shapes moved to EntityRelationRows.
+		return (new EntityRelationRows())->$name(...$args);
 	}//end call()
 
 	/**

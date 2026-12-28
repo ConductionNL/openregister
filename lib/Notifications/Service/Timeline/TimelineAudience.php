@@ -60,6 +60,22 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 	}//end __construct()
 
 	/**
+	 * The current reader's uid; null without a session (a listener, a job).
+	 *
+	 * @return string|null The uid.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function readerUid(): ?string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		return $user->getUID();
+	}//end readerUid()
+
+	/**
 	 * The current reader's group ids; none without a session.
 	 *
 	 * @return array<int, string> The group ids.
