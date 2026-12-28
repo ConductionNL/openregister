@@ -23,12 +23,12 @@ Searched `lib/` for `N8nAdapter`, `WindmillAdapter`, `WorkflowEngineInterface`,
 | Engine Configuration Entity | remove | tables dropped, single-flow-engine REQ-SFE-102 |
 | Multi-Engine Support | remove | one engine by ADR-065 |
 | Engine Health Monitoring | remove | no engine to probe |
-| Error Handling and Failure Mode Application | check | flow runs record failures (`flow-runs`, `flow-heartbeat-recovery` specs) |
-| Retry and Background Recovery | check | `flow-heartbeat-recovery`, `flow-stale-runs` |
-| Execution Timeout Configuration | check | flow `limits` (`flow-engine` spec) |
-| Workflow Variable Injection (Object Context) | check | `RunFlowOperation::runMatchedFlows()` passes the object |
+| Error Handling and Failure Mode Application | remove | built on `HookExecutor` / `HookRetryJob`, removed in #3382
+| Retry and Background Recovery | remove | built on `HookExecutor` / `HookRetryJob`, removed in #3382
+| Execution Timeout Configuration | remove | built on `HookExecutor` / `HookRetryJob`, removed in #3382
+| Workflow Variable Injection (Object Context) | remove | built on `HookExecutor` / `HookRetryJob`, removed in #3382
 | Engine-Specific Credential Management | remove | engine credentials went with the engines; shared credentials are `credential-broker` |
-| Execution Audit Trail | check | flow run steps (`flow-runs`) |
+| Execution Audit Trail | remove | built on `HookExecutor` / `HookRetryJob`, removed in #3382
 | Engine Migration Support | remove | no second engine to migrate to |
 | Deployed Workflow Tracking | remove | no deployed-workflow table; flows are stored by `flow-storage` |
 | Lifecycle Transition HTTP Surface | keep | `TransitionController::transition()` / `availableActions()`, `TransitionControllerTest` |
