@@ -1033,3 +1033,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T14:30:07Z rn-5 run-end 36m reason:other: pool saturated, slices and reviews held by siblings; two coverage PRs opened stories:ConductionNL/openregister#17037
 2026-12-28T14:33:24Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:36:41Z rn-1 run-end 12m reason:other: priority PRs, own PRs and review queue need no action from rn-1 (all waiting on other accounts); remaining stories are waits or Playwright slices needing a live stack; stopped early, rule 2 not met stories:none
+2026-12-28T14:45:07Z rn-2 start
+pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
