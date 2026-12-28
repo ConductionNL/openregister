@@ -1407,4 +1407,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:57:57Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:04:52Z bb-7 end ConductionNL/filinq#3348 PR filinq#3353 open for review (refused skip reversed and named, failed consent request asks for a retry); 13 reviews: 12 approved, shillinq#4899 fixed and handed back; opened shillinq#4901 (draft)
+- 2026-12-28T07:04:52Z bb-7 run-end 41m reason:other: review queue empty and story in review with too little time for another slice stories:ConductionNL/filinq#3348,ConductionNL/shillinq#4901
 2026-12-28T07:04:28Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
