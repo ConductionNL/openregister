@@ -1091,3 +1091,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:38:20Z rn-4 end ConductionNL/integriq#5301 built in dossiq#10879, in review
 2026-12-28T16:38:20Z rn-4 end ConductionNL/keepiq#2734 built in keepiq#2829, in review
 - 2026-12-28T16:38:20Z rn-4 run-end 51m reason:other: ladder worked to the time limit (own PRs waiting on reviewers, priority PRs held by siblings, 2 stories built, 1 review posted) stories:ConductionNL/integriq#5301,ConductionNL/keepiq#2734
+2026-12-28T16:45:01Z rn-6 start (state clone repaired mid-run; first clone's history had drifted)
+2026-12-28T16:45:01Z rn-6 end ConductionNL/thematiq#4025,#4024,shillinq#4914 reviewed, approved; openregister#20082 blocked by secrets:inherit test, commented
+- 2026-12-28T16:45:01Z rn-6 run-end 38m reason:review queue claims mostly taken by siblings; no story built stories:none
