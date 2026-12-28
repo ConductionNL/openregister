@@ -46,7 +46,7 @@ final class MigrationData {
 	 *
 	 * @spec exclude Refactoring helper without behaviour of its own (#19399).
 	 */
-	public static function read(string $file): array {
+	public function read(string $file): array {
 		if (isset(self::$read[$file]) === false) {
 			self::$read[$file] = json_decode((string) file_get_contents($file), true, 16, JSON_THROW_ON_ERROR);
 		}

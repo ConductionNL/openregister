@@ -47,24 +47,24 @@ class MigrationDataTest extends TestCase {
 	public function testItDecodesTheFileWithTypesAndOrderKept(): void {
 		$file = $this->writeFile('{"columns": {"b": ["float", {"default": 0.7, "notnull": false}], "a": ["boolean", {"default": null}]}}');
 
-		$data = MigrationData::read(file: $file);
+		$data = (new MigrationData())->read(file: $file);
 
 		$this->assertSame(['columns' => ['b' => ['float', ['default' => 0.7, 'notnull' => false]], 'a' => ['boolean', ['default' => null]]]], $data);
 	}
 
 	public function testItReadsAFileOncePerRequest(): void {
 		$file  = $this->writeFile('{"tables": {"first": 1}}');
-		$first = MigrationData::read(file: $file);
+		$first = (new MigrationData())->read(file: $file);
 		file_put_contents($file, '{"tables": {"second": 2}}');
 
-		$this->assertSame($first, MigrationData::read(file: $file));
+		$this->assertSame($first, (new MigrationData())->read(file: $file));
 	}
 
 	public function testItRefusesAFileThatIsNotJson(): void {
 		$file = $this->writeFile('{"columns": ');
 
 		$this->expectException(JsonException::class);
-		MigrationData::read(file: $file);
+		(new MigrationData())->read(file: $file);
 	}
 
 	/**
@@ -88,7 +88,7 @@ class MigrationDataTest extends TestCase {
 	 * @dataProvider migrationFiles
 	 */
 	public function testEachMigrationFileHoldsItsTables(string $name, array $keys): void {
-		$data = MigrationData::read(file: dirname(__DIR__, 3) . '/lib/Migration/' . $name);
+		$data = (new MigrationData())->read(file: dirname(__DIR__, 3) . '/lib/Migration/' . $name);
 
 		$this->assertSame($keys, array_keys($data));
 		$columns = $data['columns'] ?? $data['tables']['openregister_actions']['columns'];
@@ -99,7 +99,7 @@ class MigrationDataTest extends TestCase {
 	}
 
 	public function testTheAgentsTableKeepsItsKeyColumnsAndIndexes(): void {
-		$data = MigrationData::read(file: dirname(__DIR__, 3) . '/lib/Migration/agents-table.json');
+		$data = (new MigrationData())->read(file: dirname(__DIR__, 3) . '/lib/Migration/agents-table.json');
 
 		$this->assertSame([Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], $data['columns']['id']);
 		$this->assertSame(0.7, $data['columns']['temperature'][1]['default']);

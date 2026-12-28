@@ -53,7 +53,7 @@ class Version002006000Date20251013000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_file_texts') === false) {
-			$definition = MigrationData::read(file: self::TABLE_FILE);
+			$definition = (new MigrationData())->read(file: self::TABLE_FILE);
 			(new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']))
 				->createIn(schema: $schema, tableName: 'openregister_file_texts');
 		}
