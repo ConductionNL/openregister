@@ -1112,3 +1112,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T22:50:38Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T22:56:05Z rc-4 end ConductionNL/portaliq#5443 approved; integriq#5561 review post blocked by auto mode, claim released
 - 2026-12-27T22:56:05Z rc-4 run-end 12m reason:other: auto mode blocked a review post (integriq#5561); stopped stories:ConductionNL/portaliq#5443
+2026-12-28T02:51:11Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
