@@ -885,4 +885,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T15:05:42Z cc-8 end learniq#3614: slice.py claim returned 'held by another worker' with no holder for competency-spec-markers and school-structure-spec; no slice taken
 - 2026-12-28T15:05:42Z cc-8 run-end 41m reason:other: story built and in review, review queue emptied, coverage slice locks unavailable stories:ConductionNL/openregister#19841
 - 2026-12-28T15:23:08Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:29:08Z cc-2 end ConductionNL/learniq#3614 slices report-card and timetable-online-lesson-link as PRs #3974 and #3975; reviewed and approved dossiq#10868 and filinq#3381
+- 2026-12-28T15:29:08Z cc-2 run-end 37m reason:other: priority PRs and open reviews all claimed by siblings, spec slices held by siblings stories:ConductionNL/learniq#3614
 - 2026-12-28T15:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
