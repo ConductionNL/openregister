@@ -16,16 +16,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunVersionPin;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunVersionPin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
 final class FlowRunPublishedVersionOfTest extends TestCase {
 
 	/**

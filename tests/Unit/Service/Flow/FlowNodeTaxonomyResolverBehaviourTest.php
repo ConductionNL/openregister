@@ -29,13 +29,12 @@ use OCA\OpenRegister\Service\Flow\IFlowEndNode;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @covers \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
 class FlowNodeTaxonomyResolverBehaviourTest extends TestCase {
 
 	/**

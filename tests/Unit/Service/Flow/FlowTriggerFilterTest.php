@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerFilter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 final class FlowTriggerFilterTest extends TestCase {
 
 	private FlowTriggerFilter $filter;

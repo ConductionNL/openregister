@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,15 +45,14 @@ use ReflectionMethod;
 /**
  * parkIfAwaiting(): null park instructions hand the run back untouched; park
  * instructions resolve the DelegationService and park the run awaiting consent.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowConsentParking
- * @uses   \OCA\OpenRegister\Service\Flow\ConsentAsk
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConsentParking::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ConsentAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 class FlowRunServiceConsentParkingTest extends TestCase {
 
 	public function testRunWithoutParkInstructionsIsReturnedUntouched(): void {

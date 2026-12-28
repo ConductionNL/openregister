@@ -48,22 +48,21 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSources;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerIndex
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerSlugs
- *
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDerivation
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerSources
- * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerIndex::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSources::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 class FlowTriggerIndexSlugNormalisationTest extends TestCase {
 
 	/**

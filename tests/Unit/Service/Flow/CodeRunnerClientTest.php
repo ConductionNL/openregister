@@ -21,6 +21,8 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -29,7 +31,6 @@ use RuntimeException;
 
 /**
  * A stand-in for AppAPI's PublicFunctions that records the calls and answers what it is told.
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FakeCodeRunnerPublicFunctions {
 
@@ -82,12 +83,11 @@ class FakeCodeRunnerPublicFunctions {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\CodeRunnerClient
- * @covers \OCA\OpenRegister\Service\Flow\CodeRunFailedException
- * @uses \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRunnerClient::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRunFailedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CodeRunnerClientTest extends TestCase {
 
 	/**

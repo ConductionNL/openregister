@@ -39,23 +39,24 @@ use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for {@see FlowVersionService::previewPublish()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
- * @uses \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphRevision
- * @uses \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses \OCA\OpenRegister\Service\Flow\FlowVersionRows
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphRevision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionRows::class)]
 final class FlowVersionPreviewTest extends TestCase {
 
 	/**

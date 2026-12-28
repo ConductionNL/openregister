@@ -29,16 +29,16 @@ use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck
- * @uses   \OCA\OpenRegister\Service\Delegation\DelegationRequest
- * @uses   \OCA\OpenRegister\Service\Delegation\DelegationVerdict
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
 class FlowTriggerDelegationCheckTest extends TestCase {
 
 	private const STAMP = FlowTriggerValidator::CONFIG_DECLARED_BY;
