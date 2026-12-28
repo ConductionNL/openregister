@@ -1283,3 +1283,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T11:06:37Z bb-7 run-end 41m reason:other: story built and in review, under 5 minutes left stories:ConductionNL/shillinq#4699,ConductionNL/larpinq#1616
 2026-12-28T11:19:08Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:26:18Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:28:18Z bb-4 end ConductionNL/stackiq#3245 merged main, tests green, handed back for re-review; approved planninq#1880
+- 2026-12-28T11:28:18Z bb-4 run-end 25m reason:other: review queue emptied by sibling claims, no ready story picked stories:ConductionNL/stackiq#3245,ConductionNL/planninq#1880
