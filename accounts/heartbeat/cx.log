@@ -1832,5 +1832,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T20:53:52Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:53:05Z cx-6 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T20:45:50Z cx-6 run-end 54m reason:other: one review (#19310 FIXED); #20962 already built by a sibling; every #19396 slice tried was held and the state branch push lost races stories:ConductionNL/openregister#19310,ConductionNL/openregister#19396
 2026-12-28T20:58:40Z cx-8 end ConductionNL/openregister#19396 three slice PRs #20995 #20998 #21007; reviews: APPROVE #20752 #20974
 - 2026-12-28T20:58:40Z cx-8 run-end 44m reason:other: run time used after two reviews and three slices stories:ConductionNL/openregister#19396
+2026-12-28T21:10:57Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
