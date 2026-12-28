@@ -38,6 +38,6 @@ final class BindingMapOf {
 			return $class::bindings();
 		}
 
-		return \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($class);
+		return constant($class . '::BINDINGS');
 	}//end of()
 }//end class

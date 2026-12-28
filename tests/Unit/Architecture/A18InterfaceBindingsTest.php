@@ -76,7 +76,6 @@ final class A18InterfaceBindingsTest extends TestCase {
 	private const KEPT_CALLERS = [
 		ObjectRetentionHandler::class => [
 			'Service/Configuration/ConfigurationServiceFactories.php',
-			'Service/ContractBindings.php',
 			'Service/Settings/SettingsStoreHandlers.php',
 		],
 		PartyService::class => [
