@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
-use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -72,6 +71,12 @@ class IndexReconciliationProbes {
 	 * The chunk table.
 	 */
 	private const CHUNKS = 'openregister_chunks';
+
+	/**
+	 * The app config key that says the object index is complete; the same key ObjectIndexMapper::COMPLETE_KEY writes.
+	 * Spelled here so this class does not depend on the database layer.
+	 */
+	private const OBJECT_INDEX_COMPLETE_KEY = 'object_index_complete';
 
 	/**
 	 * The embedding table.
@@ -209,7 +214,7 @@ class IndexReconciliationProbes {
 	 * @return string|null The reason, or null once the object index is complete.
 	 */
 	private function objectIndexSkipReason(): ?string {
-		if ($this->appConfig->getValueString(AppIdentity::APP_ID, ObjectIndexMapper::COMPLETE_KEY, '0') !== '1') {
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_INDEX_COMPLETE_KEY, '0') !== '1') {
 			return 'The object index is not complete yet, so a missing object cannot be told from one the index has not read.';
 		}
 
