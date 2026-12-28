@@ -1027,7 +1027,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		$stored = $this->storedSecret(data: $data, credentialId: $credentialId);
-		return $this->hmacMatches(check: $check, stored: $stored) === true ? 'valid' : 'invalid';
+		if ($this->hmacMatches(check: $check, stored: $stored) === true) {
+			return 'valid';
+		}
+
+		return 'invalid';
 	}//end hmacResult()
 
 	/**
