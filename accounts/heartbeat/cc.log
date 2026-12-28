@@ -1632,4 +1632,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T01:21:09Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:29:22Z cc-8 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:42:44Z cc-5 end ConductionNL/learniq#3830 built, PR learniq#3832; ConductionNL/shillinq#4608 finished, PR shillinq#4878; reviewed openregister#19599, portaliq#5451, larpinq#1584, larpinq#1585; learniq#3829 closed as duplicate; opened learniq#3835
+- 2026-12-28T01:42:44Z cc-5 run-end 35m reason:story-done-next-taken stories:ConductionNL/learniq#3830,ConductionNL/shillinq#4608,ConductionNL/learniq#3829
 - 2026-12-28T01:37:58Z cc-3 run-end 44m reason:other: 45 minutes used, 15 reviews posted, filinq#3278 slice 2 PR and bump branch pushed stories:ConductionNL/filinq#3278
