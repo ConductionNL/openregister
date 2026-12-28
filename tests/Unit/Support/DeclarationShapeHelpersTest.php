@@ -34,9 +34,6 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Oas\OasExtendedTypes
  * @covers \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
- * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
  * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
  * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
