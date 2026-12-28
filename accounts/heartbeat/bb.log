@@ -1415,10 +1415,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T07:04:28Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T07:14:53Z bb-4 run-end 10m reason:other: coverage slices done, review queue empty stories:ConductionNL/larpinq#1453
 2026-12-28T07:12:02Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:17:01Z bb-3 run-end 35m reason:other: all 3 queued reviews claimed by others; portaliq#5234 waits on open PRs; phpmd over all of lib too slow, claim on openregister#16982 released with a note stories:ConductionNL/portaliq#5234,ConductionNL/openregister#16982
 2026-12-28T07:17:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:26:43Z bb-2 end ConductionNL/buildiq#2746 refactor slices: PRs #2793 and #2795 (AdminBypass instead of a boolean flag); #2788 closed as a duplicate of #2785; reviews: dossiq#10703, openregister#20039, integriq#5648, humaniq#1972, stackiq#3456, buildiq#2790 approved
 - 2026-12-28T07:26:43Z bb-2 run-end 36m reason:other: review queue empty, last slice done, the next free slice (RuleEvaluationOptions, three constructor flags) is too wide for the time left stories:ConductionNL/buildiq#2746,ConductionNL/portaliq#5234
 - 2026-12-28T07:17:01Z bb-3 run-end 35m reason:other: all 3 queued reviews claimed by others; portaliq#5234 waits on open PRs; phpmd over all of lib too slow, claim on openregister#16982 released with a note stories:ConductionNL/portaliq#5234,ConductionNL/openregister#16982
 2026-12-28T07:17:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:25:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:29:18Z bb-5 reviewed buildiq#2787,#2789,#2791 integriq#5676 dossiq#10831,#10832 versioniq#1342 (all APPROVE)
 2026-12-28T07:32:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
