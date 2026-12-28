@@ -125,12 +125,29 @@ final class SearchResultDeclaration {
 		foreach (self::KEYS as $key) {
 			$named = ($block[$key] ?? null);
 			if (self::isUnknownProperty(named: $named, properties: $properties) === true) {
-				$faults[] = self::ANNOTATION . '.' . $key . ' "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.' . $key . ' "' . self::describe(named: $named) . '" is not a property of this schema.';
 			}
 		}
 
 		return $faults;
 	}//end faults()
+
+	/**
+	 * A declared value as it is quoted in a fault: a name as it is, anything else as its JSON.
+	 *
+	 * @param mixed $named The declared value.
+	 *
+	 * @return string The text that goes between the quotes.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	private static function describe(mixed $named): string {
+		if (is_string($named) === true) {
+			return $named;
+		}
+
+		return (string)json_encode($named);
+	}//end describe()
 
 	/**
 	 * Whether a declared value names something that is not a property of the schema.
