@@ -95,11 +95,11 @@ class JobBundlesTest extends TestCase {
 	}//end testPublishedDigestWorkKeepsWhatItWasGiven()
 
 	public function testSharerAccessSweepSourcesKeepsWhatItWasGiven(): void {
-		$sharerAccess = $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class);
+		$runtime = new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(\OCP\AppFramework\Utility\ITimeFactory::class), logger: $this->createMock(\Psr\Log\LoggerInterface::class));
 		$source = new \OCA\OpenRegister\BackgroundJob\Support\SharerViewSource(folders: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class), objects: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class));
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources(sharerAccess: $sharerAccess, source: $source);
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources(runtime: $runtime, source: $source);
 
-		$this->assertSame($sharerAccess, $bundle->sharerAccess);
+		$this->assertSame($runtime, $bundle->runtime);
 		$this->assertSame($source, $bundle->source);
 	}//end testSharerAccessSweepSourcesKeepsWhatItWasGiven()
 

@@ -50,13 +50,6 @@ class SharerAccessSweepJob extends TimedJob {
 	private const INTERVAL_SECONDS = 3600;
 
 	/**
-	 * Reads and ends the sharer views.
-	 *
-	 * @var SharerFolderAccess
-	 */
-	private readonly SharerFolderAccess $sharerAccess;
-
-	/**
 	 * The account that gives the views, and the object each one shows.
 	 *
 	 * @var SharerViewSource
@@ -73,17 +66,16 @@ class SharerAccessSweepJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param JobRuntime               $runtime Time factory for TimedJob, and diagnostics.
-	 * @param SharerAccessSweepSources $sources The sharer views, the account that gives them and the object each one shows.
+	 * @param SharerFolderAccess       $sharerAccess Reads and ends the sharer views.
+	 * @param SharerAccessSweepSources $sources      The clock and log, and the account that gives the views and the object each one shows.
 	 */
 	public function __construct(
-		JobRuntime $runtime,
+		private readonly SharerFolderAccess $sharerAccess,
 		SharerAccessSweepSources $sources,
 	) {
-		$this->sharerAccess = $sources->sharerAccess;
-		$this->source       = $sources->source;
-		$this->logger       = $runtime->logger;
-		parent::__construct(time: $runtime->time);
+		$this->source = $sources->source;
+		$this->logger = $sources->runtime->logger;
+		parent::__construct(time: $sources->runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 		$this->setTimeSensitivity(sensitivity: self::TIME_SENSITIVE);
 	}//end __construct()
