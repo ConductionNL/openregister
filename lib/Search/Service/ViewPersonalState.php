@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\Service;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalStateSectionInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;

@@ -73,14 +73,14 @@ class MagicMetadataColumnHealer {
 	 *
 	 * @var int
 	 */
-	public const HEALTHY_TTL = 3600;
+	public const HEALTHY_TTL = MagicMetadataColumnCache::HEALTHY_TTL;
 
 	/**
 	 * How long a table that could not be healed is left alone, in seconds.
 	 *
 	 * @var int
 	 */
-	public const FAILURE_TTL = 900;
+	public const FAILURE_TTL = MagicMetadataColumnCache::FAILURE_TTL;
 
 	/**
 	 * Per-process memo: bare table name => metadata columns still missing.
@@ -100,24 +100,21 @@ class MagicMetadataColumnHealer {
 	private static array $warned = [];
 
 	/**
-	 * Per-process copy of the healthy-table map: bare table name => unix time
-	 * the healthy answer expires. Null until first read in this process.
+	 * Per-process copy of the healthy-table map, held for MagicMetadataColumnCache.
 	 *
-	 * The map is ONE distributed-cache entry per metadata column version, so a
-	 * request that touches every magic table (the dashboard walks 573 on a fleet
-	 * install) reads one key instead of one key per table. The per-table keys
-	 * stay the answer when a table is not in the map.
+	 * Static so a second MagicMapper built in the same process shares it; each
+	 * healer's answer store binds to this slot by reference.
 	 *
 	 * @var array<string, int>|null
 	 */
 	private static ?array $healthyMap = null;
 
 	/**
-	 * The version hash of the metadata column list, computed once.
+	 * The cross-request answers: the healthy-table map and the per-table keys.
 	 *
-	 * @var string|null
+	 * @var MagicMetadataColumnCache
 	 */
-	private ?string $version = null;
+	private readonly MagicMetadataColumnCache $answers;
 
 	/**
 	 * Constructor.
@@ -132,9 +129,14 @@ class MagicMetadataColumnHealer {
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly MagicMapperInterface $magicMapper,
-		private readonly ?ICache $cache = null,
+		?ICache $cache = null,
 		private readonly ?MagicCatalogueCache $catalogue = null,
 	) {
+		$this->answers = new MagicMetadataColumnCache(
+			magicMapper: $magicMapper,
+			cache: $cache,
+			healthyMap: self::$healthyMap
+		);
 	}//end __construct()
 
 	/**
@@ -177,7 +179,7 @@ class MagicMetadataColumnHealer {
 			return self::$verified[$tableName];
 		}
 
-		$cached = $this->readCache(tableName: $tableName);
+		$cached = $this->answers->read(tableName: $tableName);
 		if ($cached === null) {
 			return null;
 		}
@@ -343,7 +345,7 @@ class MagicMetadataColumnHealer {
 	private function addAll(string $tableName, array $missing): array {
 		$outcome = ['added' => [], 'failed' => []];
 		foreach ($missing as $name => $definition) {
-			$reason = $this->addColumn(tableName: $tableName, name: (string)$name, definition: $definition);
+			$reason = $this->addColumn(tableName: $tableName, definition: $definition + ['name' => (string)$name]);
 			if ($reason === null) {
 				$outcome['added'][] = (string)$name;
 				continue;
@@ -387,19 +389,7 @@ class MagicMetadataColumnHealer {
 	public function forget(string $tableName): void {
 		unset(self::$verified[$tableName], self::$warned[$tableName]);
 
-		if ($this->cache === null) {
-			return;
-		}
-
-		$this->storeInMap(tableName: $tableName, expires: null);
-
-		try {
-			$this->cache->remove($this->healthyKey(tableName: $tableName));
-			$this->cache->remove($this->failedKey(tableName: $tableName));
-		} catch (\Throwable $e) {
-			// A cache that cannot be written only costs a re-inspection later.
-			return;
-		}
+		$this->answers->forget(tableName: $tableName);
 	}//end forget()
 
 	/**
@@ -426,32 +416,18 @@ class MagicMetadataColumnHealer {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
 	public function version(): string {
-		if ($this->version !== null) {
-			return $this->version;
-		}
-
-		$signature = [];
-		foreach ($this->magicMapper->getMetadataColumnDefinitions() as $definition) {
-			$signature[] = ($definition['name'] ?? '').':'.($definition['type'] ?? '');
-		}
-
-		sort($signature);
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-		$this->version = substr(md5(implode(',', $signature)), 0, 12);
-
-		return $this->version;
+		return $this->answers->version();
 	}//end version()
 
 	/**
 	 * Add one column, tolerating a concurrent add of the same column.
 	 *
 	 * @param string $tableName  Bare magic table name.
-	 * @param string $name       Column name.
-	 * @param array  $definition Column definition from getMetadataColumns().
+	 * @param array  $definition Column definition from getMetadataColumns(), its `name` the column name.
 	 *
 	 * @return string|null Null when the column is now present, else the reason it is not.
 	 */
-	private function addColumn(string $tableName, string $name, array $definition): string|null {
+	private function addColumn(string $tableName, array $definition): string|null {
 		if ($this->isPrimaryKey(definition: $definition) === true) {
 			return 'a primary key column cannot be added to an existing table';
 		}
@@ -463,7 +439,7 @@ class MagicMetadataColumnHealer {
 		} catch (\Throwable $e) {
 			// Another request may have added it between our read and our
 			// ALTER. Ask the database rather than parse a driver message.
-			if ($this->hasColumnNow(tableName: $tableName, name: $name) === true) {
+			if ($this->hasColumnNow(tableName: $tableName, name: (string)$definition['name']) === true) {
 				return null;
 			}
 
@@ -520,186 +496,6 @@ class MagicMetadataColumnHealer {
 	}//end mayAlterNow()
 
 	/**
-	 * Read the cross-request answer for a table.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return list<string>|null Missing columns ([] for healthy), or null when nothing is cached.
-	 */
-	private function readCache(string $tableName): array|null {
-		if ($this->cache === null) {
-			return null;
-		}
-
-		try {
-			if ($this->healthyInMap(tableName: $tableName) === true) {
-				return [];
-			}
-
-			return $this->cachedAnswer(cache: $this->cache, tableName: $tableName);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end readCache()
-
-	/**
-	 * Whether the healthy-table map holds an unexpired healthy answer for a table.
-	 *
-	 * The map is read from the distributed cache once per process.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return bool True when the map vouches for the table.
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
-	 */
-	private function healthyInMap(string $tableName): bool {
-		if (self::$healthyMap === null) {
-			self::$healthyMap = $this->readHealthyMap();
-		}
-
-		return (self::$healthyMap[$tableName] ?? 0) > time();
-	}//end healthyInMap()
-
-	/**
-	 * The healthy-table map as the distributed cache holds it, expired entries left out.
-	 *
-	 * @return array<string, int> Bare table name => expiry time.
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
-	 */
-	private function readHealthyMap(): array {
-		return self::unexpired(stored: $this->storedHealthyMap());
-	}//end readHealthyMap()
-
-	/**
-	 * The healthy-table map as the distributed cache holds it, or an empty one when there is no cache, it fails or holds no map.
-	 *
-	 * @return array<mixed> The stored map, unchecked.
-	 */
-	private function storedHealthyMap(): array {
-		if ($this->cache === null) {
-			return [];
-		}
-
-		try {
-			$stored = $this->cache->get($this->healthyMapKey());
-		} catch (\Throwable $e) {
-			return [];
-		}
-
-		if (is_array($stored) === false) {
-			return [];
-		}
-
-		return $stored;
-	}//end storedHealthyMap()
-
-	/**
-	 * The entries of a stored map whose expiry is an integer still in the future.
-	 *
-	 * @param array<mixed> $stored The stored map.
-	 *
-	 * @return array<string, int> Bare table name => expiry time.
-	 */
-	private static function unexpired(array $stored): array {
-		$now = time();
-		$map = [];
-		foreach ($stored as $table => $expires) {
-			if (is_int($expires) === true && $expires > $now) {
-				$map[(string)$table] = $expires;
-			}
-		}
-
-		return $map;
-	}//end unexpired()
-
-	/**
-	 * Put a table into the healthy-table map, or take it out, and store the map.
-	 *
-	 * Adding merges into this process's copy (one write, no read): a write lost
-	 * to a concurrent request only leaves that table to its per-table key.
-	 * Removing re-reads the map first, so a dropped table is not vouched for by
-	 * an older copy.
-	 *
-	 * @param string   $tableName Bare magic table name.
-	 * @param int|null $expires   The expiry time to record, or null to remove the table.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
-	 */
-	private function storeInMap(string $tableName, ?int $expires): void {
-		if ($this->cache === null) {
-			return;
-		}
-
-		if ($expires === null) {
-			$this->removeFromMap(tableName: $tableName);
-			return;
-		}
-
-		if (self::$healthyMap === null) {
-			self::$healthyMap = $this->readHealthyMap();
-		}
-
-		self::$healthyMap[$tableName] = $expires;
-		$this->writeHealthyMap();
-	}//end storeInMap()
-
-	/**
-	 * Take a table out of the healthy-table map, re-read first, and store the map when it was in it.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return void
-	 */
-	private function removeFromMap(string $tableName): void {
-		self::$healthyMap = $this->readHealthyMap();
-		if (isset(self::$healthyMap[$tableName]) === false) {
-			return;
-		}
-
-		unset(self::$healthyMap[$tableName]);
-		$this->writeHealthyMap();
-	}//end removeFromMap()
-
-	/**
-	 * Store this process's healthy-table map in the distributed cache.
-	 *
-	 * @return void
-	 */
-	private function writeHealthyMap(): void {
-		try {
-			$this->cache?->set($this->healthyMapKey(), self::$healthyMap, self::HEALTHY_TTL);
-		} catch (\Throwable $e) {
-			// A cache that cannot be written only costs per-table reads later.
-			return;
-		}
-	}//end writeHealthyMap()
-
-	/**
-	 * The healthy or degraded answer the distributed cache holds for a table.
-	 *
-	 * @param ICache $cache     The distributed cache.
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return list<string>|null Missing columns ([] for healthy), or null when nothing is cached.
-	 */
-	private function cachedAnswer(ICache $cache, string $tableName): array|null {
-		if ($cache->get($this->healthyKey(tableName: $tableName)) === true) {
-			return [];
-		}
-
-		$failed = $cache->get($this->failedKey(tableName: $tableName));
-		if (is_array($failed) === true) {
-			return array_values(array_map('strval', $failed));
-		}
-
-		return null;
-	}//end cachedAnswer()
-
-	/**
 	 * Remember a complete table, here and across requests.
 	 *
 	 * @param string       $tableName Bare magic table name.
@@ -711,18 +507,7 @@ class MagicMetadataColumnHealer {
 		self::$verified[$tableName] = $missing;
 		unset(self::$warned[$tableName]);
 
-		if ($this->cache === null) {
-			return;
-		}
-
-		try {
-			$this->cache->remove($this->failedKey(tableName: $tableName));
-			$this->cache->set($this->healthyKey(tableName: $tableName), true, self::HEALTHY_TTL);
-		} catch (\Throwable $e) {
-			return;
-		}
-
-		$this->storeInMap(tableName: $tableName, expires: time() + self::HEALTHY_TTL);
+		$this->answers->markHealthy(tableName: $tableName);
 	}//end remember()
 
 	/**
@@ -738,17 +523,7 @@ class MagicMetadataColumnHealer {
 		self::$verified[$tableName] = $names;
 		$this->warnOnce(tableName: $tableName, failed: $failed);
 
-		if ($this->cache === null) {
-			return;
-		}
-
-		try {
-			$this->cache->set($this->failedKey(tableName: $tableName), $names, self::FAILURE_TTL);
-		} catch (\Throwable $e) {
-			return;
-		}
-
-		$this->storeInMap(tableName: $tableName, expires: null);
+		$this->answers->markFailed(tableName: $tableName, names: $names);
 	}//end rememberFailure()
 
 	/**
@@ -772,35 +547,4 @@ class MagicMetadataColumnHealer {
 			context: ['tableName' => $tableName, 'failed' => $failed]
 		);
 	}//end warnOnce()
-
-	/**
-	 * Cache key for a healthy answer.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return string The key.
-	 */
-	private function healthyKey(string $tableName): string {
-		return 'meta_ok_'.$this->version().'_'.$tableName;
-	}//end healthyKey()
-
-	/**
-	 * Cache key for the healthy-table map.
-	 *
-	 * @return string The key.
-	 */
-	private function healthyMapKey(): string {
-		return 'meta_ok_map_'.$this->version();
-	}//end healthyMapKey()
-
-	/**
-	 * Cache key for a degraded table.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return string The key.
-	 */
-	private function failedKey(string $tableName): string {
-		return 'meta_fail_'.$this->version().'_'.$tableName;
-	}//end failedKey()
 }//end class

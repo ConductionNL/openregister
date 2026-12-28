@@ -133,12 +133,13 @@ final class ConsumerTokenGrants {
 	 * @return array<string, mixed> The configuration to store.
 	 */
 	private function renewed(array $configuration, array $stored): array {
-		$configuration[TokenGrantRenewals::KEY] = TokenGrantRenewals::after(
-			previousGrant: ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null),
-			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY],
-			renewals: ($stored[TokenGrantRenewals::KEY] ?? []),
+		$renewals = new TokenGrantRenewals(
 			actor: (string) $this->services->userSession?->getUser()?->getUID(),
 			at: (new DateTimeImmutable())->format(DATE_ATOM)
+		);
+		$configuration[TokenGrantRenewals::KEY] = $renewals->after(
+			stored: $stored,
+			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY]
 		);
 
 		return $configuration;

@@ -120,7 +120,8 @@ class TimelineVisibilityServiceTest extends TestCase {
 	}
 
 	private function allowUpdate(bool $allowed): void {
-		$this->schemaMapper->method('find')->willReturn(new Schema());
+		// The schema is read without RBAC or multitenancy: the permission check itself decides.
+		$this->schemaMapper->method('find')->with($this->anything(), $this->anything(), false, false)->willReturn(new Schema());
 		$this->permissionHandler->method('hasPermission')->willReturn($allowed);
 	}
 
@@ -167,6 +168,39 @@ class TimelineVisibilityServiceTest extends TestCase {
 		$this->signIn();
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('gone'));
 		$this->permissionHandler->expects($this->never())->method('hasPermission');
+
+		$this->assertFalse($this->service->mayManage($this->object()));
+	}
+
+	public function testAnUnresolvableSchemaIsLoggedWithTheObjectAndTheRefusedAction(): void {
+		$this->signIn();
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('gone'));
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('obj-uuid'), $this->stringContains('refusing manage'))
+		);
+
+		$this->assertFalse($this->service->mayManageObject($this->object()));
+	}
+
+	public function testTheAskCarriesTheSignedInUserTheActionAndTheObject(): void {
+		$this->signIn('handler');
+		$object = $this->object();
+		$object->setOwner('author');
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->permissionHandler->expects($this->once())->method('hasPermission')
+			->with($this->callback(static fn ($ask): bool => $ask->userId === 'handler'
+				&& $ask->objectOwner === 'author' && $ask->action === 'update' && $ask->object === $object))
+			->willReturn(true);
+
+		$this->assertTrue($this->service->mayManage($object));
+	}
+
+	public function testAnAnonymousCallerIsAskedForWithoutAUserId(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->permissionHandler->expects($this->once())->method('hasPermission')
+			->with($this->callback(static fn ($ask): bool => $ask->userId === null))
+			->willReturn(false);
 
 		$this->assertFalse($this->service->mayManage($this->object()));
 	}
@@ -284,7 +318,8 @@ class TimelineVisibilityServiceTest extends TestCase {
 	public function testALostAuditEntryIsLoggedRatherThanThrown(): void {
 		$this->auditTrailMapper->method('writeObjectEvent')
 			->willThrowException(new \RuntimeException('trail unavailable'));
-		$this->logger->expects($this->once())->method('error');
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('Visibility of note 42 moved from internal to public'));
 
 		$this->assertFalse(
 			$this->service->auditNoteMove(object: $this->object(), move: new NoteVisibilityMove(noteId: 42, from: 'internal', to: 'public'))

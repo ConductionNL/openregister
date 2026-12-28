@@ -51,6 +51,24 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525140000 extends SimpleMigrationStep {
 	/**
+	 * The table this step creates or extends.
+	 */
+	private const TABLE_NAME = 'openregister_bookmark_links';
+
+	/**
+	 * The Tier-2 bookmark columns after schema_id, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const BOOKMARK_COLUMNS = [
+		'title'       => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'url'         => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'description' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'tags'        => [Types::JSON, ['notnull' => false, 'default' => null]],
+		'added_at'    => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -66,23 +84,16 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_bookmark_links') === false) {
 			$this->createBookmarkLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_bookmark_links') === true
-			&& $this->extendBookmarkLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_bookmark_links') === true) {
+			$this->extendBookmarkLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
@@ -129,7 +140,7 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendBookmarkLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_bookmark_links');
+		$table = $schema->getTable(self::TABLE_NAME);
 		$changed = false;
 
 		if ($table->hasColumn('schema_id') === false) {
@@ -143,36 +154,37 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasColumn('title') === false) {
-			$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-			$output->info('Added title column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('url') === false) {
-			$table->addColumn('url', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added url column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('description') === false) {
-			$table->addColumn('description', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added description column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('tags') === false) {
-			$table->addColumn('tags', Types::JSON, ['notnull' => false, 'default' => null]);
-			$output->info('Added tags column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('added_at') === false) {
-			$table->addColumn('added_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added added_at column to openregister_bookmark_links');
+		if ($this->addMissingColumns(table: $table, output: $output, columns: self::BOOKMARK_COLUMNS) === true) {
 			$changed = true;
 		}
 
 		return $changed;
 	}//end extendBookmarkLinksTable()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
+	 * Table. Both answer hasColumn() and addColumn().
+	 *
+	 * @param object                                                  $table   The table (ITable or Doctrine Table).
+	 * @param IOutput                                                 $output  Migration output.
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(object $table, IOutput $output, array $columns): bool {
+		$changed = false;
+		foreach ($columns as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $options);
+			$output->info('Added '.$name.' column to '.self::TABLE_NAME);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class
