@@ -396,6 +396,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function isDue(?int $lastEvaluated, int $now): bool {
 		if ($lastEvaluated === null) {
 			return true;

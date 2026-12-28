@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepSources;
 use OCA\OpenRegister\BackgroundJob\ViewAlertSweepJob;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\ObjectService;
@@ -109,7 +110,8 @@ class ViewAlertSweepThousandViewsTest extends TestCase {
 		return new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
 			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
-			new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
+			new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger()),
+			new ViewAlertDeclarations()
 		);
 	}//end job()
 

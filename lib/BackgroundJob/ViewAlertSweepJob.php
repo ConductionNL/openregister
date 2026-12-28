@@ -10,7 +10,7 @@
  * records exist behind a filter they are not entitled to.
  *
  * 🔴 IT FIRES ON THE CROSSING, NOT THE STATE. That decision lives in
- * {@see ViewAlert::decide()} so it is one rule with one test, and so this job
+ * {@see ViewAlertInterface::decide()} so it is one rule with one test, and so this job
  * cannot quietly grow a second version of it.
  *
  * 🔑 BOUNDED AND FAIR. One pass takes at most BATCH views, oldest evaluation
@@ -43,7 +43,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
-use OCA\OpenRegister\Service\View\ViewAlert;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IUser;
@@ -85,11 +86,13 @@ class ViewAlertSweepJob extends TimedJob {
 	 * @param ITimeFactory              $time       Time factory for TimedJob.
 	 * @param ViewAlertSweepSources $sources Saved views, object counting and the view query.
 	 * @param ViewAlertSweepPlatform $platform Users, event dispatcher and logger.
+	 * @param ViewAlertsInterface $alerts Reads a view's declared alert (Core port).
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly ViewAlertSweepSources $sources,
 		private readonly ViewAlertSweepPlatform $platform,
+		private readonly ViewAlertsInterface $alerts,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
@@ -176,9 +179,9 @@ class ViewAlertSweepJob extends TimedJob {
 	 *
 	 * @param ViewAlertCheck $check The view and the pass clock.
 	 *
-	 * @return ViewAlert|null
+	 * @return ViewAlertInterface|null
 	 */
-	private function dueAlert(ViewAlertCheck $check): ?ViewAlert {
+	private function dueAlert(ViewAlertCheck $check): ?ViewAlertInterface {
 		$alert = $this->parsedAlert(view: $check->view);
 		if ($alert === null) {
 			return null;
@@ -197,11 +200,11 @@ class ViewAlertSweepJob extends TimedJob {
 	 *
 	 * @param View $view The view.
 	 *
-	 * @return ViewAlert|null
+	 * @return ViewAlertInterface|null
 	 */
-	private function parsedAlert(View $view): ?ViewAlert {
+	private function parsedAlert(View $view): ?ViewAlertInterface {
 		try {
-			return ViewAlert::parse(raw: $view->getAlert());
+			return $this->alerts->parse(raw: $view->getAlert());
 		} catch (Throwable $e) {
 			// A declaration that no longer reads is not a reason to stop the
 			// pass, and not a reason to guess at what it meant.
@@ -222,7 +225,7 @@ class ViewAlertSweepJob extends TimedJob {
 	 */
 	private function storeDecision(ViewAlertCheck $check): bool {
 		$view     = $check->view;
-		$state    = (string)(($view->getAlertState() ?? [])['state'] ?? ViewAlert::ARMED);
+		$state    = (string)(($view->getAlertState() ?? [])['state'] ?? ViewAlertsInterface::ARMED);
 		$decision = $check->alert->decide(state: $state, count: $check->count);
 
 		$view->setAlertState(
