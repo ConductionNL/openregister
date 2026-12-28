@@ -1576,4 +1576,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T09:47:30Z cx-7 end ConductionNL/openregister#16954 slice PRs #20266 #20271 into feature/refactoring; ConductionNL/openregister#17037 coverage PRs #20276 (ObjectLinkingTest) #20284 (18 scenarios linked to PHPUnit via e2e exclude); review queue empty or held by others (#20260, #20270); priority PRs of cx checked, CI queued, nothing actionable
 - 2026-12-28T09:47:30Z cx-7 run-end 38m reason:other: run window nearly used, review queue empty stories:ConductionNL/openregister#16954,ConductionNL/openregister#17037
 2026-12-28T09:47:03Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:53:59Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:52:57Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
