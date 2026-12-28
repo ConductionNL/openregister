@@ -2020,6 +2020,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DocumentReferenceMap[.]php$'
         - type: directory
+          value: 'lib/Service/File/DocumentRegisterMove[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentShareCarrier[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStore[.]php$'
@@ -2287,6 +2289,8 @@ deptrac:
           value: 'lib/Service/Object/ContentSearchHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/ContentSearchProbes[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ContentSearchReach[.]php$'
         - type: directory
           value: 'lib/Service/Object/ContentSearchWidening[.]php$'
         - type: directory
@@ -4190,6 +4194,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRunsFactory[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaReferencePaths[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationCount[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
@@ -4445,6 +4451,10 @@ deptrac:
           value: 'lib/Service/Sharing/AccessLinkActs[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkActsInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Sharing/AccessLinkIssuing[.]php$'
+        - type: directory
+          value: 'lib/Service/Sharing/AccessLinkLedger[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkManagementInterface[.]php$'
         - type: directory
@@ -8687,6 +8697,8 @@ deptrac:
           value: 'lib/Service/Mail/[^/]*$'
         - type: directory
           value: 'lib/Service/Object/CopyFiles[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectCopyPair[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkReaderFilters[.]php$'
         - type: directory
