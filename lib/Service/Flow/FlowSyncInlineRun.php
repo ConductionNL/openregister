@@ -64,37 +64,35 @@ final class FlowSyncInlineRun {
 	 * Held until the save's transaction commits: the engine claims its places
 	 * outside any transaction, and the subject is only readable once committed.
 	 *
-	 * @param FlowRun     $run     The run just queued.
-	 * @param string      $flowId  The flow's id.
-	 * @param FlowTrigger $trigger The event that queued it.
+	 * @param QueuedFlowRun $queued  The run just queued and its flow's id.
+	 * @param FlowTrigger   $trigger The event that queued it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
 	 */
-	public function deferAfterCommit(FlowRun $run, string $flowId, FlowTrigger $trigger): void {
-		(new AfterCommitQueue())->defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
+	public function deferAfterCommit(QueuedFlowRun $queued, FlowTrigger $trigger): void {
+		(new AfterCommitQueue())->defer(fn () => $this->runInlineLogged(queued: $queued, trigger: $trigger));
 	}//end deferAfterCommit()
 
 	/**
 	 * Run a sync flow inline; a failure is logged and the queued run left to the worker.
 	 *
-	 * @param FlowRun     $run     The run just queued.
-	 * @param string      $flowId  The flow's id.
-	 * @param FlowTrigger $trigger The event that queued it.
+	 * @param QueuedFlowRun $queued  The run just queued and its flow's id.
+	 * @param FlowTrigger   $trigger The event that queued it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
 	 */
-	private function runInlineLogged(FlowRun $run, string $flowId, FlowTrigger $trigger): void {
+	private function runInlineLogged(QueuedFlowRun $queued, FlowTrigger $trigger): void {
 		try {
-			$this->runInline(run: $run, flowId: $flowId, subject: $trigger->subject);
+			$this->runInline(queued: $queued, subject: $trigger->subject);
 		} catch (Throwable $inline) {
 			$this->execution->logger->error(
 				message: '[FlowTriggerService] Inline execution of a sync flow failed; '
 					. 'the run stays queued and the worker takes over: ' . $inline->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId, 'run' => $run->getUuid()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $queued->flowId, 'run' => $queued->run->getUuid()]
 			);
 		}
 	}//end runInlineLogged()
@@ -110,16 +108,16 @@ final class FlowSyncInlineRun {
 	 * semantics here would give the engine two places that decide what a broken
 	 * run means, and they would drift.
 	 *
-	 * @param FlowRun $run The run just queued.
-	 * @param string $flowId The flow's id.
-	 * @param array $subject The subject descriptor the trigger fired for.
+	 * @param QueuedFlowRun $queued  The run just queued and its flow's id.
+	 * @param array         $subject The subject descriptor the trigger fired for.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
 	 */
-	private function runInline(FlowRun $run, string $flowId, array $subject): void {
-		$flow = $this->syncFlow(flowId: $flowId);
+	private function runInline(QueuedFlowRun $queued, array $subject): void {
+		$run  = $queued->run;
+		$flow = $this->syncFlow(flowId: $queued->flowId);
 		if ($flow === null) {
 			return;
 		}

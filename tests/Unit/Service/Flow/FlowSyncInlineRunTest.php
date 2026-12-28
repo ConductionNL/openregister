@@ -17,6 +17,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowSyncInlineRun;
+use OCA\OpenRegister\Service\Flow\QueuedFlowRun;
 use OCA\OpenRegister\Service\Flow\FlowTrigger;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -119,6 +120,6 @@ class FlowSyncInlineRunTest extends TestCase {
 
 	private function runInline(FlowRun $run, array $subject): void {
 		$inline = new FlowSyncInlineRun(execution: new FlowExecution($this->locator, $this->runner, $this->logger));
-		$inline->deferAfterCommit(run: $run, flowId: 'flow-1', trigger: new FlowTrigger(event: 'object.created', subject: $subject));
+		$inline->deferAfterCommit(queued: new QueuedFlowRun(run: $run, flowId: 'flow-1'), trigger: new FlowTrigger(event: 'object.created', subject: $subject));
 	}//end runInline()
 }//end class
