@@ -166,7 +166,7 @@ final class FlowNodeDeclarations {
 	 *
 	 * @throws InvalidArgumentException When `retry` is malformed or over a cap, naming the setting and the cap.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function assertRetryWithinCaps(array $node, string $id): void {
 		$faults = FlowStepRetry::faults(retry: ($node['retry'] ?? null));
@@ -195,7 +195,7 @@ final class FlowNodeDeclarations {
 	 *
 	 * @throws InvalidArgumentException When a branching node has no `error` edge.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function assertErrorBranchLeadsSomewhere(array $flow, array $node, string $id): void {
 		if (FlowErrorPolicy::branches(step: $node) === false || self::hasErrorEdgeFrom(flow: $flow, id: $id) === true) {

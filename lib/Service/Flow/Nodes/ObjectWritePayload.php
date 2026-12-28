@@ -61,7 +61,7 @@ final class ObjectWritePayload {
 	 * @throws RuntimeException When a value is unresolvable and `onMissing` is `fail`.
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
-	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteTypes::cast() is the stateless scalar caster of the node.
 	 */
@@ -113,7 +113,7 @@ final class ObjectWritePayload {
 	 *
 	 * @throws RuntimeException When a value is unresolvable and `onMissing` is `fail`.
 	 *
-	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function buildMap(ObjectWritePlan $plan, ObjectWriteMappingLevel $level, array $json): array {
 		$payload = [];
