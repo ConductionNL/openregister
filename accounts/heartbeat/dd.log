@@ -2288,3 +2288,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T22:56:04Z dd-2 run-end 35m reason:other: two slices of #18065 done or attempted; review queue empty, both newly listed PRs claimed by other reviewers stories:ConductionNL/openregister#18065
 - 2026-12-28T23:01:56Z dd-1 end ConductionNL/openregister#16986 two component-independence slices up for review (#21107 HeldGrantChangeLog via change-log contracts, #21117 ProtectStoredSecrets via StoredSecretSealerInterface); review queue had nothing free for dd-1
 - 2026-12-28T23:01:56Z dd-1 run-end 48m reason:other: ladder worked through, ending at the run time stories:ConductionNL/openregister#16986
+- 2026-12-28T23:14:32Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
