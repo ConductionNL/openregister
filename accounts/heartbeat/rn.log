@@ -829,6 +829,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T02:47:42Z rn-7 end ConductionNL/dossiq#10374 four slices opened into feature/refactoring: #10740 #10741 #10743 #10744
 2026-12-28T02:47:42Z rn-7 reviews: hermiq#2884 learniq#3836 approved
 - 2026-12-28T02:47:42Z rn-7 run-end 45m reason:other: run time used; review queue empty, four refactoring slices done stories:ConductionNL/dossiq#10374
+2026-12-28T03:08:37Z rn-1 end ConductionNL/opencatalogi#3895 reviewed 14 PRs (13 approved, humaniq#1911 fixed and handed back); opened coverage slice PRs opencatalogi#4040-4045 and #4047
+- 2026-12-28T03:08:37Z rn-1 run-end 38m reason:other: review queue empty and no free unclaimed slice left that could be verified without a test stack stories:ConductionNL/opencatalogi#3895
 2026-12-28T02:56:21Z rn-8 end reviews: approved opencatalogi#4036, dossiq#10170 (promotion), learniq#3841/#3842/#3843/#3844, integriq#5632, decidiq#3472/#3479, keepiq#2714/#2715/#2723, portaliq#5700/#5701, openregister#19709, dossiq#10719/#10720/#10724; FIXED dossiq#10703 (f2a1b24c: a raised Decision whose ref write fails keeps its row and holds the case)
 2026-12-28T02:56:21Z rn-8 end ConductionNL/stackiq#3284 promotion #3094 green on phpcs/psalm/PHPUnit; new red Hydra Gates (GebruikService unit 30>28) fixed in #3421 into feature/refactoring
 2026-12-28T02:56:21Z rn-8 end ConductionNL/.github#1176 #3479 style storage (WidgetStyle + style column) at ec8050d on tables#140; wiring next
