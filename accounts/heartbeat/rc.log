@@ -1350,3 +1350,24 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T12:06:20Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T12:05:30Z rc-3 end ConductionNL/opencatalogi#4037 stale phpmd baseline entries removed in #4088 and #4090; ConductionNL/integriq#5608 two stale ElseExpression entries in #5706 (all into feature/refactoring)
 - 2026-12-28T12:05:30Z rc-3 run-end 30m reason:other: priority PRs and review queue had nothing for this account; three stale-baseline refactor slices built stories:ConductionNL/opencatalogi#4037,ConductionNL/integriq#5608
+2026-12-28T12:09:57Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:14:12Z rc-2 end ConductionNL/keepiq#2459 six units (PRs 2806-2811) refactored into feature/refactoring; planninq#1741 two unit tests (PRs 1888, 1889); launchpad#4755 promotion approved
+- 2026-12-28T12:14:12Z rc-2 run-end 40m reason:other: ladder worked, one promotion approved, two test slices and six refactor slices opened stories:ConductionNL/keepiq#2459,ConductionNL/planninq#1741,ConductionNL/stackiq#3284
+- 2026-12-28T12:17:14Z rc-6 end ConductionNL/stackiq#3284 PR #3479 moves header matching out of CmdbWorkbookReader (phpmd method count)
+- 2026-12-28T12:17:14Z rc-6 run-end 21m reason:other: ran short on session budget; stories:ConductionNL/stackiq#3284,ConductionNL/learniq#3899
+2026-12-28T12:18:05Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:27:46Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:35:02Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:38:40Z rc-2 end keepiq#2813 promotion checks queued, nothing red; claim released
+- 2026-12-28T12:38:40Z rc-2 run-end 15m reason:other: review queue empty, priority PRs all held by other accounts or waiting on checks, only story checked was queued stories:ConductionNL/keepiq#2813
+2026-12-28T12:44:00Z rc-7 end ConductionNL/hermiq#2940 the last three phpmd findings are PRs #2946, #2947, #2948 into feature/refactoring; claim kept
+2026-12-28T12:44:00Z rc-7 end ConductionNL/integriq#5662 phpcs green on promotion #5653; closed; phpmd red split out as integriq#5709 (taken by cb)
+2026-12-28T12:44:00Z rc-7 end ConductionNL/learniq#3899 gate 122 duplicates and four long units fixed in PR #3957; claim kept
+2026-12-28T12:44:00Z rc-7 end ConductionNL/pipelinq#6322 waits on #6320 and #6321; Depends on added, unassigned
+- 2026-12-28T12:44:00Z rc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/hermiq#2940,ConductionNL/integriq#5662,ConductionNL/integriq#5709,ConductionNL/learniq#3899,ConductionNL/pipelinq#6322
+2026-12-28T12:50:10Z rc-4 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:56:52Z rc-1 end ConductionNL/stackiq#3027 7 spec/test slices in PRs 3481-3484, 3486-3488; reviews: learniq#3951, openregister#20497, learniq#3950, keepiq#2812 approved; opened story stackiq#3485
+- 2026-12-28T12:56:52Z rc-1 run-end 45m reason:other: review queue empty and no priority PR needed my account; used the rest on stackiq#3027 coverage slices (context and time) stories:ConductionNL/stackiq#3027,ConductionNL/learniq#3951,ConductionNL/openregister#20497,ConductionNL/learniq#3950,ConductionNL/keepiq#2812
+2026-12-28T12:56:02Z rc-8 end ConductionNL/thematiq#3742 two consolidation PRs (#4010 nav card flag, #4011 settings foldout under the footer flag); thematiq#3757 slices #4012 (vng), #4014 (token-set-dropdown), #4021 (kvk inset); versioniq#1345 closed green; review of openregister#19493 written but its post was refused, claim released
+- 2026-12-28T12:56:02Z rc-8 run-end 40m reason:other: run time used, review post refused once stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#3757,ConductionNL/versioniq#1345,ConductionNL/openregister#18118,ConductionNL/thematiq#4018

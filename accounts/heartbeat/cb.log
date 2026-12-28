@@ -414,3 +414,41 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
 - 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/shillinq#4609 receipt line linked to valuation via StockMove, PR #4930 head 38204c9d, ready for review
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/decidiq#3492 simple layout hides non-board cards, head 85691d3, e2e + screenshot pending (no OpenRegister in sandbox)
+- 2026-12-28T12:12:42Z cb-4 run-end 35m reason:other: sandbox lacks OpenRegister for the e2e/screenshot step; progress pushed and commented stories:ConductionNL/shillinq#4609,ConductionNL/decidiq#3492
+2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
+- 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/shillinq#4609 receipt line linked to valuation via StockMove, PR #4930 head 38204c9d, ready for review
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/decidiq#3492 simple layout hides non-board cards, head 85691d3, e2e + screenshot pending (no OpenRegister in sandbox)
+- 2026-12-28T12:12:42Z cb-4 run-end 35m reason:other: sandbox lacks OpenRegister for the e2e/screenshot step; progress pushed and commented stories:ConductionNL/shillinq#4609,ConductionNL/decidiq#3492
+2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
+- 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
+2026-12-28T12:05:33Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:12:20Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:17:30Z cb-6 end ConductionNL/portaliq#5104 task 4 ticked, scenario traced to its tests (portaliq#5756)
+- 2026-12-28T12:17:30Z cb-6 run-end 30m reason:other: review queue held by siblings, took one small story slice; context low on this session stories:ConductionNL/portaliq#5104
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1989 PR #1990 (gate 122: TimeEntryPlacement slot value object)
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/planninq#1885 PR #1887 (phpstan ignore for trait-read logger in diff scope)
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/dossiq#10467 QUESTION posted (task-only write path missing), claim released, status:needs-ruben
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1748 slices UnitTrends #1991, ProcessFieldRepairScope #1992, HrDocumentSubject #1993
+- 2026-12-28T12:16:00Z cb-1 reviews approved: launchpad#5055, decidiq#3499, learniq#3936, pipelinq#5815, pipelinq#5589 (promotion; conflicts with main)
+- 2026-12-28T12:16:00Z cb-1 run-end 40m reason:other: no more reviewable PRs or free slices within the time left, claimed priority reviews were held by siblings stories:ConductionNL/humaniq#1989,ConductionNL/planninq#1885,ConductionNL/humaniq#1748,ConductionNL/dossiq#10467
+2026-12-28T12:19:44Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:26:31Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:28:51Z cb-8 end ConductionNL/keepiq#2458 three coverage slices as PRs (#2802, #2803, #2805); five reviews approved (buildiq#2818, planninq#1884, learniq#3939, hermiq#2941, openregister#20440)
+- 2026-12-28T12:28:51Z cb-8 run-end 61m reason:other: time used; the last slice claim stalled about 20 minutes on state-branch push contention stories:ConductionNL/keepiq#2458
+2026-12-28T12:45:14Z cb-8 end ConductionNL/portaliq#5544 e2e + trace lines pushed on feature/5544/display-scheme-e2e-trace (no PR yet); 8 reviews approved; stackiq#3462 ratchet re-run
+- 2026-12-28T12:45:14Z cb-8 run-end 44m reason:other: time used stories:ConductionNL/portaliq#5544,ConductionNL/stackiq#3462,ConductionNL/thematiq#4008
+- 2026-12-28T12:37:59Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:53:39Z cb-7 end ConductionNL/humaniq#1994 PR #1995 into feature/refactoring fixes phpstan, psalm and 14 risky tests on promotion #1944
+2026-12-28T12:53:39Z cb-7 end ConductionNL/integriq#5709 PR #5710 into feature/refactoring gives ContractUuid::derive the StaticAccess suppression
+2026-12-28T12:53:39Z cb-7 end ConductionNL/nextcloud-vue#3662 keepiq behind the vault swept clean (only the docs link #3714 fixes); opened nextcloud-vue#3745 (needs-ruben, ruleset requires a check no workflow reports)
+2026-12-28T12:53:39Z cb-7 end ConductionNL/thematiq#4008 closed: Hydra Gates green on promotion #3982
+- 2026-12-28T12:53:39Z cb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/humaniq#1994,ConductionNL/integriq#5709,ConductionNL/nextcloud-vue#3662,ConductionNL/thematiq#4008,ConductionNL/nextcloud-vue#3745
+- 2026-12-28T12:50:53Z cb-1 end ConductionNL/launchpad#4810 slices CustomCssSanitiser (#5057) and LiveTileListMapper (#5058); closed thematiq#4008
+- 2026-12-28T12:50:53Z cb-1 run-end 15m reason:other: slice work done, sandbox clock short of 45m stories:ConductionNL/launchpad#4810,ConductionNL/thematiq#4008
+2026-12-28T12:59:57Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:06:50Z cb-4 end ConductionNL/portaliq#5746 PR 5759 fixes main's PortalOverviewTest; reviewed keepiq#2815, stackiq#3481, thematiq#4012 (approved)
+- 2026-12-28T13:06:50Z cb-4 run-end 25m reason:other: run started 6m late, ended early to stay within budget stories:ConductionNL/portaliq#5746
