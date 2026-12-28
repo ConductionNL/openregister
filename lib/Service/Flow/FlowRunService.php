@@ -700,6 +700,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$context = $this->baseContextFor(run: $run, resuming: false);
 
 		$context[FlowToken::CONTEXT_KEY] = FlowToken::fromArray(($context[FlowToken::CONTEXT_KEY] ?? null));
+		(new FlowQuietRun())->fromRunContext(context: $context, token: $context[FlowToken::CONTEXT_KEY]);
 		$context[FlowResumeState::CONTEXT_KEY] = FlowResumeState::fromArray(($context[FlowResumeState::CONTEXT_KEY] ?? null));
 		$context[FlowRunGuard::CONTEXT_KEY] = $guard;
 		$context[FlowStepReport::CONTEXT_KEY] = new FlowStepReport();

@@ -20,7 +20,7 @@
     {
       "id": 3,
       "title": "Run flag: trigger config + run context, carried on the token, applied by the step dispatcher",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 4,

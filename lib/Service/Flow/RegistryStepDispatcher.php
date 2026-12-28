@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Exception\FlowRunExpired;
+use OCA\OpenRegister\Service\Object\QuietWriteScope;
 
 /**
  * Dispatches each step to the registered node that owns its type.
@@ -83,7 +84,14 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 	 */
 	#[\Override]
 	public function dispatch(array $step, array $items, array $context): array {
-		return $this->dispatchStep(call: new StepDispatch(step: $step, items: $items, context: $context));
+		$call = new StepDispatch(step: $step, items: $items, context: $context);
+
+		// A run that declared it suppresses events writes quietly in every step.
+		if ((new FlowQuietRun())->quiet(step: $step, token: ($context[FlowToken::CONTEXT_KEY] ?? null)) === true) {
+			return (new QuietWriteScope())->run(work: fn (): array => $this->dispatchStep(call: $call));
+		}
+
+		return $this->dispatchStep(call: $call);
 	}//end dispatch()
 
 	/**
