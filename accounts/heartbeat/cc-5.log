@@ -258,3 +258,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T23:08:58Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:15:37Z cc-5 end ConductionNL/pipelinq#6223 PR 6286 opened
 - 2026-12-27T23:15:37Z cc-5 run-end 14m reason:other: stopped early after one story, nothing else started stories:ConductionNL/pipelinq#6223
+- 2026-12-28T00:09:05Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:28:00Z cc-5 end ConductionNL/learniq#3817 slice 1 in PR #3827
+- 2026-12-28T00:28:00Z cc-5 run-end 40m reason:other: story slice done, remaining work is claimed/in review stories:ConductionNL/learniq#3817

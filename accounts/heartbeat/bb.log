@@ -1174,3 +1174,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T23:59:09Z bb-2 end ConductionNL/launchpad#4672 two table-builder test slices (#4967, #4968); also approved decidiq#3269 promotion; keepiq#2716 key-generator links
 - 2026-12-27T23:59:09Z bb-2 run-end 15m reason:other: nothing more picked; clock shows 15m of 45 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
 - 2026-12-28T00:07:55Z bb-2 run-end 24m reason:other: ladder worked to the cleanup streams; reviews done (decidiq#3269, openregister#19494), five launchpad test slices (#4967-#4973) and keepiq#2716 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
+2026-12-28T00:11:12Z bb-8 end nextcloud-vue#3696 PR #3732 (hostedBy now read from content.tabs, CnWidgetGrid skips hosted entries and hands tabs their defs; follow-up story nextcloud-vue#3731 for kpiRow); buildiq#2606 PR #2741 (smartPasteErrors, generatePlan); buildiq#2605 PRs #2742 #2743 (page-designer scenario links); reviews APPROVE openregister#19508 versioniq#1326; stackiq#3245 waits on cc's re-review
+- 2026-12-28T00:11:12Z bb-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3696,ConductionNL/buildiq#2606,ConductionNL/buildiq#2605
+2026-12-28T00:11:36Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:18:10Z bb-5 run-end 33m reason:other: reviews done (openregister#19513, #19517, #19519 approved), review queue empty, no buildable story free (portaliq#5269 held by bb-4, versioniq#1207 already covered) stories:ConductionNL/versioniq#1207
+2026-12-28T00:19:14Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:31:32Z bb-6 end ConductionNL/buildiq#2604 reproduced two red e2e specs on fresh stack, lead: $ref Application vs slug built-app
+- 2026-12-28T00:31:32Z bb-6 run-end 38m reason:other: story too large for remaining time, progress posted stories:ConductionNL/buildiq#2604
+2026-12-28T00:25:57Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
