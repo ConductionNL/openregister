@@ -4941,6 +4941,7 @@ Service/EmailLinkServiceInterface.php,,Service,,,,,Integrations
 Service/EndpointMappers.php,,Service,,,,,Integrations
 Service/EndpointServiceInterface.php,,Service,,,,,Integrations
 Service/EntityLink.php,,Service,,,,,Integrations
+Service/LinkedIdColumn.php,,Service,,,,,Integrations
 Service/EntryScripts.php,,Service,,,,,Kernel
 Service/ExecutedDestruction.php,,Service,,,,,Compliance
 Kernel/Contracts/Core/FailedAttempt.php,,Kernel,,,,,Core
