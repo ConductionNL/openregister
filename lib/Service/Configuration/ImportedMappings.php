@@ -63,15 +63,8 @@ final class ImportedMappings {
 	 */
 	public function importAll(ImportRun $run, array $mappings): void {
 		$run->slugsAndIdsMap = $this->mappings->getSlugToIdMap();
-		$this->logger->debug(
-			message: '[ImportHandler] Starting mapping import',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'totalMappings' => count($mappings),
-				'mappingKeys' => array_keys($mappings),
-			]
-		);
+		$started = ['totalMappings' => count($mappings), 'mappingKeys' => array_keys($mappings)];
+		$this->debug(message: '[ImportHandler] Starting mapping import', context: $started);
 
 		foreach ($mappings as $key => $mappingData) {
 			if (isset($mappingData['name']) === false && is_string($key) === true) {
@@ -81,10 +74,7 @@ final class ImportedMappings {
 			$this->importComponent(run: $run, component: new ImportComponent(key: $key, data: $mappingData));
 		}
 
-		$this->logger->debug(
-			message: '[ImportHandler] Mapping import completed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['mappings'])]
-		);
+		$this->debug(message: '[ImportHandler] Mapping import completed', context: ['importedCount' => count($run->result['mappings'])]);
 	}//end importAll()
 
 	/**
@@ -131,21 +121,14 @@ final class ImportedMappings {
 	private function importComponent(ImportRun $run, ImportComponent $component): void {
 		try {
 			$mapping = $this->importOne(run: $run, data: $component->data);
-			$mappingId = null;
 			if ($mapping !== null) {
 				$run->result['mappings'][] = $mapping;
-				$mappingId = $mapping->getId();
 			}
 
-			$this->logger->debug(
-				message: '[ImportHandler] Mapping imported successfully',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'mappingSlug' => $component->data['slug'] ?? $component->key, 'mappingId' => $mappingId]
-			);
+			$imported = ['mappingSlug' => ($component->data['slug'] ?? $component->key), 'mappingId' => $mapping?->getId()];
+			$this->debug(message: '[ImportHandler] Mapping imported successfully', context: $imported);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ImportHandler] Failed to import mapping',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'mappingKey' => $component->key, 'error' => $e->getMessage()]
-			);
+			$this->error(message: '[ImportHandler] Failed to import mapping', context: ['mappingKey' => $component->key, 'error' => $e->getMessage()]);
 		}
 	}//end importComponent()
 
@@ -200,14 +183,9 @@ final class ImportedMappings {
 		try {
 			return $this->mappings->find(id: $run->slugsAndIdsMap[$slug]);
 		} catch (Exception $e) {
-			$this->logger->debug(
+			$this->debug(
 				message: '[ImportHandler] Existing mapping lookup failed, will create new',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'slug' => $slug,
-					'error' => $e->getMessage(),
-				]
+				context: ['slug' => $slug, 'error' => $e->getMessage()]
 			);
 			return null;
 		}
@@ -236,4 +214,28 @@ final class ImportedMappings {
 		);
 		return true;
 	}//end isCurrent()
+
+	/**
+	 * Log at debug level, with this file and line first in the context, as the mapping import always did.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context The rest of the context.
+	 *
+	 * @return void
+	 */
+	private function debug(string $message, array $context): void {
+		$this->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end debug()
+
+	/**
+	 * Log at error level, with this file and line first in the context, as the mapping import always did.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context The rest of the context.
+	 *
+	 * @return void
+	 */
+	private function error(string $message, array $context): void {
+		$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end error()
 }//end class
