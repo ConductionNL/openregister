@@ -33,7 +33,9 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\WebhookCatalogueEntry;
 use OCA\OpenRegister\Event\WebhookEventDeclaration;
+use OCA\OpenRegister\Event\WebhookEventLabel;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\WebhookService;
@@ -164,9 +166,7 @@ class AppWebhookEventsTest extends TestCase {
 
 		$declaration = new WebhookEventDeclaration(
 			event: ThingArchivedEvent::class,
-			name: 'Thing archived',
-			description: 'A thing was archived',
-			category: 'Things',
+			entry: new WebhookCatalogueEntry(category: 'Things', label: new WebhookEventLabel(name: 'Thing archived', description: 'A thing was archived'))
 		);
 
 		$this->assertTrue(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
@@ -193,7 +193,10 @@ class AppWebhookEventsTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('addServiceListener');
 
-		$declaration = new WebhookEventDeclaration(event: ThingSignedEvent::class, name: 'x', description: 'x', category: 'x', payload: 'payloadFor');
+		$declaration = (new WebhookEventDeclaration(
+			event: ThingSignedEvent::class,
+			entry: new WebhookCatalogueEntry(category: 'x', label: new WebhookEventLabel(name: 'x', description: 'x'))
+		))->withPayload(payload: 'payloadFor');
 
 		$this->assertFalse(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
 		$this->assertSame([], AppWebhookEvents::catalogue());
@@ -212,9 +215,7 @@ class AppWebhookEventsTest extends TestCase {
 			dispatcher: $dispatcher,
 			declaration: new WebhookEventDeclaration(
 				event: ThingSignedEvent::class,
-				name: 'Thing signed',
-				description: 'A thing was signed',
-				category: 'Things',
+				entry: new WebhookCatalogueEntry(category: 'Things', label: new WebhookEventLabel(name: 'Thing signed', description: 'A thing was signed'))
 			)
 		);
 

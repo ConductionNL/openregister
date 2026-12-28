@@ -128,12 +128,9 @@ final class AppWebhookEvents {
 		string $category,
 		string $payload='getPayload',
 	): bool {
-		return self::declareEvent(
-			dispatcher: $dispatcher,
-			declaration: new WebhookEventDeclaration(
-				event: $event, name: $name, description: $description, category: $category, payload: $payload
-			)
-		);
+		$entry = new WebhookCatalogueEntry(category: $category, label: new WebhookEventLabel(name: $name, description: $description));
+		$declaration = (new WebhookEventDeclaration(event: $event, entry: $entry))->withPayload(payload: $payload);
+		return self::declareEvent(dispatcher: $dispatcher, declaration: $declaration);
 	}//end declare()
 
 	/**
@@ -154,10 +151,10 @@ final class AppWebhookEvents {
 
 		$entry = [
 			'class'       => $declaration->event,
-			'name'        => $declaration->name,
-			'description' => $declaration->description,
-			'category'    => $declaration->category,
-			'payload'     => $declaration->payload,
+			'name'        => $declaration->entry->label->name,
+			'description' => $declaration->entry->label->description,
+			'category'    => $declaration->entry->category,
+			'payload'     => $declaration->payload(),
 		];
 		return self::admit(dispatcher: $dispatcher, entry: $entry);
 	}//end declareEvent()
