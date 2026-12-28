@@ -3882,6 +3882,7 @@ components:
       - ".*/lib/Service/Federation/FederationShareRules[.]php"
       - ".*/lib/Service/Federation/FederationShareRuntime[.]php"
       - ".*/lib/Service/Federation/OcmShareSender[.]php"
+      - ".*/lib/Service/Federation/OcmTransport[.]php"
       - ".*/lib/Service/Federation/PlainQueryMatch[.]php"
       - ".*/lib/Service/Federation/RemoteRecipientGate[.]php"
       - ".*/lib/Service/Federation/RemoteShareNotification[.]php"
