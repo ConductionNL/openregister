@@ -34,6 +34,9 @@ use PHPUnit\Framework\TestCase;
  * cannot be applied, stored normalised, kept by a save that does not name it.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy

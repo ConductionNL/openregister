@@ -275,7 +275,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function creationFailed(Exception $exception): JSONResponse {
 		return $this->handleApiException(e: $exception, context: 'Mapping creation failed');
@@ -325,7 +325,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function updateFailed(int $id, Exception $exception): JSONResponse {
 		return $this->handleApiException(e: $exception, context: 'Mapping update failed (mapping ' . $id . ')');
