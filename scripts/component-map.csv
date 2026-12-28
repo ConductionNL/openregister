@@ -4055,6 +4055,8 @@ Service/Task/TaskAuthorizationService.php,247,Service,Work,Work/Service/Task/Tas
 Service/Task/TaskBlockerGuard.php,71,Service,Work,Work/Service/Task/TaskBlockerGuard.php,0,,Processes
 Service/Task/TaskBuilder.php,205,Service,Work,Work/Service/Task/TaskBuilder.php,0,,Processes
 Service/Task/TaskCalendarProjector.php,268,Service,Work,Work/Service/Task/TaskCalendarProjector.php,0,,Processes
+Service/Task/TaskChecklistShape.php,89,Service,Work,Work/Service/Task/TaskChecklistShape.php,0,,Processes
+Service/Task/TaskDateField.php,87,Service,Work,Work/Service/Task/TaskDateField.php,0,,Processes
 Service/Task/TaskVtodoFields.php,90,Service,Work,Work/Service/Task/TaskVtodoFields.php,0,,Processes
 Service/Task/TaskEdit.php,97,Service,Work,Work/Service/Task/TaskEdit.php,0,,Processes
 Service/Task/TaskForm.php,36,Service,Work,Work/Service/Task/TaskForm.php,9,,Processes

@@ -43,7 +43,7 @@ class TaskBuilderFieldsFileTest extends TestCase {
 	}//end fields()
 
 	/**
-	 * The three types come in the order TaskBuilder carried them, each with its normaliser.
+	 * The three types come in the order TaskBuilder carried them, each with its normaliser; the array type is a plain is_array check.
 	 *
 	 * @return void
 	 */
@@ -51,7 +51,7 @@ class TaskBuilderFieldsFileTest extends TestCase {
 		$types = array_keys($this->fields());
 
 		$this->assertSame(expected: ['string', 'int', 'array'], actual: $types);
-		foreach ($types as $type) {
+		foreach (['string', 'int'] as $type) {
 			$this->assertTrue(condition: method_exists(TaskBuilder::class, $type . 'OrNull'), message: $type . 'OrNull is missing');
 		}
 	}//end testTypesInOrderWithANormaliser()

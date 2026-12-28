@@ -31,13 +31,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskRelation;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use Symfony\Component\Uid\Uuid;
-use Throwable;
 
 /**
  * Intake: boundary data in, a validated unsaved Task out.
@@ -56,6 +54,20 @@ use Throwable;
 class TaskBuilder {
 
 	/**
+	 * Parses the date fields of the boundary data.
+	 *
+	 * @var TaskDateField
+	 */
+	private readonly TaskDateField $dates;
+
+	/**
+	 * Validates the checklist of the boundary data.
+	 *
+	 * @var TaskChecklistShape
+	 */
+	private readonly TaskChecklistShape $checklists;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MandateEvidenceInterface|null $catalogue The grantable verbs a
@@ -70,6 +82,8 @@ class TaskBuilder {
 	public function __construct(
 		private readonly ?MandateEvidenceInterface $catalogue = null,
 	) {
+		$this->dates      = new TaskDateField();
+		$this->checklists = new TaskChecklistShape();
 	}//end __construct()
 
 	/**
@@ -94,11 +108,11 @@ class TaskBuilder {
 		$task->setPerformerType($this->validPerformerType(data: $data));
 		$this->applyDeadlines(task: $task, data: $data);
 		$this->applyBehaviours(task: $task, data: $data);
-		$task->setStartAt($this->parseDate(value: ($data['startAt'] ?? null), field: 'startAt'));
-		$task->setSuspendedUntil($this->parseDate(value: ($data['suspendedUntil'] ?? null), field: 'suspendedUntil'));
+		$task->setStartAt($this->dates->parse(value: ($data['startAt'] ?? null), field: 'startAt'));
+		$task->setSuspendedUntil($this->dates->parse(value: ($data['suspendedUntil'] ?? null), field: 'suspendedUntil'));
 
 		// Checklist: typed array, never a string containing JSON.
-		$task->setChecklist($this->validChecklist(value: ($data['checklist'] ?? null)));
+		$task->setChecklist($this->checklists->validate(value: ($data['checklist'] ?? null)));
 
 		// Plain carried fields.
 		$task->setUuid((string)($data['uuid'] ?? Uuid::v4()->toRfc4122()));
@@ -128,7 +142,7 @@ class TaskBuilder {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
 	public function applyCompletion(Task $task, array $data): void {
-		$completedAt = $this->parseDate(value: ($data['completedAt'] ?? null), field: 'completedAt');
+		$completedAt = $this->dates->parse(value: ($data['completedAt'] ?? null), field: 'completedAt');
 		$completedBy = $this->stringOrNull(value: ($data['completedBy'] ?? null));
 		if ($completedAt === null && $completedBy === null) {
 			return;
@@ -204,8 +218,8 @@ class TaskBuilder {
 	 * @throws TaskValidationException On an unparsable date or an expiry before the due date.
 	 */
 	private function applyDeadlines(Task $task, array $data): void {
-		$dueAt = $this->parseDate(value: ($data['dueAt'] ?? null), field: 'dueAt');
-		$expiresAt = $this->parseDate(value: ($data['expiresAt'] ?? null), field: 'expiresAt');
+		$dueAt = $this->dates->parse(value: ($data['dueAt'] ?? null), field: 'dueAt');
+		$expiresAt = $this->dates->parse(value: ($data['expiresAt'] ?? null), field: 'expiresAt');
 		if ($dueAt !== null && $expiresAt !== null && $expiresAt < $dueAt) {
 			throw new TaskValidationException(
 				message: sprintf(
@@ -280,7 +294,7 @@ class TaskBuilder {
 	 *
 	 * The fields are listed in task-builder-fields.json beside this class, per
 	 * type: payload key => setter. Text is trimmed with blank as null, an
-	 * integer is null when empty, and a non-array is null. The text fields
+	 * integer is null when empty, and a non-array is null (the `array` type). The text fields
 	 * include the template FREEZE (id lands with version and snapshot, and
 	 * later evaluation reads only the snapshot) and sequence membership (the
 	 * ordinal is written at provisioning and never re-derived from
@@ -293,12 +307,35 @@ class TaskBuilder {
 	 */
 	private function carryFields(Task $task, array $data): void {
 		foreach (self::carriedFields() as $type => $fields) {
-			$normalise = $type . 'OrNull';
 			foreach ($fields as $key => $setter) {
-				$task->$setter($this->$normalise(value: $data[$key] ?? null));
+				$task->$setter($this->normalised(type: $type, value: ($data[$key] ?? null)));
 			}
 		}
 	}//end carryFields()
+
+	/**
+	 * A carried value through the normaliser of its type.
+	 *
+	 * @param string $type  The carried type: string, int or array.
+	 * @param mixed  $value The incoming value.
+	 *
+	 * @return array<int|string, mixed>|int|string|null The normalised value.
+	 */
+	private function normalised(string $type, mixed $value): array|int|string|null {
+		if ($type === 'string') {
+			return $this->stringOrNull(value: $value);
+		}
+
+		if ($type === 'int') {
+			return $this->intOrNull(value: $value);
+		}
+
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end normalised()
 
 	/**
 	 * The carried fields from task-builder-fields.json, read once per process.
@@ -414,110 +451,6 @@ class TaskBuilder {
 	}//end behaviourRefusal()
 
 	/**
-	 * Parse a date field: DateTime passes, ISO strings parse, junk refuses.
-	 *
-	 * @param mixed $value The incoming value.
-	 * @param string $field The field name, for the refusal message.
-	 *
-	 * @return DateTime|null The parsed date, or null for absent.
-	 *
-	 * @throws TaskValidationException When present but unparsable.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-due-at-advises-expires-at-enforces
-	 */
-	private function parseDate(mixed $value, string $field): ?DateTime {
-		if ($value === null || $value === '') {
-			return null;
-		}
-
-		$date = $this->dateOf(value: $value);
-		if ($date === null) {
-			throw new TaskValidationException(
-				message: sprintf("Field '%s' does not parse as a date.", $field)
-			);
-		}
-
-		return $date;
-	}//end parseDate()
-
-	/**
-	 * A given DateTime, or a string parsed as one; null when neither.
-	 *
-	 * @param mixed $value The raw value, not null or empty.
-	 *
-	 * @return DateTime|null The date, or null when it does not parse.
-	 */
-	private function dateOf(mixed $value): ?DateTime {
-		if ($value instanceof DateTime === true) {
-			return $value;
-		}
-
-		if (is_string($value) === false) {
-			return null;
-		}
-
-		try {
-			return new DateTime($value);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end dateOf()
-
-	/**
-	 * The checklist must be a typed array of {id, label} items.
-	 *
-	 * A STRING is refused by name: procest stores JSON-in-a-string today,
-	 * which is exactly the unqueryable shape this entity removes.
-	 *
-	 * @param mixed $value The incoming checklist.
-	 *
-	 * @return array<int, array<string, mixed>>|null The validated checklist.
-	 *
-	 * @throws TaskValidationException When it is a string or malformed.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-templated-task-freezes-its-template-at-creation
-	 */
-	private function validChecklist(mixed $value): ?array {
-		if ($value === null) {
-			return null;
-		}
-
-		if (is_string($value) === true) {
-			throw new TaskValidationException(
-				message: 'The checklist must be a typed array of {id, label, description, checked} items, not a string containing JSON.'
-			);
-		}
-
-		if (is_array($value) === false) {
-			throw new TaskValidationException(message: 'The checklist must be a typed array of {id, label, description, checked} items.');
-		}
-
-		return array_map(fn (mixed $item): array => $this->checklistItem(item: $item), array_values($value));
-	}//end validChecklist()
-
-	/**
-	 * One checklist item in its typed shape.
-	 *
-	 * @param mixed $item The declared item.
-	 *
-	 * @return array{id: string, label: string, description: mixed, checked: bool} The item.
-	 *
-	 * @throws TaskValidationException Without an id or a label.
-	 */
-	private function checklistItem(mixed $item): array {
-		if (is_array($item) === false || trim((string)($item['id'] ?? '')) === '' || trim((string)($item['label'] ?? '')) === '') {
-			throw new TaskValidationException(message: 'Every checklist item requires an id and a label.');
-		}
-
-		return [
-			'id' => (string)$item['id'],
-			'label' => (string)$item['label'],
-			'description' => ($item['description'] ?? null),
-			'checked' => (bool)($item['checked'] ?? false),
-		];
-	}//end checklistItem()
-
-	/**
 	 * A trimmed string, or null for absent/empty.
 	 *
 	 * @param mixed $value The incoming value.
@@ -551,19 +484,4 @@ class TaskBuilder {
 
 		return (int)$value;
 	}//end intOrNull()
-
-	/**
-	 * An array, or null for absent.
-	 *
-	 * @param mixed $value The incoming value.
-	 *
-	 * @return array<int|string, mixed>|null The array, or null.
-	 */
-	private function arrayOrNull(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end arrayOrNull()
 }//end class
