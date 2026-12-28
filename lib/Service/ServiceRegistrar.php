@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
+use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -353,12 +354,19 @@ final class ServiceRegistrar {
 	/**
 	 * Build the SchemaImportService service.
 	 *
+	 * @param ContainerInterface $container The container, for the live importers.
+	 *
 	 * @return SchemaImportService
 	 */
-	private static function buildSchemaImportService(): SchemaImportService {
-		return new SchemaImportService(
+	private static function buildSchemaImportService(ContainerInterface $container): SchemaImportService {
+		$service = new SchemaImportService(
 			detector: new DialectDetector(),
-			merge: new ThreeWayMerge()
+			merge: new ThreeWayMerge(),
+			jsonSchemaImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\JsonSchema\JsonSchemaImporter::class),
+			openApiImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter::class)
 		);
+		$service->register(importer: $container->get(ObjecttypenImporter::class));
+
+		return $service;
 	}//end buildSchemaImportService()
 }//end class

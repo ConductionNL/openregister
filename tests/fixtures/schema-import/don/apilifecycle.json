@@ -1,0 +1,6 @@
+{
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/apilifecycle",
+  "title": "API lifecycle",
+  "type": "object",
+  "properties": {"status": {"type": "string", "enum": ["design", "live", "deprecated"]}, "since": {"type": "string", "format": "date"}}
+}

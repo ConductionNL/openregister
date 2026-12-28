@@ -342,6 +342,64 @@ class GdprEntitiesControllerTest extends TestCase {
 		$this->assertEquals(2, $data['data'][1]['id']);
 	}
 
+	/**
+	 * A type-filtered page reports the filtered total, not the page size, and every entity carries its relation count.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#list-detected-entities-with-filters-and-pagination
+	 *
+	 * @return void
+	 */
+	public function testATypeFilteredPageReportsTheFilteredTotalAndRelationCounts(): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['limit', 50, 25],
+				['offset', 0, 0],
+				['search', '', ''],
+				['type', '', 'BSN'],
+				['category', '', ''],
+			]);
+
+		$rows = [
+			[
+				'id' => '7',
+				'uuid' => 'uuid-7',
+				'type' => 'BSN',
+				'value' => '999990019',
+				'category' => 'identity',
+				'detected_at' => '2024-01-01',
+				'updated_at' => '2024-01-02',
+				'relation_count' => '3',
+			],
+			[
+				'id' => '8',
+				'uuid' => 'uuid-8',
+				'type' => 'BSN',
+				'value' => '999990020',
+				'category' => 'identity',
+				'detected_at' => '2024-01-03',
+				'updated_at' => '2024-01-04',
+				'relation_count' => '0',
+			],
+		];
+
+		$mainQb = $this->createMockQueryBuilder($rows);
+		$subQb = $this->createMockQueryBuilder();
+		$countQb = $this->createMockQueryBuilder([], '40');
+
+		$this->db->method('getQueryBuilder')
+			->willReturnOnConsecutiveCalls($mainQb, $subQb, $countQb);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertSame(40, $data['count']);
+		$this->assertCount(2, $data['data']);
+		$this->assertSame(25, $data['limit']);
+		$this->assertSame(0, $data['offset']);
+		$this->assertSame(3, $data['data'][0]['relationCount']);
+		$this->assertSame(0, $data['data'][1]['relationCount']);
+	}
+
 	public function testIndexSuccessEmptyResults(): void {
 		$this->request->method('getParam')
 			->willReturnMap([
@@ -715,6 +773,11 @@ class GdprEntitiesControllerTest extends TestCase {
 	// getStats() tests
 	// =========================================================================
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#entity-statistics
+	 *
+	 * @return void
+	 */
 	public function testGetStatsSuccess(): void {
 		$totalQb = $this->createMockQueryBuilder([], '15');
 		$typeQb = $this->createMockQueryBuilder([

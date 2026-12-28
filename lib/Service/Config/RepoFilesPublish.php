@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Config;
  * that must create its repository, and refuse one that already exists, says so
  * with {@see onlyIntoANewRepository()}.
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 final class RepoFilesPublish {
 
@@ -66,7 +66,7 @@ final class RepoFilesPublish {
 	 *
 	 * @return self A copy that only publishes into a repository it creates.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function onlyIntoANewRepository(): self {
 		$copy = clone $this;
@@ -80,7 +80,7 @@ final class RepoFilesPublish {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function requiresNewRepository(): bool {
 		return $this->newRepositoryOnly;
@@ -91,7 +91,7 @@ final class RepoFilesPublish {
 	 *
 	 * @return BrokeredPublishTarget
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function destination(): BrokeredPublishTarget {
 		return new BrokeredPublishTarget(target: $this->target, credentialId: $this->credentialId, identity: $this->identity);

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 
+use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
+
 /**
  * The body and validators of a fetched document, live or revalidated.
  *
@@ -84,5 +86,24 @@ final class FetchedDocument {
 		$this->lastModified = $record['lastModified'];
 		$this->source = $record['source'];
 	}//end __construct()
+
+	/**
+	 * The document's own version: its ETag or Last-Modified, else a content hash.
+	 *
+	 * @return UpstreamVersion The version.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public function version(): UpstreamVersion {
+		$version = ($this->etag ?? $this->lastModified ?? substr(hash('sha256', $this->body), 0, 12));
+		return new UpstreamVersion(
+			record: [
+				'version' => trim($version, '"'),
+				'url' => $this->url,
+				'etag' => $this->etag,
+				'fetchedAt' => gmdate('c'),
+			]
+		);
+	}//end version()
 
 }//end class
