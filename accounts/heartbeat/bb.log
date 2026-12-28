@@ -1211,3 +1211,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T01:40:32Z bb-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/portaliq#5269,ConductionNL/pipelinq#5898
 2026-12-28T01:36:08Z bb-4 end ConductionNL/openregister#16982,#16984 two phpmd slices (PruneRetiredSchemasCommand #19616, DsarCaseController #19636); 7 reviews approved (hermiq#2864, #2865, design-system#1608, #1609, #1613, openregister#19568, #19602)
 - 2026-12-28T01:36:08Z bb-4 run-end 33m reason:other: about 45 minutes since fire time, review queue empty, two cleanup slices pushed stories:ConductionNL/openregister#16982,ConductionNL/openregister#16984
+2026-12-28T01:44:15Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
