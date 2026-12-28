@@ -1603,3 +1603,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T23:55:57Z cc-6 run-end 40m reason:other: ladder worked through (reviews, then coverage slices); no free story left that fit stories:ConductionNL/learniq#3614
 - 2026-12-27T23:59:59Z cc-7 end ConductionNL/openregister#17102 lane L1 built (guard part, parser, slicer, attachment, source, queued attach job); PR #19488 open for review; reviewed openregister#19484 and #19478 (approve)
 - 2026-12-27T23:59:59Z cc-7 run-end 38m reason:other: review queue empty or held by other workers, story PR opened, under 7 minutes left stories:ConductionNL/openregister#17102
+2026-12-28T00:01:27Z cc-2 end ConductionNL/learniq#3817 slices 1+2 in PR #3825
+- 2026-12-28T00:01:27Z cc-2 run-end 40m reason:story-done-next-taken stories:learniq#3817,openregister#19460,19462,19458,19477,shillinq#4858
