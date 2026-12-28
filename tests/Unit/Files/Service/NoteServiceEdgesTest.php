@@ -36,20 +36,21 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The NoteService paths the reply, lock and version tests do not walk.
- *
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @uses   \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses   \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
- * @uses \OCA\OpenRegister\Files\Service\NoteReplies
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NoteServiceEdgesTest extends TestCase {
 

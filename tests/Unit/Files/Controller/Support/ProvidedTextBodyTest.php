@@ -26,14 +26,14 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every refusal names its field; a valid body keeps the text, the words, the types and the policy context.
- *
- * @covers \OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
 class ProvidedTextBodyTest extends TestCase {
 

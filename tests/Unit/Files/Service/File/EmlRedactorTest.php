@@ -28,22 +28,23 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for EmlRedactor.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\EmlRedactor
- * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure
- * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody
- * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\EmlRedactor::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 class EmlRedactorTest extends TestCase {
 
 	/**
