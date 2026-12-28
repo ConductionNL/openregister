@@ -915,3 +915,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T16:53:37Z cc-6 end reviews: keepiq#2801 shillinq#4934 openregister#19695 #19698 #19699 pipelinq#6394 openregister#20726 #17486 #20757 portaliq#5279 #5437 filinq#3386 dossiq#10878 #10877 shillinq#4848 (all APPROVE)
 - 2026-12-28T16:53:37Z cc-6 run-end 41m reason:other: review queue worked (15 approvals); priority PRs 17318/17477/17537/17529 claimed by sibling workers, 20082 already approved with CI pending stories:none
 2026-12-28T16:56:06Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:01:29Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T17:06:08Z cc-4 run-end 30m reason:other: fixed own red PR shillinq#4837 (phpstan), stackiq#3360 waits on re-review, priority PR #20082 already approved stories:ConductionNL/shillinq#4837
+- 2026-12-28T17:05:30Z cc-1 end ConductionNL/learniq#3614 slice AdmissionPanelReads test, PR #3989 into feature/test-coverage
+- 2026-12-28T17:05:30Z cc-1 run-end 27m reason:other: every review claim and 10 of 10 further coverage slice locks were held by sibling workers; tool calls slow stories:ConductionNL/learniq#3614
