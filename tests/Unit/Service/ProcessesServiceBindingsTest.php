@@ -193,4 +193,21 @@ final class ProcessesServiceBindingsTest extends TestCase {
 
 		return 'no row';
 	}//end directoryArea()
+
+	/**
+	 * The map file names each interface once: json_decode would quietly keep only the last of two.
+	 *
+	 * @return void
+	 */
+	public function testTheMapFileBindsEachInterfaceOnce(): void {
+		$keys = [];
+		preg_match_all(
+			pattern: '/^\s*"((?:[^"\\\\]|\\\\.)+)"\s*:/m',
+			subject: (string) file_get_contents(filename: ProcessesServiceBindings::MAP_FILE),
+			matches: $keys
+		);
+
+		$this->assertCount(expectedCount: count(value: ProcessesServiceBindings::bindings()), haystack: $keys[1]);
+		$this->assertSame(expected: array_unique(array: $keys[1]), actual: $keys[1]);
+	}//end testTheMapFileBindsEachInterfaceOnce()
 }//end class

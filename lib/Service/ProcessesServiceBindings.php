@@ -43,13 +43,23 @@ final class ProcessesServiceBindings {
 	public const MAP_FILE = __DIR__ . '/processes-service-bindings.json';
 
 	/**
+	 * The decoded pairs, read once per process.
+	 *
+	 * @var array<class-string, class-string>|null
+	 */
+	private static ?array $pairs = null;
+
+	/**
 	 * The interfaces callers type against, bound to their class.
+	 *
+	 * Read here rather than through BindingMap, which counts to Configuration:
+	 * Processes comes before Configuration in the area order and may not use it.
 	 *
 	 * @return array<class-string, class-string>
 	 *
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function bindings(): array {
-		return BindingMap::read(file: self::MAP_FILE);
+		return self::$pairs ??= json_decode((string) file_get_contents(self::MAP_FILE), true, 2, JSON_THROW_ON_ERROR);
 	}//end bindings()
 }//end class
