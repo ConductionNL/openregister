@@ -1878,3 +1878,13 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T01:01:41Z dd-3 end ConductionNL/openregister#19584 new story + PR #19585 (ApprovalRetirementSurfaceTest false positive, red on feature/refactoring)
 - 2026-12-28T01:01:41Z dd-3 run-end 33m reason:other: last item done with under 10 minutes left, next queue PR #19557 (8.5k lines) left for a fresh run stories:ConductionNL/openregister#16954,ConductionNL/openregister#16970,ConductionNL/openregister#19584
 2026-12-28T01:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:10:53Z dd-3 end ConductionNL/openregister#19557 partial review notes posted (all 12 controllers and 7 bundles checked, 249 tests green; no verdict, another worker took it); #16482 promotion conflicts with main (dirty, no checks), released
+- 2026-12-28T01:10:53Z dd-3 run-end 43m reason:other: about 45 minutes used; the run-end at 01:01 was early and is superseded by this line stories:ConductionNL/openregister#16954,ConductionNL/openregister#16970,ConductionNL/openregister#19584
+2026-12-28T01:13:55Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:17:43Z dd-4 end ConductionNL/openregister#19377 slice 2: eight directory PRs (#19555 #19560 #19565 #19570 #19573 #19574 #19576 #19593); reviewed and approved #19575 #19587 #19591 #19592 #19606
+- 2026-12-28T01:17:43Z dd-4 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#19377
+2026-12-28T01:21:07Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:32:11Z dd-5 end ConductionNL/openregister#16983 PR #19632: MapNode and LifecycleOffEdgeMove under the phpmd coupling limit
+- 2026-12-28T01:32:11Z dd-5 run-end 51m reason:other: time used (full unit suite ran 25m without finishing) stories:ConductionNL/openregister#16983
