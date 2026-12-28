@@ -1865,3 +1865,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T00:41:46Z dd-5 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:32:11Z dd-5 end ConductionNL/openregister#16983 PR #19632: MapNode and LifecycleOffEdgeMove under the phpmd coupling limit
+- 2026-12-28T01:32:11Z dd-5 run-end 51m reason:other: time used (full unit suite ran 25m without finishing) stories:ConductionNL/openregister#16983
