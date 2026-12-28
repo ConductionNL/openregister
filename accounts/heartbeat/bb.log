@@ -1304,6 +1304,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T04:10:16Z bb-8 end ConductionNL/hermiq#2604 slice PR #2900 (approve return value pinned); keepiq#2699 conflict resolved and FIXED; reviews: openregister#19235 thematiq#3976 dossiq#10753 launchpad#4985 integriq#5521 pipelinq#6348 buildiq#2756 humaniq#1931 openregister#19793 approved, hermiq#2899 changes; memory hydra#968
 - 2026-12-28T04:10:16Z bb-8 run-end 37m reason:other: review queue empty and the slice finished at 37m, with too little time left for another review stories:ConductionNL/hermiq#2604,ConductionNL/portaliq#5234
 2026-12-28T04:19:24Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:34:52Z bb-4 end ConductionNL/dossiq#10667 phpmd failure fixed on PR 10739 (df8cb53e)
 - 2026-12-28T04:34:52Z bb-4 end ConductionNL/pipelinq#5681 built as PR 6353
 - 2026-12-28T04:34:52Z bb-4 end ConductionNL/thematiq#3758 three slices as PRs 3978, 3979, 3980
