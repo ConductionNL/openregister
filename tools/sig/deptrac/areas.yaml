@@ -1164,6 +1164,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicSlugTable[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicSqliteUpsertStatement[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicStatisticsHandler[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicStatisticsInterface[.]php$'
@@ -3906,7 +3908,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Fetch/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/JsonSchema/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Objecttypen/[^/]*$'
+        - type: directory
+          value: 'lib/Service/SchemaImport/OpenApi/[^/]*$'
         - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory
@@ -6377,6 +6383,10 @@ deptrac:
           value: 'lib/Service/Anonymisation/EvaluationCorpus[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/EvaluationCorpusReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserConnectionReport[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserExAppClient[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/PipelineSteps[.]php$'
         - type: directory

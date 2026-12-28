@@ -37,7 +37,7 @@
         [
             "chunk.latest",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "log.debug",
@@ -65,7 +65,7 @@
         [
             "chunk.latest",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "log.info",
@@ -95,7 +95,7 @@
         [
             "chunk.delete",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "chunk.insert",
@@ -103,6 +103,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": 0,
                 "startOffset": 0,
                 "endOffset": 148,
@@ -130,6 +131,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": -1,
                 "startOffset": 0,
                 "endOffset": 451,
@@ -219,7 +221,7 @@
         [
             "chunk.delete",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "chunk.insert",
@@ -227,6 +229,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": 0,
                 "startOffset": 0,
                 "endOffset": 148,
@@ -254,6 +257,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": -1,
                 "startOffset": 0,
                 "endOffset": 451,
@@ -318,7 +322,7 @@
         [
             "chunk.latest",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "log.info",
@@ -348,7 +352,7 @@
         [
             "chunk.delete",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "chunk.insert",
@@ -356,6 +360,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": 0,
                 "startOffset": 0,
                 "endOffset": 148,
@@ -383,6 +388,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": -1,
                 "startOffset": 0,
                 "endOffset": 451,
@@ -447,7 +453,7 @@
         [
             "chunk.latest",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "log.info",
@@ -477,7 +483,7 @@
         [
             "chunk.delete",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "chunk.insert",
@@ -485,6 +491,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": 0,
                 "startOffset": 0,
                 "endOffset": 148,
@@ -512,6 +519,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": -1,
                 "startOffset": 0,
                 "endOffset": 451,
@@ -575,7 +583,7 @@
         [
             "chunk.latest",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "log.info",
@@ -605,7 +613,7 @@
         [
             "chunk.delete",
             "object",
-            42
+            "obj-uuid"
         ],
         [
             "chunk.insert",
@@ -613,6 +621,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": 0,
                 "startOffset": 0,
                 "endOffset": 61,
@@ -640,6 +649,7 @@
                 "id": null,
                 "sourceType": "object",
                 "sourceId": 42,
+                "sourceUuid": "obj-uuid",
                 "chunkIndex": -1,
                 "startOffset": 0,
                 "endOffset": 450,

@@ -76,6 +76,27 @@ class SchemaFetchException extends RuntimeException {
 	}//end __construct()
 
 	/**
+	 * The 422 refusal for a document that is not in the importer's dialect.
+	 *
+	 * @param string $message The reason, naming the expected format.
+	 * @param string $url     The document URL.
+	 *
+	 * @return self The `unsupported_format` error.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public static function unsupportedFormat(string $message, string $url): self {
+		return new self(
+			record: [
+				'errorCode' => 'unsupported_format',
+				'httpStatus' => 422,
+				'message' => $message,
+				'detail' => ['url' => $url],
+			]
+		);
+	}//end unsupportedFormat()
+
+	/**
 	 * The error-model body.
 	 *
 	 * @return array{error: string, message: string, detail: array<string, mixed>} The body.

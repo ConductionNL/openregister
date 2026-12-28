@@ -908,8 +908,6 @@
     "flow-definition-versioning",
     "flow-engine",
     "flow-scheduled-trigger",
-    "action-registry",
-    "actions",
     "declared-actions",
     "apphost-scheduling",
     "flow-actions",
@@ -1105,16 +1103,6 @@
   "account-self-service": {
    "board": [
     "OrMijnAccount"
-   ]
-  },
-  "action-registry": {
-   "board": [
-    "OrFlow"
-   ]
-  },
-  "actions": {
-   "board": [
-    "OrFlow"
    ]
   },
   "activity-provider": {

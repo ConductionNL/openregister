@@ -1298,6 +1298,9 @@ Files/Db/AnonymisationLog.php,64,Files,Files,Files/Db/AnonymisationLog.php,0,,Fi
 Files/Db/AnonymisationLogMapper.php,45,Files,Files,Files/Db/AnonymisationLogMapper.php,0,,Files
 Files/Db/Chunk.php,76,Files,Files,Files/Db/Chunk.php,7,,Files
 Files/Db/ChunkMapper.php,292,Files,Files,Files/Db/ChunkMapper.php,14,59,Files
+Files/Db/ObjectChunks.php,,Files,,,,,Files
+Files/Db/ObjectChunkUuidPlan.php,,Files,,,,,Files
+Migration/Version1Date20261227100000.php,,Migration,,,,,Files
 Files/Db/ChunkRelationCarryOver.php,,Files,,,,,Files
 Files/Db/DetectionMethod.php,11,Files,Files,Files/Db/DetectionMethod.php,0,,Files
 Files/Db/EntityRelationLookupInterface.php,,Files,,,,,Files
@@ -2106,6 +2109,8 @@ Service/Aggregation/WidgetAnnotationValidator.php,118,Service,Service,Service/Ag
 Service/AnalyticsLinkService.php,264,Service,Integrations,Integrations/Service/AnalyticsLinkService.php,0,,Integrations
 Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service/AnalyticsSeriesService.php,1,,Integrations
 Service/Anonymisation/AnonymisationBackendService.php,388,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
+Service/Anonymisation/OpenAnonymiserConnectionReport.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserConnectionReport.php,4,55,Compliance
+Service/Anonymisation/OpenAnonymiserExAppClient.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserExAppClient.php,4,55,Compliance
 Service/Anonymisation/BackendInfo.php,23,Service,Compliance,Compliance/Service/Anonymisation/BackendInfo.php,2,,Compliance
 Service/Anonymisation/BackendState.php,38,Service,Compliance,Compliance/Service/Anonymisation/BackendState.php,13,415,Compliance
 Kernel/Contracts/DetectorRecordInterface.php,,Kernel,,,,,Kernel
@@ -4300,7 +4305,6 @@ Service/SchemaImport/UpstreamVersion.php,23,Service,Service,Service/Service/Sche
 Service/SchemaImport/SnapshotProvenanceMigration.php,46,Service,Service,Service/Service/SchemaImport/SnapshotProvenanceMigration.php,0,,Core
 Service/Schemas/,,Service,,,,,Core
 Service/Schemas/PropertyValidatorHandlerInterface.php,,Service,,,,,Kernel
-Service/Schemas/PropertyDeleteAndLanguageRules.php,,Service,,,,,Core
 Service/Schemas/RetentionAnnotationValidator.php,,Service,,,,,Core
 Service/Search/,,Service,,,,,Core
 Service/Security/,,Service,,,,,Core
@@ -4443,7 +4447,7 @@ Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
-Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunUnseededSubjects.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -6710,6 +6714,10 @@ Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/VocabularyLabelsInterface.php,,Kernel,,,,,Core
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Service/SchemaImport/JsonSchema/GithubTreeListing.php,221,Service,Service,Service/Service/SchemaImport/JsonSchema/GithubTreeListing.php,0,,Core
+Service/SchemaImport/JsonSchema/JsonSchemaImporter.php,434,Service,Service,Service/Service/SchemaImport/JsonSchema/JsonSchemaImporter.php,0,,Core
+Service/SchemaImport/JsonSchema/SchemaDocumentMapper.php,186,Service,Service,Service/Service/SchemaImport/JsonSchema/SchemaDocumentMapper.php,0,,Core
+Service/SchemaImport/OpenApi/OpenApiImporter.php,291,Service,Service,Service/Service/SchemaImport/OpenApi/OpenApiImporter.php,0,,Core
 Service/ExampleSet/ExampleSetOrganisationCreator.php,,Service,,,,,Configuration
 Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
 Service/PropertyRbacPortMethods.php,,Service,,,,,Core
@@ -6740,3 +6748,4 @@ Service/Sparql/Parser/SparqlSyntaxException.php,48,Service,Service,Service/Sparq
 Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.php,0,,Core
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
+Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core

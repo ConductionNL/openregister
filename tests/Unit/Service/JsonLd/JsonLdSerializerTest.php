@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
+use OCA\OpenRegister\Service\JsonLd\RelatedDocumentIris;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,11 +71,18 @@ class JsonLdSerializerTest extends TestCase {
 		return array_merge($data, ['@self' => $self]);
 	}
 
-	public function testSingleObjectHappyPath(): void {
+	/**
+	 * One object is two nodes: the thing `{doc}#this` with the data and `@type`,
+	 * and the document `{doc}` with the record metadata and `or:urn`.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 */
+	public function testThingAndDocumentNodes(): void {
+		$uri = 'https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400';
 		$object = $this->rendered(
 			[
 				'id' => '550e8400',
-				'uri' => 'https://nc.test/api/objects/personen/persoon/550e8400',
+				'uri' => $uri,
 				'register' => 'personen',
 				'schema' => 'persoon',
 				'urn' => 'urn:nl:openregister:personen:persoon:550e8400',
@@ -87,26 +95,91 @@ class JsonLdSerializerTest extends TestCase {
 		);
 
 		$this->assertSame('https://nc.test/api/contexts/personen/persoon', $doc['@context']);
-		$this->assertSame('https://nc.test/api/objects/personen/persoon/550e8400', $doc['@id']);
-		$this->assertSame('persoon', $doc['@type']);
-		$this->assertSame('Jansen', $doc['name']);
-		$this->assertSame('personen', $doc['or:register']);
-		$this->assertSame('persoon', $doc['or:schema']);
-		$this->assertSame('urn:nl:openregister:personen:persoon:550e8400', $doc['or:urn']);
-		// @self is lifted, never emitted; uri is exposed only as @id.
-		$this->assertArrayNotHasKey('@self', $doc);
-		$this->assertArrayNotHasKey('or:uri', $doc);
+		$this->assertCount(2, $doc['@graph']);
+		[$thing, $record] = $doc['@graph'];
+
+		$this->assertSame($uri . '#this', $thing['@id']);
+		$this->assertSame('persoon', $thing['@type']);
+		$this->assertSame('Jansen', $thing['name']);
+		$this->assertSame(['@id' => $uri], $thing['foaf:isPrimaryTopicOf']);
+		// The thing carries no record metadata.
+		$this->assertSame([], array_values(array_filter(array_keys($thing), static fn (string $key): bool => str_starts_with($key, 'or:'))));
+
+		$this->assertSame($uri, $record['@id']);
+		$this->assertSame(['foaf:Document', 'or:ObjectDocument'], $record['@type']);
+		$this->assertSame(['@id' => $uri . '#this'], $record['foaf:primaryTopic']);
+		$this->assertSame('urn:nl:openregister:personen:persoon:550e8400', $record['or:urn']);
+		$this->assertSame('personen', $record['or:register']);
+		$this->assertSame('persoon', $record['or:schema']);
+		$this->assertArrayNotHasKey('name', $record);
+		// @self is lifted, never emitted; uri is exposed only as the document @id.
+		$this->assertArrayNotHasKey('@self', $thing);
+		$this->assertArrayNotHasKey('or:uri', $record);
 	}
 
+	/**
+	 * Without a uri the document IRI is the show route, the thing IRI that plus `#this`.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 */
 	public function testMissingUriFallsBackToShowRoute(): void {
-		$object = $this->rendered(['id' => 'abc-123', 'register' => 'personen', 'schema' => 'persoon']);
+		$object = $this->rendered(['id' => 'abc-123', 'uri' => '', 'register' => 'personen', 'schema' => 'persoon']);
 
 		$doc = $this->serializer->serializeIn(
 			renderedObject: $object,
 			table: new RegisterSchema(register: $this->register, schema: $this->schema)
 		);
 
-		$this->assertSame('https://nc.test/api/objects/personen/persoon/abc-123', $doc['@id']);
+		$this->assertSame('https://nc.test/api/objects/personen/persoon/abc-123#this', $doc['@graph'][0]['@id']);
+		$this->assertSame('https://nc.test/api/objects/personen/persoon/abc-123', $doc['@graph'][1]['@id']);
+	}
+
+	/**
+	 * A relation holding a local UUID renders as the related document URL plus `#this`;
+	 * an absolute URL and an unresolved UUID stay as stored.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 */
+	public function testRelationRendersThingIri(): void {
+		$this->schema->setProperties(
+			[
+				'name' => ['type' => 'string'],
+				'partner' => ['type' => 'string', '$ref' => 'persoon'],
+				'children' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'persoon']],
+				'homepage' => ['type' => 'string', '$ref' => 'persoon'],
+				'note' => ['type' => 'string'],
+			]
+		);
+		$related = $this->createMock(RelatedDocumentIris::class);
+		$related->expects($this->once())->method('of')
+			->with(['rel-1', 'rel-2', 'gone'])
+			->willReturn(
+				[
+					'rel-1' => 'https://nc.test/api/objects/personen/persoon/rel-1',
+					'rel-2' => 'https://nc.test/api/objects/personen/persoon/rel-2',
+				]
+			);
+		$serializer = new JsonLdSerializer(new JsonLdContextService($this->urlGenerator), $this->urlGenerator, $related);
+
+		$thing = $serializer->serializeIn(
+			renderedObject: $this->rendered(
+				['id' => 'x', 'register' => 'personen', 'schema' => 'persoon'],
+				[
+					'name' => 'Jansen',
+					'partner' => 'rel-1',
+					'children' => ['rel-2', 'gone'],
+					'homepage' => 'https://elsewhere.example/p/1',
+					'note' => 'rel-1',
+				]
+			),
+			table: new RegisterSchema(register: $this->register, schema: $this->schema)
+		)['@graph'][0];
+
+		$this->assertSame('https://nc.test/api/objects/personen/persoon/rel-1#this', $thing['partner']);
+		$this->assertSame(['https://nc.test/api/objects/personen/persoon/rel-2#this', 'gone'], $thing['children']);
+		$this->assertSame('https://elsewhere.example/p/1', $thing['homepage']);
+		// Not a relation property: left alone even when it looks like a uuid.
+		$this->assertSame('rel-1', $thing['note']);
 	}
 
 	public function testAtPrefixedDataKeyIsEscaped(): void {
@@ -115,13 +188,13 @@ class JsonLdSerializerTest extends TestCase {
 			['name' => 'Jansen', '@weird' => 'value']
 		);
 
-		$doc = $this->serializer->serializeIn(
+		$thing = $this->serializer->serializeIn(
 			renderedObject: $object,
 			table: new RegisterSchema(register: $this->register, schema: $this->schema)
-		);
+		)['@graph'][0];
 
-		$this->assertArrayNotHasKey('@weird', $doc);
-		$this->assertSame('value', $doc['or:raw#weird']);
+		$this->assertArrayNotHasKey('@weird', $thing);
+		$this->assertSame('value', $thing['or:raw#weird']);
 	}
 
 	public function testCollectionGraphShape(): void {
@@ -142,8 +215,9 @@ class JsonLdSerializerTest extends TestCase {
 		);
 
 		$this->assertSame('https://nc.test/api/contexts/personen/persoon', $doc['@context']);
-		$this->assertCount(2, $doc['@graph']);
-		$this->assertSame('https://nc.test/o/a', $doc['@graph'][0]['@id']);
+		$this->assertCount(4, $doc['@graph']);
+		$this->assertSame('https://nc.test/o/a#this', $doc['@graph'][0]['@id']);
+		$this->assertSame('https://nc.test/o/a', $doc['@graph'][1]['@id']);
 		$this->assertSame(2, $doc['or:total']);
 		$this->assertSame(1, $doc['or:page']);
 		// Each node carries @id/@type but no repeated @context.
@@ -152,11 +226,11 @@ class JsonLdSerializerTest extends TestCase {
 	}
 
 	/**
-	 * Three readable objects are one document: one @context, three nodes each with @id and @type, or:total 3.
+	 * Three readable objects are one document: one @context, a thing and a document node each, or:total 3.
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md#requirement-collection-responses-must-serialize-as-a-graph-with-shared-context
 	 */
-	public function testThreeObjectsAreOneGraphOfThreeNodes(): void {
+	public function testThreeObjectsAreOneGraphOfThreeThings(): void {
 		$results = [];
 		foreach (['a', 'b', 'c'] as $id) {
 			$results[] = $this->rendered(['id' => $id, 'uri' => 'https://nc.test/o/' . $id, 'register' => 'personen', 'schema' => 'persoon'], ['name' => strtoupper($id)]);
@@ -169,7 +243,11 @@ class JsonLdSerializerTest extends TestCase {
 
 		$this->assertSame('https://nc.test/api/contexts/personen/persoon', $doc['@context']);
 		$this->assertSame(
-			[['https://nc.test/o/a', 'persoon'], ['https://nc.test/o/b', 'persoon'], ['https://nc.test/o/c', 'persoon']],
+			[
+				['https://nc.test/o/a#this', 'persoon'], ['https://nc.test/o/a', ['foaf:Document', 'or:ObjectDocument']],
+				['https://nc.test/o/b#this', 'persoon'], ['https://nc.test/o/b', ['foaf:Document', 'or:ObjectDocument']],
+				['https://nc.test/o/c#this', 'persoon'], ['https://nc.test/o/c', ['foaf:Document', 'or:ObjectDocument']],
+			],
 			array_map(static fn (array $node): array => [$node['@id'], $node['@type']], $doc['@graph'])
 		);
 		foreach ($doc['@graph'] as $node) {

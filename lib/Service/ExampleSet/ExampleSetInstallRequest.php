@@ -64,7 +64,7 @@ final class ExampleSetInstallRequest {
 	 *
 	 * @return array{password: string}
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
 	 */
 	public function setValues(): array {
 		return ['password' => $this->password];
