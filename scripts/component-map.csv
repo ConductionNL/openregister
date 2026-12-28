@@ -3217,6 +3217,7 @@ Service/Integration/Providers/FirstRowQuery.php,20,Service,Integrations,Integrat
 Service/Integration/Providers/FlowProvider.php,87,Service,Integrations,Integrations/Service/Integration/Providers/FlowProvider.php,0,,Integrations
 Service/Integration/Providers/FormsProvider.php,211,Service,Integrations,Integrations/Service/Integration/Providers/FormsProvider.php,0,,Integrations
 Service/Integration/Providers/KvkProvider.php,145,Service,Integrations,Integrations/Service/Integration/Providers/KvkProvider.php,2,,Integrations
+Service/Integration/Providers/MockRegisterPage.php,,Service,,,,,Integrations
 Service/Integration/Providers/LinkTableAppDescriptor.php,14,Service,Integrations,Integrations/Service/Integration/Providers/LinkTableAppDescriptor.php,0,,Integrations
 Service/Integration/Providers/MapsProvider.php,63,Service,Integrations,Integrations/Service/Integration/Providers/MapsProvider.php,0,,Integrations
 Service/Integration/Providers/MarkerLookupTrait.php,43,Service,Integrations,Integrations/Service/Integration/Providers/MarkerLookupTrait.php,0,,Integrations

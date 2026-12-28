@@ -174,8 +174,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 		if ($this->answersFromMockRegister() === true) {
 			return $this->mockRegister->search(
 				text: (string)($filters['_search'] ?? ''),
-				limit: (int)($filters['_limit'] ?? 25),
-				page: (int)($filters['_page'] ?? 1)
+				asked: new MockRegisterPage(limit: (int)($filters['_limit'] ?? 25), page: (int)($filters['_page'] ?? 1))
 			);
 		}
 
@@ -234,7 +233,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	public function searchCompanies(CompanySearch $search): array {
 		$run = $search->run(operation: 'KvkProvider::searchCompanies');
 		if ($this->answersFromMockRegister() === true) {
-			return $run->found(rows: $this->mockRegister->search(text: $search->text(), limit: $run->limit, page: $run->page));
+			return $run->found(rows: $this->mockRegister->search(text: $search->text(), asked: new MockRegisterPage(limit: $run->limit, page: $run->page)));
 		}
 
 		$params = $search->criteria;
