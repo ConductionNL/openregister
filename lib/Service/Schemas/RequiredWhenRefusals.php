@@ -44,20 +44,32 @@ final class RequiredWhenRefusals implements RequiredWhenRefusalsInterface {
 	public function refusals(array $properties, array $data): array {
 		$refusals = [];
 		foreach ($properties as $name => $property) {
-			if (is_array($property) === false) {
+			$declaration = $this->declarationOf(name: (string)$name, property: $property);
+			if ($declaration === null || $declaration->holds(data: $data) === false
+				|| RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === false
+			) {
 				continue;
 			}
 
-			$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
-			if ($declaration === null || $declaration->holds(data: $data) === false) {
-				continue;
-			}
-
-			if (RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === true) {
-				$refusals[] = ['property' => (string)$name, 'message' => $declaration->describe()];
-			}
+			$refusals[] = ['property' => (string)$name, 'message' => $declaration->describe()];
 		}
 
 		return $refusals;
 	}//end refusals()
+
+	/**
+	 * The property's required-when rule, or null when it is no property map or declares none.
+	 *
+	 * @param string $name     The property's name.
+	 * @param mixed  $property The property's declaration.
+	 *
+	 * @return RequiredWhenDeclaration|null
+	 */
+	private function declarationOf(string $name, mixed $property): ?RequiredWhenDeclaration {
+		if (is_array($property) === false) {
+			return null;
+		}
+
+		return RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+	}//end declarationOf()
 }//end class
