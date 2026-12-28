@@ -7038,3 +7038,5 @@ Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifi
 Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
+BackgroundJob/Support/OrganisationDriftLog.php,,BackgroundJob,,,,,Core
+BackgroundJob/Support/FlowRunWorkerLog.php,,BackgroundJob,,,,,Processes
