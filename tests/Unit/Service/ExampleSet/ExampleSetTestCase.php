@@ -405,9 +405,11 @@ abstract class ExampleSetTestCase extends TestCase {
 			TaskAuditMapperInterface::class => $this->taskAuditMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
 				tasks: $this->taskService(),
-				mapper: $this->taskMapper(),
-				audit: $this->taskAuditMapper(),
-				calendar: $this->taskProjector(),
+				rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(
+					mapper: $this->taskMapper(),
+					audit: $this->taskAuditMapper(),
+					calendar: $this->taskProjector()
+				),
 				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
 			),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface::class => new \OCA\OpenRegister\Service\Case\CasePlanSeeds(

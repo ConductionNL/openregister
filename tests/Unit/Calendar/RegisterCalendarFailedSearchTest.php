@@ -37,6 +37,8 @@ use Stringable;
  * @covers \OCA\OpenRegister\Calendar\RegisterCalendar
  * @uses   \OCA\OpenRegister\Calendar\CalendarDefinition
  * @uses   \OCA\OpenRegister\Calendar\CalendarSearchQuery
+ * @uses   \OCA\OpenRegister\Calendar\CalendarSearchCriteria
+ * @uses   \OCA\OpenRegister\Calendar\CalendarSearchPage
  * @uses   \OCA\OpenRegister\Calendar\RegisterCalendarSources
  * @uses   \OCA\OpenRegister\Calendar\VeventComponents
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn

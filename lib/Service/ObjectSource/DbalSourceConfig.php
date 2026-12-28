@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
+use OCA\OpenRegister\Service\Dbal\DbalSourceKeys;
 
 /**
  * The config readers of the database object source, kept apart from the
@@ -53,7 +53,7 @@ final class DbalSourceConfig {
 			return [[$idColumns[0], $id]];
 		}
 
-		$parts = explode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $id);
+		$parts = explode(DbalSourceKeys::COMPOSITE_ID_SEPARATOR, $id);
 		$pairs = [];
 		foreach ($idColumns as $index => $column) {
 			$pairs[] = [$column, ($parts[$index] ?? '')];
@@ -83,7 +83,7 @@ final class DbalSourceConfig {
 			$parts[] = (string)($row[$column] ?? '');
 		}
 
-		return implode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $parts);
+		return implode(DbalSourceKeys::COMPOSITE_ID_SEPARATOR, $parts);
 	}//end rowId()
 
 	/**

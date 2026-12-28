@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
-use OCA\OpenRegister\Service\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;

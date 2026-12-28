@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -39,19 +38,9 @@ class Version1Date20261114103700 extends TargetedMigrationStep {
 	public const AUDIT = 'openregister_task_audit';
 
 	/**
-	 * The columns this step adds, per table and in order: type and options.
-	 *
-	 * @var array<string, array<string, array{0: string, 1: array<string, mixed>}>>
+	 * The JSON file beside this migration that holds the columns it adds, per table.
 	 */
-	private const ADDED_COLUMNS = [
-		self::TASKS => [
-			'required_mandate' => [Types::STRING, ['notnull' => false, 'length' => 128]],
-			'mandate_evidence' => [Types::JSON, ['notnull' => false]],
-		],
-		self::AUDIT => [
-			'mandate_evidence' => [Types::JSON, ['notnull' => false]],
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/task-mandate-columns.json';
 
 	/**
 	 * Add the nullable columns when their tables and columns are not already there.
@@ -67,7 +56,7 @@ class Version1Date20261114103700 extends TargetedMigrationStep {
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		$schema = $schemaClosure();
-		foreach (self::ADDED_COLUMNS as $tableName => $columns) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['added_columns'] as $tableName => $columns) {
 			if ($schema->hasTable($tableName) === false) {
 				continue;
 			}

@@ -74,6 +74,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
@@ -319,7 +320,7 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return new GitHubHandler(
+		return (new GitHubHandlerFactory())->build(
 			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
 			appConfig: $container->get('OCP\IAppConfig'),
 			config: $container->get('OCP\IConfig'),
@@ -434,11 +435,11 @@ final class ConfigurationServiceFactories {
 	 *
 	 * @param ImportHandlerBuildRun $run The build.
 	 *
-	 * @return ShippedConfigurationGuard|null The guard, or null when it is not there.
+	 * @return ShippedConfigurationGuardInterface|null The guard, or null when it is not there.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuard {
+	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuardInterface {
 		try {
 			return $run->container->get(ShippedConfigurationGuard::class);
 		} catch (\Throwable $e) {
@@ -543,11 +544,15 @@ final class ConfigurationServiceFactories {
 				objects: $container->get(ObjectReaderInterface::class),
 				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
 			),
-			mappingMapper: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
-			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(
+				mappings: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
+				flows: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)
+			),
 			logger: $container->get('Psr\Log\LoggerInterface'),
-			readableObjects: $container->get(ReadableExportObjects::class),
-			groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			scoping: new ExportHandlerScoping(
+				readableObjects: $container->get(ReadableExportObjects::class),
+				groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			)
 		);
 
 		return $exportHandler;

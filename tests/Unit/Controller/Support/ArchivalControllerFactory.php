@@ -68,10 +68,16 @@ final class ArchivalControllerFactory {
 					schemaMapper: $schemaMapper,
 				),
 				decisions: new \OCA\OpenRegister\Controller\Support\ArchivalDecisions(
-					destructionService: $destructionService,
-					legalHoldService: $legalHoldService,
-					reviews: $reviews,
-					outcomes: $outcomes,
+					destruction: new \OCA\OpenRegister\Controller\Support\ArchivalDestruction(
+						destructionService: $destructionService,
+						legalHoldService: $legalHoldService
+					),
+					review: new \OCA\OpenRegister\Controller\Support\ArchivalReview(
+						outcomes: new \OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes(
+							reviews: $reviews,
+							outcomes: $outcomes
+						)
+					)
 				),
 				nomination: new \OCA\OpenRegister\Controller\Support\ArchivalNomination(
 					nominations: $nominations,

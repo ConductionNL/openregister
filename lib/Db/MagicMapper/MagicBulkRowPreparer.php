@@ -79,13 +79,15 @@ class MagicBulkRowPreparer {
 	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
 	 */
 	public function prepareObjectsForDynamicTable(array $objects, Register $register, Schema $schema): array {
-		$table = new RegisterSchema(register: $register, schema: $schema);
 		// One clock for the whole batch: every row of it carries the same `_updated`.
-		$now = (new DateTime())->format('Y-m-d H:i:s');
+		$batch = new MagicBulkBatch(
+			table: new RegisterSchema(register: $register, schema: $schema),
+			now: (new DateTime())->format('Y-m-d H:i:s')
+		);
 
 		$prepared = [];
 		foreach ($objects as $object) {
-			$preparedObject = $this->metadataColumns(object: $object, table: $table, now: $now);
+			$preparedObject = $this->metadataColumns(object: $object, batch: $batch);
 			// Assigned one by one, not merged: a numeric column name keeps its key.
 			foreach ($this->propertyColumns(object: $object, schema: $schema) as $columnName => $value) {
 				$preparedObject[$columnName] = $value;
@@ -104,8 +106,7 @@ class MagicBulkRowPreparer {
 	 * selfData shape from TransformationHandler).
 	 *
 	 * @param array<string, mixed> $object The raw object payload.
-	 * @param RegisterSchema       $table  The register and schema the row belongs to.
-	 * @param string               $now    The batch clock, as `Y-m-d H:i:s`.
+	 * @param MagicBulkBatch       $batch  The register and schema the row belongs to, and the batch clock.
 	 *
 	 * @return array<string, mixed> The metadata columns.
 	 *
@@ -113,12 +114,12 @@ class MagicBulkRowPreparer {
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
 	 */
-	private function metadataColumns(array $object, RegisterSchema $table, string $now): array {
+	private function metadataColumns(array $object, MagicBulkBatch $batch): array {
 		$selfData = $object['@self'] ?? $object;
-		$row = $this->withExpiry(prepared: $this->identityColumns(object: $object, table: $table, now: $now), object: $object);
+		$row = $this->withExpiry(prepared: $this->identityColumns(object: $object, batch: $batch), object: $object);
 		$row = array_merge(
 			$row,
-			$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $table->schema))
+			$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $batch->table->schema))
 		);
 
 		$row['_version'] = $this->versionHandler->initialVersionFor(candidate: ($selfData['version'] ?? $object['version'] ?? null));
@@ -133,12 +134,13 @@ class MagicBulkRowPreparer {
 	 * The identity, ownership and clock columns of one prepared row.
 	 *
 	 * @param array<string, mixed> $object The raw object payload.
-	 * @param RegisterSchema       $table  The register and schema the row belongs to.
-	 * @param string               $now    The batch clock, as `Y-m-d H:i:s`.
+	 * @param MagicBulkBatch       $batch  The register and schema the row belongs to, and the batch clock.
 	 *
 	 * @return array<string, mixed> The columns `_uuid` to `_updated`.
 	 */
-	private function identityColumns(array $object, RegisterSchema $table, string $now): array {
+	private function identityColumns(array $object, MagicBulkBatch $batch): array {
+		$table = $batch->table;
+		$now = $batch->now;
 		$selfData = $object['@self'] ?? $object;
 
 		// SECURITY (wave-11 SB2 — defense-in-depth layer 2): _owner and _organisation
