@@ -76,7 +76,7 @@ class IdentifierSchemeMigrationJob extends QueuedJob {
 		}
 
 		$batchSize = (int)($argument['batch_size'] ?? IdentifierSchemeMigrationService::DEFAULT_BATCH);
-		if ($this->processBatch(run: $run, runId: $runId, batchSize: $batchSize) === true) {
+		if ($this->processBatch(run: $run, batchSize: $batchSize) === true) {
 			$this->jobList->add(self::class, ['run_id' => $runId, 'batch_size' => $batchSize]);
 		}
 	}//end run()
@@ -84,17 +84,16 @@ class IdentifierSchemeMigrationJob extends QueuedJob {
 	/**
 	 * Rewrite one batch of the run; a failure is logged and stops the run.
 	 *
-	 * @param IdentifierSchemeRun          $run       The running run.
-	 * @param int                          $runId     The run id.
-	 * @param int                          $batchSize The batch size.
+	 * @param IdentifierSchemeRun $run       The running run.
+	 * @param int                 $batchSize The batch size.
 	 *
 	 * @return bool True when more batches remain, false when the run finished or stopped.
 	 */
-	private function processBatch(IdentifierSchemeRun $run, int $runId, int $batchSize): bool {
+	private function processBatch(IdentifierSchemeRun $run, int $batchSize): bool {
 		try {
 			return $this->migrations->processBatch(run: $run, batchSize: $batchSize);
 		} catch (Throwable $e) {
-			$this->logger->error('[IdentifierSchemeMigrationJob] run '.$runId.' stopped: '.$e->getMessage(), ['exception' => $e]);
+			$this->logger->error('[IdentifierSchemeMigrationJob] run '.$run->getId().' stopped: '.$e->getMessage(), ['exception' => $e]);
 			$this->migrations->fail(run: $run, error: $e->getMessage());
 			return false;
 		}
