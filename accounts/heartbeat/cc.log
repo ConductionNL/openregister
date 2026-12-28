@@ -897,3 +897,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T15:46:11Z cc-8 end ConductionNL/.github#1182 #3468 on tables#94: empty summary sent as an object (b9fa381), Files sidebar Rows tab checked live (4cf3975); claim kept
 - 2026-12-28T15:46:11Z cc-8 run-end 45m reason:other: run used, story continues next run stories:ConductionNL/.github#1182
 2026-12-28T15:47:21Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T16:01:33Z cc-7 end ConductionNL/decidiq#3497 gate-66 fix #3503 into feature/test-coverage for the promotion; reviewed filinq#3380 #3383, hermiq#2957, openregister#20714 #20715 (all APPROVE); .github#1304 wrong-repo refs rewritten; .github#1188 unblocked and claimed, release scenario proven, manual diff run filinq 52328032343 to read; learniq#3614 seven coverage slices (#3980 #3981 #3982 #3983 #3984 #3987 #3988)
+- 2026-12-28T16:01:33Z cc-7 run-end 39m reason:other: 45-minute budget nearly used, rest goes to wrap-up stories:ConductionNL/decidiq#3497,ConductionNL/.github#1304,ConductionNL/.github#1188,ConductionNL/learniq#3614
+2026-12-28T16:01:13Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:10:02Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
