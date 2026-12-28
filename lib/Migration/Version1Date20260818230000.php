@@ -40,39 +40,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260818230000 extends SimpleMigrationStep {
 
 	/**
-	 * Old (Dutch) column name => new (English) column name, in the shape `IDBConnection` needs.
-	 *
-	 * @var array<string, string>
+	 * The JSON file beside this migration that holds the Dutch-to-English column renames and the legal-basis value renames.
 	 */
-	private const COLUMN_MAP = [
-		'naam' => 'name',
-		'beschrijving' => 'description',
-		'doelbinding' => 'purpose',
-		'rechtsgrond' => 'legal_basis',
-		'categorieen_betrokkenen' => 'data_subject_categories',
-		'categorieen_persoonsgegevens' => 'personal_data_categories',
-		'bewaartermijn' => 'retention_period',
-		'ontvangers' => 'recipients',
-		'doorgifte_buiten_eu' => 'international_transfers',
-		'technische_maatregelen' => 'technical_measures',
-		'organisatorische_maatregelen' => 'organisational_measures',
-		'verwerkingsverantwoordelijke' => 'controller',
-		'contactgegevens_fg' => 'dpo_contact_details',
-	];
-
-	/**
-	 * `rechtsgrond` (Dutch) value => `legal_basis` (English, GDPR Art. 6(1)(a)-(f)) value.
-	 *
-	 * @var array<string, string>
-	 */
-	private const LEGAL_BASIS_VALUE_MAP = [
-		'toestemming' => 'consent',
-		'overeenkomst' => 'contract',
-		'wettelijke_verplichting' => 'legal_obligation',
-		'vitaal_belang' => 'vital_interests',
-		'publieke_taak' => 'public_task',
-		'gerechtvaardigd_belang' => 'legitimate_interest',
-	];
+	private const DATA_FILE = __DIR__ . '/processing-activity-renames.json';
 
 	/**
 	 * Constructor.
@@ -164,7 +134,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function copyIntoEnglishColumns($table, IOutput $output): void {
-		foreach (self::COLUMN_MAP as $oldColumn => $newColumn) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['column_map'] as $oldColumn => $newColumn) {
 			if ($table->hasColumn($oldColumn) === false
 				|| $table->hasColumn($newColumn) === false
 			) {
@@ -201,7 +171,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 		// successful, error-free migration run) until switched to executeStatement().
 		$schema = $schemaClosure();
 		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
-		foreach (array_keys(self::COLUMN_MAP) as $oldColumn) {
+		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['column_map']) as $oldColumn) {
 			if ($table->hasColumn($oldColumn) === true) {
 				$this->connection->executeStatement(
 					sprintf(
@@ -223,7 +193,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function remapLegalBasis(IOutput $output): void {
-		foreach (self::LEGAL_BASIS_VALUE_MAP as $oldValue => $newValue) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['legal_basis_value_map'] as $oldValue => $newValue) {
 			$this->connection->executeStatement(
 				'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `legal_basis` = ? WHERE `rechtsgrond` = ?',
 				[$newValue, $oldValue]

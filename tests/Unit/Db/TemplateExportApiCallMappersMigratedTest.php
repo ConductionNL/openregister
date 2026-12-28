@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
@@ -49,6 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\ApiCallRecord
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallPeriod
+ * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallTally
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
  * @uses \OCA\OpenRegister\Db\Feedback
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
@@ -249,22 +252,22 @@ class TemplateExportApiCallMappersMigratedTest extends TestCase {
 		$mapper->count(key: new ApiCallKey('frank', '/api/obj%cts', 'GET', '1'), moment: $at, calls: 80);
 
 		$from    = new DateTime('2026-01-01');
-		$callers = $mapper->findCallersOfRoutes(prefixes: ['/api/objects', '/api/objects'], from: $from);
+		$callers = $mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects', '/api/objects'], from: $from));
 		self::assertSame(['alice', 'bob', 'erin'], array_column($callers, 'principal'));
 		self::assertSame([5, 5, 5], array_column($callers, 'calls'));
 		self::assertSame((new DateTime('2026-01-06 10:00:00'))->format(DATE_ATOM), $callers[0]['lastSeen']);
-		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(prefixes: ['/api/objects'], from: $from, limit: 1), 'principal'));
-		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(prefixes: ['/api/objects'], from: $from, limit: 0), 'principal'));
-		self::assertSame([], $mapper->findCallersOfRoutes(prefixes: [], from: $from));
+		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: $from), limit: 1), 'principal'));
+		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: $from), limit: 0), 'principal'));
+		self::assertSame([], $mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: [], from: $from)));
 
-		self::assertSame(3, $mapper->countCallersOfRoutes(prefixes: ['/api/objects'], from: $from));
-		self::assertSame(4, $mapper->countCallersOfRoutes(prefixes: ['/api/objects', '/api/objectsX'], from: $from));
-		self::assertSame(0, $mapper->countCallersOfRoutes(prefixes: [], from: $from));
-		self::assertSame(1, $mapper->countCallersOfRoutes(prefixes: ['/api/obj%cts'], from: $from));
+		self::assertSame(3, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: $from)));
+		self::assertSame(4, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects', '/api/objectsX'], from: $from)));
+		self::assertSame(0, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: [], from: $from)));
+		self::assertSame(1, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/obj%cts'], from: $from)));
 
 		self::assertSame(0, $mapper->pruneBefore(before: new DateTime('2025-01-01 00:00:00')));
 		self::assertSame(1, $mapper->pruneBefore(before: new DateTime('2026-01-01')));
 		self::assertSame(0, $mapper->pruneBefore(before: new DateTime('2026-01-01')));
-		self::assertSame(3, $mapper->countCallersOfRoutes(prefixes: ['/api/objects'], from: new DateTime('2000-01-01')));
+		self::assertSame(3, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: new DateTime('2000-01-01'))));
 	}//end testApiCallersOfRoutesSummedCountedAndPruned()
 }//end class

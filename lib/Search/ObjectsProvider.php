@@ -185,8 +185,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function schemaTargetFor(?ObjectsProviderArms $arms): ObjectsSchemaTarget {
 		return new ObjectsSchemaTarget(
-			catalog: $this->catalog,
-			output: $this->output,
+			schemaIds: new SearchableSchemaIds(catalog: $this->catalog, output: $this->output),
 			scopeCatalog: $this->scopeCatalog,
 			identities: ($arms->identities
 				?? new SearchProviderIdentities(

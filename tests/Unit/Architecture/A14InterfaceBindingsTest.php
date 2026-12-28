@@ -166,7 +166,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 	#[DataProvider('contracts')]
 	public function testTheInterfaceIsBound(string $contract): void {
 		[$class, $registrar] = self::CONTRACTS[$contract];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

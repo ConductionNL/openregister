@@ -119,26 +119,38 @@ final class PdfValueReader {
 	/**
 	 * The flat [key, value] pairs of a name tree, following /Kids.
 	 *
-	 * @param PDFDoc $doc   The document.
-	 * @param mixed  $node  The tree node (inline or referenced).
-	 * @param int    $depth The recursion depth.
+	 * @param PDFDoc $doc  The document.
+	 * @param mixed  $node The root node of the tree (inline or referenced).
 	 *
 	 * @return list<array{0: string, 1: mixed}> The pairs.
 	 */
-	public function namePairs(PDFDoc $doc, mixed $node, int $depth = 0): array {
-		[$dict] = $this->dictionary(doc: $doc, value: $node);
-		if ($dict === null || $depth > 16) {
+	public function namePairs(PDFDoc $doc, mixed $node): array {
+		return $this->treePairs(doc: $doc, node: new PdfNameTreeNode(node: $node));
+
+	}//end namePairs()
+
+	/**
+	 * The flat [key, value] pairs below one node of a name tree, following /Kids up to `PdfNameTreeNode::MAX_DEPTH`.
+	 *
+	 * @param PDFDoc          $doc  The document.
+	 * @param PdfNameTreeNode $node The node and its depth.
+	 *
+	 * @return list<array{0: string, 1: mixed}> The pairs.
+	 */
+	private function treePairs(PDFDoc $doc, PdfNameTreeNode $node): array {
+		[$dict] = $this->dictionary(doc: $doc, value: $node->node);
+		if ($dict === null || $node->tooDeep() === true) {
 			return [];
 		}
 
 		$pairs = $this->leafPairs(dict: $dict);
 		foreach ($this->references(value: ($dict['Kids'] ?? null)) as $kid) {
-			$pairs = array_merge($pairs, $this->namePairs(doc: $doc, node: $kid . ' 0 R', depth: $depth + 1));
+			$pairs = array_merge($pairs, $this->treePairs(doc: $doc, node: $node->kid(oid: $kid)));
 		}
 
 		return $pairs;
 
-	}//end namePairs()
+	}//end treePairs()
 
 	/**
 	 * The catalog object.

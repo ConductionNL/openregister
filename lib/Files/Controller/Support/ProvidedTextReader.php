@@ -54,10 +54,8 @@ final class ProvidedTextReader {
 	 * @return ProvidedTextRequest The request to store.
 	 */
 	public function requestFor(int $fileId): ProvidedTextRequest {
-		return (new ProvidedTextBody())->toRequest(
-			fileId: $fileId,
-			params: $this->request->getParams(),
-			policyContext: (new PolicyContextParam())->from(request: $this->request)
-		);
+		$body = new ProvidedTextBody(policyContext: (new PolicyContextParam())->from(request: $this->request));
+
+		return $body->toRequest(fileId: $fileId, params: $this->request->getParams());
 	}//end requestFor()
 }//end class

@@ -189,7 +189,7 @@ class FlowCalendarIndex {
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function place(FlowCalendarPlacement $placement): void {
-		$existing = $this->moments->findMoment(flowUuid: $placement->flowUuid(), nodeId: $placement->nodeId(), objectUuid: $placement->objectUuid);
+		$existing = $this->moments->findMoment(trigger: $placement->momentKey(), objectUuid: $placement->objectUuid);
 		$due = $this->due->dueAt(placement: $placement);
 		if ($due === null) {
 			$this->forget(moment: $existing);

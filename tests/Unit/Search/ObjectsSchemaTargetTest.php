@@ -95,8 +95,7 @@ class ObjectsSchemaTargetTest extends TestCase {
 	 */
 	private function target(?ObjectsProviderArms $arms=null): ObjectsSchemaTarget {
 		return new ObjectsSchemaTarget(
-			catalog: $this->catalog,
-			output: $this->output,
+			schemaIds: new \OCA\OpenRegister\Search\SearchableSchemaIds(catalog: $this->catalog, output: $this->output),
 			scopeCatalog: $this->scopeCatalog,
 			identities: $this->identities,
 			arms: $arms

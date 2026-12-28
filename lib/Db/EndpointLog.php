@@ -153,7 +153,7 @@ class EndpointLog extends Entity implements JsonSerializable {
 	 * @psalm-api
 	 */
 	public function __construct() {
-		foreach (EndpointLogFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EndpointLogFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 

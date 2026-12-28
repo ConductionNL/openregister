@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 
 /**
  * The shape check, the shipped-schema guard and the flow and webhook install of an imported
@@ -40,7 +40,7 @@ final class SchemaImportSteps {
 	 * Constructor.
 	 *
 	 * @param OasRequestValidatorInterface|null $shapeValidator Validates a schema's shape at import time.
-	 * @param ShippedConfigurationGuard|null $shippedGuard   Keeps local changes to an app-shipped schema.
+	 * @param ShippedConfigurationGuardInterface|null $shippedGuard   Keeps local changes to an app-shipped schema.
 	 * @param SchemaImportInstaller|null     $installer      Installs a schema's flows and webhooks when an
 	 *                                                       import fired no SchemaUpdatedEvent.
 	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as,
@@ -50,7 +50,7 @@ final class SchemaImportSteps {
 	 */
 	public function __construct(
 		public readonly ?OasRequestValidatorInterface $shapeValidator = null,
-		public readonly ?ShippedConfigurationGuard $shippedGuard = null,
+		public readonly ?ShippedConfigurationGuardInterface $shippedGuard = null,
 		public readonly ?SchemaImportInstaller $installer = null,
 		public readonly ?SchemaConfigurationCheckInterface $configurationCheck = null,
 	) {
@@ -63,7 +63,7 @@ final class SchemaImportSteps {
 	 * import steps do not name Core's implementation.
 	 *
 	 * @param OasRequestValidatorInterface   $shapeValidator Validates a schema's shape at import time.
-	 * @param ShippedConfigurationGuard|null $shippedGuard Keeps local changes to an app-shipped schema.
+	 * @param ShippedConfigurationGuardInterface|null $shippedGuard Keeps local changes to an app-shipped schema.
 	 * @param SchemaImportInstaller|null     $installer    Installs a schema's flows and webhooks.
 	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as.
 	 *
@@ -73,7 +73,7 @@ final class SchemaImportSteps {
 	 */
 	public static function checkingShape(
 		OasRequestValidatorInterface $shapeValidator,
-		?ShippedConfigurationGuard $shippedGuard,
+		?ShippedConfigurationGuardInterface $shippedGuard,
 		?SchemaImportInstaller $installer,
 		?SchemaConfigurationCheckInterface $configurationCheck = null,
 	): self {
