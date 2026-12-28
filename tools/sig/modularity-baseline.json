@@ -268,6 +268,7 @@
   "lib/Event/SchemaCreatedEvent.php",
   "lib/Event/SchemaDeletedEvent.php",
   "lib/Event/SchemaUpdatedEvent.php",
+  "lib/Event/SoftDeleteAnnouncements.php",
   "lib/Event/SourceCreatedEvent.php",
   "lib/Event/SourceDeletedEvent.php",
   "lib/Event/SourceUpdatedEvent.php",
@@ -879,6 +880,7 @@
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
+  "lib/Kernel/Contracts/Search/ObjectAuditChainInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
@@ -1324,11 +1326,11 @@
   "Core": 16767,
   "Files": 264,
   "Integrations": 2032,
-  "Kernel": 14169,
+  "Kernel": 14217,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 365,
-  "Search": 346
+  "Search": 353
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1543,6 +1545,7 @@
   "lib/Event/SchemaCreatedEvent.php",
   "lib/Event/SchemaDeletedEvent.php",
   "lib/Event/SchemaUpdatedEvent.php",
+  "lib/Event/SoftDeleteAnnouncements.php",
   "lib/Event/SourceCreatedEvent.php",
   "lib/Event/SourceDeletedEvent.php",
   "lib/Event/SourceUpdatedEvent.php",
@@ -2132,7 +2135,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17014,
- "total_loc": 606681,
+ "kernel_loc": 17062,
+ "total_loc": 607043,
  "violation_degree": 0.0018
 }
