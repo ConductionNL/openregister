@@ -1980,4 +1980,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T10:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:28:10Z dd-6 end ConductionNL/openregister#16984 six phpmd complexity slices into feature/refactoring (#20320 #20325 #20327 #20329 #20332 #20336); reviewed and approved #20328 #20334 #20335
 - 2026-12-28T10:28:10Z dd-6 run-end 41m reason:other: the 45 minutes were nearly used; the next free classes at the limit are held or have open PRs stories:ConductionNL/openregister#16984
+2026-12-28T10:35:06Z dd-7 end ConductionNL/openregister#18676 reviews: approved 20302 20304 20305 18273 18279 18535 18611 18626 18672 20340 20341; fixed 18676 (duplicate deptrac keys from a merge); promotion 16482 left (172 conflicting files); priority 17786 checks queued, nothing red
+- 2026-12-28T10:35:06Z dd-7 run-end 39m reason:other: review queue emptied stories:ConductionNL/openregister#20302,#20304,#20305,#18273,#18279,#18535,#18611,#18626,#18672,#18676,#20340,#20341
 2026-12-28T10:34:55Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
