@@ -931,3 +931,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T06:20:48Z rn-2 run-end 40m reason:other: review queue emptied and no further story fit the time left stories:ConductionNL/opencatalogi#4074,ConductionNL/stackiq#3284
 2026-12-28T06:22:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:23:03Z rn-2 note: one more review (portaliq#5734) approved after the run-end line; 12 approvals in total this run
+- 2026-12-28T06:33:21Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:56:12Z rn-1 end ConductionNL/filinq#3084 PR #3350 and #3354 link two scenarios; decidiq#3238 PR #3489; reviews posted: keepiq#2758, keepiq#2759, humaniq#1969; follow-up stories filinq#3351, #3352
+- 2026-12-28T06:56:12Z rn-1 run-end 27m reason:other: review queue claimed by sibling workers, coverage slices mostly already linked or spec drift; stories:ConductionNL/filinq#3084,ConductionNL/decidiq#3238,ConductionNL/planninq#1741
