@@ -1972,7 +1972,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private function anyEntryGrantsSlot(array $entries, GroupRuleRequest $request, array $held): bool {
 		$reader = new GroupRuleEntries(conditionMatcher: $this->rules->conditionMatcher);
 		foreach ($entries as $entry) {
-			if ($reader->slotGrants(entry: $entry, request: $request, heldRoles: $held) === true) {
+			if ($reader->slotGrants(entry: $entry, caller: ['request' => $request, 'heldRoles' => $held]) === true) {
 				return true;
 			}
 		}
