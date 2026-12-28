@@ -1405,3 +1405,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T06:51:14Z bb-1 run-end 15m reason:other: review queue claimed by others, own stories waiting on open PRs (nextcloud-vue#3719, portaliq#5720), assigned stories contended; no code built stories:ConductionNL/pipelinq#5616,ConductionNL/portaliq#5354,ConductionNL/versioniq#1207
 2026-12-28T06:50:05Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:57:57Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
