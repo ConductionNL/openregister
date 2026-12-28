@@ -2630,6 +2630,8 @@ Service/Edepot/MdtoContainment.php,54,Service,Compliance,Compliance/Service/Edep
 Service/Edepot/MdtoDocumentWriter.php,87,Service,Compliance,Compliance/Service/Edepot/MdtoDocumentWriter.php,0,,Compliance
 Service/Edepot/MdtoEventMapper.php,134,Service,Compliance,Compliance/Service/Edepot/MdtoEventMapper.php,0,,Compliance
 Service/Edepot/MdtoPreconditions.php,103,Service,Compliance,Compliance/Service/Edepot/MdtoPreconditions.php,0,,Compliance
+Service/Edepot/MdtoSchemaCheck.php,107,Service,Compliance,Compliance/Service/Edepot/MdtoSchemaCheck.php,0,,Compliance
+Service/Edepot/MdtoSequencePlacement.php,84,Service,Compliance,Compliance/Service/Edepot/MdtoSequencePlacement.php,0,,Compliance
 Service/Edepot/MdtoSourceReader.php,148,Service,Compliance,Compliance/Service/Edepot/MdtoSourceReader.php,0,,Compliance
 Service/Edepot/MdtoValueReader.php,45,Service,Compliance,Compliance/Service/Edepot/MdtoValueReader.php,0,,Compliance
 Service/Edepot/MdtoXmlGenerator.php,218,Service,Compliance,Compliance/Service/Edepot/MdtoXmlGenerator.php,0,,Compliance
