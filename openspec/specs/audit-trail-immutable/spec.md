@@ -135,9 +135,9 @@ Read operations on schemas marked as containing sensitive data MUST also produce
 - AND the entry MUST NOT include the full object data (only the object UUID)
 
 ### Requirement: Audit-Trail Access, Export, and Administrative Deletion Surface
-The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, MUST export entries in CSV, JSON, XML, and TXT formats, and MUST support single and filtered bulk deletion as an administrative retention operation.
+The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, MUST export entries in CSV, JSON, XML, and TXT formats, and MUST NOT offer single or bulk deletion of entries: the delete routes refuse with HTTP 405.
 
-`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`. `LogService::deleteLog()` MUST delete one entry by id (or surface a not-found error), and `LogService::deleteLogs()` MUST delete a filter/id-selected set and MUST report `{ deleted, failed, total }`. Deletion is an administrative retention action and does not relax the per-entry immutability guarantee enforced elsewhere in this capability.
+`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`. `LogService` offers no deletion. `auditTrail#destroy` and `auditTrail#destroyMultiple` MUST answer HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}` and delete nothing, whatever ids or filter the caller sends (#1774, the same refusal as the clear-all in REQ-IMMU-002). Removing audit content is only possible through a destruction scope that declares `auditContent`.
 
 #### Scenario: Audit trail readable after register soft-delete
 - **GIVEN** an object whose register has been soft-deleted
@@ -151,10 +151,11 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 - **THEN** an `InvalidArgumentException` MUST be raised
 - @e2e exclude covered by tests/Unit/Service/LogServiceTest.php::testExportLogsUnsupportedFormat (phpunit)
 
-#### Scenario: Bulk deletion reports per-item outcome
-- **GIVEN** a filter selecting several audit entries
-- **WHEN** the bulk deletion runs
-- **THEN** the result MUST report the deleted, failed, and total counts
+#### Scenario: Bulk deletion is refused
+- **GIVEN** a request naming several audit entries by id
+- **WHEN** the bulk deletion route runs
+- **THEN** it MUST answer HTTP 405 with an `error` and delete nothing
+- @e2e exclude a refused route with no screen of its own (the UI offers no audit deletion); asserted by phpunit:Controller\AuditTrailControllerTest::testDestroyMultipleAlwaysReturns405Immutable
 
 ### Requirement: File-attachment audit events MUST persist via the same hash-chained AuditTrail entity (REQ-IMMU-001)
 
