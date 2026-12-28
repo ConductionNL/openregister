@@ -71,8 +71,8 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		foreach (self::COLUMNS as $column => $comment) {
-			$this->addColumn(schema: $schema, output: $output, column: $column, comment: $comment);
+		foreach (array_keys(self::COLUMNS) as $column) {
+			$this->addColumn(schema: $schema, output: $output, column: (string)$column);
 		}
 
 		$output->info(message: '✅ JSON Schema composition support added successfully');
@@ -92,17 +92,16 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 	 * The two checks stay separate, as they always were: a column added here is then
 	 * also reported as present.
 	 *
-	 * @param ISchemaWrapper $schema  The schema.
-	 * @param IOutput        $output  Migration output.
-	 * @param string         $column  The column.
-	 * @param string         $comment The column comment.
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Migration output.
+	 * @param string         $column The column, a key of COLUMNS that holds its comment.
 	 *
 	 * @return void
 	 */
-	private function addColumn(ISchemaWrapper $schema, IOutput $output, string $column, string $comment): void {
+	private function addColumn(ISchemaWrapper $schema, IOutput $output, string $column): void {
 		$table = $schema->getTable('openregister_schemas');
 		if ($table->hasColumn($column) === false) {
-			$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => $comment]);
+			$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => self::COLUMNS[$column]]);
 			$output->info(message: '   ✓ Added ' . $column . ' column to schemas table');
 		}
 
