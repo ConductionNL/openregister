@@ -1150,7 +1150,6 @@
   "lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadStateService.php",
-  "lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Service/Interaction/WatcherService.php",
   "lib/Service/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldLists.php",
