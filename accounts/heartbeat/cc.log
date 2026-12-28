@@ -1736,3 +1736,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T05:04:38Z cc-8 run-end 35m reason:other: run time used to the end of this session's work; next item handed over in progress comments stories:ConductionNL/learniq#3839,ConductionNL/buildiq#2746,ConductionNL/dossiq#10170,ConductionNL/dossiq#10770
 2026-12-28T05:01:24Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:08:20Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:28:54Z cc-5 end ConductionNL/learniq#3614 coverage slices: navigation (PR 3888), course-management (3890), assignments (3891), grading (3892), enrolment (3893), api-contract (3894), assessment flags (3895), dashboard (3896); approved launchpad#4755 promotion
+- 2026-12-28T05:28:54Z cc-5 run-end 22m reason:context-full stories:ConductionNL/learniq#3614
