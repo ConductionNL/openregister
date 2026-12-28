@@ -924,3 +924,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T17:11:32Z cc-5 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL
 2026-12-28T17:11:54Z cc-8 end ConductionNL/pipelinq#6401 reviewed: FIXED (activity-timeline filter scenario names the five types, 970f071c), handed back to rn-2
 - 2026-12-28T17:11:54Z cc-8 run-end 44m reason:other: review queue fully claimed by siblings after one review; stackiq#3360 waits on bb re-review stories:ConductionNL/pipelinq#6401
+2026-12-28T17:22:41Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
