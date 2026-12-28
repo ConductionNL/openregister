@@ -4775,7 +4775,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent),
+            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $objectToDelete),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
@@ -4800,10 +4800,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param ObjectDeleteRequest $request   The delete as the caller asked it.
      * @param bool                $permanent Whether the object is removed for good.
+     * @param ObjectEntity|null $row The row this delete found, handed to the handler so it does not find it again.
      *
      * @return DeletionRequest
      */
-    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent): DeletionRequest
+    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent, ?ObjectEntity $row=null): DeletionRequest
     {
         return new DeletionRequest(
             register: $this->currentRegister,
@@ -4811,6 +4812,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             uuid: $request->uuid,
             options: new DeletionOptions(
                 scoped: $request->scoped,
+                preResolved: $row,
                 permanent: $permanent,
                 actingUserId: $request->actingUserId(),
                 reach: $request->reach
@@ -4898,7 +4900,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         if ($sourced === false) {
-            $this->rejectIfTransferred(uuid: $request->uuid, access: new AccessFlags(rbac: $request->rbac, multitenancy: $request->multitenancy));
+            $this->rejectTransferredDelete(request: $request);
         }
 
         (new WritePhaseProbe())->stamp('del.transferred');
@@ -5152,7 +5154,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function findDeleteTarget(ObjectDeleteRequest $request): ObjectEntity
     {
-        $objectToDelete = $this->objectMapper->find(
+        // A scoped delete looks in the register and schema in context, as the
+        // transfer and draft checks did: reuse their row (openregister#21028).
+        $known = null;
+        if ($request->scoped === true && $request->rowScope === $this->deleteRowScope()) {
+            $known = $request->row;
+        }
+
+        $objectToDelete = $known ?? $this->objectMapper->find(
             identifier: $request->uuid,
             register: $this->scopedDeleteRegister(request: $request),
             schema: $this->scopedDeleteSchema(request: $request),
@@ -5371,18 +5380,80 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            return $this->objectMapper->find(
+            return ($this->deleteRowInContext(request: $request)?->isDraft() ?? false);
+        } catch (\Throwable) {
+            return false;
+        }
+    }//end isDeletableDraft()
+
+    /**
+     * Refuse the delete of an object transferred to the e-Depot.
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return void
+     *
+     * @throws OcpDoesNotExistException When the object was transferred.
+     *
+     * @spec exclude Performance: the transfer check of a delete reads the row the delete found (openregister#21028), no behaviour change.
+     */
+    private function rejectTransferredDelete(ObjectDeleteRequest $request): void
+    {
+        $row = $this->deleteRowInContext(request: $request);
+        if ($row !== null && $this->isTransferred(object: $row) === true) {
+            throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
+        }
+    }//end rejectTransferredDelete()
+
+    /**
+     * The row a delete names in the register and schema in context, found once per delete.
+     *
+     * Deleted rows count; the caller's RBAC and multitenancy flags apply. A miss
+     * is remembered as null.
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return ObjectEntity|null The row, or null when the identifier names none.
+     *
+     * @spec exclude Performance: one lookup of the deleted object per delete (openregister#21028), no behaviour change.
+     */
+    private function deleteRowInContext(ObjectDeleteRequest $request): ?ObjectEntity
+    {
+        $scope = $this->deleteRowScope();
+        if ($request->rowScope === $scope) {
+            return $request->row;
+        }
+
+        try {
+            $row = $this->objectMapper->find(
                 identifier: $request->uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
                 includeDeleted: true,
                 _rbac: $request->rbac,
                 _multitenancy: $request->multitenancy
-            )->isDraft();
-        } catch (\Throwable) {
-            return false;
+            );
+        } catch (OcpDoesNotExistException) {
+            $row = null;
         }
-    }//end isDeletableDraft()
+
+        $request->row      = $row;
+        $request->rowScope = $scope;
+
+        return $row;
+    }//end deleteRowInContext()
+
+    /**
+     * The register and schema in context, as the key a delete's row was found under.
+     *
+     * @return string The ids, or `-` for one that is not set.
+     *
+     * @spec exclude Performance: one lookup of the deleted object per delete (openregister#21028), no behaviour change.
+     */
+    private function deleteRowScope(): string
+    {
+        return ($this->currentRegister?->getId() ?? '-').'/'.($this->currentSchema?->getId() ?? '-');
+    }//end deleteRowScope()
 
     /**
      * The caller as the draft rule sees them (DraftCallerRule::keptFromCaller(), the one rule of every draft guard).

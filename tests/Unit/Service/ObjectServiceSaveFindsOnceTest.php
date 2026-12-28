@@ -23,10 +23,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AppendOnlyException;
+use OCA\OpenRegister\Service\Object\AccessFlags;
+use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\ObjectSaveRun;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
@@ -40,6 +45,10 @@ use ReflectionProperty;
 /**
  * @covers \OCA\OpenRegister\Service\ObjectService
  * @uses   \OCA\OpenRegister\Service\Object\ObjectSaveRun
+ * @uses   \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
+ * @uses   \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses   \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Service\Object\SaveAccessRequest
  * @uses   \OCA\OpenRegister\Service\Object\AccessFlags
  * @uses   \OCA\OpenRegister\Service\Object\DeleteRowRules
@@ -72,6 +81,13 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	private ObjectEntity $stored;
 
 	/**
+	 * Whether the mapper answers that no such object exists.
+	 *
+	 * @var boolean
+	 */
+	private bool $missing = false;
+
+	/**
 	 * Wire a counting object mapper and a permission handler that allows.
 	 *
 	 * @return void
@@ -91,6 +107,10 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$objectMapper->method('find')->willReturnCallback(
 			function (): ObjectEntity {
 				$this->finds++;
+				if ($this->missing === true) {
+					throw new DoesNotExistException('No such object.');
+				}
+
 				return $this->stored;
 			}
 		);
@@ -227,6 +247,85 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->assertSame(1, $this->finds);
 
 	}//end testTheWriteRulesLookTheRowUpWithoutOne()
+
+	/**
+	 * The transfer check, the draft check and the target lookup of one scoped delete find the row once.
+	 *
+	 * @return void
+	 */
+	public function testAScopedDeleteFindsTheObjectOnce(): void {
+		$request = $this->deleteRequest();
+
+		$this->call('rejectTransferredDelete', $request);
+		$this->call('deleteRowInContext', $request);
+		$target = $this->call('findDeleteTarget', $request);
+
+		$this->assertSame($this->stored, $target);
+		$this->assertSame(1, $this->finds);
+
+	}//end testAScopedDeleteFindsTheObjectOnce()
+
+	/**
+	 * A transferred row is still refused from the row the delete found.
+	 *
+	 * @return void
+	 */
+	public function testATransferredRowIsNotDeleted(): void {
+		$this->stored->setRetention(['archiefstatus' => 'overgebracht']);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessageMatches('/^OBJECT_TRANSFERRED:/');
+		$this->call('rejectTransferredDelete', $this->deleteRequest());
+
+	}//end testATransferredRowIsNotDeleted()
+
+	/**
+	 * A miss is remembered: the next check of the same delete does not look again.
+	 *
+	 * @return void
+	 */
+	public function testAMissIsLookedUpOnce(): void {
+		$this->missing = true;
+		$request = $this->deleteRequest();
+
+		$this->call('rejectTransferredDelete', $request);
+		$this->assertNull($this->call('deleteRowInContext', $request));
+		$this->assertSame(1, $this->finds);
+
+	}//end testAMissIsLookedUpOnce()
+
+	/**
+	 * The handler is handed the row, so it does not find it again.
+	 *
+	 * @return void
+	 */
+	public function testTheDeleteHandlerIsHandedTheRow(): void {
+		$deletion = $this->call('deletionRequest', $this->deleteRequest(), false, $this->stored);
+
+		$this->assertSame($this->stored, $deletion->options->preResolved);
+
+	}//end testTheDeleteHandlerIsHandedTheRow()
+
+	/**
+	 * A delete scoped to the register and schema in context.
+	 *
+	 * @return ObjectDeleteRequest The delete call.
+	 */
+	private function deleteRequest(): ObjectDeleteRequest {
+		$register = new Register();
+		$register->setId(4);
+		$this->setProperty(name: 'currentRegister', value: $register);
+
+		return new ObjectDeleteRequest(
+			deletion: new ObjectDeletion(
+				uuid: $this->stored->getUuid(),
+				target: new ObjectFindTarget(register: $register, schema: (new ReflectionProperty(ObjectService::class, 'currentSchema'))->getValue($this->service))
+			),
+			access: new AccessFlags(rbac: true, multitenancy: true),
+			retentionSweep: false
+		);
+
+	}//end deleteRequest()
 
 	/**
 	 * Run the permission check of an update, with RBAC and multitenancy off.
