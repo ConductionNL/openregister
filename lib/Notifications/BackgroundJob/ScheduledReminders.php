@@ -81,7 +81,7 @@ final class ScheduledReminders {
 		}
 
 		if ($this->keepsSeen(decision: $decision, stored: $stored) === true) {
-			$this->ledger->record(hit: new ReminderHit(fire: $fire, object: $object), progress: $decision->progress, dispatched: false);
+			$this->ledger->keep(hit: new ReminderHit(fire: $fire, object: $object), progress: $decision->progress);
 		}
 	}//end onMatch()
 
@@ -165,7 +165,7 @@ final class ScheduledReminders {
 
 		$sequence = $due->decision->sequence();
 		if ($this->ledger->send(object: $hit->object, payload: ['notificationName' => $hit->fire->name, 'reminderSequence' => $sequence]) === true) {
-			$this->ledger->record(hit: $hit, progress: $progress->sentAs(sequence: $sequence), dispatched: true);
+			$this->ledger->sent(hit: $hit, progress: $progress->sentAs(sequence: $sequence));
 			$hit->fire->dispatched++;
 		}
 	}//end due()
@@ -179,13 +179,13 @@ final class ScheduledReminders {
 	 * @return boolean True when the reminder stopped and was recorded so.
 	 */
 	private function stopped(ReminderHit $hit, ReminderDue $due): bool {
-		if ($this->sources->stopHolds(plan: $due->plan, fire: $hit->fire, object: $hit->object) === false) {
+		if ($this->sources->stopHolds(plan: $due->plan, hit: $hit) === false) {
 			return false;
 		}
 
 		$progress = $due->decision->progress?->stoppedBy(reason: $due->plan->stopReason());
 		if ($progress !== null) {
-			$this->ledger->record(hit: $hit, progress: $progress, dispatched: false);
+			$this->ledger->keep(hit: $hit, progress: $progress);
 		}
 
 		$hit->fire->deduplicated++;

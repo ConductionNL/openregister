@@ -72,7 +72,7 @@ class ReminderLedgerTest extends TestCase {
 		$this->assertNull($this->ledger->stored(fire: $this->fire(), object: $this->object()));
 	}//end testStoredIsNullWithoutARow()
 
-	public function testRecordWritesTheProgressAtTheSweepTime(): void {
+	public function testSentWritesTheProgressAtTheSweepTime(): void {
 		$fire     = $this->fire();
 		$progress = new ReminderProgress(fingerprint: 'f-1', sent: 1);
 		$this->dedupe->expects($this->once())->method('recordReminder')
@@ -84,15 +84,29 @@ class ReminderLedgerTest extends TestCase {
 			);
 		$this->logger->expects($this->never())->method('warning');
 
-		$this->ledger->record(hit: new ReminderHit(fire: $fire, object: $this->object()), progress: $progress, dispatched: true);
-	}//end testRecordWritesTheProgressAtTheSweepTime()
+		$this->ledger->sent(hit: new ReminderHit(fire: $fire, object: $this->object()), progress: $progress);
+	}//end testSentWritesTheProgressAtTheSweepTime()
+
+	public function testKeepWritesTheProgressAsNotDispatched(): void {
+		$fire     = $this->fire();
+		$progress = new ReminderProgress(fingerprint: 'f-1', sent: 1);
+		$this->dedupe->expects($this->once())->method('recordReminder')
+			->with(
+				$this->callback(static fn (NotificationDedupeKey $key): bool => $key->ruleKey === 'chase' && $key->objectUuid === 'u-1'),
+				$progress,
+				$fire->seenAt,
+				false
+			);
+
+		$this->ledger->keep(hit: new ReminderHit(fire: $fire, object: $this->object()), progress: $progress);
+	}//end testKeepWritesTheProgressAsNotDispatched()
 
 	public function testALostWriteIsLoggedNotThrown(): void {
 		$this->dedupe->method('recordReminder')->willThrowException(new \RuntimeException('db gone'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('[ScheduledNotificationJob] reminder "chase" state not stored for object u-1: db gone');
 
-		$this->ledger->record(hit: new ReminderHit(fire: $this->fire(), object: $this->object()), progress: new ReminderProgress(fingerprint: 'f-1'), dispatched: false);
+		$this->ledger->keep(hit: new ReminderHit(fire: $this->fire(), object: $this->object()), progress: new ReminderProgress(fingerprint: 'f-1'));
 	}//end testALostWriteIsLoggedNotThrown()
 
 	public function testSendDispatchesAsScheduledAndReportsTaken(): void {

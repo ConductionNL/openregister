@@ -62,20 +62,50 @@ final readonly class ReminderLedger {
 	}//end stored()
 
 	/**
-	 * Store the reminder's progress; a lost write is logged, not escalated.
+	 * Store the reminder's progress for a sweep that sent no reminder.
 	 *
-	 * @param ReminderHit      $hit        The fire and the object it matched.
-	 * @param ReminderProgress $progress   The progress to store.
-	 * @param boolean          $dispatched Whether this sweep sent a reminder.
+	 * @param ReminderHit      $hit      The fire and the object it matched.
+	 * @param ReminderProgress $progress The progress to store.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function record(ReminderHit $hit, ReminderProgress $progress, bool $dispatched): void {
+	public function keep(ReminderHit $hit, ReminderProgress $progress): void {
+		$this->record(hit: $hit, write: new ReminderWrite(progress: $progress, dispatched: false));
+	}//end keep()
+
+	/**
+	 * Store the reminder's progress for a sweep that sent the reminder.
+	 *
+	 * @param ReminderHit      $hit      The fire and the object it matched.
+	 * @param ReminderProgress $progress The progress to store, already marked as sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function sent(ReminderHit $hit, ReminderProgress $progress): void {
+		$this->record(hit: $hit, write: new ReminderWrite(progress: $progress, dispatched: true));
+	}//end sent()
+
+	/**
+	 * Store the reminder's progress; a lost write is logged, not escalated.
+	 *
+	 * @param ReminderHit   $hit   The fire and the object it matched.
+	 * @param ReminderWrite $write The progress to store, and whether this sweep sent a reminder.
+	 *
+	 * @return void
+	 */
+	private function record(ReminderHit $hit, ReminderWrite $write): void {
 		$key = $this->keyFor(fire: $hit->fire, object: $hit->object);
 		try {
-			$this->delivery->dedupeMapper->recordReminder(key: $key, progress: $progress, now: $hit->fire->seenAt, dispatched: $dispatched);
+			$this->delivery->dedupeMapper->recordReminder(
+				key: $key,
+				progress: $write->progress,
+				now: $hit->fire->seenAt,
+				dispatched: $write->dispatched
+			);
 		} catch (\Throwable $e) {
 			$this->warn(rule: $hit->fire->name, message: sprintf('state not stored for object %s: %s', $key->objectUuid, $e->getMessage()));
 		}
