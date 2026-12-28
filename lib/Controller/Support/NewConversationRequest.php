@@ -165,15 +165,14 @@ final class NewConversationRequest {
 	 * @return string|null The title as a string, or null
 	 */
 	private function titleFor(mixed $requested, ?TitleClaim $claim): ?string {
-		$title = $requested;
-		if ($requested === null && $claim !== null) {
-			$title = $this->chatService->ensureUniqueTitle(claim: $claim);
+		if ($requested !== null) {
+			return (string) $requested;
 		}
 
-		if ($title === null) {
+		if ($claim === null) {
 			return null;
 		}
 
-		return (string) $title;
+		return $this->chatService->ensureUniqueTitle(claim: $claim);
 	}//end titleFor()
 }//end class
