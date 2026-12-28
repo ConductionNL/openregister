@@ -53,13 +53,6 @@ class TranslationHandler implements TranslationHandlerInterface {
 	private readonly StoredLanguageMapDecoder $mapDecoder;
 
 	/**
-	 * Picks the translated object name.
-	 *
-	 * @var TranslatedNamePicker
-	 */
-	private readonly TranslatedNamePicker $namePicker;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RequestLanguagesInterface $languageService The request-scoped language negotiation
@@ -72,7 +65,6 @@ class TranslationHandler implements TranslationHandlerInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->mapDecoder = new StoredLanguageMapDecoder();
-		$this->namePicker = new TranslatedNamePicker();
 	}//end __construct()
 
 	/**
@@ -167,7 +159,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 			texts: array_map(static fn (string $prop): mixed => ($resolved[$prop] ?? null), $keyed)
 		);
 
-		return $this->namePicker->pick(source: $source, schema: $schema, name: $name);
+		return (new TranslatedNamePicker(name: $name))->pick(source: $source, schema: $schema);
 	}//end translatedName()
 
 
