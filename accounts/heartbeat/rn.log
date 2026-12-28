@@ -927,3 +927,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T06:18:55Z rn-4 run-end 30m reason:other: review queue empty; 3 reviews approved, portaliq#5729 built (PR #5733), portaliq#5731 released (depends on unmerged #5514) stories:ConductionNL/portaliq#5729
 2026-12-28T06:20:48Z rn-2 end ConductionNL/opencatalogi#4074 PR #4075 opened (skip-federation action, status and zuiddrecht choices); stackiq#3284 PRs #3450 and #3451 opened; 11 reviews approved
 - 2026-12-28T06:20:48Z rn-2 run-end 40m reason:other: review queue emptied and no further story fit the time left stories:ConductionNL/opencatalogi#4074,ConductionNL/stackiq#3284
+2026-12-28T06:22:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:23:03Z rn-2 note: one more review (portaliq#5734) approved after the run-end line; 12 approvals in total this run
