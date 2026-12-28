@@ -943,6 +943,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T11:08:32Z rn-6 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:07:47Z rn-3 end ConductionNL/hermiq#2604 two coverage slices (PRs #2936, #2937); review queue and priority PRs were all claimed by sibling workers
 - 2026-12-28T11:07:47Z rn-3 run-end 26m reason:other: every review and most slices already held by siblings; two slices built stories:ConductionNL/hermiq#2604
+2026-12-28T11:02:25Z rn-8 end ConductionNL/openregister#17011 PRs #20359 (Integrations entry) and #20380 (unused deep-link import); #20376 closed as duplicate of #18085; next slices recorded on the story
+- 2026-12-28T11:02:25Z rn-8 run-end 38m reason:other: time used, slices opened and the next ones scoped stories:ConductionNL/openregister#17011
+2026-12-28T11:16:09Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:17:23Z rn-3 review keepiq#2797 and keepiq#2798 approved (heads b81891f6, 1aa5f16c); review queue otherwise fully claimed by siblings
 - 2026-12-28T11:17:23Z rn-3 run-end 36m reason:other: nothing left to claim (queue, slices held by siblings); 2 coverage PRs, 2 reviews stories:ConductionNL/hermiq#2604
 - 2026-12-28T11:17:34Z rn-6 end none review queue emptied by sibling workers, my claims lost; stories portaliq#5339 and opencatalogi#4074 already have open PRs from rn-4/rn-1; keepiq coverage slice held
