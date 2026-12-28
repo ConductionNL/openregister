@@ -155,14 +155,24 @@ class AuditChainKey {
 	 * @return array{from: int|null, intact: bool}
 	 */
 	private function boundary(): array {
-		if ($this->boundary !== null) {
-			return $this->boundary;
+		if ($this->boundary === null) {
+			$stored         = $this->appConfig->getValueString('openregister', self::KEYED_FROM_KEY, '');
+			$this->boundary = $this->storedBoundary(stored: $stored);
 		}
 
-		$stored = $this->appConfig->getValueString('openregister', self::KEYED_FROM_KEY, '');
+		return $this->boundary;
+	}//end boundary()
+
+	/**
+	 * A stored boundary value, parsed and checked; no boundary when nothing is stored.
+	 *
+	 * @param string $stored The stored `<from>:<mac>` value, or '' for none.
+	 *
+	 * @return array{from: int|null, intact: bool}
+	 */
+	private function storedBoundary(string $stored): array {
 		if ($stored === '') {
-			$this->boundary = ['from' => null, 'intact' => true];
-			return $this->boundary;
+			return ['from' => null, 'intact' => true];
 		}
 
 		$parts = explode(':', $stored, 2);
@@ -171,9 +181,8 @@ class AuditChainKey {
 			$from = max(1, (int)$parts[0]);
 		}
 
-		$this->boundary = ['from' => $from, 'intact' => $this->isIntact(parts: $parts, from: $from)];
-		return $this->boundary;
-	}//end boundary()
+		return ['from' => $from, 'intact' => $this->isIntact(parts: $parts, from: $from)];
+	}//end storedBoundary()
 
 	/**
 	 * Whether a stored boundary is whole: `<from>:<mac>`, with a canonical number and a matching MAC.
