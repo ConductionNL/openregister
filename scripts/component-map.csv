@@ -2468,6 +2468,7 @@ Service/Configuration/ImportReferenceMap.php,18,Service,Configuration,Configurat
 Service/Configuration/ImportRun.php,23,Service,Configuration,Configuration/Service/Configuration/ImportRun.php,0,,Configuration
 Service/Configuration/ImportSelection.php,59,Service,Configuration,Configuration/Service/Configuration/ImportSelection.php,0,,Configuration
 Service/Configuration/ImportedConfigurationUpdate.php,11,Service,Configuration,Configuration/Service/Configuration/ImportedConfigurationUpdate.php,0,,Configuration
+Service/Configuration/ImportedMappings.php,239,Service,Configuration,Configuration/Service/Configuration/ImportedMappings.php,0,,Configuration
 Service/Configuration/ImportedSchemaUpdate.php,17,Service,Configuration,Configuration/Service/Configuration/ImportedSchemaUpdate.php,0,,Configuration
 Service/Configuration/ListedSeed.php,27,Service,Configuration,Configuration/Service/Configuration/ListedSeed.php,0,,Configuration
 Service/Configuration/MockImportTarget.php,194,Service,Configuration,Configuration/Service/Configuration/MockImportTarget.php,0,,Configuration
