@@ -1088,3 +1088,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:23:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:35:22Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:38:20Z rn-4 end ConductionNL/integriq#5301 built in dossiq#10879, in review
+2026-12-28T16:38:20Z rn-4 end ConductionNL/keepiq#2734 built in keepiq#2829, in review
+- 2026-12-28T16:38:20Z rn-4 run-end 51m reason:other: ladder worked to the time limit (own PRs waiting on reviewers, priority PRs held by siblings, 2 stories built, 1 review posted) stories:ConductionNL/integriq#5301,ConductionNL/keepiq#2734
