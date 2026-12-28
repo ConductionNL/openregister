@@ -39,7 +39,7 @@ final class PropertyVocabularyDirectTest extends TestCase {
 		$this->assertFalse($vocabulary->hasType('ncfile'));
 		$this->assertFalse($vocabulary->hasType(''));
 		$this->assertSame(array_keys(PropertyValidatorHandler::TYPES), $vocabulary->typeNames());
-		$this->assertContainsOnly('string', $vocabulary->typeNames());
+		$this->assertContainsOnlyString($vocabulary->typeNames());
 	}//end testTypesAreKnownByTheirExactName()
 
 	public function testATypeTakesItsOwnAndTheUniversalConstraints(): void {

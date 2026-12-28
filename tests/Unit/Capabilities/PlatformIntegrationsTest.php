@@ -46,7 +46,7 @@ class PlatformIntegrationsTest extends TestCase {
 			],
 			array_keys($switches)
 		);
-		self::assertContainsOnly('bool', $switches);
+		self::assertContainsOnlyBool($switches);
 		self::assertTrue($switches['capability']);
 		self::assertFalse($switches['user-migrator']);
 	}//end testTheTenIntegrationsEachHaveASwitch()
