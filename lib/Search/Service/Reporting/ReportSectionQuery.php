@@ -265,7 +265,7 @@ class ReportSectionQuery {
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		$groups = (new ReportMetricExpression(expression: (string)($section['expression'] ?? '')))->groupedValues(run: $run, section: $section);
 
-		return ['groups' => $groups, 'metric' => self::metricBlock(section: $section, value: null, decimals: $decimals)];
+		return ['groups' => $groups, 'metric' => (new ReportSectionRows())->metricBlock(section: $section, value: null, decimals: $decimals)];
 	}//end metricGroups()
 
 	/**
