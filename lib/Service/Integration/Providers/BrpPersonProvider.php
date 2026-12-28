@@ -177,9 +177,9 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	/**
 	 * Reads the persons and the audit metadata out of a call's answer.
 	 *
-	 * @var BrpPersonenEnvelope
+	 * @var BrpPersonsEnvelope
 	 */
-	private readonly BrpPersonenEnvelope $envelope;
+	private readonly BrpPersonsEnvelope $envelope;
 
 	/**
 	 * Selects, filters and references a resident's relatives.
@@ -206,7 +206,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		private ?BrpMockRegister $mockRegister = null,
 	) {
 		$this->useRouting(routing: $routing);
-		$this->envelope = new BrpPersonenEnvelope();
+		$this->envelope = new BrpPersonsEnvelope();
 		$this->family   = new BrpFamilySelection();
 	}//end __construct()
 
@@ -305,7 +305,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			request: $this->personenRequest(body: $this->buildQueryBody(bsn: $bsn))
 		);
 
-		return $this->envelope->personen(response: $response);
+		return $this->envelope->persons(response: $response);
 	}//end personenFor()
 
 	/**
@@ -357,7 +357,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @return array<string,mixed> `{ results, total, meta }`.
 	 */
 	private function personenAnswer(array $envelope): array {
-		$personen = $this->envelope->personen(response: ($envelope['body'] ?? []));
+		$personen = $this->envelope->persons(response: ($envelope['body'] ?? []));
 
 		return [
 			'results' => $personen,
@@ -456,7 +456,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 */
 	private function familyCalls(string $bsn, array $relations): array {
 		$residentCall  = $this->familyCall(bsns: [$bsn], fields: self::FAMILY_RESIDENT_FIELDS);
-		$resident      = ($this->envelope->personen(response: ($residentCall['body'] ?? []))[0] ?? []);
+		$resident      = ($this->envelope->persons(response: ($residentCall['body'] ?? []))[0] ?? []);
 		$relationOf    = $this->family->selected(resident: $resident, relations: $relations);
 		$relativesCall = $this->relativesCall(relationOf: $relationOf);
 
@@ -465,7 +465,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			'relativesCall' => $relativesCall,
 			'relationOf' => $relationOf,
 			'address' => (new BrpPersonFacts())->addressObjectOf(person: $resident),
-			'relatives' => $this->envelope->personen(response: ($relativesCall['body'] ?? [])),
+			'relatives' => $this->envelope->persons(response: ($relativesCall['body'] ?? [])),
 		];
 	}//end familyCalls()
 
@@ -550,7 +550,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			return null;
 		}
 
-		$resident = ($this->envelope->personen(response: ($residentCall['body'] ?? []))[0] ?? []);
+		$resident = ($this->envelope->persons(response: ($residentCall['body'] ?? []))[0] ?? []);
 		return $this->family->relativeWithReference(
 			resident: $resident,
 			identity: ['residentBsn' => $bsn, 'reference' => $reference, 'secret' => $secret]
@@ -665,7 +665,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}//end try
 
 		return [
-			'total' => count($this->envelope->personen(response: ($envelope['body'] ?? []))),
+			'total' => count($this->envelope->persons(response: ($envelope['body'] ?? []))),
 			'meta'  => $this->envelope->meta(meta: ($envelope['meta'] ?? [])),
 		];
 	}//end countResidentsAtAddressObject()

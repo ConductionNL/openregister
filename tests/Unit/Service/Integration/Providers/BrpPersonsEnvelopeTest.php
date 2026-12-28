@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation tests for BrpPersonenEnvelope::personen.
+ * Characterisation tests for BrpPersonsEnvelope::personen.
  *
  * Pins which HaalCentraal envelope shapes yield person rows, in which order of
  * preference, and that non-array rows are dropped.
@@ -23,25 +23,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
-use OCA\OpenRegister\Service\Integration\Providers\BrpPersonenEnvelope;
+use OCA\OpenRegister\Service\Integration\Providers\BrpPersonsEnvelope;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the envelope unwrapping of a HaalCentraal response.
  *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpPersonenEnvelope
+ * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpPersonsEnvelope
  */
-final class BrpPersonenEnvelopeTest extends TestCase {
+final class BrpPersonsEnvelopeTest extends TestCase {
 
 	/**
 	 * @param array<string, mixed>             $response The decoded response.
 	 * @param array<int, array<string, mixed>> $expected The person rows.
 	 */
 	#[DataProvider('envelopes')]
-	public function testExtractPersonen(array $response, array $expected): void {
-		$this->assertSame($expected, (new BrpPersonenEnvelope())->personen(response: $response));
-	}//end testExtractPersonen()
+	public function testPersonsFromEveryEnvelope(array $response, array $expected): void {
+		$this->assertSame($expected, (new BrpPersonsEnvelope())->persons(response: $response));
+	}//end testPersonsFromEveryEnvelope()
 
 	/**
 	 * The audit metadata is typed, an empty call has empty metadata, and a degraded answer names its cause.
@@ -49,7 +49,7 @@ final class BrpPersonenEnvelopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetaEmptyMetaAndDegraded(): void {
-		$envelope = new BrpPersonenEnvelope();
+		$envelope = new BrpPersonsEnvelope();
 
 		$this->assertSame(['correlationId' => '42', 'durationMs' => 7, 'status' => 200], $envelope->meta(meta: ['correlationId' => 42, 'durationMs' => '7', 'status' => '200']));
 		$this->assertSame(['correlationId' => null, 'durationMs' => 0, 'status' => 0], $envelope->meta(meta: []));
@@ -63,7 +63,7 @@ final class BrpPersonenEnvelopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testFamilyAnswerCarriesBothCallsMetadata(): void {
-		$envelope = new BrpPersonenEnvelope();
+		$envelope = new BrpPersonsEnvelope();
 		$withRelatives = $envelope->familyAnswer(
 			results: [['reference' => 'r']],
 			calls: ['residentCall' => ['meta' => ['status' => 200]], 'relativesCall' => ['meta' => ['status' => 206]]]

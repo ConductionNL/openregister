@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
  *
  * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
  */
-class BrpPersonenEnvelope {
+class BrpPersonsEnvelope {
 
 	/**
 	 * Pull the person objects out of a HaalCentraal response envelope.
@@ -45,7 +45,7 @@ class BrpPersonenEnvelope {
 	 *
 	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
 	 */
-	public function personen(array $response): array {
+	public function persons(array $response): array {
 		$out = [];
 		foreach ($this->personenList(response: $response) as $row) {
 			if (is_array($row) === true) {
@@ -54,7 +54,7 @@ class BrpPersonenEnvelope {
 		}
 
 		return $out;
-	}//end personen()
+	}//end persons()
 
 	/**
 	 * Shape the router's transport metadata into the leaf's stable `meta`
