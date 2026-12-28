@@ -33,24 +33,33 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Adds `oc_openregister_verwerkingsactiviteiten` per AVG Art 30 §1.
+ *
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-the-system-must-maintain-a-verwerkingsactiviteiten-register-as-an-openregister-schema
  */
 class Version1Date20260430160000 extends SimpleMigrationStep {
 	/**
+	 * The file that describes the processing activities table: its columns in order, and its unique
+	 * uuid index and its code, organisation and status indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/processing-activities-table.json';
+
+	/**
 	 * Add the verwerkingsactiviteiten table when missing.
 	 *
-	 * @param IOutput $output Migration output sink.
+	 * @param IOutput $output        Migration output sink.
 	 * @param Closure $schemaClosure Closure returning the ISchemaWrapper.
-	 * @param array $options Migration options (unused).
+	 * @param array   $options       Migration options (unused).
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-the-system-must-maintain-a-verwerkingsactiviteiten-register-as-an-openregister-schema
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -64,137 +73,11 @@ class Version1Date20260430160000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable(tableName: 'openregister_verwerkingsactiviteiten');
-
-		$table->addColumn(
-			name: 'id',
-			typeName: Types::BIGINT,
-			options: [
-				'autoincrement' => true,
-				'notnull' => true,
-				'unsigned' => true,
-			]
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: 'openregister_verwerkingsactiviteiten'
 		);
-
-		$table->addColumn(
-			name: 'uuid',
-			typeName: Types::STRING,
-			options: ['notnull' => true, 'length' => 36]
-		);
-
-		$table->addColumn(
-			name: 'code',
-			typeName: Types::STRING,
-			options: ['notnull' => false, 'length' => 64]
-		);
-
-		$table->addColumn(
-			name: 'naam',
-			typeName: Types::STRING,
-			options: ['notnull' => true, 'length' => 255]
-		);
-
-		$table->addColumn(
-			name: 'beschrijving',
-			typeName: Types::TEXT,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'doelbinding',
-			typeName: Types::TEXT,
-			options: ['notnull' => true]
-		);
-
-		$table->addColumn(
-			name: 'rechtsgrond',
-			typeName: Types::STRING,
-			options: ['notnull' => true, 'length' => 64]
-		);
-
-		$table->addColumn(
-			name: 'categorieen_betrokkenen',
-			typeName: Types::JSON,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'categorieen_persoonsgegevens',
-			typeName: Types::JSON,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'bewaartermijn',
-			typeName: Types::STRING,
-			options: ['notnull' => false, 'length' => 64]
-		);
-
-		$table->addColumn(
-			name: 'ontvangers',
-			typeName: Types::JSON,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'doorgifte_buiten_eu',
-			typeName: Types::JSON,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'technische_maatregelen',
-			typeName: Types::TEXT,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'organisatorische_maatregelen',
-			typeName: Types::TEXT,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'verwerkingsverantwoordelijke',
-			typeName: Types::JSON,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'contactgegevens_fg',
-			typeName: Types::JSON,
-			options: ['notnull' => false]
-		);
-
-		$table->addColumn(
-			name: 'organisation_id',
-			typeName: Types::STRING,
-			options: ['notnull' => false, 'length' => 64]
-		);
-
-		$table->addColumn(
-			name: 'status',
-			typeName: Types::STRING,
-			options: ['notnull' => true, 'length' => 32, 'default' => 'concept']
-		);
-
-		$table->addColumn(
-			name: 'created',
-			typeName: Types::DATETIME,
-			options: ['notnull' => true]
-		);
-
-		$table->addColumn(
-			name: 'updated',
-			typeName: Types::DATETIME,
-			options: ['notnull' => true]
-		);
-
-		$table->setPrimaryKey(columnNames: ['id']);
-		$table->addUniqueIndex(columnNames: ['uuid'], indexName: 'idx_vrw_uuid');
-		$table->addIndex(columnNames: ['code'], indexName: 'idx_vrw_code');
-		$table->addIndex(columnNames: ['organisation_id'], indexName: 'idx_vrw_organisation');
-		$table->addIndex(columnNames: ['status'], indexName: 'idx_vrw_status');
 
 		return $schema;
 	}//end changeSchema()

@@ -121,7 +121,7 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	 */
 	private function extractOne(int $objectId): bool {
 		try {
-			$this->textExtractor->extractObject(objectId: $objectId, forceReExtract: false);
+			$this->textExtractor->extractObject(objectId: $objectId);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->error(

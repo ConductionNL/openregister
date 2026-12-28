@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<string, mixed> The report.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function report(): array {
@@ -148,7 +148,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function controls(): array {
 		return array_merge(
@@ -167,7 +167,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function passwordRows(): array {
 		$password = $this->posture->platform->passwordPolicy();
@@ -187,7 +187,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function sessionRows(): array {
 		$session = $this->posture->platform->sessionPolicy();
@@ -207,7 +207,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function rateLimitRows(): array {
 		$authLimit = $this->posture->policy->authRateLimit();
@@ -228,7 +228,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
@@ -251,7 +251,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function originRows(): array {
 		return $this->rows(values: ['origins.allowlistEntries' => count($this->posture->policy->allowedOrigins())]);
@@ -263,7 +263,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function uploadRows(): array {
 		return $this->rows(values: ['upload.ceilingBytes' => $this->capabilities->uploadCeilingBytes()]);

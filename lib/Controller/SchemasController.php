@@ -2247,7 +2247,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 409 naming the schema, or null when the edit may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) LastAdministratorGuard is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -2321,7 +2321,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed> `affectedCallers` and `followers`, or nothing
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	private function changeReach(Schema $schema): array {
 		try {
@@ -2344,7 +2344,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	private function queueChangeNotice(?SchemaChangelog $entry, array $update): void {
 		if ($entry === null || $this->isAcknowledgedBreakingChange(update: $update) === false) {
@@ -2982,7 +2982,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @SuppressWarnings(PHPMD.ShortVariable)        $id matches the {id} URL route parameter; renaming breaks route binding.
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Force/cascade dispositions and the orphan-count branch are inherent to a safe delete endpoint.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function destroy(int $id): JSONResponse {
 		// **DELETE SAFETY (runtime-schema-api)**: Count attached objects FIRST.
@@ -3164,7 +3164,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse Empty body on success, or the structured 409 refusal.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function deleteSchemaKeepingObjects(SchemaRemoval $removal): JSONResponse {
 		$refusal = $this->keepingObjectsRefusal(removal: $removal);
@@ -3196,7 +3196,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function removeSchemaKeepingObjects(SchemaRemoval $removal): void {
 		$this->schemaMapper->delete(entity: $removal->schema, force: $removal->force);
@@ -3292,7 +3292,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse The cascade result.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function cascadeDeleteSchema(Schema $schema): JSONResponse {
 		$schemaId = (int)$schema->getId();
@@ -3339,7 +3339,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function invalidateSchemaCaches(int $schemaId): void {
 		$this->schemaCacheService->invalidate(schemaId: $schemaId);
@@ -4352,7 +4352,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse `{ resolved: bool, register, registerSlug, schema, schemaSlug, appId? }`
 	 *                      or `{ resolved: false }`.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]

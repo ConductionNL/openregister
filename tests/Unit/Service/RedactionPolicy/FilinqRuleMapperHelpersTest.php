@@ -1,7 +1,7 @@
 <?php
 
 /**
- * FilinqPolicyImporter helpers: junk match rules, empty grounds and a non-string uuid.
+ * FilinqRuleMapper helpers: junk match rules, empty grounds and a non-string uuid.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,13 +11,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
-use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
+use OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter
+ * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper
  */
-final class FilinqPolicyImporterHelpersTest extends TestCase {
+final class FilinqRuleMapperHelpersTest extends TestCase {
 
 	/**
 	 * Invoke a private static helper.
@@ -28,7 +28,7 @@ final class FilinqPolicyImporterHelpersTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function call(string $method, array $args): mixed {
-		return (new \ReflectionMethod(FilinqPolicyImporter::class, $method))->invokeArgs(null, $args);
+		return (new \ReflectionMethod(FilinqRuleMapper::class, $method))->invokeArgs(null, $args);
 	}//end call()
 
 	/**
@@ -58,7 +58,7 @@ final class FilinqPolicyImporterHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringUuidIsNone(): void {
-		$this->assertSame('', self::call('uuidOf', [['@self' => ['id' => 12]]]));
-		$this->assertSame('u-1', self::call('uuidOf', [['id' => 'u-1']]));
+		$this->assertSame('', (new FilinqRuleMapper())->uuidOf(['@self' => ['id' => 12]]));
+		$this->assertSame('u-1', (new FilinqRuleMapper())->uuidOf(['id' => 'u-1']));
 	}//end testANonStringUuidIsNone()
 }//end class

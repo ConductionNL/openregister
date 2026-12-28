@@ -107,15 +107,27 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable($tableName);
-		foreach ((new MigrationData())->read(file: self::DATA_FILE)['columns_by_table'][$tableName] as $name => $column) {
-			if ($table->hasColumn($name) === true) {
-				continue;
-			}
-
+		foreach (self::missingColumns(table: $table, tableName: $tableName) as $name => $column) {
 			$table->addColumn($name, $column[0], $column[1]);
 			if (isset($column[2]) === true) {
 				$output->info($column[2]);
 			}
 		}
 	}//end addMissingColumns()
+
+	/**
+	 * The data file's columns for one table that the table does not have yet.
+	 *
+	 * @param object $table     The table (an ITable or a Doctrine Table).
+	 * @param string $tableName Its name, the key in the data file.
+	 *
+	 * @return array<string, array<int, mixed>> Column name => [type, options, optional output line].
+	 */
+	private static function missingColumns(object $table, string $tableName): array {
+		return array_filter(
+			(new MigrationData())->read(file: self::DATA_FILE)['columns_by_table'][$tableName],
+			fn (string $name): bool => $table->hasColumn($name) === false,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end missingColumns()
 }//end class

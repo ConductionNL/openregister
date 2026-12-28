@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\Migration\SimpleMigrationStep;
 /**
  * Adds `or_flowrun_org_subject_idx` on `openregister_flow_runs`.
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 class Version1Date20260901123000 extends SimpleMigrationStep {
 	/**
@@ -69,7 +69,7 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

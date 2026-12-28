@@ -56,21 +56,33 @@ class MdtoSupplements {
 	private const SINGLE = ['aggregatieniveau', 'activiteit'];
 
 	/**
+	 * The XSD validation run after each supplement.
+	 *
+	 * @var MdtoSchemaCheck
+	 */
+	private readonly MdtoSchemaCheck $schemaCheck;
+
+	/**
+	 * Where a supplement goes in the informatieobject sequence.
+	 *
+	 * @var MdtoSequencePlacement
+	 */
+	private readonly MdtoSequencePlacement $placement;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IEventDispatcher      $dispatcher  The dispatcher the listeners hang on.
-	 * @param MdtoDocumentWriter    $writer      The XML primitives.
-	 * @param LoggerInterface       $logger      Where dropped supplements are reported.
-	 * @param MdtoSchemaCheck       $schemaCheck The XSD validation run after each supplement.
-	 * @param MdtoSequencePlacement $placement   Where a supplement goes in the informatieobject sequence.
+	 * @param IEventDispatcher   $dispatcher The dispatcher the listeners hang on.
+	 * @param MdtoDocumentWriter $writer     The XML primitives.
+	 * @param LoggerInterface    $logger     Where dropped supplements are reported.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
 		private readonly MdtoDocumentWriter $writer,
 		private readonly LoggerInterface $logger,
-		private readonly MdtoSchemaCheck $schemaCheck=new MdtoSchemaCheck(),
-		private readonly MdtoSequencePlacement $placement=new MdtoSequencePlacement(),
 	) {
+		$this->schemaCheck = new MdtoSchemaCheck();
+		$this->placement   = new MdtoSequencePlacement();
 	}//end __construct()
 
 	/**

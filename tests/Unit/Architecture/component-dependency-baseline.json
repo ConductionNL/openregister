@@ -138,6 +138,7 @@
   ".*/conftest[.]py"
  ],
  "forbidden_edges": [
+  "lib/AppHost/Repair/GenericInitializeActions.php -> lib/AppHost/Service/GenericActionAuthService.php",
   "lib/AppInfo/Application.php -> lib/AppHost/AppHostRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/FeatureToggleRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/ObservabilityRegistrar.php",
@@ -269,7 +270,6 @@
   "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
-  "lib/Repair/InitializeFlowActions.php -> lib/AppHost/Repair/GenericInitializeActions.php",
   "lib/Repair/KeyAuditHashChain.php -> lib/Service/AuditRechainInterface.php",
   "lib/Repair/MigratedFlowOrigins.php -> lib/Db/MagicMapperInterface.php",
   "lib/Repair/ProtectStoredSecrets.php -> lib/Db/Support/SecretAtRest.php",

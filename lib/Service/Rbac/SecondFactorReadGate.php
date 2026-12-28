@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  * schema, decide alike. A register lookup that fails counts as declared
  * (fail-closed). Both answers are kept for the request.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 final class SecondFactorReadGate {
 
@@ -96,7 +96,7 @@ final class SecondFactorReadGate {
 	 * @param RegisterMapperInterface $registers The registers holding a schema.
 	 * @param LoggerInterface         $logger    Records each refusal.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function __construct(
 		private readonly IRegistry $registry,
@@ -115,7 +115,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return string|null The refusal, naming the requirement and the scope that declares it.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function readRefusal(Schema $schema, ?string $userId): ?string {
 		if ($this->hasVerifiedSecondFactor(userId: $userId) === true) {
@@ -140,7 +140,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return bool True only for the literal `true`.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public static function declares(?array $configuration): bool {
 		return (($configuration ?? [])[self::ANNOTATION] ?? false) === true;
@@ -153,7 +153,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function hasVerifiedSecondFactor(?string $userId): bool {
 		if ($userId === null || $userId === '') {
@@ -174,7 +174,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function verifies(string $userId): bool {
 		return $this->providerEnabled(userId: $userId) === true

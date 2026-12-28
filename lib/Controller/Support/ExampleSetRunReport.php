@@ -30,7 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Collects the runs started for the posted example sets and answers the wizard step.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 final class ExampleSetRunReport {
 
