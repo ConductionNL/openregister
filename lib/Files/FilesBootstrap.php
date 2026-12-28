@@ -43,6 +43,8 @@ final class FilesBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FilesRegistrar is a stateless boot-time registration step, as in Application.
 	 */
 	public static function register(IRegistrationContext $context): void {
 		FilesRegistrar::register(context: $context);
