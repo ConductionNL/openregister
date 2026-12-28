@@ -340,15 +340,7 @@ final class ListenerRegistrar {
 		// persistence (see x-openregister-survivorship). MDM capability.
 		CoreListenerRegistrar::survivorship(context: $context);
 
-		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
-		// WRITE time, so the objects API, the admin page and a configuration
-		// import refuse the same calendar with the same message. Before this,
-		// the same validator only ran at ARM time: a malformed calendar was
-		// accepted on save and surfaced days later on an unrelated timer.
-		$context->registerEventListener(ObjectCreatingEvent::class, WorkingCalendarValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, WorkingCalendarValidationListener::class);
-		$context->registerEventListener(ObjectCreatingEvent::class, DecisionTableValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, DecisionTableValidationListener::class);
+		self::registerCalendarAndDecisionTableGuards(context: $context);
 		// A write-time check another area owns the rules of; today the redaction policy's
 		// detection patterns (Configuration binds the contract to DetectionPatternValidationListener).
 		$context->registerEventListener(ObjectCreatingEvent::class, ObjectWriteValidatorInterface::class);
@@ -575,17 +567,7 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerCacheEvictionListeners(IRegistrationContext $context): void {
-		// Authorization cache eviction when the POLICY behind a memoised verdict
-		// is rewritten. PermissionHandlerInterface::clearInheritFromPublicCache() has
-		// always documented that "any path that mutates authorization and then
-		// re-reads it within the same request must bust this cache"; until this
-		// registration, nothing in production called it or its sibling
-		// clearPermissionCache(), so the invariant was stated and unenforced —
-		// in the repo every other app inherits its RBAC from.
-		$context->registerEventListener(SchemaUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(RegisterDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+		self::registerAuthorizationCacheEviction(context: $context);
 
 		// Aggregation cache eviction on every object write.
 		$context->registerEventListener(ObjectCreatedEvent::class, AggregationCacheInvalidationListener::class);
@@ -612,6 +594,46 @@ final class ListenerRegistrar {
 		// The semantic provider list the integrations capability advertises follows schemas, registers and apps.
 		CoreListenerRegistrar::semanticProviders(context: $context);
 	}//end registerCacheEvictionListeners()
+
+	/**
+	 * The write-time guards for working calendars and decision tables.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerCalendarAndDecisionTableGuards(IRegistrationContext $context): void {
+		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
+		// WRITE time, so the objects API, the admin page and a configuration
+		// import refuse the same calendar with the same message. Before this,
+		// the same validator only ran at ARM time: a malformed calendar was
+		// accepted on save and surfaced days later on an unrelated timer.
+		$context->registerEventListener(ObjectCreatingEvent::class, WorkingCalendarValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, WorkingCalendarValidationListener::class);
+		$context->registerEventListener(ObjectCreatingEvent::class, DecisionTableValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, DecisionTableValidationListener::class);
+	}//end registerCalendarAndDecisionTableGuards()
+
+	/**
+	 * Authorization cache eviction when a schema or register is rewritten or deleted.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerAuthorizationCacheEviction(IRegistrationContext $context): void {
+		// Authorization cache eviction when the POLICY behind a memoised verdict
+		// is rewritten. PermissionHandlerInterface::clearInheritFromPublicCache() has
+		// always documented that "any path that mutates authorization and then
+		// re-reads it within the same request must bust this cache"; until this
+		// registration, nothing in production called it or its sibling
+		// clearPermissionCache(), so the invariant was stated and unenforced —
+		// in the repo every other app inherits its RBAC from.
+		$context->registerEventListener(SchemaUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(SchemaDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(RegisterUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(RegisterDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+	}//end registerAuthorizationCacheEviction()
 
 	/**
 	 * Translation projections, notification annotations, handoffs and archival nomination.
