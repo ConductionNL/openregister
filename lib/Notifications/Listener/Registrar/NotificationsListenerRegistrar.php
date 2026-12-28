@@ -103,8 +103,13 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listeners carry their own specs.
 	 */
 	public static function dedupe(IRegistrationContext $context): void {
-		self::listen(context: $context, wiring: [NotificationDedupePruneListener::class => NotificationEntityEvents::OBJECT_DELETES]);
-		self::listen(context: $context, wiring: [NotificationDedupeAnnotationSyncListener::class => NotificationEntityEvents::SCHEMA_SAVES]);
+		self::listen(
+			context: $context,
+			wiring: [
+				NotificationDedupePruneListener::class => NotificationEntityEvents::OBJECT_DELETES,
+				NotificationDedupeAnnotationSyncListener::class => NotificationEntityEvents::SCHEMA_SAVES,
+			]
+		);
 	}//end dedupe()
 
 	/**
