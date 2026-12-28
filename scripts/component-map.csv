@@ -6660,6 +6660,7 @@ Controller/Support/VersionsPreview.php,,Controller,,,,,Core
 Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
 Controller/Support/VersionsTarget.php,,Controller,,,,,Core
+Search/Controller/Support/DashboardCalculationFailure.php,,Search,,,,,Search
 Search/Controller/Support/DashboardPanelAnswers.php,,Search,,,,,Search
 Search/Controller/Support/DashboardPanelRequest.php,,Search,,,,,Search
 Search/Controller/Support/DashboardQuery.php,,Search,,,,,Search

@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Search\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
 use OCA\OpenRegister\Search\Service\DashboardScope;
+use OCA\OpenRegister\Search\Controller\Support\DashboardCalculationFailure;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelAnswers;
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelRequest;
 use OCA\OpenRegister\Search\Controller\Support\DashboardQuery;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -399,61 +399,11 @@ class DashboardController extends Controller {
 			// Return successful response with calculation results.
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			$missing = self::missingEntity(error: $e);
-			if ($missing !== null) {
-				return new JSONResponse(data: ['error' => $missing], statusCode: 404);
-			}
-
-			return self::calculationFailure(error: $e);
+			return (new DashboardCalculationFailure())->answer(error: $e);
 		}
 	}//end calculate()
 
-	/**
-	 * Which named register or schema a failed calculation could not find, if that was the cause.
-	 *
-	 * An unknown id is the caller's mistake, not a server failure: it answers 404 like every other
-	 * read of a register or schema that does not exist.
-	 *
-	 * @param \Exception $error The failure.
-	 *
-	 * @return string|null 'Register not found' or 'Schema not found', or null for any other failure.
-	 */
-	private static function missingEntity(\Exception $error): string|null {
-		$wrapper = null;
-		for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
-			if ($cause instanceof DoesNotExistException) {
-				if ($wrapper !== null && str_starts_with($wrapper->getMessage(), 'Register not found') === true) {
-					return 'Register not found';
-				}
 
-				return 'Schema not found';
-			}
-
-			$wrapper = $cause;
-		}
-
-		return null;
-	}//end missingEntity()
-
-	/**
-	 * The 500 answer of a failed size calculation, with a timestamp for debugging.
-	 *
-	 * @param \Exception $error The failure.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @psalm-return JSONResponse<500, array{status: 'error', message: string, timestamp: string}, array{}>
-	 */
-	private static function calculationFailure(\Exception $error): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'status' => 'error',
-				'message' => $error->getMessage(),
-				'timestamp' => date('c'),
-			],
-			statusCode: 500
-		);
-	}//end calculationFailure()
 
 	/**
 	 * Get chart data for audit trail actions
