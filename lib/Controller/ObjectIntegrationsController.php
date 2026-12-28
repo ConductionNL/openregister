@@ -203,11 +203,13 @@ class ObjectIntegrationsController extends Controller {
 
 		return $this->calls->list(
 			provider: $provider,
-			ref: $this->guardedRef(route: $route),
-			integrationId: $route->integrationId,
-			filters: $this->collectFilters(),
-			object: $this->guard->object(),
-			visibilityParam: $requested
+			call: [
+				'ref'           => $this->guardedRef(route: $route),
+				'integrationId' => $route->integrationId,
+				'filters'       => $this->collectFilters(),
+				'object'        => $this->guard->object(),
+				'requested'     => $requested,
+			]
 		);
 	}//end listed()
 
@@ -303,7 +305,7 @@ class ObjectIntegrationsController extends Controller {
 		$call     = $this->createCall(integrationId: $integrationId, object: $object);
 		$replayed = false;
 		$create   = function ($provider) use ($call, &$replayed): array {
-			$result   = $this->calls->create($provider, ...$call);
+			$result   = $this->calls->create(provider: $provider, call: $call);
 			$replayed = $result['replayed'];
 
 			return $result['answer'];
