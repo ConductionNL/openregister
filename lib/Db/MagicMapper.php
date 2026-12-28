@@ -2581,7 +2581,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if UNION ALL can be used.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	private function shouldUseUnionQuery(array $query): bool {
 		// Don't use UNION for aggregations (not supported). `_facets` does not count:
