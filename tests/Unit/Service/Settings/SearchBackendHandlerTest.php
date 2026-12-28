@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,12 +33,11 @@ use Psr\Log\LoggerInterface;
  * Unit tests for SearchBackendHandler
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Comprehensive coverage requires many test methods
- *
- * @covers \OCA\OpenRegister\Service\Settings\SearchBackendHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\SearchBackendHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class)]
 class SearchBackendHandlerTest extends TestCase {
 	/** @var SearchBackendHandler */
 	private SearchBackendHandler $handler;
