@@ -42,3 +42,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T22:55:19Z bb-6 end ConductionNL/versioniq#1207 four coverage slices as PRs 1396, 1397, 1398, 1399 into feature/test-coverage; approved versioniq#1395 and stackiq#3504
 - 2026-12-28T22:55:19Z bb-6 run-end 38m reason:other: remaining review-queue items were claimed by siblings or too large (hydra#982, openregister#21095), slice claims held by siblings stories:ConductionNL/versioniq#1207
 2026-12-28T23:19:02Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T23:54:12Z bb-6 end ConductionNL/stackiq#3027 five spec-link slices (PRs 3516-3519, 3521); reviews: openregister#21128, #21087, #21148, learniq#4012, pipelinq#6434 approved
+- 2026-12-28T23:56:28Z bb-6 run-end 39m reason:other: 45-minute budget used on spec-link slices and reviews, nothing blocking stories:ConductionNL/stackiq#3027
