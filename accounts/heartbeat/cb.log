@@ -160,3 +160,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T00:35:29Z cb-4 run-end 39m reason:other: time budget used, review queue empty at last check stories:ConductionNL/openregister#16954
 2026-12-28T00:44:07Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:48:46Z cb-2 run-end 4m reason:other: auto mode blocked posting the review verdict on openregister#19561 stories:ConductionNL/pipelinq#6301
