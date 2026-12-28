@@ -228,12 +228,51 @@ final class RelatedRowSqlTest extends TestCase {
 
 		$expression = $join->join(
 			run: new RelatedRowApplyRun(qb: $this->qb, register: $target->register, organisationScopeFor: $target->organisationScopeFor, engine: RelatedRowExistsClause::ENGINE_MARIADB),
-			target: $target,
-			register: $target->register,
 			how: new ReferencedRowJoin(filter: $filter, referenced: self::person(), alias: 'ord0', joinType: 'leftJoin')
 		);
 
 		$this->assertStringContainsString('ord0', $expression);
 		$this->assertStringContainsString('name', $expression);
 	}//end testAReferenceJoinJoinsTheReferencedTable()
+
+	/**
+	 * A reference join reads the table and the organisation scope of the register its run is in, not the outer one.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceJoinReadsTheRegisterOfItsRun(): void {
+		$referencedRegister = new Register();
+		$referencedRegister->setId(7);
+		$this->tables->expects($this->once())->method('getTableNameForRegisterSchema')
+			->with($referencedRegister, $this->isInstanceOf(Schema::class))
+			->willReturn('openregister_table_7_12');
+		$scopedFor = [];
+		$lookups   = new RelatedRowLookups(schemaMapper: $this->createMock(SchemaMapperInterface::class), tableHandler: $this->tables);
+		$join      = new ReferencedRowJoinSql(lookups: $lookups, sql: $this->sql);
+		$filter    = new RelatedRowFilter(
+			schema: '12',
+			foreignKey: 'owner',
+			conditions: [['field' => 'name', 'operator' => 'eq', 'value' => null]],
+			direction: RelatedRowFilter::DIRECTION_FORWARD
+		);
+		$target    = $this->target();
+		$this->qb->expects($this->once())->method('innerJoin')
+			->with('t', 'openregister_table_7_12', 'rf0', $this->isType('string'));
+		$outer = new RelatedRowApplyRun(
+			qb: $this->qb,
+			register: $target->register,
+			organisationScopeFor: static function (Schema $schema, int $registerId) use (&$scopedFor): array {
+				$scopedFor[] = $registerId;
+				return [];
+			},
+			engine: RelatedRowExistsClause::ENGINE_MARIADB
+		);
+
+		$join->join(
+			run: $outer->inRegister(register: $referencedRegister),
+			how: new ReferencedRowJoin(filter: $filter, referenced: self::person(), alias: 'rf0', joinType: 'innerJoin')
+		);
+
+		$this->assertSame([7], $scopedFor);
+	}//end testAReferenceJoinReadsTheRegisterOfItsRun()
 }//end class

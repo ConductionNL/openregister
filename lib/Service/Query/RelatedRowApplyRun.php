@@ -57,4 +57,19 @@ final class RelatedRowApplyRun {
 		public readonly string $engine,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same query, scope resolver and engine, for related rows in another register.
+	 *
+	 * A new run: its count of applied clauses starts at zero.
+	 *
+	 * @param Register $register The register the related rows live in.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function inRegister(Register $register): self {
+		return new self(qb: $this->qb, register: $register, organisationScopeFor: $this->organisationScopeFor, engine: $this->engine);
+	}//end inRegister()
 }//end class

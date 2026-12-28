@@ -88,7 +88,7 @@ class ReferencedRowJoiner {
 		}
 
 		$how = new ReferencedRowJoin(filter: $filter, referenced: $referenced, alias: 'rf0', joinType: 'innerJoin');
-		return $this->joinSql->join(run: $run, target: $target, register: $register, how: $how);
+		return $this->joinSql->join(run: $run->inRegister(register: $register), how: $how);
 	}//end joinReferenceForFacet()
 
 	/**
@@ -134,6 +134,6 @@ class ReferencedRowJoiner {
 		}
 
 		$how = new ReferencedRowJoin(filter: $filter, referenced: $referenced, alias: $alias, joinType: 'leftJoin');
-		return $this->joinSql->join(run: $run, target: $target, register: $register, how: $how);
+		return $this->joinSql->join(run: $run->inRegister(register: $register), how: $how);
 	}//end joinReferenceForOrder()
 }//end class
