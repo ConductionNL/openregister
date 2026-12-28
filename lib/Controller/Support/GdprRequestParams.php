@@ -23,7 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCP\IRequest;
+use Psr\Log\NullLogger;
 
 /**
  * Reads optional string, date and bounded integer parameters from a request.
@@ -34,12 +37,14 @@ final class GdprRequestParams {
 	/**
 	 * Wrap the request.
 	 *
-	 * @param IRequest $request The active request.
+	 * @param IRequest                    $request The active request.
+	 * @param DateTimeNormalizerInterface $dates   Reads the date parameters.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
@@ -108,14 +113,13 @@ final class GdprRequestParams {
 			return null;
 		}
 
-		$date = null;
-		try {
-			$date = new DateTime($value);
-		} catch (\Exception $e) {
-			// An unparseable date filters nothing, as an absent one does.
+		// An unparseable date filters nothing, as an absent one does.
+		$date = $this->dates->normalize(value: $value);
+		if ($date === null) {
+			return null;
 		}
 
-		return $date;
+		return DateTime::createFromImmutable($date);
 	}//end date()
 
 	/**
