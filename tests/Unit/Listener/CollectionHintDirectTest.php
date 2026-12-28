@@ -68,7 +68,7 @@ class CollectionHintDirectTest extends TestCase {
 	public function testAHintGoesToEachRecentlyActiveUser(): void {
 		$queue   = $this->queue();
 		$payload = ['action' => 'create', 'register' => 3, 'schema' => 8, 'uuid' => 'u-1'];
-		$sent    = (new CollectionHint($this->audience(['anna', 'bert'])))->toOpenCollection($queue, true, 'or-3-8', $payload);
+		$sent    = (new CollectionHint($this->audience(['anna', 'bert']), 'or'))->toOpenCollection($queue, $payload);
 
 		$this->assertTrue($sent);
 		$body = ['action' => 'create', 'register' => 3, 'schema' => 8];
@@ -81,19 +81,18 @@ class CollectionHintDirectTest extends TestCase {
 		);
 	}
 
-	public function testNoHintWhenClosedWithoutAChannelAudienceOrUsers(): void {
+	public function testNoHintWithoutAChannelAudienceOrUsers(): void {
 		$payload = ['action' => 'create', 'register' => 3, 'schema' => 8];
 		$queue   = $this->queue();
-		$this->assertFalse((new CollectionHint($this->audience(['anna'])))->toOpenCollection($queue, false, 'or-3-8', $payload));
-		$this->assertFalse((new CollectionHint($this->audience(['anna'])))->toOpenCollection($queue, true, null, $payload));
-		$this->assertFalse((new CollectionHint())->toOpenCollection($queue, true, 'or-3-8', $payload));
+		$this->assertFalse((new CollectionHint($this->audience(['anna']), 'or'))->toOpenCollection($queue, ['action' => 'update'] + $payload));
+		$this->assertFalse((new CollectionHint(null, 'or'))->toOpenCollection($queue, $payload));
 		$this->assertSame([], $queue->pushed);
-		$this->assertFalse((new CollectionHint($this->audience([])))->toOpenCollection($queue, true, 'or-3-8', $payload));
+		$this->assertFalse((new CollectionHint($this->audience([]), 'or'))->toOpenCollection($queue, $payload));
 	}
 
 	public function testAFlushSendsOneBatchHintPerTablePerUser(): void {
 		$queue = $this->queue();
-		(new CollectionHint($this->audience(['anna'])))->flush($queue, 'or', [['register' => 3, 'schema' => 8], ['register' => 4, 'schema' => 9]]);
+		(new CollectionHint($this->audience(['anna']), 'or'))->flush($queue, [['register' => 3, 'schema' => 8], ['register' => 4, 'schema' => 9]]);
 		$this->assertSame(
 			[
 				['notify_custom', ['user' => 'anna', 'message' => 'or-3-8', 'body' => ['action' => 'batch', 'register' => 3, 'schema' => 8]]],
@@ -105,7 +104,7 @@ class CollectionHintDirectTest extends TestCase {
 
 	public function testAFlushWithoutAnAudienceSendsTheUserlessHint(): void {
 		$queue = $this->queue();
-		(new CollectionHint())->flush($queue, 'or', [['register' => 3, 'schema' => 8]]);
+		(new CollectionHint(null, 'or'))->flush($queue, [['register' => 3, 'schema' => 8]]);
 		$this->assertSame(
 			[['notify_custom', ['message' => 'or-3-8', 'body' => ['action' => 'batch', 'register' => 3, 'schema' => 8]]]],
 			$queue->pushed
