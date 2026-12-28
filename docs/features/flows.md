@@ -1057,6 +1057,30 @@ way out, fails with "Flow did not settle within 1000 transitions". A run left in
 failed by the reaper, not restarted, because restarting would repeat its side
 effects. A run still `queued` after 24 hours is expired as `failed`.
 
+### Quiet runs: a resync that tells no one
+
+A resync or a backfill rewrites objects that already exist elsewhere. Without
+care, every write announces itself: a resync of thousands of cases would send a
+notification for each assignee, fire every webhook and could echo each change
+back to the system it came from. A flow can declare that its writes are quiet:
+
+- for every run, with `"suppressEvents": true` on its trigger step's config;
+- for one run, with `"context": {"suppressEvents": true}` on `POST /api/flows/{id}/run`.
+
+The run carries the declaration on its token, so the sub-flows it starts and the
+later slices of a paused run are quiet too. A regular hourly sync usually leaves
+it off, so people still hear about what changed.
+
+While a step of a quiet run executes, every object event it causes is marked
+quiet (`isQuiet()`), also when the event is deferred to a background job.
+
+| Skipped for a quiet write | Still runs |
+|---|---|
+| schema notifications (`x-openregister-notifications`) | audit trail |
+| the activity stream | search index and caches |
+| webhooks | metrics and follows |
+| flows triggered by object events | lifecycle records and listeners that derive data |
+
 ### Why a half-wired flow saves but will not run
 
 A node with no outgoing edge, that is not an end node and is not marked

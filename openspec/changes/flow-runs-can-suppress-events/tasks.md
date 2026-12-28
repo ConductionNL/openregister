@@ -5,4 +5,4 @@
 - [x] 3. Run flag: trigger config + run context, carried on the token, applied by the step dispatcher
 - [x] 4. Deferred event job carries the flag
 - [x] 5. Notification, activity, webhook and flow-trigger listeners skip quiet events
-- [ ] 6. Tests; docs
+- [x] 6. Tests; docs
