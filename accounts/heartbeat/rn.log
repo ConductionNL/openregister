@@ -1037,3 +1037,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 2026-12-28T14:55:28Z rn-2 end ConductionNL/dossiq#10353 slices: 17 unmarked scenarios named in dossiq#10865, #10866, #10868, #10869
 - 2026-12-28T14:55:28Z rn-2 run-end 30m reason:context-full stories:ConductionNL/dossiq#10353
+2026-12-28T14:57:17Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T15:02:39Z rn-4 end none: priority PR openregister#20082 approval blocked by auto mode; review queue empty; no own PR needs action
+- 2026-12-28T15:02:39Z rn-4 run-end 20m reason:other: approval of workflow-sync PR denied by the session safety check, queue empty, assigned refactor stories already worked by siblings stories:none
