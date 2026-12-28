@@ -2088,12 +2088,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	): array {
 		if (is_int($query) === true) {
 			$page = new ListQuery(limit: $query, offset: self::positionalOffset(rbac: $_rbac, offset: $offset));
-			return $this->slugMatches(slug: $slug, page: new SchemaPage(query: $page, multitenancy: $positionalTenancy));
+			return $this->slugMatches(slug: $slug, query: $page, multitenancy: $positionalTenancy);
 		}
 
-		$page = new SchemaPage(query: ($query ?? new ListQuery(limit: $limit, offset: $offset)), multitenancy: $_multitenancy);
-
-		return $this->slugMatches(slug: $slug, page: $page);
+		return $this->slugMatches(slug: $slug, query: ($query ?? new ListQuery(limit: $limit, offset: $offset)), multitenancy: $_multitenancy);
 	}//end findBySlug()
 
 	/**
@@ -2117,15 +2115,17 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	/**
 	 * The schemas with this slug on the query's page; on an empty first page, the ones renamed away from it.
 	 *
-	 * @param string     $slug The slug to search for.
-	 * @param SchemaPage $page The page (its limit and offset) and whether the organisation filter applies.
+	 * @param string    $slug         The slug to search for.
+	 * @param ListQuery $query        The page: its limit and offset.
+	 * @param bool      $multitenancy Whether the organisation filter applies.
 	 *
 	 * @return list<Schema>
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
-	private function slugMatches(string $slug, SchemaPage $page): array {
+	private function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
 		$this->readTrace()->record(method: 'findBySlug');
+		$page = new SchemaPage(query: $query, multitenancy: $multitenancy);
 
 		$qb = $this->exactSlugQuery(slug: $slug);
 		$this->filterByOrganisation(qb: $qb, multitenancy: $page->multitenancy);
