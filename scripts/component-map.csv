@@ -4035,6 +4035,7 @@ Service/Survey/SurveyAnswerRefusedException.php,,Service,,,,,Processes
 Service/Survey/SurveyAnswerVisit.php,,Service,,,,,Processes
 Service/Survey/SurveyAnswering.php,,Service,,,,,Processes
 Service/Survey/SurveyInvitationRequest.php,,Service,,,,,Processes
+Service/Survey/SurveySubject.php,,Service,,,,,Processes
 Service/Survey/SurveyInvitations.php,,Service,,,,,Processes
 Service/Survivorship/SourceRecordResolver.php,170,Service,Service,Service/Survivorship/SourceRecordResolver.php,0,,Core
 Service/Survivorship/SurvivorshipAnnotationValidator.php,140,Service,Service,Service/Survivorship/SurvivorshipAnnotationValidator.php,0,,Core
