@@ -63,7 +63,7 @@ class Version1Date20250904170000 extends SimpleMigrationStep {
 
 			// Basic single-column indexes only: composite indexes hit key length limits.
 			foreach (['schema', 'register'] as $column) {
-				$this->addSingleIndex(schema: $schema, output: $output, column: $column);
+				$this->addSingleIndex(output: $output, target: ['schema' => $schema, 'column' => $column]);
 			}
 
 			$output->info(message: 'ℹ️  Composite indexes skipped due to MySQL key length limitations with UTF8MB4');
@@ -86,14 +86,16 @@ class Version1Date20250904170000 extends SimpleMigrationStep {
 	 * Add the single-column index `idx_<column>_only` on the objects table when the column
 	 * is there and the index is not; a failure is reported, not thrown.
 	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 * @param string         $column The column to index.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The schema (`schema`) and the column to index (`column`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, column: string} $target
 	 *
 	 * @return void
 	 */
-	private function addSingleIndex(ISchemaWrapper $schema, IOutput $output, string $column): void {
-		$table = $schema->getTable('openregister_objects');
+	private function addSingleIndex(IOutput $output, array $target): void {
+		$column = $target['column'];
+		$table  = $target['schema']->getTable('openregister_objects');
 		$index = 'idx_' . $column . '_only';
 		if ($table->hasIndex($index) === true || $table->hasColumn($column) === false) {
 			return;
