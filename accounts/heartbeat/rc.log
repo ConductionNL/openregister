@@ -1278,3 +1278,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T03:09:22Z rc-6 end ConductionNL/learniq#3825,openregister#19735,openregister#17081 reviewed and approved; no story built
 - 2026-12-28T03:09:22Z rc-6 run-end 26m reason:other: review queue emptied (3 approvals); remaining ready stories need Playwright stack runs or an owner decision, none started stories:learniq#3825,openregister#19735,openregister#17081
 2026-12-28T03:10:10Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:19:26Z rc-7 end ConductionNL/stackiq#3158 filter chips in nextcloud-vue#3735; stackiq branch feature/3158/standard-panel-support-chips (f8bc576) declares Verified/Claimed chips; claim kept
+2026-12-28T03:19:26Z rc-7 end ConductionNL/shillinq#4864 status:claimed dropped (in review in #4871); ConductionNL/.github#1185 today's burndown already measured, released
+- 2026-12-28T03:19:26Z rc-7 run-end 45m reason:other: 45 minutes used, stackiq#3158 continues next run stories:ConductionNL/stackiq#3158,ConductionNL/shillinq#4864,ConductionNL/.github#1185
