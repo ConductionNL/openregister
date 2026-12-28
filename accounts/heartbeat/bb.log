@@ -1223,3 +1223,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:04:37Z bb-7 end ConductionNL/openregister#17011 PR #19656 (AvgRetentionService reads the clock refusal through the new Core contract RetentionClockRefusalInterface; RetentionClockService leaves Core's exposed files); reviews APPROVE dossiq#10728 #10729 #10737, openregister#19625 #19624 #19617 #19654, launchpad#4979, promotion dossiq#10170; next slice (Db/TranslationMapper binding) scoped on the story
 - 2026-12-28T02:04:37Z bb-7 run-end 41m reason:other: review queue empty, one #17011 slice done, next slice scoped with too few minutes left to build it; claim kept stories:ConductionNL/openregister#17011
+2026-12-28T02:14:08Z bb-4 end ConductionNL/openregister#17011 ViewAlert slice duplicated by PR 19651, not pushed
+2026-12-28T02:14:08Z bb-4 run-end 33m reason:other: review queue empty, slice already built by a sibling, no time for another stories:ConductionNL/openregister#17011
