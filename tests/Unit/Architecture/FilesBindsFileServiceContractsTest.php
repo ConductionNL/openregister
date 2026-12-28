@@ -119,9 +119,9 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 	 */
 	public function testConfigurationBindsNothingToTheFileService(): void {
 		foreach ([...self::CONTRACTS, ObjectFilesInterface::class] as $contract) {
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 
-		$this->assertNotContains(FileService::class, ContractBindings::BINDINGS);
+		$this->assertNotContains(FileService::class, ContractBindings::bindings());
 	}//end testConfigurationBindsNothingToTheFileService()
 }//end class

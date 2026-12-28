@@ -72,6 +72,13 @@ class DeclaredDateCalendars {
 	public const SCHEMA_KEY_PREFIX = 'openregister-schema-';
 
 	/**
+	 * Reads a generated VEVENT as a search result; stateless, so built here.
+	 *
+	 * @var VeventSearchShape
+	 */
+	private readonly VeventSearchShape $shape;
+
+	/**
 	 * Constructor.
 	 *
 	 * Nextcloud builds every calendar provider on every calendar listing
@@ -84,7 +91,6 @@ class DeclaredDateCalendars {
 	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
 	 * @param SavedViewsInterface             $views       The saved views, through the Search port.
 	 * @param IUserManager                    $userManager The user a principal names.
-	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
@@ -94,9 +100,9 @@ class DeclaredDateCalendars {
 		private readonly NamedUserScopeInterface $userScope,
 		private readonly SavedViewsInterface $views,
 		private readonly IUserManager $userManager,
-		private readonly VeventSearchShape $shape,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->shape = new VeventSearchShape();
 	}//end __construct()
 
 	/**
