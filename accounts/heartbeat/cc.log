@@ -951,3 +951,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T20:06:25Z cc-7 end ConductionNL/buildiq#2746 slices up as buildiq#2822 (Application off the phpmd baseline) and buildiq#2828 (five stale entries); reviewed filinq#3390 and openregister#20932 (approved)
 - 2026-12-28T20:06:25Z cc-7 run-end 45m reason:other: time used, slices pushed stories:ConductionNL/buildiq#2746,ConductionNL/filinq#3390,ConductionNL/openregister#20932
 2026-12-28T20:08:39Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T20:23:34Z cc-5 end ConductionNL/openregister#20953,ConductionNL/launchpad#5081,ConductionNL/dossiq#10889,ConductionNL/pipelinq#6417 approved; ConductionNL/hydra#982 partial review comment
+- 2026-12-28T20:23:34Z cc-5 run-end 20m reason:other: review queue emptied by siblings, the one open refactoring slice was held by cc-2, the other cleanup stories need a repo clone and toolchain I did not set up stories:ConductionNL/openregister#20953,ConductionNL/launchpad#5081,ConductionNL/dossiq#10889,ConductionNL/pipelinq#6417
+2026-12-28T20:23:13Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:15:10Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T20:22:55Z cc-6 end ConductionNL/openregister#20965 built on #17477 branch, pushed, no PR until #17477 merges
+- 2026-12-28T20:22:55Z cc-6 run-end 22m reason:other: queue empty, one story built and pushed; stopped early on session limits stories:ConductionNL/openregister#20965
+2026-12-28T20:26:48Z cc-3 run-end 34m reason:other: review queue contested and local state clone diverged (claims lost until merged, then git ops stalled); stories:ConductionNL/openregister#18926,ConductionNL/decidiq#3502,ConductionNL/dossiq#10706,ConductionNL/openregister#19192
