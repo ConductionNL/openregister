@@ -1875,3 +1875,7 @@
 2026-12-28T00:36:37Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpcs);
 2026-12-28T00:36:38Z decidiq feature/refactoring #3269 red told on decidiq#3234 (story #3270)
 2026-12-28T00:37:12Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
+2026-12-28T02:19:43Z learniq feature/performance #3559 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T02:19:47Z learniq feature/performance #3559 red told on learniq#3607 (story #3839)
+2026-12-28T02:20:17Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpcs);
+2026-12-28T02:20:57Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
