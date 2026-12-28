@@ -478,3 +478,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T13:49:27Z cb-8 end ConductionNL/portaliq#5544 PR #5763 (e2e + trace lines, Refs); dark renders show a light page ground from the site's hard-coded tokens; tokensDark branch pushed (281941d0, no PR yet); priority reviews all held by siblings
 - 2026-12-28T13:49:27Z cb-8 run-end 45m reason:other: time used stories:ConductionNL/portaliq#5544
 2026-12-28T13:50:51Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:52:31Z cb-7 end ConductionNL/portaliq#5544 rendered account light/dark: scheme stored and body attribute set, but the theme set has no dark variant; next is thematiq dark tokens
+- 2026-12-28T13:52:31Z cb-7 run-end 38m reason:other: lock-race delays at the start, then the story continued and the claim kept stories:ConductionNL/portaliq#5544,ConductionNL/opencatalogi#4074,ConductionNL/workspace-demo#392
+2026-12-28T13:49:27Z cb-8 end ConductionNL/portaliq#5544 PR #5763 (e2e + trace lines, Refs); dark renders show a light page ground from the site's hard-coded tokens; tokensDark branch pushed (281941d0, no PR yet); priority reviews all held by siblings
+- 2026-12-28T13:49:27Z cb-8 run-end 45m reason:other: time used stories:ConductionNL/portaliq#5544
+2026-12-28T13:50:51Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:58:24Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:01:59Z cb-2 end ConductionNL/portaliq#5104 ticked 9b, PR portaliq#5765
+- 2026-12-28T14:01:59Z cb-2 run-end 10m reason:other: priority PRs and review queue had nothing for cb; only a small docs slice on portaliq#5104 was done stories:ConductionNL/portaliq#5104
