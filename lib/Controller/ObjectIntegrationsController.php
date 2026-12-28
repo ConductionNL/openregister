@@ -16,7 +16,7 @@
  * method, and translates exceptions into HTTP shapes:
  *
  *   - `NotImplementedException`           -> 501 (per AD-22 / QueryTimeContract)
- *   - `ProviderUnavailableException`      -> 503 with `details.cause` payload
+ *   - `ProviderUnavailableException`      -> 403 for cause provider-auth, else 503, with `details.cause` payload
  *   - unknown integration id               -> 404
  *   - any other Throwable                  -> 500 with a generic message
  *
@@ -44,13 +44,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\IntegrationFailureResponses;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotImplementedException;
-use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
 use OCA\OpenRegister\Service\Integration\IdempotencyConflictException;
@@ -59,7 +59,6 @@ use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker;
 use OCA\OpenRegister\Service\Integration\PaginatedResults;
-use OCA\OpenRegister\Service\Integration\QueryTimeContract;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
@@ -153,9 +152,17 @@ class ObjectIntegrationsController extends Controller {
 		$this->visibility = $services->access->visibility;
 		$this->permissions = $services->access->permissions;
 		$this->logger = $services->logger;
+		$this->failures = new IntegrationFailureResponses(registry: $this->registry, logger: $this->logger);
 		$this->idempotency = $services->idempotency;
 		$this->lookup = new RelationsObjectLookup(objects: $services->domain->objectService);
 	}//end __construct()
+
+	/**
+	 * Turns a provider call that threw into its response.
+	 *
+	 * @var IntegrationFailureResponses
+	 */
+	private readonly IntegrationFailureResponses $failures;
 
 	/**
 	 * The object the access guard last resolved, for the caller that needs it.
@@ -297,28 +304,6 @@ class ObjectIntegrationsController extends Controller {
 	}//end guardedRef()
 
 	/**
-	 * The object the access guards resolve, as the route names it.
-	 *
-	 * @param ObjectIntegrationRoute $route The route of the action.
-	 *
-	 * @return ObjectLinkRoute Register, schema and object id from the route.
-	 */
-	private function linkOf(ObjectIntegrationRoute $route): ObjectLinkRoute {
-		return new ObjectLinkRoute(register: $route->register, schema: $route->schema, id: $route->id);
-	}//end linkOf()
-
-	/**
-	 * Whether a provider failure means "no such linked thing" (an exception carrying code 404).
-	 *
-	 * @param \Throwable $exception The failure.
-	 *
-	 * @return bool True for a not-found.
-	 */
-	private static function isNotFound(\Throwable $exception): bool {
-		return $exception instanceof \Exception && $exception->getCode() === Http::STATUS_NOT_FOUND;
-	}//end isNotFound()
-
-	/**
 	 * GET /api/objects/{register}/{schema}/{id}/integrations/{integrationId}
 	 *
 	 * Lists every linked thing the named integration exposes for the
@@ -366,7 +351,7 @@ class ObjectIntegrationsController extends Controller {
 			return new JSONResponse(PaginatedResults::envelope([]));
 		}
 
-		return $this->guardObjectAccess(route: $this->linkOf(route: $route)) ?? $this->dispatch(
+		return $this->guardObjectAccess(route: $route->link()) ?? $this->dispatch(
 			integrationId: $route->integrationId,
 			callback: fn ($provider) => $this->listed(route: $route, provider: $provider)
 		);
@@ -464,7 +449,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function showing(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
-		return $this->guardObjectAccess(route: $this->linkOf(route: $route)) ?? $this->dispatch(
+		return $this->guardObjectAccess(route: $route->link()) ?? $this->dispatch(
 			integrationId: $route->integrationId,
 			callback: fn ($provider) => (new IntegrationProviderInvoker())->get($provider, $this->guardedRef(route: $route), $entityId)
 		);
@@ -501,7 +486,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function creating(ObjectIntegrationRoute $route): JSONResponse {
-		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->createOnce(
+		return $this->guardObjectUpdate(route: $route->link()) ?? $this->createOnce(
 			integrationId: $route->integrationId,
 			object: $this->guardedRef(route: $route)
 		);
@@ -580,7 +565,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function updating(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
-		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->dispatch(
+		return $this->guardObjectUpdate(route: $route->link()) ?? $this->dispatch(
 			integrationId: $route->integrationId,
 			callback: fn ($provider) => (new IntegrationProviderInvoker())->update(
 				$provider,
@@ -623,7 +608,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function destroying(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
-		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->dispatchDelete(
+		return $this->guardObjectUpdate(route: $route->link()) ?? $this->dispatchDelete(
 			integrationId: $route->integrationId,
 			callback: fn ($provider) => (new IntegrationProviderInvoker())->delete($provider, $this->guardedRef(route: $route), $entityId)
 		);
@@ -633,7 +618,7 @@ class ObjectIntegrationsController extends Controller {
 	 * Dispatch a delete: 204 when the provider deleted, the failure's status otherwise.
 	 *
 	 * Unlike dispatch(), an invalid argument is not a 400 here: every failure
-	 * is answered by respondThrown(), as the delete endpoint always has.
+	 * is answered by IntegrationFailureResponses::respond(), as the delete endpoint always has.
 	 *
 	 * @param string   $integrationId Integration id.
 	 * @param callable $callback      Function that receives the resolved provider and deletes.
@@ -645,7 +630,7 @@ class ObjectIntegrationsController extends Controller {
 			$callback($this->resolveProvider(integrationId: $integrationId));
 			return new JSONResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (\Throwable $e) {
-			return $this->respondThrown(exception: $e, integrationId: $integrationId);
+			return $this->failures->respond(exception: $e, integrationId: $integrationId);
 		}
 	}//end dispatchDelete()
 
@@ -686,30 +671,9 @@ class ObjectIntegrationsController extends Controller {
 		} catch (IdempotencyConflictException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
-			return $this->respondThrown(exception: $e, integrationId: $integrationId);
+			return $this->failures->respond(exception: $e, integrationId: $integrationId);
 		}
 	}//end dispatch()
-
-	/**
-	 * A provider call that threw, as its response: 501 or 404 for an unsupported or unknown
-	 * integration, 403 for a provider refusal, 503 for an unavailable provider, 404 or 500 for any other failure.
-	 *
-	 * @param \Throwable $exception     The failure.
-	 * @param string     $integrationId Integration id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function respondThrown(\Throwable $exception, string $integrationId): JSONResponse {
-		if ($exception instanceof NotImplementedException) {
-			return $this->respondNotImplemented(exception: $exception, integrationId: $integrationId);
-		}
-
-		if ($exception instanceof ProviderUnavailableException) {
-			return $this->respondUnavailable(exception: $exception);
-		}
-
-		return $this->respondFailure(exception: $exception, integrationId: $integrationId);
-	}//end respondThrown()
 
 	/**
 	 * Resolve the named integration or throw an HttpException-ish
@@ -740,110 +704,6 @@ class ObjectIntegrationsController extends Controller {
 
 		return $provider;
 	}//end resolveProvider()
-
-	/**
-	 * Translate `NotImplementedException` to the 501 envelope shape
-	 * documented in QueryTimeContract::buildHttpBody().
-	 *
-	 * @param NotImplementedException $exception Exception.
-	 * @param string $integrationId Integration id.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) QueryTimeContract is a final utility/value
-	 *   class with only static constants and a static factory method; it has no
-	 *   instance state and is not registered in the DI container, so injection
-	 *   would require a needless wrapper class.
-	 */
-	private function respondNotImplemented(NotImplementedException $exception, string $integrationId): JSONResponse {
-		$registered = $this->registry->get($integrationId);
-		if ($registered === null) {
-			// "Integration not registered" semantically belongs to 404
-			// rather than 501. The QueryTimeContract envelope is only
-			// the right shape when the integration EXISTS but doesn't
-			// support the requested operation.
-			return new JSONResponse(
-				['message' => $exception->getMessage()],
-				Http::STATUS_NOT_FOUND
-			);
-		}
-
-		return new JSONResponse(
-			QueryTimeContract::buildHttpBody($exception, $integrationId),
-			QueryTimeContract::HTTP_NOT_IMPLEMENTED
-		);
-	}//end respondNotImplemented()
-
-	/**
-	 * Translate `ProviderUnavailableException` to its envelope carrying the
-	 * documented cause payload (AD-23): 403 when the provider refused the
-	 * caller (cause `provider-auth`, the upstream answered 401 or 403), so
-	 * "you may not see this" stays apart from "the service is down"; 503
-	 * for every other cause.
-	 *
-	 * @param ProviderUnavailableException $exception Exception.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
-	 */
-	private function respondUnavailable(ProviderUnavailableException $exception): JSONResponse {
-		$status = Http::STATUS_SERVICE_UNAVAILABLE;
-		if ($exception->getCause() === ProviderUnavailableException::CAUSE_PROVIDER_AUTH) {
-			$status = Http::STATUS_FORBIDDEN;
-		}
-
-		return new JSONResponse(
-			[
-				'message' => $exception->getMessage(),
-				'code' => $status,
-				'details' => $exception->getDetails(),
-			],
-			$status
-		);
-	}//end respondUnavailable()
-
-	/**
-	 * A provider failure as a response: 404 for a linked thing that is not found, 500 otherwise.
-	 *
-	 * @param \Throwable $exception Exception.
-	 * @param string $integrationId Integration id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function respondFailure(\Throwable $exception, string $integrationId): JSONResponse {
-		if (self::isNotFound(exception: $exception) === true) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		return $this->respondInternalError(exception: $exception, integrationId: $integrationId);
-	}//end respondFailure()
-
-	/**
-	 * Translate any other throwable to a generic 500.
-	 *
-	 * Per ADR-005 the real exception is logged server-side; the
-	 * client gets a static message.
-	 *
-	 * @param \Throwable $exception Exception.
-	 * @param string $integrationId Integration id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function respondInternalError(\Throwable $exception, string $integrationId): JSONResponse {
-		if ($exception->getCode() === Http::STATUS_NOT_FOUND) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		$this->logger->error(
-			sprintf('[ObjectIntegrationsController] dispatch failed for %s', $integrationId),
-			['exception' => $exception]
-		);
-		return new JSONResponse(
-			['message' => 'Integration call failed'],
-			Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end respondInternalError()
 
 	/**
 	 * Collect filter / pagination params from the request.

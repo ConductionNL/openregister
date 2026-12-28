@@ -3462,6 +3462,7 @@ components:
       - ".*/lib/Controller/Support/FlowLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/FormLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/HandoffControllerServices[.]php"
+      - ".*/lib/Controller/Support/IntegrationFailureResponses[.]php"
       - ".*/lib/Controller/Support/IntegrationsControllerServices[.]php"
       - ".*/lib/Controller/Support/LinkRemoval[.]php"
       - ".*/lib/Controller/Support/LinkedEntityControllerServices[.]php"
