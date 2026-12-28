@@ -76,6 +76,20 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#1.1
  */
 class Version1Date20260706100000 extends SimpleMigrationStep {
+
+	/**
+	 * The warning when an empty dbtableprefix keeps the sidecar from being created.
+	 */
+	private const EMPTY_PREFIX_WARNING = 'Skipping pgvector ANN sidecar table: empty dbtableprefix would expose the '
+		. 'vector-typed table to Doctrine schema introspection. Vector search stays '
+		. 'on the PHP fallback.';
+
+	/**
+	 * The warning when pgvector is missing and cannot be created; %s is the database's error.
+	 */
+	private const EXTENSION_MISSING_WARNING = 'pgvector extension is not installed and could not be created ('
+		. '%s). Skipping ANN sidecar table; vector search stays on the PHP fallback. '
+		. 'Run CREATE EXTENSION vector; as a superuser and re-run this migration to enable it.';
 	/**
 	 * Fallback embedding dimension when no model is configured and no rows exist.
 	 */
@@ -117,36 +131,40 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$platform = $this->connection->getDatabasePlatform();
-
-		if (str_contains(get_class($platform), 'PostgreSQL') === false) {
-			$output->info('Skipping pgvector ANN sidecar table: unsupported database platform (PostgreSQL only)');
-			return;
-		}
-
-		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
-
-		if ($prefix === '') {
-			// With an empty table prefix Nextcloud's migration filter matches
-			// every table, so the sidecar cannot be hidden from Doctrine
-			// introspection (whose type system does not know `vector`).
-			$output->warning(
-				'Skipping pgvector ANN sidecar table: empty dbtableprefix would expose the '
-				. 'vector-typed table to Doctrine schema introspection. Vector search stays '
-				. 'on the PHP fallback.'
-			);
-			return;
-		}
-
-		if ($this->ensureVectorExtension(output: $output) === false) {
+		$prefix = $this->sidecarPrefix(output: $output);
+		if ($prefix === null || $this->ensureVectorExtension(output: $output) === false) {
 			return;
 		}
 
 		$dimension = $this->resolveConfiguredDimension();
-
 		$this->createSidecarTable(output: $output, table: ['prefix' => $prefix, 'dimension' => $dimension]);
 		$this->createHnswIndex(output: $output);
 	}//end postSchemaChange()
+
+	/**
+	 * The table prefix for the sidecar, or null when this database cannot carry it (written to the output).
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return string|null The prefix, or null on a non-PostgreSQL platform or an empty prefix.
+	 */
+	private function sidecarPrefix(IOutput $output): ?string {
+		if (str_contains(get_class($this->connection->getDatabasePlatform()), 'PostgreSQL') === false) {
+			$output->info('Skipping pgvector ANN sidecar table: unsupported database platform (PostgreSQL only)');
+			return null;
+		}
+
+		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
+		if ($prefix === '') {
+			// With an empty table prefix Nextcloud's migration filter matches
+			// every table, so the sidecar cannot be hidden from Doctrine
+			// introspection (whose type system does not know `vector`).
+			$output->warning(self::EMPTY_PREFIX_WARNING);
+			return null;
+		}
+
+		return $prefix;
+	}//end sidecarPrefix()
 
 	/**
 	 * Create the pgvector extension when missing, tolerating privilege failures.
@@ -166,26 +184,28 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 			return true;
 		} catch (Exception $e) {
 			// Creation failed (usually privileges); check whether it already exists.
-			try {
-				$result = $this->connection->executeQuery(
-					"SELECT 1 FROM pg_extension WHERE extname = 'vector'"
-				);
-				if ($result->fetchOne() !== false) {
-					return true;
-				}
-			} catch (Exception $inner) {
-				// Fall through to the warning below.
+			if ($this->vectorExtensionInstalled() === true) {
+				return true;
 			}
 
-			$output->warning(
-				'pgvector extension is not installed and could not be created ('
-				. $e->getMessage()
-				. '). Skipping ANN sidecar table; vector search stays on the PHP fallback. '
-				. 'Run CREATE EXTENSION vector; as a superuser and re-run this migration to enable it.'
-			);
+			$output->warning(sprintf(self::EXTENSION_MISSING_WARNING, $e->getMessage()));
 			return false;
-		}//end try
+		}
 	}//end ensureVectorExtension()
+
+	/**
+	 * Whether pgvector is installed already; a failed check counts as no.
+	 *
+	 * @return bool True when pg_extension lists `vector`.
+	 */
+	private function vectorExtensionInstalled(): bool {
+		try {
+			$result = $this->connection->executeQuery("SELECT 1 FROM pg_extension WHERE extname = 'vector'");
+			return $result->fetchOne() !== false;
+		} catch (Exception $inner) {
+			return false;
+		}
+	}//end vectorExtensionInstalled()
 
 	/**
 	 * Resolve the pgvector dimension from the configured embedding model.
