@@ -1508,3 +1508,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T19:56:18Z rc-8 run-end 41m reason:other: the earlier run-end line at 19:41Z was written about 20 minutes early by mistake; this one is the real end, near the 45-minute mark stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5604,ConductionNL/shillinq#4222
 - 2026-12-28T20:17:34Z rc-4 end ConductionNL/dossiq#10867 PR dossiq#10888 up; slices dossiq#10891, #10892 into feature/test-coverage; approved buildiq#2828, openregister#20954, #20953
 - 2026-12-28T20:17:34Z rc-4 run-end 28m reason:other: review queue read and state-branch fetches timing out after three reviews and three PRs stories:ConductionNL/dossiq#10867,ConductionNL/dossiq#10354
+2026-12-28T20:16:35Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
