@@ -199,3 +199,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T01:56:14Z cb-7 end ConductionNL/launchpad#4810 three slices: PRs #4977 (KioskService), #4978 (ManifestController), #4979 (FirstPaintShell); DashboardTreeService plan posted
 - 2026-12-28T01:56:14Z cb-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#16977,ConductionNL/launchpad#4810,ConductionNL/.github#1178 reviews:decidiq#3476,openregister#19608,hermiq#2869,dossiq#10733
 - 2026-12-28T02:00:41Z cb-3 run-end 14m reason:other: stopped after five coverage slices (hermiq#2873, #2874, #2876, #2877, #2878 and DataUseGate); the session's action check refused many combined git/gh calls and slowed the run stories:ConductionNL/hermiq#2604,ConductionNL/integriq#5461
+2026-12-28T02:05:12Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
