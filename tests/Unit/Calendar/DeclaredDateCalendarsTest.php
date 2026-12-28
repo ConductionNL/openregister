@@ -33,7 +33,9 @@ use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -486,9 +488,10 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$scope = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
 		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
@@ -520,9 +523,10 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 		$scope = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
 		$this->assertSame(
