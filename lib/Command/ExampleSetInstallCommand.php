@@ -33,12 +33,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -47,39 +47,6 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
  */
 class ExampleSetInstallCommand extends Command {
-
-	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'check' => [
-			InputOption::VALUE_NONE,
-			'Validate every object against its schema; writes no account, group or object '
-				.'(a missing required register is still imported, and a missing cast organisation created)',
-		],
-		'adopt' => [
-			(InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY),
-			'An existing account id the set may use although it did not create it; remove leaves it in place',
-		],
-		'refresh' => [
-			InputOption::VALUE_NONE,
-			'Rewrite every object the set declares and already holds to its current values '
-				.'(dates against today, cast, lookups); objects the set did not write are left alone, '
-				.'and accounts, groups, memberships and sub-admins are not touched',
-		],
-		'daily' => [
-			InputOption::VALUE_NONE,
-			'Also refresh the set once a day from now on, so its dates follow the day it is viewed (a demo instance)',
-		],
-		'no-daily' => [
-			InputOption::VALUE_NONE,
-			'Stop the daily refresh of the set',
-		],
-		'password-from-env' => [
-			InputOption::VALUE_NONE,
-			'Use the environment variable OC_PASS as the password of every new account instead of making one each',
-		],
-	];
 
 	/**
 	 * Exit code when something did not arrive.
@@ -113,9 +80,7 @@ class ExampleSetInstallCommand extends Command {
 		$this->setName(name: 'openregister:example-set:install')
 			->setDescription(description: 'Install a story example set across every enabled app, for a demo or test instance')
 			->addArgument(name: 'set', mode: InputArgument::REQUIRED, description: 'The set id; openregister:example-set:list shows them');
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/example-set-install-options.json');
 	}//end configure()
 
 	/**
