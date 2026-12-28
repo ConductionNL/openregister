@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the document JsonReportWriter writes: its keys, its version and what a section carries.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
 final class JsonReportWriterTest extends TestCase {
 
 	/**

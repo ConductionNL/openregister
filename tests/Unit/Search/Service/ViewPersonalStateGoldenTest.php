@@ -38,6 +38,8 @@ use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\UserMigration\IExportDestination;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -45,19 +47,18 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * REQ-PUM-001 and REQ-PUM-002, for the views section.
- *
- * @covers \OCA\OpenRegister\Search\Service\ViewPersonalState
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
- * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewPersonalState::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\RegisterReferences::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
 final class ViewPersonalStateGoldenTest extends TestCase {
 
 	/**

@@ -21,15 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use FilesystemIterator;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * @coversNothing
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
+#[CoversNothing]
 class DatabaseOnlySearchTest extends TestCase {
 
 	/**

@@ -22,12 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
 class AggregateReportEnvelopeTest extends TestCase {
 
 	public function testSingleMetricGroupsBecomeRowsNamedByFieldAndMetric(): void {

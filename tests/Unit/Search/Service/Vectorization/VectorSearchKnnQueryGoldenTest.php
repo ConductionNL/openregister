@@ -21,6 +21,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,13 +32,12 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion;
 /**
  * Pins the exact SQL, parameters and types of every filter combination,
  * the result rows, and the hybrid envelope built from them.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
 final class VectorSearchKnnQueryGoldenTest extends TestCase {
 
 	/**
