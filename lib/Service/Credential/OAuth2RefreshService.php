@@ -42,18 +42,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Refreshes and rotates OAuth2 token sets on behalf of the broker.
  *
- * The token request itself, and the classification of its failures, live in
- * {@see OAuth2RefreshExchange}; this class owns the lock, the custody write and
- * the relink bookkeeping around it.
+ * This class decides when a refresh is due and owns the per-credential lock. The
+ * rotation itself (the token request, the custody write and the relink
+ * bookkeeping) is {@see OAuth2TokenRotation}'s.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) One static call, to a named constructor:
- * {@see OAuth2TokenSet} decodes a stored document and has no instance to call.
+ * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
  */
 class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	/**
@@ -86,38 +84,17 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	public const BLOCKING_STATUSES = ['relink_needed', 'disabled'];
 
 	/**
-	 * Reads the stored token set and writes a rotated one back.
-	 *
-	 * @var OAuth2TokenSetCustody
-	 */
-	private readonly OAuth2TokenSetCustody $custody;
-
-	/**
-	 * Moves a credential whose grant is gone to relink_needed and announces it.
-	 *
-	 * @var CredentialRelinkMarker
-	 */
-	private readonly CredentialRelinkMarker $relink;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param OAuth2RefreshStores $stores The token-set store and the credential object store.
-	 * @param CredentialLock      $lock   Excludes a second concurrent rotation of one credential.
-	 * @param OAuth2RefreshSteps  $steps  The refresh exchange and the relink notifier.
-	 * @param LoggerInterface     $logger Secret-free diagnostics.
+	 * @param OAuth2TokenRotation $rotation Spends the refresh token and keeps the rotated set; holds the custody.
+	 * @param CredentialLock      $lock     Excludes a second concurrent rotation of one credential.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OAuth2RefreshStores $stores,
+		private readonly OAuth2TokenRotation $rotation,
 		private readonly CredentialLock $lock,
-		private readonly OAuth2RefreshSteps $steps,
-		private readonly LoggerInterface $logger,
 	) {
-		$mirror        = new CredentialMetadataMirror(objectService: $stores->objectService, logger: $logger);
-		$this->custody = new OAuth2TokenSetCustody(credentialStore: $stores->credentialStore, mirror: $mirror);
-		$this->relink  = new CredentialRelinkMarker(mirror: $mirror, notifier: $steps->relinkNotifier);
 	}//end __construct()
 
 	/**
@@ -226,7 +203,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-oauth2-token-set-is-stored-as-one-opaque-secret-in-the-custody-leaf
 	 */
 	public function storedSet(string $credentialId, string $scope): OAuth2TokenSet {
-		return $this->custody->storedSet(credentialId: $credentialId, scope: $scope);
+		return $this->rotation->custody->storedSet(credentialId: $credentialId, scope: $scope);
 	}//end storedSet()
 
 	/**
@@ -249,7 +226,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
 	 */
 	public function persist(TokenSetAddress $address, OAuth2TokenSet $set): void {
-		$this->custody->persist(address: $address, set: $set);
+		$this->rotation->custody->persist(address: $address, set: $set);
 	}//end persist()
 
 	/**
@@ -314,80 +291,12 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 */
 	private function rotateLocked(OAuth2RefreshTarget $target, OAuth2TokenSet $current): OAuth2TokenSet {
 		try {
-			return $this->rotate(target: $target, current: $current);
+			return $this->rotation->rotate(target: $target, current: $current);
 		} finally {
 			$this->lock->release($target->credentialId);
 		}
 	}//end rotateLocked()
 
-	/**
-	 * Exchange the refresh token and store the result.
-	 *
-	 * @param OAuth2RefreshTarget $target The credential being refreshed.
-	 * @param OAuth2TokenSet $current The set being replaced.
-	 *
-	 * @return OAuth2TokenSet The rotated set.
-	 *
-	 * @throws CredentialRelinkRequiredException When the provider says the grant is gone.
-	 * @throws CredentialUpstreamException When the exchange failed for any other reason.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
-	 */
-	private function rotate(OAuth2RefreshTarget $target, OAuth2TokenSet $current): OAuth2TokenSet {
-		$refreshToken = $this->refreshTokenOf(target: $target, current: $current);
-		$response = $this->redeemOrRelink(target: $target, refreshToken: $refreshToken);
-		$rotated = OAuth2TokenSet::fromResponse(
-			response: $response,
-			options: new TokenResponseOptions(requestedScopes: $current->getScopes(), previous: $current)
-		);
-		$this->persist(address: new TokenSetAddress(credentialId: $target->credentialId, scope: $target->scope), set: $rotated);
-
-		return $rotated;
-	}//end rotate()
-
-	/**
-	 * The refresh token to spend, moving a set that has none to `relink_needed`.
-	 *
-	 * @param OAuth2RefreshTarget $target The credential being refreshed.
-	 * @param OAuth2TokenSet $current The set being replaced.
-	 *
-	 * @return string The refresh token.
-	 *
-	 * @throws CredentialRelinkRequiredException When the set carries no refresh token.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
-	 */
-	private function refreshTokenOf(OAuth2RefreshTarget $target, OAuth2TokenSet $current): string {
-		$refreshToken = $current->getRefreshToken();
-		if ($refreshToken === null) {
-			$this->markRelinkNeeded(target: $target, reason: 'no_refresh_token');
-			throw new CredentialRelinkRequiredException(message: 'credential ' . $target->credentialId . ' has no refresh token');
-		}
-
-		return $refreshToken;
-	}//end refreshTokenOf()
-
-	/**
-	 * Spend the refresh token, moving the credential to `relink_needed` when the grant is gone.
-	 *
-	 * @param OAuth2RefreshTarget $target The credential being refreshed.
-	 * @param string $refreshToken The refresh token being spent.
-	 *
-	 * @return array<string, mixed> The decoded token response.
-	 *
-	 * @throws CredentialRelinkRequiredException When the provider answered `invalid_grant`.
-	 * @throws CredentialUpstreamException On any other failure.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
-	 */
-	private function redeemOrRelink(OAuth2RefreshTarget $target, #[\SensitiveParameter] string $refreshToken): array {
-		try {
-			return $this->steps->exchange->redeemFor(target: $target, refreshToken: $refreshToken);
-		} catch (CredentialRelinkRequiredException $grantGone) {
-			$this->markRelinkNeeded(target: $target, reason: OAuth2RefreshExchange::TERMINAL_ERROR);
-			throw $grantGone;
-		}
-	}//end redeemOrRelink()
 
 
 	/**
@@ -407,22 +316,4 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		return $value;
 	}//end nullIfEmpty()
 
-	/**
-	 * Move a credential to `relink_needed`, announce it, and tell its owner.
-	 *
-	 * Best-effort on the announcement side: the caller is already raising a typed
-	 * exception, and a notification backend that is down must not turn a recoverable
-	 * relink into an unhandled error. The status write is what actually matters, and
-	 * it is what makes this happen once rather than on every attempt.
-	 *
-	 * @param OAuth2RefreshTarget $target The credential: its UUID and its serialised data.
-	 * @param string              $reason The provider's OAuth2 error code.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
-	 */
-	private function markRelinkNeeded(OAuth2RefreshTarget $target, string $reason): void {
-		$this->relink->mark(target: $target, reason: $reason);
-	}//end markRelinkNeeded()
 }//end class

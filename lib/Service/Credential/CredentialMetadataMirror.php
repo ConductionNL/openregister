@@ -66,6 +66,8 @@ final class CredentialMetadataMirror {
 	 *
 	 * @throws RuntimeException When no credential with a uuid is stored under it.
 	 * @throws Throwable When the lookup itself fails.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-oauth2-token-set-is-stored-as-one-opaque-secret-in-the-custody-leaf
 	 */
 	public function uuidOf(string $credentialId): string {
 		return (string) $this->stored(credentialId: $credentialId)->getUuid();

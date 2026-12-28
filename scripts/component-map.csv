@@ -2541,6 +2541,7 @@ Service/Credential/OAuth2RefreshService.php,296,Service,Integrations,Integration
 Service/Credential/CredentialMetadataMirror.php,55,Service,Integrations,Integrations/Service/Credential/CredentialMetadataMirror.php,0,,Integrations
 Service/Credential/OAuth2TokenSetCustody.php,41,Service,Integrations,Integrations/Service/Credential/OAuth2TokenSetCustody.php,0,,Integrations
 Service/Credential/CredentialRelinkMarker.php,26,Service,Integrations,Integrations/Service/Credential/CredentialRelinkMarker.php,0,,Integrations
+Service/Credential/OAuth2TokenRotation.php,37,Service,Integrations,Integrations/Service/Credential/OAuth2TokenRotation.php,0,,Integrations
 Service/Credential/OAuth2RegistrationFailedException.php,6,Service,Integrations,Integrations/Service/Credential/OAuth2RegistrationFailedException.php,0,,Integrations
 Service/Credential/OAuth2RelayGuard.php,57,Service,Integrations,Integrations/Service/Credential/OAuth2RelayGuard.php,0,,Integrations
 Service/Credential/OAuth2StateService.php,98,Service,Integrations,Integrations/Service/Credential/OAuth2StateService.php,0,,Integrations
