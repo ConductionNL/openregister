@@ -115,6 +115,9 @@ class ArchivalNominationServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/retention-management/spec.md#scenario-closing-an-object-writes-its-archival-future
+	 */
 	public function testClosingAnObjectWritesItsArchivalFuture(): void {
 		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(
 			[
