@@ -189,7 +189,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->activeOrgUuid);
+		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->reach->activeOrgUuid);
 		$candidates = $this->resolveCandidates(widening: $widening, guards: $guards);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
