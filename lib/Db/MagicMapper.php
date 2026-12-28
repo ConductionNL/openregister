@@ -15966,6 +15966,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-of-selected-ids-holds-only-those-objects
+	 *
+	 * @deprecated Since this release; removed in the next major. Call searchBy() with a MagicSearchRequest instead.
 	 */
 	#[\Override]
 	public function searchObjects(
@@ -15976,14 +15978,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		?array $ids = null,
 		?string $uses = null,
 	): array|int {
-		return $this->timedQuery(
-			operation: 'select',
-			run: fn () => $this->searchBy(search: new MagicSearchRequest(query: $query, ids: $ids, uses: $uses), _rbac: $_rbac, _multitenancy: $_multitenancy)
-		);
+		return $this->searchBy(search: new MagicSearchRequest(query: $query, ids: $ids, uses: $uses), _rbac: $_rbac, _multitenancy: $_multitenancy);
 	}//end searchObjects()
 
 	/**
-	 * Search objects of the register(s) and schema(s) the query names (see searchObjects()).
+	 * Search objects of the register(s) and schema(s) the query names, as one timed select.
 	 *
 	 * @param MagicSearchRequest $search        The search parameters and the ids and relation to narrow to.
 	 * @param bool               $_rbac         Whether to apply RBAC checks.
@@ -15994,16 +15993,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function searchBy(MagicSearchRequest $search, bool $_rbac=true, bool $_multitenancy=true): array|int {
+		$flags = ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
+		return $this->timedQuery(operation: 'select', run: fn () => $this->searchUntimed(search: $search, flags: $flags));
+	}//end searchBy()
+
+	/**
+	 * The search of searchBy(), without its timing.
+	 *
+	 * @param MagicSearchRequest $search The search parameters and the ids and relation to narrow to.
+	 * @param array<string,bool> $flags  The `_rbac` and `_multitenancy` flags of the call.
+	 *
+	 * @return array|int The objects.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function searchUntimed(MagicSearchRequest $search, array $flags): array|int {
 		$query = $this->preparedQuery(search: $search);
 		if ($query === null) {
 			return [];
 		}
 
-		return $this->searchPrepared(
-			query: $query,
-			flags: ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy]
-		);
-	}//end searchBy()
+		return $this->searchPrepared(query: $query, flags: $flags);
+	}//end searchUntimed()
 
 	/**
 	 * Search a prepared query: several tables when it names several, else the one table it names.
