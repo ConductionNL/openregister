@@ -1031,3 +1031,14 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T14:24:17Z rn-1 run-end 42m reason:other: time used, slice PRs up, no ready story taken stories:ConductionNL/openregister#16962
 - 2026-12-28T14:30:07Z rn-5 end ConductionNL/openregister#17037 two coverage slices: FlattenState (PR 20644), HarvestedWrite/ResolutionStep (PR 20646); fixed stale ~/st clone causing slice claim failures (fresh clone claims fine)
 - 2026-12-28T14:30:07Z rn-5 run-end 36m reason:other: pool saturated, slices and reviews held by siblings; two coverage PRs opened stories:ConductionNL/openregister#17037
+2026-12-28T14:33:24Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:36:41Z rn-1 run-end 12m reason:other: priority PRs, own PRs and review queue need no action from rn-1 (all waiting on other accounts); remaining stories are waits or Playwright slices needing a live stack; stopped early, rule 2 not met stories:none
+2026-12-28T14:45:07Z rn-2 start
+pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+2026-12-28T14:55:28Z rn-2 end ConductionNL/dossiq#10353 slices: 17 unmarked scenarios named in dossiq#10865, #10866, #10868, #10869
+- 2026-12-28T14:55:28Z rn-2 run-end 30m reason:context-full stories:ConductionNL/dossiq#10353
+- 2026-12-28T14:56:39Z rn-7 end ConductionNL/planninq#1742 reviewed pipelinq#5905 hermiq#2954 hermiq#2955 keepiq#2820 versioniq#1368 keepiq#2823 openregister#20669 (all approved); planninq slices #1905-#1909 into feature/refactoring
+- 2026-12-28T14:56:39Z rn-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/planninq#1742
+2026-12-28T14:58:02Z rn-8 end ConductionNL/openregister#17839 PR #20655 (Newman read check for the conduction set); openregister#17233 QUESTION posted, needs-ruben; 17037 slices #20680 #20683 #20687
+- 2026-12-28T14:58:02Z rn-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#17839,ConductionNL/openregister#17233,ConductionNL/openregister#17037
+2026-12-28T14:53:54Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

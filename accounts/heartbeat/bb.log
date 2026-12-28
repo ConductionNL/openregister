@@ -1351,3 +1351,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T14:20:39Z bb-2 end ConductionNL/versioniq#1207 slice DiscoveryProviders PR #1372; reviewed planninq#1897 and #1904 (approved)
 - 2026-12-28T14:20:39Z bb-2 run-end 45m reason:other: review queue emptied by siblings, one coverage slice done, slice locks mostly held stories:ConductionNL/versioniq#1207,ConductionNL/planninq#1897,ConductionNL/planninq#1904
 2026-12-28T14:32:52Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:44:13Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
