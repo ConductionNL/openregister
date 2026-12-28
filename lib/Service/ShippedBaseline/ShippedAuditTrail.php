@@ -140,7 +140,7 @@ class ShippedAuditTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function recordAppliedAuthorization(SchemaUpgradeRun $run, array $result): void {
 		$recorded = array_merge($result['replacedLocal'], $run->options->decisions);

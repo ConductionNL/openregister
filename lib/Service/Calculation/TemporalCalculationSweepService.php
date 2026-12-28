@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSweepCursor;
  * a collaborator in the TemporalSweep namespace; this class runs the pass and
  * keeps the summary.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class TemporalCalculationSweepService implements TemporalCalculationSweepServiceInterface {
@@ -103,7 +103,7 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 *
 	 * @return array{schemasScanned: int, temporalSchemas: int, objectsEvaluated: int, objectsRewritten: int, errors: int} Sweep summary.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Untouched case crosses the reminder tier)
 	 */
 	#[\Override]
@@ -219,7 +219,7 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 *
 	 * @return bool True when at least one expression is time-dependent.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	public function hasTemporalCalculation(array $calculations): bool {
