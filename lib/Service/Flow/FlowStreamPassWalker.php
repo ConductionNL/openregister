@@ -321,7 +321,7 @@ class FlowStreamPassWalker {
 		// remains", the commit derived `completed` for a run that was still
 		// walking, and every terminal listener fired on it.
 		$enabled = $pass->workflow->getEnabledTransitions(subject: $pass->subject);
-		$enabledAfter = $pass->streams->workRemains(transitions: $enabled, produced: $takenTos);
+		$enabledAfter = $pass->streams->workRemains(transitions: $enabled, commit: new FlowPendingCommit(produced: $takenTos));
 		$firing = $hop->firing(takenTos: $takenTos)
 			->withPlaceItems(placeItems: $advance->placeItems)
 			->withLogEntry(logEntry: $entry, enabledAfter: $enabledAfter)
