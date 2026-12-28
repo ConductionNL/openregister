@@ -342,7 +342,7 @@ Controller/Support/HardeningBarStore.php,12,Controller,,,,,Compliance
 Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Controller/Support/HardeningHeldGrantServices.php,20,Controller,,,,,Compliance
 Controller/Support/HardeningHeldGrants.php,11,Controller,,,,,Compliance
-Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
+Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Core
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
 Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/Controller/InstanceSetController.php,0,,Configuration
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
@@ -400,7 +400,7 @@ Controller/OrganisationHaltController.php,35,Controller,Flows,Flows/Controller/O
 Controller/PartyController.php,210,Controller,Work,Work/Controller/PartyController.php,0,,Processes
 Controller/PermissionsAuditController.php,215,Controller,Access,Access/Controller/PermissionsAuditController.php,0,,Core
 Controller/PermissionsController.php,29,Controller,Access,Access/Controller/PermissionsController.php,0,,Core
-Controller/PersonLookupController.php,33,Controller,Work,Work/Controller/PersonLookupController.php,0,,Processes
+Controller/PersonLookupController.php,33,Controller,Work,Work/Controller/PersonLookupController.php,0,,Integrations
 Controller/PhotoLinksController.php,90,Controller,Integrations,Integrations/Controller/PhotoLinksController.php,0,,Integrations
 Controller/Support/PhotoLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/PollLinksController.php,136,Controller,Integrations,Integrations/Controller/PollLinksController.php,0,,Integrations
@@ -438,7 +438,7 @@ Controller/SearchTrailController.php,590,Controller,Compliance,Compliance/Contro
 Controller/SelectielijstController.php,166,Controller,Compliance,Compliance/Controller/SelectielijstController.php,0,,Compliance
 Controller/SelectielijstReferenceController.php,29,Controller,Compliance,Compliance/Controller/SelectielijstReferenceController.php,0,,Compliance
 Controller/Settings/ApiTokenSettingsController.php,219,Controller,Configuration,Configuration/Controller/Settings/ApiTokenSettingsController.php,0,,Configuration
-Controller/Settings/AuditSettingsController.php,52,Controller,Compliance,Compliance/Controller/Settings/AuditSettingsController.php,0,,Configuration
+Controller/Settings/AuditSettingsController.php,52,Controller,Compliance,Compliance/Controller/Settings/AuditSettingsController.php,0,,Compliance
 Controller/Settings/LoadSheddingSettingsController.php,96,Controller,Configuration,Configuration/Controller/Settings/LoadSheddingSettingsController.php,0,,Platform
 Controller/Settings/CacheSettingsController.php,194,Controller,Configuration,Configuration/Controller/Settings/CacheSettingsController.php,0,,Configuration
 Controller/Settings/ConfigurationSettingsController.php,150,Controller,Configuration,Configuration/Controller/Settings/ConfigurationSettingsController.php,0,,Configuration
@@ -2556,6 +2556,7 @@ Service/Credential/VaultReference.php,25,Service,Integrations,Integrations/Servi
 Service/CrossRegisterExistenceService.php,166,Service,Service,Service/CrossRegisterExistenceService.php,0,,Core
 Service/DateTimeNormalizer.php,76,Service,Service,Service/DateTimeNormalizer.php,3,,Core
 Service/Dbal/DatabaseIntrospectionService.php,393,Service,Service,Service/Dbal/DatabaseIntrospectionService.php,0,,Core
+Service/Dbal/DbalSourceKeys.php,,Service,,,,,Core
 Service/Dbal/DbalConnectionException.php,6,Service,Service,Service/Dbal/DbalConnectionException.php,0,,Kernel
 Service/Dbal/DbalConnectionFactory.php,116,Service,Service,Service/Dbal/DbalConnectionFactory.php,0,,Core
 Service/Dbal/QueryPreviewException.php,50,Service,Service,Service/Dbal/QueryPreviewException.php,0,,Kernel
@@ -3567,6 +3568,7 @@ Service/ObjectSource/NcEntitySemanticMap.php,91,Service,Platform,Platform/Servic
 Service/ObjectSource/ObjectSourceProvider.php,13,Service,Service,Service/ObjectSource/ObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistrar.php,169,Service,Service,Service/ObjectSource/ObjectSourceRegistrar.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectSource/ObjectSourceRegistry.php,0,,Core
+Service/ObjectSource/ObjectSourceRegistryInterface.php,,Service,,,,,Core
 Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Kernel
 Service/ObjectSource/SourcedTable.php,,Service,,,,,Kernel
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
@@ -4713,6 +4715,7 @@ Db/TranslationSlot.php,,Db,,,,,Kernel
 Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Kernel
 Db/TypedFieldsJson.php,,Db,,,,,Kernel
 Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
+Db/FieldTypesFile.php,,Db,,,,,Kernel
 Db/UsageMeasurement.php,,Db,,,,,Core
 Db/Verwerkingsactiviteit/VerwerkingsactiviteitFieldTypes.php,,Db,,,,,Compliance
 Db/VerwerkingsactiviteitMapperInterface.php,,Db,,,,,Compliance
@@ -4889,7 +4892,7 @@ Service/EndpointServiceInterface.php,,Service,,,,,Integrations
 Service/EntityLink.php,,Service,,,,,Integrations
 Service/EntryScripts.php,,Service,,,,,Kernel
 Service/ExecutedDestruction.php,,Service,,,,,Compliance
-Service/FailedAttempt.php,,Service,,,,,Core
+Kernel/Contracts/Core/FailedAttempt.php,,Kernel,,,,,Core
 Service/FederationShareServiceInterface.php,,Service,,,,,Integrations
 Service/FieldDecryptionScope.php,,Service,,,,,Core
 Service/FieldEncryptionHandlerInterface.php,,Service,,,,,Core
@@ -4967,7 +4970,7 @@ Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollOptionRow.php,,Service,,,,,Integrations
-Service/ProcessingRead.php,,Service,,,,,Compliance
+Kernel/Contracts/Compliance/ProcessingRead.php,,Kernel,,,,,Compliance
 Service/PropertyAccessCollaborators.php,,Service,,,,,Core
 Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration
 Service/PropertyRbacCaller.php,,Service,,,,,Core
@@ -5958,6 +5961,8 @@ Service/Lifecycle/LifecycleStatesKeeper.php,,Service,,,,,Processes
 Service/AcceptLanguageHeader.php,,Service,,,,,Core
 Controller/Support/VerwerkingsactiviteitenControllerServices.php,,Controller,,,,,Compliance
 Controller/SurveyResultsController.php,200,Controller,Work,Work/Controller/SurveyResultsController.php,0,,Processes
+Controller/Support/SurveyCaller.php,48,Controller,Work,Work/Controller/Support/SurveyCaller.php,0,,Processes
+Controller/Support/SurveyReadGate.php,95,Controller,Work,Work/Controller/Support/SurveyReadGate.php,0,,Processes
 Controller/SurveyAnswerController.php,,Controller,,,,,Processes
 Files/Service/File/PipelineStepImplementers.php,,Files,,,,,Files
 Files/Service/TextExtraction/PatternSet/PatternSetVersion.php,,Files,,,,,Files
@@ -7077,3 +7082,10 @@ Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,N
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/Object/SaveObject/FileTypeTables.php,,Service,,,,,Core
+Db/TenantedTable.php,,Db,,,,,Integrations
+Db/SourceMapperServices.php,,Db,,,,,Integrations
+Db/MappingMapperServices.php,,Db,,,,,Integrations
+Db/ObjectIndexMapperServices.php,,Db,,,,,Core
+Db/ApplicationMapperServices.php,,Db,,,,,Configuration
+Search/Service/ViewEditApplier.php,,Search,,,,,Search
+Search/Service/ViewPresentationRules.php,,Search,,,,,Search

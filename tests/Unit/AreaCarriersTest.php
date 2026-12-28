@@ -130,8 +130,8 @@ class AreaCarriersTest extends TestCase
     public function testChunkRegistersEveryColumnOfItsTable(): void
     {
         $registered = (new Chunk())->getFieldTypes();
-        self::assertNotEmpty(ChunkFieldTypes::TYPES);
-        foreach (ChunkFieldTypes::TYPES as $field => $type) {
+        self::assertNotEmpty(ChunkFieldTypes::types());
+        foreach (ChunkFieldTypes::types() as $field => $type) {
             self::assertTrue(property_exists(Chunk::class, $field), "Chunk declares $field");
             self::assertSame($type, $registered[$field] ?? null, "Chunk::$field");
         }
