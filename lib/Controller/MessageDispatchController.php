@@ -179,24 +179,38 @@ class MessageDispatchController extends Controller {
 			return new JSONResponse(['error' => $built], 400);
 		}
 
-		$messageId = $built['messageId'];
-		$message   = $built['message'];
-		$source    = MessageDispatcherInterface::EMAIL_SOURCE;
-
 		if (trim((string)$this->request->getParam('sendAt', '')) !== '') {
-			$composed = ['body' => $message->body, 'headers' => $message->headers];
-			$response = $this->scheduleSend(channel: 'email', source: $source, path: $message->path, composed: $composed);
-			if ($response->getStatus() === 202) {
-				$response->setData(((array)$response->getData()) + ['messageId' => $messageId]);
-			}
-
-			return $response;
+			return $this->scheduleEmail(built: $built);
 		}
 
-		$result = $this->provider->dispatch(source: $source, message: $message);
+		$source = MessageDispatcherInterface::EMAIL_SOURCE;
+		$result = $this->provider->dispatch(source: $source, message: $built['message']);
 
 		return $this->relayResult(source: $source, result: $result);
 	}//end emailSend()
+
+	/**
+	 * Schedule a built e-mail for its `sendAt`, and return its Message-ID with an accepted schedule.
+	 *
+	 * @param array $built The built message and the Message-ID minted for it, as EmailDispatchMessage::build() returns them.
+	 *
+	 * @return JSONResponse 202 with the scheduled message and its `messageId`, or the scheduler's refusal.
+	 */
+	private function scheduleEmail(array $built): JSONResponse {
+		$message  = $built['message'];
+		$composed = ['body' => $message->body, 'headers' => $message->headers];
+		$response = $this->scheduleSend(
+			channel: 'email',
+			source: MessageDispatcherInterface::EMAIL_SOURCE,
+			path: $message->path,
+			composed: $composed
+		);
+		if ($response->getStatus() === 202) {
+			$response->setData(((array)$response->getData()) + ['messageId' => $built['messageId']]);
+		}
+
+		return $response;
+	}//end scheduleEmail()
 
 	/**
 	 * Shared send relay — validates the request, gates the `source` to the

@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\ConfigurationDraftSetMapper;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
@@ -107,7 +106,6 @@ final class ConfigurationDraftStageTest extends TestCase {
 			$sets,
 			$drafts,
 			$store,
-			new ConfigurationKeyRegistry(),
 			$session,
 			$this->createMock(IAppConfig::class),
 			'openregister'

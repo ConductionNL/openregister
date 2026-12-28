@@ -70,14 +70,7 @@ class ObjectFileMovePlanner {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function plan(): array {
-		$plan = [
-			'homes'      => 0,
-			'folders'    => 0,
-			'files'      => 0,
-			'storages'   => [],
-			'encrypted'  => $this->encryptionManager->isEnabled() === true,
-			'unreadable' => 0,
-		];
+		$plan      = $this->emptyPlan();
 		$systemUid = $this->ownership->getUser()->getUID();
 
 		$this->userManager->callForSeenUsers(
@@ -93,6 +86,22 @@ class ObjectFileMovePlanner {
 		ksort($plan['storages']);
 		return $plan;
 	}//end plan()
+
+	/**
+	 * A plan that has counted nothing yet.
+	 *
+	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
+	 */
+	private function emptyPlan(): array {
+		return [
+			'homes'      => 0,
+			'folders'    => 0,
+			'files'      => 0,
+			'storages'   => [],
+			'encrypted'  => $this->encryptionManager->isEnabled() === true,
+			'unreadable' => 0,
+		];
+	}//end emptyPlan()
 
 	/**
 	 * One person's `Open Registers` folder; null when they have none, it is not a folder, or it cannot be read.

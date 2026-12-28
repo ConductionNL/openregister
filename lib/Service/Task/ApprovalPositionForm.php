@@ -135,11 +135,11 @@ final class ApprovalPositionForm {
 	}//end fields()
 
 	/**
-	 * An entry that names its field under `name` names it under `field`, without its `order`.
+	 * An entry that names its field under "name" rewritten to "field", without its "order"; any other entry as it is.
 	 *
-	 * @param mixed $entry A declared field entry.
+	 * @param mixed $entry One declared field entry.
 	 *
-	 * @return mixed The entry, renamed when it used `name`.
+	 * @return mixed
 	 */
 	private static function withFieldKey(mixed $entry): mixed {
 		if (is_array($entry) === true && array_key_exists('field', $entry) === false && array_key_exists('name', $entry) === true) {

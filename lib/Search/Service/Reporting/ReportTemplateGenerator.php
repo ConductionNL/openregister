@@ -213,11 +213,7 @@ class ReportTemplateGenerator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
-		$type = '';
-		if (is_array($section) === true) {
-			$type = (string)($section['type'] ?? 'grouped');
-		}
-
+		$type = self::sectionType(section: $section);
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Section %s MUST have a type of: %s', (string)$index, implode(', ', self::SECTION_TYPES))
@@ -234,6 +230,23 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * A section's type; `grouped` when it names none, '' when it is no object.
+	 *
+	 * @param mixed $section The section.
+	 *
+	 * @return string The type.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function sectionType(mixed $section): string {
+		if (is_array($section) === false) {
+			return '';
+		}
+
+		return (string)($section['type'] ?? 'grouped');
+	}//end sectionType()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
@@ -313,16 +326,25 @@ class ReportTemplateGenerator {
 			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $subtitle,
-				'type' => (string)($section['type'] ?? 'grouped'),
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => $data,
-		];
+		$widget = ['title' => (string)($section['title'] ?? $section['key'] ?? ''), 'subtitle' => $subtitle];
+
+		return ['widget' => $widget + $this->widgetSource(source: $source, section: $section), 'data' => $data];
 	}//end resolvedSection()
+
+	/**
+	 * The part of a section's widget that says what it shows and where its data comes from.
+	 *
+	 * @param ReportSectionSource  $source  The register and schema the section reads.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array{type: string, dataSource: array{mode: string, register: mixed, schema: mixed}}
+	 */
+	private function widgetSource(ReportSectionSource $source, array $section): array {
+		return [
+			'type' => (string)($section['type'] ?? 'grouped'),
+			'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
+		];
+	}//end widgetSource()
 
 
 

@@ -106,26 +106,53 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 		 */
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_flows') === true) {
-			$flows = $schema->getTable('openregister_flows');
-			foreach (self::FLOW_COLUMNS as $column => [$type, $spec]) {
-				if ($flows->hasColumn($column) === false) {
-					$flows->addColumn($column, $type, $spec);
-					$output->info('Added ' . $column . ' to openregister_flows');
-				}
-			}
-		}
-
-		if ($schema->hasTable('openregister_flow_runs') === true) {
-			$runs = $schema->getTable('openregister_flow_runs');
-			if ($runs->hasColumn('credential_identity') === false) {
-				$runs->addColumn('credential_identity', Types::STRING, ['notnull' => false, 'length' => 64]);
-				$output->info('Added credential_identity to openregister_flow_runs');
-			}
-		}
+		$this->addFlowColumns(schema: $schema, output: $output);
+		$this->addRunCredentialIdentity(schema: $schema, output: $output);
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the sharing and credential identity columns the flow table is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addFlowColumns(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_flows') === false) {
+			return;
+		}
+
+		$flows = $schema->getTable('openregister_flows');
+		foreach (self::FLOW_COLUMNS as $column => [$type, $spec]) {
+			if ($flows->hasColumn($column) === false) {
+				$flows->addColumn($column, $type, $spec);
+				$output->info('Added ' . $column . ' to openregister_flows');
+			}
+		}
+	}//end addFlowColumns()
+
+	/**
+	 * Add credential_identity to the flow runs table when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addRunCredentialIdentity(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_flow_runs') === false) {
+			return;
+		}
+
+		$runs = $schema->getTable('openregister_flow_runs');
+		if ($runs->hasColumn('credential_identity') === false) {
+			$runs->addColumn('credential_identity', Types::STRING, ['notnull' => false, 'length' => 64]);
+			$output->info('Added credential_identity to openregister_flow_runs');
+		}
+	}//end addRunCredentialIdentity()
 
 	/**
 	 * Share every existing owned flow with whoever could read or run it before.
@@ -202,12 +229,29 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 			return FlowShares::EVERYONE;
 		}
 
-		// Administrators keep access to every flow; a group id with a comma
-		// cannot be matched by the `,a,b,` column, so it is not shared to.
-		if ($group === '' || $group === 'admin' || str_contains($group, ',') === true || str_starts_with($group, '@') === true) {
+		if (self::isShareable(group: $group) === false) {
 			return null;
 		}
 
 		return $group;
 	}//end principal()
+
+	/**
+	 * Whether a matrix entry names a group a flow can be shared with.
+	 *
+	 * Administrators keep access to every flow; a group id with a comma
+	 * cannot be matched by the `,a,b,` column, so it is not shared to; and
+	 * any other `@` entry is not a group.
+	 *
+	 * @param string $group The matrix entry.
+	 *
+	 * @return bool True when the entry is a plain, shareable group id.
+	 */
+	private static function isShareable(string $group): bool {
+		if (in_array($group, ['', 'admin'], true) === true) {
+			return false;
+		}
+
+		return str_contains($group, ',') === false && str_starts_with($group, '@') === false;
+	}//end isShareable()
 }//end class

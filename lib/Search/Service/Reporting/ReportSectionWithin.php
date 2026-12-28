@@ -135,19 +135,33 @@ final class ReportSectionWithin {
 		}
 
 		$state[$position] = 'busy';
-		$named = self::namedPosition(walk: $walk, position: $position);
-		$leading = [];
-		if ($named !== null) {
-			$leading = [$named];
-		}
-
-		foreach (array_merge($leading, self::expressionPositions(walk: $walk, position: $position)) as $first) {
+		foreach (self::placedBefore(walk: $walk, position: $position) as $first) {
 			self::visit(walk: $walk, position: $first, state: $state, order: $order);
 		}
 
 		$state[$position] = 'done';
 		$order[] = $position;
 	}//end visit()
+
+	/**
+	 * The positions a section must come after: the one its `within` names first, then those its expression reads.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The positions, in the order they are placed.
+	 *
+	 * @throws InvalidArgumentException When a `within` cannot be met.
+	 */
+	private static function placedBefore(array $walk, int $position): array {
+		$named = self::namedPosition(walk: $walk, position: $position);
+		$leading = [];
+		if ($named !== null) {
+			$leading = [$named];
+		}
+
+		return array_merge($leading, self::expressionPositions(walk: $walk, position: $position));
+	}//end placedBefore()
 
 	/**
 	 * The position of the section a section's `within` names, or null without one.

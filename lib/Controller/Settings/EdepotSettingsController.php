@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller\Settings;
 use OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -100,9 +100,9 @@ class EdepotSettingsController extends Controller {
 	/**
 	 * Reports connection test outcomes to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.

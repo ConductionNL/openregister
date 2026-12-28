@@ -121,10 +121,7 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 		$table = $schema->getTable($tableName);
 
 		// Need all three columns to build the wider key.
-		if ($table->hasColumn('organisation') === false
-			|| $table->hasColumn('application') === false
-			|| $table->hasColumn('slug') === false
-		) {
+		if ($this->hasSlugKeyColumns(table: $table) === false) {
 			$output->warning(
 				"Cannot widen slug-uniqueness on {$tableName}: organisation, application or slug column missing"
 			);
@@ -143,4 +140,23 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 			$output->info("Added unique index {$newIndexName} on (organisation, application, slug) for {$tableName}");
 		}
 	}//end widenSlugUniqueIndex()
+
+	/**
+	 * Whether the table has organisation, application and slug, the columns of the wider key.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table The table (ITable or Doctrine Table).
+	 *
+	 * @return bool True when all three columns are there.
+	 */
+	private function hasSlugKeyColumns(object $table): bool {
+		foreach (['organisation', 'application', 'slug'] as $column) {
+			if ($table->hasColumn($column) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end hasSlugKeyColumns()
 }//end class

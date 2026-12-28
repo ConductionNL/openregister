@@ -373,9 +373,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"File object for property '%s' has no downloadable URL",
 		'Unable to fetch file from URL: %s',
 		"Failed to read uploaded file for field '%s'",
-		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
-		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
-		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::ARCHIVED_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::FROZEN_TEMPLATE,
 		...self::LOCATED_TEMPLATES,
 	];
 
@@ -509,7 +509,25 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $data;
 		}
 
-		$rebuilt = $this->summaryOf(errors: ($data['errors'] ?? null));
+		return $this->withSummaryReplaced(
+			data: $data,
+			swap: ['original' => $original, 'summary' => $summary, 'rebuilt' => $this->summaryOf(errors: ($data['errors'] ?? null))]
+		);
+	}//end withRebuiltSummary()
+
+	/**
+	 * The body with every message member that carried the original summary set to the rebuilt one,
+	 * at the top level and inside `errors`.
+	 *
+	 * @param array<mixed>                                                      $data The translated body.
+	 * @param array{original: array<mixed>, summary: string, rebuilt: ?string} $swap The body as the controller returned it,
+	 *                                                                              the original joined summary and the summary
+	 *                                                                              rebuilt from the translated findings.
+	 *
+	 * @return array<mixed>
+	 */
+	private function withSummaryReplaced(array $data, array $swap): array {
+		['original' => $original, 'summary' => $summary, 'rebuilt' => $rebuilt] = $swap;
 		foreach (self::MESSAGE_MEMBERS as $member) {
 			if (($original[$member] ?? null) === $summary) {
 				$data[$member] = $rebuilt;
@@ -521,7 +539,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		}
 
 		return $data;
-	}//end withRebuiltSummary()
+	}//end withSummaryReplaced()
 
 	/**
 	 * The `errors` member with its findings' sentences in the caller's language, one level deep.

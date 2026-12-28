@@ -122,7 +122,7 @@ final class DuplicateControllerDismissGoldenTest extends TestCase {
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates),
 				$this->dismissals,
 				$this->objects,
 				new ControllerSession($session, $groups, $this->createMock(LoggerInterface::class))

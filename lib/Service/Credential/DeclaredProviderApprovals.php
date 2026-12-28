@@ -126,12 +126,7 @@ class DeclaredProviderApprovals {
 	 */
 	private function approvalRows(string $identifier): array {
 		try {
-			$result = $this->objectService->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: self::SCHEMA),
-				filters: ['providerIdentifier' => $identifier],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$result = $this->searchApprovals(identifier: $identifier);
 		} catch (Throwable $e) {
 			$this->logger->warning('[DeclaredProviderApprovals] approval records could not be read for "' . $identifier . '"');
 			return [];
@@ -143,4 +138,20 @@ class DeclaredProviderApprovals {
 
 		return $result;
 	}//end approvalRows()
+
+	/**
+	 * Search the approval register for a provider's rows, as the system (no RBAC, no tenant scope).
+	 *
+	 * @param string $identifier The provider identifier.
+	 *
+	 * @return mixed What the object service answers.
+	 */
+	private function searchApprovals(string $identifier): mixed {
+		return $this->objectService->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: self::SCHEMA),
+			filters: ['providerIdentifier' => $identifier],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end searchApprovals()
 }//end class
