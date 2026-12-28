@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Object;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck;
 
@@ -73,22 +74,21 @@ final class ObjectWriteValidation implements ObjectWriteValidationInterface, Pla
 	/**
 	 * The validator's error message for this object, or null when the schema accepts it.
 	 *
-	 * An account id in $plannedUsers passes a property of format `user` although the
+	 * An account id in the check's planned users passes a property of format `user` although the
 	 * account does not exist yet.
 	 *
-	 * @param array<string, mixed> $object       The object's data.
-	 * @param int                  $schemaId     The id of the schema to validate against.
-	 * @param array<int, string>   $plannedUsers Account ids that will exist before the object is written.
+	 * @param int                   $schemaId The id of the schema to validate against.
+	 * @param PlannedAccountsObject $check    The object's data and the account ids that will exist before it is written.
 	 *
 	 * @return string|null The refusal, or null.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
-	public function refusalWithPlannedAccounts(array $object, int $schemaId, array $plannedUsers): ?string {
+	public function refusalWithPlannedAccounts(int $schemaId, PlannedAccountsObject $check): ?string {
 		$result = $this->validator->validateWithPlannedAccounts(
-			object: $object,
-			check: new PlannedAccountsCheck(schema: $schemaId, plannedUsers: $plannedUsers)
+			object: $check->object,
+			check: new PlannedAccountsCheck(schema: $schemaId, plannedUsers: $check->plannedUsers)
 		);
 		if ($result->isValid() === true) {
 			return null;

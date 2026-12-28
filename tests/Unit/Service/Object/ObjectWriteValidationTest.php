@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
@@ -29,6 +30,7 @@ use stdClass;
 /**
  * @covers \OCA\OpenRegister\Service\Object\ObjectWriteValidation
  * @covers \OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsObject
  */
 final class ObjectWriteValidationTest extends TestCase {
 
@@ -109,7 +111,7 @@ final class ObjectWriteValidationTest extends TestCase {
 	public function testAnObjectNamingAPlannedAccountIsAcceptedAndTheAccountsArePassedOn(): void {
 		$asked  = [];
 		$answer = (new ObjectWriteValidation($this->plannedValidator(valid: true, asked: $asked)))
-			->refusalWithPlannedAccounts(object: ['owner' => 'sanne'], schemaId: 7, plannedUsers: ['sanne']);
+			->refusalWithPlannedAccounts(schemaId: 7, check: new PlannedAccountsObject(object: ['owner' => 'sanne'], plannedUsers: ['sanne']));
 
 		$this->assertNull($answer);
 		$this->assertSame([[['owner' => 'sanne'], 7, ['sanne']]], $asked);
@@ -120,7 +122,7 @@ final class ObjectWriteValidationTest extends TestCase {
 		$this->assertSame(
 			'owner is not a user',
 			(new ObjectWriteValidation($this->plannedValidator(valid: false, asked: $asked)))
-				->refusalWithPlannedAccounts(object: ['owner' => 'ghost'], schemaId: 7, plannedUsers: [])
+				->refusalWithPlannedAccounts(schemaId: 7, check: new PlannedAccountsObject(object: ['owner' => 'ghost']))
 		);
 		$this->assertSame([[['owner' => 'ghost'], 7, []]], $asked);
 	}//end testAnObjectThePlannedAccountsDoNotSaveIsRefusedInTheValidatorsWords()

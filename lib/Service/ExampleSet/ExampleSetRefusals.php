@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use Psr\Container\ContainerInterface;
@@ -101,9 +102,8 @@ class ExampleSetRefusals {
 	private function validationRefusals(int $schemaId, ObjectCheck $check): array {
 		try {
 			$refusal = $this->container->get(PlannedAccountsValidationInterface::class)->refusalWithPlannedAccounts(
-				object: $check->object,
 				schemaId: $schemaId,
-				plannedUsers: $check->plannedUsers
+				check: new PlannedAccountsObject(object: $check->object, plannedUsers: $check->plannedUsers)
 			);
 			if ($refusal === null) {
 				return [];

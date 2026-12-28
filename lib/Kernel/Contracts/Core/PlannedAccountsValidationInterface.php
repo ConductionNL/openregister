@@ -32,13 +32,12 @@ interface PlannedAccountsValidationInterface {
 	/**
 	 * The validator's error message for this object, or null when the schema accepts it.
 	 *
-	 * @param array<string, mixed> $object       The object's data.
-	 * @param int                  $schemaId     The id of the schema to validate against.
-	 * @param array<int, string>   $plannedUsers Account ids that will exist before the object is written.
+	 * @param int                   $schemaId The id of the schema to validate against.
+	 * @param PlannedAccountsObject $check    The object's data and the account ids that will exist before it is written.
 	 *
 	 * @return string|null The refusal, or null.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function refusalWithPlannedAccounts(array $object, int $schemaId, array $plannedUsers): ?string;
+	public function refusalWithPlannedAccounts(int $schemaId, PlannedAccountsObject $check): ?string;
 }//end interface
