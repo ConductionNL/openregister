@@ -4204,6 +4204,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sharing/SharePrincipalRepair[.]php$'
         - type: directory
+          value: 'lib/Service/Sparql/[^/]*$'
+        - type: directory
           value: 'lib/Service/Sparql/Parser/[^/]*$'
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'

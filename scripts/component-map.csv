@@ -6757,6 +6757,7 @@ Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Service/Sparql/,,Service,,,,,Core
 Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
 Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
