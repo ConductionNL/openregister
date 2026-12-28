@@ -162,6 +162,7 @@ final class IntegrationWiring {
 		ToolReachLevels::class => ToolReachResolver::class,
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookSubscriptionsInterface::class => \OCA\OpenRegister\Service\WebhookSubscriptions::class,
+		\OCA\OpenRegister\Service\WebhookServiceInterface::class => \OCA\OpenRegister\Service\WebhookService::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
 		\OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface::class => McpToolClient::class,
 		RequestMetricsInterface::class => RequestMetricsRecorder::class,
