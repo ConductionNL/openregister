@@ -135,6 +135,32 @@ class FlowTriggerExecutionModeTest extends TestCase {
 	}//end testASyncFlowIsExecutedInline()
 
 	/**
+	 * A sync flow that suspends part-way returns to the caller after its one inline pass: the
+	 * trigger neither waits for the suspension nor runs the flow again, and the queued,
+	 * suspended run is left for the run worker to resume.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md#scenario-a-suspended-sync-flow-defers-to-the-worker
+	 */
+	public function testASuspendedSyncFlowReturnsAndLeavesTheRunForTheWorker(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
+		$this->runs->expects($this->once())->method('executePass')->willReturnCallback(function (): FlowRun {
+			$run = new FlowRun();
+			$run->setStatus(FlowRun::STATUS_SUSPENDED);
+			return $run;
+		});
+
+		$started = microtime(as_float: true);
+		$fired   = $this->service->fire(event: 'object.created', subject: ['uuid' => 'u-1']);
+		$elapsed = (microtime(as_float: true) - $started);
+
+		$this->assertSame(expected: 1, actual: $fired);
+		$this->assertLessThan(expected: 1.0, actual: $elapsed, message: 'the trigger waited for the suspension');
+
+	}//end testASuspendedSyncFlowReturnsAndLeavesTheRunForTheWorker()
+
+	/**
 	 * Inside a save's transaction the sync run waits for the commit, then runs.
 	 *
 	 * @return void
