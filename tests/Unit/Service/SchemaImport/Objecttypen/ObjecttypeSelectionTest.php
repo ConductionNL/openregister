@@ -35,4 +35,18 @@ final class ObjecttypeSelectionTest extends TestCase {
 		$this->assertSame(['version' => 2, 'jsonSchema' => ['type' => 'object']], $selection->version);
 		$this->assertSame($reference, $selection->reference);
 	}
+
+	public function testThePartsCannotBeReplacedAfterwards(): void {
+		$provider  = new SchemaProvider(record: ['id' => 'ot', 'preset' => null, 'kind' => 'objecttypen', 'dialect' => 'objecttypen', 'title' => 'Objecttypen', 'enabled' => true, 'config' => [], 'license' => []]);
+		$selection = new ObjecttypeSelection(record: [
+			'provider' => $provider,
+			'objecttype' => [],
+			'version' => [],
+			'reference' => new ObjecttypeReference(uuid: '3f1c', version: null),
+		]);
+
+		$this->expectException(\Error::class);
+		// @phpstan-ignore-next-line assigning a readonly property is the case under test.
+		$selection->version = ['version' => 9];
+	}
 }
