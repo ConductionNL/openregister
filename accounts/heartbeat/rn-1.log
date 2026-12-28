@@ -167,3 +167,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T03:33:52Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:40:29Z rn-1 end ConductionNL/keepiq#2458 key-generator slice already fully linked, no PR; two promotion PRs approved (learniq#3559, opencatalogi#3942)
 - 2026-12-28T03:40:29Z rn-1 run-end 12m reason:other: review queue empty, my own PRs all waiting on reviewers, keepiq key-generator coverage slice found already linked stories:ConductionNL/keepiq#2458
+2026-12-28T08:34:35Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:39:53Z rn-1 end ConductionNL/opencatalogi#4074 checked PR 4075, gate 66 red on main too, wizard decline control still open
+- 2026-12-28T08:39:53Z rn-1 run-end 28m reason:other: review queue emptied by other workers, priority PRs not actionable by this account, story 4074 blocked on library change stories:ConductionNL/opencatalogi#4074
