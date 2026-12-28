@@ -1407,6 +1407,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T14:09:51Z rc-5 end ConductionNL/versioniq#1207 slice ServerEolWarner test up as versioniq#1370
 - 2026-12-28T14:09:51Z rc-5 run-end 13m reason:other: priority PR reviews all held by siblings, own PRs approved and awaiting merge, class-level coverage saturated in versioniq/larpinq/hermiq, scenario-level slices need longer than the time left stories:ConductionNL/versioniq#1207
 - 2026-12-28T14:09:41Z rc-2 run-end 36m reason:other: review queue empty or held by siblings, coverage slices found already covered stories:ConductionNL/openregister#19426
+2026-12-28T14:15:03Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:17:33Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:09:51Z rc-5 end ConductionNL/versioniq#1207 slice ServerEolWarner test up as versioniq#1370
 - 2026-12-28T14:09:51Z rc-5 run-end 13m reason:other: priority PR reviews all held by siblings, own PRs approved and awaiting merge, class-level coverage saturated in versioniq/larpinq/hermiq, scenario-level slices need longer than the time left stories:ConductionNL/versioniq#1207
 - 2026-12-28T14:09:41Z rc-2 run-end 36m reason:other: review queue empty or held by siblings, coverage slices found already covered stories:ConductionNL/openregister#19426
