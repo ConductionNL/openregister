@@ -98,11 +98,10 @@ final class HarvestObjectWriter {
 	 */
 	private function writeObject(HarvestedRecord $item, HarvestWriteTarget $target): ?string {
 		$existingUuid = $target->objectUuid;
-		$source       = $target->source;
 		$saved        = $this->importServices->objectService->saveObject(
 			object: $item->mapped,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
+				target: new ObjectFindTarget(register: $target->source->getTargetRegister(), schema: $target->source->getTargetSchema()),
 				uuid: $existingUuid
 			)
 		);
