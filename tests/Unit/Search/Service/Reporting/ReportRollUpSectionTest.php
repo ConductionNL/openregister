@@ -180,6 +180,10 @@ final class ReportRollUpSectionTest extends TestCase {
 		$this->assertSame('open', ReportRollUp::caption(['key' => 'open', 'value' => 2]));
 	}//end testTheCaptionIndentsARollUpRowAndLeavesAPlainGroupAlone()
 
+	public function testTheCaptionMarksAForecastGroupWithoutALevel(): void {
+		$this->assertSame('2027 (forecast)', ReportRollUp::caption(['key' => '2027', 'value' => 4, 'forecast' => true]));
+	}//end testTheCaptionMarksAForecastGroupWithoutALevel()
+
 	public function testTheHtmlIndentsEachLevelAndBoldsTheTotal(): void {
 		$groups = [
 			['key' => '1', 'label' => 'Assets', 'level' => 1, 'value' => 5.0],

@@ -212,7 +212,7 @@ CSS;
 		// Group-based widgets.
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
-			return $this->renderGroupTable(groups: $groups, valueField: $valueField);
+			return $this->renderGroupTable(groups: $groups, valueField: $valueField) . $this->renderForecastNote(data: $data);
 		}
 
 		// Scalar value — render headline.
@@ -260,7 +260,7 @@ HTML;
 	private function groupCells(array $group): string {
 		$level = ($group['level'] ?? null);
 		if (is_int($level) === false) {
-			return '<tr><td>' . $this->escape(value: (string)($group['label'] ?? $group['key'] ?? '')) . '</td>';
+			return '<tr><td>' . $this->escape(value: (new ReportGroupLabel())->of(group: $group)) . '</td>';
 		}
 
 		$label = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
@@ -270,6 +270,24 @@ HTML;
 
 		return '<tr><td style="padding-left: ' . number_format(num: (float)(($level - 1) * 3) / 2.0, decimals: 1) . 'em">' . $label . '</td>';
 	}//end groupCells()
+
+	/**
+	 * The note a series section's forecast carries, when it could not project.
+	 *
+	 * @param array<string, mixed> $data Resolved data.
+	 *
+	 * @return string HTML, empty without a note.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function renderForecastNote(array $data): string {
+		$note = (string)($data['forecast']['note'] ?? '');
+		if ($note === '') {
+			return '';
+		}
+
+		return '<p class="widget-note">' . $this->escape(value: $note) . '</p>';
+	}//end renderForecastNote()
 
 	/**
 	 * A table with named columns: `{columns: [...], rows: [[...], ...]}`.

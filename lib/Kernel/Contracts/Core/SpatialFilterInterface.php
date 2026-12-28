@@ -70,4 +70,19 @@ interface SpatialFilterInterface {
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	public function applyAll(array $rows, array $filters): array;
+
+	/**
+	 * Rows under a near filter, each with `_geo_distance` in metres, nearest first.
+	 *
+	 * Rows without a usable point follow the measured ones in their own order.
+	 * Without a near filter the rows come back unchanged.
+	 *
+	 * @param array $rows    The rows that passed the filters.
+	 * @param array $filters Filters this port returned.
+	 *
+	 * @return array The rows.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	public function nearestFirst(array $rows, array $filters): array;
 }//end interface
