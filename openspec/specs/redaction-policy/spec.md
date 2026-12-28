@@ -101,6 +101,7 @@ A `redactionProfile` SHALL carry `name`, `redact`, `keep`, `termRuleTags`, `meth
 - **GIVEN** a local profile `besluiten-openbaar` bound to document type `besluit`, keeping ORGANIZATION and masking IBAN to its last four characters
 - **WHEN** a new file with document type `besluit` is anonymised without naming a profile
 - **THEN** the run records `besluiten-openbaar`, organisations are kept and IBANs are masked as the profile says
+- @e2e exclude {the profile choice is recorded on the run, which has no screen of its own; asserted by phpunit:Service\RedactionPolicy\ProfileApplierTest::testTheNextBesluitIsHandledLikeTheLast (with no profile named, the profile bound to `besluit` is applied and recorded as chosen by document type, organisations are kept, and IBANs are replaced with the mask form last4)}
 
 #### Scenario: a new request takes the organisation's default
 
