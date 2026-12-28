@@ -95,7 +95,7 @@ final class MagicTableBuildLock {
 	 */
 	public function hold(string $table, callable $work): mixed {
 		if ($this->locks !== null) {
-			return $this->holdShared(locks: $this->locks, table: $table, work: $work);
+			return $this->holdShared(lease: $this->acquireShared(locks: $this->locks, table: $table), work: $work);
 		}
 
 		$provider = $this->sql->db->getDatabaseProvider();
@@ -112,26 +112,21 @@ final class MagicTableBuildLock {
 	}//end hold()
 
 	/**
-	 * Run the work under a lock in the shared memory cache, waiting at most the configured wait.
+	 * Run the work under a lock taken in the shared memory cache, then release it.
 	 *
-	 * @param IMemcache     $locks The shared memory cache.
-	 * @param string        $table The table the lock is for.
-	 * @param callable(): T $work  The build.
+	 * @param array{0: string, 1: string} $lease The lock name and this request's token, from acquireShared().
+	 * @param callable(): T               $work  The build.
 	 *
 	 * @template T
 	 *
 	 * @return T What the work returns.
-	 *
-	 * @throws MagicTableBusyException When the lock is not free within the wait.
 	 */
-	private function holdShared(IMemcache $locks, string $table, callable $work): mixed {
-		[$name, $token] = $this->acquireShared(locks: $locks, table: $table);
-
+	private function holdShared(array $lease, callable $work): mixed {
 		try {
 			return $work();
 		} finally {
 			// Only our own lock: one that expired and was taken by another builder stays theirs.
-			$locks->cad($name, $token);
+			$this->locks?->cad($lease[0], $lease[1]);
 		}
 	}//end holdShared()
 

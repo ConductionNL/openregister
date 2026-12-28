@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConfigLookup;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterResolverService;
+use OCA\OpenRegister\Service\Resolver\ActiveTenantWatch;
 use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,6 +44,8 @@ use Psr\Log\NullLogger;
  * Two registers carry a schema with one slug; the pair's register decides which one the app config resolves to.
  *
  * @covers \OCA\OpenRegister\Service\RegisterResolverService
+ * @uses   \OCA\OpenRegister\Service\Resolver\ActiveTenantWatch
+ * @uses   \OCA\OpenRegister\Service\Resolver\TenantScopedEntityFinder
  * @uses   \OCA\OpenRegister\Service\ConfigLookup
  * @uses   \OCA\OpenRegister\Service\RegisterSchemaMappers
  * @uses   \OCA\OpenRegister\Service\Resolver\RegisterSchemaPair
@@ -73,8 +76,7 @@ final class RegisterResolverPairSchemaScopeTest extends TestCase {
 		$this->resolver = new RegisterResolverService(
 			appConfig: $this->appConfig,
 			mappers: new RegisterSchemaMappers($this->registers, $this->schemas),
-			organisationService: $this->createMock(OrganisationService::class),
-			logger: new NullLogger()
+			tenant: new ActiveTenantWatch(organisationService: $this->createMock(OrganisationService::class), logger: new NullLogger())
 		);
 		$this->appConfig->method('getValueString')->willReturnMap(
 			[

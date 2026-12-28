@@ -39,7 +39,6 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Resolves per-property relation descriptors from a schema.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * Reason: resolution IS a fallback chain. A label may be inline or a
  * vocabulary key, a string or a per-language map, and when none of those

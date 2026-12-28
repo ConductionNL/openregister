@@ -103,17 +103,31 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	private readonly ObjectIndexQueries $queries;
 
 	/**
+	 * Holds the completeness flag and the backfill cursor.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Logs a maintenance failure.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db        The database.
-	 * @param IAppConfig      $appConfig Holds the completeness flag and the backfill cursor.
-	 * @param LoggerInterface $logger    Logs a maintenance failure.
+	 * @param IDBConnection             $db       The database.
+	 * @param ObjectIndexMapperServices $services The config holding the completeness flag and backfill cursor, and the logger.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		ObjectIndexMapperServices $services,
 	) {
+		$this->appConfig = $services->appConfig;
+		$this->logger    = $services->logger;
 		$this->rows    = new ObjectIndexRows(db: $db);
 		$this->queries = new ObjectIndexQueries();
 	}//end __construct()

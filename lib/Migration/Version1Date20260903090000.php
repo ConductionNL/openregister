@@ -101,23 +101,11 @@ class Version1Date20260903090000 extends SimpleMigrationStep {
 		$changed = 0;
 
 		foreach ($schema->getTables() as $table) {
-			if (str_starts_with($table->getName(), $prefix.'openregister_table_') === false) {
-				continue;
+			if ($this->lacksQualityColumn(table: $table, prefix: $prefix) === true) {
+				$table->addColumn(self::QUALITY_COLUMN, Types::JSON, ['notnull' => false]);
+				$changed++;
 			}
-
-			// A table sharing the prefix but missing the signature column is
-			// not an object table. Adding a column to it would be a guess.
-			if ($table->hasColumn(self::SIGNATURE_COLUMN) === false) {
-				continue;
-			}
-
-			if ($table->hasColumn(self::QUALITY_COLUMN) === true) {
-				continue;
-			}
-
-			$table->addColumn(self::QUALITY_COLUMN, Types::JSON, ['notnull' => false]);
-			$changed++;
-		}//end foreach
+		}
 
 		if ($changed === 0) {
 			$output->info('quality metadata: every per-schema object table already has _quality, nothing to do');
@@ -130,4 +118,21 @@ class Version1Date20260903090000 extends SimpleMigrationStep {
 
 	}//end changeSchema()
 
+	/**
+	 * Whether the table is a per-schema object table without `_quality`.
+	 *
+	 * A table sharing the prefix but missing the signature column is not an
+	 * object table: adding a column to it would be a guess. Untyped on purpose:
+	 * Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table  The table (ITable or Doctrine Table).
+	 * @param string $prefix The configured database table prefix.
+	 *
+	 * @return bool True when the step should add the column.
+	 */
+	private function lacksQualityColumn(object $table, string $prefix): bool {
+		return str_starts_with($table->getName(), $prefix.'openregister_table_') === true
+			&& $table->hasColumn(self::SIGNATURE_COLUMN) === true
+			&& $table->hasColumn(self::QUALITY_COLUMN) === false;
+	}//end lacksQualityColumn()
 }//end class

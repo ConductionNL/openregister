@@ -104,7 +104,7 @@ final class D4InterfaceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsBound(): void {
 		foreach (self::CLASSES as $class => [$interface, $registrar]) {
-			$bindings = constant($registrar . '::BINDINGS');
+			$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 			$this->assertSame($class, $bindings[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 		}
 	}//end testEveryInterfaceIsBound()
