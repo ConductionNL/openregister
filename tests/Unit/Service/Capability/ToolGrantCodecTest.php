@@ -284,4 +284,41 @@ class ToolGrantCodecTest extends TestCase {
 		$this->assertNull(ToolGrantCodec::derivedActionOf(id: 'my.app.case.delete'));
 		$this->assertSame(expected: ['my', 'app', 'case', 'delete'], actual: ToolGrantCodec::segmentsOf(id: 'my.app.case.delete'));
 	}//end testTheDerivedActionIsReadFromAThreeSegmentIdOnly()
+	/**
+	 * The codec and the resolver read a constrained grant through one parser.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 *
+	 * @return void
+	 */
+	public function testTheCodecAndTheResolverReadConstraintsThroughOneParser(): void {
+		[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: 'openregister.case.search?status=in:open,won');
+
+		$this->assertSame(expected: ['id' => 'openregister.case.search', 'args' => ['status' => ['open', 'won']]], actual: $entry);
+		$this->assertSame(
+			expected: ['status' => ['mode' => 'set', 'values' => ['open', 'won']]],
+			actual: ToolGrantCodec::parseConstraintSet(query: 'status=in:open,won')
+		);
+		$this->assertSame(
+			expected: ['openregister.case.search', 'status=in:open,won'],
+			actual: ToolGrantCodec::splitGrantQuery(grant: 'openregister.case.search?status=in:open,won#noapproval')
+		);
+	}//end testTheCodecAndTheResolverReadConstraintsThroughOneParser()
+
+	/**
+	 * A waived grant's closed set reads without the waiver fragment, and the waiver survives on the entry.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 *
+	 * @return void
+	 */
+	public function testAWaivedGrantsClosedSetReadsWithoutTheFragment(): void {
+		$grant = 'openregister.case.search?status=in:a,b#noapproval';
+
+		[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: $grant);
+
+		$this->assertSame(expected: ['a', 'b'], actual: $entry['args']['status']);
+		$this->assertTrue(condition: $entry['waived']);
+		$this->assertSame(expected: $grant, actual: ToolGrantCodec::grantStringFor(entry: $entry));
+	}//end testAWaivedGrantsClosedSetReadsWithoutTheFragment()
 }//end class

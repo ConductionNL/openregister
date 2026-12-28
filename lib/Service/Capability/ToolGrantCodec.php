@@ -67,6 +67,49 @@ namespace OCA\OpenRegister\Service\Capability;
 final class ToolGrantCodec {
 
 	/**
+	 * Opens the argument constraints of a grant: `{toolId}?arg=value`.
+	 *
+	 * @var string
+	 */
+	public const CONSTRAINT_OPENER = '?';
+
+	/**
+	 * Trailing fragment marking a grant as approval-waived:
+	 * `{toolId}[?{constraints}][#noapproval]`. Matched as an exact suffix only.
+	 *
+	 * @var string
+	 */
+	public const WAIVER_FRAGMENT = '#noapproval';
+
+	/**
+	 * Separates one argument constraint from the next.
+	 *
+	 * @var string
+	 */
+	public const CONSTRAINT_SEPARATOR = '&';
+
+	/**
+	 * Marks a constraint value as a closed set rather than a pinned literal: `label=in:a,b,c`.
+	 *
+	 * @var string
+	 */
+	public const CONSTRAINT_SET_PREFIX = 'in:';
+
+	/**
+	 * Constraint mode: the argument must equal one literal value exactly.
+	 *
+	 * @var string
+	 */
+	public const CONSTRAINT_MODE_PIN = 'pin';
+
+	/**
+	 * Constraint mode: the argument must be a member of a closed value set.
+	 *
+	 * @var string
+	 */
+	public const CONSTRAINT_MODE_SET = 'set';
+
+	/**
 	 * One stored entry: the bare id, or `{id, args}` when it is constrained.
 	 *
 	 * The bare-id form is not an optimisation, it is what makes the stored JSON
@@ -74,15 +117,20 @@ final class ToolGrantCodec {
 	 * spelling every one of them `{"id": "..."}` would bury the few that do.
 	 *
 	 * @param string $id   The tool id.
-	 * @param array<string, mixed> $args The argument constraints, if any.
+	 * @param array<string, mixed> $args   The argument constraints, if any.
+	 * @param bool                 $waived Whether a constrained grant is approval-waived.
 	 *
 	 * @return string|array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-two-constrained-grants-for-one-tool-both-survive
 	 */
-	public static function entryFor(string $id, array $args): string|array {
+	public static function entryFor(string $id, array $args, bool $waived=false): string|array {
 		if ($args === []) {
 			return $id;
+		}
+
+		if ($waived === true) {
+			return ['id' => $id, 'args' => $args, 'waived' => true];
 		}
 
 		return ['id' => $id, 'args' => $args];
@@ -113,7 +161,12 @@ final class ToolGrantCodec {
 			$pairs[] = self::constraintPair(key: $key, value: $value);
 		}
 
-		return $id . '?' . implode('&', $pairs);
+		$waiver = '';
+		if (($entry['waived'] ?? false) === true) {
+			$waiver = self::WAIVER_FRAGMENT;
+		}
+
+		return $id . '?' . implode('&', $pairs) . $waiver;
 	}//end grantStringFor()
 
 	/**
@@ -157,11 +210,17 @@ final class ToolGrantCodec {
 	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
 	 */
 	public static function coordinatesFor(string $grant): array {
-		[$id, $args] = self::splitGrant(grant: $grant);
+		[$bare, $waived] = self::splitWaiver(grant: $grant);
+		[$id, $args]     = self::splitGrant(grant: $bare);
+		if ($waived === true && $args === []) {
+			// An unconstrained waived grant keeps the fragment on its id, as it
+			// was always stored; only a constrained one carries it as `waived`.
+			$id .= self::WAIVER_FRAGMENT;
+		}
 
 		$parts = self::segmentsOf(id: $id);
 		$app   = ($parts[0] ?? '');
-		$entry = self::entryFor(id: $id, args: $args);
+		$entry = self::entryFor(id: $id, args: $args, waived: $waived);
 
 		// `{app}.{subject}.{action}` — the derived shape, already structured.
 		if (count($parts) >= 3) {
@@ -217,13 +276,57 @@ final class ToolGrantCodec {
 	 * @return array{0: string, 1: array<string, mixed>} The id and the constraints.
 	 */
 	private static function splitGrant(string $grant): array {
-		$queryAt = strpos($grant, '?');
-		if ($queryAt === false) {
-			return [$grant, []];
+		[$id, $query] = self::splitGrantQuery(grant: $grant);
+		if ($query === null) {
+			return [$id, []];
 		}
 
-		return [substr($grant, 0, $queryAt), self::parseConstraints(query: substr($grant, ($queryAt + 1)))];
+		return [$id, self::parseConstraints(query: $query)];
 	}//end splitGrant()
+
+	/**
+	 * Split a grant into its tool id and its constraint query, dropping a trailing waiver.
+	 *
+	 * `id?` with nothing after the opener declares no constraint, the same as the bare id.
+	 *
+	 * @param string $grant The grant string.
+	 *
+	 * @return array{0: string, 1: string|null} The id and the query, null when there is none.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public static function splitGrantQuery(string $grant): array {
+		[$grant] = self::splitWaiver(grant: $grant);
+
+		$position = strpos($grant, self::CONSTRAINT_OPENER);
+		if ($position === false) {
+			return [$grant, null];
+		}
+
+		$query = substr($grant, ($position + 1));
+		if ($query === '') {
+			return [substr($grant, 0, $position), null];
+		}
+
+		return [substr($grant, 0, $position), $query];
+	}//end splitGrantQuery()
+
+	/**
+	 * Split the approval waiver off a grant.
+	 *
+	 * @param string $grant The grant string.
+	 *
+	 * @return array{0: string, 1: bool} The grant without the waiver, and whether it had one.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public static function splitWaiver(string $grant): array {
+		if (str_ends_with($grant, self::WAIVER_FRAGMENT) === false) {
+			return [$grant, false];
+		}
+
+		return [substr($grant, 0, (0 - strlen(self::WAIVER_FRAGMENT))), true];
+	}//end splitWaiver()
 
 	/**
 	 * The coordinates of a derived `{app}.{subject}.{action}` id.
@@ -252,22 +355,77 @@ final class ToolGrantCodec {
 	 */
 	public static function parseConstraints(string $query): array {
 		$args = [];
-		foreach (explode('&', $query) as $pair) {
-			if ($pair === '' || str_contains($pair, '=') === false) {
+		foreach (self::parseConstraintSet(query: $query) as $key => $constraint) {
+			if ($constraint['mode'] === self::CONSTRAINT_MODE_SET) {
+				$args[$key] = $constraint['values'];
 				continue;
 			}
 
-			[$key, $value] = explode('=', $pair, 2);
-			if (str_starts_with($value, 'in:') === true) {
-				$args[$key] = explode(',', substr($value, 3));
-				continue;
-			}
-
-			$args[$key] = $value;
+			$args[$key] = $constraint['values'][0];
 		}
 
 		return $args;
 	}//end parseConstraints()
+
+	/**
+	 * Parse a constraint query into one `{mode, values}` constraint per argument.
+	 *
+	 * Keys and values are URL-decoded; a key that is empty after trimming is
+	 * skipped; a closed set drops empty and repeated members.
+	 *
+	 * @param string $query The part after the opener, waiver already removed.
+	 *
+	 * @return array<string, array{mode: string, values: list<string>}>
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public static function parseConstraintSet(string $query): array {
+		$constraints = [];
+		foreach (explode(self::CONSTRAINT_SEPARATOR, $query) as $pair) {
+			if (str_contains($pair, '=') === false) {
+				continue;
+			}
+
+			[$rawKey, $rawValue] = explode('=', $pair, 2);
+
+			$key = rawurldecode(trim($rawKey));
+			if ($key === '') {
+				continue;
+			}
+
+			$constraints[$key] = self::parseConstraintValue(rawValue: $rawValue);
+		}
+
+		return $constraints;
+	}//end parseConstraintSet()
+
+	/**
+	 * Parse one constraint value: a pinned literal, or a closed set after `in:`.
+	 *
+	 * @param string $rawValue The raw value.
+	 *
+	 * @return array{mode: string, values: list<string>}
+	 */
+	private static function parseConstraintValue(string $rawValue): array {
+		if (str_starts_with($rawValue, self::CONSTRAINT_SET_PREFIX) === false) {
+			return [
+				'mode' => self::CONSTRAINT_MODE_PIN,
+				'values' => [rawurldecode($rawValue)],
+			];
+		}
+
+		$values = [];
+		foreach (explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX))) as $member) {
+			$decoded = rawurldecode($member);
+			if ($decoded === '' || in_array($decoded, $values, true) === true) {
+				continue;
+			}
+
+			$values[] = $decoded;
+		}
+
+		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $values];
+	}//end parseConstraintValue()
 
 	/**
 	 * One entry, or null when it is not usable.
@@ -312,6 +470,10 @@ final class ToolGrantCodec {
 		$args = ($entry['args'] ?? []);
 		if (is_array($args) === false || $args === []) {
 			return $id;
+		}
+
+		if (($entry['waived'] ?? false) === true) {
+			return ['id' => $id, 'args' => $args, 'waived' => true];
 		}
 
 		return ['id' => $id, 'args' => $args];
