@@ -87,6 +87,7 @@ The audit-trail query SHALL accept a run uuid as a filter, and audit-trail recor
 - **WHEN** a caller reads an audit-trail record they are permitted to read
 - **THEN** the run, node and step values are present
 - **AND** no attribution is disclosed for records the caller may not read
+- @e2e exclude an API answer with no screen of its own; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAReaderSeesTheRunNodeAndStepOfAnEntry (a reader gets the run, node and step) and ::testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead (a caller who may not read gets 404 and no entry is read)
 
 ### Requirement: Attribution outlives the run record but never claims more than it knows
 
