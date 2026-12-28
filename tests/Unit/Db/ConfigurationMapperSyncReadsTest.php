@@ -19,12 +19,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IGroupManager;
@@ -59,15 +59,18 @@ final class ConfigurationMapperSyncReadsTest extends TestCase {
 	 * @return ConfigurationMapper&MockObject
 	 */
 	private function mapper(array $stubbed=[]): ConfigurationMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ConfigurationMapper::class)
 			->setConstructorArgs([
 				$this->recordingDb(),
-				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+				$tenancy,
+				$this->createMock(IUserSession::class),
 				$this->createMock(EntityEventsInterface::class),
 			])
-			->onlyMethods(array_merge(['applyOrganisationScope'], $stubbed))
+			->onlyMethods($stubbed)
 			->getMock();
-		$mapper->method('applyOrganisationScope')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
 				$this->filters[] = $options->multiTenancyEnabled;
 			}

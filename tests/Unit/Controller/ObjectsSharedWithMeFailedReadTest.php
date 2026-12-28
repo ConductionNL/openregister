@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
+use OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices;
+use OCA\OpenRegister\Controller\Support\SharedWithMeCaller;
+use OCA\OpenRegister\Controller\Support\SharedWithMeReading;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
@@ -69,11 +72,17 @@ final class ObjectsSharedWithMeFailedReadTest extends TestCase {
 		);
 
 		$controller = new ObjectsSharedWithMeController(
-			$this->createMock(IRequest::class),
-			$session,
-			$grants,
-			new SharedWithMeRows(objects: $objects),
-			$logger
+			request: $this->createMock(IRequest::class),
+			services: new ObjectsSharedWithMeServices(
+				caller: new SharedWithMeCaller(
+					session: $session,
+					grants: $grants
+				),
+				reading: new SharedWithMeReading(
+					rows: new SharedWithMeRows(objects: $objects),
+					logger: $logger
+				)
+			)
 		);
 
 		$response = $controller->index();

@@ -114,6 +114,18 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 			return $this->runNode(call: $call);
 		}
 
+		return $this->runGated(call: $call, condition: $condition);
+	}//end dispatchStep()
+
+	/**
+	 * Run the node on the items a step condition lets through, and merge back the ones it left out.
+	 *
+	 * @param StepDispatch      $call      The step, its items and the run context.
+	 * @param FlowStepCondition $condition The step's condition.
+	 *
+	 * @return array The step's output items.
+	 */
+	private function runGated(StepDispatch $call, FlowStepCondition $condition): array {
 		$gated   = $condition->split(items: $call->items, context: $call->context);
 		$nodeOut = [];
 		if ($condition->runsNode() === true) {
@@ -124,7 +136,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		$condition->report(context: $call->context, out: count($out));
 
 		return $out;
-	}//end dispatchStep()
+	}//end runGated()
 
 	/**
 	 * Run the step's node on the call's items.
@@ -155,16 +167,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		// per item (object-write, Integriq's contract and file steps) reads it
 		// here: under `continue` one failing item no longer fails the step.
 		$context['stepOnError'] = ($call->step['onError'] ?? null);
-
-		// The step's id lives there too, so a node whose contract says "the
-		// error names the failing step" had to be told its own id through
-		// author-editable config. Hand it over here; null for a step with no
-		// id (a hand-built step in a test or the flow tester).
-		$context['stepId'] = null;
-		$stepId = trim((string)($call->step['id'] ?? ''));
-		if ($stepId !== '') {
-			$context['stepId'] = $stepId;
-		}
+		$context['stepId']      = self::stepIdOf(step: $call->step);
 
 		$startedAt = hrtime(true);
 		$out       = $this->executeScoped(node: $node, call: $call->withContext(context: $context));
@@ -182,6 +185,23 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 
 		return $out;
 	}//end runNode()
+
+	/**
+	 * The step's id, so a node whose contract says "the error names the failing step" need not be told its
+	 * own id through author-editable config.
+	 *
+	 * @param array $step The step.
+	 *
+	 * @return string|null The id, or null for a step with no id (a hand-built step in a test or the flow tester).
+	 */
+	private static function stepIdOf(array $step): ?string {
+		$stepId = trim((string)($step['id'] ?? ''));
+		if ($stepId === '') {
+			return null;
+		}
+
+		return $stepId;
+	}//end stepIdOf()
 
 	/**
 	 * The run guard that checkpoints this step.
@@ -374,14 +394,18 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 			return;
 		}
 
-		throw new FlowRunExpired(
-			message: sprintf(
-				'Step "%s" ran for %.1fs, over its maxRuntimeSeconds of %d.',
-				$call->type(),
-				($tookMs / 1000),
-				$ceiling
-			)
-		);
-
+		throw new FlowRunExpired(message: self::overBudget(type: $call->type(), took: [$tookMs, $ceiling]));
 	}//end assertWithinNodeBudget()
+
+	/**
+	 * The message for a step that ran over its budget.
+	 *
+	 * @param string                $type The step type.
+	 * @param array{0: int, 1: int} $took The milliseconds it took, and its ceiling in seconds.
+	 *
+	 * @return string The message.
+	 */
+	private static function overBudget(string $type, array $took): string {
+		return sprintf('Step "%s" ran for %.1fs, over its maxRuntimeSeconds of %d.', $type, ($took[0] / 1000), $took[1]);
+	}//end overBudget()
 }//end class

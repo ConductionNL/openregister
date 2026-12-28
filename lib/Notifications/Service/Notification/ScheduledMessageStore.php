@@ -56,6 +56,24 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	];
 
 	/**
+	 * Policy field => column, in the order rowOf() returns them.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ROW_COLUMNS = [
+		'id'        => 'id',
+		'state'     => 'state',
+		'attempts'  => 'attempts',
+		'sendAt'    => 'send_at',
+		'claimedAt' => 'claimed_at',
+		'source'    => 'source',
+		'path'      => 'path',
+		'body'      => 'body',
+		'headers'   => 'headers',
+		'messageId' => 'message_id',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database.
@@ -304,18 +322,20 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function rowOf(array $row): array {
-		return [
-			'id' => (string)($row['id'] ?? ''),
-			'state' => (string)($row['state'] ?? ScheduledMessagePolicy::PENDING),
-			'attempts' => (int)($row['attempts'] ?? 0),
-			'sendAt' => (string)($row['send_at'] ?? ''),
-			'claimedAt' => (string)($row['claimed_at'] ?? ''),
-			'source' => (string)($row['source'] ?? ''),
-			'path' => (string)($row['path'] ?? ''),
-			'body' => self::decoded(json: $row['body'] ?? null),
-			'headers' => self::decoded(json: $row['headers'] ?? null),
-			'messageId' => (string)($row['message_id'] ?? ''),
-		];
+		// A null column reads as missing; a missing state is pending, missing attempts are none.
+		$row = array_filter($row, static fn (mixed $value): bool => $value !== null) + ['state' => ScheduledMessagePolicy::PENDING, 'attempts' => 0];
+
+		$shaped = [];
+		foreach (self::ROW_COLUMNS as $field => $column) {
+			$shaped[$field] = (string)($row[$column] ?? '');
+		}
+
+		$shaped['attempts'] = (int)$row['attempts'];
+		foreach (['body', 'headers'] as $json) {
+			$shaped[$json] = self::decoded(json: $shaped[$json]);
+		}
+
+		return $shaped;
 	}//end rowOf()
 
 	/**
