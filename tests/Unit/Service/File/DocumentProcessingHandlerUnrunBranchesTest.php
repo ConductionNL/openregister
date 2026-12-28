@@ -259,7 +259,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$replacer->method('sanitizeMetadata')->willThrowException($refusal);
 
 		try {
-			$this->call('sanitizePdfMetadata', [$replacer, '%PDF', null]);
+			$this->call('sanitizePdfMetadata', [static fn (): string => $replacer->sanitizeMetadata(pdfBytes: '%PDF', mask: null)]);
 			$this->fail('The refusal must surface.');
 		} catch (PdfAnonymisationException $e) {
 			$this->assertSame($refusal, $e);
@@ -272,7 +272,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$replacer->method('sanitizeMetadata')->willThrowException($cause);
 
 		try {
-			$this->call('sanitizePdfMetadata', [$replacer, '%PDF', null]);
+			$this->call('sanitizePdfMetadata', [static fn (): string => $replacer->sanitizeMetadata(pdfBytes: '%PDF', mask: null)]);
 			$this->fail('The failure must surface.');
 		} catch (PdfAnonymisationException $e) {
 			$this->assertSame(PdfAnonymisationException::REASON_INTERNAL_ERROR, $e->getReason());
