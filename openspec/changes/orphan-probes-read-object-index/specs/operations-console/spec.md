@@ -2,6 +2,8 @@
 
 ### Requirement: The consistency check finds orphaned relations and follows where objects live
 
+The `orphan-relations` and `orphan-follows` probes SHALL count a row as orphaned only when neither `openregister_objects` nor the object index of the magic tables lists its uuid, and SHALL NOT run while the object index backfill is incomplete.
+
 - @e2e exclude {background consistency probe with no screen of its own; the four scenarios are asserted by ConsistencyCheckShippedProbesTest (the object-index subquery on both probes, and no query while the index is incomplete)}
 
 #### Scenario: A relation to a live object is not reported
