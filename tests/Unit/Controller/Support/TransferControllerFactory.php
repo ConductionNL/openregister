@@ -52,9 +52,9 @@ final class TransferControllerFactory {
 				transferListService: $transferListService,
 				retention: $retention,
 				transferRun: $transferRun,
-				groupManager: $groupManager,
 			),
 			$userSession,
+			$groupManager,
 		];
 	}
 

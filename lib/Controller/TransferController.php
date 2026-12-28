@@ -42,6 +42,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -79,11 +80,13 @@ class TransferController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param TransferControllerServices $services The transfer controller services.
 	 * @param IUserSession $userSession Names the archivist who decided.
+	 * @param IGroupManager|null $groupManager Tells an archivist or administrator from other users.
 	 */
 	public function __construct(
 		IRequest $request,
 		TransferControllerServices $services,
 		private readonly IUserSession $userSession,
+		private readonly ?IGroupManager $groupManager=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
@@ -212,7 +215,7 @@ class TransferController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not signed in'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$groups = $this->services->groupManager;
+		$groups = $this->groupManager;
 		if ($groups !== null && ($groups->isInGroup($uid, self::ARCHIVIST_GROUP) === true || $groups->isAdmin($uid) === true)) {
 			return null;
 		}
