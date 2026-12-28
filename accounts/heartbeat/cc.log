@@ -1021,6 +1021,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T23:29:06Z cc-3 run-end 40m reason:other: review queue claims all lost to siblings; three coverage slices done after fixing an unmergeable state clone stories:ConductionNL/keepiq#2458
 - 2026-12-28T23:32:58Z cc-4 end ConductionNL/learniq#3614 two coverage slices (AbsenceReportRule #4010, CatalogueMessages #4011); reviewed openregister#21118, #21121, stackiq#3512, #3513 (approved); stackiq#3360 answered; hydra#982 (5.4k lines) handed back unreviewed
 - 2026-12-28T23:32:58Z cc-4 run-end 36m reason:other: queue empty, remaining learniq slices held by sibling workers stories:ConductionNL/learniq#3614
+2026-12-28T23:40:02Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:40:28Z cc-7 end ConductionNL/integriq#5298 jira-comments synchronization, spec scenarios and contract step pushed on feature/5298/jira-comment-contracts (d9c2baec); note update path and write-back next
 - 2026-12-28T23:40:28Z cc-7 run-end 45m reason:other: time used, story continues stories:ConductionNL/integriq#5298
 - 2026-12-28T23:38:46Z cc-5 end ConductionNL/learniq#3614 slice data-exchange: PR #4012; reviewed humaniq#2001 (approved)
