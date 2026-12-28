@@ -4270,6 +4270,8 @@ components:
       - ".*/lib/Service/File/UploadPart[.]php"
       - ".*/lib/Service/File/UploadPlace[.]php"
       - ".*/lib/Service/File/UrlFileFetcher[.]php"
+      - ".*/lib/Service/File/UrlFileIntake[.]php"
+      - ".*/lib/Service/File/UrlFileProvenance[.]php"
       - ".*/lib/Service/File/UrlFileSource[.]php"
       - ".*/lib/Service/File/UrlStreamOpener[.]php"
       - ".*/lib/Service/Mail/[^/]*"
