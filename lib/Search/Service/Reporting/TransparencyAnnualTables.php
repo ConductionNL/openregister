@@ -67,15 +67,16 @@ final class TransparencyAnnualTables {
 	/**
 	 * The four widgets of the annual report: categories, timeliness, the year-on-year trend and the documents.
 	 *
-	 * @param int                                                                  $year      The report year.
-	 * @param array{current: array<string, mixed>, previous: array<string, mixed>} $figures   This year's and the previous year's figures.
-	 * @param list<array<string, mixed>>                                           $documents This year's judged documents.
+	 * @param int   $year    The report year.
+	 * @param array $figures This year's figures (current), the previous year's (previous) and this year's judged documents (documents).
+	 *
+	 * @psalm-param array{current: array<string, mixed>, previous: array<string, mixed>, documents: list<array<string, mixed>>} $figures
 	 *
 	 * @return array<int, array<string, mixed>> The resolved widgets.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
-	public function widgets(int $year, array $figures, array $documents): array {
+	public function widgets(int $year, array $figures): array {
 		$current = $figures['current'];
 
 		return [
@@ -85,7 +86,7 @@ final class TransparencyAnnualTables {
 				heading: ['Vergelijking met het vorige jaar', ($year - 1).' en '.$year],
 				data: ['table' => ['columns' => self::trendColumns(year: $year), 'rows' => self::trendRows(current: $current, previous: $figures['previous'])]]
 			),
-			self::widget(heading: ['Documenten', (string)$year], data: ['table' => self::documentTable(documents: $documents)]),
+			self::widget(heading: ['Documenten', (string)$year], data: ['table' => self::documentTable(documents: $figures['documents'])]),
 		];
 	}//end widgets()
 

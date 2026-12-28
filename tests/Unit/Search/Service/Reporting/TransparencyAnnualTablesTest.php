@@ -92,7 +92,9 @@ final class TransparencyAnnualTablesTest extends TestCase {
 			['identifier' => 'c', 'title' => 'Gamma', 'categories' => [], 'publicationDate' => '2025-03-01', 'status' => 'publishedWithoutDeadline'],
 		];
 
-		return (new TransparencyAnnualTables())->widgets(year: 2025, figures: $figures, documents: $documents);
+		$figures['documents'] = $documents;
+
+		return (new TransparencyAnnualTables())->widgets(year: 2025, figures: $figures);
 	}//end widgets()
 
 	/**

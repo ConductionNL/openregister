@@ -137,11 +137,12 @@ class TransparencyComplianceReport {
 	 */
 	private static function annualWidgets(int $year, array $byYear): array {
 		$figures = [
-			'current'  => self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true),
-			'previous' => self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true),
+			'current'   => self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true),
+			'previous'  => self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true),
+			'documents' => ($byYear['years'][$year] ?? []),
 		];
 
-		return (new TransparencyAnnualTables())->widgets(year: $year, figures: $figures, documents: ($byYear['years'][$year] ?? []));
+		return (new TransparencyAnnualTables())->widgets(year: $year, figures: $figures);
 	}//end annualWidgets()
 
 	/**
