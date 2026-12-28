@@ -806,3 +806,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T11:54:08Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:04:51Z cc-3 end ConductionNL/learniq#3614 slice PR learniq#3950
 - 2026-12-28T12:04:51Z cc-3 run-end 25m reason:other: review queue empty, priority PRs held by siblings; one coverage slice done stories:ConductionNL/learniq#3614
+2026-12-28T12:15:17Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
