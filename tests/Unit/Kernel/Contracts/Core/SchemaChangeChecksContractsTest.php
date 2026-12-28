@@ -42,12 +42,12 @@ final class SchemaChangeChecksContractsTest extends TestCase {
 
 	public function testTheRenameCheckAnswersTheRenameWarningsPort(): void {
 		$this->assertTrue(is_a(FlowTriggerRenameCheck::class, SchemaRenameWarningsInterface::class, true));
-		$this->assertSame(FlowTriggerRenameCheck::class, FlowRegistrar::BINDINGS[SchemaRenameWarningsInterface::class]);
+		$this->assertSame(FlowTriggerRenameCheck::class, FlowRegistrar::bindings()[SchemaRenameWarningsInterface::class]);
 	}
 
 	public function testTheFormDependentsCheckAnswersTheFormDependentsPort(): void {
 		$this->assertTrue(is_a(FormDependentsCheckInterface::class, SchemaFormDependentsInterface::class, true));
-		$this->assertSame(FormDependentsCheck::class, FlowRegistrar::BINDINGS[SchemaFormDependentsInterface::class]);
+		$this->assertSame(FormDependentsCheck::class, FlowRegistrar::bindings()[SchemaFormDependentsInterface::class]);
 		$this->assertSame(['claim', 'assess', 'apply'], get_class_methods(SchemaFormDependentsInterface::class));
 	}
 }
