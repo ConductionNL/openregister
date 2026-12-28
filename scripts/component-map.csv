@@ -7084,3 +7084,5 @@ Db/ObjectIndexMapperServices.php,,Db,,,,,Core
 Db/ApplicationMapperServices.php,,Db,,,,,Configuration
 Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
+Search/SearchProviderClaim.php,,Search,,,,,Search
+Search/SearchProviderDisplay.php,,Search,,,,,Search
