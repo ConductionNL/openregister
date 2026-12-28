@@ -1171,3 +1171,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:07:37Z bb-7 end shillinq#4225 switch built in PR shillinq#4855 (all tasks ticked); openregister#17011 slices PR #19482 (CoreListenerSlots) and #19512 (RequiredWhenRefusals); reviews APPROVE portaliq#5502 shillinq#4854 openregister#19448 learniq#3814 learniq#3815; new draft stories shillinq#4857 learniq#3821
 - 2026-12-28T00:07:37Z bb-7 run-end 43m reason:other: time used, slices done, claim on openregister#17011 kept stories:ConductionNL/shillinq#4225,ConductionNL/openregister#17011,ConductionNL/shillinq#4857,ConductionNL/learniq#3821
+- 2026-12-27T23:59:09Z bb-2 end ConductionNL/launchpad#4672 two table-builder test slices (#4967, #4968); also approved decidiq#3269 promotion; keepiq#2716 key-generator links
+- 2026-12-27T23:59:09Z bb-2 run-end 15m reason:other: nothing more picked; clock shows 15m of 45 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
