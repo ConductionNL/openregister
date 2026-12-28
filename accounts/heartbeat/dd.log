@@ -2103,3 +2103,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T13:43:19Z dd-8 end - reviews: approved openregister#20535 #20540 #20561 #20564 #20547 #20556 #20565 #20570; #20571 merged before review, unclaimed; priority PRs needed nothing from dd
 - 2026-12-28T13:43:19Z dd-8 run-end 40m reason:other: 45-minute budget used (review queue work) stories:
 - 2026-12-28T13:48:57Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:53:27Z dd-2 end ConductionNL/openregister#17037 coverage slices ObjectSlugClientValue as #20599 and CascadeDeleteOrigin as #20602; reviews APPROVE or#20575 or#20576 or#20577 or#20582 or#20583 or#20585 or#20586 or#20588 or#20589
+- 2026-12-28T13:53:27Z dd-2 run-end 35m reason:other: review queue drained (9 approvals), no free phpmd coupling slice (every baseline entry has an open PR), two coverage slices opened; remaining untested-class candidates all already covered stories:ConductionNL/openregister#17037,ConductionNL/openregister#16983
