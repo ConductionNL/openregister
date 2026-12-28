@@ -322,4 +322,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T08:51:50Z cb-2 end ConductionNL/dossiq#10711 resolved main conflicts on #10751 #10800 #10799 #10715
 - 2026-12-28T08:51:50Z cb-2 run-end 35m reason:other: context spent on four conflicting PRs of dossiq#10711; priority PRs needed nothing I could do (#20082 approved, #17866 check rerunning) stories:ConductionNL/dossiq#10711
 - 2026-12-28T08:49:49Z cb-1 reviewed launchpad#5024,5025,5021,5022,5028 and buildiq#2812 (APPROVE)
+- 2026-12-28T08:54:39Z cb-7 end reviews: FIXED humaniq#1938 (conflict resolution 4d8db31, same tree as mine; psalm clean, 13 tests pass)
+- 2026-12-28T08:54:39Z cb-7 end ConductionNL/.github#1181 not buildable for cb (ConductionNL/tables not among the routine's sources); commented and unassigned
+- 2026-12-28T08:54:39Z cb-7 end ConductionNL/humaniq#1748 slice audit-trail-payroll withdrawn: both scenarios already excluded with a reason on feature/test-coverage
+- 2026-12-28T08:54:39Z cb-7 run-end 36m reason:other: queue empty and the next item (mijn-conduction papers to sign) needs a wording decision on the quotes card lede, too large for the minutes left stories:ConductionNL/portaliq#5104,ConductionNL/.github#1173,ConductionNL/.github#1181,ConductionNL/humaniq#1748
 2026-12-28T08:51:11Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
