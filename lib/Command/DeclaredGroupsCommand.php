@@ -102,6 +102,21 @@ class DeclaredGroupsCommand extends Command {
 			return 0;
 		}
 
+		$this->writeReport(report: $report, problemsOnly: $problemsOnly, output: $output);
+
+		return 0;
+	}//end execute()
+
+	/**
+	 * Write the group rows, the totals line and the warning about groups without members.
+	 *
+	 * @param array<string, mixed> $report       The inventory report.
+	 * @param bool                 $problemsOnly Whether to list only the groups with a problem.
+	 * @param OutputInterface      $output       Console output stream.
+	 *
+	 * @return void
+	 */
+	private function writeReport(array $report, bool $problemsOnly, OutputInterface $output): void {
 		foreach (self::rowsToShow(groups: $report['groups'], problemsOnly: $problemsOnly) as $row) {
 			$output->writeln($this->formatRow(row: $row));
 		}
@@ -109,9 +124,7 @@ class DeclaredGroupsCommand extends Command {
 		$output->writeln('');
 		$output->writeln(self::totalsLine(report: $report));
 		$this->warnAboutMemberlessGroups(report: $report, output: $output);
-
-		return 0;
-	}//end execute()
+	}//end writeReport()
 
 	/**
 	 * The rows to print: all of them, or with --problems-only only the groups that grant nobody.

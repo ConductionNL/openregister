@@ -56,66 +56,6 @@ use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 class HardeningReportService implements HardeningReportServiceInterface {
 
 	/**
-	 * What every control reports beside its value: id => [title, category, source, unit, note].
-	 *
-	 * @var array<string, array{0: string, 1: string, 2: string, 3: string, 4: string}>
-	 */
-	private const CONTROLS = [
-		'password.minimumLength' => [
-			'A password is at least this many characters',
-			'password',
-			'platform',
-			'characters',
-			'Nextcloud owns this control. It reads as unknown when the policy app '
-				. 'is not running, and an unknown control fails its floor.',
-		],
-		'password.blocksCommonPasswords' => ['A password from the common list is refused', 'password', 'platform', 'switch', ''],
-		'password.checksBreachDatabase' => ['A password found in a known breach is refused', 'password', 'platform', 'switch', ''],
-		'session.lifetimeSeconds' => ['A session lasts no longer than this', 'session', 'platform', 'seconds', ''],
-		'session.rememberLoginSeconds' => ['A remembered login lasts no longer than this', 'session', 'platform', 'seconds', ''],
-		'session.secondFactorEnforced' => [
-			'Everybody signs in with a second factor',
-			'session',
-			'platform',
-			'switch',
-			'Nextcloud enforces the factor instance-wide. Declaring it per register is REQ-IHC-003 and is not built yet.',
-		],
-		'auth.rateLimit.attemptsPerIdentity' => [
-			'One identity may fail this many times before it is locked out',
-			'rateLimit',
-			'administered',
-			'attempts',
-			'',
-		],
-		'auth.rateLimit.attemptsPerAddress' => [
-			'One address may fail this many times before it is locked out',
-			'rateLimit',
-			'administered',
-			'attempts',
-			'',
-		],
-		'auth.rateLimit.windowSeconds' => ['Failures are counted over this window', 'rateLimit', 'administered', 'seconds', ''],
-		'auth.rateLimit.lockoutSeconds' => ['A lockout lasts this long', 'rateLimit', 'administered', 'seconds', ''],
-		'bruteForce.platformThrottlerEnabled' => ['Nextcloud delays a client that keeps guessing', 'bruteForce', 'platform', 'switch', ''],
-		'bruteForce.throttledSurfaces' => ['Anonymous surfaces that register a failed attempt', 'bruteForce', 'code', 'surfaces', ''],
-		'origins.allowlistEntries' => [
-			'Websites that may read a public answer from a browser',
-			'origins',
-			'administered',
-			'entries',
-			'An empty allowlist reflects whichever origin asks, which is how this instance '
-				. 'behaved before the control existed. Declare a floor of 1 to require a list.',
-		],
-		'upload.ceilingBytes' => [
-			'The largest file somebody may push in',
-			'upload',
-			'platform',
-			'bytes',
-			'The smaller of upload_max_filesize and post_max_size, read from the running PHP configuration. Raise the floor, or lower the directive.',
-		],
-	];
-
-	/**
 	 * The declared controls' baselines and comparators.
 	 *
 	 * @var HardeningControlCatalogue
@@ -333,7 +273,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	/**
 	 * Build the rows for the given values, in their order.
 	 *
-	 * @param array<string, int|null> $values The value in force per control id in CONTROLS.
+	 * @param array<string, int|null> $values The value in force per control id in hardening-controls.json.
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 */
@@ -348,7 +288,24 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	}//end rows()
 
 	/**
-	 * Build one row from CONTROLS, taking the floor and the comparator from the policy.
+	 * What a control reports beside its value: title, category, source, unit and note, in that
+	 * order, read once per process from hardening-controls.json beside this class.
+	 *
+	 * @param string $id The control identifier.
+	 *
+	 * @return array{0: string, 1: string, 2: string, 3: string, 4: string}
+	 */
+	private static function describe(string $id): array {
+		static $controls = null;
+		if ($controls === null) {
+			$controls = json_decode((string) file_get_contents(__DIR__ . '/hardening-controls.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return array_values($controls[$id]);
+	}//end describe()
+
+	/**
+	 * Build one row from hardening-controls.json, taking the floor and the comparator from the policy.
 	 *
 	 * @param string   $id    The control identifier.
 	 * @param int|null $value The value in force.
@@ -360,7 +317,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 * to every caller and change nothing about what the lookup can answer.
 	 */
 	private function control(string $id, ?int $value): HardeningControl {
-		[$title, $category, $source, $unit, $note] = self::CONTROLS[$id];
+		[$title, $category, $source, $unit, $note] = self::describe(id: $id);
 		return new HardeningControl(
 			label: new HardeningControlLabel(id: $id, title: $title, category: $category, source: $source),
 			reading: new HardeningReading(

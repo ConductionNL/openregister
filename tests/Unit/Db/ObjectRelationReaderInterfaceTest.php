@@ -87,7 +87,7 @@ final class ObjectRelationReaderInterfaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegistrarBindsTheReader(): void {
-		$this->assertSame(ObjectRelationMapper::class, DbRegistrar::BINDINGS[ObjectRelationReaderInterface::class] ?? null);
+		$this->assertSame(ObjectRelationMapper::class, DbRegistrar::bindings()[ObjectRelationReaderInterface::class] ?? null);
 	}//end testTheRegistrarBindsTheReader()
 
 	/**

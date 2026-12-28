@@ -29,11 +29,15 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
+use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -486,12 +490,13 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$scope = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
-		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
+		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery()));
 	}
 
 	/**
@@ -520,21 +525,24 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 		$scope = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
 		$this->assertSame(
 			['no-start', 'dated'],
-			array_column($calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)), 'id')
+			array_column($calendars->searchResults($scope, new CalendarSearchQuery()), 'id')
 		);
 		$this->assertSame(
 			['dated'],
 			array_column(
 				$calendars->searchResults(
 					$scope,
-					new CalendarSearchQuery('', ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']], null, null)
+					new CalendarSearchQuery(
+						criteria: new CalendarSearchCriteria(options: ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']])
+					)
 				),
 				'id'
 			)

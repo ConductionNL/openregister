@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Command\Support\SchemaColumnDriftPass;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -26,7 +27,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableReconcileInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -58,20 +58,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 class ReconcileMagicTablesCommand extends Command {
 
 	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'apply' => [
-			InputOption::VALUE_NONE,
-			'Create the missing columns. Without this flag the command runs in dry-run mode and '
-			. 'only reports the drift it would repair.',
-		],
-		'register' => [
-			InputOption::VALUE_REQUIRED,
-			'Limit to a single register id (default: every register).',
-		],
-	];
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface       $registerMapper Register lookups.
@@ -100,9 +86,7 @@ class ReconcileMagicTablesCommand extends Command {
 				. 'properties that were added to an existing schema without a subsequent write, and '
 				. 'metadata columns (_archived, _frozen, _status, ...) missing from any magic table.'
 			);
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/reconcile-magic-tables-options.json');
 
 	}//end configure()
 

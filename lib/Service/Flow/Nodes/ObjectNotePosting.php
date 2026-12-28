@@ -73,11 +73,11 @@ final class ObjectNotePosting {
 	private readonly ObjectNoteRetirement $retirement;
 
 	/**
-	 * Reads the notes an object already carries.
+	 * Reads the notes an object already has.
 	 *
-	 * @var ObjectNotePresence
+	 * @var ObjectNotePresenceReader
 	 */
-	private readonly ObjectNotePresence $presence;
+	private readonly ObjectNotePresenceReader $reader;
 
 	/**
 	 * Constructor.
@@ -90,7 +90,7 @@ final class ObjectNotePosting {
 		private readonly string $mode=self::WRITE,
 	) {
 		$this->retirement = new ObjectNoteRetirement(notes: $notes, simulate: $mode === self::SIMULATE);
-		$this->presence   = new ObjectNotePresence(notes: $notes, retirement: $this->retirement);
+		$this->reader     = new ObjectNotePresenceReader(notes: $notes, retirement: $this->retirement);
 	}//end __construct()
 
 	/**
@@ -408,7 +408,7 @@ final class ObjectNotePosting {
 			return $this->present[$uuid];
 		}
 
-		$this->present[$uuid] = $this->presence->read(uuid: $uuid);
+		$this->present[$uuid] = $this->reader->read(uuid: $uuid);
 
 		return $this->present[$uuid];
 	}//end presentOn()

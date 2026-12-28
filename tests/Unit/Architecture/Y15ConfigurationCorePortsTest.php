@@ -45,7 +45,7 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	 */
 	public function testTheRowStoreResolvesToTheAuditTrailMapper(): void {
 		self::assertContains(RowStoreInterface::class, class_implements(AuditTrailMapperInterface::class));
-		self::assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[RowStoreInterface::class] ?? null);
+		self::assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[RowStoreInterface::class] ?? null);
 		self::assertTrue(method_exists(RowStoreInterface::class, 'insertAuditTrails'));
 	}//end testTheRowStoreResolvesToTheAuditTrailMapper()
 

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreInstallLedger;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -71,9 +72,9 @@ class StoreInstallLedgerTest extends TestCase {
 	 */
 	public function testAnItemInstalledIntoTwoTargetsIsReportedInBoth(): void {
 		$ledger = $this->ledger();
-		$ledger->record(appId: 'larpinq', slug: 'fantasy-skills', target: 'world-1');
-		$ledger->record(appId: 'larpinq', slug: 'fantasy-skills', target: 'world-2');
-		$ledger->record(appId: 'larpinq', slug: 'fantasy-skills', target: 'world-1');
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'fantasy-skills', target: 'world-1'));
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'fantasy-skills', target: 'world-2'));
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'fantasy-skills', target: 'world-1'));
 
 		$this->assertSame(['fantasy-skills' => ['world-1', 'world-2']], $ledger->installedIn(appId: 'larpinq'));
 	}//end testAnItemInstalledIntoTwoTargetsIsReportedInBoth()
@@ -85,7 +86,7 @@ class StoreInstallLedgerTest extends TestCase {
 	 */
 	public function testAnInstallWithoutTargetIsTheEmptyTarget(): void {
 		$ledger = $this->ledger();
-		$ledger->record(appId: 'larpinq', slug: 'sheet-templates');
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'sheet-templates'));
 
 		$this->assertSame(['sheet-templates' => ['']], $ledger->installedIn(appId: 'larpinq'));
 	}//end testAnInstallWithoutTargetIsTheEmptyTarget()
@@ -97,7 +98,7 @@ class StoreInstallLedgerTest extends TestCase {
 	 */
 	public function testEachAppKeepsItsOwnLedger(): void {
 		$ledger = $this->ledger();
-		$ledger->record(appId: 'larpinq', slug: 'a-set', target: 'world-1');
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'a-set', target: 'world-1'));
 
 		$this->assertSame([], $ledger->installedIn(appId: 'dossiq'));
 		$this->assertArrayHasKey(StoreInstallLedger::CONFIG_KEY, $this->values['larpinq']);
@@ -110,10 +111,10 @@ class StoreInstallLedgerTest extends TestCase {
 	 */
 	public function testIdsThatAreNotIdsAreNotRecorded(): void {
 		$ledger = $this->ledger();
-		$ledger->record(appId: 'larpinq', slug: '../etc', target: 'world-1');
-		$ledger->record(appId: 'larpinq', slug: 'a-set', target: 'world 1; drop');
-		$ledger->record(appId: 'larpinq', slug: "a-set\n", target: 'world-1');
-		$ledger->record(appId: 'larpinq', slug: 'a-set', target: "world-1\n");
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: '../etc', target: 'world-1'));
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'a-set', target: 'world 1; drop'));
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: "a-set\n", target: 'world-1'));
+		$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'a-set', target: "world-1\n"));
 
 		$this->assertSame([], $ledger->installedIn(appId: 'larpinq'));
 	}//end testIdsThatAreNotIdsAreNotRecorded()
@@ -142,7 +143,7 @@ class StoreInstallLedgerTest extends TestCase {
 	public function testTheLeastRecentItemGoesFirstPastTheCap(): void {
 		$ledger = $this->ledger();
 		for ($i = 0; $i <= StoreInstallLedger::MAX_ITEMS; $i++) {
-			$ledger->record(appId: 'larpinq', slug: 'item-'.$i);
+			$ledger->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'item-'.$i));
 		}
 
 		$installed = $ledger->installedIn(appId: 'larpinq');
@@ -163,7 +164,7 @@ class StoreInstallLedgerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
-		(new StoreInstallLedger(appConfig: $config, logger: $logger))->record(appId: 'larpinq', slug: 'a-set', target: 'world-1');
+		(new StoreInstallLedger(appConfig: $config, logger: $logger))->record(appId: 'larpinq', choice: new StoreInstallChoice(slug: 'a-set', target: 'world-1'));
 	}//end testAFailingWriteIsLoggedNotThrown()
 
 	/**
