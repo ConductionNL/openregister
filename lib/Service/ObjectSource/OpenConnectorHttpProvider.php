@@ -215,21 +215,49 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return self::flags(key: $key, changed: ['configured' => false, 'answered' => false]);
 		}
 
-		try {
-			$body = $this->router->call(
-				provider: new ConfiguredSourceUpstream(sourceId: $sourceId),
-				request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => []])
-			);
-		} catch (ProviderUnavailableException $e) {
-			$this->logger->warning('[ObjectSource:openconnector-http] lookup failed: ' . $e->getMessage(), ['source' => $sourceId]);
-			return self::failed(key: $key, cause: $e->getCause());
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:openconnector-http] lookup failed: ' . $e->getMessage(), ['source' => $sourceId]);
-			return self::flags(key: $key, changed: ['answered' => false]);
+		$body = $this->lookupCall(sourceId: $sourceId, path: $path);
+		if ($body instanceof Throwable) {
+			return self::lookupFailure(key: $key, error: $body);
 		}
 
 		return $this->answered(config: $config, key: $key, body: $body);
 	}//end lookup()
+
+	/**
+	 * The lookup's GET at the configured source; the error, logged, when the call fails.
+	 *
+	 * @param string $sourceId The configured source.
+	 * @param string $path     The path the record is found at.
+	 *
+	 * @return array<mixed>|Throwable The decoded answer, or why the call failed.
+	 */
+	private function lookupCall(string $sourceId, string $path): array|Throwable {
+		try {
+			return $this->router->call(
+				provider: new ConfiguredSourceUpstream(sourceId: $sourceId),
+				request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => []])
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('[ObjectSource:openconnector-http] lookup failed: ' . $e->getMessage(), ['source' => $sourceId]);
+			return $e;
+		}
+	}//end lookupCall()
+
+	/**
+	 * The lookup a failed call leaves: by its cause when the source was unavailable, else not answered.
+	 *
+	 * @param string    $key   The key the record is found by.
+	 * @param Throwable $error Why the call failed.
+	 *
+	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
+	 */
+	private static function lookupFailure(string $key, Throwable $error): array {
+		if ($error instanceof ProviderUnavailableException) {
+			return self::failed(key: $key, cause: $error->getCause());
+		}
+
+		return self::flags(key: $key, changed: ['answered' => false]);
+	}//end lookupFailure()
 
 	/**
 	 * The lookup of a source that answered: no record, a mapped record, or a mapping that cannot run.
@@ -323,6 +351,19 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return [];
 		}
 
+		return $this->entities(source: $source, body: $body);
+	}//end findAll()
+
+	/**
+	 * The mapped records of a list body as entities of the sourced schema; a row the mapping refuses is left out.
+	 *
+	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
+	 * @param array<mixed> $body   The decoded list body.
+	 *
+	 * @return ObjectEntity[] The mapped records (possibly empty).
+	 */
+	private function entities(SourcedTable $source, array $body): array {
+		$config   = $source->config;
 		$entities = [];
 		$binding  = $source->binding();
 		foreach ($this->listShape->rows(body: $body, path: (string)($config['results'] ?? 'results')) as $index => $row) {
@@ -333,7 +374,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 		}
 
 		return $entities;
-	}//end findAll()
+	}//end entities()
 
 	/**
 	 * The declared query parameters, taken from the query's filters.
@@ -379,16 +420,28 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return null;
 		}
 
+		return $this->fetch(
+			sourceId: $sourceId,
+			request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => $query])
+		);
+	}//end get()
+
+	/**
+	 * A request at the configured source; null, logged, when the read fails.
+	 *
+	 * @param string          $sourceId The configured source.
+	 * @param UpstreamRequest $request  The request.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private function fetch(string $sourceId, UpstreamRequest $request): ?array {
 		try {
-			return $this->router->call(
-				provider: new ConfiguredSourceUpstream(sourceId: $sourceId),
-				request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => $query])
-			);
+			return $this->router->call(provider: new ConfiguredSourceUpstream(sourceId: $sourceId), request: $request);
 		} catch (Throwable $e) {
 			$this->logger->warning('[ObjectSource:openconnector-http] read failed: ' . $e->getMessage(), ['source' => $sourceId]);
 			return null;
 		}
-	}//end get()
+	}//end fetch()
 
 	/**
 	 * A raw record through the declared mapping; the raw record when none is declared.
