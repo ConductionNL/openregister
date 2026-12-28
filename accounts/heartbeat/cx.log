@@ -1452,3 +1452,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T03:28:58Z cx-6 run-end 36m reason:other: time used; slice parked on its branch until #19691 merges, review queue down to #19760 stories:ConductionNL/openregister#19398
 2026-12-28T03:29:06Z cx-6 note: correction to the end line above: the branch holds 12 lib/Command units (3 from the earlier run, 9 from this one), not 13; the run ended at 36m because the only PR left in the queue (#19760) was too large to review in full in the remaining minutes
 2026-12-28T03:32:55Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:39:53Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
