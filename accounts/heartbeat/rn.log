@@ -1113,3 +1113,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T17:32:55Z rn-4 run-end 38m reason:review queue emptied by siblings, two stories built, claims kept stories:ConductionNL/keepiq#2456,ConductionNL/shillinq#4942
 2026-12-28T17:34:46Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:41:53Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
