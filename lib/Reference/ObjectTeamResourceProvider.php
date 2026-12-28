@@ -405,7 +405,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 */
 	private function search(TeamResourceQuery $query, array $window): TeamResourceSlice {
 		['limit' => $limit, 'offset' => $offset] = $window;
-		$page = $this->page(query: $query, limit: $limit, offset: $offset);
+		$page = $this->page(query: $query, window: $window);
 
 		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
 		$found = new TeamResourceFound(rows: $rows, total: (int)($page['total'] ?? 0));
@@ -418,16 +418,15 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 * A schema that cannot be searched is logged and answers nothing, so the other
 	 * schemas on the team page still answer.
 	 *
-	 * @param TeamResourceQuery $query  The schema and the team.
-	 * @param int               $limit  The most rows to read.
-	 * @param int               $offset The rows to skip.
+	 * @param TeamResourceQuery              $query  The schema and the team.
+	 * @param array{limit: int, offset: int} $window The most rows to read and the rows to skip.
 	 *
 	 * @return array<string, mixed> The paginated search result, empty on failure.
 	 */
-	private function page(TeamResourceQuery $query, int $limit, int $offset): array {
+	private function page(TeamResourceQuery $query, array $window): array {
 		try {
 			return $this->objects()->searchObjectsPaginated(
-				query: $query->toSearchQuery(limit: $limit, offset: $offset),
+				query: $query->toSearchQuery(limit: $window['limit'], offset: $window['offset']),
 				_rbac: true,
 				_multitenancy: true
 			);
