@@ -811,7 +811,6 @@ lists for the current user and state.
 - **GIVEN** a lifecycle whose state `closed` requires `outcome` and an open object without one
 - **WHEN** a user transitions it to `closed`
 - **THEN** the response is 422 naming `outcome` and the object stays `open`
-- @e2e exclude covered by tests/Unit/Listener/StateFieldRuleListenerTest.php::testClosingWithoutAnOutcomeIsRefused (phpunit)
 
 #### Scenario: a closed object's decision is read only for handlers
 
@@ -837,14 +836,12 @@ its condition holds, and `@self.fieldRules` SHALL report the rules that
 apply to this object as it stands, not the rules that could apply.
 
 #### Scenario: a field becomes required because of a value
-@e2e exclude a save-time validation of a conditional lifecycle field rule (422 on the API) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** state `open` requiring `motivering` when `bedrag` is above 50000
 - **WHEN** an object with `bedrag` of 60000 is saved without `motivering`
 - **THEN** the save fails with 422 naming `motivering`
 
 #### Scenario: the same field is not required below the threshold
-@e2e exclude a save-time validation of a conditional lifecycle field rule (422 on the API) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same rule
 - **WHEN** an object with `bedrag` of 400 is saved without `motivering`

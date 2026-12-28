@@ -62,6 +62,10 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\WriteCauseLookup
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceScope
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceField
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReads
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceResolver
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendRunAsOwner
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ExtendInputNodeTest extends TestCase {
@@ -275,6 +279,9 @@ class ExtendInputNodeTest extends TestCase {
 		$this->assertSame($json, $out[0][FlowItems::JSON]);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testAReferenceThatDoesNotResolveFailsTheStep(): void {
 		$this->knownObjects();
 

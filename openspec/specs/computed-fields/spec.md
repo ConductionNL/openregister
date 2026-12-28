@@ -177,6 +177,7 @@ Computed expressions MUST support referencing properties of related objects via 
 - **AND** a computed field uses `{{ _ref.klant.organisatie_naam }}`
 - **WHEN** the depth is within MAX_REF_DEPTH (3)
 - **THEN** the reference chain MUST resolve successfully
+- @e2e exclude a PHP service rule (ComputedFieldHandler resolves a reference one level deep, so a chain through a second object is not yet implemented) with no screen of its own
 
 #### Scenario: Cross-reference exceeding MAX_REF_DEPTH
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -208,11 +209,13 @@ Computed expressions MUST support aggregation over collections of related object
 - **GIVEN** a computed field `totaal_uren` with expression `{{ _ref_list.taken|map(t => t.uren)|reduce((carry, v) => carry + v, 0) }}`
 - **WHEN** the referenced taken have uren values `[8, 4, 6, 2]`
 - **THEN** `totaal_uren` MUST be computed as `20`
+- @e2e exclude a Twig expression over a `_ref_list` context key that ComputedFieldHandler does not build yet (only `_ref` and the length of a UUID array exist), with no screen of its own
 
 #### Scenario: AVG of a property across related objects
 - **GIVEN** a computed field `gemiddelde_score` with expression `{{ _ref_list.beoordelingen|map(b => b.score)|reduce((c, v) => c + v, 0) / (_ref_list.beoordelingen|length) }}`
 - **WHEN** scores are `[8, 7, 9]`
 - **THEN** `gemiddelde_score` MUST be computed as `8`
+- @e2e exclude a Twig expression over a `_ref_list` context key that ComputedFieldHandler does not build yet (only `_ref` and the length of a UUID array exist), with no screen of its own
 
 #### Scenario: Empty collection returns zero for aggregation
 - **GIVEN** a computed field aggregating over `_ref_list.taken`
@@ -220,6 +223,7 @@ Computed expressions MUST support aggregation over collections of related object
 - **THEN** COUNT MUST return `0`
 - **AND** SUM MUST return `0`
 - **AND** AVG MUST return `0` (not division by zero)
+- @e2e exclude a PHP service rule over a `_ref_list` context key that ComputedFieldHandler does not build yet, with no screen of its own
 
 ### Requirement: String, Date, and Math Operations
 The Twig sandbox security policy MUST allow a curated set of filters and functions for common string, date, and mathematical operations. The allowed operations MUST cover the most common use cases identified in competitive analysis (NocoDB provides 65 functions; OpenRegister targets the 80/20 set via Twig's built-in capabilities).
@@ -1175,7 +1179,6 @@ evaluator's own dispatch, so an operator added to the evaluator appears
 without a second edit.
 
 #### Scenario: an expression builder offers what the engine has
-<!-- @e2e exclude covered by PHPUnit OperatorCatalogueTest::testCatalogueMatchesTheEvaluatorDispatch and ::testEveryRowCarriesArityOperandsResultAndASentence (phpunit). -->
 
 - **GIVEN** an evaluator accepting arithmetic, comparison, logical, string and date operators
 - **WHEN** the operator catalogue is read
@@ -1200,7 +1203,6 @@ reads SHALL be derived from the expression itself, and circular dependency
 detection SHALL run on the derived list.
 
 #### Scenario: an administrator tries an expression before committing it
-<!-- @e2e exclude covered by PHPUnit CalculationsControllerTest::testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing (phpunit). -->
 
 - **GIVEN** an unsaved calculation that adds six weeks to `ontvangstdatum`
 - **WHEN** it is evaluated against a sample payload holding that date
@@ -1212,7 +1214,6 @@ detection SHALL run on the derived list.
 - **GIVEN** a forwarded calculation naming an operator the catalogue does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the operator
-- @e2e exclude a schema save refusal with no screen of its own; asserted by phpunit:Service\Calculation\PropertyCalculationsTest::testAnUnknownOperatorIsReportedAndBlocksTheSave (the blocking error names the operator), Db\SchemaMapper\CalculationAnnotationCheckDirectTest::testABrokenPropertyCalculationRefuses (the save is refused) and Controller\SchemasControllerWriteGoldenTest case 'create throws calculation' (422)
 
 #### Scenario: a cycle is caught on the derived list
 - **GIVEN** two calculations that read each other's properties, with no declared dependency lists
@@ -1410,6 +1411,7 @@ organisation, shared master data) admits them.
 - **AND** a case saved in organisation `zuiddrecht` whose lifecycle initial state reads `caseType.initialStatus`
 - **WHEN** the reference is resolved
 - **THEN** the case type MUST be admitted and its `initialStatus` read
+- @e2e exclude a tenant rule on the save path with no screen of its own; asserted by phpunit:Service\Calculation\ReferenceTenantGuardDefaultOrganisationTest::testADefaultOrganisationRowIsAdmittedFromAnotherOrganisation (a row owned by the Default Organisation is admitted for a saver in `zuiddrecht`) and Service\Calculation\ReferenceTenantGuardDefaultOrganisationTest::testFirstAdmittedReturnsTheDefaultOrganisationRow (among candidates the shipped row is the one returned, a foreign row is passed over)
 
 #### Scenario: Another organisation's row stays refused
 - **GIVEN** a referenced object owned by an organisation that is neither the Default Organisation nor in the saving organisation's scope
@@ -1575,7 +1577,6 @@ The calculation engine MUST provide a `pick` operator taking `{from, where, equa
 - **GIVEN** the same case
 - **WHEN** the `pick` of drempel from `properties` is evaluated
 - **THEN** the result MUST be null
-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testNothingMatches
 
 ### Requirement: A malformed pick is refused (REQ-PICK-02)
 

@@ -22,6 +22,7 @@ Entity/Mapper (ADR-001).
 - **WHEN** a data-subject-request case is created and assigned to a handler
 - **THEN** the persisted object MUST hold the `handler`, `receivedAt`, `dueAt`, and (once closed) `closedAt` values
 - **AND** the object MUST be retrievable through `ObjectService` scoped to the caller's RBAC and tenant
+- @e2e exclude {no screen of its own: a register schema contract; asserted by DsarRegisterJsonTest::testTheCaseCarriesItsHandlerAndTimestampsUnderObjectServiceScoping}
 
 #### Scenario: DPIA flag is recorded on the case
 - **WHEN** a case is flagged as requiring a DPIA
@@ -50,6 +51,7 @@ capability.
 #### Scenario: A denied case records ground and regulator reference
 - **WHEN** a case is refused under a documented ground
 - **THEN** the persisted object MUST carry a `denialGround` value drawn from the configured enum and a `regulatorReference` value
+- @e2e exclude {stored values with no screen of their own; asserted by phpunit:Controller\DsarCaseOutcomeGoldenTest::testAPositiveEscalationRecordsItsReference (an accepted escalation saves regulatorReference on the case), phpunit:Settings\DsarRegisterJsonTest::testDenialGroundIsAGenericKeyEnum (denialGround is limited to the configured enum) and jest src/store/modules/avg.spec.js "records the ground then posts the draftDenial transition" (the ground is saved on the case before the denial is drafted)}
 
 #### Scenario: Denial ground is a config-driven enum, not hard-coded wording
 - **WHEN** the `denialGround` property is defined in the schema

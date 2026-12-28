@@ -394,6 +394,7 @@ SHALL NOT abort the import, and the previous version SHALL keep serving.
 - **GIVEN** a shipped flow whose published version names the person who published it
 - **WHEN** the app is upgraded with a changed declaration
 - **THEN** no version is published and the person's version keeps serving
+- @e2e exclude {app upgrade with no user action; PHPUnit FlowShippedUpdatePublishTest::testAVersionAPersonPublishedIsLeftAlone}
 
 #### Scenario: Nothing changed
 

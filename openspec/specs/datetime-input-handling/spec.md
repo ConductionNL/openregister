@@ -212,6 +212,7 @@ When writing an object, if the caller explicitly provides `""` or a whitespace-o
 #### Scenario: Absent created field (unchanged)
 - **WHEN** an object is written without a `created` field in the incoming data
 - **THEN** `created` SHALL be populated with the current date-time (existing behavior preserved)
+- @e2e exclude a stored column default with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicBulkRowPreparerCreatedTest::testAnAbsentCreatedIsTheCurrentDateTime (the row's `_created` is now when the object carries no `created`) and ::testAGivenCreatedIsKept (a given one is kept); the single-object save stamps `created` on every new object in SaveObject::prepareNewObject()
 
 #### Scenario: Empty-string expires field
 @e2e exclude the object form has no expires field; only an API write can send expires as an empty string

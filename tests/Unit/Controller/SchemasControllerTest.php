@@ -397,6 +397,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testShowReturnsSchema()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedSchemaReturns401(): void {
 		// Anonymous (no user) + schema without public read authorization → 401 (RBAC visibility guard).
 		// Use a real Schema entity so getAuthorization() (a __call magic) works without mocking.
@@ -423,6 +428,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}//end testShowWithoutASessionServiceFailsClosedAsAnonymous()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedSchemaReturns200(): void {
 		// Anonymous + schema with public read authorization → 200.
 		// Use a real Schema entity so getAuthorization() (a __call magic) works without mocking.
@@ -463,6 +473,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(401, $this->controller->show(1)->getStatus());
 	}//end testShowAnonymousSchemaWithOnlyAConditionalPublicRuleReturns401()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedSchemas(): void {
 		// Anonymous list returns only schemas whose authorization grants public read.
 		// Use real Schema entities so getAuthorization() (a __call magic) works without mocking.
@@ -521,6 +536,7 @@ class SchemasControllerTest extends TestCase {
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#scenario-a-discarded-aggregations-annotation-appears-in-the-save-response-warnings
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');

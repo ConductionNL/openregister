@@ -228,6 +228,11 @@ class ObjectActionsControllerTest extends TestCase {
 		$data = $this->controller->invokeOnSelection('r', 'ticket', 'assign-to-me')->getData();
 
 		$this->assertSame(['succeeded' => 1, 'failed' => 1], $data['summary']);
+		$this->assertSame(
+			expected: ['id' => 'b', 'status' => 'failed', 'reason' => 'You may not perform "assign-to-me" on this object.'],
+			actual: $data['results'][1],
+			message: 'the refused object is not reported with its reason'
+		);
 		$this->assertSame('list', $data['next']);
 	}//end testASelectionRunsEachObjectThroughTheSinglePath()
 

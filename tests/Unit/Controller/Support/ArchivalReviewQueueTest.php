@@ -22,103 +22,247 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Controller\Support\ArchivalAccess;
+use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
+use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalMappers;
+use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewQueue;
+use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
+use OCA\OpenRegister\Service\Archival\DestructionListCreatorInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
+use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
+use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
+use OCA\OpenRegister\Service\Archival\LegalHoldServiceInterface;
 use OCA\OpenRegister\Service\Archival\PendingReviewQuery;
-use OCP\AppFramework\Http;
+use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
- * A reviewer's queue: the entries waiting for them across every open list, with their link conflicts made current.
+ * A reviewer's queue gathers their pending entries from every open list, with the link conflicts refreshed when it can.
  */
 #[CoversClass(ArchivalReviewQueue::class)]
 #[UsesClass(ArchivalAccess::class)]
+#[UsesClass(ArchivalControllerServices::class)]
+#[UsesClass(ArchivalDecisions::class)]
+#[UsesClass(ArchivalMappers::class)]
+#[UsesClass(ArchivalNomination::class)]
+#[UsesClass(ControllerSession::class)]
 #[UsesClass(PendingReviewQuery::class)]
-final class ArchivalReviewQueueTest extends ArchivalSupportTestCase {
+final class ArchivalReviewQueueTest extends TestCase {
 
 	/**
-	 * Nobody signed in is a 401 and no list is read.
+	 * The signed-in user.
+	 *
+	 * @var IUserSession&MockObject
+	 */
+	private IUserSession&MockObject $userSession;
+
+	/**
+	 * The destruction lists.
+	 *
+	 * @var DestructionListRepositoryInterface&MockObject
+	 */
+	private DestructionListRepositoryInterface&MockObject $lists;
+
+	/**
+	 * The review service.
+	 *
+	 * @var DestructionReviewServiceInterface&MockObject
+	 */
+	private DestructionReviewServiceInterface&MockObject $reviews;
+
+	/**
+	 * Build the queue, with or without a conflict refresh.
+	 *
+	 * @param DestructionListConflictRefresh|null $refresh The conflict refresh, if any.
+	 *
+	 * @return ArchivalReviewQueue
+	 */
+	private function queue(?DestructionListConflictRefresh $refresh = null): ArchivalReviewQueue {
+		$session = new ControllerSession(
+			userSession: $this->userSession,
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$mappers = new ArchivalMappers(
+			objectMapper: $this->createMock(MagicMapperInterface::class),
+			lists: $this->lists,
+			auditMapper: $this->createMock(AuditTrailMapper::class),
+			schemaMapper: $this->createMock(SchemaMapperInterface::class)
+		);
+		$services = new ArchivalControllerServices(
+			session: $session,
+			mappers: $mappers,
+			decisions: new ArchivalDecisions(
+				destructionService: $this->createMock(DestructionServiceInterface::class),
+				legalHoldService: $this->createMock(LegalHoldServiceInterface::class),
+				reviews: $this->reviews,
+				outcomes: $this->createMock(ReviewOutcomeServiceInterface::class),
+				conflictRefresh: $refresh
+			),
+			nomination: new ArchivalNomination(
+				nominations: $this->createMock(ArchivalNominationServiceInterface::class),
+				creator: $this->createMock(DestructionListCreatorInterface::class)
+			)
+		);
+
+		return new ArchivalReviewQueue(new ArchivalAccess($session, $mappers), $services);
+	}
+
+	/**
+	 * Set up the mocks every test shares.
 	 *
 	 * @return void
 	 */
-	public function testNobodySignedInIsA401(): void {
-		$this->signIn(uid: null);
-		$this->lists->expects($this->never())->method('findLists');
-
-		$response = (new ArchivalReviewQueue(access: $this->access(), services: $this->services()))->pendingFor();
-
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame(['error' => 'Not authenticated'], $response->getData());
-	}//end testNobodySignedInIsA401()
+	protected function setUp(): void {
+		parent::setUp();
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->lists = $this->createMock(DestructionListRepositoryInterface::class);
+		$this->reviews = $this->createMock(DestructionReviewServiceInterface::class);
+	}
 
 	/**
-	 * The pending entries of every open list are gathered for the signed-in reviewer, in list order.
+	 * Sign in `bob`.
 	 *
 	 * @return void
 	 */
-	public function testPendingEntriesOfEveryOpenListAreGathered(): void {
-		$this->signIn(uid: 'els');
-		$first  = self::listObject(uuid: 'dl-1', listData: ['name' => 'first']);
-		$second = self::listObject(uuid: 'dl-2', listData: ['name' => 'second']);
+	private function signInBob(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('bob');
+		$this->userSession->method('getUser')->willReturn($user);
+	}
+
+	/**
+	 * An open list with a uuid and data.
+	 *
+	 * @param string $uuid The list's uuid.
+	 *
+	 * @return ObjectEntity
+	 */
+	private static function openList(string $uuid): ObjectEntity {
+		$list = new ObjectEntity();
+		$list->setUuid($uuid);
+		$list->setObject(['status' => 'in_review']);
+
+		return $list;
+	}
+
+	/**
+	 * Two open lists that each hold one entry pending for `bob`.
+	 *
+	 * @return void
+	 */
+	private function twoListsWithPending(): void {
 		$this->lists->expects($this->once())->method('findLists')
 			->with(DestructionListRepositoryInterface::OPEN_STATUSES)
-			->willReturn([$first, $second]);
-		$asked = [];
+			->willReturn([self::openList('l-1'), self::openList('l-2')]);
 		$this->reviews->method('pendingEntries')->willReturnCallback(
-			function (array $listData, PendingReviewQuery $query) use (&$asked): array {
-				$asked[] = [$listData['name'], $query->listUuid, $query->reviewer, $query->waitingSince];
-				return [['uuid' => 'e-' . $query->listUuid]];
-			}
+			static fn (array $data, PendingReviewQuery $q): array => $q->reviewer === 'bob' && $q->waitingSince === null
+				? [['list' => $q->listUuid, 'entry' => 'e-' . $q->listUuid]]
+				: []
 		);
+	}
 
-		$response = (new ArchivalReviewQueue(access: $this->access(), services: $this->services()))->pendingFor();
+	/**
+	 * Without a signed-in user the queue is a 401 and no list is read.
+	 *
+	 * @return void
+	 */
+	public function testAnonymousIsRefused(): void {
+		$this->lists->expects($this->never())->method('findLists');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$response = $this->queue()->pendingFor();
+
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'Not authenticated'], $response->getData());
+	}
+
+	/**
+	 * The pending entries of every open list are gathered in order, with the reviewer and the total.
+	 *
+	 * @return void
+	 */
+	public function testGathersPendingFromEveryOpenList(): void {
+		$this->signInBob();
+		$this->twoListsWithPending();
+
+		$response = $this->queue()->pendingFor();
+
+		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(
-			['reviewer' => 'els', 'results' => [['uuid' => 'e-dl-1'], ['uuid' => 'e-dl-2']], 'total' => 2],
+			[
+				'reviewer' => 'bob',
+				'results' => [['list' => 'l-1', 'entry' => 'e-l-1'], ['list' => 'l-2', 'entry' => 'e-l-2']],
+				'total' => 2,
+			],
 			$response->getData()
 		);
-		$this->assertSame([['first', 'dl-1', 'els', null], ['second', 'dl-2', 'els', null]], $asked);
-	}//end testPendingEntriesOfEveryOpenListAreGathered()
+	}
 
 	/**
-	 * With a conflict refresh, the pending entries are answered with their conflicts recomputed.
+	 * With a conflict refresh, the pending entries are answered as the refresh returns them.
 	 *
 	 * @return void
 	 */
-	public function testPendingEntriesGetCurrentConflicts(): void {
-		$this->signIn(uid: 'els');
-		$this->lists->method('findLists')->willReturn([self::listObject(uuid: 'dl-1', listData: [])]);
-		$this->reviews->method('pendingEntries')->willReturn([['uuid' => 'e-1']]);
+	public function testRefreshReplacesTheEntries(): void {
+		$this->signInBob();
+		$this->twoListsWithPending();
 		$refresh = $this->createMock(DestructionListConflictRefresh::class);
-		$refresh->expects($this->once())->method('refresh')->with([['uuid' => 'e-1']])->willReturn(
-			['entries' => [['uuid' => 'e-1', 'linkConflicts' => ['x']]], 'checkedAt' => '2026-12-26T00:00:00+00:00', 'count' => 1]
-		);
+		$refresh->expects($this->once())->method('refresh')
+			->with([['list' => 'l-1', 'entry' => 'e-l-1'], ['list' => 'l-2', 'entry' => 'e-l-2']])
+			->willReturn(['entries' => [['entry' => 'refreshed']], 'partial' => false]);
 
-		$response = (new ArchivalReviewQueue(access: $this->access(), services: $this->services(conflictRefresh: $refresh)))->pendingFor();
+		$data = $this->queue($refresh)->pendingFor()->getData();
 
-		$this->assertSame([['uuid' => 'e-1', 'linkConflicts' => ['x']]], $response->getData()['results']);
-		$this->assertSame(1, $response->getData()['total']);
-	}//end testPendingEntriesGetCurrentConflicts()
+		$this->assertSame([['entry' => 'refreshed']], $data['results']);
+		$this->assertSame(1, $data['total']);
+	}
 
 	/**
-	 * An empty queue is not sent to the conflict refresh.
+	 * An empty queue is not refreshed and answers a zero total.
 	 *
 	 * @return void
 	 */
-	public function testAnEmptyQueueSkipsTheRefresh(): void {
-		$this->signIn(uid: 'els');
+	public function testEmptyQueueIsNotRefreshed(): void {
+		$this->signInBob();
 		$this->lists->method('findLists')->willReturn([]);
 		$refresh = $this->createMock(DestructionListConflictRefresh::class);
 		$refresh->expects($this->never())->method('refresh');
 
-		$response = (new ArchivalReviewQueue(access: $this->access(), services: $this->services(conflictRefresh: $refresh)))->pendingFor();
+		$this->assertSame(
+			['reviewer' => 'bob', 'results' => [], 'total' => 0],
+			$this->queue($refresh)->pendingFor()->getData()
+		);
+	}
 
-		$this->assertSame(['reviewer' => 'els', 'results' => [], 'total' => 0], $response->getData());
-	}//end testAnEmptyQueueSkipsTheRefresh()
-}//end class
+	/**
+	 * Each list's own data and uuid go to the review service.
+	 *
+	 * @return void
+	 */
+	public function testEachListIsAskedWithItsOwnData(): void {
+		$this->signInBob();
+		$list = self::openList('l-7');
+		$this->lists->method('findLists')->willReturn([$list]);
+		$this->reviews->expects($this->once())->method('pendingEntries')->with(
+			$list->getObject(),
+			$this->callback(static fn (PendingReviewQuery $q): bool => $q->listUuid === 'l-7')
+		)->willReturn([]);
+
+		$this->queue()->pendingFor();
+	}
+}

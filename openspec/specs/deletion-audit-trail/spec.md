@@ -100,14 +100,12 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 - **THEN** `DeletedController::restore()` MUST clear the `deleted` field by setting it to `null` via direct SQL update
 - **AND** the object MUST become visible in normal queries (the `_deleted IS NULL` filter MUST match)
 - **AND** the response MUST return `{"success": true, "message": "Object restored successfully"}`
-- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testRestoreSuccess (phpunit)
 
 #### Scenario: Restore multiple soft-deleted objects in bulk
 - **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
 - **WHEN** `POST /api/deleted/restore` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::restoreMultiple()` MUST restore all three objects
 - **AND** the response MUST include `{"restored": 3, "failed": 0, "notFound": 0}`
-- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testRestoreMultipleSuccess (phpunit)
 
 #### Scenario: Restore non-deleted object returns error
 @e2e exclude an HTTP contract (400 on POST /api/deleted/{id}/restore of a non-deleted object) with no screen of its own; asserted by PHPUnit
@@ -145,7 +143,6 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **THEN** `DeletedController::destroy()` MUST verify that `$object->getDeleted()` is non-null
 - **AND** `MagicMapper::delete()` MUST physically remove the object from the database
 - **AND** the response MUST return `{"success": true, "message": "Object permanently deleted"}`
-- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testDestroySuccess (phpunit)
 
 #### Scenario: Reject permanent deletion of non-deleted object
 @e2e exclude an HTTP contract (400 on DELETE /api/deleted/{id} of a non-deleted object) with no screen of its own; asserted by PHPUnit
@@ -158,7 +155,6 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **WHEN** `DELETE /api/deleted` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::destroyMultiple()` MUST permanently delete all three
 - **AND** the response MUST include `{"deleted": 3, "failed": 0, "notFound": 0}`
-- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testDestroyMultipleSuccess (phpunit)
 
 #### Scenario: Automated purge of expired soft-deleted objects
 - **GIVEN** 10 soft-deleted objects have `purgeDate` before today's date
@@ -243,7 +239,6 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
   - `changed.cascadeContext.triggerSchema`: slug of the `person` schema
   - `changed.cascadeContext.property`: `assignee`
   - `user`: the user who initiated the original person deletion
-- @e2e exclude audit-row logic with no screen of its own; asserted by phpunit:Db\AuditTrailMapperBulkTest::testASingleCascadeRowNamesTheTriggerThePropertyAndTheDeleter and phpunit:Service\Object\ReferentialIntegrityBatchCascadeTest::testBatchedCascadeResolvesSoftDeletesAndAuditsOnce
 
 #### Scenario: Chain cascade deletion across multiple levels
 - **GIVEN** person -> order (CASCADE) -> order-line (CASCADE)
@@ -251,7 +246,6 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **THEN** AuditTrail entries MUST be created for both the order deletion AND each order-line deletion
 - **AND** each entry's `cascadeContext.triggerObject` MUST trace back to the root trigger: `person-1`
 - **AND** `DeleteObject::getLastCascadeCount()` MUST return the total count of cascade-affected objects
-- @e2e exclude cascade and audit logic with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger and phpunit:Service\Object\DeleteObjectCascadeCountingTest::testCascadeCountLeavesRetainedRecordsOut
 
 #### Scenario: Cascade deletion within database transaction
 - **GIVEN** person `person-1` has 5 related orders with CASCADE
@@ -267,7 +261,6 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **WHEN** person `person-1` is deleted
 - **THEN** `ReferentialIntegrityService` MUST skip `order-2` during cascade processing
 - **AND** no duplicate audit trail entry MUST be created for `order-2`
-- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testACascadeSkipsAnAlreadySoftDeletedDependent (phpunit)
 
 ### Requirement: SET_NULL and SET_DEFAULT actions MUST create AuditTrail entries
 
@@ -281,7 +274,6 @@ Each property modification via SET_NULL or SET_DEFAULT referential integrity MUS
   - `action`: `referential_integrity.set_null`
   - `objectUuid`: UUID of `order-1`
   - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `newValue: null`, `triggerObject: "person-1"`, `triggerSchema: "person"`
-- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityServiceTest.php::testApplyDeletionActionsLogsSetNullAuditTrail (phpunit)
 
 #### Scenario: SET_DEFAULT on single property
 - **GIVEN** schema `order` with property `assignee` referencing schema `person` with `onDelete: SET_DEFAULT`
@@ -316,7 +308,6 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
   - `changed`: containing `blockerCount: 3`, `blockerSchema: "order"`, `blockerProperty: "assignee"`, `reason: "RESTRICT constraint prevents deletion"`
 - **AND** `DeleteObject::deleteObject()` MUST throw `ReferentialIntegrityException`
 - **AND** the API response MUST be HTTP 409 with `ReferentialIntegrityException::toResponseBody()` listing each blocker's UUID, schema, and property
-- @e2e exclude a PHP service call (canDelete analysis, its audit row and the thrown exception) with no screen of its own; asserted by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted (audit entry), tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testThreeRestrictingOrdersGiveThreeNamedBlockers (blockers and the 409 body), tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteObjectThrowsWhenDeletionIsBlocked (deleteObject logs the block and throws ReferentialIntegrityException) and tests/Unit/Controller/ObjectsControllerCanDeleteScopeTest.php::testABlockedDeleteAnswersANonAdminOnlyWhatTheyRead (HTTP 409) (phpunit)
 
 #### Scenario: RESTRICT block with multiple blocking schemas
 - **GIVEN** person `person-1` is referenced by 2 orders (RESTRICT) and 1 task (RESTRICT)

@@ -70,6 +70,7 @@ during rollout) SHALL be returned unchanged.
   migrated)
 - **THEN** the response contains that plaintext value unchanged — it is not
   treated as a decryption failure
+- @e2e exclude a decryption rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\FieldEncryptionHandlerTest::testDecryptPropertiesLeavesPlaintextRolloutStateUnchanged (seen red with a plaintext value no longer passed through)
 
 ### Requirement: Decryption failure surfaces a clear error, never silent data loss
 

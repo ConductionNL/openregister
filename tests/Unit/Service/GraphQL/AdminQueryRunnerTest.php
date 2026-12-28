@@ -71,6 +71,11 @@ class AdminQueryRunnerTest extends TestCase {
 		$this->assertLessThanOrEqual($after + 30, $deadline);
 	}//end testAReadOnlyQueryRunsBoundedAtAThousandRowsAndThirtySeconds()
 
+	/**
+	 * A mutation is refused before the schema runs any resolver.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-mutation-is-refused-before-it-runs
+	 */
 	public function testAMutationIsRefusedAndNeverReachesTheSchema(): void {
 		$this->graphql->expects($this->never())->method('executeBounded');
 

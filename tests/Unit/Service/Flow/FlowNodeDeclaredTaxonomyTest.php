@@ -64,6 +64,8 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MergeNode
@@ -204,6 +206,8 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 	 * only to whoever opens the palette.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#scenario-the-gate-refuses-an-undeclared-node-here-and-ignores-one-elsewhere
 	 */
 	public function testEveryShippedNodeIsAccountedFor(): void {
 		$this->assertSame(

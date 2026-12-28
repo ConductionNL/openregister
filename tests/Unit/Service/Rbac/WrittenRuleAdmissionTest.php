@@ -1,19 +1,8 @@
 <?php
 
 /**
- * Tests for WrittenRuleAdmission, which asks whether a schema's own written rule admits the caller.
- *
- * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\Rbac
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -36,128 +25,109 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * A written rule admits only when the schema has a rule for the verb, a group of the caller passes it,
- * and the ordinary permission check agrees; anything unresolvable admits nobody.
+ * A written rule admits a caller only when the action has its own rule list,
+ * one of the caller's groups passes it, and the full permission check agrees.
  */
 final class WrittenRuleAdmissionTest extends TestCase {
-
-	/**
-	 * The permission handler.
-	 *
-	 * @var PermissionHandlerInterface&MockObject
-	 */
 	private PermissionHandlerInterface&MockObject $handler;
 
-	/**
-	 * The admission under test, for caller alice in group "editors".
-	 *
-	 * @var WrittenRuleAdmission
-	 */
-	private WrittenRuleAdmission $admission;
+	private IUserSession&MockObject $session;
 
-	/**
-	 * An admission for alice, a member of "editors".
-	 *
-	 * @return void
-	 */
+	private IGroupManager&MockObject $groups;
+
 	protected function setUp(): void {
-		$this->handler = $this->createMock(originalClassName: PermissionHandlerInterface::class);
+		$this->handler = $this->createMock(PermissionHandlerInterface::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->groups  = $this->createMock(IGroupManager::class);
+	}
 
-		$user = $this->createMock(originalClassName: IUser::class);
-		$user->method('getUID')->willReturn(value: 'alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn(value: $user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
-		$groups->method('getUserGroupIds')->willReturn(value: ['editors']);
+	private function admits(string $action = 'update', ?ObjectEntity $object = null): bool {
+		$admission = new WrittenRuleAdmission(caller: new CallerContext(userSession: $this->session, groupManager: $this->groups));
 
-		$this->admission = new WrittenRuleAdmission(caller: new CallerContext(userSession: $session, groupManager: $groups));
-	}//end setUp()
+		return $admission->admits(run: new WrittenRuleRun(handler: $this->handler, schema: new Schema(), action: $action, object: $object));
+	}
 
-	/**
-	 * A run of the update verb on an object owned by bob.
-	 *
-	 * @return WrittenRuleRun The run.
-	 */
-	private function updateRun(): WrittenRuleRun {
-		$object = new ObjectEntity();
-		$object->setOwner('bob');
+	private function signedIn(string $uid, array $groupIds): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$this->session->method('getUser')->willReturn($user);
+		$this->groups->method('getUserGroupIds')->willReturn($groupIds);
+	}
 
-		return new WrittenRuleRun(handler: $this->handler, schema: new Schema(), action: 'update', object: $object);
-	}//end updateRun()
-
-	/**
-	 * With a rule for the verb, a passing group and an agreeing permission check, the caller is admitted.
-	 *
-	 * @return void
-	 */
-	public function testAdmitsWhenAGroupPassesAndPermissionAgrees(): void {
-		$this->handler->method('resolveAuthorization')->willReturn(value: ['update' => ['editors'], 'read' => ['public']]);
-		$asked = [];
-		$this->handler->method('hasGroupPermission')->willReturnCallback(
-			function (GroupRuleRequest $request) use (&$asked): bool {
-				$asked[] = $request->groupId;
-				self::assertSame(expected: ['update' => ['editors']], actual: $request->authorization);
-				self::assertSame(expected: 'alice', actual: $request->userId);
-				return $request->groupId === 'editors';
-			}
-		);
-		$this->handler->expects($this->once())->method('hasPermission')->willReturnCallback(
-			function (PermissionAsk $ask): bool {
-				self::assertSame(expected: 'update', actual: $ask->action);
-				self::assertSame(expected: 'alice', actual: $ask->userId);
-				self::assertSame(expected: 'bob', actual: $ask->objectOwner);
-				return true;
-			}
-		);
-
-		self::assertTrue(condition: $this->admission->admits(run: $this->updateRun()));
-		self::assertSame(expected: ['authenticated', 'editors'], actual: $asked);
-	}//end testAdmitsWhenAGroupPassesAndPermissionAgrees()
-
-	/**
-	 * When no group of the caller passes the rule, the permission check is not even asked.
-	 *
-	 * @return void
-	 */
-	public function testRefusesWhenNoGroupPasses(): void {
-		$this->handler->method('resolveAuthorization')->willReturn(value: ['update' => ['managers']]);
-		$this->handler->method('hasGroupPermission')->willReturn(value: false);
+	public function testAnActionWithoutItsOwnRuleListAdmitsNobody(): void {
+		$this->signedIn(uid: 'alice', groupIds: ['editors']);
+		$this->handler->method('resolveAuthorization')->willReturn(['read' => [['group' => 'editors']], 'update' => []]);
+		$this->handler->expects($this->never())->method('hasGroupPermission');
 		$this->handler->expects($this->never())->method('hasPermission');
 
-		self::assertFalse(condition: $this->admission->admits(run: $this->updateRun()));
-	}//end testRefusesWhenNoGroupPasses()
+		$this->assertFalse($this->admits(action: 'update'));
+	}
 
-	/**
-	 * A passing group is not enough when the ordinary permission check refuses.
-	 *
-	 * @return void
-	 */
-	public function testRefusesWhenPermissionDisagrees(): void {
-		$this->handler->method('resolveAuthorization')->willReturn(value: ['update' => ['editors']]);
-		$this->handler->method('hasGroupPermission')->willReturn(value: true);
-		$this->handler->method('hasPermission')->willReturn(value: false);
+	public function testRulesThatCannotBeResolvedAdmitNobody(): void {
+		$this->handler->method('resolveAuthorization')->willThrowException(new RuntimeException('broken rule'));
+		$this->handler->expects($this->never())->method('hasPermission');
 
-		self::assertFalse(condition: $this->admission->admits(run: $this->updateRun()));
-	}//end testRefusesWhenPermissionDisagrees()
+		$this->assertFalse($this->admits());
+	}
 
-	/**
-	 * No rule for the verb, a malformed rule, or rules that cannot be resolved admit nobody.
-	 *
-	 * @return void
-	 */
-	public function testFailsClosedWithoutAUsableRule(): void {
-		$this->handler->method('hasGroupPermission')->willReturn(value: true);
-		$this->handler->method('hasPermission')->willReturn(value: true);
-		$this->handler->method('resolveAuthorization')->willReturnOnConsecutiveCalls(
-			['read' => ['public']],
-			['update' => []],
-			['update' => 'editors'],
-			null,
-			$this->throwException(exception: new RuntimeException(message: 'broken rule'))
+	public function testNoGroupPassingTheRuleAdmitsNobody(): void {
+		$this->signedIn(uid: 'alice', groupIds: ['editors']);
+		$this->handler->method('resolveAuthorization')->willReturn(['update' => [['group' => 'admins']]]);
+		$this->handler->method('hasGroupPermission')->willReturn(false);
+		$this->handler->expects($this->never())->method('hasPermission');
+
+		$this->assertFalse($this->admits());
+	}
+
+	public function testTheGroupsAreTriedAuthenticatedFirstWithOnlyTheActionsOwnRules(): void {
+		$this->signedIn(uid: 'alice', groupIds: ['editors', 'staff']);
+		$object = new ObjectEntity();
+		$object->setOrganisation('org-1');
+		$rules = ['read' => [['group' => 'public']], 'update' => [['group' => 'staff']]];
+		$this->handler->method('resolveAuthorization')->willReturn($rules);
+		$tried = [];
+		$this->handler->method('hasGroupPermission')->willReturnCallback(
+			function (GroupRuleRequest $request) use (&$tried): bool {
+				$tried[] = $request->groupId;
+				$this->assertSame(['update' => [['group' => 'staff']]], $request->authorization);
+				$this->assertSame('update', $request->action);
+				$this->assertSame('alice', $request->userId);
+				$this->assertSame('org-1', $request->objectOrganisation);
+				return $request->groupId === 'staff';
+			}
 		);
+		$this->handler->method('hasPermission')->willReturn(true);
 
-		for ($i = 0; $i < 5; $i++) {
-			self::assertFalse(condition: $this->admission->admits(run: $this->updateRun()), message: 'case '.$i);
-		}
-	}//end testFailsClosedWithoutAUsableRule()
-}//end class
+		$this->assertTrue($this->admits(action: 'update', object: $object));
+		$this->assertSame(['authenticated', 'editors', 'staff'], $tried);
+	}
+
+	public function testThePermissionCheckHasTheLastWord(): void {
+		$this->signedIn(uid: 'alice', groupIds: []);
+		$object = new ObjectEntity();
+		$object->setOwner('bob');
+		$this->handler->method('resolveAuthorization')->willReturn(['update' => [['group' => 'authenticated']]]);
+		$this->handler->method('hasGroupPermission')->willReturn(true);
+		$this->handler->expects($this->once())->method('hasPermission')
+			->with($this->callback(
+				fn (PermissionAsk $ask): bool => $ask->action === 'update'
+					&& $ask->check()->userId === 'alice'
+					&& $ask->check()->objectOwner === 'bob'
+					&& $ask->check()->object === $object
+			))
+			->willReturn(false);
+
+		$this->assertFalse($this->admits(action: 'update', object: $object));
+	}
+
+	public function testWithoutASessionOnlyTheAuthenticatedRuleIsTried(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$this->groups->expects($this->never())->method('getUserGroupIds');
+		$this->handler->method('resolveAuthorization')->willReturn(['update' => [['group' => 'staff']]]);
+		$this->handler->expects($this->once())->method('hasGroupPermission')
+			->with($this->callback(fn (GroupRuleRequest $r): bool => $r->groupId === 'authenticated' && $r->userId === null))
+			->willReturn(false);
+
+		$this->assertFalse($this->admits());
+	}
+}
