@@ -2024,3 +2024,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:17:26Z dd-4 end ConductionNL/openregister#20441 fix PR #20442; follow-up story #20443 built in #20448; coverage slice #20453 (ExplicitRevealMasker, #17037); unit-size slices #20468 and #20472 (#16958); reviewed and approved #20471
 - 2026-12-28T12:17:26Z dd-4 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#20441,ConductionNL/openregister#20443,ConductionNL/openregister#17037,ConductionNL/openregister#16958
+- 2026-12-28T12:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
