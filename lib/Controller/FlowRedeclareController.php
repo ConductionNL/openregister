@@ -93,8 +93,29 @@ class FlowRedeclareController extends Controller {
 			return new JSONResponse(['error' => 'Send {"flows": [uuid, ...]}.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		if ($this->allNonEmptyStrings(entries: $uuids) === false) {
+			return new JSONResponse(['error' => 'Every entry of "flows" must be a non-empty string.'], Http::STATUS_BAD_REQUEST);
+		}
+
 		return new JSONResponse(['results' => $this->resultsFor(uuids: $uuids, caller: (string)$user?->getUID())]);
 	}//end redeclare()
+
+	/**
+	 * Whether every entry is a non-empty string, as a flow uuid has to be.
+	 *
+	 * @param array $entries The entries of `flows` as sent.
+	 *
+	 * @return bool True when no entry is an array, a number, null or an empty string.
+	 */
+	private function allNonEmptyStrings(array $entries): bool {
+		foreach ($entries as $entry) {
+			if (is_string($entry) === false || $entry === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allNonEmptyStrings()
 
 	/**
 	 * The refusal for a caller who is not signed in or lacks the right, null when allowed.
@@ -125,7 +146,7 @@ class FlowRedeclareController extends Controller {
 	 */
 	private function resultsFor(array $uuids, string $caller): array {
 		$results = [];
-		foreach (array_values(array_unique(array_map('strval', $uuids))) as $uuid) {
+		foreach (array_values(array_unique($uuids)) as $uuid) {
 			$results[] = ['flow' => $uuid] + $this->redeclareOne(uuid: $uuid, caller: $caller);
 		}
 

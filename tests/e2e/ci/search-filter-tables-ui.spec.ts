@@ -79,9 +79,9 @@ async function openTable(page: Page, schemaTitle: string): Promise<void> {
 	await page.goto('/index.php/apps/openregister/tables')
 	// The manifest mounts SearchIndex on /tables; a re-pointed route fails here
 	// rather than in a column assertion further down.
-	await expect(
-		page.locator('[data-page-component="SearchIndex"]'),
-	).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('[data-page-component="SearchIndex"]')).toBeVisible({
+		timeout: 30_000,
+	})
 	await clearDialogs(page)
 	await pick(page, 0, REGISTER_TITLE)
 	await pick(page, 1, schemaTitle)
