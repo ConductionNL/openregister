@@ -24,17 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\VisibleFileRelations;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Files\CallerFileRightsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
-use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Answers `GET /api/entity-relations?fileId=` with the file's relations as the caller may see them.
@@ -45,18 +43,14 @@ class FileEntityRelationsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                        $request            The request.
-	 * @param EntityMentionDecisionsInterface $relations          The relation store.
-	 * @param CallerFileRightsInterface       $fileAccess         Whether the caller may open the file.
-	 * @param DecisionVisibilityInterface     $decisionVisibility Masks a decision the caller may not see.
-	 * @param IUserSession                    $userSession        The caller's session.
+	 * @param IRequest                  $request    The request.
+	 * @param CallerFileRightsInterface $fileAccess Whether the caller may open the file.
+	 * @param VisibleFileRelations      $relations  The file's relations as the caller may see them.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly EntityMentionDecisionsInterface $relations,
 		private readonly CallerFileRightsInterface $fileAccess,
-		private readonly DecisionVisibilityInterface $decisionVisibility,
-		private readonly IUserSession $userSession,
+		private readonly VisibleFileRelations $relations,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -96,8 +90,7 @@ class FileEntityRelationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function relationsOf(int $fileId): JSONResponse {
-		$userId  = (string)$this->userSession->getUser()?->getUID();
-		$results = $this->decisionVisibility->presentAll(relations: $this->relations->findByFileId($fileId), userId: $userId);
+		$results = $this->relations->of(fileId: $fileId);
 
 		return new JSONResponse(
 			data: [

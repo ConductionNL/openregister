@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FileEntityRelationsController;
+use OCA\OpenRegister\Controller\Support\VisibleFileRelations;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
@@ -85,10 +86,8 @@ final class FileEntityRelationsControllerTest extends TestCase {
 
 		return new FileEntityRelationsController(
 			request: $this->createMock(IRequest::class),
-			relations: $relations,
 			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $session, rootFolder: $root),
-			decisionVisibility: $visibility,
-			userSession: $session
+			relations: new VisibleFileRelations(relations: $relations, decisionVisibility: $visibility, userSession: $session)
 		);
 	}//end controller()
 

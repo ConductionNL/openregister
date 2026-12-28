@@ -660,6 +660,7 @@ Controller/Support/TmloRecords.php,16,Controller,Compliance,Compliance/Controlle
 Controller/Support/TransferControllerServices.php,16,Controller,Access,Access/Controller/Support/TransferControllerServices.php,0,,Compliance
 Controller/Support/TranslationControllerServices.php,16,Controller,Flows,Flows/Controller/Support/TranslationControllerServices.php,0,,Core
 Controller/Support/ValidationWindow.php,26,Controller,Service,Service/Controller/Support/ValidationWindow.php,0,,Core
+Controller/Support/VisibleFileRelations.php,,Controller,,,,,Processes
 Controller/Support/WebhookLogQuery.php,9,Controller,Integrations,Integrations/Controller/Support/WebhookLogQuery.php,0,,Integrations
 Controller/Support/WebhooksControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/WebhooksControllerServices.php,0,,Integrations
 Controller/Support/WebhooksMappers.php,16,Controller,Integrations,Integrations/Controller/Support/WebhooksMappers.php,0,,Integrations
