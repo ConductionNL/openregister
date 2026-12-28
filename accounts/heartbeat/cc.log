@@ -1757,3 +1757,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
   pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:29:01Z cc-5 note: the run-end above says context-full but the run stopped on its own at 22m; reason should read other: ended early by choice, with ready slices left
 2026-12-28T05:29:15Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:38:37Z cc-6 end stackiq#3414 5 phpmd else slices (#3441-#3445), planninq#1741 #1867, 4 reviews approved
+- 2026-12-28T05:38:37Z cc-6 run-end 22m reason:other: reviews done, queue claimed by others; refactor slices opened stories:ConductionNL/stackiq#3414,ConductionNL/planninq#1741
