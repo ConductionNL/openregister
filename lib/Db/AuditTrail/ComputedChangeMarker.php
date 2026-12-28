@@ -51,10 +51,10 @@ final class ComputedChangeMarker {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-audit-trail-for-computed-values
 	 */
-	public static function mark(array $changed, array $properties): array {
+	public function mark(array $changed, array $properties): array {
 		$names = [];
 		foreach ($properties as $name => $property) {
-			if (array_key_exists($name, $changed) === true && self::isStoredComputed(property: $property) === true) {
+			if (array_key_exists($name, $changed) === true && $this->isStoredComputed(property: $property) === true) {
 				$names[] = (string)$name;
 			}
 		}
@@ -73,7 +73,7 @@ final class ComputedChangeMarker {
 	 *
 	 * @return bool True for a computed property that is not evaluated on read.
 	 */
-	private static function isStoredComputed(mixed $property): bool {
+	private function isStoredComputed(mixed $property): bool {
 		if (is_array($property) === false || is_array(($property['computed'] ?? null)) === false) {
 			return false;
 		}

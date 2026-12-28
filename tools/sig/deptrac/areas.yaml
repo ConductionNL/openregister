@@ -2908,6 +2908,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceRefusals[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/ReferenceShape[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceStrictness[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceText[.]php$'

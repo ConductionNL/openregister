@@ -1589,7 +1589,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			}
 		}
 
-		return ComputedChangeMarker::mark(changed: $changed, properties: $this->schemaProperties[$key]);
+		return (new ComputedChangeMarker())->mark(changed: $changed, properties: $this->schemaProperties[$key]);
 	}//end markComputedChanges()
 
 	/**

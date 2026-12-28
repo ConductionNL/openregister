@@ -133,6 +133,13 @@ class ComputedFieldHandler {
 	private ?ArrayLoader $loader = null;
 
 	/**
+	 * Tells which schema properties are references.
+	 *
+	 * @var ReferenceShape
+	 */
+	private ReferenceShape $shape;
+
+	/**
 	 * The fields in a dependency cycle, memoised per schema definition.
 	 *
 	 * @var array<string, array<string, true>>
@@ -165,6 +172,7 @@ class ComputedFieldHandler {
 		// container resolves the real instance by type in production.
 		private readonly ?CodedValueGuard $codedValues = null,
 	) {
+		$this->shape = new ReferenceShape();
 	}//end __construct()
 
 	/**
@@ -546,7 +554,11 @@ class ComputedFieldHandler {
 			return $context;
 		}
 
-		$lists = $this->resolveReferenceLists(data: $data, schema: $schema);
+		$lists = $this->shape->referenceLists(
+			data: $data,
+			properties: $schema->getProperties(),
+			lookup: fn (int|string $name, mixed $value): array => $this->referencedData(propertyName: $name, refValue: $value)
+		);
 		if (empty($lists) === false) {
 			$context['_ref_list'] = $lists;
 		}
@@ -570,64 +582,13 @@ class ComputedFieldHandler {
 	private function resolveReferences(array $data, Schema $schema): array {
 		$refs = [];
 		foreach ($schema->getProperties() as $propertyName => $property) {
-			if ($this->isReferenceProperty(property: $property) === true) {
+			if ($this->shape->isReference(property: $property) === true) {
 				$refs[$propertyName] = $this->referencedData(propertyName: $propertyName, refValue: $data[$propertyName] ?? null);
 			}
 		}
 
 		return $refs;
 	}//end resolveReferences()
-
-	/**
-	 * Resolve array properties whose items are references into lists of the referenced objects' data.
-	 *
-	 * The result is available as `_ref_list.<property>`; an empty or missing array gives an empty list,
-	 * so COUNT is 0 and a SUM over it is 0 as well. Unreadable references are left out of the list.
-	 *
-	 * @param array $data The object data containing reference UUIDs.
-	 * @param Schema $schema The schema with property definitions.
-	 *
-	 * @return array<int|string, list<array>> Referenced data lists indexed by property name.
-	 */
-	private function resolveReferenceLists(array $data, Schema $schema): array {
-		$lists = [];
-		foreach ($schema->getProperties() as $propertyName => $property) {
-			if (is_array($property) === false || ($property['type'] ?? '') !== 'array'
-				|| $this->isReferenceProperty(property: ($property['items'] ?? [])) === false
-			) {
-				continue;
-			}
-
-			$list = [];
-			$values = [];
-			if (is_array($data[$propertyName] ?? null) === true) {
-				$values = $data[$propertyName];
-			}
-
-			foreach ($values as $refValue) {
-				$found = $this->referencedData(propertyName: $propertyName, refValue: $refValue);
-				if ($found !== []) {
-					$list[] = $found;
-				}
-			}
-
-			$lists[$propertyName] = $list;
-		}
-
-		return $lists;
-	}//end resolveReferenceLists()
-
-	/**
-	 * Whether a property is a reference: it has a `$ref`, or is a string with format 'uuid'.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return bool
-	 */
-	private function isReferenceProperty(mixed $property): bool {
-		return isset($property['$ref']) === true
-			|| (($property['type'] ?? '') === 'string' && ($property['format'] ?? '') === 'uuid');
-	}//end isReferenceProperty()
 
 	/**
 	 * The data of the object a reference value names; [] for a value that is no non-blank string or names

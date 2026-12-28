@@ -57,7 +57,7 @@ class ComputedChangeMarkerTest extends TestCase {
 			'volledig'   => ['old' => 'Jan de Vries', 'new' => 'Jan van Dijk'],
 		];
 
-		$marked = ComputedChangeMarker::mark(changed: $changed, properties: self::properties());
+		$marked = (new ComputedChangeMarker())->mark(changed: $changed, properties: self::properties());
 
 		$this->assertSame(expected: ['volledig'], actual: $marked['computedFields']);
 		$this->assertSame(expected: $changed['volledig'], actual: $marked['volledig']);
@@ -70,7 +70,7 @@ class ComputedChangeMarkerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAComputedFieldWithoutEvaluateOnCountsAsStored(): void {
-		$marked = ComputedChangeMarker::mark(changed: ['standaard' => ['old' => 'a', 'new' => 'b']], properties: self::properties());
+		$marked = (new ComputedChangeMarker())->mark(changed: ['standaard' => ['old' => 'a', 'new' => 'b']], properties: self::properties());
 
 		$this->assertSame(expected: ['standaard'], actual: $marked['computedFields']);
 	}//end testAComputedFieldWithoutEvaluateOnCountsAsStored()
@@ -82,9 +82,9 @@ class ComputedChangeMarkerTest extends TestCase {
 	 */
 	public function testReadTimeFieldsAndUnchangedComputedFieldsAreLeftOut(): void {
 		$onlyUser = ['achternaam' => ['old' => 'a', 'new' => 'b']];
-		$this->assertSame(expected: $onlyUser, actual: ComputedChangeMarker::mark(changed: $onlyUser, properties: self::properties()));
+		$this->assertSame(expected: $onlyUser, actual: (new ComputedChangeMarker())->mark(changed: $onlyUser, properties: self::properties()));
 
 		$readTime = ['bij_lezen' => ['old' => 'a', 'new' => 'b']];
-		$this->assertSame(expected: $readTime, actual: ComputedChangeMarker::mark(changed: $readTime, properties: self::properties()));
+		$this->assertSame(expected: $readTime, actual: (new ComputedChangeMarker())->mark(changed: $readTime, properties: self::properties()));
 	}//end testReadTimeFieldsAndUnchangedComputedFieldsAreLeftOut()
 }//end class

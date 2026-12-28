@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * ReferenceShape Test
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject
+ * @author   Conduction <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/openregister
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
+
+use OCA\OpenRegister\Service\Object\SaveObject\ReferenceShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A property is a reference when it has a `$ref` or is a uuid string.
+ */
+#[CoversClass(ReferenceShape::class)]
+class ReferenceShapeTest extends TestCase {
+
+	/**
+	 * A `$ref` property and a uuid string are references.
+	 *
+	 * @return void
+	 */
+	public function testRefAndUuidStringAreReferences(): void {
+		$shape = new ReferenceShape();
+
+		$this->assertTrue($shape->isReference(property: ['$ref' => '#/components/schemas/klant']));
+		$this->assertTrue($shape->isReference(property: ['type' => 'string', 'format' => 'uuid']));
+	}//end testRefAndUuidStringAreReferences()
+
+	/**
+	 * Plain strings, arrays and non-arrays are not references.
+	 *
+	 * @return void
+	 */
+	public function testPlainPropertiesAreNotReferences(): void {
+		$shape = new ReferenceShape();
+
+		$this->assertFalse($shape->isReference(property: ['type' => 'string']));
+		$this->assertFalse($shape->isReference(property: ['type' => 'array']));
+		$this->assertFalse($shape->isReference(property: []));
+		$this->assertFalse($shape->isReference(property: null));
+	}//end testPlainPropertiesAreNotReferences()
+
+	/**
+	 * Only array properties of references are listed; unreadable items drop out and a missing array is empty.
+	 *
+	 * @return void
+	 */
+	public function testReferenceListsResolveOnlyArraysOfReferences(): void {
+		$properties = [
+			'regels' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'leeg'   => ['type' => 'array', 'items' => ['$ref' => '#/x']],
+			'tags'   => ['type' => 'array', 'items' => ['type' => 'string']],
+			'klant'  => ['type' => 'string', 'format' => 'uuid'],
+		];
+		$data       = ['regels' => ['a', 'weg', 'b'], 'tags' => ['x'], 'klant' => 'k'];
+		$lookup     = static fn (int|string $name, mixed $value): array => ($value === 'weg') ? [] : ['id' => $value];
+
+		$lists = (new ReferenceShape())->referenceLists(data: $data, properties: $properties, lookup: $lookup);
+
+		$this->assertSame(['regels' => [['id' => 'a'], ['id' => 'b']], 'leeg' => []], $lists);
+	}//end testReferenceListsResolveOnlyArraysOfReferences()
+}//end class
+
