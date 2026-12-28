@@ -34,6 +34,20 @@ interface GeoFilterApplierInterface {
 	 * @param GeoFilter[] $filters The filters to apply.
 	 *
 	 * @return array The matching rows, in original order.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	public function applyAll(array $rows, array $filters): array;
+
+	/**
+	 * Rows under a near filter, each with `_geo_distance` in metres, nearest first.
+	 *
+	 * @param array       $rows    The rows that passed the filters.
+	 * @param GeoFilter[] $filters The filters; without a near filter the rows come back unchanged.
+	 *
+	 * @return array The rows.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	public function nearestFirst(array $rows, array $filters): array;
 }//end interface
