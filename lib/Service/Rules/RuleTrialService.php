@@ -124,6 +124,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 * @return array<string, mixed> The verdict, the trace and the writes it would make.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	#[\Override]
 	public function tryObject(RuleTrialRequest $request, ObjectRef $ref): array {
@@ -138,41 +139,17 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 			return $this->refusal(code: self::CODE_OBJECT_NOT_FOUND, message: $message);
 		}
 
-		return $this->run(
-			run: new RuleTrialRun(
-				rule: $rule,
-				payload: $this->payloadOf(rule: $rule, object: $object, schema: $request->schema),
-				objectUuid: ($object->getUuid() ?? null)
-			)
-		);
-	}//end tryObject()
-
-	/**
-	 * The payload a rule is tried against on a stored object.
-	 *
-	 * A calculation reads what the save path gives it: the stored data plus
-	 * `@self`, the resolved `@ref.<name>` references and `@aggregate`. Without
-	 * them a calculation over `@ref.caseType.<field>` evaluates against nothing
-	 * and the trial reports null for a value the save path does write. A
-	 * condition reads the object as stored, as the save path's condition
-	 * document does.
-	 *
-	 * @param RuleDescriptor $rule   The rule to try.
-	 * @param ObjectEntity   $object The stored object, read for the caller.
-	 * @param Schema         $schema The object's schema, declaring its references.
-	 *
-	 * @return array<string, mixed> The payload.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 * @spec openspec/specs/computed-fields/spec.md
-	 */
-	private function payloadOf(RuleDescriptor $rule, ObjectEntity $object, Schema $schema): array {
-		if ($rule->getKind() !== RuleVocabulary::KIND_CALCULATION) {
-			return ($object->getObject());
+		// A calculation reads what the save path gives it: the stored data plus `@self`, the
+		// resolved `@ref.<name>` references and `@aggregate`, so a calculation over
+		// `@ref.caseType.<field>` does not evaluate against nothing. A condition reads the
+		// object as stored, as the save path's condition document does.
+		$payload = $object->getObject();
+		if ($rule->getKind() === RuleVocabulary::KIND_CALCULATION) {
+			$payload = $this->engine->payloads->build(object: $object, schema: $request->schema);
 		}
 
-		return $this->engine->payloads->build(object: $object, schema: $schema);
-	}//end payloadOf()
+		return $this->run(run: new RuleTrialRun(rule: $rule, payload: $payload, objectUuid: ($object->getUuid() ?? null)));
+	}//end tryObject()
 
 	/**
 	 * The stored object to try a rule against, read through the scoped mappers.
