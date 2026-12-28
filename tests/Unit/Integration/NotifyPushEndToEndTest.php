@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Integration;
 
+use OCA\OpenRegister\Tests\Support\Doubles\PushQueue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -74,9 +75,7 @@ class NotifyPushEndToEndTest extends TestCase {
 
 		// Build a recording queue mock that stores pushed payloads.
 		$pushedPayloads = [];
-		$queue = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['push'])
-			->getMock();
+		$queue = $this->createMock(PushQueue::class);
 		$queue->method('push')
 			->willReturnCallback(
 				function (string $type, array $payload) use (&$pushedPayloads): void {

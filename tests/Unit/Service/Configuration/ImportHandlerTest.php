@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Tests\Support\Doubles\ConnectorConfigurationImporter;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -1660,9 +1661,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())
 			->method('importConfiguration')
 			->willReturn([
@@ -1699,9 +1698,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())->method('importConfiguration')
 			->willThrowException(new Exception('Connector unavailable'));
 
