@@ -586,3 +586,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T18:08:21Z cb-3 end ConductionNL/hermiq#2902 verifier class and tests pushed, wiring next
 2026-12-28T18:10:45Z cb-4 end ConductionNL/pipelinq#6260 PR #6407 opened (no stack to run spec)
 - 2026-12-28T18:10:45Z cb-4 run-end 40m reason:other: priority PRs and review queue held by siblings; one story done, PR up stories:ConductionNL/pipelinq#6260
+2026-12-28T18:16:18Z cb-1 end ConductionNL/integriq#5657 built, PR integriq#5753 in review
+2026-12-28T18:16:18Z cb-1 run-end 40m reason:other: story-done, claim lock lost the race on the busy state branch for later stories stories:ConductionNL/integriq#5657,ConductionNL/launchpad#4748,ConductionNL/openregister#20800,ConductionNL/pipelinq#6287
+2026-12-28T18:20:52Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
