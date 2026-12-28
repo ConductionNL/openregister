@@ -90,19 +90,35 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 		$objectUuid = (string)$move->getObject()->getUuid();
 		$this->mapper->closeOpenInterval(tracked: new TrackedProperty(objectUuid: $objectUuid, property: $property), leftAt: $stampedAt);
 
-		$interval = new StateHistory();
-		$interval->setObjectUuid($objectUuid);
-		$interval->setRegister($move->getRegister());
+		$interval = self::openInterval(move: $move, enteredAt: $stampedAt);
 		$interval->setSchema((string)$schema?->getSlug());
 		$interval->setProperty($property);
-		$interval->setValue($move->getTo());
-		$interval->setEnteredAt($stampedAt);
-		$interval->setLeftAt(null);
 
 		$this->mapper->insert($interval);
 
 		return true;
 	}//end record()
+
+	/**
+	 * The still-open interval a move starts: the object, its register and the state it entered, at the moment it did.
+	 *
+	 * @param ObjectTransitionedEvent $move      The committed transition.
+	 * @param DateTime                $enteredAt The moment of the move.
+	 *
+	 * @return StateHistory The interval, without its schema and property.
+	 *
+	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 */
+	private static function openInterval(ObjectTransitionedEvent $move, DateTime $enteredAt): StateHistory {
+		$interval = new StateHistory();
+		$interval->setObjectUuid((string)$move->getObject()->getUuid());
+		$interval->setRegister($move->getRegister());
+		$interval->setValue($move->getTo());
+		$interval->setEnteredAt($enteredAt);
+		$interval->setLeftAt(null);
+
+		return $interval;
+	}//end openInterval()
 
 	/**
 	 * The properties a history predicate can be answered about.
