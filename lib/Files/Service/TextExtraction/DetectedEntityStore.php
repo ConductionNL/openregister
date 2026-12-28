@@ -68,7 +68,7 @@ class DetectedEntityStore {
 		// insert and losing the entity.
 		$value     = $this->scrubUtf8(value: trim((string)($detected['value'] ?? '')));
 		$category  = ($detected['category'] ?? EntityCategory::forType(type: $type));
-		$candidate = self::candidate(type: $type, value: $value, organisation: $organisation);
+		$candidate = self::candidate(identity: ['type' => $type, 'value' => $value], organisation: $organisation);
 
 		$existing = $this->existing(candidate: $candidate);
 		if ($existing !== null) {
@@ -117,17 +117,16 @@ class DetectedEntityStore {
 	/**
 	 * An unsaved entity with a type, value and organisation, to look up or store.
 	 *
-	 * @param string      $type         The entity type.
-	 * @param string      $value        The scrubbed value.
-	 * @param string|null $organisation The organisation, null for none.
+	 * @param array{type: string, value: string} $identity     The entity type and its scrubbed value.
+	 * @param string|null                        $organisation The organisation, null for none.
 	 *
 	 * @return GdprEntity The candidate.
 	 */
-	private static function candidate(string $type, string $value, ?string $organisation): GdprEntity {
+	private static function candidate(array $identity, ?string $organisation): GdprEntity {
 		$candidate = new GdprEntity();
 		$candidate->setOrganisation($organisation);
-		$candidate->setType($type);
-		$candidate->setValue($value);
+		$candidate->setType($identity['type']);
+		$candidate->setValue($identity['value']);
 
 		return $candidate;
 	}//end candidate()
