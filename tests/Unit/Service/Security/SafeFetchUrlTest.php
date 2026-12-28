@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class SafeFetchUrlTest extends TestCase {
 
 	/**
