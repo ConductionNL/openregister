@@ -148,6 +148,20 @@ final class QueryParserTest extends TestCase {
 	}//end testAnUndeclaredPrefixIsRefused()
 
 	/**
+	 * An anonymous blank node never takes the label of a `_:` blank node in the same query.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousBlankNodeStaysApartFromALabelledOne(): void {
+		$query   = (new QueryParser())->parse(text: 'SELECT * WHERE { _:b1 <http://x/p> 1 . [ <http://x/q> 2 ] <http://x/r> 3 }');
+		$triples = $query['algebra']['pattern']['triples'];
+
+		$this->assertSame('b1', $triples[0][0]['value']);
+		$this->assertSame($triples[1][0], $triples[2][0], 'the anonymous node is one node across its triples');
+		$this->assertNotSame($triples[0][0], $triples[1][0], 'the anonymous node is not the labelled _:b1');
+	}//end testAnAnonymousBlankNodeStaysApartFromALabelledOne()
+
+	/**
 	 * The algebra as nested operator names, children in order.
 	 *
 	 * @param array<string,mixed> $node An algebra node.

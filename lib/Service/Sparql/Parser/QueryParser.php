@@ -1306,7 +1306,8 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh)];
+		// '#' never occurs in a `_:label`, so a fresh node cannot merge with a labelled one.
+		$node = ['type' => 'bnode', 'value' => 'anon#'.(++$this->fresh)];
 		if ($this->tokens->accept(value: ']') === true) {
 			// `[]` is a plain blank node: as a subject it still needs a predicate.
 			return $node;
