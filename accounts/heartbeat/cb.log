@@ -690,3 +690,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T22:45:37Z cb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417
 2026-12-28T22:51:49Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:54:08Z cb-1 run-end 25m reason:other: reviewed openregister#21106 (approved); no buildable story found (stories held by siblings, versioniq coverage already linked) stories:ConductionNL/versioniq#1207
