@@ -37,7 +37,6 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -68,6 +67,13 @@ class FlowLocator implements FlowLocatorInterface {
 	private readonly FlowSubjectLookup $subjects;
 
 	/**
+	 * Reads a scheduled flow into the scheduler's candidate shape.
+	 *
+	 * @var FlowScheduleCandidate
+	 */
+	private readonly FlowScheduleCandidate $schedules;
+
+	/**
 	 * Constructor.
 	 *
 	 * The object service comes from the container on first use, not here:
@@ -86,7 +92,8 @@ class FlowLocator implements FlowLocatorInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->subjects = new FlowSubjectLookup(container: $this->container);
+		$this->subjects  = new FlowSubjectLookup(container: $this->container);
+		$this->schedules = new FlowScheduleCandidate();
 	}//end __construct()
 
 	/**
@@ -505,7 +512,7 @@ class FlowLocator implements FlowLocatorInterface {
 				continue;
 			}
 
-			$candidates[] = $this->scheduleCandidate(flow: $flow);
+			$candidates[] = $this->schedules->of(flow: $flow);
 		}
 
 		return $candidates;
@@ -544,88 +551,4 @@ class FlowLocator implements FlowLocatorInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flow->getUuid()]
 		);
 	}//end warnNotDispatched()
-
-	/**
-	 * The scheduler's view of one dispatchable flow.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return array{id: string, enabled: bool, trigger: string, cron: string, owner: string|null, since: string, timezone: string} The candidate.
-	 */
-	private function scheduleCandidate(Flow $flow): array {
-		return [
-			'id' => (string)$flow->getUuid(),
-			'enabled' => (bool)$flow->getEnabled(),
-			'trigger' => (string)($flow->getTrigger() ?? ''),
-			'cron' => (string)($flow->getCron() ?? ''),
-			'owner' => $flow->getOwner(),
-			'since' => $this->savedAt(flow: $flow),
-			'timezone' => $this->scheduleTimezoneOf(flow: $flow),
-		];
-	}//end scheduleCandidate()
-
-	/**
-	 * The timezone the flow's schedule trigger reads its cron in, or ''.
-	 *
-	 * Read from the first schedule trigger node that names one. The cron
-	 * itself is the flow's `cron` column; the timezone has no column and
-	 * lives only in the node's config.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The timezone identifier, or '' for the server's timezone.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
-	 */
-	private function scheduleTimezoneOf(Flow $flow): string {
-		$nodes = $flow->getNodes();
-		if (is_array($nodes) === false) {
-			return '';
-		}
-
-		foreach ($nodes as $node) {
-			$timezone = $this->scheduleNodeTimezone(node: $node);
-			if ($timezone !== '') {
-				return $timezone;
-			}
-		}
-
-		return '';
-	}//end scheduleTimezoneOf()
-
-	/**
-	 * The timezone one node names, when it is a schedule trigger node, or ''.
-	 *
-	 * @param mixed $node One entry of the flow's nodes.
-	 *
-	 * @return string The trimmed timezone identifier, or ''.
-	 */
-	private function scheduleNodeTimezone(mixed $node): string {
-		if (is_array($node) === false || (string)($node['type'] ?? '') !== 'openregister.trigger-schedule') {
-			return '';
-		}
-
-		$config = $node['config'] ?? [];
-		if (is_array($config) === false) {
-			return '';
-		}
-
-		return trim((string)($config[TriggerScheduleNode::CONFIG_TIMEZONE] ?? ''));
-	}//end scheduleNodeTimezone()
-
-	/**
-	 * When a flow was last saved, as an ATOM timestamp, or the empty string.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The timestamp.
-	 */
-	private function savedAt(Flow $flow): string {
-		$saved = ($flow->getUpdated() ?? $flow->getCreated());
-		if ($saved === null) {
-			return '';
-		}
-
-		return $saved->format(DATE_ATOM);
-	}//end savedAt()
 }//end class
