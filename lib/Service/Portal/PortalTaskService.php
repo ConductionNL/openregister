@@ -380,7 +380,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 		foreach ($scanned as $upload) {
 			$stored = $this->files->addFile(target: self::caseTarget(task: $task), upload: self::portalUpload(task: $task, upload: $upload));
 			$check->record(fileId: (int)$stored->getId(), verdict: $upload['verdict']);
-			$references[] = $this->finishUpload(task: $task, upload: $upload, stored: $stored);
+			$references[] = $this->finishUpload(task: $task, upload: $upload + ['stored' => $stored]);
 		}
 
 		return $references;
@@ -430,13 +430,13 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	/**
 	 * Release a stored upload's content, log it and return the reference the completion carries.
 	 *
-	 * @param Task                                                                $task   The task.
-	 * @param array{name: string, content: mixed, verdict: array<string, mixed>} $upload The scanned upload.
-	 * @param File                                                                $stored The stored file.
+	 * @param Task                                                                              $task   The task.
+	 * @param array{name: string, content: mixed, verdict: array<string, mixed>, stored: File} $upload The scanned upload and the file it was stored as.
 	 *
 	 * @return array<string, mixed> The reference.
 	 */
-	private function finishUpload(Task $task, array $upload, File $stored): array {
+	private function finishUpload(Task $task, array $upload): array {
+		$stored = $upload['stored'];
 		if (is_resource($upload['content']) === true) {
 			fclose($upload['content']);
 		}
