@@ -42,6 +42,7 @@ final class ReportMetricGroups {
 	private const UNGROUPED = [
 		ReportMetricExpression::DATEDIFF,
 		ReportMetricExpression::SUMPRODUCT,
+		ReportMetricExpression::SUMEXPR,
 		ReportMetricExpression::WITHIN,
 		ReportMetricExpression::GROUPS,
 	];
@@ -73,7 +74,7 @@ final class ReportMetricGroups {
 	 *
 	 * @return array<int, array{key: string, value: float|null}>
 	 *
-	 * @throws InvalidArgumentException When the expression uses DATEDIFF.
+	 * @throws InvalidArgumentException When the expression uses DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN or GROUPS.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
@@ -97,7 +98,7 @@ final class ReportMetricGroups {
 	 *
 	 * @return int Always 0: the first pass only collects.
 	 *
-	 * @throws InvalidArgumentException For DATEDIFF, SUMPRODUCT, WITHIN or GROUPS, which have no grouped form.
+	 * @throws InvalidArgumentException For DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN or GROUPS, which have no grouped form.
 	 */
 	private function collect(array $call): int {
 		[$metric, $field, $extra] = $call;

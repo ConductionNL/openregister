@@ -156,4 +156,17 @@ final class ReportComputedMetricsTest extends TestCase {
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'SUMPRODUCT(position, impressions) / SUM(impressions)'];
 		$this->sectionQuery(static fn (): array => [])->data(self::source(), $section, self::period());
 	}//end testAGroupedMetricRefusesSumProduct()
+
+	public function testAGroupedMetricRefusesSumExprBeforeAnythingIsSent(): void {
+		$query = $this->sectionQuery(static fn (): array => []);
+		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'SUMEXPR(distance * days) / COUNT(*)'];
+		try {
+			$query->data(self::source(), $section, self::period());
+			$this->fail('a grouped SUMEXPR is refused');
+		} catch (InvalidArgumentException $refused) {
+			$this->assertSame('SUMEXPR cannot be grouped; leave out groupBy', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->sent, 'nothing reaches the aggregation runner');
+	}//end testAGroupedMetricRefusesSumExprBeforeAnythingIsSent()
 }//end class

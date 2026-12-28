@@ -196,7 +196,7 @@ final class ReportMetricExpression {
 	 *
 	 * @return array<int, array{key: string, value: float|null}>
 	 *
-	 * @throws InvalidArgumentException When the expression uses DATEDIFF, WITHIN or GROUPS.
+	 * @throws InvalidArgumentException When the expression uses DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN or GROUPS.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
