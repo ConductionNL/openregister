@@ -25,7 +25,7 @@ use OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -93,9 +93,9 @@ class LlmSettingsController extends Controller {
 	/**
 	 * Reports the saved provider to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.

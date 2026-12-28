@@ -40,6 +40,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
 class IdOrUuidBindingTest extends TestCase {
@@ -144,7 +145,8 @@ class IdOrUuidBindingTest extends TestCase {
 		return new ViewMapper(
 			$this->connection($row),
 			new \OCA\OpenRegister\Search\Db\ViewMapperAccess(
-				new \OCA\OpenRegister\Db\Tenancy\TenancyServices(
+				new MapperTenancy(
+					$this->createMock(IDBConnection::class),
 					$this->createMock(OrganisationMapper::class),
 					$this->createMock(IUserSession::class),
 					$this->createMock(IGroupManager::class)

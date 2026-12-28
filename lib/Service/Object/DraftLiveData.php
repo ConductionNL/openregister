@@ -64,12 +64,8 @@ final class DraftLiveData {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
 	public function newDraft(NewDraft $new, string $key): DraftVersion {
-		$now = new DateTime();
-		$draft = new DraftVersion();
-		$draft->setUuid(Uuid::v4()->toRfc4122());
-		$draft->setObjectUuid((string) $this->object->getUuid());
-		$draft->setObjectRegister($this->idOrNull(value: $this->object->getRegister()));
-		$draft->setObjectSchema($this->idOrNull(value: $this->object->getSchema()));
+		$now   = new DateTime();
+		$draft = $this->objectDraft();
 		$draft->setDraftKey($key);
 		$draft->setName(trim($new->name));
 		if (trim($new->name) === '') {
@@ -77,13 +73,28 @@ final class DraftLiveData {
 		}
 
 		$draft->setCreatedBy($new->actor);
-		$draft->setBaseVersion($this->idOrNull(value: $this->object->getVersion()));
 		$draft->setDelta($this->delta(changes: $new->changes));
 		$draft->setCreated($now);
 		$draft->setUpdated($now);
 
 		return $draft;
 	}//end newDraft()
+
+	/**
+	 * A fresh draft tied to the object: a new uuid, the object's ids and the version it starts from.
+	 *
+	 * @return DraftVersion The draft, without key, name, delta or times.
+	 */
+	private function objectDraft(): DraftVersion {
+		$draft = new DraftVersion();
+		$draft->setUuid(Uuid::v4()->toRfc4122());
+		$draft->setObjectUuid((string) $this->object->getUuid());
+		$draft->setObjectRegister($this->idOrNull(value: $this->object->getRegister()));
+		$draft->setObjectSchema($this->idOrNull(value: $this->object->getSchema()));
+		$draft->setBaseVersion($this->idOrNull(value: $this->object->getVersion()));
+
+		return $draft;
+	}//end objectDraft()
 
 	/**
 	 * Apply further changes to a draft: its delta is rebuilt against the live object and its update time set.

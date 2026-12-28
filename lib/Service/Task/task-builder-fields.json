@@ -1,0 +1,48 @@
+{
+    "string": {
+        "key": "setTaskKey",
+        "title": "setTitle",
+        "description": "setDescription",
+        "kind": "setKind",
+        "runUuid": "setRunUuid",
+        "nodeId": "setNodeId",
+        "appId": "setAppId",
+        "workflowStepId": "setWorkflowStepId",
+        "organisation": "setOrganisation",
+        "assignee": "setAssignee",
+        "candidateRole": "setCandidateRole",
+        "routingStrategy": "setRoutingStrategy",
+        "routingFallback": "setRoutingFallback",
+        "onBehalfOf": "setOnBehalfOf",
+        "mandate": "setMandate",
+        "requester": "setRequester",
+        "slaUnit": "setSlaUnit",
+        "recurrence": "setRecurrence",
+        "objectUuid": "setObjectUuid",
+        "blockedBy": "setBlockedBy",
+        "templateId": "setTemplateId",
+        "sequenceUuid": "setSequenceUuid"
+    },
+    "int": {
+        "definitionVersion": "setDefinitionVersion",
+        "slaValue": "setSlaValue",
+        "compliancePeriodDays": "setCompliancePeriodDays",
+        "registerId": "setRegisterId",
+        "schemaId": "setSchemaId",
+        "parentTaskId": "setParentTaskId",
+        "epicTaskId": "setEpicTaskId",
+        "percentComplete": "setPercentComplete",
+        "templateVersion": "setTemplateVersion",
+        "sequencePosition": "setSequencePosition",
+        "legacyStepId": "setLegacyStepId"
+    },
+    "array": {
+        "metadata": "setMetadata",
+        "candidateUsers": "setCandidateUsers",
+        "candidateGroups": "setCandidateGroups",
+        "watchers": "setWatchers",
+        "responses": "setResponses",
+        "evidence": "setEvidence",
+        "templateSnapshot": "setTemplateSnapshot"
+    }
+}

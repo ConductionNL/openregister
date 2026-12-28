@@ -108,11 +108,11 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 */
 	private function runPage(JobRunFilter $filter, ListQuery $page): array {
 		$query = new RunQuery(jobClass: $filter->jobClass, outcome: $filter->outcome, since: $this->since(filter: $filter));
-		$rows  = $this->runs->findRecent(filter: $query, limit: $page->limit, offset: ($page->offset ?? 0));
+		$rows  = $this->runs->findPage(filter: $query, query: new ListQuery(limit: $page->limit, offset: ($page->offset ?? 0)));
 
 		return [
 			'results' => $this->serialised(rows: $rows),
-			'total' => $this->runs->countRecent(jobClass: $query->jobClass, outcome: $query->outcome, since: $query->since),
+			'total' => $this->runs->countMatching(filter: $query),
 			'filters' => ['job' => $filter->jobClass, 'outcome' => $filter->outcome, 'windowHours' => $filter->windowHours],
 		];
 
@@ -138,7 +138,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 		$this->refuseWhileRunning(class: $class);
 		$this->runNow->startByHand(class: $class, actor: $actor);
 
-		$started = $this->runs->findRecent(filter: new RunQuery(jobClass: $class), limit: 1);
+		$started = $this->runs->findPage(filter: new RunQuery(jobClass: $class), query: new ListQuery(limit: 1, offset: 0));
 
 		return [
 			'job' => $class,
@@ -302,7 +302,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 * @return int The timestamp.
 	 */
 	private function lastRunTimestamp(string $jobClass): int {
-		$rows = $this->runs->findRecent(filter: new RunQuery(jobClass: $jobClass), limit: 1);
+		$rows = $this->runs->findPage(filter: new RunQuery(jobClass: $jobClass), query: new ListQuery(limit: 1, offset: 0));
 
 		if ($rows === []) {
 			return 0;

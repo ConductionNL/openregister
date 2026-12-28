@@ -28,8 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Search\Db\View;
@@ -64,22 +63,17 @@ class ViewPresentationService {
 	 * service through ViewsController, and building the object service is
 	 * ~7 ms of construction on PHP 8.3. Only the board and calendar reads use it.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Schema mapper for enum/property discovery
-	 * @param ContainerInterface $container Resolves the object service for the paginated object query
-	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param PropertyAccessInterface $propertyRbac Judges whether the caller may group on a governed property (Core port).
-	 * @param RegisterMapperInterface|null $registerMapper Reads the board's register for a register-scoped schema slug.
-	 *
-	 * @return void
+	 * @param RegisterSchemaCatalogInterface $catalog      The schema mapper for enum/property discovery, and the register
+	 *                                                     mapper that reads the board's register for a register-scoped schema slug.
+	 * @param ContainerInterface             $container    Resolves the object service for the paginated object query
+	 * @param LoggerInterface                $logger       Logger for error tracking
+	 * @param PropertyAccessInterface        $propertyRbac Judges whether the caller may group on a governed property (Core port).
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly PropertyAccessInterface $propertyRbac,
-		// Last and nullable: reads the board's register so its schema
-		// slug resolves inside it. Absent, the lookup is the global one.
-		private readonly ?RegisterMapperInterface $registerMapper = null,
 	) {
 	}//end __construct()
 
@@ -124,7 +118,7 @@ class ViewPresentationService {
 	public function getKanbanBoard(View $view, array $requestParams = []): array {
 		$board = new ViewKanbanBoard(
 			objects: $this->objects(),
-			schemas: new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper),
+			schemas: new SchemaRefInRegister(schemas: $this->catalog->schemas(), registers: $this->catalog->registers()),
 			propertyRbac: $this->propertyRbac,
 			logger: $this->logger
 		);
