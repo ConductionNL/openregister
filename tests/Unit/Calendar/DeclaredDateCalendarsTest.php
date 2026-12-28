@@ -29,6 +29,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
 use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
@@ -238,8 +239,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$schema = $this->deadlineSchema();
 
 		return $this->calendars->schemaCalendar(
-			schema: $schema,
-			config: (array)$schema->getCalendarProviderConfig(),
+			definition: new CalendarDefinition(schema: $schema, config: (array)$schema->getCalendarProviderConfig()),
 			principalUri: $principalUri
 		);
 	}
@@ -341,7 +341,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->assertTrue($calendars->declaresDates($schema, $config));
 		$this->assertFalse($calendars->declaresDates($schema, ['enabled' => true, 'dtstart' => 'datum']));
-		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar($schema, $config, 'principals/users/alice')->getKey());
+		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar(new CalendarDefinition($schema, $config), 'principals/users/alice')->getKey());
 		$this->assertSame(['openregister-view-5'], array_map(static fn ($calendar): string => $calendar->getKey(), $calendars->viewCalendars('principals/users/alice')));
 	}
 
@@ -365,7 +365,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
 
 		$schema = $this->deadlineSchema();
-		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
+		$calendar = $calendars->schemaCalendar(new CalendarDefinition($schema, (array)$schema->getCalendarProviderConfig()), 'principals/users/alice');
 
 		$this->assertSame([], $calendar->search('', [], ['types' => []]));
 	}
