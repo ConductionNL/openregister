@@ -29,7 +29,6 @@ use OCA\OpenRegister\Service\File\ImageBurns;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
-use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -46,7 +45,6 @@ final class ImageBurnsTest extends TestCase {
 	private function burns(): ImageBurns {
 		return new ImageBurns(tools: new ImageRedactionTools(
 			detectors: new ImageRegionDetectorRegistry($this->createMock(AnonymiqRegionDetector::class)),
-			locator: new OcrWordLocator(),
 			burner: $this->burner
 		));
 	}

@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\File\ImageDetection;
 use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
-use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -67,7 +66,6 @@ final class DetectorPassTest extends TestCase {
 		$records = new ImageRedactionRecords(chunks: $this->createMock(ChunkSourceReaderInterface::class), relations: $this->relations, entities: $entities);
 		$tools   = new ImageRedactionTools(
 			detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-			locator: new OcrWordLocator(),
 			burner: $this->createMock(ImageBurnerInterface::class),
 			pdfImages: $pdfImages
 		);
