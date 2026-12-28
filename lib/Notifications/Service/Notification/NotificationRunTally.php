@@ -131,25 +131,26 @@ final class NotificationRunTally {
 	public function outcome(): string {
 		$sent   = $this->total(field: 'sent');
 		$failed = $this->total(field: 'failed');
-		$held   = array_sum($this->held);
 
 		if ($this->skipReason !== '' || ($sent === 0 && $failed === 0)) {
 			return self::SKIPPED;
 		}
 
-		return self::deliveredOutcome(sent: $sent, failed: $failed, held: $held);
+		return $this->deliveredOutcome(sent: $sent, failed: $failed);
 	}//end outcome()
 
 	/**
 	 * The outcome of a run that sent or failed something: sent, failed or partial.
 	 *
+	 * Recipients a gate held back make it partial.
+	 *
 	 * @param int $sent   Recipients sent to.
 	 * @param int $failed Recipients that failed.
-	 * @param int $held   Recipients a gate held back.
 	 *
 	 * @return string sent, failed or partial.
 	 */
-	private static function deliveredOutcome(int $sent, int $failed, int $held): string {
+	private function deliveredOutcome(int $sent, int $failed): string {
+		$held = array_sum($this->held);
 		if ($failed === 0 && $held === 0) {
 			return self::SENT;
 		}
