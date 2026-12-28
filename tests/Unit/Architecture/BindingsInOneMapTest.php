@@ -99,7 +99,7 @@ final class BindingsInOneMapTest extends TestCase {
 		$owner = [];
 		$twice = [];
 		foreach (self::MAPS as $map) {
-			foreach (array_keys(constant($map . '::BINDINGS')) as $contract) {
+			foreach (array_keys(\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($map)) as $contract) {
 				if (isset($owner[$contract]) === true) {
 					$twice[] = $contract . ' in ' . $owner[$contract] . ' and ' . $map;
 					continue;
