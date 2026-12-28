@@ -257,3 +257,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T09:20:54Z cc-2 run-end 33m reason:other: review queue emptied for what this account may review, no story built; priority PR openregister#20082 waits on queued runner checks stories:none
 2026-12-28T16:47:58Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T17:17:31Z cc-2 run-end 37m reason:other: every review in the queue was already claimed by siblings (14 claims lost); learniq coverage candidates were bag classes or already tested, slices released; no PR opened stories:ConductionNL/learniq#3614
+2026-12-28T19:00:00Z cc-2 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:20:42Z cc-2 end ConductionNL/pipelinq#5945 slice MigrateAvgVerzoekenToOrDsar -> PR #6418; approved pipelinq#6413
+- 2026-12-28T19:20:42Z cc-2 run-end 25m reason:other: review queue and priority PRs held by siblings, one refactoring slice done stories:ConductionNL/pipelinq#5945
