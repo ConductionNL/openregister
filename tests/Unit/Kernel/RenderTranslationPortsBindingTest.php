@@ -51,7 +51,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 	public function testTheTranslationStoreAnswersTheRowStatusPort(): void {
 		self::assertTrue(is_subclass_of(TranslationMapperInterface::class, TranslationRowStatusInterface::class));
 		self::assertTrue(is_subclass_of(TranslationMapper::class, TranslationRowStatusInterface::class));
-		self::assertSame(TranslationMapper::class, DbRegistrar::BINDINGS[TranslationRowStatusInterface::class] ?? null);
+		self::assertSame(TranslationMapper::class, DbRegistrar::bindings()[TranslationRowStatusInterface::class] ?? null);
 		self::assertArrayNotHasKey(key: TranslationRowStatusInterface::class, array: \OCA\OpenRegister\Db\ConfigurationMapperBindings::BINDINGS);
 	}
 

@@ -60,7 +60,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The object history resolves an object within its register and
  *   schema (#4037), so those entities and the lookup's two outcomes are part of this service's vocabulary.
  */
-class LogService {
+class LogService implements LogServiceInterface {
 
 	/**
 	 * Audit trail mapper

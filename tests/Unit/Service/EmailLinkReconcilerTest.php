@@ -100,8 +100,8 @@ class EmailLinkReconcilerTest extends TestCase {
 		$accountLinks = $this->createMock(EmailLinkAccountQueries::class);
 		$accountLinks->method('findByMailAccount')->with(3)->willReturn($links);
 		$accountLinks->method('repointToMessage')->willReturnCallback(
-			function (int $linkId, int $mailMessageId, string $mailMessageUid): int {
-				$this->repointed[$linkId] = [$mailMessageId, $mailMessageUid];
+			function (int $linkId, array $copy): int {
+				$this->repointed[$linkId] = [$copy['id'], $copy['uid']];
 				return 1;
 			}
 		);

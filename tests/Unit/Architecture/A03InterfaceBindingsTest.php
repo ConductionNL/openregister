@@ -212,8 +212,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('roles')]
 	public function testTheRoleIsBound(string $role): void {
-		$this->assertArrayHasKey($role, DbRegistrar::BINDINGS);
-		$this->assertSame(MagicMapper::class, DbRegistrar::BINDINGS[$role]);
+		$this->assertArrayHasKey($role, DbRegistrar::bindings());
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[$role]);
 	}//end testTheRoleIsBound()
 
 	/**

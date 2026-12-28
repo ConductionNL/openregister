@@ -24,7 +24,7 @@
  * gate is the task's own: resolve through
  * {@see \OCA\OpenRegister\Service\Task\TaskService::get()} and check
  * visibility with
- * {@see \OCA\OpenRegister\Service\Task\TaskAuthorizationService::mayRead()}.
+ * {@see \OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface::mayRead()}.
  *
  * 🔴 404, NEVER 403, for a task the caller may not read. This is the same
  * decision {@see TaskController::show()} and {@see TaskController::audit()}
@@ -36,7 +36,7 @@
  *
  * On the WRITE right. Reads and writes are both gated on `mayRead()`,
  * deliberately, and that is a mirror rather than a new policy.
- * `TaskAuthorizationService::RULES` names a right for each LIFECYCLE verb
+ * The `RULES` of TaskAuthorizationService name a right for each LIFECYCLE verb
  * (claim, assign, complete and the rest) and annotating a task is not one
  * of them; adding a rule for it would be writing a policy no spec states,
  * and passing an unnamed verb to `assertMay()` fails closed and would leave

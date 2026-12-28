@@ -75,9 +75,9 @@ final class LifecycleStatesKeeperTest extends TestCase {
 	}
 
 	public function testTheProcessesWiringBindsThePort(): void {
-		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::BINDINGS[LifecycleStatesKeeperInterface::class] ?? null);
+		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::bindings()[LifecycleStatesKeeperInterface::class] ?? null);
 		self::assertTrue(is_subclass_of(LifecycleStatesKeeper::class, LifecycleStatesKeeperInterface::class));
-		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::BINDINGS[LifecycleStatesQueryInterface::class] ?? null);
+		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::bindings()[LifecycleStatesQueryInterface::class] ?? null);
 		self::assertTrue(is_subclass_of(LifecycleStatesKeeper::class, LifecycleStatesQueryInterface::class));
 	}
 
