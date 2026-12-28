@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup;
 use OCA\OpenRegister\Service\Survivorship\SourceFreshness;
 use OCA\OpenRegister\Service\Survivorship\TierPosition;
+use OCA\OpenRegister\Service\Survivorship\TierResolutionRun;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTuple;
 use PHPUnit\Framework\TestCase;
@@ -264,17 +265,17 @@ final class SurvivorshipBranchesGoldenTest extends TestCase {
 			$base + ['trustTier' => 'tin', 'effectiveFrom' => 'garbage'],
 			['entityType' => 'org', 'attribute' => 'name', 'sourceSystem' => 'erp', 'trustTier' => 'gold'],
 		];
-		$this->assertSame('silver', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $rows, $this->asOf()));
-		$this->assertNull($resolver->resolveTier(new TrustTuple('org', 'name', 'none'), $rows, $this->asOf()));
+		$this->assertSame('silver', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $rows));
+		$this->assertNull($resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'none'), $this->asOf()), $rows));
 
 		// Equal ranks: the later row wins.
 		$ties = [$base + ['trustTier' => 'one'], $base + ['trustTier' => 'two']];
-		$this->assertSame('two', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $ties, $this->asOf()));
+		$this->assertSame('two', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $ties));
 		$dated = [$base + ['trustTier' => 'one', 'effectiveFrom' => '2026-01-01'], $base + ['trustTier' => 'two', 'effectiveFrom' => '2026-01-01']];
-		$this->assertSame('two', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $dated, $this->asOf()));
+		$this->assertSame('two', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $dated));
 		// Exactly asOf is effective.
 		$exact = [$base + ['trustTier' => 'now', 'effectiveFrom' => '2026-06-01T00:00:00+00:00']];
-		$this->assertSame('now', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $exact, $this->asOf()));
+		$this->assertSame('now', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $exact));
 	}//end testResolveTierBranches()
 
 	/**

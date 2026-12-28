@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileTagCatalogueInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
@@ -97,6 +98,7 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertCount(58, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileRightsInterface::class]);
+        $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileAccessInterface::class]);
         // The image burners count to Files, so Files binds the Kernel page-images port (X94).
         $this->assertSame(PdfImageBurner::class, FilesRegistrar::bindings()[PdfPageImagesInterface::class]);
         $this->assertSame(ImageBurner::class, FilesRegistrar::bindings()[ImageBurnerInterface::class]);

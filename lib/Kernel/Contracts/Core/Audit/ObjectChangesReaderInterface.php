@@ -54,7 +54,7 @@ interface ObjectChangesReaderInterface
 	 *
 	 * @return array<int, array{created: string, changed: array}> The changes.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function findChangesForObject(string $objectUuid, int $limit = 1000): array;
 
@@ -72,7 +72,7 @@ interface ObjectChangesReaderInterface
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function findObjectUuidsAfter(string $afterUuid, int $limit): array;
 
@@ -87,7 +87,7 @@ interface ObjectChangesReaderInterface
 	 *
 	 * @return array<string, string> object uuid => newest purged row's `created`.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function findPurgedHorizons(int $limit): array;
 

@@ -79,25 +79,38 @@ final class CascadeRestoreWriter {
 	public function restoreAll(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
 		$this->store->db->beginTransaction();
 		try {
-			$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
-			$dependants = [];
-			foreach ($plan->ofClass(class: CascadeRestoreService::CLASS_RESTORE) as $item) {
-				$dependants[] = $this->store->objects->restoreObject(uuid: $item->subject->uuid);
-			}
-
-			$relinks = $plan->ofClass(class: CascadeRestoreService::CLASS_RELINK);
-			foreach ($relinks as $item) {
-				$this->relink(item: $item);
-			}
-
+			$result = $this->restorePlan(root: $root, plan: $plan);
 			$this->store->db->commit();
 		} catch (Throwable $failure) {
 			$this->store->db->rollBack();
 			throw $failure;
 		}
 
-		return new CascadeRestoreResult(dependants: $dependants, relinked: count($relinks), plan: $plan);
+		return $result;
 	}//end restoreAll()
+
+	/**
+	 * Restore the root and the dependants the plan restores, and relink the survivors; the caller holds the transaction.
+	 *
+	 * @param ObjectEntity       $root The deleted root.
+	 * @param CascadeRestorePlan $plan The confirmed plan.
+	 *
+	 * @return CascadeRestoreResult What was restored and relinked.
+	 */
+	private function restorePlan(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
+		$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
+		$dependants = [];
+		foreach ($plan->ofClass(class: CascadeRestoreService::CLASS_RESTORE) as $item) {
+			$dependants[] = $this->store->objects->restoreObject(uuid: $item->subject->uuid);
+		}
+
+		$relinks = $plan->ofClass(class: CascadeRestoreService::CLASS_RELINK);
+		foreach ($relinks as $item) {
+			$this->relink(item: $item);
+		}
+
+		return new CascadeRestoreResult(dependants: $dependants, relinked: count($relinks), plan: $plan);
+	}//end restorePlan()
 
 	/**
 	 * Put a cleared reference back through the patch path.

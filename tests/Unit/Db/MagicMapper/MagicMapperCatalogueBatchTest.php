@@ -182,9 +182,7 @@ class MagicMapperCatalogueBatchTest extends TestCase {
 	 * @return array<string, bool>
 	 */
 	private function existsMemo(MagicMapper $mapper): array {
-		$prop = (new ReflectionClass(MagicMapper::class))->getProperty('tableExistsMemo');
-		$prop->setAccessible(true);
-		return $prop->getValue($mapper);
+		return (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 	}//end existsMemo()
 
 	public function testOneQueryAnswersColumnsAndExistenceOfEveryTable(): void {

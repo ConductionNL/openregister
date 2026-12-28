@@ -59,6 +59,16 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 	private const DATA_FILE = __DIR__ . '/embedding-model-summary.json';
 
 	/**
+	 * The column options of vectors.embedding_model.
+	 */
+	private const EMBEDDING_MODEL_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'default' => null,
+		'comment' => 'Embedding model used to generate this vector',
+	];
+
+	/**
 	 * Add embedding_model column to vectors table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -78,8 +88,7 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_vectors');
-		if ($this->addColumnAndIndex(table: $table, output: $output) === false) {
+		if ($this->addColumnAndIndex(table: $schema->getTable('openregister_vectors'), output: $output) === false) {
 			$output->info(message: '');
 			$output->info(message: 'ℹ️  No changes needed - embedding model tracking already configured');
 			return $schema;
@@ -131,16 +140,7 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 		}
 
 		$output->info(message: '  📝 Adding vectors.embedding_model column');
-		$table->addColumn(
-			'embedding_model',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-				'default' => null,
-				'comment' => 'Embedding model used to generate this vector',
-			]
-		);
+		$table->addColumn('embedding_model', Types::STRING, self::EMBEDDING_MODEL_OPTIONS);
 		$output->info(message: '    ✅ vectors.embedding_model column added');
 
 		return true;

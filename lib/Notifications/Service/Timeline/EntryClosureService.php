@@ -186,16 +186,30 @@ class EntryClosureService implements EntryClosureCheckInterface {
 		}
 
 		$this->closures->deleteForObject(objectUuid: $uuid);
+		$this->auditReopen(object: $object, removed: $existing);
+
+		return true;
+	}//end reopen()
+
+	/**
+	 * Record on the object's audit trail that its closure was removed.
+	 *
+	 * @param ObjectEntity $object  The object that reopened.
+	 * @param EntryClosure $removed The closure that was removed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function auditReopen(ObjectEntity $object, EntryClosure $removed): void {
 		$this->visibility->auditTimelineEvent(
 			event: new ObjectAuditEntry(
 				object: $object,
 				action: self::REOPEN_AUDIT_ACTION,
-				context: ['closed' => $existing->closure(), 'by' => $this->callerUid()]
+				context: ['closed' => $removed->closure(), 'by' => $this->callerUid()]
 			)
 		);
-
-		return true;
-	}//end reopen()
+	}//end auditReopen()
 
 	/**
 	 * Refuse a caller who may not manage the object's timeline.

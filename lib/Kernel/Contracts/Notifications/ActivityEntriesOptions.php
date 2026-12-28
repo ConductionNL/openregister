@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Notifications;
 /**
  * How many activity entries to read and which visibility the reader asked for.
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 final class ActivityEntriesOptions {
 	/**
@@ -37,7 +37,7 @@ final class ActivityEntriesOptions {
 	 * @param string|null $visibility Optional `internal` / `public` filter. Every row of this
 	 *                                source is internal, so a public-only read returns nothing.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function __construct(
 		public readonly int $limit = 100,

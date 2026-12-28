@@ -67,9 +67,10 @@ class PropertyReadRefusal {
 			return;
 		}
 
-		$order = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
-		foreach (self::filteredOrSorted(query: $query, order: $order, schema: $schema) as $name) {
-			if ($this->withholds(schema: $schema, property: $name, search: [$query, $order]) === true) {
+		$order  = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
+		$search = ['query' => $query, 'order' => $order, 'schema' => $schema];
+		foreach (self::filteredOrSorted(search: $search) as $name) {
+			if ($this->withholds(property: $name, search: $search) === true) {
 				throw new ExplicitRevealQueryException(
 					message: sprintf('\'%s\' cannot be filtered or sorted on.', $name)
 				);
@@ -80,17 +81,15 @@ class PropertyReadRefusal {
 	/**
 	 * The schema's properties a query filters or sorts on, in the schema's order.
 	 *
-	 * @param array<mixed> $query  The search query.
-	 * @param array<mixed> $order  The sort fields of the query.
-	 * @param Schema       $schema The schema being searched.
+	 * @param array{query: array<mixed>, order: array<mixed>, schema: Schema} $search The search query, its sort fields and the schema being searched.
 	 *
 	 * @return list<string>
 	 */
-	private static function filteredOrSorted(array $query, array $order, Schema $schema): array {
+	private static function filteredOrSorted(array $search): array {
 		$names = [];
-		foreach (array_keys($schema->getProperties()) as $name) {
+		foreach (array_keys($search['schema']->getProperties()) as $name) {
 			$name = (string)$name;
-			if (array_key_exists($name, $query) === true || array_key_exists($name, $order) === true) {
+			if (array_key_exists($name, $search['query']) === true || array_key_exists($name, $search['order']) === true) {
 				$names[] = $name;
 			}
 		}
@@ -115,14 +114,13 @@ class PropertyReadRefusal {
 	/**
 	 * Whether filtering or sorting on the property would reveal what the read rule withholds.
 	 *
-	 * @param Schema                                  $schema   The schema being searched.
-	 * @param string                                  $property The property.
-	 * @param array{0: array<mixed>, 1: array<mixed>} $search   The search query and its sort fields.
+	 * @param string                                                          $property The property.
+	 * @param array{query: array<mixed>, order: array<mixed>, schema: Schema} $search   The search query, its sort fields and the schema being searched.
 	 *
 	 * @return bool
 	 */
-	private function withholds(Schema $schema, string $property, array $search): bool {
-		[$query, $order] = $search;
+	private function withholds(string $property, array $search): bool {
+		['query' => $query, 'order' => $order, 'schema' => $schema] = $search;
 		if ($this->access->mayReadProperty(schema: $schema, property: $property) === true) {
 			return false;
 		}
