@@ -22,6 +22,7 @@ SHALL be refused.
 - **WHEN** the schema is saved
 - **THEN** it is accepted
 - **AND** the key appears in the published vocabulary
+- @e2e exclude a save and a vocabulary read with no screen of their own; asserted by phpunit:Service\Schemas\PropertySourceDeclarationTest::testEveryDeclaredModeIsAccepted (a declaration with a provider and the mode `live` is accepted) and phpunit:Service\Schemas\PropertyVocabularyTest::testThePropertySourceKeyIsPublishedNowThatItIsDefined (`x-openregister-property-source` is in the published property vocabulary)
 
 #### Scenario: a binding with nothing to ask
 
