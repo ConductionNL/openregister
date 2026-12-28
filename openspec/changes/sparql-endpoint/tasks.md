@@ -36,7 +36,7 @@ Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cr
 Unlocks: `?s ?p ?o`, `SELECT DISTINCT ?p`, patterns into nested objects and arrays of objects. Depends on: C.
 
 - [ ] D.1 Verify `JSON_TABLE` availability on the minimum supported MariaDB; choose the fallback (design 10.1). 1 pt
-- [ ] D.2 Unpivot `Scan` mode: `UNION ALL` over the caller's visible columns producing `(subject, predicate, object, datatype, lang)`, column cap 2,000 (REQ-SEA-004). 3 pt
+- [x] D.2 Unpivot `Scan` mode: `UNION ALL` over the caller's visible columns producing `(subject, predicate, object, datatype, lang)`, column cap 2,000 (REQ-SEA-004). 3 pt
 - [ ] D.3 Nested expansion: `JSON_TABLE`, `jsonb_array_elements`, `json_each` per dialect, skolem subjects, filters on nested fields (REQ-SEA-005). 2 pt
 - [ ] D.4 Tests for both, including the cap. 1 pt
 
