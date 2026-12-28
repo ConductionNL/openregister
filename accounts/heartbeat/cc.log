@@ -1005,3 +1005,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T22:48:16Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T23:00:35Z cc-2 end ConductionNL/learniq#3614 slice lib/Timetabling value objects, PR learniq#4008
 - 2026-12-28T23:00:35Z cc-2 run-end 25m reason:other: review queue held by siblings, #20965 held by cc-1, Support slice held by another worker stories:ConductionNL/learniq#3614
+- 2026-12-28T23:01:07Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
