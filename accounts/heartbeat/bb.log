@@ -1205,6 +1205,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T07:25:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T07:29:18Z bb-5 reviewed buildiq#2787,#2789,#2791 integriq#5676 dossiq#10831,#10832 versioniq#1342 (all APPROVE)
 2026-12-28T07:32:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:02:06Z bb-7 end ConductionNL/openregister#17334 built and pushed (feature/17334/geo-fence-create-events), full suite and PR left; reviewed filinq#3355 (approve); portaliq#5234 set blocked on keepiq#2699 and portaliq#5683
+- 2026-12-28T08:02:06Z bb-7 run-end 36m reason:other: story built, full 91k-test suite did not fit before the PR stories:ConductionNL/openregister#17334,ConductionNL/portaliq#5234,ConductionNL/filinq#3355
 2026-12-28T07:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:46:16Z bb-5 end ConductionNL/shillinq#4755 PR #4910 opened (Confirm action on OrderDetail); ConductionNL/.github#1301 PR openregister#20113 opened; reviews: buildiq#2787,#2789,#2791 integriq#5676 dossiq#10831,#10832 versioniq#1342 openregister#20119 (all APPROVE)
 - 2026-12-28T07:46:16Z bb-5 run-end 40m reason:other: queue empty and priority PRs held by sibling reviewers; two stories built and in review stories:ConductionNL/shillinq#4755,ConductionNL/.github#1301
