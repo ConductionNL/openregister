@@ -40,8 +40,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDriftInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -334,7 +334,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * A second run over the same source updates the existing register and
 	 * schemas (matched by source id / table name) and logs structural drift via
-	 * {@see SchemaDiffService}; it never creates duplicates.
+	 * {@see SchemaDriftInterface}; it never creates duplicates.
 	 *
 	 * @param SourceInterface $source The `type: database` source to introspect.
 	 *
@@ -420,15 +420,15 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	private function recordDrift(SchemaPersistRun $run, array $definition): void {
 		$table     = $definition['configuration']['x-openregister-object-source']['config']['table'];
 		$existing  = $run->existingSchemas[$table];
-		$changeSet = $this->tools->diffService->diff(
+		$changes = $this->tools->schemaDrift->changesBetween(
 			old: ['properties' => $existing->getProperties(), 'required' => $existing->getRequired()],
 			new: ['properties' => $definition['properties'], 'required' => ($definition['required'] ?? [])]
 		);
 
-		if ($changeSet->hasChanges() === true) {
-			$run->drift[] = ['table' => $table, 'changes' => $changeSet->getChanges()];
+		if ($changes !== []) {
+			$run->drift[] = ['table' => $table, 'changes' => $changes];
 			$this->logger->info(
-				sprintf('[DbalIntrospection] drift on table "%s": %d change(s)', $table, count($changeSet->getChanges()))
+				sprintf('[DbalIntrospection] drift on table "%s": %d change(s)', $table, count($changes))
 			);
 		}
 	}//end recordDrift()

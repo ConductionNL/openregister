@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Dbal;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDriftInterface;
 
 /**
  * Introspect an external database source into a virtual register.
@@ -39,7 +39,7 @@ interface DatabaseIntrospectionServiceInterface extends DatabaseIntrospectionInt
 	 *
 	 * A second run over the same source updates the existing register and
 	 * schemas (matched by source id / table name) and logs structural drift via
-	 * {@see SchemaDiffService}; it never creates duplicates.
+	 * {@see SchemaDriftInterface}; it never creates duplicates.
 	 *
 	 * @param SourceInterface $source The `type: database` source to introspect.
 	 *

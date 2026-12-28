@@ -1942,6 +1942,7 @@ components:
       - ".*/lib/Service/Schema/SchemaChangelogRecorder[.]php"
       - ".*/lib/Service/Schema/SchemaDiffRun[.]php"
       - ".*/lib/Service/Schema/SchemaDiffService[.]php"
+      - ".*/lib/Service/Schema/SchemaDrift[.]php"
       - ".*/lib/Service/Schema/SchemaEntryRollbackRun[.]php"
       - ".*/lib/Service/Schema/SchemaEvolution[.]php"
       - ".*/lib/Service/Schema/SchemaMigrationPlanner[.]php"

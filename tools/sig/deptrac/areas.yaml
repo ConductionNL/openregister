@@ -3852,6 +3852,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaDiffService[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaDrift[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaEntryRollbackRun[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaEvolution[.]php$'

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use OCA\OpenRegister\Service\Schema\SchemaDrift;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -126,7 +127,7 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		};
 
 		return new DatabaseIntrospectionService(
-			tools: new IntrospectionTools(connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()), typeMapper: new SqlTypeMapper(logger: new NullLogger()), diffService: new SchemaDiffService()),
+			tools: new IntrospectionTools(connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()), typeMapper: new SqlTypeMapper(logger: new NullLogger()), schemaDrift: new SchemaDrift(new SchemaDiffService())),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),
 			logger: new NullLogger()

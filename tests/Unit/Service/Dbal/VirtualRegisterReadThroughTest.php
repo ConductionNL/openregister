@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use OCA\OpenRegister\Service\Schema\SchemaDrift;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -182,7 +183,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 			tools: new IntrospectionTools(
 				connectionFactory: $this->connectionFactory(),
 				typeMapper: new SqlTypeMapper(logger: new NullLogger()),
-				diffService: new SchemaDiffService()
+				schemaDrift: new SchemaDrift(new SchemaDiffService())
 			),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),

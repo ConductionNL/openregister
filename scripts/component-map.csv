@@ -3742,6 +3742,7 @@ Service/Schema/PropertyConversionService.php,132,Service,Service,Service/Schema/
 Service/Schema/PropertyDefinitionPair.php,26,Service,Service,Service/Schema/PropertyDefinitionPair.php,0,,Core
 Service/Schema/SchemaChangeSet.php,39,Service,Service,Service/Schema/SchemaChangeSet.php,0,431,Kernel
 Service/Schema/SchemaDiffRun.php,79,Service,Service,Service/Schema/SchemaDiffRun.php,0,,Core
+Service/Schema/SchemaDrift.php,,Service,,,,,Core
 Service/Schema/SchemaDiffService.php,227,Service,Service,Service/Schema/SchemaDiffService.php,0,95,Core
 Service/Schema/SchemaMigrationPlanner.php,233,Service,Service,Service/Schema/SchemaMigrationPlanner.php,0,92,Core
 Service/Schema/SchemaMigrationService.php,252,Service,Service,Service/Schema/SchemaMigrationService.php,0,72,Core
