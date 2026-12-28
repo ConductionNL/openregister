@@ -801,3 +801,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T11:32:38Z cc-3 end ConductionNL/learniq#3703 built the whole story in PR #3938 (credential expiry tiers 90/60/30, manager property, unit test)
 - 2026-12-28T11:32:38Z cc-3 run-end 40m reason:other: review queue empty and most cleanup slices held by sibling workers; no budget or tool limit hit stories:ConductionNL/learniq#3703,ConductionNL/planninq#1874,ConductionNL/buildiq#2807
 - 2026-12-28T11:37:19Z cc-6 run-end 45m reason:other: no buildable gap found in learniq coverage (value holders or already tested); priority PRs all claimed by others stories:ConductionNL/learniq#3614
+2026-12-28T11:48:00Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:50:49Z cc-2 run-end 12m reason:other: auto mode blocked the approve review on openregister#20082; no build slice started stories:none
+2026-12-28T11:54:08Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
