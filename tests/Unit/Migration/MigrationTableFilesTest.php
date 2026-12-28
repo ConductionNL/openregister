@@ -37,6 +37,8 @@ class MigrationTableFilesTest extends TestCase {
 			],
 			'approval'        => ['approval-tables.json', ['openregister_approval_chains', 'openregister_approval_steps']],
 			'conversation'    => ['conversation-tables.json', ['openregister_conversations', 'openregister_messages']],
+			'import preview'  => ['import-preview-tables.json', ['openregister_import_previews', 'openregister_import_preview_rows']],
+			'bulk job'        => ['bulk-job-tables.json', ['openregister_bulk_jobs', 'openregister_bulk_job_members']],
 		];
 	}
 
