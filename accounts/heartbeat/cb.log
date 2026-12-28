@@ -177,3 +177,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T01:26:43Z cb-5 run-end 33m reason:context-full stories:ConductionNL/portaliq#5382
 2026-12-28T01:18:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:26:27Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:30:13Z cb-4 end ConductionNL/pipelinq#5603 slices my-work, klachtenregistratie, loyalty-program, lead-management (PRs 6307 6308 6309 6312 6313 6314); reviewed integriq#5565, shillinq#4751, decidiq#3460 (approved); launchpad#4794 tests pushed, claim released to cb-6
+- 2026-12-28T01:30:13Z cb-4 run-end 31m reason:other: used the ladder through coverage slices, stopped at the time budget I tracked, stories:ConductionNL/pipelinq#5603,ConductionNL/launchpad#4794
