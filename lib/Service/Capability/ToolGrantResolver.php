@@ -380,6 +380,9 @@ class ToolGrantResolver {
 	 *                            original order preserved.
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-argument-scoped-grant-resolves-to-the-underlying-tool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function baseToolIds(array $grants): array {
 		$ids = [];
@@ -418,6 +421,9 @@ class ToolGrantResolver {
 	 *                                                                                                Tool id => list of alternative constraint sets.
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-argument-constraints-on-a-grant-are-enforced-at-invocation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function argumentConstraints(array $grants): array {
 		$constrained = [];
@@ -448,6 +454,9 @@ class ToolGrantResolver {
 	 * @param string|null $query The grant's constraint query, null when it has none.
 	 *
 	 * @return array<string, array{mode:string, values:array<int,string>}>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function constraintSetOf(?string $query): array {
 		if ($query === null) {
@@ -543,6 +552,9 @@ class ToolGrantResolver {
 	 * @return array<string, array<int, array<string, array{mode:string, values:array<int,string>}>>>
 	 *
 	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-the-waiver-suppresses-the-approval-gate-and-nothing-else
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function waivedConstraintSets(array $grants): array {
 		$sets = [];
@@ -610,6 +622,9 @@ class ToolGrantResolver {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function hasWildcardGrant(array $grants): bool {
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
@@ -651,6 +666,9 @@ class ToolGrantResolver {
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-declared-hint-overrides-a-conflicting-verb-suffix
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-hint-less-curated-tool-fails-closed
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public static function isWriteOrDestructive(string $id, ?array $descriptor = null): bool {
 		if ($descriptor !== null) {
@@ -728,6 +746,9 @@ class ToolGrantResolver {
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-argument-scoped-grant-resolves-to-the-underlying-tool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function expandGrant(string $grant, array $catalogIds): array {
 		[$grant, $query] = ToolGrantCodec::splitGrantQuery(grant: $grant);

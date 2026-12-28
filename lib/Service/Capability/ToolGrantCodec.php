@@ -117,24 +117,43 @@ final class ToolGrantCodec {
 	 * spelling every one of them `{"id": "..."}` would bury the few that do.
 	 *
 	 * @param string $id   The tool id.
-	 * @param array<string, mixed> $args   The argument constraints, if any.
-	 * @param bool                 $waived Whether a constrained grant is approval-waived.
+	 * @param array<string, mixed> $args The argument constraints, if any.
 	 *
 	 * @return string|array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-two-constrained-grants-for-one-tool-both-survive
 	 */
-	public static function entryFor(string $id, array $args, bool $waived=false): string|array {
+	public static function entryFor(string $id, array $args): string|array {
 		if ($args === []) {
 			return $id;
 		}
 
-		if ($waived === true) {
-			return ['id' => $id, 'args' => $args, 'waived' => true];
-		}
-
 		return ['id' => $id, 'args' => $args];
 	}//end entryFor()
+
+	/**
+	 * The id and entry of a waived grant.
+	 *
+	 * An unconstrained waived grant keeps the fragment on its id, as it was always
+	 * stored; a constrained one carries it as `waived: true` beside its arguments.
+	 *
+	 * @param string                      $id    The tool id, waiver removed.
+	 * @param string|array<string, mixed> $entry The entry `entryFor()` built.
+	 *
+	 * @return array{0: string, 1: string|array<string, mixed>} The id and the entry, waiver kept.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	private static function withWaiver(string $id, string|array $entry): array {
+		if (is_string($entry) === true) {
+			$id .= self::WAIVER_FRAGMENT;
+			return [$id, $id];
+		}
+
+		$entry['waived'] = true;
+
+		return [$id, $entry];
+	}//end withWaiver()
 
 	/**
 	 * The grant string for one stored entry.
@@ -182,19 +201,19 @@ final class ToolGrantCodec {
 		// that used to open this loop ran for arrays too, raising an
 		// "Array to string conversion" warning on a value the next line then
 		// overwrote — the output was right, the warning was noise.
-		$encodedKey = self::encodeConstraintPart(part: (string) $key, isKey: true);
+		$encodedKey = self::encodeConstraintKey(part: (string) $key);
 		if (is_array($value) === true) {
 			// A closed value set, spelled the way the resolver's constraint
 			// grammar reads it back.
 			$members = [];
 			foreach ($value as $member) {
-				$members[] = self::encodeConstraintPart(part: (string) $member);
+				$members[] = self::encodeConstraintValue(part: (string) $member);
 			}
 
 			return $encodedKey . '=' . self::CONSTRAINT_SET_PREFIX . implode(',', $members);
 		}
 
-		$encoded = self::encodeConstraintPart(part: (string) $value);
+		$encoded = self::encodeConstraintValue(part: (string) $value);
 		if (str_starts_with($encoded, self::CONSTRAINT_SET_PREFIX) === true) {
 			// A pinned literal that happens to start with `in:` must not read back as a set.
 			$encoded = 'in%3A' . substr($encoded, strlen(self::CONSTRAINT_SET_PREFIX));
@@ -204,26 +223,31 @@ final class ToolGrantCodec {
 	}//end constraintPair()
 
 	/**
-	 * Percent-encode the characters the grant grammar reads as structure.
+	 * Percent-encode the characters the grant grammar reads as structure in a value.
 	 *
 	 * `parseConstraintSet()` URL-decodes keys and values, so a stored `a&b` must be
 	 * written back as `a%26b`: otherwise the next read splits it into two pairs and
 	 * the grant silently changes. Only the grammar's own characters are encoded, so
 	 * a plain value renders exactly as it was written.
 	 *
-	 * @param string $part  The decoded key or value.
-	 * @param bool   $isKey Whether the part is a key, which may not contain `=`.
+	 * @param string $part The decoded value.
 	 *
-	 * @return string The encoded part.
+	 * @return string The encoded value.
 	 */
-	private static function encodeConstraintPart(string $part, bool $isKey=false): string {
-		$map = ['%' => '%25', '&' => '%26', ',' => '%2C', '#' => '%23'];
-		if ($isKey === true) {
-			$map['='] = '%3D';
-		}
+	private static function encodeConstraintValue(string $part): string {
+		return strtr($part, ['%' => '%25', '&' => '%26', ',' => '%2C', '#' => '%23']);
+	}//end encodeConstraintValue()
 
-		return strtr($part, $map);
-	}//end encodeConstraintPart()
+	/**
+	 * Percent-encode a constraint key: as a value, and `=` too, which ends a key.
+	 *
+	 * @param string $part The decoded key.
+	 *
+	 * @return string The encoded key.
+	 */
+	private static function encodeConstraintKey(string $part): string {
+		return str_replace('=', '%3D', self::encodeConstraintValue(part: $part));
+	}//end encodeConstraintKey()
 
 	/**
 	 * Where one legacy grant string belongs in the structure.
@@ -246,15 +270,13 @@ final class ToolGrantCodec {
 	public static function coordinatesFor(string $grant): array {
 		[$bare, $waived] = self::splitWaiver(grant: $grant);
 		[$id, $args]     = self::splitGrant(grant: $bare);
-		if ($waived === true && $args === []) {
-			// An unconstrained waived grant keeps the fragment on its id, as it
-			// was always stored; only a constrained one carries it as `waived`.
-			$id .= self::WAIVER_FRAGMENT;
+		$entry           = self::entryFor(id: $id, args: $args);
+		if ($waived === true) {
+			[$id, $entry] = self::withWaiver(id: $id, entry: $entry);
 		}
 
 		$parts = self::segmentsOf(id: $id);
 		$app   = ($parts[0] ?? '');
-		$entry = self::entryFor(id: $id, args: $args, waived: $waived);
 
 		// `{app}.{subject}.{action}` — the derived shape, already structured.
 		if (count($parts) >= 3) {
@@ -448,15 +470,9 @@ final class ToolGrantCodec {
 			];
 		}
 
-		$values = [];
-		foreach (explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX))) as $member) {
-			$decoded = rawurldecode($member);
-			if ($decoded === '' || in_array($decoded, $values, true) === true) {
-				continue;
-			}
-
-			$values[] = $decoded;
-		}
+		// Decoded, without empty members and without repeats, in first-seen order.
+		$members = array_map(rawurldecode(...), explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX))));
+		$values  = array_values(array_unique(array_filter($members, static fn (string $member): bool => $member !== '')));
 
 		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $values];
 	}//end parseConstraintValue()
