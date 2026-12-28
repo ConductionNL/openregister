@@ -1450,3 +1450,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T20:58:01Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:02:28Z bb-7 end ConductionNL/openregister#17011 three Kernel-contract slices up (#20997, #21001, #21011); reviewed #21002, #21000 (approve) and #19192 (fixed)
 - 2026-12-28T21:02:28Z bb-7 run-end 33m reason:other: 45-minute run used stories:ConductionNL/openregister#17011
+- 2026-12-28T21:05:00Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:10:52Z bb-7 run-end 42m reason:other: 45-minute run used (also reviewed #20964 approve, shillinq#4950 fixed; added CredentialMintOptions to #21011) stories:ConductionNL/openregister#17011
+- 2026-12-28T20:11:04Z bb-8 end ConductionNL/portaliq#5380 head button in PR #5775; Logboek on branch feature/5380/list-log-over-rows; reviewed shillinq#4954 (FIXED)
+- 2026-12-28T20:11:04Z bb-8 run-end 39m reason:other: time used, story continues next run stories:ConductionNL/portaliq#5380,ConductionNL/shillinq#4954
