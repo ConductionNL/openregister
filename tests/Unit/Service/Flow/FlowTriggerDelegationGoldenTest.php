@@ -193,7 +193,7 @@ class FlowTriggerDelegationGoldenTest extends TestCase {
 					return $session;
 				}
 
-				if ($id === DelegationService::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class) {
 					if ($verdict === null) {
 						throw new RuntimeException('store down');
 					}

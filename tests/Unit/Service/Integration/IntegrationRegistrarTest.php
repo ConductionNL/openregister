@@ -264,6 +264,7 @@ class IntegrationRegistrarTest extends TestCase {
 		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
+				// The wiring asks for the Core contract, which ObjectSourceRegistry implements.
 				[\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class, $registry],
 				[\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class, $provider],
 			]

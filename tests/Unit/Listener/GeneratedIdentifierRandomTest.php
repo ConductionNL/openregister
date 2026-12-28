@@ -94,13 +94,7 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		return new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			new ObjectEventGate($this->createMock(IEventDispatcher::class)),
-			$config
-		);
+		return new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class), $config), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 	}//end listener()
 
 	/**

@@ -395,6 +395,22 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 	}//end testEmailBodyFallsBackToIdsWhenLookupsFail()
 
 	/**
+	 * Without a translator the delivered line takes the English singular for one row and the plural otherwise.
+	 *
+	 * @return void
+	 */
+	public function testTheDeliveredLineCountsRowsInEnglishWithoutATranslator(): void {
+		$this->assertSame(
+			'Your scheduled report "100% cases" ran and delivered 1 row.',
+			$this->call('deliveredLine', ['l10n' => null, 'rowCount' => 1, 'reportName' => '100% cases'])
+		);
+		$this->assertSame(
+			'Your scheduled report "100% cases" ran and delivered 0 rows.',
+			$this->call('deliveredLine', ['l10n' => null, 'rowCount' => 0, 'reportName' => '100% cases'])
+		);
+	}//end testTheDeliveredLineCountsRowsInEnglishWithoutATranslator()
+
+	/**
 	 * A failing language lookup leaves the mail untranslated.
 	 *
 	 * @return void

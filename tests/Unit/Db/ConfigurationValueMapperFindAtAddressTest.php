@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Db\ConfigurationValue;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -46,7 +47,7 @@ class ConfigurationValueMapperFindAtAddressTest extends TestCase {
 	public function testALayerReferenceIsMatchedAndTheRowReturned(): void {
 		$this->queuedRows = [[['id' => 4, 'layer' => 'organisation', 'layer_ref' => 'org-1', 'config_key' => 'theme']]];
 
-		$value = $this->mapper()->findAtAddress('organisation', 'org-1', 'theme');
+		$value = $this->mapper()->findAtAddress(new ConfigurationAddress('organisation', 'org-1', 'theme'));
 
 		$this->assertInstanceOf(ConfigurationValue::class, $value);
 		$this->assertSame(4, $value->getId());
@@ -64,7 +65,7 @@ class ConfigurationValueMapperFindAtAddressTest extends TestCase {
 	public function testWithoutALayerReferenceOnlyRowsWithoutOneMatch(): void {
 		$this->queuedRows = [[['id' => 5, 'layer' => 'instance', 'layer_ref' => null, 'config_key' => 'theme']]];
 
-		$this->assertSame(5, $this->mapper()->findAtAddress('instance', null, 'theme')?->getId());
+		$this->assertSame(5, $this->mapper()->findAtAddress(new ConfigurationAddress('instance', null, 'theme'))?->getId());
 		$this->assertNotEmpty(array_filter($this->queryLog, static fn (string $line): bool => str_contains($line, 'isNull(layer_ref')));
 		$this->assertEmpty(array_filter($this->queryLog, static fn (string $line): bool => str_contains($line, 'eq(layer_ref')));
 	}
@@ -72,12 +73,12 @@ class ConfigurationValueMapperFindAtAddressTest extends TestCase {
 	public function testNothingAtTheAddressIsNull(): void {
 		$this->queuedRows = [[]];
 
-		$this->assertNull($this->mapper()->findAtAddress('instance', null, 'missing'));
+		$this->assertNull($this->mapper()->findAtAddress(new ConfigurationAddress('instance', null, 'missing')));
 	}
 
 	public function testTheWholeQueryIsPinned(): void {
 		$this->queuedRows = [[]];
-		$this->mapper()->findAtAddress('user', 'anna', 'locale');
+		$this->mapper()->findAtAddress(new ConfigurationAddress('user', 'anna', 'locale'));
 		if (getenv('UPDATE_GOLDEN') === '1') {
 			file_put_contents(__DIR__ . '/fixtures/config-value-find-at-address.json', json_encode($this->queryLog, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 		}

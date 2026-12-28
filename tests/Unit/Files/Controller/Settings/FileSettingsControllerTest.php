@@ -6,7 +6,6 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Settings;
 
 use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\File\DocumentStore;
@@ -575,7 +574,7 @@ class FileSettingsControllerTest extends TestCase {
 
 	public function testTestOpenAnonymiserConnectionEmptyEndpoint(): void {
 		// testOpenAnonymiserConnection() was refactored: it no longer uses $apiEndpoint
-		// for URL checks. Instead it probes via AnonymisationBackendService (ExApp detection).
+		// for URL checks. Instead it probes via the AnonymisationInterface contract (ExApp detection).
 		// When the ExApp is not available the service returns reachable=false → 200 + success=false.
 		$probe = new ProbeResult(
 			reachable: false,
@@ -584,7 +583,7 @@ class FileSettingsControllerTest extends TestCase {
 			probedAt: (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM)
 		);
 
-		$mockService = $this->createMock(AnonymisationBackendService::class);
+		$mockService = $this->createMock(AnonymisationInterface::class);
 		$mockService->method('testConnection')->willReturn($probe);
 
 		$this->container->method('get')
@@ -639,7 +638,7 @@ class FileSettingsControllerTest extends TestCase {
 	}
 
 	public function testTestOpenAnonymiserConnectionWithRealCurlFail(): void {
-		// testOpenAnonymiserConnection() was refactored to use AnonymisationBackendService
+		// testOpenAnonymiserConnection() was refactored to use the AnonymisationInterface contract
 		// (AppAPI ExApp detection) instead of HTTP health-check. Simulate ExApp unavailable.
 		$probe = new ProbeResult(
 			reachable: false,
@@ -648,7 +647,7 @@ class FileSettingsControllerTest extends TestCase {
 			probedAt: (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM)
 		);
 
-		$mockService = $this->createMock(AnonymisationBackendService::class);
+		$mockService = $this->createMock(AnonymisationInterface::class);
 		$mockService->method('testConnection')->willReturn($probe);
 
 		$this->container->method('get')
