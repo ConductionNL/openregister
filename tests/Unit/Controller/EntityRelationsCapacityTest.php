@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -109,7 +110,7 @@ class EntityRelationsCapacityTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class), $auditTrailMapper, $userSession, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $logger])
+			->setConstructorArgs([$this->createMock(IDBConnection::class), new EntityRelationDecisionNotices($auditTrailMapper, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))), $userSession, $logger])
 			->onlyMethods(['find', 'update', 'linkDecision'])
 			->getMock();
 		$mapper->method('find')->willReturn($relation);
