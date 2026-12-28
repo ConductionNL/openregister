@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -149,9 +150,8 @@ class FlowRedeclareControllerTest extends TestCase {
 	 * @param mixed $flows The `flows` parameter as sent.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider withoutFlowsProvider
 	 */
+	#[DataProvider('withoutFlowsProvider')]
 	public function testWithoutFlowsIsAnswered400(mixed $flows): void {
 		$this->signedInSending(flows: $flows);
 		$this->flows->expects($this->never())->method('find');
@@ -180,9 +180,8 @@ class FlowRedeclareControllerTest extends TestCase {
 	 * @param mixed $flows The `flows` parameter as sent.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedEntriesProvider
 	 */
+	#[DataProvider('malformedEntriesProvider')]
 	public function testAMalformedEntryIsAnswered400AndNothingIsRedeclared(mixed $flows): void {
 		$this->signedInSending(flows: $flows);
 		$this->flows->expects($this->never())->method('find');
