@@ -219,7 +219,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 		try {
 			$object = $this->records->ownerOf(record: $record);
 			if ($object instanceof ObjectEntity === true) {
-				$this->service->recordMismatch(object: $object, record: $record, current: $current);
+				$this->service->recordMismatch(object: $object, mismatch: ['record' => $record, 'current' => $current]);
 			}
 		} catch (Throwable $e) {
 			$this->logger->error(
