@@ -276,3 +276,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T10:00:44Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T10:14:49Z cc-4 end ConductionNL/openregister#20293 PR #20321 (JourneyRepeatingWriteCheck::finding) and #20297 PR #20323 (NocoDB field-type tables to JSON); approved versioniq#1348, larpinq#1619, openregister#20313, #20322
 - 2026-12-28T10:14:49Z cc-4 run-end 14m reason:other: review queue empty, remaining slices held by siblings or already done stories:ConductionNL/openregister#20293,ConductionNL/openregister#20297
+2026-12-28T14:01:13Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:17:06Z cc-4 end ConductionNL/integriq#5608 PR #5714 (JsonPathLiteEvaluator drops else, phpmd baseline entry removed); stackiq#3432 labelled in-review
+- 2026-12-28T14:17:06Z cc-4 run-end 16m reason:other: priority PRs already approved or held by others, cleanup slices mostly held by siblings stories:ConductionNL/integriq#5608,ConductionNL/stackiq#3432
