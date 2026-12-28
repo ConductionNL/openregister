@@ -188,3 +188,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:42:16Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:59:21Z rn-2 end ConductionNL/launchpad#5001 promotion approved via promo-check; other reviews all claimed by siblings; coverage slices found nothing buildable in the time (versioniq specs covered, planninq and keepiq untested classes are interfaces only)
 - 2026-12-28T16:59:21Z rn-2 run-end 28m reason:other: review queue drained by siblings, cleanup slices found no untested logic stories:ConductionNL/launchpad#5001
+2026-12-28T23:41:02Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:49:29Z rn-2 end ConductionNL/openregister#21095 review claimed then released: 1361-file main-into-refactoring merge cannot be read in full; learniq#4013 claimed by sibling; priority PRs belong to codyx or are closed
+- 2026-12-28T23:49:29Z rn-2 run-end 14m reason:other: review queue holds only a 1361-file merge and a sibling-claimed PR; /opt/stack missing for the portaliq#5235 render; psalm slice setup did not fit stories:ConductionNL/openregister#21095
