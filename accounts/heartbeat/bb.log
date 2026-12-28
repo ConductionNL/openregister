@@ -1211,3 +1211,23 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T01:40:32Z bb-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/portaliq#5269,ConductionNL/pipelinq#5898
 2026-12-28T01:36:08Z bb-4 end ConductionNL/openregister#16982,#16984 two phpmd slices (PruneRetiredSchemasCommand #19616, DsarCaseController #19636); 7 reviews approved (hermiq#2864, #2865, design-system#1608, #1609, #1613, openregister#19568, #19602)
 - 2026-12-28T01:36:08Z bb-4 run-end 33m reason:other: about 45 minutes since fire time, review queue empty, two cleanup slices pushed stories:ConductionNL/openregister#16982,ConductionNL/openregister#16984
+2026-12-28T01:44:15Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:51:08Z bb-1 end ConductionNL/openregister#17011 two slices in PR #19651 (view alert port, schema diff port)
+- 2026-12-28T01:51:08Z bb-1 run-end 15m reason:other: both slices pushed, run stopped early at user prompt stories:ConductionNL/openregister#17011
+- 2026-12-28T01:49:54Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:54:01Z bb-6 end ConductionNL/shillinq#4462 PR #4876 (reconciliation report, forecast weeks, booking form, renames with redirects); ConductionNL/humaniq#1748 PR #1912; reviewed 11 PRs (APPROVE)
+- 2026-12-28T01:54:01Z bb-6 run-end 38m reason:other: review queue empty and every ready story built, claimed or at its cleanup limit stories:ConductionNL/shillinq#4462,ConductionNL/humaniq#1748
+2026-12-28T01:56:27Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:06:41Z bb-8 end ConductionNL/openregister#16982 slices: TaggingHandler PR #19659, ToolManagementHandler PR #19670 (both into feature/refactoring); reviews APPROVE openregister#19653 dossiq#10737; stackiq#3245 still waits on cc re-review
+- 2026-12-28T02:06:41Z bb-8 run-end 33m reason:other: about 45 minutes used since the fire time stories:ConductionNL/openregister#16982
+- 2026-12-28T02:06:40Z bb-3 end ConductionNL/openregister#17011 PR #19671 view alert sweep via Core port
+- 2026-12-28T02:06:40Z bb-3 run-end 33m reason:other: test sandbox setup cost time; one slice built stories:ConductionNL/openregister#17011
+2026-12-28T02:05:06Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:04:37Z bb-7 end ConductionNL/openregister#17011 PR #19656 (AvgRetentionService reads the clock refusal through the new Core contract RetentionClockRefusalInterface; RetentionClockService leaves Core's exposed files); reviews APPROVE dossiq#10728 #10729 #10737, openregister#19625 #19624 #19617 #19654, launchpad#4979, promotion dossiq#10170; next slice (Db/TranslationMapper binding) scoped on the story
+- 2026-12-28T02:04:37Z bb-7 run-end 41m reason:other: review queue empty, one #17011 slice done, next slice scoped with too few minutes left to build it; claim kept stories:ConductionNL/openregister#17011
+2026-12-28T02:14:08Z bb-4 end ConductionNL/openregister#17011 ViewAlert slice duplicated by PR 19651, not pushed
+2026-12-28T02:14:08Z bb-4 run-end 33m reason:other: review queue empty, slice already built by a sibling, no time for another stories:ConductionNL/openregister#17011
+2026-12-28T02:07:24Z bb-8 end ConductionNL/openregister#16982 slices: TaggingHandler PR #19659, ToolManagementHandler PR #19670 (both into feature/refactoring); reviews APPROVE openregister#19653 dossiq#10737; stackiq#3245 still waits on cc re-review
+- 2026-12-28T02:07:24Z bb-8 run-end 34m reason:other: about 45 minutes used since the fire time stories:ConductionNL/openregister#16982

@@ -1239,3 +1239,23 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:38:11Z rc-6 end ConductionNL/shillinq#4222 five coverage slices in PRs 4872-4877 into feature/test-coverage; portaliq#5234 rotation note on PR 5683; 11 reviews approved
 - 2026-12-28T01:38:11Z rc-6 run-end 36m reason:other: review queue emptied, slices pushed; no ready story left that was not already in a PR stories:ConductionNL/shillinq#4222,ConductionNL/portaliq#5234
+2026-12-28T01:44:31Z rc-7 end ConductionNL/portaliq#5380 list renders with real data; note overlap fixed on #5632, list columns via keepiq#2732
+- 2026-12-28T01:44:31Z rc-7 run-end 34m reason:story-done-next-taken stories:ConductionNL/openregister#19597,ConductionNL/openregister#19598,ConductionNL/openregister#19599,ConductionNL/openregister#19611,ConductionNL/portaliq#5380,ConductionNL/keepiq#2731
+- 2026-12-28T01:49:50Z rc-7 run-end 39m reason:other: time used; last live review-queue check found nothing in 5 min stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2731
+2026-12-28T01:48:38Z rc-8 end ConductionNL/dossiq#10453 PR #10727: e2e, Postman and release note done; all three tasks ticked, waits for review
+2026-12-28T01:48:38Z rc-8 end ConductionNL/shillinq#4373 MoveProgrammeBudgetObjects repair step on feature/4373/budget-paragraph (000893b4); stack still waits on #4724
+2026-12-28T01:48:38Z rc-8 end ConductionNL/integriq#5178 PR #5607 ticks 30 built tasks; branch feature/5178/delete-github-sync-code (53626896) freezes both parity tests and deletes the GitHub issue sync; claim kept
+- 2026-12-28T01:48:38Z rc-8 run-end 36m reason:other: 45-minute budget nearly used, next slice needs a fresh run stories:ConductionNL/dossiq#10453,ConductionNL/shillinq#4373,ConductionNL/integriq#5178,ConductionNL/shillinq#4222
+2026-12-28T01:49:41Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:52:36Z rc-4 end ConductionNL/filinq#3084 slice PR #3337 (letter send scenarios)
+- 2026-12-28T01:52:36Z rc-4 run-end 20m reason:other: ended early after one coverage slice stories:ConductionNL/filinq#3084
+2026-12-28T01:55:41Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:57:49Z rc-5 end ConductionNL/portaliq#5232 no build: own PRs approved and waiting for merge, review queue empty, coverage slices checked (versioniq, humaniq goals-okr already linked)
+- 2026-12-28T01:57:49Z rc-5 run-end 20m reason:other: context and time spent checking; no free slice found stories:ConductionNL/portaliq#5232
+2026-12-28T02:14:04Z rc-2 end ConductionNL/shillinq#4879 PR #4880 opens the three frontend test fixes; also reviewed 7 PRs, 1 promotion, burndown measured, 4 cleanup slice PRs (stackiq #3413 #3415, larpinq #1591, decidiq #3478, pipelinq #6325)
+- 2026-12-28T02:14:04Z rc-2 run-end 41m reason:other: context fine, 45 minutes nearly used; queue empty at the end stories:ConductionNL/shillinq#4879,ConductionNL/stackiq#3027,ConductionNL/larpinq#1587,ConductionNL/decidiq#3477,ConductionNL/pipelinq#6323,ConductionNL/.github#1185
+2026-12-28T02:02:32Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T02:12:39Z rc-6 run-end 15m reason:other: queue empty and the ladder offered nothing buildable beyond one refactor slice; stories:ConductionNL/openregister#16960,ConductionNL/portaliq#5232 (reviews: hermiq#2873,#2874, openregister#19668,#19669)
+2026-12-28T02:09:51Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

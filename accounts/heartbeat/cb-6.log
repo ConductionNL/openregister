@@ -282,3 +282,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:17:07Z cb-6 end ConductionNL/launchpad#4794 import side of metadata fields built, pushed 41d9c8f8
 - 2026-12-28T01:17:07Z cb-6 run-end 35m reason:other: queue empty, continued launchpad#4794 (assets next) stories:ConductionNL/launchpad#4794
+2026-12-28T02:12:49Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
