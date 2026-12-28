@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
+use OCA\OpenRegister\Service\Capability\ToolGrantCodec;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\Register;
@@ -692,7 +693,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array{slug: string, verb: string}|null Null for another app's id or an unknown verb.
 	 */
 	private function parseToolId(string $toolId): ?array {
-		$parts = explode('.', $toolId);
+		$parts = ToolGrantCodec::segmentsOf(id: $toolId);
 		if (count($parts) < 3) {
 			return null;
 		}
