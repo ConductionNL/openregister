@@ -1668,3 +1668,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T03:07:54Z cc-8 end ConductionNL/learniq#3614 five coverage slices: PRs #3853 #3854 #3855 #3856 #3857 #3858 into feature/test-coverage
 2026-12-28T03:07:54Z cc-8 end reviews: portaliq#5688 FIXED (confirm-step test and scenarios), opencatalogi#4041 APPROVE, opencatalogi#4042 APPROVE
 - 2026-12-28T03:07:54Z cc-8 run-end 39m reason:other: time used, review queue left only openregister#17081 (1,170 lines, too large for the minutes left) stories:ConductionNL/learniq#3839,ConductionNL/portaliq#5264,ConductionNL/learniq#3614
+2026-12-28T03:01:58Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:04:30Z cc-7 end ConductionNL/workspace-demo#392 officeeu image 7.7 GB to 6.89 GB in PR #427; learniq#3614 slice PR #3844 and story #3845 filed; portaliq#5143 seven units in PRs #5700 #5701 #5702 #5704 #5705 #5706 #5707; reviews approved dossiq#10741 pipelinq#6336 pipelinq#6337
+- 2026-12-28T03:04:30Z cc-7 run-end 42m reason:other: 45 minutes used; reviews, own PRs and the queue clear stories:ConductionNL/workspace-demo#392,ConductionNL/learniq#3614,ConductionNL/portaliq#5143,ConductionNL/nextcloud-vue#3699
+2026-12-28T02:53:34Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
