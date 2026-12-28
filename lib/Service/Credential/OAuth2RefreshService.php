@@ -44,17 +44,9 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * Refreshes and rotates OAuth2 token sets on behalf of the broker.
@@ -97,6 +89,13 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	public const BLOCKING_STATUSES = ['relink_needed', 'disabled'];
 
 	/**
+	 * Finds the stored credential and writes its non-secret metadata.
+	 *
+	 * @var CredentialMetadataMirror
+	 */
+	private readonly CredentialMetadataMirror $mirror;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OAuth2RefreshStores $stores The token-set store and the credential object store.
@@ -112,6 +111,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		private readonly OAuth2RefreshSteps $steps,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->mirror = new CredentialMetadataMirror(objectService: $stores->objectService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -258,10 +258,10 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 */
 	public function persist(TokenSetAddress $address, OAuth2TokenSet $set): void {
 		// The secret is kept under the uuid of the stored credential, not under the identifier as sent.
-		$uuid = (string) $this->storedCredential(credentialId: $address->credentialId)->getUuid();
+		$uuid = $this->mirror->uuidOf(credentialId: $address->credentialId);
 		$this->stores->credentialStore->put($uuid, $set->toStoredJson(), $address->scope);
 
-		$this->writeMetadata(credentialId: $uuid, metadata: $this->mirroredMetadata(set: $set));
+		$this->mirror->write(credentialId: $uuid, metadata: $this->mirroredMetadata(set: $set));
 	}//end persist()
 
 	/**
@@ -455,7 +455,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 */
 	private function markRelinkNeeded(OAuth2RefreshTarget $target, string $reason): void {
 		$credential = $target->credential;
-		$this->writeMetadata(
+		$this->mirror->write(
 			credentialId: $target->credentialId,
 			metadata: ['status' => 'relink_needed', 'lastError' => $reason]
 		);
@@ -469,80 +469,4 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 			)
 		);
 	}//end markRelinkNeeded()
-
-	/**
-	 * The stored credential an identifier names, past RBAC and multitenancy.
-	 *
-	 * @param string $credentialId The credential identifier.
-	 *
-	 * @return ObjectEntity The credential, which has a uuid to be written under.
-	 *
-	 * @throws RuntimeException When no credential with a uuid is stored under it.
-	 * @throws Throwable When the lookup itself fails.
-	 */
-	private function storedCredential(string $credentialId): ObjectEntity {
-		$stored = (new WriteCause())->asLookup(fn () => $this->stores->objectService->find(
-			id: $credentialId,
-			options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA, render: false),
-			_rbac: false,
-			_multitenancy: false
-		));
-
-		if ($stored === null || (string) $stored->getUuid() === '') {
-			throw new RuntimeException('The credential is not stored.');
-		}
-
-		return $stored;
-	}//end storedCredential()
-
-	/**
-	 * Write non-secret metadata back onto the credential object.
-	 *
-	 * Runs with RBAC and multitenancy off for the same reason `mint()` does: the
-	 * caller may be a background sweep with no session, and the authorization
-	 * decision was already taken by the guard chain that admitted the credential.
-	 *
-	 * @param string $credentialId The credential UUID.
-	 * @param array<string, mixed> $metadata The properties to merge onto the object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
-	 */
-	private function writeMetadata(string $credentialId, array $metadata): void {
-		try {
-			$this->saveMerged(existing: $this->storedCredential(credentialId: $credentialId), metadata: $metadata);
-		} catch (Throwable $writeFailure) {
-			// The token set is already safe in the custody leaf, which is the store
-			// that matters; a stale mirror on the object is corrected by the next
-			// read. Failing the whole call here would turn a cosmetic problem into
-			// an outage.
-			$this->logger->warning('[OAuth2RefreshService] could not update credential metadata for ' . $credentialId . ': ' . $writeFailure->getMessage());
-		}
-	}//end writeMetadata()
-
-	/**
-	 * Save the object with the metadata merged over its stored properties.
-	 *
-	 * @param ObjectEntity $existing The stored credential.
-	 * @param array<string, mixed> $metadata The properties to merge onto the object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
-	 */
-	private function saveMerged(ObjectEntity $existing, array $metadata): void {
-		$data = $existing->jsonSerialize();
-		unset($data['@self']);
-
-		$this->stores->objectService->saveObject(
-			object: array_merge($data, $metadata),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
-				uuid: $existing->getUuid()
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end saveMerged()
 }//end class
