@@ -13,21 +13,22 @@ Provides runtime CRUD on registers and schemas so that creating, updating, or de
 
 The system SHALL accept `POST /api/schemas` at runtime from any
 authenticated caller with the `openregister.schema.write` permission,
-persist the new schema via `SchemaMapper::insert`, invalidate the
-schema cache for the affected ID, and re-bind every declarative engine
-(`lifecycle`, `aggregations`, `calculations`, `notifications`) for the
-new schema before returning the response. The next request — including
-a request in the same PHP worker — MUST observe the new schema in
-`SchemaService::find`, in cache, and in every engine's registry.
+persist the new schema via `SchemaMapper::insert`, and invalidate the
+schema cache for the affected ID before returning the response. The
+declarative blocks (`lifecycle`, `aggregations`, `calculations`,
+`notifications`) are read from the schema when they are used, so no engine
+keeps a registry to reload. The next request — including a request in
+the same PHP worker — MUST observe the new schema in
+`SchemaService::find` and in cache.
 
 #### Scenario: Create schema with lifecycle metadata
 - **WHEN** a client POSTs a schema body containing
   `x-openregister-lifecycle` to `/api/schemas`
 - **THEN** the response is HTTP 201 with the canonical schema entity,
-  `SchemaCacheHandler::invalidate(newId)` has been called,
-  `LifecycleEngine::reloadForSchema(newId)` has been called, and a
+  `SchemaCacheHandler::invalidate(newId)` has been called, and a
   follow-up `GET /api/schemas/{newId}` in the same worker returns the
-  freshly-persisted schema
+  freshly-persisted schema, whose lifecycle block the engine reads when
+  it is used
 
 #### Scenario: Create schema without declarative metadata
 - **WHEN** a client POSTs a schema body containing no `x-openregister-*`
@@ -41,24 +42,24 @@ a request in the same PHP worker — MUST observe the new schema in
 
 The system SHALL accept `PUT /api/schemas/{id}` and
 `PATCH /api/schemas/{id}` at runtime, persist the change via
-`SchemaMapper::update`, invalidate the schema cache for the affected
-ID, and re-bind only the declarative engines whose corresponding
-`x-openregister-*` block changed value between the old and new schema.
-Engines whose metadata did not change MUST NOT be reloaded.
+`SchemaMapper::update`, and invalidate the schema cache for the affected
+ID. The declarative blocks are read from the schema when they are used,
+so the next read in the same worker sees a changed `x-openregister-*`
+block without any engine reload.
 
 #### Scenario: PATCH adds an aggregation
 - **WHEN** a client PATCHes a schema to add an `x-openregister-aggregations`
   block where none existed
-- **THEN** the response is HTTP 200,
-  `AggregationEngine::reloadForSchema({id})` has been called, and the
-  lifecycle / calculations / notifications engines have NOT been
-  reloaded for that schema
+- **THEN** the response is HTTP 200, `SchemaCacheHandler::invalidate({id})`
+  has been called, and the next read of the schema in the same worker
+  returns the new aggregation block
 
 #### Scenario: PUT replaces lifecycle block
 - **WHEN** a client PUTs a schema whose `x-openregister-lifecycle` block
   differs from the persisted value
-- **THEN** the response is HTTP 200 and
-  `LifecycleEngine::reloadForSchema({id})` has been called exactly once
+- **THEN** the response is HTTP 200, `SchemaCacheHandler::invalidate({id})`
+  has been called, and the next read of the schema in the same worker
+  returns the new lifecycle block
 
 ### Requirement: Runtime schema deletion is guarded by object count
 
@@ -140,12 +141,11 @@ deliberate `?force=true` request can orphan data.
 #### Scenario: Delete a schema with objects and force=true
 - **WHEN** a client DELETEs `/api/schemas/{id}?force=true` where N > 0
   objects reference the schema
-- **THEN** the response is HTTP 204, the schema is removed,
-  `SchemaCacheHandler::invalidate({id})` is called, and every engine's
-  `reloadForSchema({id})` is invoked to drop its registry entry
+- **THEN** the response is HTTP 200, the schema is removed, and
+  `SchemaCacheHandler::invalidate({id})` is called
 - **AND** the objects are orphaned and the magic table is left in place
   (unchanged legacy behaviour)
-- **AND** the action is logged at WARNING level with the actor and the orphan count
+- **AND** the action is logged at WARNING level with the actor's user id, the schema id and slug, and the orphan count
 
 #### Scenario: Delete an unused schema
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
