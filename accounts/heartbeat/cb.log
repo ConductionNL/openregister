@@ -400,3 +400,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T11:37:02Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:50:26Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:54:30Z cb-3 run-end 12m reason:other: one review done (planninq#1788), shillinq#4609 reached a design choice and is left claimed with a progress comment; stopping early, not a budget stop stories:planninq#1741,shillinq#4609
+2026-12-28T11:58:31Z cb-4 start
+- pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
