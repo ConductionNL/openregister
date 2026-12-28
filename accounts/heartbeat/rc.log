@@ -1725,5 +1725,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T22:20:25Z rc-3 run-end 39m reason:other: review queue worked, 11 PRs approved, rest claimed by siblings stories:none
 2026-12-28T22:28:25Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:42:37Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:52:43Z rc-7 end ConductionNL/integriq#5634 PR #5785 deletes SessionlessCredentials, callers ask the broker directly; reviewed openregister#19908 and dossiq#10900 (approve); closed openregister#16960 (no unit outside services above 15 lines)
+- 2026-12-28T22:52:43Z rc-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/integriq#5634,ConductionNL/openregister#16960,ConductionNL/shillinq#4687,ConductionNL/dossiq#10867
 2026-12-28T22:50:22Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
