@@ -242,7 +242,7 @@ class JourneyRunService {
 		$destination      = $this->saveDestination(journey: $journey);
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
-		$scoped = $this->scoped(journeyId: $input->journeyId, submitter: $submitter, owner: $owner);
+		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId, ownerScope: self::TOKEN_SCOPE, ownerReference: $owner);
 		$draft  = $this->store->saveDraft(destination: $destination, answers: $input->answers, submitter: $scoped);
 		if ($minted !== null) {
 			$draft['token'] = $minted;
@@ -688,16 +688,15 @@ class JourneyRunService {
 	 *
 	 * @param string        $journeyId The journey object's uuid.
 	 * @param FormSubmitter $submitter The caller's submitter.
-	 * @param string|null   $owner     A token owner reference to assert in place of the submitter's owner, for an anonymous draft.
 	 *
 	 * @return FormSubmitter The scoped submitter.
 	 */
-	private function scoped(string $journeyId, FormSubmitter $submitter, ?string $owner=null): FormSubmitter {
+	private function scoped(string $journeyId, FormSubmitter $submitter): FormSubmitter {
 		return $submitter->rescoped(
 			scope: $journeyId,
 			draftId: $submitter->draftId,
 			ownerScope: self::TOKEN_SCOPE,
-			ownerReference: $owner
+			ownerReference: null
 		);
 	}//end scoped()
 

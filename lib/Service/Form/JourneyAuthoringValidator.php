@@ -414,13 +414,24 @@ class JourneyAuthoringValidator {
 				continue;
 			}
 
-			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
-			$ofTarget    = $this->writeDestinations->findings(write: $targetWrite, stepId: $step->stepId);
-			$findings    = array_merge($findings, $this->targetFindings(value: $value, findings: $ofTarget));
+			$ofTarget = $this->writeDestinations->findings(write: $this->targetWrite(write: $write, target: $target), stepId: $step->stepId);
+			$findings = array_merge($findings, $this->targetFindings(value: $value, findings: $ofTarget));
 		}
 
 		return $findings;
 	}//end writeFindings()
+
+	/**
+	 * The write as it goes into one target: the target's register and schema in place of the write's own.
+	 *
+	 * @param array<string, mixed> $write  The write.
+	 * @param array<mixed>         $target The target, with a schema.
+	 *
+	 * @return array<string, mixed> The write into that target.
+	 */
+	private function targetWrite(array $write, array $target): array {
+		return array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
+	}//end targetWrite()
 
 	/**
 	 * The findings of one target of a write that sends each item to its own target, each naming the value it is about.
