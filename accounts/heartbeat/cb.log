@@ -568,3 +568,18 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T17:14:25Z cb-2 run-end 33m reason:other: review queue and priority PRs all claimed by sibling workers; claims lost on every other PR stories:ConductionNL/portaliq#5720,ConductionNL/buildiq#2765
 2026-12-28T17:19:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:27:09Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:51:03Z cb-6 end reviews: thematiq#3942 #4036 #4035 #4005 #4022, shillinq#4821 #4871 #4932, shillinq#4724 (conflict fixed, FIXED), portaliq#5726 #5683 #5681, humaniq#1944 #1986, pipelinq#6360, openregister#20795 #20797 #20794, stackiq#3477 approved
+- 2026-12-28T17:51:03Z cb-6 run-end 39m reason:other: review queue empty or held by siblings (priority PRs 17537/17529/17477 claimed by other workers, 20800 just claimed by a sibling) stories:none
+2026-12-28T17:44:44Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:51:45Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:53:59Z cb-6 end ConductionNL/learniq#3991 reviewed, approved (plus 18 other PRs this run, see above)
+2026-12-28T17:58:18Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:06:33Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:04:12Z cb-8 end ConductionNL/stackiq#3462 reviewed and approved 10 PRs (thematiq#4036, learniq#3828, learniq#3938, thematiq#4005, humaniq#1986, dossiq#10862, dossiq#10860, dossiq#10858, stackiq#3470, shillinq#4908); review queue empty; stackiq#3462 progress comment posted
+- 2026-12-28T18:04:12Z cb-8 run-end 37m reason:other: review queue emptied, too little time left for a new slice stories:ConductionNL/stackiq#3462
+- 2026-12-28T18:08:21Z cb-3 run-end 55m reason:story-done-next-taken stories:ConductionNL/hermiq#2902,ConductionNL/openregister#20800,ConductionNL/pipelinq#6287
+2026-12-28T18:08:21Z cb-3 end ConductionNL/hermiq#2902 verifier class and tests pushed, wiring next
