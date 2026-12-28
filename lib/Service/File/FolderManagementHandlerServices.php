@@ -32,34 +32,98 @@ use Psr\Log\LoggerInterface;
 /**
  * The required collaborators of FolderManagementHandler, as one readonly bundle.
  *
+ * It takes them as four smaller bundles (the file tree, the record mappers, the caller and the
+ * signals) and exposes each collaborator under its own name, so the handler and its helpers
+ * read them as before.
+ *
  * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 final readonly class FolderManagementHandlerServices {
 	/**
+	 * Root folder for file operations.
+	 *
+	 * @var IRootFolder
+	 */
+	public IRootFolder $rootFolder;
+
+	/**
+	 * Mapper for object entities.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	public MagicMapperInterface $objectEntityMapper;
+
+	/**
+	 * Mapper for registers.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	public RegisterMapperInterface $registerMapper;
+
+	/**
+	 * User session for user context.
+	 *
+	 * @var IUserSession
+	 */
+	public IUserSession $userSession;
+
+	/**
+	 * Group manager for group operations.
+	 *
+	 * @var IGroupManager
+	 */
+	public IGroupManager $groupManager;
+
+	/**
+	 * Logger for logging operations.
+	 *
+	 * @var LoggerInterface
+	 */
+	public LoggerInterface $logger;
+
+	/**
+	 * Announces a refused folder bind (FolderAccessDeniedEvent).
+	 *
+	 * @var IEventDispatcher
+	 */
+	public IEventDispatcher $eventDispatcher;
+
+	/**
+	 * Mount cache, to recognise a folder OpenRegister manages.
+	 *
+	 * @var IUserMountCache
+	 */
+	public IUserMountCache $mountCache;
+
+	/**
+	 * Records a register's folder id as bookkeeping.
+	 *
+	 * @var RegisterFolderRecordsInterface
+	 */
+	public RegisterFolderRecordsInterface $folderRecorder;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IRootFolder                    $rootFolder         Root folder for file operations.
-	 * @param MagicMapperInterface           $objectEntityMapper Mapper for object entities.
-	 * @param RegisterMapperInterface        $registerMapper     Mapper for registers.
-	 * @param IUserSession                   $userSession        User session for user context.
-	 * @param IGroupManager                  $groupManager       Group manager for group operations.
-	 * @param LoggerInterface                $logger             Logger for logging operations.
-	 * @param IEventDispatcher               $eventDispatcher    Announces a refused folder bind (FolderAccessDeniedEvent).
-	 * @param IUserMountCache                $mountCache         Mount cache, to recognise a folder OpenRegister manages.
-	 * @param RegisterFolderRecordsInterface $folderRecorder     Records a register's folder id as bookkeeping.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A parameter bundle: one argument per collaborator.
+	 * @param FolderTree          $tree    The root folder and the mount cache.
+	 * @param FolderRecordMappers $records The object and register mappers and the folder recorder.
+	 * @param FolderCaller        $caller  The user session and the group manager.
+	 * @param FolderSignals       $signals The logger and the event dispatcher.
 	 */
 	public function __construct(
-		public IRootFolder $rootFolder,
-		public MagicMapperInterface $objectEntityMapper,
-		public RegisterMapperInterface $registerMapper,
-		public IUserSession $userSession,
-		public IGroupManager $groupManager,
-		public LoggerInterface $logger,
-		public IEventDispatcher $eventDispatcher,
-		public IUserMountCache $mountCache,
-		public RegisterFolderRecordsInterface $folderRecorder,
+		FolderTree $tree,
+		FolderRecordMappers $records,
+		FolderCaller $caller,
+		FolderSignals $signals,
 	) {
+		$this->rootFolder         = $tree->rootFolder;
+		$this->mountCache         = $tree->mountCache;
+		$this->objectEntityMapper = $records->objectEntityMapper;
+		$this->registerMapper     = $records->registerMapper;
+		$this->folderRecorder     = $records->folderRecorder;
+		$this->userSession        = $caller->userSession;
+		$this->groupManager       = $caller->groupManager;
+		$this->logger             = $signals->logger;
+		$this->eventDispatcher    = $signals->eventDispatcher;
 	}//end __construct()
 }//end class

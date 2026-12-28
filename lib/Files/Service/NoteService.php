@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
+use OCA\OpenRegister\Event\AddedNote;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
@@ -419,12 +420,14 @@ class NoteService implements NoteServiceInterface {
 		$this->timeline->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
-				noteId: (string) $comment->getId(),
+				note: new AddedNote(
+					noteId: (string) $comment->getId(),
+					visibility: $this->readVisibility(comment: $comment),
+					audienceGroups: $this->readAudience(comment: $comment),
+					message: $draft->message
+				),
 				actorType: trim($author->type),
-				actorId: trim($author->id),
-				visibility: $this->readVisibility(comment: $comment),
-				audienceGroups: $this->readAudience(comment: $comment),
-				message: $draft->message
+				actorId: trim($author->id)
 			)
 		);
 
@@ -589,7 +592,6 @@ class NoteService implements NoteServiceInterface {
 			comment: $comment,
 			edit: $edit,
 			userId: $userId,
-			noteId: $noteId,
 			audience: $this->readAudience(comment: $comment)
 		);
 

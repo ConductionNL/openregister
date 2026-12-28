@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
+use OCA\OpenRegister\Controller\Settings\EdepotSettingsController;
 use OCA\OpenRegister\Controller\Settings\LlmSettingsController;
 use OCA\OpenRegister\Controller\Support\ConnectionReporting;
+use OCA\OpenRegister\Controller\Support\LlmSettingsDomain;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ConnectionStatusReporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
@@ -67,7 +69,7 @@ class ConnectionReportsPortTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettingsCallersTypeThePort(): void {
-		foreach ([LlmSettingsController::class, ConnectionReporting::class] as $caller) {
+		foreach ([LlmSettingsController::class, ConnectionReporting::class, EdepotSettingsController::class, LlmSettingsDomain::class] as $caller) {
 			$source = (string) file_get_contents((new ReflectionClass(objectOrClass: $caller))->getFileName());
 			$this->assertStringContainsString(needle: 'ConnectionReportsInterface', haystack: $source, message: $caller);
 			$this->assertStringNotContainsString(needle: 'Service\\Connection\\ConnectionReporterInterface', haystack: $source, message: $caller);
