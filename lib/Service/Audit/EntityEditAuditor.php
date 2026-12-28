@@ -55,17 +55,6 @@ final class EntityEditAuditor {
 	public const MASK = AuditedValue::MASK;
 
 	/**
-	 * Top-level fields the server derives on every save, and the version,
-	 * which the row already carries as versionBefore and versionAfter.
-	 */
-	private const DERIVED = ['updated', 'created', 'facets', 'version'];
-
-	/**
-	 * Top-level fields diffed one level deeper.
-	 */
-	private const KEYED = ['configuration', 'authorization'];
-
-	/**
 	 * Builds the audit rows of an edit.
 	 *
 	 * @var EntityAuditRows
@@ -73,11 +62,11 @@ final class EntityEditAuditor {
 	private readonly EntityAuditRows $rows;
 
 	/**
-	 * Masks credentials and bounds the size of a value written to the trail.
+	 * Finds the changed paths of an edit.
 	 *
-	 * @var AuditedValue
+	 * @var EntityEditDiff
 	 */
-	private readonly AuditedValue $values;
+	private readonly EntityEditDiff $differ;
 
 	/**
 	 * Constructor.
@@ -91,7 +80,7 @@ final class EntityEditAuditor {
 		IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->values = new AuditedValue();
+		$this->differ = new EntityEditDiff();
 		$this->rows = new EntityAuditRows(userSession: $userSession);
 	}//end __construct()
 
@@ -171,7 +160,7 @@ final class EntityEditAuditor {
 	/**
 	 * The changed paths between two serialised entities.
 	 *
-	 * Pure and public, so the rule can be tested against a table.
+	 * Pure and public, so the rule can be tested against a table; EntityEditDiff holds the rule.
 	 *
 	 * @param array<string, mixed> $old The entity before, serialised.
 	 * @param array<string, mixed> $new The entity after, serialised.
@@ -181,174 +170,8 @@ final class EntityEditAuditor {
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function diff(array $old, array $new): array {
-		$fields = [];
-		foreach ($this->keysOf(old: $old, new: $new) as $key) {
-			if (in_array($key, self::DERIVED, true) === true) {
-				continue;
-			}
-
-			$fields = array_merge($fields, $this->fieldChanges(key: $key, before: ($old[$key] ?? null), after: ($new[$key] ?? null)));
-		}
-
-		return $fields;
+		return $this->differ->diff(old: $old, new: $new);
 	}//end diff()
-
-	/**
-	 * The changes to one top-level field: per property, per key of a keyed map, or the field as one value.
-	 *
-	 * @param string|int $key    The field.
-	 * @param mixed      $before Its value before.
-	 * @param mixed      $after  Its value after.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function fieldChanges(string|int $key, mixed $before, mixed $after): array {
-		if ($key === 'properties') {
-			return $this->propertyChanges(old: $before, new: $after);
-		}
-
-		if (in_array($key, self::KEYED, true) === true && $this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
-			return $this->keyedChanges(prefix: (string)$key, old: (array)$before, new: (array)$after);
-		}
-
-		return $this->change(path: (string)$key, old: $before, new: $after);
-	}//end fieldChanges()
-
-	/**
-	 * Per property and per keyword changes; a new or removed property is one entry.
-	 *
-	 * @param mixed $old The properties before.
-	 * @param mixed $new The properties after.
-	 *
-	 * @return array<int, array{path: string, old: mixed, new: mixed}>
-	 */
-	private function propertyChanges(mixed $old, mixed $new): array {
-		$old     = (array)($old ?? []);
-		$new     = (array)($new ?? []);
-		$changes = [];
-		foreach ($this->keysOf(old: $old, new: $new) as $name) {
-			$changes = array_merge(
-				$changes,
-				$this->oneProperty(path: 'properties.' . $name, before: ($old[$name] ?? null), after: ($new[$name] ?? null))
-			);
-		}
-
-		return $changes;
-	}//end propertyChanges()
-
-	/**
-	 * One property's changes: per keyword when it is a map on both sides, else the property as one value (added, removed or replaced).
-	 *
-	 * @param string $path   The property's path.
-	 * @param mixed  $before The property before, null when absent.
-	 * @param mixed  $after  The property after, null when absent.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function oneProperty(string $path, mixed $before, mixed $after): array {
-		if ($this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
-			return $this->keyedChanges(prefix: $path, old: $before, new: $after);
-		}
-
-		return $this->change(path: $path, old: $before, new: $after);
-	}//end oneProperty()
-
-	/**
-	 * Per key changes under a prefix.
-	 *
-	 * @param string               $prefix The path so far.
-	 * @param array<string, mixed> $old    The map before.
-	 * @param array<string, mixed> $new    The map after.
-	 *
-	 * @return array<int, array{path: string, old: mixed, new: mixed}>
-	 */
-	private function keyedChanges(string $prefix, array $old, array $new): array {
-		$changes = [];
-		foreach ($this->keysOf(old: $old, new: $new) as $key) {
-			$changes = array_merge($changes, $this->change(path: $prefix . '.' . $key, old: ($old[$key] ?? null), new: ($new[$key] ?? null)));
-		}
-
-		return $changes;
-	}//end keyedChanges()
-
-	/**
-	 * One entry when the values differ, none when they are the same.
-	 *
-	 * @param string $path The path.
-	 * @param mixed  $old  The value before.
-	 * @param mixed  $new  The value after.
-	 *
-	 * @return array<int, array{path: string, old: mixed, new: mixed}>
-	 */
-	private function change(string $path, mixed $old, mixed $new): array {
-		if ($this->same(a: $old, b: $new) === true) {
-			return [];
-		}
-
-		if ($this->values->namesCredential(path: $path) === true) {
-			return [['path' => $path, 'old' => $this->values->maskIfPresent(value: $old), 'new' => $this->values->maskIfPresent(value: $new)]];
-		}
-
-		return [['path' => $path, 'old' => $this->values->stored(value: $old), 'new' => $this->values->stored(value: $new)]];
-	}//end change()
-
-	/**
-	 * Loose for scalars ("1" equals 1), strict otherwise, key order ignored in maps.
-	 *
-	 * @param mixed $a One value.
-	 * @param mixed $b The other.
-	 *
-	 * @return bool
-	 */
-	private function same(mixed $a, mixed $b): bool {
-		if (is_scalar($a) === true && is_scalar($b) === true) {
-			return ((string)$a === (string)$b);
-		}
-
-		return $this->canonical(value: $a) === $this->canonical(value: $b);
-	}//end same()
-
-	/**
-	 * The value with every map's keys sorted.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function canonical(mixed $value): mixed {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		if (array_is_list($value) === false) {
-			ksort($value);
-		}
-
-		return array_map(fn (mixed $inner): mixed => $this->canonical(value: $inner), $value);
-	}//end canonical()
-
-	/**
-	 * Whether a value is a map (an array with string keys, or empty).
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private function isMap(mixed $value): bool {
-		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
-	}//end isMap()
-
-	/**
-	 * The keys of both maps, old order first.
-	 *
-	 * @param array<string, mixed> $old One map.
-	 * @param array<string, mixed> $new The other.
-	 *
-	 * @return array<int, string|int>
-	 */
-	private function keysOf(array $old, array $new): array {
-		return array_values(array_unique(array_merge(array_keys($old), array_keys($new)), SORT_REGULAR));
-	}//end keysOf()
 
 	/**
 	 * A schema's property names; a register has none.

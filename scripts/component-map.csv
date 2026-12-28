@@ -7104,3 +7104,5 @@ Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Service/Audit/EditedValue.php,56,Service,Compliance,Compliance/Service/Audit/EditedValue.php,0,,Compliance
+Service/Audit/EntityEditDiff.php,239,Service,Compliance,Compliance/Service/Audit/EntityEditDiff.php,0,,Compliance
