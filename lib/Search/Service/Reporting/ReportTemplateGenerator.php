@@ -79,7 +79,8 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
+	 *                                         a template that names an audience is refused, without a renderer a package format is.
 	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
@@ -88,7 +89,7 @@ class ReportTemplateGenerator {
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
-		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
@@ -118,6 +119,11 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
+		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
+			$render = $this->packageRender(format: $format);
+			return $render($template, $period);
+		}
+
 		$sections = $this->sections(template: $template);
 		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
@@ -137,6 +143,31 @@ class ReportTemplateGenerator {
 	}//end generate()
 
 	/**
+	 * The export package render for a package format: `(template, period) => {mime, filename, bytes}`.
+	 *
+	 * @param string $format `package-json` or `package-xml`.
+	 *
+	 * @return \Closure The renderer's `render` or `renderXml`, called with `template` and `period`.
+	 *
+	 * @throws InvalidArgumentException When no package renderer is wired.
+	 *
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-render-its-export-package-as-xml
+	 */
+	private function packageRender(string $format): \Closure {
+		$package = $this->services->package;
+		if ($package === null) {
+			throw new InvalidArgumentException('An export package is not available here');
+		}
+
+		if ($format === ReportExportPackageRender::FORMAT_XML) {
+			return $package->renderXml(...);
+		}
+
+		return $package->render(...);
+	}//end packageRender()
+
+	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -151,11 +182,11 @@ class ReportTemplateGenerator {
 			return;
 		}
 
-		if ($this->audience === null) {
+		if ($this->services->audience === null) {
 			throw new NotAuthorizedException(message: 'You may not render this report template.');
 		}
 
-		$this->audience->assertAllowed(template: $template);
+		$this->services->audience->assertAllowed(template: $template);
 	}//end assertAudience()
 
 	/**
