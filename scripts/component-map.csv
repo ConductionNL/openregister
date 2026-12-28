@@ -7190,3 +7190,4 @@ Service/Reference/PreviewedObject.php,,Service,,,,,Configuration
 Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
+Service/Case/CasePlanRead.php,,Service,,,,,Processes
