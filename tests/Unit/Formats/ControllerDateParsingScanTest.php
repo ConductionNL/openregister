@@ -41,11 +41,11 @@ final class ControllerDateParsingScanTest extends TestCase {
 	 */
 	public function testThePatternFindsADirectParseAndNotALiteral(): void {
 		foreach (['new DateTime($value)', 'new \\DateTimeImmutable( $raw )', 'date_create($value)', 'date_create_immutable($v)'] as $direct) {
-			$this->assertSame(1, preg_match(self::DIRECT_PARSE, $direct), $direct);
+			$this->assertSame(expected: 1, actual: preg_match(self::DIRECT_PARSE, $direct), message: $direct);
 		}
 
 		foreach (['new DateTime()', "new DateTime('now')", "new DateTimeImmutable('@' . \$ts)", '$this->dates->normalize(value: $value)'] as $allowed) {
-			$this->assertSame(0, preg_match(self::DIRECT_PARSE, $allowed), $allowed);
+			$this->assertSame(expected: 0, actual: preg_match(self::DIRECT_PARSE, $allowed), message: $allowed);
 		}
 	}//end testThePatternFindsADirectParseAndNotALiteral()
 
@@ -64,14 +64,18 @@ final class ControllerDateParsingScanTest extends TestCase {
 				continue;
 			}
 
-			$lines = file($file->getPathname());
-			foreach ($lines === false ? [] : $lines as $number => $line) {
+			$lines = (array) file($file->getPathname());
+			foreach ($lines as $number => $line) {
 				if (preg_match(self::DIRECT_PARSE, $line) === 1) {
 					$found[] = substr($file->getPathname(), strlen($controllers)) . ':' . ($number + 1);
 				}
 			}
 		}
 
-		$this->assertSame([], $found, 'A controller builds a date from a value: ask DateTimeNormalizerInterface::normalize() instead');
+		$this->assertSame(
+			expected: [],
+			actual: $found,
+			message: 'A controller builds a date from a value: ask DateTimeNormalizerInterface::normalize() instead'
+		);
 	}//end testNoControllerBuildsADateStraightFromAValue()
 }//end class
