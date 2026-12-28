@@ -1426,3 +1426,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T02:43:47Z cx-1 review ConductionNL/keepiq#2724 APPROVE
 2026-12-28T02:43:47Z cx-1 review ConductionNL/keepiq#2719 APPROVE
 2026-12-28T02:47:13Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T02:50:42Z cx-8 end ConductionNL/openregister#16965 six parameter-list slices up for review into feature/refactoring: #19705 FolderManagementHandlerServices, #19709 ObjectNoteAddedEvent, #19714 ContentSnippetSource, #19717 UrlFileSource, #19719 JourneyStepCommit, #19721 SchemaDeletionStores, each with tests; reviewed #19661 and #19723 (both APPROVE); progress and the next candidates on #16965
+- 2026-12-28T02:50:42Z cx-8 run-end 37m reason:other: review queue empty and six slices up; RetentionService, the next slice, would not land in the minutes left, so it is named on #16965 for the next run stories:ConductionNL/openregister#16965
+2026-12-28T02:52:59Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
