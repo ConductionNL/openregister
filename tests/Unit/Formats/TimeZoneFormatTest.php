@@ -11,18 +11,20 @@ namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\FormatFactory;
 use OCA\OpenRegister\Formats\TimeZoneFormat;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `time-zone` format accepts an IANA zone name and nothing that only looks like one.
  *
- * @covers \OCA\OpenRegister\Formats\TimeZoneFormat
- * @uses   \OCA\OpenRegister\Formats\FormatFactory
- * @uses   \OCA\OpenRegister\Formats\UserFormat
- * @uses \OCA\OpenRegister\Formats\IbanFormat
  *
  * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Formats\TimeZoneFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
 class TimeZoneFormatTest extends TestCase {
 
 	public function testAnIanaZoneNameIsAccepted(): void {
