@@ -425,9 +425,31 @@ def cmd_list(a):
     """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
     found, fast = 0, None if a.live else queue_file(a.repos, f"{a.worker or a.login or ''}{time.time() // 120:.0f}")
     seed = f"{a.worker or a.login or ''}{time.time() // 120:.0f}"
+    # Priority PRs come first, whatever their age (Ruben, 28 Dec 2026: the report engine blocks ~220 stories).
+    prio = []
+    try:
+        for line in open(os.path.join(ST, "accounts", "priority-prs.txt")):
+            ref = line.split("#  ")[0].split("  #")[0].strip()
+            if ref and not ref.startswith("#"):
+                prio.append(parse(ref))
+    except OSError:
+        pass
+
+    def prioritised():
+        for o, r, n in prio:
+            if a.repos and r not in a.repos:
+                continue
+            try:
+                pr = gh(f"repos/{o}/{r}/pulls/{n}")
+            except RuntimeError:
+                continue
+            if pr["state"] == "open" and not pr["draft"]:
+                if pr.get("mergeable_state") == "dirty":
+                    pr["_kind"] = "conflict"
+                yield r, pr
     if fast is not None:
         # Alternate the two sources, so a run of claimed or reviewed file rows cannot use up the scan.
-        allc = (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None)
+        allc = itertools.chain(prioritised(), (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None))
     else:
         allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
     scanned = 0
