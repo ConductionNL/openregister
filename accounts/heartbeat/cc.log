@@ -1196,3 +1196,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T07:03:14Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:07:35Z cc-2 end ConductionNL/learniq#3614 four test slices (PRs 4066-4069), two promotion reviews approved earlier: keepiq#2907, humaniq#2020
 - 2026-12-29T07:07:35Z cc-2 run-end 30m reason:other: no further buildable item found within the ladder after review queue (remaining PRs red) and coverage slices stories:ConductionNL/learniq#3614
+2026-12-29T07:24:51Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:30:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:31:07Z cc-4 end ConductionNL/planninq#1741 seven coverage slices as PRs #1954-#1960; integriq#5783 claim released with profile finding
+- 2026-12-29T07:31:07Z cc-4 run-end 28m reason:other: context kept lean, ladder items taken until stopped; review queue only had promotions held by siblings stories:ConductionNL/planninq#1741,ConductionNL/integriq#5783
