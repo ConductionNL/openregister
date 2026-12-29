@@ -312,3 +312,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T09:25:13Z cb-3 run-end 34m reason:other: review queue and story claims all lost to sibling workers (state-branch lock races) stories:ConductionNL/pipelinq#5895,ConductionNL/openregister#21440,ConductionNL/stackiq#3596
 2026-12-29T09:53:11Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:34:16Z cb-3 end ConductionNL/nextcloud-vue#3758 PR #3759 up; opencatalogi#3895 slices PRs #4112 #4114 #4115; reviewed openregister#21481 (approve)
+- 2026-12-29T10:34:16Z cb-3 run-end 52m reason:other: story and slices done, remaining queue items held by siblings stories:ConductionNL/nextcloud-vue#3758,ConductionNL/opencatalogi#3895
