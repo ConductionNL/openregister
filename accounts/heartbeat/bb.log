@@ -2223,3 +2223,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:42:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:56:12Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:10:56Z bb-15 end ConductionNL/openregister#19553 full read done, review post refused by the safety check, unclaimed; ConductionNL/larpinq#1453 no slice found, released
+- 2026-12-29T22:10:56Z bb-15 run-end 30m reason:other: review post refused by safety check, other queue items held by siblings, larpinq coverage already complete stories:ConductionNL/openregister#19553,ConductionNL/larpinq#1453
