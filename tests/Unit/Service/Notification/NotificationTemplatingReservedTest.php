@@ -97,6 +97,21 @@ class NotificationTemplatingReservedTest extends TestCase {
 	}//end testWithoutAUuidThePlaceholderStays()
 
 	/**
+	 * A reserved placeholder is answered by the context's uuid, never by data.
+	 *
+	 * @return void
+	 */
+	public function testUnansweredCountsReservedNamesOnlyFromTheContext(): void {
+		$template = '{{ _reference }} {{ _uuid }}';
+
+		self::assertSame([], $this->templating()->unanswered(template: $template, values: new PlaceholderValues(data: [], context: ['_uuid' => self::UUID])));
+		self::assertSame(
+			['_reference', '_uuid'],
+			$this->templating()->unanswered(template: $template, values: new PlaceholderValues(data: ['_reference' => 'x', '_uuid' => 'y'], context: []))
+		);
+	}//end testUnansweredCountsReservedNamesOnlyFromTheContext()
+
+	/**
 	 * A templating without an object resolver.
 	 *
 	 * @return NotificationTemplating

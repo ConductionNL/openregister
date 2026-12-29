@@ -147,6 +147,23 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	}//end fillPlaceholder()
 
 	/**
+	 * Whether nothing answers one placeholder: a reserved one only from the context's uuid.
+	 *
+	 * @param string            $key    The placeholder key.
+	 * @param PlaceholderValues $values The data and the context.
+	 *
+	 * @return bool
+	 */
+	private function isUnanswered(string $key, PlaceholderValues $values): bool {
+		if (in_array($key, self::RESERVED, true) === true) {
+			return $this->reservedValue(key: $key, context: $values->context) === null;
+		}
+
+		return $this->answers(source: $values->data, key: $key) === false
+			&& $this->answers(source: $values->context, key: $key) === false;
+	}//end isUnanswered()
+
+	/**
 	 * The value of a reserved placeholder, from the context only.
 	 *
 	 * `_uuid` is the object's own uuid as written; `_reference` is its first
@@ -234,8 +251,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 
 		$unanswered = array_filter(
 			$matches[1],
-			fn (string $key): bool => $this->answers(source: $values->data, key: $key) === false
-				&& $this->answers(source: $values->context, key: $key) === false
+			fn (string $key): bool => $this->isUnanswered(key: $key, values: $values)
 		);
 
 		return array_values(array_unique($unanswered));
