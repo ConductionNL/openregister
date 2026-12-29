@@ -45,7 +45,6 @@ class SchemaDocumentMapper
     private const DROPPED = [
         '$schema',
         '$id',
-        'examples',
         'example',
         'readOnly',
         'writeOnly',

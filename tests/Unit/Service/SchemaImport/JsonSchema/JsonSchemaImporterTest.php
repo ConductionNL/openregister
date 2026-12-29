@@ -118,6 +118,24 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertSame(self::STATIC . 'don/organisation', $result->references[0]['resolvedUrl']);
 	}
 
+	public function testAnImportedPropertyKeepsItsExamples(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'don/examples.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/examples',
+			'title'      => 'Examples',
+			'type'       => 'object',
+			'properties' => [
+				'title' => ['type' => 'string', 'examples' => ['Basisregistratie Adressen', 'Haal Centraal BRP']],
+				'plain' => ['type' => 'string'],
+			],
+		]);
+
+		$result = $importer->import(new SourceReference($this->don(), 'don/examples.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame(['Basisregistratie Adressen', 'Haal Centraal BRP'], $result->properties['title']['examples'] ?? null);
+		$this->assertArrayNotHasKey('examples', $result->properties['plain']);
+	}
+
 	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {
 		$this->boundSlug = 'don-organisation';
 		$result          = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));
