@@ -21,8 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Handoff\HandoffPlan;
-use OCA\OpenRegister\Service\Handoff\HandoffRequest;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use PHPUnit\Framework\TestCase;
 
 /**

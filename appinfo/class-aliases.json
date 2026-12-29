@@ -1915,6 +1915,16 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef",
+			"eager": false,
+			"service": true
 		}
 	}
 }

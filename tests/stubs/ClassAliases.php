@@ -308,6 +308,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Service\\GraphQL\\SchemaGenerator\\CompositionHandler', 'OCA\\OpenRegister\\Service\\GraphQL\\SchemaGenerator\\CompositionHandler');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\GraphQL\\SchemaGenerator\\TypeMapperHandler', 'OCA\\OpenRegister\\Service\\GraphQL\\SchemaGenerator\\TypeMapperHandler');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\GraphQL\\SubscriptionService', 'OCA\\OpenRegister\\Service\\GraphQL\\SubscriptionService');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest', 'OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef', 'OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\AttachTargetFilter', 'OCA\\OpenRegister\\Service\\Integration\\AttachTargetFilter');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Integration\\ContactSearch', 'OCA\\OpenRegister\\Service\\Integration\\ContactSearch');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\TalkChatExporter', 'OCA\\OpenRegister\\Service\\Integration\\TalkChatExporter');

@@ -5877,8 +5877,8 @@ AppHost/Scheduling/ScheduleRelease.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleReleaseReader.php,,AppHost,,,,,Processes
 Db/Schema/AnnotationVocabulary.php,,Db,,,,,Kernel
 Db/Schema/InlineComposition.php,,Db,,,,,Kernel
-Service/Handoff/HandoffRequest.php,,Service,,,,,Integrations
-Service/Handoff/HandoffSourceRef.php,,Service,,,,,Integrations
+Kernel/Contracts/Integrations/HandoffRequest.php,,Kernel,,,,,Integrations
+Kernel/Contracts/Integrations/HandoffSourceRef.php,,Kernel,,,,,Integrations
 Db/ConfigurationMapperBindings.php,,Db,,,,,Configuration
 Db/ConfigurationMapperRegistrar.php,,Db,,,,,Configuration
 Db/PlatformMapperBindings.php,,Db,,,,,Platform

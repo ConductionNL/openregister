@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 71287,
+	'jsonSize' => 71659,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -398,5 +398,7 @@ return [
 		'OCA\\OpenRegister\\Support\\AppConfigValue' => ['class' => 'OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\BrokerCaller' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef', 'eager' => false, 'service' => true],
 	],
 ];

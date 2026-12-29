@@ -57,7 +57,7 @@ use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
 use OCA\OpenRegister\Service\Handoff\HandoffProviders;
 use OCA\OpenRegister\Service\Handoff\HandoffRequesters;
 use OCA\OpenRegister\Service\Handoff\HandoffService;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
