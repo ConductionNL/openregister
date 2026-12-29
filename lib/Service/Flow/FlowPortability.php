@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
@@ -62,21 +63,37 @@ class FlowPortability {
 	private const EXPORT_LIMIT = 1000;
 
 	/**
+	 * Matches an imported flow to one of the caller's flows.
+	 *
+	 * @var FlowImportMatcher
+	 */
+	private readonly FlowImportMatcher $matcher;
+
+	/**
+	 * Writes the flows a step names as their slugs on export.
+	 *
+	 * @var FlowReferences
+	 */
+	private readonly FlowReferences $references;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowServiceInterface        $flows    Reads and writes flows as the caller.
-	 * @param FlowImportDrafts            $drafts   Lists a flow's versions; opens a draft and saves onto it, all or nothing.
-	 * @param FlowImportMatcher           $matcher    Matches an imported flow to one of the caller's flows.
-	 * @param LoggerInterface             $logger     Logs what an import did.
-	 * @param FlowReferences              $references Writes the flows a step names as their slugs on export.
+	 * The matcher and the reference writer only read flows through the mapper, so the service builds them itself.
+	 *
+	 * @param FlowServiceInterface $flows  Reads and writes flows as the caller.
+	 * @param FlowImportDrafts     $drafts Lists a flow's versions; opens a draft and saves onto it, all or nothing.
+	 * @param FlowMapperInterface  $mapper Finds flows by slug, for matching an import and writing references as slugs.
+	 * @param LoggerInterface      $logger Logs what an import did.
 	 */
 	public function __construct(
 		private readonly FlowServiceInterface $flows,
 		private readonly FlowImportDrafts $drafts,
-		private readonly FlowImportMatcher $matcher,
+		FlowMapperInterface $mapper,
 		private readonly LoggerInterface $logger,
-		private readonly FlowReferences $references,
 	) {
+		$this->matcher = new FlowImportMatcher(flows: $flows, identity: new FlowIdentity(mapper: $mapper));
+		$this->references = new FlowReferences(mapper: $mapper);
 	}//end __construct()
 
 	/**
