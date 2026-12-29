@@ -1677,5 +1677,15 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T20:15:09Z rn-4 run-end 28m reason:review post refused by auto mode, other claims lost to siblings, no coverage gap found in thematiq stories:learniq#3800(accepted),shillinq#4836(unclaimed)
 - 2026-12-29T20:17:35Z rn-7 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:01:38Z rn-7 end reviews: openregister#21795 approve, launchpad#5197 approve, planninq#1925 changes (duplicate slice), openregister#20051 fixed (conflict), openregister#20098 approve, openregister#20160 approve, openregister#21799 changes (sh:or lists merged), openregister#21801 approve, stackiq#3642 approve, humaniq#2105 changes (hard-coded app url), learniq#4218 approve
+- 2026-12-29T21:01:38Z rn-7 run-end 44m reason:other: time used, reviews all run stories:openregister#21795,launchpad#5197,planninq#1925,openregister#20051,openregister#20098,openregister#20160,openregister#21799,openregister#21801,stackiq#3642,humaniq#2105,learniq#4218
 2026-12-29T20:23:40Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:03:47Z rn-8 end reviews: FIXED versioniq#1424 versioniq#1425 learniq#4026 openregister#18677 (conflict resolutions), APPROVE integriq#5896 pipelinq#6555 opencatalogi#4153 thematiq#4146; planninq#1925 closed as duplicate of stream tests
+- 2026-12-29T21:03:47Z rn-8 run-end 43m reason:other: 45-minute window used, review queue drained to sibling-held items stories:ConductionNL/versioniq#1424,ConductionNL/versioniq#1425,ConductionNL/learniq#4026,ConductionNL/openregister#18677,ConductionNL/integriq#5896,ConductionNL/pipelinq#6555,ConductionNL/opencatalogi#4153,ConductionNL/thematiq#4146,ConductionNL/planninq#1925
 - 2026-12-29T20:33:47Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:46:58Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:55:04Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:01:38Z rn-4 end ConductionNL/learniq#3641 template and OpenSpec change pushed, engine wiring next
+- 2026-12-29T21:01:38Z rn-4 run-end 33m reason:other: review queue empty, hydra CI blocked by billing (hydra#985), one story advanced stories:ConductionNL/learniq#3641
+2026-12-29T21:09:03Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
