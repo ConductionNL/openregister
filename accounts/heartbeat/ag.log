@@ -384,15 +384,23 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T13:30:25Z ag-6 end ConductionNL/shillinq#4223 two coverage slices (PRs #5002, #5003); approved portaliq#5857, planninq#1971, keepiq#2959, pipelinq#6494; re-ran Hydra Gates on openregister#17553 (green)
 - 2026-12-29T13:30:25Z ag-6 run-end 40m reason:45-minute budget used stories:ConductionNL/shillinq#4223
 - 2026-12-29T13:04:47Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:48:47Z ag-7 end ConductionNL/openregister#16981 CredentialBrokerService coupling 38->29 on feature/16981/or-phpmd-coupling-credential-broker (a8350b1e, no PR yet, slice lock kept); approved openregister#21569 #21582 portaliq#5854; closed openregister#16955 as done
+- 2026-12-29T13:48:47Z ag-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#16981,ConductionNL/openregister#16955
 - 2026-12-29T13:10:50Z ag-2 end ConductionNL/openregister#17037 PairedPlan test slice in PR #21560; 7 reviews approved (learniq#4100, openregister#21561, pipelinq#6480, openregister#21562, openregister#21565, portaliq#5849, stackiq#3601)
 - 2026-12-29T13:10:50Z ag-2 run-end 42m reason:other: review queue emptied for what was claimable, siblings held the rest; priority PR openregister#21530 left (new red Hydra Gates, no approve) stories:ConductionNL/openregister#17037
 2026-12-29T13:12:44Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:54:30Z ag-8 end ConductionNL/dossiq#10921 live check passed, PR dossiq#10978; slice dossiq#10353 QuarterParam as dossiq#10981; reviews hermiq#2997 planninq#1972 openregister#21576 hermiq#3004 approved; follow-up story hermiq#2999
+- 2026-12-29T13:54:30Z ag-8 run-end 41m reason:other: review queue held by siblings, 45 minutes used stories:ConductionNL/dossiq#10921,ConductionNL/dossiq#10353,ConductionNL/dossiq#10919
 2026-12-29T13:23:53Z ag-5 end ConductionNL/portaliq#5788 progress: tile mark, counter tokens pushed, footer band, tab row and measurement open
 - 2026-12-29T13:23:53Z ag-5 run-end 40m reason:other: queue claimed by siblings, ladder worked to the time budget stories:ConductionNL/portaliq#5788,ConductionNL/shillinq#4223 (reviews: learniq#4103, keepiq#2723, openregister#21566, thematiq#4105, opencatalogi#4122; re-ran red gates on openregister#17546)
 2026-12-29T13:29:53Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:53:48Z ag-2 end ConductionNL/shillinq#4223 two coverage slices as PRs #5011 and #5014 (reviewed portaliq#5849 and launchpad#5134, approved)
+- 2026-12-29T13:53:48Z ag-2 run-end 30m reason:other: review claims lost to siblings, ladder step 6 slices done, tooling gate delays stories:ConductionNL/shillinq#4223
 2026-12-29T13:37:03Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:43:46Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:43:26Z ag-3 run-end 12m reason:other: review PRs all claimed by siblings; thematiq#3742 measured and released, no stack for the rest stories:ConductionNL/thematiq#3742
+2026-12-29T13:51:02Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:05:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
