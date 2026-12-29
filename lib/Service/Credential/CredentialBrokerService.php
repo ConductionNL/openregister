@@ -93,7 +93,7 @@ use Throwable;
  * resolver. Splitting them off would put part of the guard chain in another class,
  * which is the failure mode the ExcessiveClassLength note below already describes:
  * a caller ends up skipping a guard because it did not know the other class existed.
- * @SuppressWarnings(PHPMD.StaticAccess)             OutsideCustody::isOutside, a pure read of the
+ * @SuppressWarnings(PHPMD.StaticAccess)             CredentialKind::heldOutside, a pure read of the
  * credential's custody field, and WriteCause, the request-scoped write-cause stack.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The fail-closed guard chain
  *   (scope dispatch + owner/membership + allowedApps + provider rules + host-lock)
@@ -115,40 +115,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @var string
 	 */
 	private const SCOPE_ORGANISATION = CredentialAdmission::SCOPE_ORGANISATION;
-
-	/**
-	 * The pre-existing credential kind: one opaque string in one header.
-	 *
-	 * @var string
-	 */
-	private const KIND_SECRET = 'secret';
-
-	/**
-	 * The credential kind whose stored secret is a whole OAuth2 token set.
-	 *
-	 * @var string
-	 */
-	private const KIND_OAUTH2_SET = 'oauth2-token-set';
-
-	/**
-	 * The credential kind whose stored secret is an OAuth2 client secret, exchanged for an
-	 * access token (client_credentials grant) before every call that has no valid cached token.
-	 *
-	 * @var string
-	 */
-	private const KIND_CLIENT_CREDENTIALS = 'client-credentials';
-
-	/**
-	 * Credential kind: the login of an outside vault. Never proxied, never resolved app-side.
-	 *
-	 * @var string
-	 */
-	private const KIND_OUTSIDE_VAULT = OutsideCustody::KIND;
-
-	/**
-	 * Credential kind: a GitHub App key that resolves to a one-hour installation token (openregister#2281).
-	 */
-	private const KIND_GITHUB_APP = GitHubAppInstallationTokens::KIND;
 
 	/**
 	 * True only inside {@see requestForBackgroundUser()}: the guards then see no session.
@@ -266,11 +232,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		// Guard 3 + 4 — provider resolution, allow-rules, host-lock.
 		$run->provider = $this->resolveProvider(data: $run->data, credentialId: $run->credentialId);
-		$run->kind     = $this->kindOf(provider: $run->provider);
+		$run->kind     = (new CredentialKind(provider: $run->provider))->kind;
 
 		// A vault connection's secret is the vault's own login: it serves outside
 		// credentials inside the broker and is never sent anywhere else.
-		if ($run->kind === self::KIND_OUTSIDE_VAULT) {
+		if ($run->kind === CredentialKind::OUTSIDE_VAULT) {
 			$this->deny(reason: 'an outside-vault connection is never proxied', credentialId: $run->credentialId);
 		}
 	}//end admitCall()
@@ -291,7 +257,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// An inject-only provider carries no baseUrl/allowRules and MUST NEVER be proxied
 		// (an unbounded host is exactly what the constrained proxy exists to prevent). Its
 		// secret is reachable only app-side via resolveInjectable(); fail closed here.
-		if ($this->isInjectOnly(provider: $run->provider) === true) {
+		if ((new CredentialKind(provider: $run->provider))->injectOnly === true) {
 			$this->deny(reason: 'inject-only provider cannot be proxied; use resolveInjectable', credentialId: $run->credentialId);
 		}
 
@@ -534,12 +500,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
 	private function plainInjectOnly(array $data, string $credentialId): bool {
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-
-		return $this->isInjectOnly(provider: $provider) === true
-			&& in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === false
-			&& $this->secretStaysInside(kind: $kind) === false;
+		return $this->kindAt(data: $data, credentialId: $credentialId)->isPlainInjectOnly();
 	}//end plainInjectOnly()
 
 	/**
@@ -611,12 +572,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
 	private function heldHereInjectOnly(array $data, string $credentialId): bool {
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-
-		return $this->isInjectOnly(provider: $provider) === true
-			&& $kind !== self::KIND_OUTSIDE_VAULT && OutsideCustody::isOutside(data: $data) === false
-			&& $this->secretStaysInside(kind: $kind) === false;
+		return $this->kindAt(data: $data, credentialId: $credentialId)->isHeldHereInjectOnly(data: $data);
 	}//end heldHereInjectOnly()
 
 	/**
@@ -671,31 +627,18 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function storedInjectableFields(array $data, string $credentialId): ?array {
 		// The same routing as injectableSecret(), without reading the single value twice.
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-		if ($kind === self::KIND_OUTSIDE_VAULT) {
+		$kind = $this->kindAt(data: $data, credentialId: $credentialId);
+		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
 			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
-		if ($this->readsStoredFields(provider: $provider, kind: $kind) === false) {
+		if ($kind->readsStoredFields() === false) {
 			return null;
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
 		return $this->requiredFields(credentialId: $credentialId, data: $data);
 	}//end storedInjectableFields()
-
-	/**
-	 * Whether an inject-only credential's store answers fields rather than one value.
-	 *
-	 * @param array<string, mixed> $provider The credential's provider.
-	 * @param string               $kind     The provider kind.
-	 *
-	 * @return bool True when the store reads the named fields.
-	 */
-	private function readsStoredFields(array $provider, string $kind): bool {
-		return $this->secretStaysInside(kind: $kind) === false && $this->isInjectOnly(provider: $provider) === true;
-	}//end readsStoredFields()
 
 	/**
 	 * The stored fields of an inject-only credential, refusing when none are stored.
@@ -779,8 +722,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $check->appId, credentialId: $credentialId);
 
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		if ($this->readsStoredFields(provider: $provider, kind: $this->kindOf(provider: $provider)) === false) {
+		if ($this->kindAt(data: $data, credentialId: $credentialId)->readsStoredFields() === false) {
 			return 'refused: not an inject-only credential';
 		}
 
@@ -814,12 +756,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @return bool
 	 */
 	private function answersOneField(array $data, string $credentialId): bool {
-		if ($this->sources->credentialStore instanceof CredentialFieldReader === false || OutsideCustody::isOutside(data: $data) === true) {
+		if ($this->sources->credentialStore instanceof CredentialFieldReader === false || CredentialKind::heldOutside(data: $data) === true) {
 			return true;
 		}
 
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		return $this->kindOf(provider: $provider) === self::KIND_GITHUB_APP;
+		return $this->kindAt(data: $data, credentialId: $credentialId)->kind === CredentialKind::GITHUB_APP;
 	}//end answersOneField()
 
 	/**
@@ -835,10 +776,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function injectableSecret(array $data, string $credentialId): ?string {
 		// Only inject-only credentials may be resolved app-side; a proxy credential's secret
 		// stays inside OR — signal that with null so the caller routes to request() instead.
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		$kind     = $this->kindOf(provider: $provider);
+		$kind = $this->kindAt(data: $data, credentialId: $credentialId);
 		if ($this->staysInCustody(kind: $kind, credentialId: $credentialId) === true
-			|| $this->isInjectOnly(provider: $provider) === false
+			|| $kind->injectOnly === false
 		) {
 			return null;
 		}
@@ -846,7 +786,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
 		$secret = $this->requiredStoredSecret(data: $data, credentialId: $credentialId);
-		if ($kind === self::KIND_GITHUB_APP) {
+		if ($kind->kind === CredentialKind::GITHUB_APP) {
 			return $this->installationToken(document: $secret, credentialId: $credentialId);
 		}
 
@@ -893,16 +833,16 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @throws CredentialAccessDeniedException When the kind is an outside-vault connection.
 	 */
-	private function staysInCustody(string $kind, string $credentialId): bool {
-		if ($this->secretStaysInside(kind: $kind) === true) {
+	private function staysInCustody(CredentialKind $kind, string $credentialId): bool {
+		if ($kind->staysInside() === true) {
 			$this->outbound->logger->warning(
-				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
+				'[CredentialBroker] resolveInjectable refused for the ' . $kind->kind . ' kind: ' . $credentialId
 			);
 
 			return true;
 		}
 
-		if ($kind === self::KIND_OUTSIDE_VAULT) {
+		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
 			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
@@ -1046,20 +986,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end records()
 
 	/**
-	 * Whether a resolved provider entry is inject-only (app-side injection, never proxied).
-	 *
-	 * @param array<string, mixed> $provider The catalogue provider entry.
-	 *
-	 * @return bool True when the provider is flagged `inject_only`.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function isInjectOnly(array $provider): bool {
-		return ($provider['inject_only'] ?? false) === true;
-	}//end isInjectOnly()
-
-
-	/**
 	 * The request with its credential reference resolved to a uuid.
 	 *
 	 * @param InjectableSecretRequest $request The request.
@@ -1198,61 +1124,18 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end secrets()
 
 	/**
-	 * Read a provider entry's credential kind, defaulting to the pre-existing one.
+	 * The kind of an admitted credential's provider.
 	 *
-	 * @param array<string, mixed> $provider The catalogue provider entry.
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
 	 *
-	 * @return string One of `secret`, `oauth2-token-set`, `client-credentials` or the outside-vault kind.
+	 * @return CredentialKind
 	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-credential-kind-is-declared-by-the-provider-catalogue-never-by-the-credential-object
+	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
-	private function kindOf(array $provider): string {
-		$kind = trim((string)($provider['kind'] ?? ''));
-
-		if ($kind === self::KIND_OAUTH2_SET) {
-			return self::KIND_OAUTH2_SET;
-		}
-
-		if ($kind === self::KIND_OUTSIDE_VAULT) {
-			return self::KIND_OUTSIDE_VAULT;
-		}
-
-		if ($kind === self::KIND_GITHUB_APP) {
-			return self::KIND_GITHUB_APP;
-		}
-
-		if ($kind === self::KIND_CLIENT_CREDENTIALS) {
-			return self::KIND_CLIENT_CREDENTIALS;
-		}
-
-		return self::KIND_SECRET;
-	}//end kindOf()
-
-	/**
-	 * Whether a kind's stored secret is a long-lived grant that only the broker may use:
-	 * a token set's refresh token, or a client secret. Neither is ever resolved app-side.
-	 *
-	 * @param string $kind The provider's kind.
-	 *
-	 * @return bool True for `oauth2-token-set` and `client-credentials`.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
-	 */
-	private function secretStaysInside(string $kind): bool {
-		return $kind === self::KIND_OAUTH2_SET || $kind === self::KIND_CLIENT_CREDENTIALS;
-	}//end secretStaysInside()
-
-
-
-
-
-
-
-
-
-
-
-
+	private function kindAt(array $data, string $credentialId): CredentialKind {
+		return new CredentialKind(provider: $this->resolveProvider(data: $data, credentialId: $credentialId));
+	}//end kindAt()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
