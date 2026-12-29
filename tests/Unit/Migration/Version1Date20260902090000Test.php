@@ -27,15 +27,15 @@ use Doctrine\DBAL\Schema\Table;
 use OCA\OpenRegister\Migration\Version1Date20260902090000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 
 /**
  * The migration.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260902090000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260902090000::class)]
 class Version1Date20260902090000Test extends TestCase {
 	use SchemaTableMockTrait;
 

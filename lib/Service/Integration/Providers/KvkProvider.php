@@ -236,6 +236,18 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 			return $run->found(rows: $this->mockRegister->search(text: $search->text(), asked: new MockRegisterPage(limit: $run->limit, page: $run->page)));
 		}
 
+		return $this->lookup(query: self::searchParams(search: $search, run: $run), run: $run);
+	}//end searchCompanies()
+
+	/**
+	 * The KvK query parameters of a free-text search: its criteria, the name and the paging.
+	 *
+	 * @param CompanySearch    $search The search.
+	 * @param CompanyLookupRun $run    The run, holding the clamped limit and page.
+	 *
+	 * @return array<string, mixed> The query parameters.
+	 */
+	private static function searchParams(CompanySearch $search, CompanyLookupRun $run): array {
 		$params = $search->criteria;
 		if ($search->text() !== '') {
 			$params['naam'] = $search->text();
@@ -244,8 +256,8 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 		$params['aantal'] = (string)$run->limit;
 		$params['pagina'] = (string)$run->page;
 
-		return $this->lookup(query: $params, run: $run);
-	}//end searchCompanies()
+		return $params;
+	}//end searchParams()
 
 	/**
 	 * Whether a lookup is answered from the seeded mock register instead of the source.
