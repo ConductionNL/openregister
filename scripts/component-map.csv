@@ -122,6 +122,7 @@ BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
 BackgroundJob/Support/DeferredEntryObjects.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/VaultBacklogMigrationJob.php,20,BackgroundJob,Integrations,Integrations/BackgroundJob/VaultBacklogMigrationJob.php,0,,Integrations
 BackgroundJob/ObjectCleanupJob.php,62,BackgroundJob,Service,Service/BackgroundJob/ObjectCleanupJob.php,0,,Core
 BackgroundJob/ObjectTextExtractionJob.php,16,BackgroundJob,Flows,Flows/BackgroundJob/ObjectTextExtractionJob.php,0,,Processes
