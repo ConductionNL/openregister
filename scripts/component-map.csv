@@ -122,6 +122,7 @@ BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
 BackgroundJob/Support/DeferredEntryObjects.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/VaultBacklogMigrationJob.php,20,BackgroundJob,Integrations,Integrations/BackgroundJob/VaultBacklogMigrationJob.php,0,,Integrations
 BackgroundJob/ObjectCleanupJob.php,62,BackgroundJob,Service,Service/BackgroundJob/ObjectCleanupJob.php,0,,Core
 BackgroundJob/ObjectTextExtractionJob.php,16,BackgroundJob,Flows,Flows/BackgroundJob/ObjectTextExtractionJob.php,0,,Processes
@@ -948,6 +949,7 @@ Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
 Db/MagicMapper/MagicObjectReferenceShape.php,109,Db,Service,Service/Db/MagicMapper/MagicObjectReferenceShape.php,0,,Core
 Db/MagicMapper/MagicSchemaColumns.php,218,Db,Service,Service/Db/MagicMapper/MagicSchemaColumns.php,0,,Core
+Db/MagicMapper/SchemaConfigurationEntry.php,77,Db,Service,Service/Db/MagicMapper/SchemaConfigurationEntry.php,0,,Core
 Db/MagicMapper/MagicSearchHandler.php,2298,Db,Service,Service/Db/MagicMapper/MagicSearchHandler.php,5,,Core
 Db/MagicMapper/MagicStatisticsHandler.php,378,Db,Service,Service/Db/MagicMapper/MagicStatisticsHandler.php,0,,Core
 Db/MagicMapper/MagicTableDdl.php,27,Db,Service,Service/Db/MagicMapper/MagicTableDdl.php,0,,Core
@@ -977,6 +979,7 @@ Db/MagicMapper/RegistryLens.php,0,Db,Service,Service/Db/MagicMapper/RegistryLens
 Db/MagicMapper/SearchLeaf.php,36,Db,Service,Service/Db/MagicMapper/SearchLeaf.php,0,,Core
 Db/MagicMapper/SearchLeafScope.php,23,Db,Service,Service/Db/MagicMapper/SearchLeafScope.php,0,,Core
 Db/MagicMapper/SortRequest.php,15,Db,Service,Service/Db/MagicMapper/SortRequest.php,0,,Core
+Db/MagicMapper/StatisticsScope.php,,Db,,,0,,Kernel
 Db/MagicMapper/FieldOrder.php,,Db,,,,,Core
 Db/MagicMapper/TableStructureSync.php,14,Db,Service,Service/Db/MagicMapper/TableStructureSync.php,0,,Core
 Db/MagicMapper/TableSyncColumns.php,62,Db,Service,Service/Db/MagicMapper/TableSyncColumns.php,0,,Core
@@ -5598,6 +5601,7 @@ Service/Configuration/SeedSlugs.php,,Service,,,,,Configuration
 Service/Configuration/ListedObjectsPass.php,,Service,,,,,Configuration
 Service/Configuration/SeedReferenceTargets.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
+Controller/Support/DraftKeysRequest.php,48,Controller,Controller,Controller/Support/DraftKeysRequest.php,0,,Core
 Service/Object/DraftPromoter.php,274,Service,Service,Service/Object/DraftPromoter.php,0,,Core
 Service/Object/DraftPromotionStore.php,,Service,,,,,Core
 Service/Object/DraftPromotionWrites.php,,Service,,,,,Core
