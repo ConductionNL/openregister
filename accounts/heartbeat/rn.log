@@ -1687,7 +1687,19 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T21:11:43Z rn-1 run-end 45m reason:other: 45 minutes used, review queue worked (9 approvals, 1 conflict fixed) stories:none
 2026-12-29T20:46:58Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:24:33Z rn-3 end ConductionNL/thematiq#3757 slices baarn-people-rows (#4148) and zuiddrecht-warning-text (#4150); accepted stackiq#3527; reviewed pipelinq#6555, larpinq#1671, versioniq#1535, launchpad#5204, launchpad#5202, portaliq#5918, openregister#21812 (approve), opencatalogi#4103 (fixed)
+- 2026-12-29T21:24:33Z rn-3 run-end 42m reason:other: review queue contended, time used stories:ConductionNL/thematiq#3757
 2026-12-29T20:55:04Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:01:38Z rn-4 end ConductionNL/learniq#3641 template and OpenSpec change pushed, engine wiring next
 - 2026-12-29T21:01:38Z rn-4 run-end 33m reason:other: review queue empty, hydra CI blocked by billing (hydra#985), one story advanced stories:ConductionNL/learniq#3641
 2026-12-29T21:09:03Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:15:45Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:23:28Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:34:20Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:56:47Z rn-1 end ConductionNL/thematiq#3757 slice hide-slogan: PR #4153 (six scenarios named); reviewed openregister#21818 (approved)
+- 2026-12-29T21:56:47Z rn-1 run-end 27m reason:other: review queue and cleanup slices all claimed by siblings; two slice PRs done stories:ConductionNL/thematiq#3757,ConductionNL/openregister#21818
+2026-12-29T21:44:22Z rn-7 end ConductionNL/nextcloud-vue#3782 computeField plus compute on CnDataTable columns and CnDetailGrid items, types and docs on feature/3782/computed-fields-and-buckets (head 02ae755d), claim kept; reviews: openregister#21812 #21811 #21810 stackiq#3650 keepiq#3015 portaliq#5918 shillinq#5041 APPROVE, opencatalogi#4065 conflict FIXED
+- 2026-12-29T21:44:22Z rn-7 run-end 33m reason:other: about 45 minutes used stories:ConductionNL/nextcloud-vue#3782
+2026-12-29T21:40:35Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:48:48Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
