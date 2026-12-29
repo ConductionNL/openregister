@@ -141,7 +141,6 @@ use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
-use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
@@ -160,6 +159,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Support\RouteTemplateSource;
 use OCA\OpenRegister\Support\RouteUrlTemplate;
 use LogicException;
 
@@ -400,11 +400,11 @@ class SaveObject implements SaveObjectInterface {
 	private readonly ?ICache $routeTemplates;
 
 	/**
-	 * Gives OpenRegister's version for the template's key, or null.
+	 * Gives the scope of the object URL template's key (OpenRegister's version), or null.
 	 *
-	 * @var IAppManager|null
+	 * @var RouteTemplateSource|null
 	 */
-	private readonly ?IAppManager $appManager;
+	private readonly ?RouteTemplateSource $routeTemplateSource;
 
 	/**
 	 * Tenancy collaborators (organisations, groups, app config), the services bundle's own group.
@@ -470,8 +470,8 @@ class SaveObject implements SaveObjectInterface {
 		$this->logger = $platform->logger;
 		$this->eventDispatcher = $platform->eventDispatcher;
 		$this->nestedSave = new NestedSaveTransaction(db: $platform->db);
-		$this->routeTemplates = $platform->cacheFactory?->createDistributed('openregister-route-templates');
-		$this->appManager     = $platform->appManager;
+		$this->routeTemplates      = $platform->routeTemplates?->cache();
+		$this->routeTemplateSource = $platform->routeTemplates;
 
 		$this->versionHandler = new ObjectVersionHandler();
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
@@ -4155,7 +4155,7 @@ class SaveObject implements SaveObjectInterface {
 						'id' => $objectEntity->getUuid(),
 					],
 					templates: $this->routeTemplates,
-					scope: (string) ($this->appManager?->getAppVersion('openregister') ?? '')
+					scope: ($this->routeTemplateSource?->scope() ?? '')
 				)
 			)
 		);
