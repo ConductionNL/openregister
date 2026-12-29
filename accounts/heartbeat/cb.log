@@ -949,4 +949,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T12:13:19Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:27:06Z cb-2 run-end 50m reason:other: review queue worked (11 PRs reviewed, versioniq#1487 fixed and handed back), keepiq#2723 psalm/phpstan fixed, phpmd TooManyMethods on ShareQuarantineScanner noted for next run stories:ConductionNL/keepiq#2723
 2026-12-29T12:20:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:28:02Z cb-2 run-end 46m reason:time-used stories:ConductionNL/keepiq#2723,reviews:12
 2026-12-29T12:27:25Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

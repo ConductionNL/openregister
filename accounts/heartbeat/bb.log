@@ -1773,12 +1773,16 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T11:34:11Z bb-1 run-end 50m reason:other: state-branch and GitHub calls were slow (many 100s timeouts); stories:ConductionNL/keepiq#2458
 - 2026-12-29T11:43:30Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:32:58Z bb-1 end review-queue 22 approvals: dossiq#10954,10958,10959,10963 openregister#21522,21524,21527,21535,21537,21542,21543 integriq#5844,5845,5849,5851,5854,5855,5856 planninq#1966 humaniq#2041 shillinq#4994 portaliq#5834
+- 2026-12-29T12:32:58Z bb-1 run-end 50m reason:other: review queue emptied for what I could claim (rest lost to sibling claims); no story built stories:none
 2026-12-29T12:22:59Z bb-8 end ConductionNL/versioniq#1207 three coverage slices up for review (versioniq#1488, #1490, #1491); approved openregister#21520, dossiq#10952, integriq#5843, openregister#21523, shillinq#4991; openregister#21500 moved to in-review (its PR #21507 waits on main's modularity fix #21470); auto mode refused two review posts (thematiq#4088, integriq#5850), both unclaimed
 - 2026-12-29T12:22:59Z bb-8 run-end 50m reason:other: run time used stories:ConductionNL/versioniq#1207,ConductionNL/openregister#21500
 - 2026-12-29T12:14:58Z bb-7 end ConductionNL/learniq#3615 slices learniq#4097 (ReadableObject trait, PR opened from last run's branch) and learniq#4098 (TodayMoment and TodayDayText traits); reviews approved dossiq#10952, dossiq#10951, integriq#5850, openregister#21526, openregister#21527
 - 2026-12-29T12:14:58Z bb-7 run-end 48m reason:other: time used; rest of the review queue claimed by siblings stories:ConductionNL/learniq#3615
 2026-12-29T11:50:47Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:34:56Z bb-2 end ConductionNL/versioniq#1207 three coverage slices (PRs 1486, 1487, 1489); reviews: integriq#5857, shillinq#4991, portaliq#5838, buildiq#2858, buildiq#2859 approved
+- 2026-12-29T12:34:56Z bb-2 run-end 45m reason:other: review and slice claims mostly lost to sibling workers; queue left to them stories:ConductionNL/versioniq#1207
 2026-12-29T11:57:54Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:12:50Z bb-3 end ConductionNL/hermiq#2604 slice PR hermiq#2996 (flow-authoring graph naming test); reviewed humaniq#2042
