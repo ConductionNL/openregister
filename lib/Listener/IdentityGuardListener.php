@@ -81,17 +81,40 @@ class IdentityGuardListener implements IEventListener {
 			return;
 		}
 
+		$changed = $this->changedOnUpdate(event: $event);
+		if ($changed !== null) {
+			$this->refuse(event: $event, changed: $changed);
+		}
+	}//end handle()
+
+	/**
+	 * The identity property an update of a live object changes, or null.
+	 *
+	 * A create (no stored object) and a soft delete change no identity.
+	 *
+	 * @param ObjectUpdatingEvent $event The update.
+	 *
+	 * @return array{property:string,constraint:string}|null The changed property and its constraint.
+	 */
+	private function changedOnUpdate(ObjectUpdatingEvent $event): ?array {
 		$old = $event->getOldObject();
 		$new = $event->getNewObject();
 		if ($old === null || $new->isSoftDeleted() === true) {
-			return;
+			return null;
 		}
 
-		$changed = $this->changedProperty(old: $old, new: $new);
-		if ($changed === null) {
-			return;
-		}
+		return $this->changedProperty(old: $old, new: $new);
+	}//end changedOnUpdate()
 
+	/**
+	 * Refuse the update with the changed identity property, and stop later listeners.
+	 *
+	 * @param ObjectUpdatingEvent                        $event   The update.
+	 * @param array{property:string,constraint:string} $changed The changed property and its constraint.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectUpdatingEvent $event, array $changed): void {
 		$event->setErrors(
 			[
 				'code' => self::ERROR_CODE,
@@ -104,7 +127,7 @@ class IdentityGuardListener implements IEventListener {
 			]
 		);
 		$event->stopPropagation();
-	}//end handle()
+	}//end refuse()
 
 	/**
 	 * Whether an event is an object update the guard judges: not while a schema migration rewrites identities.

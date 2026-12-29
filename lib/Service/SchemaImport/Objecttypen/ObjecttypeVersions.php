@@ -39,7 +39,7 @@ final class ObjecttypeVersions {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-005
 	 */
-	public function choose(array $versions, ?int $pinned): ?array {
+	public function choose(array $versions, int|null $pinned): array|null {
 		$chosen = null;
 		foreach ($versions as $version) {
 			if ($this->eligible(version: $version, pinned: $pinned) === false) {

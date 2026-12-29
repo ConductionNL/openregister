@@ -79,13 +79,17 @@ class MagicSearchHandlerReferenceFilterTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$handler = new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->related
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->related
+			)
 		);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyRelatedRowFilters');
@@ -183,13 +187,17 @@ class MagicSearchHandlerReferenceFilterTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					'db' => $db,
-					'logger' => $logger,
-					'rbacHandler' => $this->createMock(MagicRbacHandler::class),
-					'organizationHandler' => $this->createMock(MagicOrganizationHandler::class),
-					'schemaTypeConverter' => new SchemaTypeConverter(),
-					'dateTimeNormalizer' => new DateTimeNormalizer(logger: $logger),
-					'relatedRows' => $this->related,
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $logger,
+						schemaTypeConverter: new SchemaTypeConverter(),
+						dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: $this->related
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery'])

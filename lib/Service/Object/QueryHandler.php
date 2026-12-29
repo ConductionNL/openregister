@@ -99,9 +99,9 @@ class QueryHandler implements QueryHandlerInterface {
 	/**
 	 * Render handler.
 	 *
-	 * @var RenderObject
+	 * @var RenderObjectInterface
 	 */
-	private readonly RenderObject $renderHandler;
+	private readonly RenderObjectInterface $renderHandler;
 
 	/**
 	 * App container.
@@ -720,8 +720,7 @@ class QueryHandler implements QueryHandlerInterface {
 				limit: $scope['limit'],
 				offset: $scope['offset']
 			),
-			activeOrgUuid: $scope['activeOrgUuid'],
-			ids: self::widenedIds(scope: $scope),
+			reach: new ContentSearchReach(activeOrgUuid: $scope['activeOrgUuid'], ids: self::widenedIds(scope: $scope)),
 			termGroups: $run->termGroups
 		);
 	}//end contentWidening()

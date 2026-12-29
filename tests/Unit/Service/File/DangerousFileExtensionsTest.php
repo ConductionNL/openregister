@@ -60,10 +60,10 @@ class DangerousFileExtensionsTest extends TestCase
 
     public function testBothUploadGuardsUseThisList(): void
     {
-        self::assertSame(
-            DangerousFileExtensions::ALL,
-            (new ReflectionClass(FileValidationHandler::class))->getConstant('DANGEROUS_EXTENSIONS')
-        );
+        $screen = new \OCA\OpenRegister\Service\File\ExecutableContentDetector();
+        foreach (DangerousFileExtensions::ALL as $extension) {
+            self::assertTrue($screen->isDangerousExtension($extension), $extension);
+        }
         self::assertSame(
             DangerousFileExtensions::ALL,
             (new ReflectionClass(FilePropertyParts::class))->getConstant('DANGEROUS_EXECUTABLE_EXTENSIONS')
@@ -73,7 +73,7 @@ class DangerousFileExtensionsTest extends TestCase
     #[DataProvider('extensions')]
     public function testTheValidatorRefusesEachInAnyCase(string $extension): void
     {
-        $handler = new FileValidationHandler($this->createMock(LoggerInterface::class));
+        $handler = new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector());
 
         foreach (['upload.'.$extension, 'UPLOAD.'.strtoupper($extension)] as $name) {
             try {
@@ -87,7 +87,7 @@ class DangerousFileExtensionsTest extends TestCase
 
     public function testAnOrdinaryDocumentPasses(): void
     {
-        $handler = new FileValidationHandler($this->createMock(LoggerInterface::class));
+        $handler = new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector());
 
         $handler->blockExecutableFile('besluit.pdf', 'plain text');
 

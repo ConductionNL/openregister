@@ -130,7 +130,7 @@ class ActivityLinksController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -148,6 +148,17 @@ class ActivityLinksController extends Controller {
 			return $this->unavailable();
 		}
 
+		return $this->listFor(ref: $ref);
+	}//end indexFor()
+
+	/**
+	 * The activity entries of the object a reference names, or the error response.
+	 *
+	 * @param ObjectRef $ref The register, schema and object the activity belongs to.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listFor(ObjectRef $ref): JSONResponse {
 		try {
 			$object = $this->resolveLinkedObject(ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
 			if ($object === null) {
@@ -160,7 +171,7 @@ class ActivityLinksController extends Controller {
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to list the activity of an object');
 		}//end try
-	}//end indexFor()
+	}//end listFor()
 
 	/**
 	 * The filtered page of one resolved object's activity entries, in the visibility the caller may see.

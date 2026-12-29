@@ -32,7 +32,7 @@ class TextSignatureRowsPortTest extends TestCase {
 
 	public function testTheMapperImplementsThePortAndCoresMapBindsIt(): void {
 		$this->assertTrue(is_subclass_of(TextSignatureMapper::class, TextSignatureRowsInterface::class));
-		$this->assertSame(TextSignatureMapper::class, DbRegistrar::BINDINGS[TextSignatureRowsInterface::class] ?? null);
+		$this->assertSame(TextSignatureMapper::class, DbRegistrar::bindings()[TextSignatureRowsInterface::class] ?? null);
 	}//end testTheMapperImplementsThePortAndCoresMapBindsIt()
 
 	public function testTheSearchReadersTypeAgainstThePort(): void {

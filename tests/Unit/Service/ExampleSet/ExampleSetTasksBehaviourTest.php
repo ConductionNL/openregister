@@ -94,9 +94,11 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 				[\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class, $this->projector],
 				[\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class, new \OCA\OpenRegister\Service\Task\TaskSeeds(
 					tasks: $this->service,
-					mapper: $this->mapper,
-					audit: $this->createMock(\OCA\OpenRegister\Db\TaskAuditMapperInterface::class),
-					calendar: $this->projector,
+					rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(
+						mapper: $this->mapper,
+						audit: $this->createMock(\OCA\OpenRegister\Db\TaskAuditMapperInterface::class),
+						calendar: $this->projector
+					),
 					runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->createMock(\OCA\OpenRegister\Db\FlowRunMapperInterface::class), flows: $this->createMock(\OCA\OpenRegister\Db\FlowMapperInterface::class))
 				)],
 			]

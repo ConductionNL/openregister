@@ -262,7 +262,7 @@ class CaseTokenServiceTest extends TestCase {
 		$mapper->method('findByToken')->with('GOOD')->willReturn($token);
 
 		$objectService = $this->buildObjectService(['title' => 'Public View', 'status' => 'open']);
-		$container = $this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $objectService]);
+		$container = $this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService]);
 
 		$service = new CaseTokenService(
 			issuance: new CaseTokenIssuance(
@@ -335,7 +335,7 @@ class CaseTokenServiceTest extends TestCase {
 			userSession: $this->buildUserSession(null),
 			logger: $this->createMock(LoggerInterface::class),
 			container: $this->buildContainer([
-				'OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View']),
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $this->buildObjectService(['title' => 'Public View']),
 				ObjectTimelineInterface::class => $reader,
 			]),
 		);
@@ -380,7 +380,7 @@ class CaseTokenServiceTest extends TestCase {
 			userSession: $this->buildUserSession(null),
 			logger: $logger,
 			container: $this->buildContainer([
-				'OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View']),
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $this->buildObjectService(['title' => 'Public View']),
 			]),
 		);
 
@@ -486,7 +486,7 @@ class CaseTokenServiceTest extends TestCase {
 
 		// ObjectService::find returns null (RBAC-denied looks like not-found).
 		$objectService = $this->buildObjectService(null);
-		$container = $this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $objectService]);
+		$container = $this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService]);
 
 		$service = new CaseTokenService(
 			issuance: new CaseTokenIssuance(
@@ -528,7 +528,7 @@ class CaseTokenServiceTest extends TestCase {
 			),
 			userSession: $this->buildUserSession('alice'),
 			logger: $this->createMock(LoggerInterface::class),
-			container: $this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View'])]),
+			container: $this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $this->buildObjectService(['title' => 'Public View'])]),
 		);
 
 		$this->assertNotNull($service->resolve('REVME'), 'the control: the live token resolves');
@@ -689,7 +689,7 @@ class CaseTokenServiceTest extends TestCase {
 			->with('[CaseTokenService] resolve failed for a token', ['exception' => $failure]);
 
 		$service = $this->resolvingService(
-			$this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $objectService]),
+			$this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService]),
 			$logger
 		);
 
@@ -723,7 +723,7 @@ class CaseTokenServiceTest extends TestCase {
 		$service = $this->resolvingService(
 			$this->buildContainer(
 				[
-					'OCA\\OpenRegister\\Service\\ObjectService' => $objectService,
+					'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService,
 					ObjectTimelineInterface::class => $timeline,
 				]
 			),
@@ -749,7 +749,7 @@ class CaseTokenServiceTest extends TestCase {
 	 */
 	public function testResolveWithoutAnObjectServiceReturnsNull(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn('not-a-service');
+		$container->method('get')->with('OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface')->willReturn('not-a-service');
 
 		$service = $this->resolvingService($container, $this->createMock(LoggerInterface::class));
 

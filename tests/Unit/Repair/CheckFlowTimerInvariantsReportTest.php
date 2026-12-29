@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -81,7 +82,7 @@ class CheckFlowTimerInvariantsReportTest extends TestCase {
 			);
 		}
 
-		(new CheckFlowTimerInvariants(timers: $timers, tasks: $this->createMock(TaskMapper::class), logger: $logger))->run($output);
+		(new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $timers, tasks: $this->createMock(TaskMapper::class)), logger: $logger))->run($output);
 
 		return $this->calls;
 	}//end check()

@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
  */
 class ApiVersionCatalogueTest extends TestCase {
 

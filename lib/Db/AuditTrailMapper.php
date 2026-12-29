@@ -59,7 +59,7 @@ use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTimeImmutable;
@@ -479,7 +479,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return array<int, array{created: string, changed: array}> The changes.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findChangesForObject(string $objectUuid, int $limit = 1000): array {
@@ -527,7 +527,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findObjectUuidsAfter(string $afterUuid, int $limit): array {
@@ -558,7 +558,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return array<string, string> object uuid => newest purged row's `created`.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findPurgedHorizons(int $limit): array {
@@ -715,15 +715,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		array|null $sort=['created' => 'DESC'],
 		string|null $search=null,
 	): array {
-		return $this->findTrail(
-			query: new ListQuery(
-				limit: ($limit ?? ListQuery::UNBOUNDED),
-				offset: $offset,
-				filters: ($filters ?? []),
-				sort: ($sort ?? []),
-				search: $search
-			)
-		);
+		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []), sort: ($sort ?? []), search: $search);
+
+		return $this->findTrail(query: $query);
 	}//end findAll()
 
 	/**
@@ -994,7 +988,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @throws InvalidArgumentException When the list names an operator other than `notIn`.
 	 *
-	 * @spec openspec/changes/audit-trail-not-in-filter/specs/audit-trail-immutable/spec.md#requirement-a-history-read-can-leave-out-actions-and-actors-in-the-query
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-history-read-can-leave-out-actions-and-actors-in-the-query
 	 */
 	private function applyListFilter(IQueryBuilder $qb, AuditTrailFilterTerm $term): void {
 		$field = $term->field;
@@ -1207,7 +1201,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 				$this->db->commit();
 			}
 		} catch (\Throwable $e) {
-			$this->abandonReadRows(own: $own, count: count($rows), error: $e);
+			$this->rollBackOwnRead(own: $own);
+			$this->logUnwrittenReads(count: count($rows), error: $e);
 			return false;
 		}
 
@@ -1289,24 +1284,32 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end beginReadTransaction()
 
 	/**
-	 * Roll back a failed read-row write this mapper opened, and log it.
+	 * Roll back a failed read-row write, when this mapper opened its transaction.
 	 *
-	 * @param bool       $own   Whether flushDeferredReads opened the transaction.
+	 * @param bool $own Whether flushDeferredReads opened the transaction.
+	 *
+	 * @return void
+	 */
+	private function rollBackOwnRead(bool $own): void {
+		if ($own === true && $this->db->inTransaction() === true) {
+			$this->db->rollBack();
+		}
+	}//end rollBackOwnRead()
+
+	/**
+	 * Log a read-row write that failed.
+	 *
 	 * @param int        $count The read rows that were not written.
 	 * @param \Throwable $error The failure.
 	 *
 	 * @return void
 	 */
-	private function abandonReadRows(bool $own, int $count, \Throwable $error): void {
-		if ($own === true && $this->db->inTransaction() === true) {
-			$this->db->rollBack();
-		}
-
+	private function logUnwrittenReads(int $count, \Throwable $error): void {
 		$this->logger->error(
 			message: '[AuditTrailMapper] Could not write the read rows of this request',
 			context: ['rows' => $count, 'exception' => $error]
 		);
-	}//end abandonReadRows()
+	}//end logUnwrittenReads()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.
@@ -3645,13 +3648,15 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		// Older tombstones are taken in first, so this run's rows are never mistaken for them.
 		$ledger->adopt();
 
+		$record = static fn (array $hashesById): int => $ledger->record(hashesById: $hashesById, reason: $reason);
+
 		$total = 0;
 		do {
 			$rows = $this->untombstonedWindow(scope: $scope);
 			$windowFull = (count($rows) === self::TOMBSTONE_WINDOW);
 
 			if ($rows !== []) {
-				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
+				$total += $this->tombstoneRows(rows: $rows, record: $record);
 			}
 		} while ($windowFull === true);
 
@@ -3680,22 +3685,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * Tombstone one window of rows and record them in the ledger, in one transaction.
 	 *
-	 * @param array<int, array<string, mixed>> $rows   The rows, with id and hash.
-	 * @param AuditTombstoneLedgerInterface    $ledger The ledger.
-	 * @param string                           $reason Why the rows are purged.
+	 * @param array<int, array<string, mixed>>   $rows   The rows, with id and hash.
+	 * @param \Closure(array<int, string>): int $record Writes the ledger entry for the hash of each row id.
 	 *
 	 * @return int The rows tombstoned.
 	 *
 	 * @throws Throwable When the write or the ledger entry fails; nothing is kept then.
 	 */
-	private function tombstoneRows(array $rows, AuditTombstoneLedgerInterface $ledger, string $reason): int {
+	private function tombstoneRows(array $rows, \Closure $record): int {
 		$hashes = self::hashesById(rows: $rows);
 
 		$this->db->beginTransaction();
 		try {
 			$tombstoned = (int)$this->tombstoneUpdate(ids: array_keys($hashes))->executeStatement();
 
-			$ledger->record(hashesById: $hashes, reason: $reason);
+			$record($hashes);
 			$this->db->commit();
 
 			return $tombstoned;
@@ -4171,8 +4175,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	#[\Override]
 	public function recordSharedMasterDataRefusal(SharedMasterDataRefusal $refusal): AuditTrail {
@@ -4481,7 +4485,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function recordHardeningChange(HardeningChange $change, bool $accepted): AuditTrail {

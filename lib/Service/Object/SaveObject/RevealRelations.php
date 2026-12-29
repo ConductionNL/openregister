@@ -44,7 +44,7 @@ final class RevealRelations {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	public static function withoutRevealValues(?array $relations, array $properties, array $values): ?array {
+	public static function withoutRevealValues(array|null $relations, array $properties, array $values): array|null {
 		if ($relations === null || $relations === []) {
 			return null;
 		}

@@ -163,7 +163,7 @@ class ObjectKeyResolver {
 	 *
 	 * @return string|null The uuid, or null when the entry carries none.
 	 */
-	private function uuidOf(mixed $entry): ?string {
+	private function uuidOf(mixed $entry): string|null {
 		if (is_object($entry) === true && method_exists($entry, 'getUuid') === true) {
 			return (string)$entry->getUuid();
 		}

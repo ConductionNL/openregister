@@ -38,11 +38,11 @@ class FlowImportMatcher {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowService  $flows    Finds a flow the caller can see, and the caller's organisation.
+	 * @param FlowServiceInterface $flows    Finds a flow the caller can see, and the caller's organisation.
 	 * @param FlowIdentity $identity Finds a flow by slug, and tells whether a uuid is taken.
 	 */
 	public function __construct(
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly FlowIdentity $identity,
 	) {
 	}//end __construct()

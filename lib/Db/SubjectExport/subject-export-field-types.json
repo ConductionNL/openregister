@@ -1,0 +1,16 @@
+{
+    "uuid": "string",
+    "subject": "string",
+    "subjectType": "string",
+    "status": "string",
+    "requestedBy": "string",
+    "requestId": "string",
+    "objectCount": "integer",
+    "contentHash": "string",
+    "error": "string",
+    "readyAt": "datetime",
+    "expiresAt": "datetime",
+    "deliveredAt": "datetime",
+    "created": "datetime",
+    "updated": "datetime"
+}

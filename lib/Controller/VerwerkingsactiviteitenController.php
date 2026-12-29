@@ -145,18 +145,10 @@ class VerwerkingsactiviteitenController extends Controller {
 			return new JSONResponse(data: ['count' => 0, 'results' => []]);
 		}
 
-		$rows = $this->services->vrwMapper->findAll(
-			organisationId: $this->params->nonEmpty(key: 'organisation'),
-			status: $this->params->nonEmpty(key: 'status')
-		);
-
 		// Enforce tenant scoping in-controller: the mapper filter accepts
 		// a single org while a user may belong to several, and a
 		// caller-supplied `organisation` must never widen visibility.
-		$visible = $this->visibility->visibleTo(
-			activities: $rows,
-			viewer: new ProcessingActivityViewer(isAdmin: $scope['admin'], accessibleOrgs: $scope['orgs'])
-		);
+		$visible = $this->visibleTo(scope: $scope, rows: $this->filteredRows());
 
 		$results = array_map(static fn (Verwerkingsactiviteit $activity): array => $activity->jsonSerialize(), $visible);
 
@@ -317,13 +309,9 @@ class VerwerkingsactiviteitenController extends Controller {
 		// reliable organisation, so the report is scoped through the
 		// activities: a non-admin gets those of their active organisation,
 		// and rows are counted for those activities only.
-		if ($this->access->user() === null) {
-			return $this->replies->unauthorized();
-		}
-
-		$formatRefusal = $this->formatRefusal(format: $this->params->castTrimmed(key: 'format'));
-		if ($formatRefusal !== null) {
-			return $formatRefusal;
+		$refusal = $this->accountabilityRefusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$scope = $this->callerScope();
@@ -331,13 +319,9 @@ class VerwerkingsactiviteitenController extends Controller {
 			return new JSONResponse(data: ['count' => 0, 'activities' => []]);
 		}
 
-		$all = $this->services->vrwMapper->findAll();
-		$activities = $this->visibility->visibleTo(
-			activities: $all,
-			viewer: new ProcessingActivityViewer(isAdmin: $scope['admin'], accessibleOrgs: $scope['orgs'])
+		$payload = $this->withAuditCounts(
+			activities: $this->visibleTo(scope: $scope, rows: $this->services->vrwMapper->findAll())
 		);
-
-		$payload = $this->withAuditCounts(activities: $activities);
 
 		return new JSONResponse(data: ['count' => count($payload), 'activities' => $payload]);
 	}//end accountability()
@@ -359,22 +343,94 @@ class VerwerkingsactiviteitenController extends Controller {
 	 */
 	private function formatRefusal(?string $format): ?JSONResponse {
 		$requested = strtolower((string)$format);
-		if ($requested === '' || $requested === 'json') {
+		if (in_array($requested, ['', 'json'], true) === true) {
 			return null;
 		}
 
+		return $this->unsupportedFormat(requested: $requested, format: (string)$format);
+	}//end formatRefusal()
+
+	/**
+	 * The refusal for a format other than JSON: 501 for a planned one, 400 for an unknown one.
+	 *
+	 * @param string $requested The lower-cased format.
+	 * @param string $format    The format as sent, for the error message.
+	 *
+	 * @return JSONResponse HTTP 400 or 501.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-the-register-must-support-org-level-art-30-export-and-a-per-subject-extract-scoped-and-pii-safe-or-pa-7
+	 */
+	private function unsupportedFormat(string $requested, string $format): JSONResponse {
 		if (in_array($requested, ['csv', 'pdf'], true) === true) {
-			return new JSONResponse(
-				data: ['error' => 'The '.$requested.' export of the processing register is not available yet; request format=json'],
-				statusCode: Http::STATUS_NOT_IMPLEMENTED
+			return $this->formatRefusalReply(
+				error: 'The '.$requested.' export of the processing register is not available yet; request format=json',
+				status: Http::STATUS_NOT_IMPLEMENTED
 			);
 		}
 
-		return new JSONResponse(
-			data: ['error' => 'Unknown export format "'.(string)$format.'"; supported: json'],
-			statusCode: Http::STATUS_BAD_REQUEST
+		return $this->formatRefusalReply(
+			error: 'Unknown export format "'.$format.'"; supported: json',
+			status: Http::STATUS_BAD_REQUEST
 		);
-	}//end formatRefusal()
+	}//end unsupportedFormat()
+
+	/**
+	 * The reply that stops an accountability request before it is served, or null.
+	 *
+	 * @return JSONResponse|null 401 for no user, 400 or 501 for a refused format, else null.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function accountabilityRefusal(): ?JSONResponse {
+		if ($this->access->user() === null) {
+			return $this->replies->unauthorized();
+		}
+
+		return $this->formatRefusal(format: $this->params->castTrimmed(key: 'format'));
+	}//end accountabilityRefusal()
+
+	/**
+	 * The activities matching the request's organisation and status filters.
+	 *
+	 * @return array The matching activities, before tenant scoping.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function filteredRows(): array {
+		return $this->services->vrwMapper->findAll(
+			organisationId: $this->params->nonEmpty(key: 'organisation'),
+			status: $this->params->nonEmpty(key: 'status')
+		);
+	}//end filteredRows()
+
+	/**
+	 * A format refusal reply.
+	 *
+	 * @param string $error  The error message.
+	 * @param int    $status The HTTP status code.
+	 *
+	 * @return JSONResponse The refusal.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-the-register-must-support-org-level-art-30-export-and-a-per-subject-extract-scoped-and-pii-safe-or-pa-7
+	 */
+	private function formatRefusalReply(string $error, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $error], statusCode: $status);
+	}//end formatRefusalReply()
+
+	/**
+	 * The activities a caller's tenant scope lets them see.
+	 *
+	 * @param array{admin: bool, orgs: array<int, string>} $scope The caller's scope.
+	 * @param array                                        $rows  The candidate activities.
+	 *
+	 * @return array The visible activities.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function visibleTo(array $scope, array $rows): array {
+		$viewer = new ProcessingActivityViewer(isAdmin: $scope['admin'], accessibleOrgs: $scope['orgs']);
+		return $this->visibility->visibleTo(activities: $rows, viewer: $viewer);
+	}//end visibleTo()
 
 	/**
 	 * The caller's tenant scope, or null when a non-admin has no organisation.

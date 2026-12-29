@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\HandoffQueueEntryMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -37,13 +37,13 @@ final readonly class HandoffLedger {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Immutable audit rows.
+	 * @param EventRecorderInterface $auditTrailMapper Immutable audit rows.
 	 * @param HandoffQueueEntryMapperInterface $queueMapper Durable queue-mode storage.
 	 * @param IDBConnection $db Transaction boundary.
 	 * @param LoggerInterface $logger Structured logging.
 	 */
 	public function __construct(
-		public AuditTrailMapperInterface $auditTrailMapper,
+		public EventRecorderInterface $auditTrailMapper,
 		public HandoffQueueEntryMapperInterface $queueMapper,
 		public IDBConnection $db,
 		public LoggerInterface $logger,

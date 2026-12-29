@@ -1,0 +1,20 @@
+{
+    "apply": {
+        "mode": [
+            "none"
+        ],
+        "description": "Actually write changes. Without this the command only reports."
+    },
+    "register": {
+        "mode": [
+            "required"
+        ],
+        "description": "Limit to a single register slug."
+    },
+    "schema": {
+        "mode": [
+            "required"
+        ],
+        "description": "Limit to a single schema id."
+    }
+}

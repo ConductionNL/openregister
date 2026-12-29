@@ -53,6 +53,7 @@
 
 ## 5. A narrow contract set per area
 - [ ] 5.1 Contract set per area in `lib/Kernel/Contracts/<Area>/`, callers outside the area typed against it, starting with Core and Processes
+  - 27 Dec (bb-7): Application reaches the Processes listener list through `Listener/ListenerBootstrap.php`, now a small Processes entry; the presence push and notify_push batch aliases moved to the Platform area's `PlatformListenerBindings`. `ListenerRegistrar` (287 lines) leaves the exposed list; exposed code on main 36,298 -> 36,047 lines. `Files/FilesRegistrar.php` (37 lines) already is its area's small entry, so it stays.
 - [ ] 5.2 Entities that cross an area passed as ids or Kernel value objects
 - [ ] 5.3 Milestone: exposed code at most 4.1% (independence 4.0)
 - [ ] 5.4 Milestone: exposed code at most 2.75% (independence 4.5), modularity at least 4.5

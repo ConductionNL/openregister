@@ -39,37 +39,6 @@ use Psr\Log\LoggerInterface;
  */
 class SqlTypeMapper {
 	/**
-	 * Base map from DBAL type name → [json type, json format|null].
-	 *
-	 * @var array<string, array{0: string, 1: string|null}>
-	 */
-	private const TYPE_MAP = [
-		Types::STRING => ['string', null],
-		Types::ASCII_STRING => ['string', null],
-		Types::TEXT => ['string', null],
-		Types::GUID => ['string', 'uuid'],
-		Types::INTEGER => ['integer', null],
-		Types::SMALLINT => ['integer', null],
-		Types::BIGINT => ['integer', null],
-		Types::DECIMAL => ['number', null],
-		Types::FLOAT => ['number', null],
-		Types::BOOLEAN => ['boolean', null],
-		Types::DATE_MUTABLE => ['string', 'date'],
-		Types::DATE_IMMUTABLE => ['string', 'date'],
-		Types::TIME_MUTABLE => ['string', 'time'],
-		Types::TIME_IMMUTABLE => ['string', 'time'],
-		Types::DATETIME_MUTABLE => ['string', 'date-time'],
-		Types::DATETIME_IMMUTABLE => ['string', 'date-time'],
-		Types::DATETIMETZ_MUTABLE => ['string', 'date-time'],
-		Types::DATETIMETZ_IMMUTABLE => ['string', 'date-time'],
-		Types::JSON => ['object', null],
-		Types::BINARY => ['string', null],
-		Types::BLOB => ['string', null],
-		Types::SIMPLE_ARRAY => ['array', null],
-		Types::ARRAY => ['array', null],
-	];
-
-	/**
 	 * DBAL type names that must not be used in a SQL WHERE predicate.
 	 *
 	 * @var array<int, string>
@@ -108,7 +77,7 @@ class SqlTypeMapper {
 	public function mapColumn(Column $column): array {
 		$typeName = $this->typeName(column: $column);
 
-		if (isset(self::TYPE_MAP[$typeName]) === false) {
+		if (isset(self::typeMap()[$typeName]) === false) {
 			return $this->unknownTypeFallback(column: $column, typeName: $typeName);
 		}
 
@@ -126,7 +95,7 @@ class SqlTypeMapper {
 	 * The fragment for a column of an unmapped type: a non-filterable string, with a warning.
 	 *
 	 * @param Column $column   The introspected column.
-	 * @param string $typeName Its DBAL type name, not in TYPE_MAP.
+	 * @param string $typeName Its DBAL type name, not in the type map.
 	 *
 	 * @return array<string, mixed> The fallback property fragment.
 	 *
@@ -150,14 +119,14 @@ class SqlTypeMapper {
 	/**
 	 * The JSON-Schema type of a mapped DBAL type, with its format when it has one.
 	 *
-	 * @param string $typeName A DBAL type name in TYPE_MAP.
+	 * @param string $typeName A DBAL type name in the type map.
 	 *
 	 * @return array<string, string> The `type` and optional `format`.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function typedProperty(string $typeName): array {
-		[$jsonType, $format] = self::TYPE_MAP[$typeName];
+		[$jsonType, $format] = self::typeMap()[$typeName];
 
 		$property = ['type' => $jsonType];
 		if ($format !== null) {
@@ -166,6 +135,24 @@ class SqlTypeMapper {
 
 		return $property;
 	}//end typedProperty()
+
+	/**
+	 * Base map from DBAL type name → [json type, json format|null].
+	 *
+	 * Read once per process from sql-type-map.json beside this class.
+	 *
+	 * @return array<string, array{0: string, 1: string|null}> The map.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private static function typeMap(): array {
+		static $map = null;
+		if ($map === null) {
+			$map = json_decode((string) file_get_contents(__DIR__ . '/sql-type-map.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $map;
+	}//end typeMap()
 
 	/**
 	 * Map the column length onto maxLength — only for length-carrying

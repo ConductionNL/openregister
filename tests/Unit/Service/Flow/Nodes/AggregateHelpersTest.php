@@ -189,4 +189,15 @@ class AggregateHelpersTest extends TestCase {
 
 		$this->assertCount(2, $ranges);
 	}
+
+	public function testARecordWithoutADateIsLeftOutAndANonNumericValueAddsNothing(): void {
+		$records = [['d' => '2026-01-01', 'h' => 2], ['h' => 50], ['d' => '2026-01-02', 'h' => 'n/a']];
+		$ranges  = (new AggregateRanges())->ranges($records, ['dateField' => 'd', 'valueField' => ' h ', 'gapDays' => 1]);
+
+		$this->assertCount(1, $ranges);
+		$this->assertSame('2026-01-01', $ranges[0]['start']);
+		$this->assertSame('2026-01-02', $ranges[0]['end']);
+		$this->assertSame(2, $ranges[0]['count']);
+		$this->assertEqualsWithDelta(2.0, $ranges[0]['sum'], 0.0001);
+	}
 }
