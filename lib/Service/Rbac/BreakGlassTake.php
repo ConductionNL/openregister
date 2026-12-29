@@ -45,21 +45,41 @@ use Throwable;
 final class BreakGlassTake {
 
 	/**
+	 * When it was taken.
+	 *
+	 * @var integer
+	 */
+	public readonly int $takenAt;
+
+	/**
+	 * When it ends by itself.
+	 *
+	 * @var integer
+	 */
+	public readonly int $until;
+
+	/**
+	 * When the first take of an unbroken run of takes began.
+	 *
+	 * @var integer
+	 */
+	public readonly int $chainStart;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string             $grantee    The user who took it.
-	 * @param array<int, string> $verbs      The verbs it carries.
-	 * @param int                $takenAt    When it was taken.
-	 * @param int                $until      When it ends by itself.
-	 * @param int                $chainStart When the first take of an unbroken run of takes began.
+	 * @param string             $grantee The user who took it.
+	 * @param array<int, string> $verbs   The verbs it carries.
+	 * @param BreakGlassMoments  $moments When it was taken, when it ends and when its run began.
 	 */
 	public function __construct(
 		public readonly string $grantee,
 		public readonly array $verbs,
-		public readonly int $takenAt,
-		public readonly int $until,
-		public readonly int $chainStart,
+		BreakGlassMoments $moments,
 	) {
+		$this->takenAt    = $moments->takenAt;
+		$this->until      = $moments->until;
+		$this->chainStart = $moments->chainStart;
 	}//end __construct()
 
 	/**
@@ -118,7 +138,7 @@ final class BreakGlassTake {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
-	public static function fromContext(mixed $context): ?self {
+	public static function fromContext(mixed $context): self|null {
 		if (is_array($context) === false) {
 			return null;
 		}
@@ -133,9 +153,7 @@ final class BreakGlassTake {
 		return new self(
 			grantee: $grantee,
 			verbs: $verbs,
-			takenAt: $window['takenAt'],
-			until: $window['until'],
-			chainStart: $window['chainStart']
+			moments: new BreakGlassMoments(takenAt: $window['takenAt'], until: $window['until'], chainStart: $window['chainStart'])
 		);
 	}//end fromContext()
 

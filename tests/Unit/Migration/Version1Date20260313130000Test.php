@@ -132,4 +132,37 @@ class Version1Date20260313130000Test extends TestCase {
 		$result = $this->migration->changeSchema($output, fn () => $schema, []);
 		$this->assertSame($schema, $result);
 	}
+
+	/**
+	 * The objects table loses published and depublished and only the published indexes it has.
+	 */
+	public function testMigrationDropsColumnsAndIndexesFromTheObjectsTable(): void {
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$schema = $this->createMock(ISchemaWrapper::class);
+
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnMap([['published', true], ['depublished', false]]);
+		$table->method('hasIndex')->willReturnCallback(
+			static fn (string $name): bool => in_array($name, ['objects_published_idx', 'objects_org_published_idx'], true)
+		);
+		$table->expects($this->once())->method('dropColumn')->with('published');
+		$dropped = [];
+		$table->method('dropIndex')->willReturnCallback(
+			static function (string $name) use (&$dropped, $table) {
+				$dropped[] = $name;
+				return $table;
+			}
+		);
+
+		$schema->method('getTableNames')->willReturn(['openregister_objects']);
+		$schema->method('hasTable')->with('openregister_objects')->willReturn(true);
+		$schema->method('getTable')->with('openregister_objects')->willReturn($table);
+
+		$this->logger->expects($this->exactly(3))->method('info');
+
+		$result = $this->migration->changeSchema($output, fn () => $schema, []);
+		$this->assertSame($schema, $result);
+		$this->assertSame(['objects_published_idx', 'objects_org_published_idx'], $dropped);
+	}
 }

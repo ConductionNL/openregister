@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
 final class PdfMetadataSanitizerEdgesTest extends TestCase {
 
 	/**

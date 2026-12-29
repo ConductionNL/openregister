@@ -108,35 +108,57 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function reach(Schema $schema): array {
-		$followers = $this->audience->followers->countFollowers(schemaId: (int)$schema->getId());
+		return [
+			'affectedCallers' => $this->affectedCallers(schema: $schema),
+			'followers' => $this->audience->followers->countFollowers(schemaId: (int)$schema->getId()),
+		];
+	}//end reach()
+
+	/**
+	 * The recorded callers of the schema's routes in the window, or a note that the record is switched off.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed> The affected callers: whether they are recorded, and their count and top callers.
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 */
+	private function affectedCallers(Schema $schema): array {
 		if ($this->audience->callers->isRecording() === false) {
 			return [
-				'affectedCallers' => [
-					'recorded' => false,
-					'message' => 'The caller record is switched off, so callers of this schema are not known; only followers will be told.',
-				],
-				'followers' => $followers,
+				'recorded' => false,
+				'message' => 'The caller record is switched off, so callers of this schema are not known; only followers will be told.',
 			];
 		}
 
 		$window = new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart());
 
 		return [
-			'affectedCallers' => [
-				'recorded' => true,
-				'count' => $this->audience->callers->countCallersOf(window: $window),
-				'top' => array_map(
-					static fn (array $caller): array => [
-						'principal' => $caller['principal'],
-						'calls' => $caller['calls'],
-						'lastSeen' => $caller['lastSeen'],
-					],
-					$this->audience->callers->callersOf(window: $window, limit: self::TOP)
-				),
-			],
-			'followers' => $followers,
+			'recorded' => true,
+			'count' => $this->audience->callers->countCallersOf(window: $window),
+			'top' => $this->topCallers(window: $window),
 		];
-	}//end reach()
+	}//end affectedCallers()
+
+	/**
+	 * The most frequent callers in the window: who, how often and when last.
+	 *
+	 * @param RouteCallWindow $window The schema's route prefixes and the window start.
+	 *
+	 * @return array<int, array{principal: mixed, calls: mixed, lastSeen: mixed}> The top callers.
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 */
+	private function topCallers(RouteCallWindow $window): array {
+		return array_map(
+			static fn (array $caller): array => [
+				'principal' => $caller['principal'],
+				'calls' => $caller['calls'],
+				'lastSeen' => $caller['lastSeen'],
+			],
+			$this->audience->callers->callersOf(window: $window, limit: self::TOP)
+		);
+	}//end topCallers()
 
 	/**
 	 * Queue the notice for an applied, acknowledged breaking change.

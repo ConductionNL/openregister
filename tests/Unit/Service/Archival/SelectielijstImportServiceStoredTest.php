@@ -46,7 +46,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicListRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SelectielijstImportServiceStoredTest extends TestCase {
 

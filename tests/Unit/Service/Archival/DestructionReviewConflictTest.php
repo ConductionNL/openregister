@@ -28,6 +28,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use OCA\OpenRegister\Controller\ArchivalController;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
@@ -39,6 +42,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
@@ -211,7 +215,7 @@ class DestructionReviewConflictTest extends TestCase {
 	public function testAnAcknowledgedDestroyRecordsTheOverriddenConflictsOnTheDecision(): void {
 		$given = $this->reviews->reviewerAnswer(answer: 'destroy', reason: 'Besluit bevat de zaakgegevens zelf', newDate: null, reviewer: 'els');
 
-		$listData = $this->reviews->recordAnswer(listData: $this->listData(), entryUuid: self::CASE_UUID, given: $given, overriddenConflicts: [self::CONFLICT]);
+		$listData = $this->reviews->recordAnswer(listData: $this->listData(), entryUuid: self::CASE_UUID, given: $given, outcome: new AnswerOutcome(overriddenConflicts: [self::CONFLICT]));
 
 		$this->assertCount(1, $listData['decisions']);
 		$this->assertSame([self::CONFLICT], $listData['decisions'][0]['overriddenConflicts']);
@@ -255,10 +259,16 @@ class DestructionReviewConflictTest extends TestCase {
 					schemaMapper: $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock()
 				),
 				decisions: new ArchivalDecisions(
-					destructionService: $this->createMock(DestructionService::class),
-					legalHoldService: $this->createMock(LegalHoldService::class),
-					reviews: $this->reviews,
-					outcomes: $outcomes
+					destruction: new ArchivalDestruction(
+						destructionService: $this->createMock(DestructionService::class),
+						legalHoldService: $this->createMock(LegalHoldService::class)
+					),
+					review: new ArchivalReview(
+						outcomes: new ArchivalReviewOutcomes(
+							reviews: $this->reviews,
+							outcomes: $outcomes
+						)
+					)
 				),
 				nomination: new ArchivalNomination(nominations: $this->createMock(ArchivalNominationService::class), creator: $this->createMock(DestructionListCreator::class))
 			)

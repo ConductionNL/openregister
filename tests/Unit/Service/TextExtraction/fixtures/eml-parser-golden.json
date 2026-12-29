@@ -3,6 +3,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [
                     "john@example.com",
                     "jane@example.com",
@@ -32,6 +33,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [
                     "one@example.com"
@@ -56,6 +58,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [
                     "\"open, quote <q@example.com>\""
                 ],
@@ -80,6 +83,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -105,6 +109,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -254,6 +259,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -279,6 +285,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -305,6 +312,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -331,6 +339,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -357,6 +366,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -383,6 +393,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -418,6 +429,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -443,6 +455,7 @@
         "structure": {
             "headers": {
                 "from": "alice@example.com",
+                "fromName": "Alice",
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -459,7 +472,7 @@
             "attachments": []
         },
         "flat": {
-            "returned": "\"From: alice@example.com\\n\\nBody text.\\r\""
+            "returned": "\"From: Alice <alice@example.com>\\n\\nBody text.\\r\""
         },
         "warnings": [],
         "log": []
@@ -468,6 +481,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -493,6 +507,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [
                     "bob@example.com"
                 ],
@@ -520,6 +535,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -549,6 +565,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -574,6 +591,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -597,6 +615,7 @@
                     "nestedEml": {
                         "headers": {
                             "from": "inner@example.com",
+                            "fromName": null,
                             "to": [],
                             "cc": [],
                             "replyTo": null,
@@ -625,6 +644,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -648,6 +668,7 @@
                     "nestedEml": {
                         "headers": {
                             "from": null,
+                            "fromName": null,
                             "to": [],
                             "cc": [],
                             "replyTo": null,
@@ -671,6 +692,7 @@
                                 "nestedEml": {
                                     "headers": {
                                         "from": null,
+                                        "fromName": null,
                                         "to": [],
                                         "cc": [],
                                         "replyTo": null,
@@ -694,6 +716,7 @@
                                             "nestedEml": {
                                                 "headers": {
                                                     "from": null,
+                                                    "fromName": null,
                                                     "to": [],
                                                     "cc": [],
                                                     "replyTo": null,
@@ -739,6 +762,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,
@@ -773,6 +797,7 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
                 "replyTo": null,

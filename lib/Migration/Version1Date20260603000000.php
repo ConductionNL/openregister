@@ -59,14 +59,7 @@ class Version1Date20260603000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			name: 'bases',
-			typeName: Types::JSON,
-			options: [
-				'notnull' => false,
-				'default' => null,
-			]
-		);
+		$table->addColumn(name: 'bases', typeName: Types::JSON, options: ['notnull' => false, 'default' => null]);
 
 		$output->info('Added bases column to openregister_entity_relations');
 

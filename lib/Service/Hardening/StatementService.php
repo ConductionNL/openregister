@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 
 declare(strict_types=1);
@@ -85,7 +85,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @return array{version: string, title: string, body: string, publishedAt: string, publishedBy: string}|null The statement.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	#[\Override]
 	public function published(): ?array {
@@ -163,7 +163,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the version or the text is missing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	#[\Override]
 	public function publish(StatementPublication $publication): array {
@@ -222,7 +222,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	#[\Override]
 	public function withdraw(): void {
@@ -239,7 +239,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @return array{version: string, acceptedAt: string}|null The acceptance.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	#[\Override]
 	public function acceptanceOf(string $userId): ?array {
@@ -300,7 +300,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @return bool True when the statement must be shown and accepted first.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	#[\Override]
 	public function needsAcceptance(string $userId): bool {
@@ -332,7 +332,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When nothing is published, or the version is not the one in force.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	#[\Override]
 	public function accept(string $userId, string $version): array {
