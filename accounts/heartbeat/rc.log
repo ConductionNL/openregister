@@ -2019,3 +2019,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T18:51:59Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:07:34Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:37:40Z rc-6 end ConductionNL/stackiq#3028 SettingsService else expressions and phpmd baseline entry removed, PR #3637; reviewed keepiq#2999 (approved)
+- 2026-12-29T19:37:40Z rc-6 run-end 36m reason:other: review and conflict claims were all taken by sibling workers, no unclaimed work buildable in the time left stories:ConductionNL/stackiq#3028,ConductionNL/keepiq#2999
