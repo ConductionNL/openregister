@@ -115,7 +115,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 *
 	 * @return int The number of views ended: 0 or 1.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function endIfStale(IShare $view): int {
 		try {
