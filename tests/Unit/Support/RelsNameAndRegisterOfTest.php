@@ -17,8 +17,8 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames;
 use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames::class)]

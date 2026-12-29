@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]

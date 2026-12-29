@@ -23,15 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyCategoryVocabulary;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * An unreadable vocabulary leaves no TOOI categories: a category value is kept as given, without a URI.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport
- * @covers \OCA\OpenRegister\Search\Service\Reporting\TransparencyCategoryVocabulary
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\TransparencyCategoryVocabulary::class)]
 final class TransparencyReportVocabularyUnreadableTest extends TestCase {
 
 	/**
