@@ -55,10 +55,6 @@ class Version1Date20260805000000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_audit_trails') === false) {
@@ -66,17 +62,25 @@ class Version1Date20260805000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable('openregister_audit_trails');
+		$this->addPurgedAt(table: $schema->getTable('openregister_audit_trails'), output: $output);
 
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Add the `purged_at` column and its index, each only when it is missing.
+	 *
+	 * No native type hint on $table: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param \OCP\DB\Schema\ITable|\Doctrine\DBAL\Schema\Table $table  The audit trail table.
+	 * @param IOutput                                              $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addPurgedAt($table, IOutput $output): void {
 		if ($table->hasColumn('purged_at') === false) {
-			$table->addColumn(
-				'purged_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
+			$table->addColumn('purged_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
 			$output->info('Added openregister_audit_trails.purged_at (retention tombstone marker).');
 		}
 
@@ -85,7 +89,5 @@ class Version1Date20260805000000 extends SimpleMigrationStep {
 		if ($table->hasIndex('or_audit_purged_at_idx') === false) {
 			$table->addIndex(['purged_at'], 'or_audit_purged_at_idx');
 		}
-
-		return $schema;
-	}//end changeSchema()
+	}//end addPurgedAt()
 }//end class

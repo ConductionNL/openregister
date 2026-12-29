@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\BackgroundJob;
 
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Container\ContainerInterface;
@@ -126,10 +126,10 @@ class CronFileTextExtractionJob extends TimedJob {
 		$settingsService = $this->container->get(AppSettingsInterface::class);
 
 		/*
-		 * @var TextExtractionService $textExtractor
+		 * @var TextExtractionRunsInterface $textExtractor
 		 */
 
-		$textExtractor = $this->container->get(TextExtractionService::class);
+		$textExtractor = $this->container->get(TextExtractionRunsInterface::class);
 
 		$fileSettings = $this->cronFileSettings(logger: $logger, fileSettings: $settingsService->getFileSettingsOnly());
 		if ($fileSettings === null) {

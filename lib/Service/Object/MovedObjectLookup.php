@@ -95,7 +95,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 			return null;
 		}
 
-		$movedAt = $this->movedAwayAt(uuid: (string)$object->getUuid(), register: (string)$register, schema: (string)$schema);
+		$movedAt = $this->movedAwayAt(uuid: (string)$object->getUuid(), here: self::placeOf(register: $register, schema: $schema));
 		if ($movedAt === null) {
 			return null;
 		}
@@ -129,19 +129,17 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	/**
 	 * When the object moved away from the address, within the window, or null.
 	 *
-	 * @param string $uuid     The object.
-	 * @param string $register The register id of the old address.
-	 * @param string $schema   The schema id of the old address.
+	 * @param string $uuid The object.
+	 * @param string $here The old address, as placeOf() writes it.
 	 *
 	 * @return string|null The move's time (ATOM), or null when it did not move from here this year.
 	 */
-	private function movedAwayAt(string $uuid, string $register, string $schema): ?string {
+	private function movedAwayAt(string $uuid, string $here): ?string {
 		$since = DateTimeImmutable::createFromInterface($this->time->now())->sub(new DateInterval(self::WINDOW));
 		$entries = $this->trail->findObjectActions(
 			objectUuid: $uuid,
 			options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)
 		);
-		$here = self::placeOf(register: $register, schema: $schema);
 		foreach ($entries as $entry) {
 			$created = $entry->getCreated();
 			if (self::isSince(created: $created, since: $since) === false) {

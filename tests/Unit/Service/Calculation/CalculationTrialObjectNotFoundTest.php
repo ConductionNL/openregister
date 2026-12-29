@@ -14,7 +14,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
@@ -49,7 +48,7 @@ final class CalculationTrialObjectNotFoundTest extends TestCase {
 			}
 		);
 
-		return new CalculationTrialService(new CalculationAnnotationValidator(), $evaluator, $this->createStub(CalculationPayloadBuilder::class));
+		return new CalculationTrialService($evaluator, $this->createStub(CalculationPayloadBuilder::class));
 	}
 
 	/**

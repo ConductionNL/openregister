@@ -28,7 +28,7 @@ use ZBateson\MailMimeParser\MailMimeParser;
  *     error path; parse(File) is exercised via integration tests)
  *   - PII sanitisation static helper (ADR-005)
  *
- * @spec openspec/changes/text-extraction-eml/specs/text-extraction-eml/spec.md
+ * @spec openspec/specs/text-extraction-eml/spec.md
  */
 class EmlParserTest extends TestCase {
 
