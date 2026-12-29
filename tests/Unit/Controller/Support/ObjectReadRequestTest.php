@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * Pins what a batched list read sees as its request: its own parameters,
  * method, path and URI (those of its GET), and the batch's caller.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class ObjectReadRequestTest extends TestCase {
 

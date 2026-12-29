@@ -38,7 +38,6 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Search\Service\MapMarkerSource;
 use OCA\OpenRegister\Search\Service\MapsOverviewService;
@@ -92,7 +91,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$this->createMock(ObjectService::class),
-				new GeoFeatureCollectionBuilder(),
 				$registry
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -131,7 +129,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$this->createMock(ObjectService::class),
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -162,7 +159,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$this->createMock(ObjectService::class),
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -185,7 +181,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$this->createMock(ObjectService::class),
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -206,7 +201,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$this->createMock(ObjectService::class),
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession(null),
@@ -253,7 +247,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$objectService,
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -301,7 +294,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$objectService,
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -353,7 +345,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$objectService,
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -391,7 +382,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$objectService,
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession(null),
@@ -428,7 +418,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$objectService,
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('root'),
@@ -461,7 +450,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$objectService,
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),
@@ -491,7 +479,6 @@ class MapsOverviewServiceTest extends TestCase {
 		$service = new MapsOverviewService(
 			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
 				$this->createMock(ObjectService::class),
-				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
 			userSession: $this->buildUserSession('alice'),

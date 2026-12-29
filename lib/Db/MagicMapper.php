@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
+use OCA\OpenRegister\Db\MagicMapper\SchemaConfigurationEntry;
 use InvalidArgumentException;
 use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
@@ -941,23 +942,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * configuration `_search` also stems with on PostgreSQL
 	 * (search-dutch-language-quality).
 	 *
-	 * @return OrganisationBoundaryRules The organisation boundary rules the handler was given.
+	 * @return OrganisationBoundaryRules The organisation boundary rules the handler created.
 	 */
 	private function initializeSearchHandler(): OrganisationBoundaryRules {
 		$this->initializeTableHandler();
-		$access = $this->searchAccess();
-		$rules  = new OrganisationBoundaryRules(access: $access);
-
-		$this->organisationBoundary = $rules;
 		$this->searchHandler        = new MagicSearchHandler(
 			core: $this->searchCore(),
-			access: $access,
+			access: $this->searchAccess(),
 			columns: $this->searchColumns(),
-			settings: $this->searchSettings(),
-			organisationBoundary: $rules
+			settings: $this->searchSettings()
 		);
+		$this->organisationBoundary = $this->searchHandler->getOrganisationBoundary();
 
-		return $rules;
+		return $this->organisationBoundary;
 	}//end initializeSearchHandler()
 
 	/**
@@ -1403,6 +1400,24 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return $sql.$this->columnSql()->check(type: (string)$definition['type'], name: (string)$definition['name']);
 	}//end buildAddColumnSql()
+
+	/**
+	 * Whether a table exists, answered from SQLite's own catalogue; null elsewhere.
+	 *
+	 * @param string $fullTableName The table name with its prefix.
+	 *
+	 * @return bool|null The answer on SQLite, null on other databases.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	#[\Override]
+	public function sqliteTableExists(string $fullTableName): ?bool {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === false) {
+			return null;
+		}
+
+		return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
+	}//end sqliteTableExists()
 
 	/**
 	 * The DEFAULT (and NOT NULL) tail of an ADD COLUMN statement, empty without a default.
@@ -3838,7 +3853,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return array Associative array of sanitized_column_name => original_property_name.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaConfigurationEntry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function collectAllPropertyColumns(array $registerSchemaPairs): array {
 		$allColumns = [];
@@ -3857,12 +3872,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return array Associative array of sanitized_column_name => original_property_name.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaConfigurationEntry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function pairPropertyColumns(array $pair): array {
 		$columns = [];
 		foreach ($this->schemaProperties(pair: $pair) as $propertyName => $propertyConfig) {
-			if (MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
+			if (SchemaConfigurationEntry::is(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
 				$columns += [$this->sanitizeColumnName(name: $propertyName) => $propertyName];
 			}
 		}
@@ -3905,7 +3920,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaConfigurationEntry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function unionTextColumns(array $registerSchemaPairs): array {
 		$isText = [];
@@ -3935,7 +3950,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		return array_filter(
 			$properties,
 			static fn ($config, $name): bool => is_array($config) === true
-				&& MagicSchemaColumns::isConfigurationEntry(name: $name, config: $config) === false,
+				&& SchemaConfigurationEntry::is(name: $name, config: $config) === false,
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end unionPropertyConfigs()
@@ -8021,13 +8036,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @throws \OCP\DB\Exception If a database error occurs.
 	 */
 	private function getLiveMagicTables(): array {
-		if ($this->requestMemo()->liveMagicTables !== null) {
-			return $this->requestMemo()->liveMagicTables;
+		$memo = $this->requestMemo();
+		if ($memo->liveMagicTables === null) {
+			$memo->liveMagicTables = $this->loadLiveMagicTables();
 		}
 
-		$this->requestMemo()->liveMagicTables = $this->loadLiveMagicTables();
-
-		return $this->requestMemo()->liveMagicTables;
+		return $memo->liveMagicTables;
 	}//end getLiveMagicTables()
 
 	/**
@@ -12313,7 +12327,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param string $columnName The column name (e.g., '_mail', '_contacts')
 	 * @param string $entityId The entity ID to search for
 	 *
-	 * @return array Array of ObjectEntity objects
+	 * @return array<int, ObjectEntity> Array of ObjectEntity objects
 	 */
 	#[\Override]
 	public function findByLinkedEntity(Schema $schema, string $columnName, string $entityId): array {

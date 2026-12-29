@@ -114,7 +114,7 @@ final class OoxmlCommonParts {
 
 			$count += $this->surgery->scrubElements(dom: $dom, fields: $fields);
 			if ($name === 'docProps/core.xml') {
-				$count += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
+				$count += $this->surgery->maskElements(part: new FieldsInPart(dom: $dom, fields: self::DESCRIPTIVE_FIELDS), mask: $mask);
 			}
 
 			$package->putDom(name: $name, dom: $dom);

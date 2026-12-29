@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use JsonException;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -84,9 +85,8 @@ class MigrationDataTest extends TestCase {
 	 * @param list<string> $keys Its top-level keys, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider migrationFiles
 	 */
+	#[DataProvider('migrationFiles')]
 	public function testEachMigrationFileHoldsItsTables(string $name, array $keys): void {
 		$data = (new MigrationData())->read(file: dirname(__DIR__, 3) . '/lib/Migration/' . $name);
 
