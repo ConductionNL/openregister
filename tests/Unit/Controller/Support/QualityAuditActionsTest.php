@@ -26,6 +26,9 @@ use PHPUnit\Framework\TestCase;
  * for an audit run now, each done as the acting user (or no user).
  *
  * @spec openspec/specs/data-quality-scoring/spec.md
+ *
+ * @covers \OCA\OpenRegister\Controller\Support\QualityAuditActions
+ * @uses   \OCA\OpenRegister\Service\Quality\QualityAuditRefusedException
  */
 final class QualityAuditActionsTest extends TestCase {
 
