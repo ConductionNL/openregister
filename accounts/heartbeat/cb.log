@@ -1146,7 +1146,25 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T19:58:39Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:26:43Z cb-4 end integriq#5872 PR 5894; integriq#5160 slice PR 5895; keepiq#2952 accepted/approved; shillinq#4842 accepted
 - 2026-12-29T20:06:22Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:37:14Z cb-5 end ConductionNL/learniq#4200 import dialog refreshes the conflict queue (d9f8775); launchpad#4672 slices PR #5194, #5195, #5196, #5198
+- 2026-12-29T20:37:14Z cb-5 run-end 33m reason:other: slice claims against the state branch timed out repeatedly and most remaining launchpad classes are already covered stories:ConductionNL/learniq#4154,ConductionNL/launchpad#4672
 2026-12-29T20:13:40Z cb-6 start
 - pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL
 2026-12-29T20:22:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:38:43Z cb-4 end integriq#5872 PR 5894 open; integriq#5160 slices PR 5895 5896; reviews: portaliq#5610 FIXED, openregister#21191 CHANGES; openregister#21794 review post refused by safety check, unclaimed
+- 2026-12-29T20:38:43Z cb-4 run-end 43m reason:other: time used stories:ConductionNL/integriq#5872,ConductionNL/integriq#5160,ConductionNL/keepiq#2952
 2026-12-29T20:27:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:38:13Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:45:04Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:10:22Z cb-2 end ConductionNL/launchpad#4672 five coverage slices (PRs #5202 #5203 #5204 #5207 #5209) into feature/test-coverage
+- 2026-12-29T21:10:22Z cb-2 run-end 33m reason:other: review queue empty, no priority PR of mine needed action, four of my approved PRs and one handed-back PR (cb-5's) wait on others; coverage stream slices worked until the time was used stories:ConductionNL/launchpad#4672
+2026-12-29T20:55:59Z cb-7 end ConductionNL/openregister#21663 objectDetail is a declarative detail page on feature/21663/object-detail-declarative (c681f573), compared on the stack; no PR yet, integration tabs moved to the sidebar and e2e specs need repointing
+2026-12-29T20:55:59Z cb-7 review ConductionNL/thematiq#4146 APPROVE; planninq#1926 post refused (unclaimed), versioniq#1426 already fixed and accepted (unclaimed)
+- 2026-12-29T20:55:59Z cb-7 run-end 38m reason:other: review queue claimed by siblings, story progress recorded stories:ConductionNL/openregister#21663
+- 2026-12-29T20:49:43Z cb-6 end ConductionNL/launchpad#5199 promotion gates fixed; FIXED launchpad#4920; approved shillinq#4775, dossiq#10800, portaliq#5910; openregister#21663 progress
+- 2026-12-29T20:49:43Z cb-6 run-end 38m reason:other: review queue left only PRs claimed by siblings and the remaining story half needs a stack and webpack build stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4810
+- 2026-12-29T21:06:56Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:07:12Z cb-8 end ConductionNL/stackiq#3641 reviews learniq#4212 approve, humaniq#2104 fixed, portaliq#5898 approve, stackiq#3584 approve; red-main fix stackiq#3642; coverage PRs learniq#4217 #4219 #4220
+- 2026-12-29T21:07:12Z cb-8 run-end 41m reason:other: time used, reviews then red-main fix then coverage slices stories:ConductionNL/stackiq#3641,ConductionNL/learniq#3614
