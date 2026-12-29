@@ -330,3 +330,6 @@
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T03:56:04Z cc-1 end ConductionNL/learniq#3614 slice enrolment deadline test, PR learniq#4044
 - 2026-12-29T03:56:04Z cc-1 run-end 30m reason:other: reviews all claimed by siblings, one coverage slice built; stories:ConductionNL/learniq#3614
+2026-12-29T12:40:00Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:13:17Z cc-1 end ConductionNL/portaliq#5801 settings-change Playwright test pushed to portaliq#5819, story set in-review; reviews approved: buildiq#2866, opencatalogi#4118, openregister#21562; slice of buildiq#2605 in buildiq#2868
+- 2026-12-29T13:13:17Z cc-1 run-end 45m reason:other: review queue held by siblings after three reviews, one story finished, one slice opened; stories:ConductionNL/portaliq#5801,ConductionNL/buildiq#2605
