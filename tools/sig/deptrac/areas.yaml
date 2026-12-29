@@ -8636,6 +8636,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Anonymisation/PersonRegisterRun[.]php$'
         - type: directory
+          value: 'lib/Service/Anonymisation/PersonRegisterSettings[.]php$'
+        - type: directory
           value: 'lib/Service/Anonymisation/RedactionIrreversibilityVerifier[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/RedactionLeakRoute[.]php$'

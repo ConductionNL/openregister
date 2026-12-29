@@ -4329,6 +4329,7 @@ components:
       - ".*/lib/Service/Anonymisation/PersonCapacity[.]php"
       - ".*/lib/Service/Anonymisation/PersonRegisterMatcher[.]php"
       - ".*/lib/Service/Anonymisation/PersonRegisterRun[.]php"
+      - ".*/lib/Service/Anonymisation/PersonRegisterSettings[.]php"
       - ".*/lib/Service/Anonymisation/RedactionIrreversibilityVerifier[.]php"
       - ".*/lib/Service/Anonymisation/RedactionLeakRoute[.]php"
       - ".*/lib/Service/Anonymisation/RedactionOutputMode[.]php"
