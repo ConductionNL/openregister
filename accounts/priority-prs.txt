@@ -1,5 +1,6 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/openregister#21530  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/hermiq#2989  # stream PR with the last gate-122 findings of promotion hermiq#2911 (Ruben 29 Dec: promote all refactoring)
 ConductionNL/openregister#17318  # 17178 computed metrics (approval dismissed)
 ConductionNL/openregister#21335  # 17163 conditions and row lists (replaces draft #17204, ready 29 Dec)
