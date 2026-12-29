@@ -548,3 +548,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T21:11:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:29:35Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:43:06Z ag-2 end ConductionNL/openregister#20950 PR #21830 opened (spec scenario plus @spec tag)
+- 2026-12-29T21:43:06Z ag-2 run-end 23m reason:other: auto mode refused the review post on openregister#19384 (claim released, merge of main not pushed); one small story built; PR 21830 stories:ConductionNL/openregister#20950
