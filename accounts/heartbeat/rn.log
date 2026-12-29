@@ -1448,3 +1448,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T10:25:07Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:33:51Z rn-4 end ConductionNL/shillinq#4283 template + account-type stamp pushed, blocked on openregister#21480 (PR for #21478); shillinq#4979 slice PR; reviews approved: opencatalogi#4112, #4115, openregister#21476, dossiq#10949, buildiq#2849; portaliq#5819 review post refused by auto mode, unclaimed
 - 2026-12-29T10:33:51Z rn-4 run-end 45m reason:other: review post of portaliq#5819 refused by the safety check (unclaimed), time used stories:ConductionNL/shillinq#4283,ConductionNL/openregister#21478,ConductionNL/shillinq#4222
+2026-12-29T10:34:27Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:56:30Z rn-1 run-end 28m reason:tool-limit: state-branch push (st-push.sh) timed out after 900s, so review claim of openregister#21386 failed; hydra#982 red is runner startup failure (jobs have no steps/logs) stories:none
