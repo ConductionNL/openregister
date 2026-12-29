@@ -1114,8 +1114,26 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:02:37Z jc-2 end ConductionNL/portaliq#5083 slices configuration-initialization (PR 5861), admin-ui (PR 5862); reviewed openregister#21580, launchpad#5134, launchpad#5136, buildiq#2870, openregister#21594, stackiq#3604 (all approved)
 - 2026-12-29T14:02:37Z jc-2 run-end 37m reason:other: review queue empty except PRs too large for the time left (integriq#5865, openregister#21584 about 800 to 900 lines) stories:ConductionNL/portaliq#5083
 - 2026-12-29T13:44:14Z jc-7 end ConductionNL/shillinq#4283 parity golden for the old balance sheet pushed (dac1e74e), sign still waits on openregister#21480; reviews: planninq#1970 APPROVE, dossiq#10976 APPROVE, portaliq#5779 FIXED (three specs not run by check:specs); dossiq#10949 review refused by auto mode, unclaimed with a progress comment; reran openregister#17246 gates (green)
+- 2026-12-29T13:44:14Z jc-7 run-end 36m reason:other: review queue contested and the run's time used stories:ConductionNL/shillinq#4283,ConductionNL/launchpad#5117
+2026-12-29T13:47:05Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:25:09Z jc-4 end ConductionNL/openregister#21587 two slices up: HtmlReportWriter (#21617), ReportSectionQuery (#21621); reviews: larpinq#1658, dossiq#10981, dossiq#10976, planninq#1971, learniq#4118 approved, integriq#5865 fixed+handed back
+- 2026-12-29T14:25:09Z jc-4 run-end 39m reason:other: review queue emptied by siblings, ended after two coverage slices stories:ConductionNL/openregister#21587,ConductionNL/portaliq#5229
 - 2026-12-29T13:44:14Z jc-7 run-end 38m reason:other: every review claim in the last three lists lost to sibling workers, assigned stories blocked or too big for the minutes left stories:ConductionNL/shillinq#4283,ConductionNL/launchpad#5117
 2026-12-29T14:00:58Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:45:52Z jc-6 end ConductionNL/openregister#16959 six refactoring slices (PRs 21619, 21622, 21627, 21629, 21633, 21637, 21644) and five reviews
+- 2026-12-29T14:45:52Z jc-6 run-end 46m reason:other: 45 minutes used; reviews (4 approved, 1 fixed) and seven refactoring slice PRs; review queue otherwise saturated by siblings stories:ConductionNL/openregister#16959
 - 2026-12-29T14:04:55Z jc-2 run-end 42m reason:other: review queue empty after integriq#5865 and stackiq#3604 reviews (supersedes the earlier run-end line) stories:ConductionNL/portaliq#5083
 2026-12-29T14:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:48:36Z jc-7 end ConductionNL/thematiq#4061 password-toggle text button built then reverted (board keeps the eye icon, needs aria-label); 8 reviews approved
+- 2026-12-29T14:48:36Z jc-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/thematiq#4061,ConductionNL/filinq#3424,ConductionNL/versioniq#1500,ConductionNL/learniq#4110,ConductionNL/stackiq#3608,ConductionNL/openregister#21616,ConductionNL/decidiq#3540,ConductionNL/openregister#21625,ConductionNL/larpinq#1598
 2026-12-29T14:15:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:48:34Z jc-8 end ConductionNL/integriq#5773 sync for followed objects moved onto a deferred job (head 28eb0ed2); approved learniq#4111
+- 2026-12-29T14:48:34Z jc-8 run-end 45m reason:other: 45 minutes used, story continues next run stories:ConductionNL/integriq#5773,ConductionNL/learniq#4111
+2026-12-29T14:25:17Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:44:40Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:53:23Z jc-3 end ConductionNL/openregister#17246 reviewed, APPROVE posted
+- 2026-12-29T14:53:23Z jc-3 run-end 17m reason:other: auto mode refused a git fetch/merge needed to resolve conflict PRs (openregister#16621); remaining queue is all conflicts stories:ConductionNL/openregister#17246
+2026-12-29T14:45:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
