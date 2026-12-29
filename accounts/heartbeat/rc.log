@@ -1988,3 +1988,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T09:02:34Z rc-1 end ConductionNL/stackiq#3284 phpmd fix pushed to feature/refactoring; openregister#20360 slices #21430 #21433 #21437 #21439
 - 2026-12-29T09:02:34Z rc-1 run-end 34m reason:other: review post refused by safety check (stackiq#3094 promotion review not posted, claim released); stories:ConductionNL/stackiq#3284,ConductionNL/openregister#20360,ConductionNL/humaniq#2033,ConductionNL/filinq#3410
 2026-12-29T09:10:34Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:13:43Z rc-2 end ConductionNL/hermiq#2605 slices: PRs 2987 2988 2989 2990 2992 2994 2995 into feature/refactoring; openregister#21436 (migration check, promotion 16482); reviewed openregister#21429, hermiq#2991
+- 2026-12-29T09:13:43Z rc-2 run-end 40m reason:other: review queue empty or held by siblings, no further free slice that fit stories:ConductionNL/hermiq#2605,ConductionNL/openregister#16482
