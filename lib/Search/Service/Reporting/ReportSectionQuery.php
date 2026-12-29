@@ -85,7 +85,7 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
-		$this->refuseUncountable(source: $source, section: $section);
+		(new ReportInstanceRoute())->runner(instance: $this->instance, source: $source)?->assertCountable(source: $source, section: $section);
 		if ($source->statusField !== null) {
 			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
 		}
@@ -102,37 +102,6 @@ class ReportSectionQuery {
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
-
-	/**
-	 * Refuse an instance-wide section that asks for more than a count; any other section passes.
-	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the section is instance-wide and cannot be counted, or no runner is wired.
-	 */
-	private function refuseUncountable(ReportSectionSource $source, array $section): void {
-		if ($source->instance === true) {
-			$this->instanceObjects()->assertCountable(source: $source, section: $section);
-		}
-	}//end refuseUncountable()
-
-	/**
-	 * The instance-wide runner; refused when it is not wired.
-	 *
-	 * @return ReportInstanceObjects
-	 *
-	 * @throws InvalidArgumentException When no instance-wide runner is wired.
-	 */
-	private function instanceObjects(): ReportInstanceObjects {
-		if ($this->instance === null) {
-			throw new InvalidArgumentException('A report section with `scope: instance` is not available here');
-		}
-
-		return $this->instance;
-	}//end instanceObjects()
 
 	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
@@ -575,11 +544,10 @@ class ReportSectionQuery {
 	 * @return array<string, mixed> The runner's envelope.
 	 */
 	private function run(ReportSectionSource $source, AggregationQuery $query): array {
-		if ($source->instance === true) {
-			return $this->instanceObjects()->run(query: $query);
-		}
+		$instance = (new ReportInstanceRoute())->runner(instance: $this->instance, source: $source);
 
-		return $this->services->runner->runAdhocByRef(registerRef: $source->register, schemaRef: $source->schema, query: $query);
+		return $instance?->run(query: $query)
+			?? $this->services->runner->runAdhocByRef(registerRef: $source->register, schemaRef: $source->schema, query: $query);
 	}//end run()
 
 	/**
