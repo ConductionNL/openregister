@@ -102,6 +102,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -205,6 +208,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -312,6 +318,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -505,6 +514,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -611,6 +623,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -687,6 +702,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -750,6 +768,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -832,6 +853,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -895,6 +919,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -965,6 +992,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -1079,6 +1109,9 @@
             "audit": {
                 "readEventsVisibleTo": [],
                 "administrativeRetention": "P10Y"
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []

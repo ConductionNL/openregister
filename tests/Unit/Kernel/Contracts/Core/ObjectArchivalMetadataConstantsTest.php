@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
 use OCA\OpenRegister\Service\TmloService;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The port's constant is a literal, equal to today's value of the service constant, and the service answers the port.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ObjectArchivalMetadataConstantsTest extends TestCase {
 
 	/**

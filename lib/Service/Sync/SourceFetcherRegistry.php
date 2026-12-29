@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * protocol.
  *
  * @spec openspec/specs/data-sync-harvesting/spec.md
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 
@@ -95,7 +95,7 @@ class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 	 *
 	 * @return bool True when registered, false when refused
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function register(SourceFetcherInterface $fetcher, ?string $appId = null): bool {
 		$type = $fetcher->getType();
@@ -154,7 +154,7 @@ class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 	 *
 	 * @return list<array{type: string, displayName: string, application: string, configSchema: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function types(): array {

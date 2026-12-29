@@ -34,22 +34,23 @@ use OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\InMemoryTimerStore;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\SeedFlowTimerRegister
- * @covers \OCA\OpenRegister\Repair\CheckFlowTimerInvariants
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @uses \OCA\OpenRegister\Db\IdCursor
- * @uses \OCA\OpenRegister\Repair\AppRegisterDescriptor
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- * @uses \OCA\OpenRegister\Repair\DescriptorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedFlowTimerRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\CheckFlowTimerInvariants::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AppRegisterDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\FlowTimerTables::class)]
 class FlowTimerRepairStepsTest extends TestCase {
 
 	public function testTheSeedImportsTheDecodedDescriptorWithoutForce(): void {
