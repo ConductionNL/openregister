@@ -90,6 +90,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow
 - **WHEN** a draft adding a step, an edge and a config key is published
 - **THEN** the change MUST be classified MINOR
+- @e2e exclude a graph comparison with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowGraphDiffTest::testAddingIsMinor (a new step, a new edge and a new config key on a surviving step give MINOR; seen red with added steps counted as removed)
 
 #### Scenario: An identical republish is minor, not a refusal
 
