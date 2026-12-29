@@ -7343,8 +7343,6 @@ Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Service/Retention/ExpiryRequest.php,,Service,,,,,Compliance
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
-Controller/Support/IntegrationProviderCalls.php,,Controller,,,,,Integrations
-Controller/Support/ObjectIntegrationGuard.php,,Controller,,,,,Integrations
 Service/Form/ConditionOperatorComparer.php,,Service,,,,,Processes
 Service/Import/MatchKey.php,,Service,,,,,Configuration
 Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
