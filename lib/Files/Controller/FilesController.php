@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Files\Controller\Support\FileActionTarget;
 use OCA\OpenRegister\Files\Controller\Support\FileGuards;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectRoute;
+use OCA\OpenRegister\Files\Controller\Support\FileStore;
 use OCA\OpenRegister\Files\Controller\Support\FileTransfer;
 use OCA\OpenRegister\Files\Controller\Support\FilesControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -233,21 +234,31 @@ class FilesController extends Controller {
 	) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->rootFolder = $services->store->rootFolder;
+		$this->adoptStore(store: $services->store);
 		$this->userManager = $services->platform->userManager;
 		$this->eventDispatcher = $services->platform->eventDispatcher;
-		$this->fileMapper = $services->store->fileMapper;
-		$this->urlFileSource = $services->store->urlFileSource;
 		$this->guards = $services->guards;
 		$this->userSession = $services->platform->userSession;
 		$this->l10n = $services->platform->l10n;
 		$this->officeSessionService = $services->editing->officeSessionService;
 		$this->attachNodeHandler = $services->editing->attachNodeHandler;
-
-		// Store dependencies for use in controller methods.
-		$this->fileService = $services->store->fileService;
-		$this->objectService = $services->store->objectService;
 	}//end __construct()
+
+	/**
+	 * Take the file store this controller works with: the root folder, the file mapper,
+	 * the URL file source and the file and object services.
+	 *
+	 * @param FileStore $store The file store.
+	 *
+	 * @return void
+	 */
+	private function adoptStore(FileStore $store): void {
+		$this->rootFolder    = $store->rootFolder;
+		$this->fileMapper    = $store->fileMapper;
+		$this->urlFileSource = $store->urlFileSource;
+		$this->fileService   = $store->fileService;
+		$this->objectService = $store->objectService;
+	}//end adoptStore()
 
 	/**
 	 * Check whether the current request comes from an unauthenticated (anonymous) caller.

@@ -305,11 +305,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
 		$this->settings = ($settings ?? new MagicSearchSettings());
-		$this->termParser = SearchGrammar::termParser();
+		$this->buildHelpers();
+	}//end __construct()
+
+	/**
+	 * Build the stateless helpers every search uses: the term parser and compiler,
+	 * the metadata column roles and the nested path filter.
+	 *
+	 * @return void
+	 */
+	private function buildHelpers(): void {
+		$this->termParser   = SearchGrammar::termParser();
 		$this->termCompiler = SearchGrammar::termCompiler();
 		$this->columnRoles  = new MagicMetadataColumn();
 		$this->nestedPaths  = new NestedPathFilter();
-	}//end __construct()
+	}//end buildHelpers()
 
 	/**
 	 * Check if PostgreSQL pg_trgm extension is available for fuzzy search.
