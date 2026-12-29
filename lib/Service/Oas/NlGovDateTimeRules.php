@@ -152,32 +152,54 @@ final class NlGovDateTimeRules {
 	private function checkFormat(array $schema, string $path): void {
 		$format = $schema['format'];
 		if (isset(self::RFC_FORMATS[$format]) === false) {
-			if (in_array(strtolower(str_replace(['-', '_'], '', $format)), self::OTHER_DATE_FORMATS, true) === true) {
-				$this->findings->add(
-					ruleId: '/core/date-time/format',
-					path: $path.'.format',
-					message: sprintf('The format "%s" is not an RFC 3339 format (date, date-time or time).', $format)
-				);
-			}
-
+			$this->checkOtherDateFormat(format: $format, path: $path);
 			return;
 		}
 
-		$type = ($schema['type'] ?? 'string');
-		if (in_array('string', (array)$type, true) === false) {
-			$this->findings->add(
-				ruleId: '/core/date-time/format',
-				path: $path.'.type',
-				message: sprintf('The format "%s" is declared on type "%s", not on a string.', $format, implode('|', (array)$type))
-			);
-		}
-
+		$this->checkStringType(schema: $schema, path: $path);
 		foreach (['example', 'default'] as $key) {
 			if (is_string($schema[$key] ?? null) === true) {
 				$this->checkValue(format: $format, value: $schema[$key], path: $path.'.'.$key);
 			}
 		}
 	}//end checkFormat()
+
+	/**
+	 * A finding for a date format that is not one of RFC 3339's; other formats pass.
+	 *
+	 * @param string $format The declared format.
+	 * @param string $path   The schema's path.
+	 *
+	 * @return void
+	 */
+	private function checkOtherDateFormat(string $format, string $path): void {
+		if (in_array(strtolower(str_replace(['-', '_'], '', $format)), self::OTHER_DATE_FORMATS, true) === true) {
+			$this->findings->add(
+				ruleId: '/core/date-time/format',
+				path: $path.'.format',
+				message: sprintf('The format "%s" is not an RFC 3339 format (date, date-time or time).', $format)
+			);
+		}
+	}//end checkOtherDateFormat()
+
+	/**
+	 * A finding for an RFC 3339 format declared on a type that is not a string.
+	 *
+	 * @param array<string, mixed> $schema The schema, which declares a format.
+	 * @param string               $path   The schema's path.
+	 *
+	 * @return void
+	 */
+	private function checkStringType(array $schema, string $path): void {
+		$type = ($schema['type'] ?? 'string');
+		if (in_array('string', (array)$type, true) === false) {
+			$this->findings->add(
+				ruleId: '/core/date-time/format',
+				path: $path.'.type',
+				message: sprintf('The format "%s" is declared on type "%s", not on a string.', $schema['format'], implode('|', (array)$type))
+			);
+		}
+	}//end checkStringType()
 
 	/**
 	 * Check one example or default against its RFC 3339 format.

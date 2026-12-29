@@ -87,7 +87,7 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 		}
 
 		$this->writer->write(
-			rows: [$this->row(schema: $event->getNewSchema(), before: $before, after: $after)],
+			rows: [$this->row(schema: $event->getNewSchema(), change: ['old' => $before, 'new' => $after])],
 			failure: '[SchemaAuthorizationAuditListener] Could not record an authorisation change; the schema itself was saved'
 		);
 	}//end handle()
@@ -95,13 +95,33 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	/**
 	 * The audit row: the actor, the schema and the rules before and after.
 	 *
-	 * @param Schema               $schema The schema as saved.
-	 * @param array<string, mixed> $before The rules before the save.
-	 * @param array<string, mixed> $after  The rules after the save.
+	 * @param Schema                                                     $schema The schema as saved.
+	 * @param array{old: array<string, mixed>, new: array<string, mixed>} $change The rules before and after the save.
 	 *
 	 * @return AuditTrail The row.
 	 */
-	private function row(Schema $schema, array $before, array $after): AuditTrail {
+	private function row(Schema $schema, array $change): AuditTrail {
+		$row = $this->actorRow();
+		$row->setSchema($schema->getId());
+		$row->setSchemaUuid($schema->getUuid());
+		$row->setChanged(
+			[
+				'schema' => ($schema->getSlug() ?? $schema->getTitle()),
+				'authorization' => $change,
+			]
+		);
+
+		return $row;
+	}//end row()
+
+	/**
+	 * A new audit row with its id, action, actor and moment: the session user, or the system.
+	 *
+	 * @return AuditTrail The row, without the schema and the change.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the library's named constructor.
+	 */
+	private function actorRow(): AuditTrail {
 		$user = $this->userSession->getUser();
 
 		$row = new AuditTrail();
@@ -109,18 +129,10 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 		$row->setAction(self::ACTION);
 		$row->setUser($user?->getUID() ?? 'system');
 		$row->setUserName($user?->getDisplayName() ?? 'System');
-		$row->setSchema($schema->getId());
-		$row->setSchemaUuid($schema->getUuid());
-		$row->setChanged(
-			[
-				'schema' => ($schema->getSlug() ?? $schema->getTitle()),
-				'authorization' => ['old' => $before, 'new' => $after],
-			]
-		);
 		$row->setCreated(new DateTime());
 
 		return $row;
-	}//end row()
+	}//end actorRow()
 
 	/**
 	 * A key-order-independent form of a rules block, so a re-ordered save is not a change.

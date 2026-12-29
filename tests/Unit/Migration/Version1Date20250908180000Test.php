@@ -38,8 +38,17 @@ class Version1Date20250908180000Test extends TestCase {
 			['ALTER TABLE `oc_openregister_objects` MODIFY COLUMN `updated` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
 			$sent
 		);
-		$this->assertSame('✅ Updated column now auto-updates on row modifications', $lines[1]);
-		$this->assertCount(6, $lines);
+		$this->assertSame(
+			[
+				'🔧 Modifying updated column to auto-update on row changes...',
+				'✅ Updated column now auto-updates on row modifications',
+				'🎯 This enables precise create vs update tracking:',
+				'   • created = updated → Object was just created (INSERT)',
+				'   • created ≠ updated → Object was updated (UPDATE)',
+				'🚀 Bulk imports can now distinguish creates vs updates per-object!',
+			],
+			$lines
+		);
 	}
 
 	public function testAPlatformThatRefusesItIsReportedNotThrown(): void {
@@ -49,8 +58,15 @@ class Version1Date20250908180000Test extends TestCase {
 
 		$lines = $this->runModify($connection);
 
-		$this->assertSame('❌ Failed to modify updated column: syntax error at or near "MODIFY"', $lines[1]);
-		$this->assertCount(4, $lines);
+		$this->assertSame(
+			[
+				'🔧 Modifying updated column to auto-update on row changes...',
+				'❌ Failed to modify updated column: syntax error at or near "MODIFY"',
+				'⚠️  This may prevent precise create/update tracking',
+				'💡 Manual SQL fix: See migration docs for ALTER TABLE command',
+			],
+			$lines
+		);
 	}
 
 	/**

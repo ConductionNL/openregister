@@ -77,6 +77,23 @@ class EmlParserBytesTest extends TestCase {
 		$this->assertSame([], $structure->attachments);
 	}//end testRawBytesYieldTheReplyThreadingHeaders()
 
+	public function testAnEncodedWordFromKeepsTheDecodedNameOnTheFlatPath(): void {
+		$eml = "From: =?utf-8?B?QnVyZ2VtZWVzdGVyIERlIFZyaWVz?= <burg@gemeente.nl>\r\nSubject: hello\r\n\r\nbody\r\n";
+
+		$structure = $this->parser->parseBytes(bytes: $eml);
+
+		$this->assertSame('burg@gemeente.nl', $structure->headers['from']);
+		$this->assertSame('Burgemeester De Vries', $structure->headers['fromName']);
+		$this->assertStringStartsWith("From: Burgemeester De Vries <burg@gemeente.nl>\n", $this->parser->flatten(structure: $structure));
+	}//end testAnEncodedWordFromKeepsTheDecodedNameOnTheFlatPath()
+
+	public function testAFromWithoutANameStaysTheBareAddress(): void {
+		$structure = $this->parser->parseBytes(bytes: "From: ann@example.org\r\nSubject: hello\r\n\r\nbody\r\n");
+
+		$this->assertNull($structure->headers['fromName']);
+		$this->assertStringStartsWith("From: ann@example.org\n", $this->parser->flatten(structure: $structure));
+	}//end testAFromWithoutANameStaysTheBareAddress()
+
 	public function testReferencesWithoutAnyBracketedIdAndNoInReplyToAreEmpty(): void {
 		$eml = "From: ann@example.org\r\nSubject: hello\r\nReferences: not-an-id\r\n\r\nbody\r\n";
 

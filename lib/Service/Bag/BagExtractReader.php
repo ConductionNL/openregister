@@ -41,34 +41,12 @@ use InvalidArgumentException;
 final class BagExtractReader {
 
 	/**
-	 * The schema property each accepted column name fills.
+	 * The schema property each accepted column name fills, read once from
+	 * bag-extract-columns.json as the `columns` table.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, array<string, string>>|null
 	 */
-	private const COLUMNS = [
-		'identificatie' => 'identificatie',
-		'nummeraanduiding' => 'identificatie',
-		'nummeraanduiding_identificatie' => 'identificatie',
-		'nummeraanduidingidentificatie' => 'identificatie',
-		'huisnummer' => 'huisnummer',
-		'huisletter' => 'huisletter',
-		'huisnummertoevoeging' => 'huisnummertoevoeging',
-		'toevoeging' => 'huisnummertoevoeging',
-		'postcode' => 'postcode',
-		'status' => 'status',
-		'typeadresseerbaarobject' => 'typeAdresseerbaarObject',
-		'type_adresseerbaar_object' => 'typeAdresseerbaarObject',
-		'openbareruimtenaam' => 'openbareRuimteNaam',
-		'openbare_ruimte_naam' => 'openbareRuimteNaam',
-		'straat' => 'openbareRuimteNaam',
-		'woonplaatsnaam' => 'woonplaatsNaam',
-		'woonplaats_naam' => 'woonplaatsNaam',
-		'woonplaats' => 'woonplaatsNaam',
-		'adresseerbaarobject' => 'adresseerbaarObject',
-		'adresseerbaar_object_identificatie' => 'adresseerbaarObject',
-		'adresseerbaarobjectidentificatie' => 'adresseerbaarObject',
-		'verblijfsobject' => 'adresseerbaarObject',
-	];
+	private static ?array $columnTables = null;
 
 	/**
 	 * The rows of an extract file.
@@ -150,7 +128,7 @@ final class BagExtractReader {
 	private static function properties(array $record): array {
 		$data = [];
 		foreach ($record as $column => $value) {
-			$property = (self::COLUMNS[strtolower(trim((string) $column))] ?? null);
+			$property = (self::columnTable(name: 'columns')[strtolower(trim((string) $column))] ?? null);
 			$value    = self::cellValue(value: $value);
 			if ($property === null || $value === null || array_key_exists($property, $data) === true) {
 				continue;
@@ -212,59 +190,20 @@ final class BagExtractReader {
 	}//end firstCharacter()
 
 	/**
-	 * The rows of a CSV extract with a header row.
+	 * The rows of a CSV extract, mapped onto schema properties.
 	 *
-	 * @param resource $handle The open file.
+	 * @param resource $handle The open extract, at its start.
 	 *
-	 * @return Generator<int, array<string, mixed>> The rows.
+	 * @return Generator<int, array<string, mixed>> The rows; a record without an identificatie is skipped.
 	 */
 	private static function csvRows($handle): Generator {
-		$header = fgets($handle);
-		if ($header === false) {
-			return;
-		}
-
-		$header    = str_replace("\xEF\xBB\xBF", '', rtrim($header, "\r\n"));
-		$delimiter = self::delimiter(header: $header);
-		$columns   = str_getcsv($header, $delimiter, '"', '');
-		while (($values = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
-			$row = self::csvRow(columns: $columns, values: $values);
+		foreach ((new BagCsvRecords())->records(handle: $handle) as $record) {
+			$row = self::mapRecord(record: $record);
 			if ($row !== null) {
 				yield $row;
 			}
 		}
 	}//end csvRows()
-
-	/**
-	 * The delimiter of a CSV extract: a semicolon when the header has more of them than commas.
-	 *
-	 * @param string $header The header row.
-	 *
-	 * @return string The delimiter.
-	 */
-	private static function delimiter(string $header): string {
-		if (substr_count($header, ';') > substr_count($header, ',')) {
-			return ';';
-		}
-
-		return ',';
-	}//end delimiter()
-
-	/**
-	 * One CSV line as a row, or null for a blank line, a line of the wrong width or one without an identificatie.
-	 *
-	 * @param array<int, string|null> $columns The header columns.
-	 * @param array<int, string|null> $values  The line's values.
-	 *
-	 * @return array<string, mixed>|null The row.
-	 */
-	private static function csvRow(array $columns, array $values): ?array {
-		if ($values === [null] || count($values) !== count($columns)) {
-			return null;
-		}
-
-		return self::mapRecord(record: array_combine($columns, $values));
-	}//end csvRow()
 
 	/**
 	 * The rows of a JSON extract: a FeatureCollection, a list, or one object per line.
@@ -376,4 +315,22 @@ final class BagExtractReader {
 			}
 		}
 	}//end recordRows()
+
+	/**
+	 * One of the tables read from bag-extract-columns.json.
+	 *
+	 * @param string $name The table: columns.
+	 *
+	 * @return array<string, string> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function columnTable(string $name): array {
+		if (self::$columnTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/bag-extract-columns.json');
+			self::$columnTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$columnTables[$name];
+	}//end columnTable()
 }//end class

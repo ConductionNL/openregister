@@ -82,15 +82,25 @@ class Version1Date20261114100009 extends TargetedMigrationStep {
 				continue;
 			}
 
-			$columnOptions = ['notnull' => false];
-			if ($length !== null) {
-				$columnOptions['length'] = $length;
-			}
-
-			$table->addColumn($column, $type, $columnOptions);
+			$table->addColumn($column, $type, self::columnOptions(length: $length));
 			$output->info('Added ' . $column . ' to openregister_entity_relations');
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * The options of an added column: nullable, with its length when it has one.
+	 *
+	 * @param int|null $length The column length, or null for none.
+	 *
+	 * @return array<string, bool|int> The column options.
+	 */
+	private static function columnOptions(?int $length): array {
+		if ($length === null) {
+			return ['notnull' => false];
+		}
+
+		return ['notnull' => false, 'length' => $length];
+	}//end columnOptions()
 }//end class

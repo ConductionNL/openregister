@@ -23,13 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\CircularReferenceException;
 use OCA\OpenRegister\Exception\ReferenceCycle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Exception\CircularReferenceException
- * @uses   \OCA\OpenRegister\Exception\ReferenceCycle
- * @uses   \OCA\OpenRegister\Exception\ValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\CircularReferenceException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferenceCycle::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class CircularReferenceExceptionTest extends TestCase {
 
 	public function testItNamesTheObjectAndSchemaAndCarriesTheCycle(): void {

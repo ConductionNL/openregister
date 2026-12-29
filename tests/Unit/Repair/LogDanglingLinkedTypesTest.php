@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Repair\LogDanglingLinkedTypes;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,10 +41,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the dangling-linkedType repair step.
- *
- * @covers \OCA\OpenRegister\Repair\LogDanglingLinkedTypes
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Repair\LogDanglingLinkedTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class LogDanglingLinkedTypesTest extends TestCase {
 
 	/**

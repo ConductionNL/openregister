@@ -71,11 +71,28 @@ class TextFolder {
 	 */
 	public function occurrences(string $text, string $term): array {
 		$needle = $this->fold(value: $term);
-		if ($needle === '') {
-			return [];
+		$chars  = mb_str_split($text);
+		[$folded, $origin] = $this->foldedWithOrigin(chars: $chars);
+		$found  = [];
+		foreach (self::offsetsOf(haystack: $folded, needle: $needle) as $offset) {
+			$start = $origin[$offset];
+			$end   = ($origin[$offset + strlen($needle) - 1] + 1);
+			if ($this->isWordAt(chars: $chars, start: $start, end: $end) === true) {
+				$found[] = ['start' => $start, 'length' => ($end - $start), 'text' => implode('', array_slice($chars, $start, ($end - $start)))];
+			}
 		}
 
-		$chars  = mb_str_split($text);
+		return $found;
+	}//end occurrences()
+
+	/**
+	 * The folded text, and for every byte of it the index of the character it came from.
+	 *
+	 * @param list<string> $chars The text's characters.
+	 *
+	 * @return array{0: string, 1: list<int>}
+	 */
+	private function foldedWithOrigin(array $chars): array {
 		$folded = '';
 		$origin = [];
 		foreach ($chars as $index => $char) {
@@ -84,20 +101,31 @@ class TextFolder {
 			$origin  = array_merge($origin, array_fill(0, strlen($part), $index));
 		}
 
-		$found  = [];
-		$offset = strpos($folded, $needle);
-		while ($offset !== false) {
-			$start = $origin[$offset];
-			$end   = ($origin[$offset + strlen($needle) - 1] + 1);
-			if ($this->isWordAt(chars: $chars, start: $start, end: $end) === true) {
-				$found[] = ['start' => $start, 'length' => ($end - $start), 'text' => implode('', array_slice($chars, $start, ($end - $start)))];
-			}
+		return [$folded, $origin];
+	}//end foldedWithOrigin()
 
-			$offset = strpos($folded, $needle, ($offset + 1));
+	/**
+	 * Every byte offset at which the needle starts in the haystack, overlaps included; none for an empty needle.
+	 *
+	 * @param string $haystack The folded text.
+	 * @param string $needle   The folded term.
+	 *
+	 * @return list<int>
+	 */
+	private static function offsetsOf(string $haystack, string $needle): array {
+		$offsets = [];
+		if ($needle === '') {
+			return $offsets;
 		}
 
-		return $found;
-	}//end occurrences()
+		$offset = strpos($haystack, $needle);
+		while ($offset !== false) {
+			$offsets[] = $offset;
+			$offset    = strpos($haystack, $needle, ($offset + 1));
+		}
+
+		return $offsets;
+	}//end offsetsOf()
 
 	/**
 	 * Whether the characters before start and at end are not letters or digits.
