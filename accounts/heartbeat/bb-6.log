@@ -55,3 +55,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T01:37:51Z bb-6 run-end 18m reason:other: ran the ladder; siblings held the other queue PRs; three coverage slices plus one review stories:ConductionNL/keepiq#2458,ConductionNL/keepiq#2881
 - 2026-12-29T06:20:03Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:47:14Z bb-6 end reviews: openregister#17218 CHANGES, dossiq#10739 CHANGES, pipelinq#6108 APPROVE, planninq#1939 APPROVE; openregister#19785 review post refused by auto mode, claim released
+- 2026-12-29T06:47:14Z bb-6 run-end 36m reason:other: review queue empty for me (rest claimed by siblings); one review post refused by the safety check and unclaimed stories:none
