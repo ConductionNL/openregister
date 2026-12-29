@@ -1844,6 +1844,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:07:43Z bb-6 run-end 52m reason:other: review queue claimed by siblings after each pass stories:ConductionNL/hermiq#2999,ConductionNL/integriq#5595,ConductionNL/stackiq#3365
 - 2026-12-29T13:51:14Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:43:45Z bb-2 end ConductionNL/openregister#21589 PR #21614 built (gates fixed on c07f1efd and 8052501e, waiting for CI and review); ConductionNL/nextcloud-vue#3746 codemod half in PR #3762, renderer half open
+- 2026-12-29T14:43:45Z bb-2 run-end 53m reason:other: all review PRs and cleanup slices were held by sibling workers; two stories built, one put right stories:ConductionNL/openregister#21589,ConductionNL/nextcloud-vue#3746,ConductionNL/learniq#3611
 2026-12-29T13:57:09Z bb-5 end ConductionNL/larpinq#1453 slices UniqueHolderConflictFinder (PR #1657) and AppIdentity (PR #1658); reviewed portaliq#5855, dossiq#10976, openregister#21577, #21581, #21582 (all approved)
 - 2026-12-29T13:57:09Z bb-5 run-end 50m reason:other: review queue emptied by siblings (last 4 claims lost), no unclaimed coverage class left that fits the time stories:ConductionNL/larpinq#1453
 - 2026-12-29T13:53:35Z bb-4 end ConductionNL/buildiq#2605 4 spec-link slices (PRs #2869-#2872, 49 scenarios) into feature/test-coverage; .github#1354 fix verified in browser, draft ConductionNL/tables#152; no review could be claimed (siblings took each first)
