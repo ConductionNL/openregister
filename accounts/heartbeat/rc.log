@@ -2100,3 +2100,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T22:03:23Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:11:14Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:45:34Z rc-7 end ConductionNL/openregister#19699 approved; portaliq#4972 fixed (gate 120 app version) and handed back; openregister#19570 given back (6795 behind main, comment left)
+- 2026-12-29T22:45:34Z rc-7 run-end 36m reason:other: under 10 minutes left after giving back a conflict that needs a full-history clone stories:ConductionNL/openregister#19377
