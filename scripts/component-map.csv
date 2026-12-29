@@ -2795,6 +2795,7 @@ Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandle
 Service/File/FilePreviewHandler.php,39,Service,Service,Service/File/FilePreviewHandler.php,0,386,Files
 Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Kernel
 Service/File/FilePublishingHandler.php,251,Service,Work,Work/Service/File/FilePublishingHandler.php,0,45,Files
+Service/File/FileRegions.php,,Service,,,,,Files
 Service/File/FileTarget.php,,Service,,,,,Kernel
 Service/File/FileUpload.php,,Service,,,,,Kernel
 Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Files
@@ -2824,6 +2825,7 @@ Service/File/PublishedDigestTrail.php,,Service,,,,,Files
 Service/File/ReadFileHandler.php,148,Service,Service,Service/File/ReadFileHandler.php,0,181,Files
 Service/File/RegisterFilesShare.php,263,Service,Service,Service/File/RegisterFilesShare.php,0,,Core
 Service/File/RegisterFilesSharePolicy.php,146,Service,Service,Service/File/RegisterFilesSharePolicy.php,0,,Core
+Service/File/TypedImage.php,,Service,,,,,Files
 Service/File/UpdateFileHandler.php,365,Service,Service,Service/File/UpdateFileHandler.php,0,58,Files
 Service/File/UpdateFileUserFolder.php,100,Service,Service,Service/File/UpdateFileUserFolder.php,0,,Files
 Service/FileService.php,703,Service,Service,Service/FileService.php,480,12,Files

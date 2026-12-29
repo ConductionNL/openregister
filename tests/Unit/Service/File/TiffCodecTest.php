@@ -12,10 +12,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\TiffCodec;
+use OCA\OpenRegister\Service\File\TypedImage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -42,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffBytes::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffPageRows::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
+#[UsesClass(FileRegions::class)]
+#[UsesClass(TypedImage::class)]
 final class TiffCodecTest extends TestCase {
 
 	private const DIR = __DIR__ . '/../../../fixtures/tiff/';
@@ -227,7 +231,7 @@ final class TiffCodecTest extends TestCase {
 		$codec = new TiffCodec();
 		$before = $codec->decode(self::fixture('two-pages.tif'), 'two.tif');
 
-		$after = $codec->decode($burner->burn(self::fixture('two-pages.tif'), 'image/tiff', [$region], 'two.tif'), 'out.tif');
+		$after = $codec->decode($burner->burn(new TypedImage(self::fixture('two-pages.tif'), 'image/tiff'), new FileRegions([$region], 'two.tif')), 'out.tif');
 
 		$this->assertSame($before[0]['pixels'], $after[0]['pixels'], 'Page 1 is untouched.');
 		$page = $after[1];
@@ -247,7 +251,7 @@ final class TiffCodecTest extends TestCase {
 	public function testAStandaloneRegionBurnsTheFirstPageAndAlphaStaysOpaque(): void {
 		$region = new ImageRegion(null, ['x' => 0.0, 'y' => 0.0, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'anonymiq 1');
 
-		$page = (new TiffCodec())->decode((new ImageBurner())->burn(self::fixture('rgba-lzw.tif'), 'image/tiff', [$region], 'a.tif'), 'a.tif')[0];
+		$page = (new TiffCodec())->decode((new ImageBurner())->burn(new TypedImage(self::fixture('rgba-lzw.tif'), 'image/tiff'), new FileRegions([$region], 'a.tif')), 'a.tif')[0];
 
 		$this->assertSame('000000ff', bin2hex(substr($page['pixels'], 0, 4)), 'Filled opaque black, not see-through.');
 		$this->assertSame('3c3cc880', bin2hex(substr($page['pixels'], (4 * 4), 4)), 'Outside, on the same row, stays as it was.');
@@ -256,7 +260,7 @@ final class TiffCodecTest extends TestCase {
 	public function testAGreyRegionIsFilledBlack(): void {
 		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.1], 'PERSON', 0.9, 'ocr-text');
 
-		$burned = (new ImageBurner())->burn(self::fixture('bilevel-white-is-zero.tif'), 'image/tiff', [$region], 'b.tif');
+		$burned = (new ImageBurner())->burn(new TypedImage(self::fixture('bilevel-white-is-zero.tif'), 'image/tiff'), new FileRegions([$region], 'b.tif'));
 
 		$page = (new TiffCodec())->decode($burned, 'b.tif')[0];
 
@@ -269,7 +273,7 @@ final class TiffCodecTest extends TestCase {
 		$this->expectException(ImageRegionNotBurnableException::class);
 		$this->expectExceptionMessage('region FACE on page 3');
 
-		(new ImageBurner())->burn(self::fixture('two-pages.tif'), 'image/tiff', [$region], 'two.tif');
+		(new ImageBurner())->burn(new TypedImage(self::fixture('two-pages.tif'), 'image/tiff'), new FileRegions([$region], 'two.tif'));
 	}//end testARegionOnAPageTheTiffLacksIsRefused()
 
 	/**

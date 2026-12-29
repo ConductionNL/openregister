@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCP\IDateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Service\File\FileRegions;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\ImageBurner
@@ -54,7 +55,7 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 	 */
 	public function testBurnPdfPagesRefusesBytesThatAreNoPdf(): void {
 		try {
-			(new ImageBurner())->burnPdfPages(bytes: 'not a pdf', regions: [], fileName: 'besluit.pdf');
+			(new ImageBurner())->burnPdfPages(bytes: 'not a pdf', regions: new FileRegions(regions: [], fileName: 'besluit.pdf'));
 			$this->fail('bytes that are no PDF were burned');
 		} catch (ImageRegionNotBurnableException $e) {
 			$this->assertStringContainsString('besluit.pdf', $e->getMessage());

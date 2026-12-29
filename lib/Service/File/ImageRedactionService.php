@@ -386,7 +386,10 @@ class ImageRedactionService {
 			);
 		}
 
-		$burned = $this->tools->burner->burn(bytes: (string)$file->getContent(), mimeType: $mimeType, regions: $regions, fileName: $file->getName());
+		$burned = $this->tools->burner->burn(
+			image: new TypedImage(bytes: (string)$file->getContent(), mimeType: $mimeType),
+			regions: new FileRegions(regions: $regions, fileName: $file->getName())
+		);
 
 		return $this->writeSibling(file: $file, bytes: $burned);
 	}//end redactImage()
@@ -456,7 +459,7 @@ class ImageRedactionService {
 	 */
 	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		if ($mimeType === ImageBurnerInterface::PDF_TYPE) {
-			return $this->tools->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
+			return $this->tools->burner->burnPdfPages(bytes: $bytes, regions: new FileRegions(regions: $regions, fileName: $fileName));
 		}
 
 		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {

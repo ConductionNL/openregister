@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\Ascii85Decoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(FileRegions::class)]
 final class PdfImageBurnerTest extends TestCase {
 
 	private static function region(?int $page = 1, float $x = 0.0, float $y = 0.0): ImageRegion {
@@ -42,7 +44,7 @@ final class PdfImageBurnerTest extends TestCase {
 	}//end region()
 
 	private static function burn(string $pdf, array $regions): string {
-		return (new PdfImageBurner(new ImageBurner()))->burn($pdf, $regions, 'scan.pdf');
+		return (new PdfImageBurner(new ImageBurner()))->burn($pdf, new FileRegions($regions, 'scan.pdf'));
 	}//end burn()
 
 	private static function refusal(string $pdf, array $regions): string {
