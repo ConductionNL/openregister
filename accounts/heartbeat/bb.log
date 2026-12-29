@@ -2217,3 +2217,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:40:43Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:42:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:22:33Z bb-1 end ConductionNL/openregister#19243 merged main into branch; reviews approved thematiq#4153, integriq#5803; openregister#21813 review post refused by auto mode, unclaimed
+- 2026-12-29T22:22:33Z bb-1 run-end 47m reason:other: auto mode refused the review post on openregister#21813 twice, API quota empty for the first 10 minutes, all other conflicts and promotions held by siblings stories:ConductionNL/openregister#19243
