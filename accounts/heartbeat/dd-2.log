@@ -43,3 +43,4 @@
 2026-12-28T23:21:12Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:01:47Z dd-2 end ConductionNL/openregister#17004 measured 7.1/7.2 on the flow files (phpcs, phpstan, psalm, phpunit clean; two phpmd coupling findings fixed by #19268 and #20174; no-admin-idor tree-wide debt is #16988), linked as blocked, claim released; coverage slice #21156 for #17037 (BreakGlassTakeSteps); reviews: approved #21145 #21157 #20666
 - 2026-12-29T00:01:47Z dd-2 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#17004,ConductionNL/openregister#17037,ConductionNL/openregister#21145,ConductionNL/openregister#21157,ConductionNL/openregister#20666
+2026-12-29T15:21:27Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
