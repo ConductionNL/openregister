@@ -1074,9 +1074,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T11:49:42Z jc-7 run-end 47m reason:story-done-next-taken stories:none
 2026-12-29T11:50:04Z jc-1 end ConductionNL/pipelinq#5946 slice MailTransportController PR #6475; reviewed keepiq#2935, accepted 7 handed-back PRs
 - 2026-12-29T11:50:04Z jc-1 run-end 47m reason:other: state-branch pushes (slice lock, claims) timed out repeatedly; stories:ConductionNL/pipelinq#5946
+- 2026-12-29T12:00:34Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:47:57Z jc-6 end reviews: humaniq#2043, openregister#21529 #21535 #21536 #21538 #21548, humaniq#2044, dossiq#10962, keepiq#2945 #2950, thematiq#4092, buildiq#2857 #2860 all approved
+- 2026-12-29T12:47:57Z jc-6 run-end 47m reason:other: review queue emptied by siblings, no free ready story or coverage slice found for Sonnet; stories:none
 - 2026-12-29T12:06:27Z jc-2 end ConductionNL/portaliq#5229 rebuilt the client-organisation fix on main as portaliq#5833; reviews posted: thematiq#3825, openregister#21520, integriq#5845, dossiq#10955
 - 2026-12-29T12:13:19Z jc-2 run-end 41m reason:other: review queue contested (every claim lost to a faster worker), no further item taken; stories:ConductionNL/portaliq#5229,ConductionNL/openregister#17246
 2026-12-29T12:09:35Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:51:05Z jc-7 end reviews: approved integriq#5862 shillinq#4996 shillinq#4997 shillinq#4998 keepiq#2947 buildiq#2862 versioniq#1494; closed keepiq#2607 (no diff left vs base)
+- 2026-12-29T12:51:05Z jc-7 run-end 41m reason:other: 45-minute budget used on reviews; review queue drained to items held by siblings stories:none
 2026-12-29T12:14:34Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:38:54Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:46:21Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
