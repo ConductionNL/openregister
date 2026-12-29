@@ -210,7 +210,12 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function decideSequence(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
-		$this->approval->decide(event: $event);
+		if ($event instanceof TaskSequenceRejectedEvent) {
+			$this->approval->reject(sequence: $event->getSequence());
+			return;
+		}
+
+		$this->approval->approve(sequence: $event->getSequence(), decider: $event->getDecider());
 	}//end decideSequence()
 
 	/**

@@ -31,8 +31,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\TaskSequence;
-use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
-use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -94,37 +92,50 @@ class ChangeGateApproval {
 	}//end isReleasing()
 
 	/**
-	 * Apply or discard the pending change a decided approval sequence held.
+	 * Discard the pending change a rejected approval sequence held.
 	 *
 	 * Only a sequence of a chain that declares a change gate, anchored on a
-	 * record with an open pending change of that chain, is acted on. A rejection
-	 * discards the pending change; the rejecting decision and its comment stay on
-	 * the task's own audit trail. An approval applies it when the chain declares
-	 * `onApprove: applyChange`, on behalf of the sequence's final decider.
+	 * record with an open pending change of that chain, is acted on. The
+	 * rejecting decision and its comment stay on the task's own audit trail.
 	 *
-	 * @param TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event The closed sequence's event.
+	 * @param TaskSequence $sequence The rejected sequence.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	public function decide(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
-		$held = $this->heldChangeOf(sequence: $event->getSequence());
+	public function reject(TaskSequence $sequence): void {
+		$held = $this->heldChangeOf(sequence: $sequence);
 		if ($held === null) {
 			return;
 		}
 
-		if ($event instanceof TaskSequenceRejectedEvent) {
-			$this->discardRejected(held: $held);
+		$this->discardRejected(held: $held);
+	}//end reject()
+
+	/**
+	 * Apply the pending change a completed approval sequence held.
+	 *
+	 * Only a sequence of a chain that declares a change gate, anchored on a
+	 * record with an open pending change of that chain, is acted on, and only
+	 * when the chain declares `onApprove: applyChange`, on behalf of the
+	 * sequence's final decider.
+	 *
+	 * @param TaskSequence $sequence The completed sequence.
+	 * @param string|null  $decider  Who took the final decision.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 */
+	public function approve(TaskSequence $sequence, ?string $decider): void {
+		$held = $this->heldChangeOf(sequence: $sequence);
+		if ($held === null || ($held['spec']['onApprove'] ?? null) !== 'applyChange') {
 			return;
 		}
 
-		if (($held['spec']['onApprove'] ?? null) !== 'applyChange') {
-			return;
-		}
-
-		$this->applyChange(held: $held, decider: $event->getDecider());
-	}//end decide()
+		$this->applyChange(held: $held, decider: $decider);
+	}//end approve()
 
 	/**
 	 * Discard a rejected pending change; the rejecting decision stays on the task's own audit trail.
