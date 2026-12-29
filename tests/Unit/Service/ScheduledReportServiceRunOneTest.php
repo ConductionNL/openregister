@@ -334,6 +334,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 	public function testRunOneRefusesAReportThatIsNotAStoredRow(): void {
 		$this->userManager->expects($this->never())->method('get');
 		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->expects($this->never())->method('updateReport');
 		$this->exportService->expects($this->never())->method($this->anything());
 
 		$this->expectException(InvalidArgumentException::class);
