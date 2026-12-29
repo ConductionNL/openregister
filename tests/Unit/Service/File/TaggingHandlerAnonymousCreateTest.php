@@ -39,6 +39,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\File\TagCaller
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
  * @uses \OCA\OpenRegister\Files\Service\File\TagColour
+ * @uses \OCA\OpenRegister\Files\Service\File\InternalTagHider
+ * @uses \OCA\OpenRegister\Files\Service\File\NamedTagResolver
  *
  * @spec openspec/specs/file-actions/spec.md
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

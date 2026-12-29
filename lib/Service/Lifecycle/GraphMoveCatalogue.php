@@ -54,6 +54,17 @@ final class GraphMoveCatalogue {
 	public const REOPEN_REQUIRES = 'manage';
 
 	/**
+	 * The published fields a side move leaves empty: it requires no permission, has no description and asks no inputs.
+	 *
+	 * @var array{requires: null, description: null, inputs: array{}}
+	 */
+	private const SIDE_MOVE_EXTRAS = [
+		'requires'    => null,
+		'description' => null,
+		'inputs'      => [],
+	];
+
+	/**
 	 * A declared form as `{properties, required}`, or null when none (or a malformed one) is declared.
 	 *
 	 * @param mixed $form The `form` declaration.
@@ -300,35 +311,48 @@ final class GraphMoveCatalogue {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function sideMoveCandidates(array $graph, array $data, string $current): array {
-		$frozen = $this->frozen(graph: $graph, data: $data);
 		$candidates = [];
+		foreach ($this->offeredSideMoves(graph: $graph, data: $data) as $name => $sideMove) {
+			$published    = ['action' => $name, 'to' => $current, 'label' => $sideMove['label']] + self::SIDE_MOVE_EXTRAS;
+			$candidates[] = [
+				'published' => $this->withForm(action: $published, form: $sideMove['form']),
+				'write'     => $sideMove['write'],
+				'form'      => $sideMove['form'],
+			];
+		}
+
+		return $candidates;
+	}//end sideMoveCandidates()
+
+	/**
+	 * The side moves offered in the object's current data, each with what it writes.
+	 *
+	 * A field-less side move is left out while the graph is frozen, and any
+	 * side move whose field is already at its value is left out.
+	 *
+	 * @param array<string, mixed> $graph The `graph` block.
+	 * @param array<string, mixed> $data  The object's data.
+	 *
+	 * @return array<string, array{field: string|null, set: bool, label: string, form: array|null, write: array<string, mixed>}>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function offeredSideMoves(array $graph, array $data): array {
+		$frozen  = $this->frozen(graph: $graph, data: $data);
+		$offered = [];
 		foreach ($this->sideMoves(graph: $graph) as $name => $sideMove) {
 			if ($sideMove['field'] === null && $frozen === true) {
 				continue;
 			}
 
 			$write = self::sideMoveWrite(sideMove: $sideMove, data: $data);
-			if ($write === null) {
-				continue;
+			if ($write !== null) {
+				$offered[$name] = $sideMove + ['write' => $write];
 			}
+		}
 
-			$published = [
-				'action' => $name,
-				'to' => $current,
-				'label' => $sideMove['label'],
-				'requires' => null,
-				'description' => null,
-				'inputs' => [],
-			];
-			$candidates[] = [
-				'published' => $this->withForm(action: $published, form: $sideMove['form']),
-				'write' => $write,
-				'form' => $sideMove['form'],
-			];
-		}//end foreach
-
-		return $candidates;
-	}//end sideMoveCandidates()
+		return $offered;
+	}//end offeredSideMoves()
 
 	/**
 	 * What a side move writes: its field at its value, nothing for a field-less one, or null when already there.

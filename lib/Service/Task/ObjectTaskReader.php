@@ -26,7 +26,7 @@ use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Contract\ObjectTaskFields;
 use OCA\OpenRegister\Contract\ObjectTaskRecord;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 
 /**
  * Reads an object's tasks from the task store and hands them out as records.
@@ -38,10 +38,10 @@ class ObjectTaskReader implements ObjectTaskReaderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper $tasks The task store.
+	 * @param TaskMapperInterface $tasks The task store.
 	 */
 	public function __construct(
-		private readonly TaskMapper $tasks
+		private readonly TaskMapperInterface $tasks
 	) {
 	}//end __construct()
 

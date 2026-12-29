@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\TestCase;
@@ -66,7 +67,7 @@ class HarvestPipelineFetchFailureGoldenTest extends TestCase {
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->createMock(ObjectService::class),
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$logger
 		);

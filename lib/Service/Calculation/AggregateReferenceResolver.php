@@ -194,13 +194,25 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 			return null;
 		}
 
-		$register = (string)($spec['register'] ?? $registerRef ?? '');
+		$register = $this->registerOf(spec: $spec, registerRef: $registerRef);
 		if ($register === '') {
 			return null;
 		}
 
 		return ['schema' => $schema, 'metric' => $metric, 'register' => $register];
 	}//end targetOf()
+
+	/**
+	 * The register an aggregate reference targets: its own, else the default, else none.
+	 *
+	 * @param array<string, mixed> $spec        The aggregate-reference declaration.
+	 * @param mixed                $registerRef The default register.
+	 *
+	 * @return string
+	 */
+	private function registerOf(array $spec, mixed $registerRef): string {
+		return (string)($spec['register'] ?? $registerRef ?? '');
+	}//end registerOf()
 
 	/**
 	 * Build the aggregation query of an aggregate-reference whose target targetOf() found.

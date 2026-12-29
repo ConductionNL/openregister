@@ -95,27 +95,68 @@ class OriginalCustodyService {
 			return null;
 		}
 
+		$original = $this->originalBeside(copy: $copy);
+		if ($original === null) {
+			return null;
+		}
+
+		$row = self::custodyRow(original: $original, copy: $copy);
+		$row->setObjectUuid($objectUuid);
+		$this->schedule(row: $row, retention: $retention);
+
+		return $this->custody->insert(entity: $row);
+	}//end scheduleOnPublication()
+
+	/**
+	 * The original beside a published redacted copy; logged and null when it is not there.
+	 *
+	 * @param File $copy The published redacted copy.
+	 *
+	 * @return Node|null The original.
+	 */
+	private function originalBeside(File $copy): ?Node {
 		$original = $this->sibling(file: $copy, name: (string) self::originalNameFor(copyName: (string) $copy->getName()));
 		if ($original === null) {
 			$this->logger->warning(
 				message: '[OriginalCustodyService] The original of a published redacted copy was not found beside it; nothing is scheduled',
 				context: ['copyFileId' => (int) $copy->getId()]
 			);
-			return null;
 		}
 
-		$publishedAt = DateTime::createFromInterface($this->time->getDateTime());
-		$row         = new OriginalCustody();
+		return $original;
+	}//end originalBeside()
+
+	/**
+	 * A custody row for an original and its redacted copy.
+	 *
+	 * @param Node $original The original.
+	 * @param File $copy     The redacted copy.
+	 *
+	 * @return OriginalCustody The row, not yet scheduled.
+	 */
+	private static function custodyRow(Node $original, File $copy): OriginalCustody {
+		$row = new OriginalCustody();
 		$row->setOriginalFileId((int) $original->getId());
 		$row->setCopyFileId((int) $copy->getId());
-		$row->setObjectUuid($objectUuid);
+
+		return $row;
+	}//end custodyRow()
+
+	/**
+	 * Schedule a custody row: published now, deleted once the retention has passed.
+	 *
+	 * @param OriginalCustody $row       The row.
+	 * @param string          $retention The retention, as an ISO 8601 duration.
+	 *
+	 * @return void
+	 */
+	private function schedule(OriginalCustody $row, string $retention): void {
+		$publishedAt = DateTime::createFromInterface($this->time->getDateTime());
 		$row->setRetention($retention);
 		$row->setPublishedAt($publishedAt);
 		$row->setDeleteAfter((clone $publishedAt)->add(new DateInterval($retention)));
 		$row->setStatus(OriginalCustody::STATUS_SCHEDULED);
-
-		return $this->custody->insert(entity: $row);
-	}//end scheduleOnPublication()
+	}//end schedule()
 
 	/**
 	 * The custody statement of a file, given as the original or as the copy.
@@ -136,14 +177,7 @@ class OriginalCustodyService {
 	public function statement(File $file): array {
 		$row = $this->custody->findLatestForFile(fileId: (int) $file->getId());
 		if ($row !== null) {
-			return [
-				'original' => $this->describe(node: $this->byId(fileId: $row->getOriginalFileId())),
-				'redactedCopy' => $this->describe(node: $this->byId(fileId: $row->getCopyFileId())),
-				'retention' => $row->getRetention(),
-				'deletionDate' => $row->getDeleteAfter()?->format('Y-m-d'),
-				'status' => $row->getStatus(),
-				'heldBecause' => $row->getOutcomeReason(),
-			];
+			return $this->recordedStatement(row: $row);
 		}
 
 		[$original, $copy] = $this->pair(file: $file);
@@ -157,6 +191,24 @@ class OriginalCustodyService {
 			'heldBecause' => null,
 		];
 	}//end statement()
+
+	/**
+	 * The custody statement of a file that has a custody row.
+	 *
+	 * @param OriginalCustody $row The file's latest custody row.
+	 *
+	 * @return array<string, mixed> The statement.
+	 */
+	private function recordedStatement(OriginalCustody $row): array {
+		return [
+			'original' => $this->describe(node: $this->byId(fileId: $row->getOriginalFileId())),
+			'redactedCopy' => $this->describe(node: $this->byId(fileId: $row->getCopyFileId())),
+			'retention' => $row->getRetention(),
+			'deletionDate' => $row->getDeleteAfter()?->format('Y-m-d'),
+			'status' => $row->getStatus(),
+			'heldBecause' => $row->getOutcomeReason(),
+		];
+	}//end recordedStatement()
 
 	/**
 	 * Whether a file name is an anonymised copy's.

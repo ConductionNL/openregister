@@ -62,11 +62,34 @@ function fieldValue(
 	field: readonly unknown[],
 ): unknown {
 	const [key, rule, fallback] = field as [keyof TConfiguration, string, unknown]
-	const value = configuration[key]
+	return copyBy(rule, configuration[key], fallback)
+}
+
+/**
+ * A value copied by one rule: OR falls back when falsy (an empty list for a list fallback), NULLISH
+ * falls back when null or undefined, and the rest is copied as it is.
+ *
+ * @param rule The copy rule.
+ * @param value The input's value.
+ * @param fallback The value when the rule falls back.
+ * @return The value.
+ */
+function copyBy(rule: string, value: unknown, fallback: unknown): unknown {
 	if (rule === OR) {
-		return value || (Array.isArray(fallback) ? [] : fallback)
+		return orFallback(value, fallback)
 	}
 	return rule === NULLISH ? (value ?? fallback) : value
+}
+
+/**
+ * The value, or the fallback when it is falsy; a list fallback becomes an empty list.
+ *
+ * @param value The input's value.
+ * @param fallback The fallback.
+ * @return The value or the fallback.
+ */
+function orFallback(value: unknown, fallback: unknown): unknown {
+	return value || (Array.isArray(fallback) ? [] : fallback)
 }
 
 // The instance fields come from TConfiguration, so they are listed once.

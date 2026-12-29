@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Archival\ArchiveReferenceReaderInterface;
 use OCA\OpenRegister\Service\Archival\DependantRetentionIndexInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 
 /**
- * What knows which schemas depend on a source record and recalculates their retention.
+ * What knows which schemas depend on a source record and recalculates their retention,
+ * and the system scope the recalculation runs in.
  *
  * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
@@ -35,9 +37,10 @@ final class RelatedRetentionRules {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DependantRetentionIndexInterface     $index      Knows the dependant schemas.
-	 * @param ArchiveReferenceReaderInterface $calculator Reads the reference a dependant holds.
-	 * @param RetentionServiceInterface   $retention  Recalculates one record.
+	 * @param DependantRetentionIndexInterface $index      Knows the dependant schemas.
+	 * @param ArchiveReferenceReaderInterface  $calculator Reads the reference a dependant holds.
+	 * @param RetentionServiceInterface        $retention  Recalculates one record.
+	 * @param ObjectOperationsInterface        $objects    The object port, whose system scope the recalculation runs in.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
@@ -45,6 +48,7 @@ final class RelatedRetentionRules {
 		public readonly DependantRetentionIndexInterface $index,
 		public readonly ArchiveReferenceReaderInterface $calculator,
 		public readonly RetentionServiceInterface $retention,
+		public readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()
 }//end class

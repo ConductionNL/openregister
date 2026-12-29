@@ -69,4 +69,17 @@ final class ReportMomentTest extends TestCase {
 		$this->assertEquals(ReportMoment::of(value: '2026-05-01'), ReportDateDifference::moment(value: '2026-05-01'));
 		$this->assertNull(ReportDateDifference::moment(value: 'not a date'));
 	}//end testReportDateDifferenceAnswersTheSame()
+
+	/**
+	 * Now is the current moment, between the instants taken just before and just after.
+	 *
+	 * @return void
+	 */
+	public function testNowIsTheCurrentMoment(): void {
+		$before = time();
+		$now    = ReportMoment::now()->getTimestamp();
+
+		$this->assertGreaterThanOrEqual($before, $now);
+		$this->assertLessThanOrEqual(time(), $now);
+	}//end testNowIsTheCurrentMoment()
 }//end class

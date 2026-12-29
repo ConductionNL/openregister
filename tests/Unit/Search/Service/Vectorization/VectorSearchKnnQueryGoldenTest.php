@@ -38,6 +38,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker::class)]
 final class VectorSearchKnnQueryGoldenTest extends TestCase {
 
 	/**

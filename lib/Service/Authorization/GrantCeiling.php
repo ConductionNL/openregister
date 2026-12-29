@@ -81,6 +81,24 @@ class GrantCeiling {
 			return;
 		}
 
+		$excess = $this->excessOf(granter: $granter, grants: $grants);
+		if ($excess !== []) {
+			throw new GrantExceedsGranterException(excess: $excess);
+		}
+	}//end assertWithin()
+
+	/**
+	 * The names of the rights given that the granter does not hold themselves.
+	 *
+	 * @param IUser               $granter The person granting.
+	 * @param array<GrantedRight> $grants  The rights the write would give.
+	 *
+	 * @return list<array{register: string|null, schema: string|null, action: string}> The excess rights, in the order given;
+	 *     empty when the granter holds them all.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function excessOf(IUser $granter, array $grants): array {
 		$excess = [];
 		foreach ($grants as $grant) {
 			if ($this->holds(granter: $granter, grant: $grant) === false) {
@@ -88,10 +106,8 @@ class GrantCeiling {
 			}
 		}
 
-		if ($excess !== []) {
-			throw new GrantExceedsGranterException(excess: $excess);
-		}
-	}//end assertWithin()
+		return $excess;
+	}//end excessOf()
 
 	/**
 	 * Whether the granter holds the right they are giving.

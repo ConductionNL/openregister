@@ -48,7 +48,7 @@ final class JsonReportWriterTest extends TestCase {
 	 */
 	public function testEverySectionIsWrittenInTheDocumentedShape(): void {
 		$sections = [
-			['widget' => ['title' => 'Total', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => [['key' => 'Total', 'value' => 5]]]],
+			['widget' => ['key' => 'total', 'title' => 'Total', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => [['key' => 'Total', 'value' => 5]]]],
 			['widget' => ['title' => 'Per channel', 'subtitle' => '2026', 'type' => 'grouped'], 'data' => [
 				'groups' => [['key' => 'mail', 'value' => 4]],
 				'table'  => ['columns' => ['channel', 'Cases'], 'rows' => [['mail', 4]]],
@@ -67,7 +67,7 @@ final class JsonReportWriterTest extends TestCase {
 			['Jaarcijfers 2026', 'Per kanaal', 'Gemeente Voorbeeld', '2026-12-25T10:00:00+00:00'],
 			[$document['title'], $document['description'], $document['organisation'], $document['generated']]
 		);
-		$this->assertSame(['title' => 'Total', 'period' => '2026', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 5]]], $document['sections'][0]);
+		$this->assertSame(['key' => 'total', 'title' => 'Total', 'period' => '2026', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 5]]], $document['sections'][0]);
 		$this->assertSame(['channel', 'Cases'], $document['sections'][1]['table']['columns']);
 		$this->assertArrayNotHasKey('metric', $document['sections'][1]);
 		$this->assertSame('%', $document['sections'][2]['metric']['unit']);
@@ -89,6 +89,6 @@ final class JsonReportWriterTest extends TestCase {
 
 		$this->assertSame('Annual figures', $document['title']);
 		$this->assertSame('', $document['description']);
-		$this->assertSame(['title' => 'Empty', 'period' => '', 'type' => 'total', 'groups' => []], $document['sections'][0]);
+		$this->assertSame(['key' => '', 'title' => 'Empty', 'period' => '', 'type' => 'total', 'groups' => []], $document['sections'][0]);
 	}
 }
