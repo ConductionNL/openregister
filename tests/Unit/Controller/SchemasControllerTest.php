@@ -2224,6 +2224,13 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUploadExistingSchemaById()
 
+	/**
+	 * An upload to an unknown schema id answers 404 and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#scenario-an-upload-to-an-unknown-schema-id-answers-404
+	 */
 	public function testUploadToAnUnknownSchemaIdAnswers404(): void {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Schema not found'));
