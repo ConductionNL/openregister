@@ -1172,3 +1172,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T16:34:08Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:39:22Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:58:26Z jc-3 end ConductionNL/hermiq#2604 two coverage slices as PRs hermiq#3013 and #3014; approved hermiq#3012 and openregister#21687; third slice (JudgedOutput) committed locally only, push and PR blocked by auto mode
+- 2026-12-29T16:58:26Z jc-3 run-end 23m reason:other: auto mode refused a review post (shillinq#4513, unclaimed) and then the push and PR of a third slice stories:ConductionNL/hermiq#2604
