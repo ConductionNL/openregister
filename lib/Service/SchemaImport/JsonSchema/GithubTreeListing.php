@@ -73,7 +73,8 @@ class GithubTreeListing
         }
 
         $inFolder = array_filter($files, static fn (string $file): bool => str_starts_with($file, $prefix));
-        return $this->folderListing(files: $inFolder, prefix: $prefix);
+        $labels = array_filter((array) ($provider->config['folderLabels'] ?? []), 'is_string');
+        return $this->folderListing(files: $inFolder, prefix: $prefix, labels: $labels);
     }//end candidates()
 
     /**
@@ -81,10 +82,11 @@ class GithubTreeListing
      *
      * @param array<int, string> $files  The files under the folder.
      * @param string             $prefix The folder path with a trailing slash, empty for the provider path.
+     * @param array<string, string> $labels The provider's readable description per folder path (`folderLabels`).
      *
      * @return array<int, array<string, string>> The candidates.
      */
-    private function folderListing(array $files, string $prefix): array
+    private function folderListing(array $files, string $prefix, array $labels=[]): array
     {
         [$out, $folders] = [[], []];
         foreach ($files as $file) {
@@ -97,6 +99,9 @@ class GithubTreeListing
 
             $label = substr($rest, 0, $slash);
             $folders[$prefix . $label] = ['id' => $prefix . $label, 'label' => $label, 'kind' => 'folder', 'path' => $prefix . $label];
+            if (isset($labels[$prefix . $label]) === true) {
+                $folders[$prefix . $label]['description'] = $labels[$prefix . $label];
+            }
         }
 
         return array_merge(array_values($folders), $out);
