@@ -30,13 +30,12 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Http\Client\IClientService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialMinting
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialMinting::class)]
 final class CredentialMintingTest extends TestCase {
 
 	private $objects;

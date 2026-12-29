@@ -25,11 +25,10 @@ use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore::class)]
 class NextcloudVaultCredentialStoreTest extends TestCase {
 	/** @var ICredentialsManager&\PHPUnit\Framework\MockObject\MockObject */
 	private $vault;

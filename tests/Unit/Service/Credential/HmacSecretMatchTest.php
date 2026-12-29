@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use OCA\OpenRegister\Service\Credential\HmacSecretMatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\HmacSecretMatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\HmacSecretMatch::class)]
 class HmacSecretMatchTest extends TestCase {
 	private const MESSAGE = 'synthetic message';
 

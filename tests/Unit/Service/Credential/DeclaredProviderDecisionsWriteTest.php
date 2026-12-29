@@ -27,19 +27,19 @@ use OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions
- * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused
- * @uses   \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class DeclaredProviderDecisionsWriteTest extends TestCase {
 
 	/**
