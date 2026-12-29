@@ -2596,12 +2596,17 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T12:09:14Z dd-3 end ConductionNL/openregister#21505 PR #21525 into feature/refactoring fixes the listed red unit tests; coverage slices #21528 and #21534 for openregister#17037
 - 2026-12-29T12:09:14Z dd-3 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21505,ConductionNL/openregister#17037
 2026-12-29T12:03:16Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:49:57Z dd-8 end ConductionNL/openregister#17037 coverage slices SearchGrammar (#21548) and SinkAppendRun (#21558); approved promotion #21530; Schema phpmd entry split into #21541 (needs-ruben)
+- 2026-12-29T12:49:57Z dd-8 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#17037,ConductionNL/openregister#18065,ConductionNL/openregister#21541
 2026-12-29T12:10:33Z dd-4 end ConductionNL/openregister#21532 reviewed APPROVE; openregister#21505 fixes duplicated by a sibling dd run (its branch feature/21505/refactoring-unit-tests-green covers them), dropped mine and commented; #18065 phpmd entries all held; #17037 remaining untested-class candidates already covered via their users
 - 2026-12-29T12:10:33Z dd-4 run-end 40m reason:other: one review posted, priority-1 story already being built by a sibling, phpmd slices all held and coverage candidates exhausted stories:ConductionNL/openregister#21505,ConductionNL/openregister#21532,ConductionNL/openregister#17037
 2026-12-29T12:14:23Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:40:18Z dd-7 end ConductionNL/openregister#16986 slice PR #21544 (PermissionHandlerInterface unexposed, -16 LOC); ConductionNL/openregister#17037 slice PR #21549 (FlowItemShape test)
 - 2026-12-29T12:40:18Z dd-7 run-end 44m reason:other: 45 minutes used, review queue held by another worker stories:ConductionNL/openregister#16986,ConductionNL/openregister#17037
 2026-12-29T12:21:20Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:44:39Z dd-2 end ConductionNL/openregister#16986 PR #21547 (TaskSubstitutionPages to Processes, independence 4.35 to 4.37); RbacRuleChecks slice pushed on branch, claim kept
+- 2026-12-29T12:44:39Z dd-2 run-end 23m reason:other: second slice pushed and handed to the next run at the time limit stories:ConductionNL/openregister#16986
 2026-12-29T12:28:15Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:35:20Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:42:20Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:49:17Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -1789,5 +1789,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T12:12:50Z bb-3 run-end 15m reason:other: review post of integriq#5858 refused by auto mode (unclaimed), then one coverage slice built; stories:ConductionNL/hermiq#2604
 2026-12-29T12:05:18Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:49:57Z bb-4 end ConductionNL/keepiq#2458 coverage slices: 2 open PRs (#2950, #2951), 6 closed as duplicates; reviewed openregister#21534, dossiq#10961, thematiq#4093 (approved)
+- 2026-12-29T12:49:57Z bb-4 run-end 46m reason:other: review claims lost to siblings, coverage slices partly duplicated (all bb workers share one GitHub user) stories:ConductionNL/keepiq#2458
 2026-12-29T12:12:02Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:44:09Z bb-6 end ConductionNL/keepiq#2458 PR keepiq#2949 opened (secrets folder-delete scenarios linked); hermiq#2604 run-audit-log slice not pushed (auto mode refused the push and PR)
+- 2026-12-29T12:44:09Z bb-6 run-end 38m reason:other: auto mode refused the hermiq push and PR step stories:ConductionNL/keepiq#2458,ConductionNL/hermiq#2604
 2026-12-29T12:25:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:47:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
