@@ -835,6 +835,8 @@ Db/EntityRelationDecisionNotices.php,,Db,,,,,Files
 Db/EntityRelationDecisionRules.php,,Db,,,,,Files
 Db/EntityRelationDecisionStore.php,,Db,,,,,Files
 Db/EntityRelationDecisionWriter.php,,Db,,,,,Files
+Db/EntityRelationLinkGuard.php,,Db,,,,,Files
+Db/EntityRelationMentions.php,,Db,,,,,Files
 Db/EntityRelationRows.php,,Db,,,,,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
 Db/ErasurePreviewMapper.php,63,Db,Compliance,Compliance/Db/ErasurePreviewMapper.php,0,,Compliance
@@ -1380,6 +1382,7 @@ Files/Db/MailHeaderMapper.php,42,Files,Files,Files/Db/MailHeaderMapper.php,0,,Fi
 Files/Db/NoteVersion.php,42,Files,Files,Files/Db/NoteVersion.php,0,,Files
 Files/Db/NoteVersionMapper.php,74,Files,Files,Files/Db/NoteVersionMapper.php,0,,Files
 Files/Db/RegisterFolderRecorder.php,37,Files,Files,Files/Db/RegisterFolderRecorder.php,0,,Files
+Files/FilesBootstrap.php,,Files,,,,,Files
 Files/FilesRegistrar.php,37,Files,Files,Files/FilesRegistrar.php,0,,Files
 Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,43,Files,Files,Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,0,,Files
 Files/Service/File/AttachNodeHandler.php,46,Files,Files,Files/Service/File/AttachNodeHandler.php,0,,Files
@@ -2407,6 +2410,8 @@ Service/Case/CasePlanEnsureChecks.php,81,Service,Work,Work/Service/Case/CasePlan
 Service/Case/CasePlanEnsureArming.php,34,Service,Work,Work/Service/Case/CasePlanEnsureArming.php,0,,Processes
 Service/Case/CasePlanEnsureWriter.php,56,Service,Work,Work/Service/Case/CasePlanEnsureWriter.php,0,,Processes
 Service/Case/CasePlanItemTimers.php,178,Service,Work,Work/Service/Case/CasePlanItemTimers.php,0,,Processes
+Service/Case/CaseItemTimerArming.php,,Service,,,,,Processes
+Service/Case/CaseTimerReporting.php,,Service,,,,,Processes
 Service/Case/CasePlanService.php,458,Service,Work,Work/Service/Case/CasePlanService.php,2,,Processes
 Service/Case/CasePlanStateMachine.php,218,Service,Work,Work/Service/Case/CasePlanStateMachine.php,0,,Processes
 Service/Case/CasePlanTimerRearm.php,93,Service,Work,Work/Service/Case/CasePlanTimerRearm.php,0,,Processes
@@ -6673,6 +6678,7 @@ Service/TimeTracker/TimeTrackerEntryInfo.php,,Service,,,,,Integrations
 Service/TimeTracker/NewClient.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
 Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration
+Kernel/Contracts/Core/SemanticRoleHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
@@ -7248,3 +7254,7 @@ Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
 Search/Service/Reporting/ReportAuditTrailUse.php,,Search,,,,,Search
+Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
+Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
+Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
