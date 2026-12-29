@@ -1089,3 +1089,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T18:13:30Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:55:24Z cb-6 end ConductionNL/openregister#21663 integrationsView half built (PR #21761); launchpad#4672 two migration-test slices (#5179, #5180); reviewed learniq#4188, opencatalogi#4136, #4135, thematiq#4128, learniq#4198 (all approved)
+- 2026-12-29T18:55:24Z cb-6 run-end 43m reason:other: review queue held by siblings, then stories worked until the time was used stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4672
