@@ -1151,4 +1151,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T20:13:40Z cb-6 start
 - pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL
 2026-12-29T20:22:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:38:43Z cb-4 end integriq#5872 PR 5894 open; integriq#5160 slices PR 5895 5896; reviews: portaliq#5610 FIXED, openregister#21191 CHANGES; openregister#21794 review post refused by safety check, unclaimed
+- 2026-12-29T20:38:43Z cb-4 run-end 43m reason:other: time used stories:ConductionNL/integriq#5872,ConductionNL/integriq#5160,ConductionNL/keepiq#2952
 2026-12-29T20:27:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:38:13Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:55:59Z cb-7 end ConductionNL/openregister#21663 objectDetail is a declarative detail page on feature/21663/object-detail-declarative (c681f573), compared on the stack; no PR yet, integration tabs moved to the sidebar and e2e specs need repointing
+2026-12-29T20:55:59Z cb-7 review ConductionNL/thematiq#4146 APPROVE; planninq#1926 post refused (unclaimed), versioniq#1426 already fixed and accepted (unclaimed)
+- 2026-12-29T20:55:59Z cb-7 run-end 38m reason:other: review queue claimed by siblings, story progress recorded stories:ConductionNL/openregister#21663
+- 2026-12-29T20:49:43Z cb-6 end ConductionNL/launchpad#5199 promotion gates fixed; FIXED launchpad#4920; approved shillinq#4775, dossiq#10800, portaliq#5910; openregister#21663 progress
+- 2026-12-29T20:49:43Z cb-6 run-end 38m reason:other: review queue left only PRs claimed by siblings and the remaining story half needs a stack and webpack build stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4810
