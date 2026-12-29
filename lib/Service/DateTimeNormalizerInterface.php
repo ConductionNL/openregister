@@ -60,6 +60,7 @@ interface DateTimeNormalizerInterface extends DateInputParserInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function normalize(mixed $value, ?DateTimeZone $assumeTimezone = null): ?DateTimeImmutable;
 
 	/**
