@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Service\Object\CacheHandler;
-use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheMaintenanceInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;

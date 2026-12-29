@@ -6184,6 +6184,7 @@ Kernel/Contracts/Core/ObjectTablesInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectWriterInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectDraftsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectCacheMaintenanceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/CalendarDateDeclarationCheckInterface.php,,Kernel,,,,,Core

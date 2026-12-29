@@ -153,7 +153,7 @@ use OCA\OpenRegister\Service\Object\MoveObjectInterface;
 use OCA\OpenRegister\Service\Object\MovedObjectLookup;
 use OCA\OpenRegister\Service\Object\MovedObjectLookupInterface;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidationInterface;
-use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheMaintenanceInterface;
 use OCA\OpenRegister\Service\Object\ObjectEntityCacheInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;

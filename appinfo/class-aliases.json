@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Object\\ObjectCacheMaintenanceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectCacheMaintenanceInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Settings;
 use DateTime;
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheMaintenanceInterface;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
 use RuntimeException;

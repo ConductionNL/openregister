@@ -2380,8 +2380,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectCacheInvalidator[.]php$'
         - type: directory
-          value: 'lib/Service/Object/ObjectCacheMaintenanceInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Object/ObjectChange[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectChangeRecording[.]php$'

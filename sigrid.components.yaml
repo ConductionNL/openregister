@@ -1196,7 +1196,6 @@ components:
       - ".*/lib/Service/Object/ObjectActivityAudit[.]php"
       - ".*/lib/Service/Object/ObjectCacheInvalidationInterface[.]php"
       - ".*/lib/Service/Object/ObjectCacheInvalidator[.]php"
-      - ".*/lib/Service/Object/ObjectCacheMaintenanceInterface[.]php"
       - ".*/lib/Service/Object/ObjectChange[.]php"
       - ".*/lib/Service/Object/ObjectChangeRecording[.]php"
       - ".*/lib/Service/Object/ObjectCopyLinks[.]php"

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheMaintenanceInterface;
 
 /**
  * Every public method of CacheHandler, as the union of its role interfaces.

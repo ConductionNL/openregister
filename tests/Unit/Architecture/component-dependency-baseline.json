@@ -1373,7 +1373,7 @@
   "lib/Service/SchemaService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Search/VectorSearchFacade.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/SearchTrailService.php -> lib/Service/SearchMeasurement.php",
-  "lib/Service/Settings/CacheSettingsHandler.php -> lib/Service/Object/ObjectCacheMaintenanceInterface.php",
+  "lib/Service/Settings/CacheSettingsHandler.php -> lib/Kernel/Contracts/Core/ObjectCacheMaintenanceInterface.php",
   "lib/Service/Settings/ConfigurationSettingsHandler.php -> lib/Service/Audit/ReadEventVisibility.php",
   "lib/Service/Settings/ConfigurationSettingsSupport.php -> lib/Service/Audit/SecuritySettingAnnouncer.php",
   "lib/Service/Settings/OwnSettingsChangeRecorder.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
