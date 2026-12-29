@@ -7321,6 +7321,7 @@ Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Service/Retention/ExpiryRequest.php,,Service,,,,,Compliance
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
+Service/Form/ConditionOperatorComparer.php,,Service,,,,,Processes
 Service/Import/MatchKey.php,,Service,,,,,Configuration
 Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
 Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
