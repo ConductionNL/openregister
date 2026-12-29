@@ -162,17 +162,34 @@ final class JsonArrayContainment {
 	/**
 	 * The containment condition on a column, with the JSON already in SQL form.
 	 *
+	 * SQLite has no JSON_CONTAINS: there an array entry matches when it equals the
+	 * one-entry list's value, or, for an object, holds every key and value of it.
+	 * A nested object or array inside such an object is compared as JSON text, so
+	 * it must match exactly (key order included), unlike `@>` and JSON_CONTAINS.
+	 * A key holding a double quote does not match.
+	 * The JSON may appear more than once, so it is a named parameter or a literal.
+	 *
 	 * @param string $column     The column reference.
-	 * @param string $json       The JSON, as a parameter placeholder or a quoted literal.
+	 * @param string $json       The JSON, as a named parameter placeholder or a quoted literal.
 	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
+	 * @param bool   $isSqlite   Whether the platform is SQLite.
 	 *
 	 * @return string The condition.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform flags select the SQL dialect.
 	 */
-	public static function condition(string $column, string $json, bool $isPostgres): string {
+	public static function condition(string $column, string $json, bool $isPostgres, bool $isSqlite=false): string {
 		if ($isPostgres === true) {
 			return "COALESCE({$column}, '[]')::jsonb @> {$json}::jsonb";
+		}
+
+		if ($isSqlite === true) {
+			return "EXISTS (SELECT 1 FROM json_each(COALESCE({$column}, '[]')) AS je WHERE CASE WHEN json_type({$json}, '$[0]') = 'object'"
+				." THEN CASE WHEN je.type = 'object' THEN NOT EXISTS (SELECT 1 FROM json_each({$json}, '$[0]') AS ne"
+				." WHERE json_extract(je.value, '$.\"' || ne.key || '\"') IS NOT ne.value) ELSE 0 END"
+				." ELSE je.value = json_extract({$json}, '$[0]') END)";
 		}
 
 		return "JSON_CONTAINS(COALESCE({$column}, '[]'), {$json})";

@@ -96,4 +96,40 @@ class JsonArrayContainmentTest extends TestCase {
 			JsonArrayContainment::condition(column: 't.ids', json: ':p1', isPostgres: false)
 		);
 	}//end testTheConditionPerPlatform()
+
+	/**
+	 * On SQLite the condition matches the entries JSON_CONTAINS would: an equal
+	 * scalar of the same JSON type, or an object holding every given key and value.
+	 *
+	 * Run against an in-memory SQLite database, so the SQL itself is checked.
+	 *
+	 * @return void
+	 */
+	public function testTheSqliteConditionMatchesLikeJsonContains(): void {
+		if (extension_loaded('pdo_sqlite') === false) {
+			$this->markTestSkipped('pdo_sqlite is not loaded.');
+		}
+
+		$db = new \PDO('sqlite::memory:');
+		$db->exec('CREATE TABLE t (id INTEGER, ids TEXT)');
+		$db->exec(
+			"INSERT INTO t VALUES (1, '[\"a\",\"b\"]'), (2, '[\"c\"]'), (3, NULL), (4, '[5]'),"
+			." (5, '[{\"system\":\"decos\",\"identifier\":\"Z-1\",\"x\":1}]'), (6, '[{\"system\":\"decos\",\"identifier\":\"Z-2\"}]')"
+		);
+		$sql = 'SELECT id FROM t WHERE '.JsonArrayContainment::condition(column: 't.ids', json: ':p1', isPostgres: false, isSqlite: true).' ORDER BY id';
+
+		$expected = [
+			'["a"]' => [1],
+			'["z"]' => [],
+			'[5]' => [4],
+			'["5"]' => [],
+			'[{"system":"decos","identifier":"Z-1"}]' => [5],
+			'[{"system":"decos"}]' => [5, 6],
+		];
+		foreach ($expected as $json => $ids) {
+			$statement = $db->prepare($sql);
+			$statement->execute([':p1' => $json]);
+			$this->assertSame($ids, array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN)), $json);
+		}
+	}//end testTheSqliteConditionMatchesLikeJsonContains()
 }//end class

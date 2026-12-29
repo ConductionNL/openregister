@@ -35,6 +35,7 @@ final class ObjectFieldFilter {
 	 * @param string        $propertyType The property's JSON schema type
 	 * @param bool          $isPostgres   Whether the active platform is PostgreSQL
 	 * @param bool          $translatable Whether the property is translatable (holds a language map)
+	 * @param bool          $isSqlite     Whether the active platform is SQLite
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
@@ -44,6 +45,7 @@ final class ObjectFieldFilter {
 		public readonly string $propertyType,
 		public readonly bool $isPostgres,
 		public readonly bool $translatable=false,
+		public readonly bool $isSqlite=false,
 	) {
 	}//end __construct()
 

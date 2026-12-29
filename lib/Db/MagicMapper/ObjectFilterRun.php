@@ -47,11 +47,15 @@ final class ObjectFilterRun
 	 * @param TableFilterRun       $table      The filter pass: query builder, query and table.
 	 * @param array<string, mixed> $properties The schema's declared properties.
 	 * @param bool                 $isPostgres Whether the active platform is PostgreSQL.
+	 * @param bool                 $isSqlite   Whether the active platform is SQLite.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly TableFilterRun $table,
 		public readonly array $properties,
 		public readonly bool $isPostgres,
+		public readonly bool $isSqlite=false,
 	) {
 	}//end __construct()
 
@@ -74,7 +78,8 @@ final class ObjectFilterRun
 			columnName: $this->sanitizeColumnName(name: $field),
 			propertyType: ($this->properties[$field]['type'] ?? 'string'),
 			isPostgres: $this->isPostgres,
-			translatable: (($this->properties[$field]['translatable'] ?? false) === true)
+			translatable: (($this->properties[$field]['translatable'] ?? false) === true),
+			isSqlite: $this->isSqlite
 		);
 	}//end fieldFilter()
 
