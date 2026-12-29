@@ -1382,3 +1382,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T07:06:20Z rn-1 run-end 40m reason:other: review queue held by other workers, slice.py network calls started timing out; priority PRs need nothing from my account stories:ConductionNL/openregister#17037
 2026-12-29T07:14:26Z rn-4 end ConductionNL/portaliq#5789 PR portaliq#5791 opened (tokens only, measurement left); ConductionNL/dossiq#10917 approved; integriq#5595 built locally, push refused
 - 2026-12-29T07:14:26Z rn-4 run-end 20m reason:other: a branch push was refused by the safety check, not retried stories:ConductionNL/portaliq#5789,ConductionNL/dossiq#10917,ConductionNL/integriq#5595
+2026-12-29T07:16:31Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
