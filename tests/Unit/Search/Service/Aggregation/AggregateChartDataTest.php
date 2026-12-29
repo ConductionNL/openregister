@@ -35,7 +35,6 @@ class AggregateChartDataTest extends TestCase {
 
 	public function testABarChartHasLabelsAndOneSeriesPerMetric(): void {
 		$chart = AggregateChartData::fromRows(
-			type: 'bar',
 			rows: [
 				['status' => 'nieuw', 'count' => 30],
 				['status' => 'in_behandeling', 'count' => 45],
@@ -43,8 +42,7 @@ class AggregateChartDataTest extends TestCase {
 				['status' => 'afgehandeld', 'count' => 125],
 				['status' => 'gesloten', 'count' => 8],
 			],
-			labelColumn: 'status',
-			metricColumns: ['count']
+			layout: ['type' => 'bar', 'labelColumn' => 'status', 'metricColumns' => ['count']]
 		);
 
 		$this->assertSame(
@@ -58,10 +56,8 @@ class AggregateChartDataTest extends TestCase {
 
 	public function testSeveralMetricsBecomeSeveralSeriesInOrder(): void {
 		$chart = AggregateChartData::fromRows(
-			type: 'line',
 			rows: [['@self.created' => '2026-01', 'count' => 3, 'sum' => 120.5], ['@self.created' => '2026-02', 'count' => 0, 'sum' => '7']],
-			labelColumn: '@self.created',
-			metricColumns: ['count', 'sum']
+			layout: ['type' => 'line', 'labelColumn' => '@self.created', 'metricColumns' => ['count', 'sum']]
 		);
 
 		$this->assertSame(['2026-01', '2026-02'], $chart['labels']);
@@ -71,15 +67,13 @@ class AggregateChartDataTest extends TestCase {
 
 	public function testAPieChartHasAFlatSeriesAndPercentages(): void {
 		$chart = AggregateChartData::fromRows(
-			type: 'pie',
 			rows: [
 				['categorie' => 'Openbare ruimte', 'count' => 80],
 				['categorie' => 'Verkeer', 'count' => 60],
 				['categorie' => 'Afval', 'count' => 40],
 				['categorie' => 'Overig', 'count' => 20],
 			],
-			labelColumn: 'categorie',
-			metricColumns: ['count', 'sum']
+			layout: ['type' => 'pie', 'labelColumn' => 'categorie', 'metricColumns' => ['count', 'sum']]
 		);
 
 		$this->assertSame(
@@ -94,25 +88,20 @@ class AggregateChartDataTest extends TestCase {
 
 	public function testPercentagesRoundToOneDecimalAndAnEmptyWholeIsZero(): void {
 		$third = AggregateChartData::fromRows(
-			type: 'doughnut',
 			rows: [['k' => 'a', 'count' => 1], ['k' => 'b', 'count' => 2]],
-			labelColumn: 'k',
-			metricColumns: ['count']
+			layout: ['type' => 'doughnut', 'labelColumn' => 'k', 'metricColumns' => ['count']]
 		);
 		$this->assertSame([33.3, 66.7], $third['percentages']);
 
 		$empty = AggregateChartData::fromRows(
-			type: 'pie',
 			rows: [['k' => 'a', 'count' => 0], ['k' => 'b', 'count' => 0]],
-			labelColumn: 'k',
-			metricColumns: ['count']
+			layout: ['type' => 'pie', 'labelColumn' => 'k', 'metricColumns' => ['count']]
 		);
 		$this->assertSame([0.0, 0.0], $empty['percentages']);
 	}//end testPercentagesRoundToOneDecimalAndAnEmptyWholeIsZero()
 
 	public function testOddValuesAndLabelsAreNormalised(): void {
 		$chart = AggregateChartData::fromRows(
-			type: 'bar',
 			rows: [
 				['k' => null, 'count' => null],
 				['k' => true, 'count' => 'n/a'],
@@ -120,8 +109,7 @@ class AggregateChartDataTest extends TestCase {
 				['k' => 7, 'count' => 4],
 				['k' => ['x' => 1]],
 			],
-			labelColumn: 'k',
-			metricColumns: ['count']
+			layout: ['type' => 'bar', 'labelColumn' => 'k', 'metricColumns' => ['count']]
 		);
 
 		$this->assertSame(['', 'true', 'false', '7', '{"x":1}'], $chart['labels']);

@@ -117,7 +117,7 @@ class FlowDelegationCheckTest extends TestCase {
 					return $mapper;
 				}
 
-				if ($id === DelegationService::class && $delegation !== null) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class && $delegation !== null) {
 					return $delegation;
 				}
 

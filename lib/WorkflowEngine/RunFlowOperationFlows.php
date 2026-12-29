@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\WorkflowEngine;
 
+use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 
 /**
@@ -41,4 +44,40 @@ final class RunFlowOperationFlows {
 		public readonly FlowRunServiceInterface $runner,
 	) {
 	}//end __construct()
+
+	/**
+	 * Every stored flow (first 500) carrying this name.
+	 *
+	 * @param string $name The flow's name, as configured on the rule.
+	 *
+	 * @return array<int, Flow> The flows with that name.
+	 *
+	 * @throws \Throwable When the flows cannot be listed.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	public function named(string $name): array {
+		$flows = $this->flows->findAllFlows(query: new ListQuery(limit: 500));
+
+		return array_values(array_filter($flows, static fn ($f): bool => $f->getName() === $name));
+	}//end named()
+
+	/**
+	 * Queue an engine run of the flow, as its owner, for a Nextcloud Flow rule.
+	 *
+	 * @param Flow                                                   $flow    The dispatchable flow.
+	 * @param array{uuid: string|null, register: string, schema: string} $subject The run subject.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the run cannot be queued.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	public function queue(Flow $flow, array $subject): void {
+		$this->runner->queueRun(
+			flowId: (string)$flow->getUuid(),
+			options: new FlowRunQueueOptions(subject: $subject, trigger: 'nextcloud-flow', user: $flow->getOwner())
+		);
+	}//end queue()
 }//end class

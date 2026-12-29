@@ -40,13 +40,6 @@ namespace OCA\OpenRegister\Service\ExampleSet;
  */
 class ExampleSetChanges {
 	/**
-	 * Finds the object a change describes.
-	 *
-	 * @var ExampleSetChangeResolver
-	 */
-	private readonly ExampleSetChangeResolver $resolver;
-
-	/**
 	 * Compares and records written values.
 	 *
 	 * @var ExampleSetWrittenValue
@@ -80,6 +73,13 @@ class ExampleSetChanges {
 	 * @var ExampleSetPaths
 	 */
 	private readonly ExampleSetPaths $paths;
+
+	/**
+	 * Finds the object a change describes.
+	 *
+	 * @var ExampleSetChangeResolver
+	 */
+	private readonly ExampleSetChangeResolver $resolver;
 
 	/**
 	 * Constructor. The path reader and the proof (whether a value read back
@@ -230,8 +230,9 @@ class ExampleSetChanges {
 		$entry  = $this->follower->heldOnly(change: $change, entry: $entry);
 		$gained = $this->follower->gained(change: $change, entry: $entry);
 		$unchanged = ['error' => '', 'entry' => $entry, 'wrote' => false];
-		$gone      = ($refresh === false && $gained === [] && $this->follower->heldIsGone(entry: $entry) === true);
-		if ($refresh === false && $gained === [] && $gone === false) {
+		$idle      = self::isIdle(refresh: $refresh, gained: $gained);
+		$gone      = $this->isGoneWhileIdle(idle: $idle, entry: $entry);
+		if ($idle === true && $gone === false) {
 			return $unchanged;
 		}
 
@@ -248,6 +249,30 @@ class ExampleSetChanges {
 
 		return $this->follower->write(held: $held, gained: $gained);
 	}//end follow()
+
+	/**
+	 * Whether, with nothing to refresh or gain, the held object is gone.
+	 *
+	 * @param bool                 $idle  Whether there is nothing to refresh and nothing gained.
+	 * @param array<string, mixed> $entry The held entry.
+	 *
+	 * @return bool
+	 */
+	private function isGoneWhileIdle(bool $idle, array $entry): bool {
+		return $idle === true && $this->follower->heldIsGone(entry: $entry) === true;
+	}//end isGoneWhileIdle()
+
+	/**
+	 * Whether there is nothing to do: no refresh asked and nothing gained.
+	 *
+	 * @param bool              $refresh Whether a refresh is asked.
+	 * @param array<int, mixed> $gained  What the change gained.
+	 *
+	 * @return bool
+	 */
+	private static function isIdle(bool $refresh, array $gained): bool {
+		return $refresh === false && $gained === [];
+	}//end isIdle()
 
 	/**
 	 * Make the change on the object it finds now, and hold that object instead of the removed one.
@@ -422,5 +447,4 @@ class ExampleSetChanges {
 	public function asSent(array $row, array $fields): array {
 		return $this->paths->withJsonText(row: $row, fields: $fields);
 	}//end asSent()
-
 }//end class

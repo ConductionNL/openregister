@@ -51,7 +51,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteReaderInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -233,7 +233,7 @@ class PublicTimeline implements PublicTimelineInterface {
 		return new ListQuery(
 			limit: $limit,
 			offset: 0,
-			filters: ['visibility' => TimelineVisibilityService::PUBLIC_ENTRY, 'withdrawn' => true]
+			filters: ['visibility' => TimelineVisibilityServiceInterface::PUBLIC_ENTRY, 'withdrawn' => true]
 		);
 	}//end publicRecordsQuery()
 
@@ -268,7 +268,7 @@ class PublicTimeline implements PublicTimelineInterface {
 		return new ObjectNotesQuery(
 			objectUuid: (string)$object->getUuid(),
 			page: new ListQuery(limit: $limit, offset: 0),
-			visibility: TimelineVisibilityService::PUBLIC_ENTRY
+			visibility: TimelineVisibilityServiceInterface::PUBLIC_ENTRY
 		);
 	}//end publicNotesQuery()
 

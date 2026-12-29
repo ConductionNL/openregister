@@ -27,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Resolves a declared change to its object and the object as the change makes it.
@@ -56,6 +54,13 @@ class ExampleSetChangeResolver {
 	private readonly ExampleSetPaths $paths;
 
 	/**
+	 * Finds the objects a change describes.
+	 *
+	 * @var ExampleSetChangeTarget
+	 */
+	private readonly ExampleSetChangeTarget $target;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetStore  $store  Register access.
@@ -68,6 +73,7 @@ class ExampleSetChangeResolver {
 		private readonly ExampleSetValues $values,
 	) {
 		$this->paths  = new ExampleSetPaths();
+		$this->target = new ExampleSetChangeTarget(store: $store);
 		$this->fields = new ExampleSetChangeFields(store: $store, paths: $this->paths);
 	}//end __construct()
 
@@ -114,10 +120,19 @@ class ExampleSetChangeResolver {
 	private function skippable(array $change, array $found): bool {
 		return ($change['optional'] ?? false) === true
 			&& is_string($change['object'] ?? null) === false
-			&& array_key_exists('row', $found) === true
-			&& $found['row'] === null
-			&& ($found['matches'] ?? 0) === 0;
+			&& $this->foundNothing(found: $found) === true;
 	}//end skippable()
+
+	/**
+	 * Whether a lookup came back with no row and no match.
+	 *
+	 * @param array<string, mixed> $found The lookup result.
+	 *
+	 * @return bool
+	 */
+	private function foundNothing(array $found): bool {
+		return array_key_exists('row', $found) === true && $found['row'] === null && ($found['matches'] ?? 0) === 0;
+	}//end foundNothing()
 
 	/**
 	 * Fill a change's placeholders and find the one object it changes.
@@ -137,10 +152,7 @@ class ExampleSetChangeResolver {
 		}
 
 		$filled = array_merge($change, ['where' => $fill['where']]);
-		$found  = $this->target(change: $filled, objects: (array) ($context['objects'] ?? []));
-		if ($found === [] && is_string($filled['object'] ?? null) === false) {
-			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $filled, planned: (array) ($context['planned'] ?? []));
-		}
+		$found  = $this->target->of(change: $filled, context: $context);
 
 		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill, 'matches' => count($found)];
 	}//end located()
@@ -257,76 +269,4 @@ class ExampleSetChangeResolver {
 
 		return $row;
 	}//end withAppended()
-
-	/**
-	 * The objects a change describes: the object written earlier in the same
-	 * fragment by its key, or every object its `where` finds.
-	 *
-	 * @param array<string, mixed>                $change  The declared change, its `where` filled.
-	 * @param array<string, array<string, mixed>> $objects The fragment's objects so far, by key.
-	 *
-	 * @return array<int, array<string, mixed>> None, one, or every match; a change is made only on exactly one.
-	 */
-	private function target(array $change, array $objects): array {
-		if (is_string($change['object'] ?? null) === true) {
-			return $this->writtenEarlier(change: $change, objects: $objects);
-		}
-
-		$where = (array) $change['where'];
-		if ($where === []) {
-			return [];
-		}
-
-		return $this->store->rowsMatching(
-			table: new RegisterSchemaRef(register: (string) $change['register'], schema: (string) $change['schema']),
-			where: $where
-		);
-	}//end target()
-
-	/**
-	 * The object an earlier change of the same fragment wrote under the change's `object` key.
-	 *
-	 * @param array<string, mixed>                $change  The declared change, naming its `object`.
-	 * @param array<string, array<string, mixed>> $objects The fragment's objects so far, by key.
-	 *
-	 * @return array<int, array<string, mixed>> The one object as the instance holds it, or none.
-	 */
-	private function writtenEarlier(array $change, array $objects): array {
-		$earlier = ($objects[$change['object']] ?? null);
-		if (is_array($earlier) === false) {
-			return [];
-		}
-
-		return [$this->current(change: $change, earlier: $earlier)];
-	}//end writtenEarlier()
-
-	/**
-	 * The object a change names, as the instance holds it now; the row the set wrote when the instance has none.
-	 *
-	 * A change is applied by writing the whole object with its fields set. The
-	 * row the fragment wrote earlier is how the object stood BEFORE the
-	 * fragment's earlier changes to it, so writing over that row put back
-	 * every field those changes had set: of several changes on one object only
-	 * the last one stayed, and the read-back reported the others as written
-	 * but not kept. The row on the instance carries them. A check writes
-	 * nothing, so there the row the set would write is the object; a read that
-	 * fails keeps that row too, as before.
-	 *
-	 * @param array<string, mixed> $change  The declared change.
-	 * @param array<string, mixed> $earlier The row the fragment wrote earlier under the change's `object` key.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
-	 */
-	private function current(array $change, array $earlier): array {
-		$id = $this->store->idOf(row: $earlier);
-		if ($id === '') {
-			return $earlier;
-		}
-
-		$read = $this->store->readRow(ref: new ObjectRef(register: (string) $change['register'], schema: (string) $change['schema'], id: $id));
-
-		return ($read['row'] ?? $earlier);
-	}//end current()
 }//end class

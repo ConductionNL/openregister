@@ -37,11 +37,13 @@ final readonly class DerivedToolCall {
 	 * @param Schema               $schema    The target schema.
 	 * @param Register|null        $register  The schema's owning register, when resolvable.
 	 * @param array<string, mixed> $arguments JSON-decoded tool arguments.
+	 * @param string               $verb      The tool's verb: search, get, create, update or delete.
 	 */
 	public function __construct(
 		public Schema $schema,
 		public ?Register $register,
 		public array $arguments,
+		public string $verb,
 	) {
 	}//end __construct()
 }//end class

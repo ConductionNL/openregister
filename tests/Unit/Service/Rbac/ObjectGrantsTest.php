@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
 use OCA\OpenRegister\Service\Rbac\GrantServices;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -195,8 +196,7 @@ final class ObjectGrantsTest extends TestCase {
 				ownership: $this->ownership,
 				sharing: $this->sharing,
 				grants: $this->resolver,
-				definitionRights: $this->rights,
-				catalogue: $this->catalogue
+				rights: new GrantRightsServices(definitionRights: $this->rights, catalogue: $this->catalogue)
 			),
 			tokens: $this->tokens,
 			specialRights: $this->specialRights

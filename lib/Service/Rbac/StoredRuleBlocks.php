@@ -130,7 +130,7 @@ class StoredRuleBlocks {
 	 *
 	 * @return array<string, mixed>|null The row, or null when there is none.
 	 */
-	private function row(string $table, ?int $id): ?array {
+	private function row(string $table, int|null $id): array|null {
 		if ($id === null || $this->db === null) {
 			return null;
 		}

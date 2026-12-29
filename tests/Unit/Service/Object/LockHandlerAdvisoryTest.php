@@ -103,7 +103,7 @@ class LockHandlerAdvisoryTest extends TestCase {
 		$identifier = 'createApp:my-new-app';
 
 		// The id never resolves to a stored object.
-		$this->magicMapper->method('findAcrossAllSources')
+		$this->magicMapper->method('findAcross')
 			->willThrowException(new DoesNotExistException('not found'));
 
 		// No prior advisory lock stored.
@@ -139,7 +139,7 @@ class LockHandlerAdvisoryTest extends TestCase {
 	public function testLockOnUnresolvableIdRespectsStillValidAdvisoryLock(): void {
 		$identifier = 'createApp:my-new-app';
 
-		$this->magicMapper->method('findAcrossAllSources')
+		$this->magicMapper->method('findAcross')
 			->willThrowException(new DoesNotExistException('not found'));
 
 		// A still-valid advisory lock already exists (expires in the future).
@@ -165,7 +165,7 @@ class LockHandlerAdvisoryTest extends TestCase {
 	public function testLockOnUnresolvableIdOverwritesExpiredAdvisoryLock(): void {
 		$identifier = 'createApp:my-new-app';
 
-		$this->magicMapper->method('findAcrossAllSources')
+		$this->magicMapper->method('findAcross')
 			->willThrowException(new DoesNotExistException('not found'));
 
 		// An EXPIRED advisory lock exists — it must be silently overwritten.
@@ -193,7 +193,7 @@ class LockHandlerAdvisoryTest extends TestCase {
 
 		// The id never resolves to a stored object — unlock must take the
 		// advisory-release path rather than 404/throw.
-		$this->magicMapper->method('findAcrossAllSources')
+		$this->magicMapper->method('findAcross')
 			->willThrowException(new DoesNotExistException('not found'));
 
 		// A held advisory lock exists under the namespaced key.
@@ -219,7 +219,7 @@ class LockHandlerAdvisoryTest extends TestCase {
 	public function testUnlockOnUnresolvableIdIsNoOpWhenNoAdvisoryLockHeld(): void {
 		$identifier = 'createApp:never-locked';
 
-		$this->magicMapper->method('findAcrossAllSources')
+		$this->magicMapper->method('findAcross')
 			->willThrowException(new DoesNotExistException('not found'));
 
 		// No advisory lock stored — releaseAdvisoryLock() short-circuits and

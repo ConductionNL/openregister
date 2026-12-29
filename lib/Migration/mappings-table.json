@@ -1,0 +1,131 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "reference": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "version": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "default": "0.0.1"
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "description": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "mapping": [
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        "unset": [
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        "cast": [
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        "pass_through": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        "configurations": [
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        "slug": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "organisation": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        ]
+    },
+    "indexes": {
+        "openreg_mappings_uuid_idx": [
+            [
+                "uuid"
+            ],
+            false
+        ],
+        "openreg_mappings_name_idx": [
+            [
+                "name"
+            ],
+            false
+        ],
+        "openreg_mappings_slug_idx": [
+            [
+                "slug"
+            ],
+            false
+        ],
+        "openreg_mappings_org_idx": [
+            [
+                "organisation"
+            ],
+            false
+        ]
+    }
+}

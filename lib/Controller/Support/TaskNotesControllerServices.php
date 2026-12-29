@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 use OCP\IUserSession;
 
 /**
@@ -37,13 +37,13 @@ final class TaskNotesControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param TaskManagerInterface     $tasks         Resolves a task by uuid.
-	 * @param TaskAuthorizationService $authorization Read-visibility decisions.
+	 * @param TaskAuthorizationServiceInterface $authorization Read-visibility decisions.
 	 * @param NoteServiceInterface     $notes         The same note storage the object leaf uses.
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
 		public readonly TaskManagerInterface $tasks,
-		public readonly TaskAuthorizationService $authorization,
+		public readonly TaskAuthorizationServiceInterface $authorization,
 		public readonly NoteServiceInterface $notes,
 		public readonly IUserSession $userSession,
 	) {

@@ -91,17 +91,29 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		try {
 			$this->mapper->insert($record);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[AutomationRecordWriter] could not record %s "%s" for object %s: %s',
-					$record->getKind(),
-					$record->getName(),
-					(string)$record->getObjectUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logger->warning(self::failureMessage(record: $record, error: $e));
 		}
 	}//end write()
+
+	/**
+	 * The warning for a record that could not be written.
+	 *
+	 * @param AutomationRecord $record The record.
+	 * @param Throwable        $error  Why it was not written.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/changes/automation-run-records/design.md
+	 */
+	private static function failureMessage(AutomationRecord $record, Throwable $error): string {
+		return sprintf(
+			'[AutomationRecordWriter] could not record %s "%s" for object %s: %s',
+			$record->getKind(),
+			$record->getName(),
+			(string)$record->getObjectUuid(),
+			$error->getMessage()
+		);
+	}//end failureMessage()
 
 	/**
 	 * Record one evaluated notification rule. A failure is logged, never thrown.

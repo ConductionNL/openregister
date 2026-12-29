@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
 use OCA\OpenRegister\Service\Calendar\FeedTokenMint;
 use OCA\OpenRegister\Service\FormLinkScope;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
 use OCP\IAppConfig;
@@ -145,10 +147,8 @@ class FeedTokenMintAndLinksDirectTest extends TestCase {
 
 	public function testAnAccessLinkUrlIsTheAbsoluteOpenRouteForItsAnchor(): void {
 		$service = new AccessLinkService(
-			$this->createMock(AccessLinkMapperInterface::class),
-			new AccessLinkUseLog($this->createMock(AccessLinkUseRecorderInterface::class), new NullLogger()),
-			new AccessLinkSecrets($this->createMock(ISecureRandom::class), $this->createMock(IHasher::class)),
-			$this->urls('openregister.accessLink.open', 'anchor')
+			ledger: new AccessLinkLedger(mapper: $this->createMock(AccessLinkMapperInterface::class), useLog: new AccessLinkUseLog($this->createMock(AccessLinkUseRecorderInterface::class), new NullLogger())),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets($this->createMock(ISecureRandom::class), $this->createMock(IHasher::class)), urlGenerator: $this->urls('openregister.accessLink.open', 'anchor'))
 		);
 
 		$this->assertSame('https://cloud.example.org/openregister.accessLink.open/a1b2', $service->linkUrl('a1b2'));

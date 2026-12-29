@@ -173,7 +173,7 @@ class NotificationSubscriptionsController extends Controller {
 	 *
 	 * @return JSONResponse|null The 404, or null when both are reachable.
 	 */
-	private function refuseScope(?int $registerId, ?int $schemaId): ?JSONResponse {
+	private function refuseScope(int|null $registerId, int|null $schemaId): JSONResponse|null {
 		if ($this->isUnreachable(id: $registerId, find: fn (int $id): mixed => $this->registerMapper->find($id, _multitenancy: true)) === true) {
 			return new JSONResponse(data: ['error' => 'Register not found or not accessible'], statusCode: 404);
 		}
