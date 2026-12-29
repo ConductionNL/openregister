@@ -6770,3 +6770,4 @@ Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
 Service/Integration/LinkedFormReader.php,,Service,,,,,Integrations
+Service/Task/LinkedFormRefusal.php,,Service,,,,,Processes

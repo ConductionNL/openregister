@@ -36,8 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use DateTime;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Task;
@@ -488,9 +486,8 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 */
 	private function linkedValues(LinkedForm $link): array {
 		$status = (string)($link->status ?? 'open');
-		$expiresAt = $link->expiresAt;
-		$values = ['formHash' => $link->formHash, 'title' => $link->title, 'status' => $status, 'expiresAt' => $expiresAt?->format('c')];
-		$values['error'] = $this->unusableReason(status: $status, expiresAt: $expiresAt);
+		$values = ['formHash' => $link->formHash, 'title' => $link->title, 'status' => $status, 'expiresAt' => $link->expiresAt?->format('c')];
+		$values['error'] = (new LinkedFormRefusal(l10n: $this->l10n))->reasonFor(link: $link);
 		if ($values['error'] === null) {
 			$values['state'] = self::STATE_READY;
 		}
@@ -514,37 +511,6 @@ class TaskFormResolver implements TaskFormResolverInterface {
 
 		return $this->services->formLinks->findFormLink(objectUuid: $objectUuid, formId: $declaration->formId);
 	}//end linkOf()
-
-	/**
-	 * Why a linked form cannot be filled in: its status, or its expiry.
-	 *
-	 * @param string $status The link's status.
-	 * @param DateTimeInterface|null $expiresAt The link's expiry.
-	 *
-	 * @return string|null The reason, or null when the form is usable.
-	 */
-	private function unusableReason(string $status, ?DateTimeInterface $expiresAt): ?string {
-		if (in_array($status, ['archived', 'closed', 'draft'], true) === true) {
-			return $this->l10n->t('The form is %1$s and cannot be filled in.', [$status]);
-		}
-
-		return $this->expiryReason(expiresAt: $expiresAt);
-	}//end unusableReason()
-
-	/**
-	 * Why an expired linked form cannot be filled in.
-	 *
-	 * @param DateTimeInterface|null $expiresAt The link's expiry.
-	 *
-	 * @return string|null The reason, or null when it has not expired.
-	 */
-	private function expiryReason(?DateTimeInterface $expiresAt): ?string {
-		if ($expiresAt !== null && $expiresAt < new DateTime()) {
-			return $this->l10n->t('The form expired on %1$s and cannot be filled in.', [$expiresAt->format('Y-m-d')]);
-		}
-
-		return null;
-	}//end expiryReason()
 
 	/**
 	 * An external description: unavailable and unlinked unless the values say otherwise.

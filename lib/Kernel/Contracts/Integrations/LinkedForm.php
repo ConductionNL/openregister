@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
-use DateTimeInterface;
+use DateTime;
 
 /**
  * The cached snapshot of a form-level link between an object and a Nextcloud Forms form.
@@ -41,13 +41,13 @@ final class LinkedForm {
 	 * @param string|null            $formHash  The form's public hash.
 	 * @param string|null            $title     The form's title as cached on the link.
 	 * @param string|null            $status    The form's status as cached on the link.
-	 * @param DateTimeInterface|null $expiresAt When the form stops taking answers.
+	 * @param DateTime|null          $expiresAt When the form stops taking answers.
 	 */
 	public function __construct(
 		public readonly ?string $formHash,
 		public readonly ?string $title,
 		public readonly ?string $status,
-		public readonly ?DateTimeInterface $expiresAt,
+		public readonly ?DateTime $expiresAt,
 	) {
 	}//end __construct()
 }//end class

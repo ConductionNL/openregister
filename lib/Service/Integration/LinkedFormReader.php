@@ -54,6 +54,7 @@ final class LinkedFormReader implements LinkedFormsInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-form-a-task-presents-is-the-one-its-flow-version-declared
 	 */
+	#[\Override]
 	public function findFormLink(string $objectUuid, int $formId): ?LinkedForm {
 		$link = $this->formLinks->findFormLink(objectUuid: $objectUuid, formId: $formId);
 		if ($link === null) {
