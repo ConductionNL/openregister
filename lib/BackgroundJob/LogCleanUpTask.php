@@ -21,8 +21,8 @@
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StateHistoryPruningInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
@@ -78,9 +78,9 @@ class LogCleanUpTask extends TimedJob {
 	/**
 	 * The audit trail mapper for database operations
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditReaderInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly AuditReaderInterface $auditTrailMapper;
 
 	/**
 	 * The search trail mapper for database operations
@@ -192,7 +192,7 @@ class LogCleanUpTask extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function pruneStateHistory(): void {
 		if ($this->stateHistory === null) {
@@ -222,7 +222,7 @@ class LogCleanUpTask extends TimedJob {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function prunePurgedIntervals(StateHistoryPruningInterface $history): int {
 		$pruned = 0;

@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -39,10 +41,9 @@ use ReflectionNamedType;
 
 /**
  * The port is bound to the mapper that already answered, and the clocks read through it alone.
- *
- * @covers \OCA\OpenRegister\Service\Deletion\RetentionClockService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class RetainingActivityResolverPortTest extends TestCase {
 
 	public function testComplianceBindsThePortToTheProcessingActivityMapper(): void {

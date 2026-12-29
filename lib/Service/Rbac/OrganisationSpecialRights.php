@@ -75,6 +75,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -100,21 +101,35 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	private const PAGE = 200;
 
 	/**
+	 * Loads a record's register, for a narrowed entry.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * Loads a record's schema, for a narrowed entry.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationMapperInterface $organisations Loads the organisation a record belongs to.
-	 * @param RegisterMapperInterface $registers Loads a record's register, for a narrowed entry.
-	 * @param SchemaMapperInterface $schemas Loads a record's schema, for a narrowed entry.
-	 * @param LoggerInterface $logger Logger.
-	 * @param IGroupManager $groupManager Says whether a caller is an administrator, and which groups it is in.
+	 * @param OrganisationMapperInterface    $organisations Loads the organisation a record belongs to.
+	 * @param RegisterSchemaCatalogInterface $catalog       The register and schema mappers.
+	 * @param LoggerInterface                $logger        Logger.
+	 * @param IGroupManager                  $groupManager  Says whether a caller is an administrator, and which groups it is in.
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 		private readonly IGroupManager $groupManager,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
 	}//end __construct()
 
 	/**

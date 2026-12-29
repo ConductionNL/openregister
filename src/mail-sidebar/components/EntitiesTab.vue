@@ -123,9 +123,20 @@ function addParticipants(envelope, add) {
 		...(envelope.cc || []),
 	]
 	for (const p of participants) {
-		if (p?.email) add('EMAIL', p.email)
-		if (hasOwnLabel(p)) add('PERSON', p.label)
+		addParticipant(p, add)
 	}
+}
+
+/**
+ * Add one participant's address and, when it has its own, display name.
+ *
+ * @param {object} p The participant
+ * @param {(type: string, value: string) => void} add Adds one entity
+ * @return {void}
+ */
+function addParticipant(p, add) {
+	if (p?.email) add('EMAIL', p.email)
+	if (hasOwnLabel(p)) add('PERSON', p.label)
 }
 
 /**

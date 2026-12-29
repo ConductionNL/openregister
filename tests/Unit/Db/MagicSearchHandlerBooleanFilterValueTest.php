@@ -92,13 +92,17 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$this->captured = [];
@@ -245,6 +249,7 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $c): string => "isNotNull({$c})");
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		// A bound parameter reaches the database as PHP's string cast of the value.
 		$qb->method('createNamedParameter')->willReturnCallback(

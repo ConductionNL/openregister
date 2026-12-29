@@ -130,7 +130,7 @@ class FlowTriggerValidatorTest extends TestCase {
 					return $session;
 				}
 
-				if ($id === DelegationService::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class) {
 					if ($delegationBreaks === true) {
 						throw new RuntimeException('delegation store unavailable');
 					}

@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
 use OCA\OpenRegister\Mcp\McpLeafApp;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Register;
@@ -167,7 +167,7 @@ class McpProviderDiscoveryCollectionTest extends TestCase {
 				SchemaMapperInterface::class => $schemaMapper,
 				RegisterMapperInterface::class => $registerMapper,
 				\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class => $this->createMock(ObjectService::class),
-				AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapper::class),
+				ToolCallAuditInterface::class => $this->createMock(AuditTrailMapper::class),
 			]
 		);
 

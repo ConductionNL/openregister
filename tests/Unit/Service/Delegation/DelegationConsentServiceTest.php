@@ -369,4 +369,26 @@ class DelegationConsentServiceTest extends TestCase {
 		);
 		$this->assertStringContainsString('alice', $described['summary']);
 	}
+
+	/**
+	 * The moments are ISO 8601, a moment that has not happened is null, and the
+	 * prompt keeps its field order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testThePromptStatesItsMomentsInIsoFormatAndNullWhenNotYetThere(): void {
+		$grant = $this->pendingRequest();
+
+		$described = $this->service()->describe($grant);
+
+		$this->assertSame($this->now->format('c'), $described['requestedAt']);
+		$this->assertNull($described['answeredAt']);
+		$this->assertNull($described['revokedAt']);
+		$this->assertSame(
+			['uuid', 'status', 'principal', 'actingAs', 'scope', 'expiresAt', 'requestedAt', 'answeredAt', 'revokedAt', 'grantedBy', 'statedReason', 'summary'],
+			array_keys($described)
+		);
+	}
 }
