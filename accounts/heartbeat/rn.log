@@ -1404,3 +1404,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T08:13:04Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T08:15:52Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T08:23:08Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:25:29Z rn-3 end ConductionNL/shillinq#4222 slice bookkeeping-cashflow-13wk: PR shillinq#4975 (four reasoned excludes); also fixed labels on stackiq#3593, portaliq#5789, portaliq#5794 (status:in-review)
+- 2026-12-29T08:25:29Z rn-3 run-end 38m reason:other: review queue emptied (9 approvals) then slice locks were all held by siblings; stories:ConductionNL/shillinq#4222,ConductionNL/stackiq#3593,ConductionNL/portaliq#5789,ConductionNL/portaliq#5794
