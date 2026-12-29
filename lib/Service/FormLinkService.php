@@ -99,7 +99,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 * @param FormLinkMapperInterface $formLinkMapper Form-link mapper.
 	 * @param ContainerInterface      $container      DI container for late-bound NC Forms classes.
 	 * @param IDBConnection           $db             DB connection.
-	 * @param LinkServiceRuntime      $runtime        App manager, user session and logger.
+	 * @param LinkServiceRuntimeInterface      $runtime        App manager, user session and logger.
 	 *
 	 * @return void
 	 */
@@ -107,7 +107,7 @@ class FormLinkService implements FormLinkServiceInterface {
 		private readonly FormLinkMapperInterface $formLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

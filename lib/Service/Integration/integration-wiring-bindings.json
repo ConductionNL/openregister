@@ -105,5 +105,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ConsumerCredentialCheckInterface": "OCA\\OpenRegister\\Service\\AuthorizationService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectRoleOccupantsInterface": "OCA\\OpenRegister\\Service\\ContactLinkRoleOccupants",
     "OCA\\OpenRegister\\Kernel\\Contracts\\PartyRelationshipRecordsInterface": "OCA\\OpenRegister\\Service\\SearchedPartyRelationshipRecords",
-    "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory"
+    "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory",
+    "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
 }
