@@ -512,3 +512,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T19:41:16Z ag-7 run-end 37m reason:other: run time used, story continues (claim kept, progress comment posted) stories:ConductionNL/.github#1341
 2026-12-29T19:43:55Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:50:01Z ag-5 start
+2026-12-29T19:56:58Z ag-5 end ConductionNL/decidiq#3564 reviewed, FIXED (e2e workflow spec) handed back; thematiq#4142/#4117 post refused by safety check, unclaimed
+- 2026-12-29T19:56:58Z ag-5 run-end 14m reason:other: auto mode refused the thematiq review post, claims released stories:ConductionNL/decidiq#3564
