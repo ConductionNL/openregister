@@ -23,20 +23,14 @@ use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Search\Service\ViewPersonalState;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\DB\IResult;
-use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface;
+use OCA\OpenRegister\Search\Service\PersonalViews;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateRestore;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
-use OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -54,15 +48,11 @@ use Symfony\Component\Console\Output\BufferedOutput;
  *
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportReport
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportTarget
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Service\ViewPersonalState
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateImport
+ * @uses \OCA\OpenRegister\Search\Service\PersonalViews
  * @uses \OCA\OpenRegister\Db\CalendarFeedToken
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
@@ -78,21 +68,11 @@ final class PersonalStateMigratorTest extends TestCase {
 	/** @var ViewMapperInterface&MockObject */
 	private ViewMapperInterface $views;
 
-	/** @var RegisterMapperInterface&MockObject */
-	private RegisterMapperInterface $registers;
-
-	/** @var SchemaMapperInterface&MockObject */
-	private SchemaMapperInterface $schemas;
-
-	/**
-	 * The rows the views table answers for the user.
-	 *
-	 * @var list<array<string, mixed>>
-	 */
-	private array $viewRows = [];
-
 	/** @var ObjectFollowsInterface&MockObject */
 	private ObjectFollowsInterface $watchers;
+
+	/** @var PersonalViewsInterface&MockObject Reads the owned views; stores through the real PersonalViews over $views. */
+	private PersonalViewsInterface $personalViews;
 
 	/**
 	 * Files written to the export.
@@ -105,11 +85,14 @@ final class PersonalStateMigratorTest extends TestCase {
 		$this->reader = $this->createMock(PersonalStateReader::class);
 		$this->references = $this->createMock(RegisterReferences::class);
 		$this->views = $this->createMock(ViewMapperInterface::class);
-		$this->registers = $this->createMock(RegisterMapperInterface::class);
-		$this->registers->method('find')->willReturnCallback(static fn (string|int $id): Register => self::entity(new Register(), (string)$id, ['3', 'zaken'], 3, 'zaken'));
-		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-		$this->schemas->method('find')->willReturnCallback(static fn (string|int $id): Schema => self::entity(new Schema(), (string)$id, ['9', 'zaak'], 9, 'zaak'));
 		$this->watchers = $this->createMock(ObjectFollowsInterface::class);
+		$store = new PersonalViews(db: $this->createMock(IDBConnection::class), views: $this->views);
+		$this->personalViews = $this->createMock(PersonalViewsInterface::class);
+		$this->personalViews->method('storePrivate')->willReturnCallback(
+			static function (string $owner, array $view) use ($store): void {
+				$store->storePrivate(owner: $owner, view: $view);
+			}
+		);
 
 		// This instance knows register 3 as "zaken" and schema 9 as "zaak"; nothing else.
 		$slugs = [RegisterReferences::REGISTER => ['3' => 'zaken'], RegisterReferences::SCHEMA => ['9' => 'zaak']];
@@ -128,65 +111,21 @@ final class PersonalStateMigratorTest extends TestCase {
 		);
 	}//end setUp()
 
-	/**
-	 * The register or schema this instance knows under these references, or not found.
-	 *
-	 * @template T of Register|Schema
-	 * @param T            $entity The entity to fill.
-	 * @param string       $id     The reference asked for.
-	 * @param list<string> $known  The references it answers to.
-	 * @param int          $local  Its id here.
-	 * @param string       $slug   Its slug.
-	 * @return T
-	 */
-	private static function entity(Register|Schema $entity, string $id, array $known, int $local, string $slug): Register|Schema {
-		if (in_array($id, $known, true) === false) {
-			throw new DoesNotExistException('not here: ' . $id);
-		}
-
-		$entity->setId($local);
-		$entity->setSlug($slug);
-		return $entity;
-	}//end entity()
-
-	/**
-	 * A database whose views table answers $this->viewRows.
-	 */
-	private function viewsDb(): IDBConnection {
-		$qb = $this->createMock(IQueryBuilder::class);
-		foreach (['select', 'from', 'where', 'orderBy'] as $method) {
-			$qb->method($method)->willReturnSelf();
-		}
-
-		$qb->method('expr')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class));
-		$qb->method('executeQuery')->willReturnCallback(
-			function (): IResult {
-				$result = $this->createMock(IResult::class);
-				$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$this->viewRows, false]);
-				return $result;
-			}
-		);
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('getQueryBuilder')->willReturn($qb);
-		return $db;
-	}//end viewsDb()
-
 	private function migrator(?IConfig $config = null): PersonalStateMigrator {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$stores = new PersonalStateStores(
+			reader: $this->reader,
+			references: $this->references,
+			follows: $this->watchers,
+			views: $this->personalViews
+		);
+
 		return new PersonalStateMigrator(
-			stores: new PersonalStateStores(
-				reader: $this->reader,
-				references: $this->references,
-				follows: $this->watchers
-			),
-			views: new PersonalStateViewTransfer(
-				views: new ViewPersonalState(db: $this->viewsDb(), views: $this->views, registers: $this->registers, schemas: $this->schemas),
-				references: $this->references
-			),
-			l10n: $l10n,
-			config: $config
+			stores: $stores,
+			restore: new PersonalStateRestore(stores: $stores, config: $config),
+			l10n: $l10n
 		);
 	}//end migrator()
 
@@ -228,22 +167,17 @@ final class PersonalStateMigratorTest extends TestCase {
 	}//end exported()
 
 	/**
-	 * A stored row of a view alice owns, as the reader hands it over.
+	 * A view the user owns, as the view store reads it: never its sharing or favourites.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function ownedView(): array {
 		return [
-			'id' => 4,
 			'name' => 'Mijn open zaken',
 			'description' => 'Alles wat op mij wacht',
-			'owner' => 'alice',
-			'is_public' => true,
-			'is_default' => true,
-			'query' => '{"registers":[3],"schemas":["9"],"filters":{"status":"open"}}',
-			'presentation' => '{"type":"table"}',
-			'shared_with' => '[{"group":"team-a"}]',
-			'favored_by' => '["bob"]',
+			'isDefault' => true,
+			'query' => ['registers' => [3], 'schemas' => ['9'], 'filters' => ['status' => 'open']],
+			'presentation' => ['type' => 'table'],
 		];
 	}//end ownedView()
 
@@ -255,7 +189,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 * Spec: a caseworker's habits move with them; references travel as slugs.
 	 */
 	public function testTheExportHoldsTheViewsAndWatchesWithPortableReferences(): void {
-		$this->viewRows = [$this->ownedView()];
+		$this->personalViews->method('ownedBy')->with('alice')->willReturn([$this->ownedView()]);
 		$this->watchers->method('followsOf')->with('alice')->willReturn([$this->watch()]);
 
 		$this->migrator()->export($this->user(uid: 'alice'), $this->destination(), new BufferedOutput());
@@ -280,7 +214,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 * Spec: a leaver's export is not a bulk extraction, and its manifest says so.
 	 */
 	public function testTheExportHoldsNoObjectAndItsManifestSaysSo(): void {
-		$this->viewRows = [$this->ownedView()];
+		$this->personalViews->method('ownedBy')->willReturn([$this->ownedView()]);
 		$this->watchers->method('followsOf')->willReturn([$this->watch()]);
 
 		$this->migrator()->export($this->user(uid: 'alice'), $this->destination(), new BufferedOutput());
@@ -407,7 +341,7 @@ final class PersonalStateMigratorTest extends TestCase {
 			$output
 		);
 
-		$this->assertStringContainsString('Not restored: view "V": it could not be stored', $output->fetch());
+		$this->assertStringContainsString('Not restored: view "V": it could not be stored: Access denied', $output->fetch());
 	}//end testARefusedStoreIsReported()
 
 	/**
@@ -535,7 +469,7 @@ final class PersonalStateMigratorTest extends TestCase {
 			'revokedAt' => new DateTime('2026-06-01T00:00:00+00:00'),
 			'lastReadAt' => null,
 		];
-		$this->viewRows = [];
+		$this->personalViews->method('ownedBy')->willReturn([]);
 		$this->watchers->method('followsOf')->willReturn([]);
 		$this->reader->expects($this->once())->method('feedTokens')->with('alice')->willReturn([$token, $view]);
 
@@ -585,7 +519,7 @@ final class PersonalStateMigratorTest extends TestCase {
 			'created' => new DateTime('2026-10-05T09:15:00+00:00'),
 		];
 		$note = ['objectUuid' => 'obj-2', 'message' => 'Termijn verlengd.', 'createdAt' => '2026-10-06 11:00:00'];
-		$this->viewRows = [];
+		$this->personalViews->method('ownedBy')->willReturn([]);
 		$this->watchers->method('followsOf')->willReturn([]);
 		$this->reader->method('feedTokens')->willReturn([]);
 		$this->reader->expects($this->once())->method('notes')->with('alice')->willReturn([$note]);

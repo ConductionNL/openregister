@@ -56,7 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Support\OrderParameter
+ * @uses \OCA\OpenRegister\Db\MagicMapper\OrderParameter
  * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker
  * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
  * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest

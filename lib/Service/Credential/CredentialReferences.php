@@ -95,21 +95,38 @@ final class CredentialReferences {
 		}
 
 		foreach ($apps as $app) {
-			try {
-				$values = $this->appConfig->getAllValues($app);
-			} catch (Throwable $e) {
-				continue;
-			}
-
-			foreach ($values as $key => $value) {
-				if ($this->holds(value: $value, credentialId: $credentialId) === true) {
-					$references[] = ['app' => (string) $app, 'location' => 'config:' . $key, 'label' => ''];
-				}
-			}
+			$references = array_merge($references, $this->inAppValues(app: (string) $app, credentialId: $credentialId));
 		}
 
 		return $references;
 	}//end inAppConfig()
+
+	/**
+	 * The config values of one app that hold the credential id.
+	 *
+	 * An app whose values cannot be read holds none.
+	 *
+	 * @param string $app          The app id.
+	 * @param string $credentialId The credential id.
+	 *
+	 * @return array<int, array{app: string, location: string, label: string}>
+	 */
+	private function inAppValues(string $app, string $credentialId): array {
+		try {
+			$values = $this->appConfig->getAllValues($app);
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		$references = [];
+		foreach ($values as $key => $value) {
+			if ($this->holds(value: $value, credentialId: $credentialId) === true) {
+				$references[] = ['app' => $app, 'location' => 'config:' . $key, 'label' => ''];
+			}
+		}
+
+		return $references;
+	}//end inAppValues()
 
 	/**
 	 * Whether a stored config value contains the credential id.

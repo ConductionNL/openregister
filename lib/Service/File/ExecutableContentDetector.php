@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface;
+
 /**
  * The single source of truth for "do these bytes look executable?".
  *
@@ -49,7 +51,7 @@ namespace OCA\OpenRegister\Service\File;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class ExecutableContentDetector {
+class ExecutableContentDetector implements ExecutableContentScreenInterface {
 
 	/**
 	 * How many leading bytes are examined for shebangs and embedded PHP tags.
@@ -125,70 +127,6 @@ class ExecutableContentDetector {
 	];
 
 	/**
-	 * Filename extensions that are ALWAYS scanned for embedded PHP tags.
-	 *
-	 * These are the extensions under which a server or a browser may hand the
-	 * bytes to an interpreter or a markup parser, so a PHP tag inside them is
-	 * meaningful regardless of what the leading bytes look like. A polyglot that
-	 * opens with PNG magic but is named `x.html` still gets the full scan.
-	 *
-	 * @var array<string>
-	 */
-	private const ALWAYS_SCANNED_EXTENSIONS = [
-		'txt',
-		'text',
-		'log',
-		'md',
-		'markdown',
-		'csv',
-		'tsv',
-		'htm',
-		'html',
-		'xhtml',
-		'shtml',
-		'xml',
-		'xsl',
-		'xslt',
-		'svg',
-		'svgz',
-		'json',
-		'yaml',
-		'yml',
-		'ini',
-		'conf',
-		'cfg',
-		'env',
-		'htaccess',
-		'htpasswd',
-		'tpl',
-		'twig',
-		'mustache',
-		'hbs',
-		'ejs',
-		'erb',
-		'jsp',
-		'asp',
-		'aspx',
-		'cshtml',
-		'css',
-		'scss',
-		'less',
-		'sql',
-		'sh',
-		'bash',
-		'php',
-		'phtml',
-		'php3',
-		'php4',
-		'php5',
-		'phps',
-		'phar',
-		'inc',
-		'module',
-		'install',
-	];
-
-	/**
 	 * Match the content's leading bytes against the executable signature table.
 	 *
 	 * Universal: applies to every upload, whatever its name or sniffed type.
@@ -203,6 +141,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function matchExecutableSignature(string $content): ?string {
 		foreach (self::EXECUTABLE_SIGNATURES as $signature => $description) {
 			if (strpos($content, (string)$signature) === 0) {
@@ -227,6 +166,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function hasScriptShebang(string $content): bool {
 		$firstLines = substr($content, 0, self::SCAN_PREFIX_LENGTH);
 
@@ -257,6 +197,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function containsEmbeddedPhpTag(string $content, string $fileName): bool {
 		if ($this->shouldScanForEmbeddedPhp(content: $content, fileName: $fileName) === false) {
 			return false;
@@ -277,7 +218,7 @@ class ExecutableContentDetector {
 	 *     so an embedded `<?` byte pair is statistically expected noise; and
 	 *  2. the filename does NOT carry an extension under which a server or a
 	 *     browser would hand the bytes to an interpreter or a markup parser
-	 *     ({@see ALWAYS_SCANNED_EXTENSIONS}).
+	 *     ({@see alwaysScannedExtensions()}).
 	 *
 	 * Both conditions are required so that a polyglot — PNG magic bytes followed
 	 * by PHP source, saved as `payload.html` or `payload.phtml` — is still
@@ -295,6 +236,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function shouldScanForEmbeddedPhp(string $content, string $fileName): bool {
 		if ($this->sniffBinaryContentType(content: $content) === null) {
 			// Not a recognised binary container — scan, as before.
@@ -324,6 +266,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function sniffBinaryContentType(string $content): ?string {
 		if ($content === '') {
 			return null;
@@ -383,6 +326,7 @@ class ExecutableContentDetector {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function hasAlwaysScannedExtension(string $fileName): bool {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
@@ -390,6 +334,40 @@ class ExecutableContentDetector {
 			return true;
 		}
 
-		return in_array($extension, self::ALWAYS_SCANNED_EXTENSIONS, true);
+		return in_array($extension, self::alwaysScannedExtensions(), true);
 	}//end hasAlwaysScannedExtension()
+
+	/**
+	 * Filename extensions that are ALWAYS scanned for embedded PHP tags.
+	 *
+	 * These are the extensions under which a server or a browser may hand the
+	 * bytes to an interpreter or a markup parser, so a PHP tag inside them is
+	 * meaningful regardless of what the leading bytes look like. A polyglot that
+	 * opens with PNG magic but is named `x.html` still gets the full scan.
+	 *
+	 * Read once per process from always-scanned-extensions.json beside this class.
+	 *
+	 * @return array<int, string> The extensions, lower case, without the dot.
+	 */
+	private static function alwaysScannedExtensions(): array {
+		static $extensions = null;
+		if ($extensions === null) {
+			$extensions = json_decode((string) file_get_contents(__DIR__ . '/always-scanned-extensions.json'), true, 2, JSON_THROW_ON_ERROR);
+		}
+
+		return $extensions;
+	}//end alwaysScannedExtensions()
+	/**
+	 * Whether an extension (lower case, without the dot) is never accepted as an upload.
+	 *
+	 * @param string $extension The extension, for example `exe`.
+	 *
+	 * @return bool True when the extension is in {@see DangerousFileExtensions::ALL}.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function isDangerousExtension(string $extension): bool {
+		return in_array($extension, DangerousFileExtensions::ALL, true);
+	}//end isDangerousExtension()
 }//end class

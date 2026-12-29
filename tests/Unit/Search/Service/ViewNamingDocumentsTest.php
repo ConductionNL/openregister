@@ -23,15 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Search\Service\ViewNamingDocuments
- * @uses \OCA\OpenRegister\Search\Db\View
  *
  * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewNamingDocuments::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 class ViewNamingDocumentsTest extends TestCase {
 
 	public function testEverySavedViewIsADocumentOfItsQueryAndPresentation(): void {
@@ -52,6 +54,36 @@ class ViewNamingDocumentsTest extends TestCase {
 			]],
 			(new ViewNamingDocuments($mapper, $this->createMock(LoggerInterface::class)))->namingDocuments()
 		);
+	}
+
+	public function testAViewWithoutUuidQueryOrPresentationIsNamedByIdWithEmptyContent(): void {
+		$view = new View();
+		$view->setId(7);
+		$view->setName('Leeg');
+		$mapper = $this->createMock(ViewMapperInterface::class);
+		$mapper->method('findAll')->willReturn([$view]);
+
+		$this->assertSame(
+			[['kind' => 'view', 'id' => 7, 'name' => 'Leeg', 'content' => ['query' => [], 'presentation' => []]]],
+			(new ViewNamingDocuments($mapper, $this->createMock(LoggerInterface::class)))->namingDocuments()
+		);
+	}
+
+	public function testANonViewBetweenViewsLeavesAListAndAViewWithoutUuidOrQueryFallsBack(): void {
+		$first = new View();
+		$first->setUuid('v-1');
+		$first->setName('First');
+		$bare = new View();
+		$bare->setId(7);
+		$bare->setName('Bare');
+		$bare->setQuery(null);
+		$mapper = $this->createMock(ViewMapperInterface::class);
+		$mapper->method('findAll')->willReturn([$first, 'not-a-view', $bare]);
+
+		$documents = (new ViewNamingDocuments($mapper, $this->createMock(LoggerInterface::class)))->namingDocuments();
+
+		$this->assertSame([0, 1], array_keys($documents));
+		$this->assertSame(['kind' => 'view', 'id' => 7, 'name' => 'Bare', 'content' => ['query' => [], 'presentation' => []]], $documents[1]);
 	}
 
 	public function testAnUnreadableListGivesNoDocumentsAndIsLogged(): void {

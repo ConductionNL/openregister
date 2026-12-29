@@ -62,9 +62,6 @@ use OCA\OpenRegister\Service\Case\CaseAdHocRequest;
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopGuard
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailureLog
- * @uses \OCA\OpenRegister\Service\Flow\FlowTransitionSelector
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
  * @uses \OCA\OpenRegister\Service\Flow\FlowHop

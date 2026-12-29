@@ -1,0 +1,405 @@
+{
+    "comments": {
+        "openregister_case_items.id": "Identity.",
+        "openregister_case_items.object_uuid": "Anchor: the same triple FlowRun::subject_* and Task::object_* carry.",
+        "openregister_case_items.flow_uuid": "Definition provenance. All nullable: an ad-hoc item has none.",
+        "openregister_case_items.parent_item_id": "Structure.",
+        "openregister_case_items.state": "Lifecycle. `is_terminal` is written in the same statement as `state`.",
+        "openregister_case_items.entry_criteria": "Criteria.",
+        "openregister_case_items.realisation_kind": "Realisation: the link runs FROM the plan item TO the task or run.",
+        "openregister_case_items.authorization_rules": "Authorization. Named `authorization_rules` rather than the design's `authorization` because AUTHORIZATION is a reserved word in the SQL standard; the API serialises it as `authorization`.",
+        "openregister_case_items.candidate_users": "Performer hints: passed to the task on realisation, never evaluated here.",
+        "openregister_case_items.due_at": "Deadlines: carried, not computed.",
+        "openregister_case_items.plan_settings": "Plan-level settings (root authorization, allowed results, the write-through field mapping), frozen at plan creation and carried on every row of the plan so the plan needs no record of its own.",
+        "openregister_case_items.created": "Stamps.",
+        "openregister_case_items.or_caseitem_obj_term": "\"What is open on this case.\"",
+        "openregister_case_items.or_caseitem_obj_parent": "The tree read.",
+        "openregister_case_items.or_caseitem_type_state": "\"Which cases are stuck where.\"",
+        "openregister_case_items.or_caseitem_realisation": "The reverse lookup from a task or a run.",
+        "openregister_case_items.or_caseitem_obj_key_rep": "A repetition cannot collide with itself."
+    },
+    "tables": {
+        "openregister_case_items": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "item_key": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "flow_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "flow_version": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "definition_item_key": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "origin": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "parent_item_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "plan_item_type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "position": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "state": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "is_terminal": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": false
+                    }
+                ],
+                "entered_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "terminated_reason": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "entry_criteria": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "exit_criteria": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "required": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": true
+                    }
+                ],
+                "discretionary": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": false
+                    }
+                ],
+                "repetition": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "realisation_kind": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 8
+                    }
+                ],
+                "realisation_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "realisation_count": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 1
+                    }
+                ],
+                "authorization_rules": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "candidate_users": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "candidate_groups": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "candidate_role": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "due_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "expires_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "doorlooptijd": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "servicenorm": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "plan_settings": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ]
+            },
+            "indexes": {
+                "or_caseitem_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "or_caseitem_obj_term": [
+                    [
+                        "object_uuid",
+                        "is_terminal"
+                    ],
+                    false
+                ],
+                "or_caseitem_obj_parent": [
+                    [
+                        "object_uuid",
+                        "parent_item_id"
+                    ],
+                    false
+                ],
+                "or_caseitem_type_state": [
+                    [
+                        "plan_item_type",
+                        "state"
+                    ],
+                    false
+                ],
+                "or_caseitem_realisation": [
+                    [
+                        "realisation_uuid"
+                    ],
+                    false
+                ],
+                "or_caseitem_obj_key_rep": [
+                    [
+                        "object_uuid",
+                        "item_key",
+                        "realisation_count"
+                    ],
+                    true
+                ]
+            }
+        },
+        "openregister_case_item_audit": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "case_item_id": [
+                    "bigint",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "from_state": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 20
+                    }
+                ],
+                "to_state": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 20
+                    }
+                ],
+                "cause": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "cause_ref": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "actor": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "reason": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "authorized": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_caseaudit_item": [
+                    [
+                        "case_item_id"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

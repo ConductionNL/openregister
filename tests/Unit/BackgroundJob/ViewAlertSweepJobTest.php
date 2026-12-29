@@ -80,8 +80,8 @@ class ViewAlertSweepJobTest extends TestCase {
 
 		$this->job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery()),
-			new ViewAlertSweepPlatform($this->users, $dispatcher, new NullLogger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
+			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
+			new ViewAlertSweepPlatform($this->users, $dispatcher, new NullLogger())
 		);
 	}//end setUp()
 
@@ -208,8 +208,8 @@ class ViewAlertSweepJobTest extends TestCase {
 		$this->pass(
 			new ViewAlertSweepJob(
 				$this->createMock(ITimeFactory::class),
-				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
-				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
+				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
+				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 			)
 		);
 
@@ -234,8 +234,8 @@ class ViewAlertSweepJobTest extends TestCase {
 		$this->pass(
 			new ViewAlertSweepJob(
 				$this->createMock(ITimeFactory::class),
-				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
-				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
+				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
+				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 			)
 		);
 
@@ -329,8 +329,8 @@ class ViewAlertSweepJobTest extends TestCase {
 
 		$job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery()),
-			new ViewAlertSweepPlatform($this->users, $dispatcher, $logger, new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
+			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
+			new ViewAlertSweepPlatform($this->users, $dispatcher, $logger)
 		);
 
 		$this->pass($job);

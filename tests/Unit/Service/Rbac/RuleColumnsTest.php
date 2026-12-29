@@ -53,7 +53,7 @@ class RuleColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMetadataMapIsTheTableBuilders(): void {
-		$this->assertEqualsCanonicalizing(array_keys(MagicMetadataColumns::ALL), RuleColumns::METADATA);
+		$this->assertEqualsCanonicalizing(array_keys(MagicMetadataColumns::all()), RuleColumns::METADATA);
 	}//end testTheMetadataMapIsTheTableBuilders()
 
 	/**

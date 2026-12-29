@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The six *FieldTypes::TYPES maps (Schema, ObjectEntity, EntityRelation,
+ * The six *FieldTypes::types() maps (Schema, ObjectEntity, EntityRelation,
  * Register, EmailLink, AccessLink), which tests only reached through their
  * entity's constructor (cache/or-indirect-only-remaining-2026-12-06T1040):
  * every mapped field is a property the entity declares, its type is one the
@@ -46,12 +46,12 @@ class FieldTypesMatchTheEntityTest extends TestCase
     public static function maps(): array
     {
         return [
-            'Schema'         => [Schema::class, SchemaFieldTypes::TYPES],
-            'ObjectEntity'   => [ObjectEntity::class, ObjectEntityFieldTypes::TYPES],
-            'EntityRelation' => [EntityRelation::class, EntityRelationFieldTypes::TYPES],
-            'Register'       => [Register::class, RegisterFieldTypes::TYPES],
-            'EmailLink'      => [EmailLink::class, EmailLinkFieldTypes::TYPES],
-            'AccessLink'     => [AccessLink::class, AccessLinkFieldTypes::TYPES],
+            'Schema'         => [Schema::class, SchemaFieldTypes::types()],
+            'ObjectEntity'   => [ObjectEntity::class, ObjectEntityFieldTypes::types()],
+            'EntityRelation' => [EntityRelation::class, EntityRelationFieldTypes::types()],
+            'Register'       => [Register::class, RegisterFieldTypes::types()],
+            'EmailLink'      => [EmailLink::class, EmailLinkFieldTypes::types()],
+            'AccessLink'     => [AccessLink::class, AccessLinkFieldTypes::types()],
         ];
     }
 

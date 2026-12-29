@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
 use OCA\OpenRegister\Service\Geo\GeocodeOptions;
+use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -51,10 +52,8 @@ class PdokGeocoderTest extends TestCase {
 		$appManager->method('isInstalled')->willReturn($ocInstalled);
 
 		return new PdokGeocoder(
-			appManager: $appManager,
-			container: $this->createMock(ContainerInterface::class),
-			logger: $this->createMock(LoggerInterface::class),
-			transport: $transport
+			connection: (new PdokConnection(appManager: $appManager, container: $this->createMock(ContainerInterface::class)))->withTransport($transport),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end geocoder()
 
@@ -110,8 +109,7 @@ class PdokGeocoderTest extends TestCase {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method($this->anything())->willThrowException(new \RuntimeException('App store unreachable.'));
 		$geocoder = new PdokGeocoder(
-			appManager: $appManager,
-			container: $this->createMock(ContainerInterface::class),
+			connection: new PdokConnection(appManager: $appManager, container: $this->createMock(ContainerInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

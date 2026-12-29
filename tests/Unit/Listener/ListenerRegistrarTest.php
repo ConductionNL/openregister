@@ -40,6 +40,7 @@ use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -81,8 +82,9 @@ class ListenerRegistrarTest extends TestCase {
 	public function testEveryListenerContractIsBoundToAListenerThatImplementsIt(): void {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
-		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS
-			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS;
+		$bindings = ContractBindings::bindings() + PlatformServiceRegistrar::LISTENER_BINDINGS
+			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS
+			+ ProcessesServiceBindings::BINDINGS;
 
 		$contracts = [];
 		foreach ($context->listeners as $registration) {
@@ -136,8 +138,9 @@ class ListenerRegistrarTest extends TestCase {
 	/**
 	 * Every OpenRegister event a listener is registered on exists.
 	 *
-	 * Events dispatch by class name, so a listener on a name no event carries
-	 * stays silent.
+	 * Events dispatch by class name, or (the schema declaration checks) by the
+	 * Kernel port's interface name, so a listener on a name no event or port
+	 * carries stays silent.
 	 *
 	 * @return void
 	 */
@@ -149,6 +152,7 @@ class ListenerRegistrarTest extends TestCase {
 		foreach ($context->listeners as $registration) {
 			if (str_starts_with($registration['event'], 'OCA\\OpenRegister\\') === true
 				&& class_exists($registration['event']) === false
+				&& interface_exists($registration['event']) === false
 			) {
 				$missing[] = $registration['event'];
 			}
@@ -198,4 +202,66 @@ class ListenerRegistrarTest extends TestCase {
 			end($context->listeners)
 		);
 	}//end testTheDraftListenersComeLast()
+	/**
+	 * The working-calendar and decision-table guards hear every object write, before it is stored.
+	 *
+	 * @return void
+	 */
+	public function testTheCalendarAndDecisionTableGuardsHearEveryObjectWrite(): void {
+		$context = new RecordingRegistrationContext();
+		ListenerRegistrar::register(context: $context);
+
+		foreach ([\OCA\OpenRegister\Event\ObjectCreatingEvent::class, \OCA\OpenRegister\Event\ObjectUpdatingEvent::class] as $event) {
+			$listeners = $this->listenersOf(context: $context, event: $event);
+			$this->assertContains(needle: \OCA\OpenRegister\Listener\WorkingCalendarValidationListener::class, haystack: $listeners);
+			$this->assertContains(needle: \OCA\OpenRegister\Listener\DecisionTableValidationListener::class, haystack: $listeners);
+		}
+	}//end testTheCalendarAndDecisionTableGuardsHearEveryObjectWrite()
+
+	/**
+	 * The authorization cache is evicted when a schema or a register is updated or deleted, and on nothing else.
+	 *
+	 * @return void
+	 */
+	public function testTheAuthorizationCacheIsEvictedOnSchemaAndRegisterChanges(): void {
+		$context = new RecordingRegistrationContext();
+		ListenerRegistrar::register(context: $context);
+
+		$evictor = \OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener::class;
+		$events  = array_column(
+			array: array_filter(
+				array: $context->listeners,
+				callback: static fn (array $registration): bool => $registration['listener'] === $evictor
+			),
+			column_key: 'event'
+		);
+
+		$this->assertSame(
+			expected: [
+				\OCA\OpenRegister\Event\SchemaUpdatedEvent::class,
+				\OCA\OpenRegister\Event\SchemaDeletedEvent::class,
+				\OCA\OpenRegister\Event\RegisterUpdatedEvent::class,
+				\OCA\OpenRegister\Event\RegisterDeletedEvent::class,
+			],
+			actual: $events
+		);
+	}//end testTheAuthorizationCacheIsEvictedOnSchemaAndRegisterChanges()
+
+	/**
+	 * The listeners registered for one event, in registration order.
+	 *
+	 * @param RecordingRegistrationContext $context The recorded registrations.
+	 * @param string                       $event   The event class.
+	 *
+	 * @return array<int, string>
+	 */
+	private function listenersOf(RecordingRegistrationContext $context, string $event): array {
+		return array_column(
+			array: array_filter(
+				array: $context->listeners,
+				callback: static fn (array $registration): bool => $registration['event'] === $event
+			),
+			column_key: 'listener'
+		);
+	}//end listenersOf()
 }//end class

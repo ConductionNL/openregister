@@ -14,12 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCA\OpenRegister\Tests\Unit\AppInfo\Fixtures\MovedClassTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ClassAliasMapTest extends TestCase {
 

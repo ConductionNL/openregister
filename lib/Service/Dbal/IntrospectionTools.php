@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Dbal;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDiffInterface;
+use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 
 /**
  * What an introspection run uses to reach an external database and compare it with a schema.
@@ -31,16 +32,22 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDiffInterface;
  */
 final class IntrospectionTools {
 	/**
+	 * Classifies structural drift between runs. Stateless, so this class builds it itself.
+	 *
+	 * @var SchemaDiffInterface
+	 */
+	public readonly SchemaDiffInterface $diffService;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param DbalConnectionFactory $connectionFactory Opens the DBAL connection for a source.
 	 * @param SqlTypeMapper         $typeMapper        SQL column → JSON-Schema mapping.
-	 * @param SchemaDiffInterface   $diffService       Classifies structural drift between runs.
 	 */
 	public function __construct(
 		public readonly DbalConnectionFactory $connectionFactory,
 		public readonly SqlTypeMapper $typeMapper,
-		public readonly SchemaDiffInterface $diffService,
 	) {
+		$this->diffService = new SchemaDiffService();
 	}//end __construct()
 }//end class

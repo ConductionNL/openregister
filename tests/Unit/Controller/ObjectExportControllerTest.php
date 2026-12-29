@@ -19,6 +19,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -63,12 +66,17 @@ class ObjectExportControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new ObjectExportController(
-			'openregister',
-			$this->request,
-			$this->userSession,
-			$this->exportService,
-			$this->container,
-			$this->logger
+			request: $this->request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $this->userSession,
+					exportService: $this->exportService
+				),
+				lookup: new ObjectExportLookups(
+					container: $this->container,
+					logger: $this->logger
+				)
+			)
 		);
 	}
 
