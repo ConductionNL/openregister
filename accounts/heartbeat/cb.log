@@ -807,3 +807,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T05:11:32Z cb-2 end ConductionNL/versioniq#1207 four test slices (SignedReleaseRun, NcscRead, ForgeUrls, DiscoveryFilter) as PRs into feature/test-coverage; reviewed 7 PRs
 - 2026-12-29T05:11:32Z cb-2 run-end 30m reason:queue empty, coverage slices done, review post refused once on dossiq#10912 (unclaimed) stories:ConductionNL/versioniq#1207
 - 2026-12-29T05:19:49Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:26:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
