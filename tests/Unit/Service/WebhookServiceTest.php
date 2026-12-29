@@ -285,7 +285,7 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName), the interception methods to WebhookRequestInterceptor; the old names still reach them.
+	 * getShortEventName), the interception methods to WebhookRequestInterceptor and the filters to WebhookPayloadFilter; the old names still reach them.
 	 *
 	 * @param object $object     The service
 	 * @param string $methodName The method name as the service used to have it
@@ -311,6 +311,13 @@ class WebhookServiceTest extends TestCase {
 			'interceptionLogContext',
 		];
 		$target = $object;
+		if (in_array(needle: $methodName, haystack: ['passesFilters', 'getNestedValue', 'filterMatches'], strict: true) === true) {
+			$target = new \OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter();
+			if ($methodName === 'passesFilters') {
+				$methodName = 'passes';
+			}
+		}
+
 		if (in_array(needle: $methodName, haystack: $intercepted, strict: true) === true) {
 			$target = (new \ReflectionMethod(objectOrMethod: $object, method: 'interceptor'))->invoke($object);
 		}
