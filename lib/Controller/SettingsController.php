@@ -121,13 +121,6 @@ use RuntimeException;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)     NC AppFramework controller groups all settings
- *   endpoints (general/rbac/multitenancy/retention/llm/file/object/cache) in one class per
- *   the thin-controller architecture; splitting would require multiple route groups and controllers
- *   for a natural single responsibility surface.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complexity is distributed across 15 thin
- *   delegation methods each containing a single try/catch; the overall score exceeds the threshold
- *   purely from method count, not from deep conditional logic in any single method.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   NC AppFramework controller requires DI for
  *   AppFramework types (IRequest, IAppConfig, IDBConnection, ContainerInterface)
  *   plus SettingsService, LoggerInterface, and IL10N — all are single-call
@@ -353,7 +346,7 @@ class SettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array, array{}>
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).

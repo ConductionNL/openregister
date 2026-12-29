@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Service\Capability\ToolReachLevels;
+use OCA\OpenRegister\Support\NameList;
 use stdClass;
 
 /**
@@ -80,27 +81,9 @@ final class DerivedToolDescriptors {
 	/**
 	 * JSON Schema keywords a published property may carry (an allow-list, see jsonSchemaSafe())
 	 *
-	 * @var list<string>
+	 * The names are in json-schema-keywords.json, beside this class, read through NameList.
 	 */
-	private const JSON_SCHEMA_KEYWORDS = [
-		'type',
-		'title',
-		'description',
-		'enum',
-		'const',
-		'default',
-		'format',
-		'pattern',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-		'minLength',
-		'maxLength',
-		'minItems',
-		'maxItems',
-		'uniqueItems',
-	];
+	private const JSON_SCHEMA_KEYWORDS_FILE = __DIR__ . '/json-schema-keywords.json';
 
 	/**
 	 * Constructor.
@@ -467,7 +450,7 @@ final class DerivedToolDescriptors {
 	 */
 	private function allowedKeywords(array $property): array {
 		$safe = [];
-		foreach (self::JSON_SCHEMA_KEYWORDS as $keyword) {
+		foreach (NameList::read(file: self::JSON_SCHEMA_KEYWORDS_FILE) as $keyword) {
 			if (array_key_exists($keyword, $property) === true) {
 				$safe[$keyword] = $property[$keyword];
 			}

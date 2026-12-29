@@ -113,7 +113,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\RouteUrlTemplate
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor

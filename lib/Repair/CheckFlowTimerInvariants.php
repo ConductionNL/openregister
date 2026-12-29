@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\IdCursor;
@@ -53,17 +54,31 @@ class CheckFlowTimerInvariants implements IRepairStep {
 	private const PAGE = 500;
 
 	/**
+	 * The timer table.
+	 *
+	 * @var FlowTimerMapperInterface
+	 */
+	private readonly FlowTimerMapperInterface $timers;
+
+	/**
+	 * The task table, for subject existence and terminality.
+	 *
+	 * @var TaskMapperInterface
+	 */
+	private readonly TaskMapperInterface $tasks;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowTimerMapperInterface $timers The timer table.
-	 * @param TaskMapperInterface $tasks The task table, for subject existence and terminality.
+	 * @param FlowTimerTables $pair The timer table and the task table the flow timer check reads.
 	 * @param LoggerInterface $logger Diagnostics.
 	 */
 	public function __construct(
-		private readonly FlowTimerMapperInterface $timers,
-		private readonly TaskMapperInterface $tasks,
+		FlowTimerTables $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->timers = $pair->timers;
+		$this->tasks = $pair->tasks;
 
 	}//end __construct()
 

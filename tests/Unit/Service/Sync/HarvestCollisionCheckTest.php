@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\Sync\HarvestCollisionCheck;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -48,7 +49,7 @@ final class HarvestCollisionCheckTest extends TestCase {
 			$this->createMock(MappingMapperInterface::class),
 			$this->createMock(MappingService::class),
 			$objects,
-			new SyncConflictResolver()
+			new SyncConflictResolver(new DecisionTableEvaluator())
 		));
 	}//end check()
 

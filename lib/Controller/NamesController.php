@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -61,20 +62,18 @@ class NamesController extends Controller {
 	/**
 	 * Constructor for NamesController.
 	 *
-	 * @param string $appName Application name
 	 * @param IRequest $request HTTP request object
 	 * @param ObjectNameCacheInterface $objectCacheService Object cache service for name operations
 	 * @param LoggerInterface $logger Logger for performance monitoring
 	 * @param IUserSession $userSession User session for the current user
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly ObjectNameCacheInterface $objectCacheService,
 		private readonly LoggerInterface $logger,
 		private readonly IUserSession $userSession,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**

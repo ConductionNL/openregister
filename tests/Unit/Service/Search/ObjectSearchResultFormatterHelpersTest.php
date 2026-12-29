@@ -25,16 +25,14 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	 * @return ObjectSearchResultFormatter
 	 */
 	private function formatter(): ObjectSearchResultFormatter {
-		$args = [];
-		foreach ((new \ReflectionClass(ObjectSearchResultFormatter::class))->getConstructor()->getParameters() as $parameter) {
-			if ($parameter->isOptional() === true) {
-				break;
-			}
-
-			$args[] = $this->createMock((string)$parameter->getType());
-		}
-
-		return new ObjectSearchResultFormatter(...$args);
+		return new ObjectSearchResultFormatter(
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks(
+				$this->createMock(\OCP\IURLGenerator::class),
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class),
+				new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()
+			),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)
+		);
 	}//end formatter()
 
 	/**

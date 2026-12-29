@@ -21,7 +21,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalStateSectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
@@ -51,6 +51,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @covers \OCA\OpenRegister\Search\Service\ViewPersonalState
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
  * @uses \OCA\OpenRegister\Db\Register

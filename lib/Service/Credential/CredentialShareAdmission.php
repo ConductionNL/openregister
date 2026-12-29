@@ -51,8 +51,8 @@ final readonly class CredentialShareAdmission {
 	 * @param ObjectGrantResolverInterface|null $objectGrants    Per-object grant resolver for Guard 1d; null admits no grant.
 	 */
 	public function __construct(
-		private CredentialPrincipals $principals,
-		private ?IUser $sessionUser,
+		public CredentialPrincipals $principals,
+		public ?IUser $sessionUser,
 		private ?SharePrincipalsInterface $sharePrincipals = null,
 		private ?ObjectGrantResolverInterface $objectGrants = null,
 	) {
@@ -87,12 +87,8 @@ final readonly class CredentialShareAdmission {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
 	 */
 	public function sharedPrincipalAdmits(array $data, ?string $uid, ?string $actingOrganisationId = null): bool {
-		$sharedWith = ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null);
-		if ($this->sharePrincipals === null || is_array($sharedWith) === false || $sharedWith === []) {
-			return false;
-		}
-
-		if ($uid === null) {
+		$sharedWith = $this->sharesFor(data: $data, uid: $uid);
+		if ($sharedWith === null) {
 			return false;
 		}
 
@@ -103,11 +99,44 @@ final readonly class CredentialShareAdmission {
 		// A credential share grants `use`. The schema's `default: use` is not
 		// applied to stored data, so an entry that omits `permission` is treated
 		// as the default here rather than being silently dropped.
-		return $this->sharePrincipals->grants(
-			grantee: new ShareGrantee(userId: $uid, groups: $this->groupsOf(uid: $uid)),
+		return $this->sharePrincipals?->grants(
+			grantee: new ShareGrantee(userId: (string)$uid, groups: $this->groupsOf(uid: (string)$uid)),
 			check: new ShareListCheck(sharedWith: $sharedWith, permissions: ['use', null])
-		);
+		) === true;
 	}//end sharedPrincipalAdmits()
+
+	/**
+	 * The share list a credential holds for an acting identity: null when there is no acting
+	 * identity, or no shares (see sharesOf()).
+	 *
+	 * @param array<string, mixed> $data The credential's serialised data.
+	 * @param string|null          $uid  The acting identity, null when unauthenticated.
+	 *
+	 * @return array<mixed>|null The non-empty share list, or null.
+	 */
+	private function sharesFor(array $data, ?string $uid): ?array {
+		if ($uid === null) {
+			return null;
+		}
+
+		return $this->sharesOf(data: $data);
+	}//end sharesFor()
+
+	/**
+	 * The share list of a credential, or null when it has none or no share check is wired.
+	 *
+	 * @param array<string, mixed> $data The credential's serialised data.
+	 *
+	 * @return array<mixed>|null The non-empty share list, or null.
+	 */
+	private function sharesOf(array $data): ?array {
+		$sharedWith = ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null);
+		if ($this->sharePrincipals === null || is_array($sharedWith) === false || $sharedWith === []) {
+			return null;
+		}
+
+		return $sharedWith;
+	}//end sharesOf()
 
 	/**
 	 * Whether a per-object GRANT admits the acting identity (Guard 1d).

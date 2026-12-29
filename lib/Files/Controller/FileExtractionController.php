@@ -155,11 +155,7 @@ class FileExtractionController extends Controller {
 		FileExtractionControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->textExtractor = $services->domain->textExtractor;
-		$this->vectorizationService = $services->domain->vectorizationService;
-		$this->chunkMapper = $services->mappers->chunkMapper;
-		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
-		$this->riskLevelService = $services->domain->riskLevelService;
+		$this->assignDomainServices(services: $services);
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
 		$this->objectOwner = new FileObjectOwner(
@@ -168,6 +164,21 @@ class FileExtractionController extends Controller {
 		);
 		$this->fileAccess  = self::fileAccessFor(services: $services);
 	}//end __construct()
+
+	/**
+	 * Take the extraction, vectorisation and risk services and the chunk and relation mappers.
+	 *
+	 * @param FileExtractionControllerServices $services The file extraction controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDomainServices(FileExtractionControllerServices $services): void {
+		$this->textExtractor = $services->domain->textExtractor;
+		$this->vectorizationService = $services->domain->vectorizationService;
+		$this->riskLevelService = $services->domain->riskLevelService;
+		$this->chunkMapper = $services->mappers->chunkMapper;
+		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
+	}//end assignDomainServices()
 
 	/**
 	 * The caller's file access, over the services' read scope, session and root folder.

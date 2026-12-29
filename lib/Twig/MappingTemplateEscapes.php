@@ -79,95 +79,101 @@ final class MappingTemplateEscapes {
 	 */
 	private static function step(string $code, array $state): array {
 		if ($state['close'] === null) {
-			[$text, $state['pos'], $state['close']] = self::text(code: $code, pos: $state['pos'], pair: substr($code, $state['pos'], 2));
-			return [$text, $state];
+			return self::text(code: $code, state: $state);
 		}
 
 		if ($state['quote'] === null) {
-			[$text, $state['pos'], $state['close'], $state['quote']] = self::code(code: $code, pos: $state['pos'], close: $state['close']);
-			return [$text, $state];
+			return self::code(code: $code, state: $state);
 		}
 
-		[$text, $state['pos'], $state['quote']] = self::inString(code: $code, pos: $state['pos'], quote: $state['quote']);
-		return [$text, $state];
+		return self::inString(code: $code, state: $state);
 	}//end step()
 
 	/**
 	 * One step through template text: a block opening, a comment, or one character.
 	 *
-	 * @param string $code The template source.
-	 * @param int    $pos  The position.
-	 * @param string $pair The two characters at the position.
+	 * @param string                                     $code  The template source.
+	 * @param array{pos:int,close:?string,quote:?string} $state The scan state, outside any block.
 	 *
-	 * @return array{0: string, 1: int, 2: string|null} The text, the next position and the closing of an opened block.
+	 * @return array{0:string,1:array{pos:int,close:?string,quote:?string}} The text and the next state, with the closing of an opened block.
 	 */
-	private static function text(string $code, int $pos, string $pair): array {
-		if ($pair === '{{') {
-			return [$pair, $pos + 2, '}}'];
-		}
-
-		if ($pair === '{%') {
-			return [$pair, $pos + 2, '%}'];
+	private static function text(string $code, array $state): array {
+		$closings = ['{{' => '}}', '{%' => '%}'];
+		$pair     = substr($code, $state['pos'], 2);
+		if (isset($closings[$pair]) === true) {
+			return [$pair, ['pos' => $state['pos'] + 2, 'close' => $closings[$pair]] + $state];
 		}
 
 		if ($pair === '{#') {
-			$end = strpos($code, '#}', $pos + 2);
-			if ($end === false) {
-				return [substr($code, $pos), strlen($code), null];
-			}
-
-			return [substr($code, $pos, $end + 2 - $pos), $end + 2, null];
+			[$comment, $next] = self::comment(code: $code, pos: $state['pos']);
+			return [$comment, ['pos' => $next] + $state];
 		}
 
-		return [$code[$pos], $pos + 1, null];
+		return [$code[$state['pos']], ['pos' => $state['pos'] + 1] + $state];
 	}//end text()
+
+	/**
+	 * A template comment from its opening up to and including its closing, or to the end when it never closes.
+	 *
+	 * @param string $code The template source.
+	 * @param int    $pos  The position of the comment's opening.
+	 *
+	 * @return array{0: string, 1: int} The comment and the next position.
+	 */
+	private static function comment(string $code, int $pos): array {
+		$end = strpos($code, '#}', $pos + 2);
+		if ($end === false) {
+			return [substr($code, $pos), strlen($code)];
+		}
+
+		return [substr($code, $pos, $end + 2 - $pos), $end + 2];
+	}//end comment()
 
 	/**
 	 * One step through block code: a string opening, the block closing, or one character.
 	 *
-	 * @param string $code  The template source.
-	 * @param int    $pos   The position.
-	 * @param string $close The closing of the open block.
+	 * @param string                                     $code  The template source.
+	 * @param array{pos:int,close:?string,quote:?string} $state The scan state, inside a block and outside a string.
 	 *
-	 * @return array{0: string, 1: int, 2: string|null, 3: string|null} The text, the next position, the block closing and the opened quote.
+	 * @return array{0:string,1:array{pos:int,close:?string,quote:?string}} The text and the next state, with the opened quote or the closed block.
 	 */
-	private static function code(string $code, int $pos, string $close): array {
-		$char = $code[$pos];
+	private static function code(string $code, array $state): array {
+		$char = $code[$state['pos']];
 		if ($char === "'" || $char === '"') {
-			return [$char, $pos + 1, $close, $char];
+			return [$char, ['pos' => $state['pos'] + 1, 'quote' => $char] + $state];
 		}
 
-		if (substr($code, $pos, 2) === $close) {
-			return [$close, $pos + 2, null, null];
+		if (substr($code, $state['pos'], 2) === $state['close']) {
+			return [$state['close'], ['pos' => $state['pos'] + 2, 'close' => null] + $state];
 		}
 
-		return [$char, $pos + 1, $close, null];
+		return [$char, ['pos' => $state['pos'] + 1] + $state];
 	}//end code()
 
 	/**
 	 * One step through a string literal: an escape, the closing quote, or one character.
 	 *
-	 * @param string $code  The template source.
-	 * @param int    $pos   The position.
-	 * @param string $quote The quote that opened the string.
+	 * @param string                                     $code  The template source.
+	 * @param array{pos:int,close:?string,quote:?string} $state The scan state, inside a string.
 	 *
-	 * @return array{0: string, 1: int, 2: string|null} The text, the next position and the quote still open.
+	 * @return array{0:string,1:array{pos:int,close:?string,quote:?string}} The text and the next state, with the quote closed when the string ends.
 	 */
-	private static function inString(string $code, int $pos, string $quote): array {
+	private static function inString(string $code, array $state): array {
+		$pos  = $state['pos'];
 		$char = $code[$pos];
-		if ($char === $quote) {
-			return [$char, $pos + 1, null];
+		if ($char === $state['quote']) {
+			return [$char, ['pos' => $pos + 1, 'quote' => null] + $state];
 		}
 
-		if ($char !== '\\') {
-			return [$char, $pos + 1, $quote];
+		if ($char === '\\' && self::isKnownEscape(code: $code, pos: $pos + 1) === true) {
+			return [substr($code, $pos, 2), ['pos' => $pos + 2] + $state];
 		}
 
-		if (self::isKnownEscape(code: $code, pos: $pos + 1) === true) {
-			return [substr($code, $pos, 2), $pos + 2, $quote];
+		if ($char === '\\') {
+			return ['\\\\', ['pos' => $pos + 1] + $state];
 		}
 
-		return ['\\\\', $pos + 1, $quote];
+		return [$char, ['pos' => $pos + 1] + $state];
 	}//end inString()
 
 	/**

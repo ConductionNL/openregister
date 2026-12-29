@@ -28,12 +28,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Collaboration;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Collaboration\Resources\IProvider;
 use OCP\Collaboration\Resources\IResource;
-use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
@@ -73,8 +71,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @param ObjectOperationsInterface $objects     The object read path.
 	 * @param SchemaMapperInterface     $schemas     The schemas, for the opt-in.
-	 * @param ObjectPreviewInterface    $formatter   The object's card: name, icon, link.
-	 * @param IURLGenerator             $urls        Builds the object's reference address.
+	 * @param ObjectResourceCard        $cards       The object's card: name, icon, link.
 	 * @param IUserSession              $userSession The signed-in user.
 	 *
 	 * @return void
@@ -82,8 +79,7 @@ class ObjectResourceProvider implements IProvider {
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectPreviewInterface $formatter,
-		private readonly IURLGenerator $urls,
+		private readonly ObjectResourceCard $cards,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -120,24 +116,31 @@ class ObjectResourceProvider implements IProvider {
 			return [];
 		}
 
-		$reference = $this->formatter->buildReference(
-			referenceText: $this->urls->getAbsoluteURL(
-				'/apps/openregister/api/v1/objects/' . $ref['register'] . '/' . $ref['schema'] . '/' . $ref['uuid']
-			)
-		);
-		$card = $reference?->getRichObject();
-		if (is_array($card) === false || $card === []) {
+		$card = $this->cards->of(ref: $ref);
+		if ($card === []) {
 			return [];
 		}
 
+		return self::richObject(resourceId: $resource->getId(), card: $card);
+	}//end getResourceRichObject()
+
+	/**
+	 * The collection entry for a card: type, id, name, link and icon.
+	 *
+	 * @param string               $resourceId The resource id.
+	 * @param array<string, mixed> $card       The reference card.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function richObject(string $resourceId, array $card): array {
 		return [
 			'type' => self::TYPE,
-			'id' => $resource->getId(),
+			'id' => $resourceId,
 			'name' => (string)($card['title'] ?? ''),
 			'link' => (string)($card['url'] ?? ''),
 			'iconUrl' => (string)($card['icon_url'] ?? ''),
 		];
-	}//end getResourceRichObject()
+	}//end richObject()
 
 	/**
 	 * Whether a user may see the object in a collection: the read path's answer.
@@ -160,6 +163,17 @@ class ObjectResourceProvider implements IProvider {
 			return false;
 		}
 
+		return $this->isReadable(ref: $ref);
+	}//end canAccessResource()
+
+	/**
+	 * Whether the read path returns the referenced object to the signed-in user.
+	 *
+	 * @param array{register: int, schema: int, uuid: string} $ref The parsed resource id.
+	 *
+	 * @return bool
+	 */
+	private function isReadable(array $ref): bool {
 		try {
 			$object = $this->objects->find(
 				id: $ref['uuid'],
@@ -172,7 +186,7 @@ class ObjectResourceProvider implements IProvider {
 		}
 
 		return $object !== null;
-	}//end canAccessResource()
+	}//end isReadable()
 
 	/**
 	 * Whether a user is given and is the one signed in.

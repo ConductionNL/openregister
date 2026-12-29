@@ -82,7 +82,7 @@ class FlowRunServiceConsentParkingTest extends TestCase {
 			}))
 			->willReturn($stored);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(DelegationService::class)
+		$container->expects($this->once())->method('get')->with(\OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class)
 			->willReturn($this->createMock(DelegationService::class));
 
 		$run = new FlowRun();

@@ -432,23 +432,37 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 */
 	private function audit(string $app, ToggleChange $change): void {
 		try {
-			$auditor = $this->container->get(self::AUDITOR);
-			if (method_exists($auditor, 'recordUpdate') === false) {
-				return;
-			}
-
-			$auditor->recordUpdate(
-				$app,
-				$this->prefixed(map: $change->before),
-				$this->prefixed(map: $change->after),
-				[]
-			);
+			$this->recordOnTrail(app: $app, change: $change);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('[AppHost:%s] feature toggle changed but not audited: %s', $app, $e->getMessage())
 			);
 		}
 	}//end audit()
+
+	/**
+	 * Hand the change to the settings trail, when an auditor that records updates is installed.
+	 *
+	 * @param string       $app    The app.
+	 * @param ToggleChange $change The merged map before and after the write.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the container or the auditor fails; audit() catches it.
+	 */
+	private function recordOnTrail(string $app, ToggleChange $change): void {
+		$auditor = $this->container->get(self::AUDITOR);
+		if (method_exists($auditor, 'recordUpdate') === false) {
+			return;
+		}
+
+		$auditor->recordUpdate(
+			$app,
+			$this->prefixed(map: $change->before),
+			$this->prefixed(map: $change->after),
+			[]
+		);
+	}//end recordOnTrail()
 
 	/**
 	 * The map with its keys prefixed, so a trail row names a toggle.

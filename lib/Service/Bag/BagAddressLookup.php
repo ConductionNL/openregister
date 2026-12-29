@@ -292,7 +292,7 @@ final class BagAddressLookup {
 	private static function verblijfsobject(array $address): ?string {
 		$object = ($address['adresseerbaarObject'] ?? ($address['verblijfsobject'] ?? null));
 		if (is_array($object) === true) {
-			$object = ($object['identificatie'] ?? ($object['id'] ?? null));
+			$object = self::identifierOf(object: $object);
 		}
 
 		if ($object === null || $object === '') {
@@ -301,6 +301,17 @@ final class BagAddressLookup {
 
 		return (string) $object;
 	}//end verblijfsobject()
+
+	/**
+	 * The identifier an embedded object carries: its `identificatie`, else its `id`.
+	 *
+	 * @param array<string, mixed> $object The embedded object.
+	 *
+	 * @return mixed
+	 */
+	private static function identifierOf(array $object): mixed {
+		return ($object['identificatie'] ?? ($object['id'] ?? null));
+	}//end identifierOf()
 
 	/**
 	 * Order answers by letter, then addition; the plain number first.

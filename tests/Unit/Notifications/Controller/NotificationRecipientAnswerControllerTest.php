@@ -71,7 +71,7 @@ class NotificationRecipientAnswerControllerTest extends TestCase {
 		$answer = ['user' => 'behandelaar', 'channels' => ['nc-notification'], 'layer' => 'group-default'];
 		$this->users->method('userExists')->with('behandelaar')->willReturn(true);
 		$this->answers->expects($this->once())->method('answer')
-			->with('behandelaar', 'zaak', 'assigned', ['register:zaken'])
+			->with(['user' => 'behandelaar', 'schema' => 'zaak', 'notification' => 'assigned'], ['register:zaken'])
 			->willReturn($answer);
 
 		$response = $this->controller(['user' => ' behandelaar ', 'schema' => 'zaak', 'notification' => 'assigned', 'scope' => 'register:zaken'])->show();
@@ -82,7 +82,7 @@ class NotificationRecipientAnswerControllerTest extends TestCase {
 
 	public function testWithoutAScopeTheGlobalPreferenceIsRead(): void {
 		$this->users->method('userExists')->willReturn(true);
-		$this->answers->expects($this->once())->method('answer')->with('u', 'zaak', 'assigned', [])->willReturn(['user' => 'u']);
+		$this->answers->expects($this->once())->method('answer')->with(['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned'], [])->willReturn(['user' => 'u']);
 
 		$this->assertSame(200, $this->controller(['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned', 'scope' => ''])->show()->getStatus());
 	}//end testWithoutAScopeTheGlobalPreferenceIsRead()

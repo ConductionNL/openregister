@@ -27,7 +27,7 @@ use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
-use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
@@ -338,7 +338,7 @@ class SyncConfigurationsJob extends TimedJob {
 			$schema['configuration'] = json_decode($schema['configuration'], true);
 		}
 
-		$configuration = ((new TopLevelAnnotationFold())->folded(object: $schema)['configuration'] ?? []);
+		$configuration = (Schema::foldTopLevelAnnotations(object: $schema)['configuration'] ?? []);
 		if (is_array($configuration) === false) {
 			return null;
 		}

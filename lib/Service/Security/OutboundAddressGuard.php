@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Security;
 
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+
 /**
  * Resolves a host to every address it reaches and classifies those addresses.
  *
@@ -31,7 +33,7 @@ namespace OCA\OpenRegister\Service\Security;
  *
  * @spec exclude address classification shared by the outbound URL checks.
  */
-class OutboundAddressGuard {
+class OutboundAddressGuard implements OutboundAddressesInterface {
 	/**
 	 * The first 12 bytes of the IPv6 forms whose last 4 bytes are an IPv4 address.
 	 *
@@ -47,37 +49,6 @@ class OutboundAddressGuard {
 	];
 
 	/**
-	 * Ranges that are not routable on the open internet.
-	 *
-	 * The IPv4 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)
-	 * are not listed: nothing internal lives there.
-	 *
-	 * @var array<string>
-	 */
-	private const INTERNAL_RANGES = [
-		'0.0.0.0/8',
-		'10.0.0.0/8',
-		'100.64.0.0/10',
-		'127.0.0.0/8',
-		'169.254.0.0/16',
-		'172.16.0.0/12',
-		'192.0.0.0/24',
-		'192.168.0.0/16',
-		'198.18.0.0/15',
-		'224.0.0.0/4',
-		'240.0.0.0/4',
-		'::/128',
-		'::1/128',
-		'2001:db8::/32',
-		'64:ff9b:1::/48',
-		'100::/64',
-		'fc00::/7',
-		'fe80::/10',
-		'fec0::/10',
-		'ff00::/8',
-	];
-
-	/**
 	 * Every address a host reaches: the host itself when it is a literal,
 	 * otherwise all of its A and AAAA records.
 	 *
@@ -87,6 +58,7 @@ class OutboundAddressGuard {
 	 *
 	 * @spec exclude address classification shared by the outbound URL checks.
 	 */
+	#[\Override]
 	public function addressesOf(string $host): array {
 		$lookupHost = trim(string: strtolower(string: $host), characters: '[]');
 		if (filter_var(value: $lookupHost, filter: FILTER_VALIDATE_IP) !== false) {
@@ -106,6 +78,7 @@ class OutboundAddressGuard {
 	 *
 	 * @spec exclude address classification shared by the outbound URL checks.
 	 */
+	#[\Override]
 	public function isInternal(string $ipAddress): bool {
 		$address = $this->normalise(ipAddress: $ipAddress);
 		$isPublic = filter_var(
@@ -117,7 +90,7 @@ class OutboundAddressGuard {
 			return true;
 		}
 
-		return $this->inAnyRange(ipAddress: $address, ranges: self::INTERNAL_RANGES);
+		return $this->inAnyRange(ipAddress: $address, ranges: self::internalRanges());
 	}//end isInternal()
 
 
@@ -251,4 +224,20 @@ class OutboundAddressGuard {
 
 		return $mask;
 	}//end prefixMask()
+
+	/**
+	 * Ranges that are not routable on the open internet, read once per process
+	 * from outbound-internal-ranges.json beside this class.
+	 *
+	 * The IPv4 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)
+	 * are not listed: nothing internal lives there.
+	 *
+	 * @return array<string> The ranges, in CIDR notation
+	 */
+	private static function internalRanges(): array {
+		static $ranges = null;
+		$ranges ??= json_decode((string) file_get_contents(__DIR__ . '/outbound-internal-ranges.json'), true, 2, JSON_THROW_ON_ERROR);
+
+		return $ranges;
+	}//end internalRanges()
 }//end class

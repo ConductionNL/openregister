@@ -26,14 +26,12 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use Exception;
 use JsonSerializable;
-use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides;
-use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IUserSession;
 
@@ -1334,7 +1332,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
 	 */
 	public function setChildCount(?int $childCount): void {
 		$this->childCount = $childCount;
@@ -1350,7 +1348,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	public function setParentHidden(?bool $parentHidden): void {
 		$this->parentHidden = $parentHidden;
@@ -1423,7 +1421,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<string, bool>|null
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	public function getCan(): ?array {
 		return $this->can;
@@ -1433,7 +1431,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {
-		foreach (ObjectEntityFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ObjectEntityFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -1565,7 +1563,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @return static Returns the hydrated entity
 	 */
 	public function hydrate(array $object): static {
-		(new EmptyJsonHydration())->hydrate(entity: $this, object: $object);
+		(new ObjectEntityJson())->hydrate(entity: $this, object: $object);
 
 		return $this;
 	}//end hydrate()
@@ -1927,7 +1925,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		if ($this->isLocked() === true) {
 			if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
 				// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
-				throw (new LockedException(message: sprintf('Object is locked by %s', (string)$this->describeLockHolder())))->heldOn(object: $this);
+				throw (new ObjectLocking())->heldElsewhere(object: $this);
 			}
 
 			$payload = (new ObjectLocking())->extension(payload: $payload, lock: $this->getLocked());
@@ -1958,21 +1956,16 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function unlock(IUserSession $userSession, string|null $runUuid = null, bool $break = false): bool {
-		if ($break === true) {
-			if ($this->isLocked() === true) {
-				$this->setLocked(null);
-			}
-
-			return true;
-		}
-
 		if ($this->isLocked() === false) {
 			return true;
 		}
 
-		$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
-		if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
-			throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+		// Breaking a lock skips the holder check; a normal unlock is refused when someone else holds it.
+		if ($break === false) {
+			$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
+			if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
+				throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+			}
 		}
 
 		$this->setLocked(null);
@@ -2263,12 +2256,10 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			throw new Exception('No user logged in');
 		}
 
-		$now = new DateTime();
-
 		$this->setFrozen(
 			[
 				'by' => $currentUser->getUID(),
-				'at' => $now->format('c'),
+				'at' => (new DateTime())->format('c'),
 				'reason' => $terms->reason,
 				'state' => $terms->state,
 			]

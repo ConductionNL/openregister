@@ -178,11 +178,23 @@ final class SnippetBuilder {
 	 */
 	private static function readableProperties(array $properties, ?callable $mayRead): \Generator {
 		foreach ($properties as $name => $definition) {
-			if (self::quotableDefinition(definition: $definition) === true && ($mayRead === null || $mayRead((string)$name) === true)) {
+			if (self::quotableDefinition(definition: $definition) === true && self::mayReadProperty(name: (string)$name, mayRead: $mayRead) === true) {
 				yield (string)$name;
 			}
 		}
 	}//end readableProperties()
+
+	/**
+	 * Whether the caller may read a property; without a check every property is readable.
+	 *
+	 * @param string                      $name    The property name.
+	 * @param callable(string): bool|null $mayRead Whether the caller may read a property; null reads all.
+	 *
+	 * @return bool True when the property may be quoted.
+	 */
+	private static function mayReadProperty(string $name, ?callable $mayRead): bool {
+		return $mayRead === null || $mayRead($name) === true;
+	}//end mayReadProperty()
 
 	/**
 	 * Whether a property definition allows quoting: neither write-only nor encrypted.

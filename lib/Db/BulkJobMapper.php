@@ -126,30 +126,12 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	/**
 	 * List the jobs of one actor, newest first.
 	 *
-	 * @param string $startedBy The actor's uid.
-	 * @param string|null $state Optional state filter.
-	 * @param int|null $limit Optional page size.
-	 * @param int|null $offset Optional page offset.
-	 *
-	 * @return BulkJob[] The actor's jobs.
-	 */
-	#[\Override]
-	public function findByActor(string $startedBy, ?string $state = null, ?int $limit = null, ?int $offset = null): array {
-		return $this->findJobsOf(
-			startedBy: $startedBy,
-			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: ['state' => $state])
-		);
-	}//end findByActor()
-
-	/**
-	 * List the jobs of one actor, newest first.
-	 *
 	 * @param string    $startedBy The actor's uid.
 	 * @param ListQuery $query     The page (unbounded for every job) and an optional `state` filter.
 	 *
 	 * @return BulkJob[] The actor's jobs.
 	 *
-	 * @spec exclude ADR-011 ListQuery variant of findByActor(), no capability of its own
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	#[\Override]
 	public function findJobsOf(string $startedBy, ListQuery $query): array {

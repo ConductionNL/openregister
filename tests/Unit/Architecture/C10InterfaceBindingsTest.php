@@ -109,7 +109,7 @@ final class C10InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
@@ -150,11 +150,11 @@ final class C10InterfaceBindingsTest extends TestCase {
 		$this->assertStringContainsString("'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppConfigurationImportInterface'", $source);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class,
-			ContractBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
+			ContractBindings::bindings()[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
 		);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\ConfigurationService::class,
-			ContractBindings::BINDINGS[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]
+			ContractBindings::bindings()[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]
 		);
 	}//end testAppHostResolvesConfigurationServiceByItsContract()
 

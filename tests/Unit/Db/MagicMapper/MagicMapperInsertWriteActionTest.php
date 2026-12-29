@@ -55,11 +55,11 @@ class MagicMapperInsertWriteActionTest extends TestCase {
 	public function testAnInsertStaysACreateWhenACreatedListenerWritesTheSameObject(): void {
 		$events = $this->createMock(IEventDispatcher::class);
 		$mapper = $this->mapper(events: $events);
-		$action = new ReflectionProperty(MagicMapper::class, 'lastWriteAction');
+		$action = new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'lastWriteAction');
 
 		$mapper->method('insertObjectIn')->willReturnCallback(
 			function (RegisterSchema $table, MagicObjectInsert $insert) use ($mapper, $action): ObjectEntity {
-				$action->setValue($mapper, 'create');
+				$action->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), 'create');
 				return $insert->entity;
 			}
 		);
@@ -69,7 +69,7 @@ class MagicMapperInsertWriteActionTest extends TestCase {
 			function (object $event) use ($mapper, $action, &$dispatched): void {
 				$dispatched[] = $event::class;
 				// The listener's own save of the same object goes through the update branch.
-				$action->setValue($mapper, 'update');
+				$action->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), 'update');
 			}
 		);
 
@@ -82,11 +82,11 @@ class MagicMapperInsertWriteActionTest extends TestCase {
 	public function testAnInsertOverATakenIdentifierStaysAnUpdate(): void {
 		$events = $this->createMock(IEventDispatcher::class);
 		$mapper = $this->mapper(events: $events);
-		$action = new ReflectionProperty(MagicMapper::class, 'lastWriteAction');
+		$action = new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'lastWriteAction');
 
 		$mapper->method('insertObjectIn')->willReturnCallback(
 			function (RegisterSchema $table, MagicObjectInsert $insert) use ($mapper, $action): ObjectEntity {
-				$action->setValue($mapper, 'update');
+				$action->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), 'update');
 				return $insert->entity;
 			}
 		);

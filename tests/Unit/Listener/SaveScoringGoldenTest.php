@@ -196,7 +196,7 @@ class SaveScoringGoldenTest extends TestCase {
 		$gate = $this->createMock(ObjectEventGateInterface::class);
 		$gate->method('holdsCreation')->willReturn(false);
 		$gate->method('leavesDraft')->willReturn(false);
-		return new GeneratedIdentifierListener($this->schemas([], $properties), new RunningNumbers($sequences), $this->logger(), $gate);
+		return new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemas([], $properties), $this->logger()), new RunningNumbers($sequences), $this->logger()), $gate);
 	}//end numbering()
 
 	/**

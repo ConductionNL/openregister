@@ -22,8 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
 use OCA\OpenRegister\Db\ContactLink\PartyLinkPresence;
@@ -62,6 +65,7 @@ final class IntegrationsMapperBindings {
 		DeckLinkMapperInterface::class        => DeckLinkMapper::class,
 		EmailLinkMapperInterface::class       => EmailLinkMapper::class,
 		EmailLinkParentInterface::class       => EmailLinkMapper::class,
+		EmailLinkMessageIdsInterface::class   => EmailLinkMessageIdMapper::class,
 		EndpointLogMapperInterface::class     => EndpointLogMapper::class,
 		EndpointMapperInterface::class        => EndpointMapper::class,
 		FederatedShareMapperInterface::class  => FederatedShareMapper::class,
@@ -72,6 +76,7 @@ final class IntegrationsMapperBindings {
 		MapLinkMapperInterface::class         => MapLinkMapper::class,
 		MappingMapperInterface::class         => MappingMapper::class,
 		MappingLookupInterface::class         => MappingMapper::class,
+		MappingImportStoreInterface::class    => MappingMapper::class,
 		OpenProjectLinkMapperInterface::class => OpenProjectLinkMapper::class,
 		PhotoLinkMapperInterface::class       => PhotoLinkMapper::class,
 		PollLinkMapperInterface::class        => PollLinkMapper::class,

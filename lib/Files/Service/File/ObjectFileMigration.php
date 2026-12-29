@@ -47,7 +47,10 @@ use Throwable;
  *   the other file.
  * - Shares on moved files (links and shares with people) are re-owned to the openregister
  *   account, so links and shares with people keep working.
- * - Nothing is ever deleted except a folder this step has just emptied.
+ * - Nothing is ever deleted except a folder this step has just emptied, and a
+ *   source file whose exact copy an earlier, interrupted run already moved
+ *   (same name, size and content hash, and no shares of its own); it is
+ *   counted as already moved instead of landing a second time as `name (1).ext`.
  * - Anything it cannot move stays where it is and is counted. A later run
  *   moves only what is left.
  * - Any storage. The move goes through the Files API (a View rename), which
@@ -79,11 +82,35 @@ class ObjectFileMigration {
 		. 'Files stay where they are.';
 
 	/**
+	 * The counts a run starts from.
+	 *
+	 * @var array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int,
+	 *     alreadyMoved: int}
+	 */
+	private const EMPTY_TALLY = [
+		'foldersMoved' => 0,
+		'filesMoved' => 0,
+		'sharesReowned' => 0,
+		'foldersLeft' => 0,
+		'refused' => false,
+		'idsChanged' => 0,
+		'alreadyMoved' => 0,
+	];
+
+	/**
 	 * Counts of the current run.
 	 *
-	 * @var array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int}
+	 * @var array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int,
+	 *     alreadyMoved: int}
 	 */
-	private array $tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0];
+	private array $tally = self::EMPTY_TALLY;
+
+	/**
+	 * Recognises a file an earlier, interrupted run already moved.
+	 *
+	 * @var ObjectFileMovedCopy
+	 */
+	private readonly ObjectFileMovedCopy $movedCopy;
 
 	/**
 	 * Records every folder left behind.
@@ -107,7 +134,7 @@ class ObjectFileMigration {
 	private readonly ObjectFileMovePlanner $planner;
 
 	/**
-	 * Picks a free name when two homes hold a file of the same name.
+	 * Picks a free name when two homes hold a file of the same name. It holds no state, so the migration builds it itself.
 	 *
 	 * @var ObjectFileNameClash
 	 */
@@ -135,7 +162,6 @@ class ObjectFileMigration {
 	 * @param LoggerInterface             $logger   Records every folder left behind.
 	 * @param ObjectFileMovePlanner       $planner  Finds the managed trees and answers the dry run.
 	 * @param ObjectFileMoveAccountPreparer $accountPreparer Sets the quota of the openregister account and notes encryption.
-	 * @param ObjectFileNameClash         $nameClash Picks a free name when two homes hold a file of the same name.
 	 */
 	public function __construct(
 		ObjectFileMigrationFiles $files,
@@ -143,25 +169,26 @@ class ObjectFileMigration {
 		LoggerInterface $logger,
 		ObjectFileMovePlanner $planner,
 		ObjectFileMoveAccountPreparer $accountPreparer,
-		ObjectFileNameClash $nameClash,
 	) {
-		$this->nameClash = $nameClash;
+		$this->nameClash = new ObjectFileNameClash();
 		$this->accountPreparer = $accountPreparer;
 		$this->planner = $planner;
 		$this->files = $files;
 		$this->settings = $settings;
 		$this->logger = $logger;
+		$this->movedCopy = new ObjectFileMovedCopy(shareReowner: $files->shareReowner, logger: $logger);
 	}//end __construct()
 
 	/**
 	 * Move every managed tree out of people's homes.
 	 *
-	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int}
+	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int,
+	 *     alreadyMoved: int}
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function run(): array {
-		$this->tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0];
+		$this->tally = self::EMPTY_TALLY;
 
 		$account = $this->files->ownership->getUser();
 		$this->accountPreparer->prepare(account: $account);
@@ -340,6 +367,10 @@ class ObjectFileMigration {
 	/**
 	 * Move one file into a folder, with a numeric suffix when the name is taken.
 	 *
+	 * A file an earlier, interrupted run already moved (the target holds the
+	 * same name with the same size and content, and the source has no shares)
+	 * is removed from the source and counted as already moved instead.
+	 *
 	 * @param Node   $file   The file.
 	 * @param Folder $target The folder it moves into.
 	 *
@@ -347,6 +378,11 @@ class ObjectFileMigration {
 	 */
 	private function moveFile(Node $file, Folder $target): void {
 		try {
+			if ($this->movedCopy->isMovedCopy(file: $file, target: $target) === true) {
+				$this->removeMovedCopy(file: $file, target: $target);
+				return;
+			}
+
 			$name = $this->nameClash->freeName(folder: $target, desired: $file->getName());
 			$fileId = (int)$file->getId();
 			$moved = $file->move($target->getPath() . '/' . $name);
@@ -356,6 +392,25 @@ class ObjectFileMigration {
 			$this->leave(node: $file, error: $e);
 		}
 	}//end moveFile()
+
+	/**
+	 * Remove a source file whose exact copy an earlier run already moved, and count it.
+	 *
+	 * The interrupted run copied the file without finishing its bookkeeping, so the
+	 * copy's new file id is logged and counted here, as a move under a new id is.
+	 *
+	 * @param Node   $file   The source file.
+	 * @param Folder $target The folder that holds its copy.
+	 *
+	 * @return void
+	 */
+	private function removeMovedCopy(Node $file, Folder $target): void {
+		$copy   = $target->get($file->getName());
+		$fileId = (int)$file->getId();
+		$file->delete();
+		$this->tally['alreadyMoved']++;
+		$this->afterFileMove(moved: $copy, fileId: $fileId);
+	}//end removeMovedCopy()
 
 	/**
 	 * Re-own the shares of a moved file, or record that the storage gave it a new id.
@@ -514,7 +569,8 @@ class ObjectFileMigration {
 	 *
 	 * @param string $reason The reason, for the log.
 	 *
-	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int}
+	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int,
+	 *     alreadyMoved: int}
 	 */
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestObjectWriter;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\TestCase;
@@ -75,7 +76,7 @@ final class HarvestObjectWriterTest extends TestCase {
 			$this->createMock(MappingMapperInterface::class),
 			$this->createMock(MappingService::class),
 			$objects,
-			new SyncConflictResolver()
+			new SyncConflictResolver(new DecisionTableEvaluator())
 		));
 	}//end writer()
 

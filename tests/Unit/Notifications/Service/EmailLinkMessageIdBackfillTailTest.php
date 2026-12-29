@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill;
 use OCA\OpenRegister\Service\MailTableQueries;
 use OCP\IDBConnection;
@@ -36,7 +36,7 @@ final class EmailLinkMessageIdBackfillTailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyPageRecordsNothing(): void {
-		$links = $this->createMock(EmailLinkMapperInterface::class);
+		$links = $this->createMock(EmailLinkMessageIdsInterface::class);
 		$links->expects($this->once())->method('findWithoutRfcMessageId')->with(0, EmailLinkMessageIdBackfill::PAGE_SIZE)->willReturn([]);
 		$links->expects($this->never())->method('recordRfcMessageId');
 		$db = $this->createMock(IDBConnection::class);

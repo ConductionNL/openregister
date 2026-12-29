@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -202,7 +203,7 @@ class LogServiceAccessGoldenTest extends TestCase {
 		$this->scopeResolves();
 		$this->tableAnswers(new DoesNotExistException('none'), new RuntimeException('not asked'));
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
-		$this->objectMapper->expects($this->never())->method('findAcrossAllSources');
+		$this->objectMapper->expects($this->never())->method('findAcross');
 
 		$this->expectException(DoesNotExistException::class);
 		$this->service->getLogs('reg', 'sch', 'elsewhere');
@@ -273,9 +274,9 @@ class LogServiceAccessGoldenTest extends TestCase {
 	public function testMissingRegisterFallsBackToCrossTableLookup(): void {
 		$this->registerMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$this->objectMapper->expects($this->never())->method('findInTable');
-		$this->objectMapper->expects($this->once())->method('findAcrossAllSources')
-			->willReturnCallback(function (...$args): array {
-				$this->assertSame(['old-1', true, false, false, null], $args);
+		$this->objectMapper->expects($this->once())->method('findAcross')
+			->willReturnCallback(function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
+				$this->assertSame(['old-1', true, false, false, null], [$find->identifier, $find->includeDeleted, $_rbac, $_multitenancy, $find->registerIdScope]);
 				return ['object' => $this->object('u-old')];
 			});
 		$this->historyEchoesFilters();
@@ -293,7 +294,7 @@ class LogServiceAccessGoldenTest extends TestCase {
 	public function testMissingSchemaFallsBackToCrossTableLookup(): void {
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
-		$this->objectMapper->expects($this->once())->method('findAcrossAllSources')
+		$this->objectMapper->expects($this->once())->method('findAcross')
 			->willReturn(['object' => $this->object('u-s')]);
 		$this->historyEchoesFilters();
 
@@ -307,7 +308,7 @@ class LogServiceAccessGoldenTest extends TestCase {
 	 */
 	public function testOtherScopeFailurePropagatesWithoutFallback(): void {
 		$this->registerMapper->method('find')->willThrowException(new RuntimeException('db down'));
-		$this->objectMapper->expects($this->never())->method('findAcrossAllSources');
+		$this->objectMapper->expects($this->never())->method('findAcross');
 		$this->objectMapper->expects($this->never())->method('findInTable');
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
 

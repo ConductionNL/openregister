@@ -44,18 +44,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength) The run lifecycle — queue, execute, resume,
  * signal, persist — plus the stream walk's wiring and the in-request advance; each is one
  * entry into the same engine and belongs beside the others.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) 50 against 50, and the
- * one branch is the version-pin refusal in advanceBranch(): the same rule
- * execute() enforces, applied to the completion path so a week-old task
- * continues the graph its run was pinned to.
- * @SuppressWarnings(PHPMD.TooManyMethods) 28 against 25, from or-flow-run-node's
- * executeNode() and its four small private helpers (stepById, failMissingNode,
- * completeNodeRun, failSuspendedNode, failThrownNode). Each was split OUT of
- * executeNode() specifically to bring ITS OWN complexity and length back under
- * threshold — collapsing them again would trade one flagged metric for
- * another on the very method this split was made to fix, and folding them
- * into unrelated existing methods would hide one code path inside another
- * that has nothing to do with it.
  */
 class FlowRunService implements FlowRunServiceInterface {
 	/**
@@ -497,6 +485,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$run = $pinned->run;
 		$guard = $this->kit()->records()->guards()->guardFor(run: $run, flow: $pinned->flow);
 		$context = $this->kit()->startParts()->nodeContext()->forNode(run: $run, guard: $guard);
+		(new FlowRunEvents())->seed(context: $context, flow: $pinned->flow);
 		$this->kit()->startParts()->directNodeCall()->invoke(pinned: $pinned, step: $step, guard: $guard, context: $context);
 	}//end invokeNode()
 

@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunViewer;
@@ -52,20 +52,18 @@ class ExportRunsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string            $appName      The app name.
 	 * @param IRequest          $request      The request.
 	 * @param ExportRunRecorder $runs         The export runs.
 	 * @param IUserSession      $userSession  Resolves the caller.
 	 * @param ExportRightService $rights      Decides whether the caller sees every run.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -111,16 +109,9 @@ class ExportRunsController extends Controller {
 	 * @return JSONResponse The runs, with the requested page and filters echoed
 	 */
 	private function runPage(IUser $user, array $filters): JSONResponse {
-		$limit = (int)($this->request->getParam(key: 'limit') ?? 50);
-		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
-
 		$results = $this->runs->listVisible(
 			viewer: $this->viewerOf(user: $user),
-			query: new ListQuery(
-				limit: max(1, min($limit, 200)),
-				offset: max(0, $offset),
-				filters: array_merge($filters, (new ExportRunFilters(request: $this->request))->period(filters: $filters))
-			)
+			query: (new ExportRunFilters(request: $this->request))->listQuery(filters: $filters)
 		);
 
 		return $this->pageResponse(results: $results, filters: $filters);
@@ -199,7 +190,8 @@ class ExportRunsController extends Controller {
 	 * @param string $uuid The run uuid.
 	 * @param IUser  $user The signed-in caller.
 	 *
-	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file, or the refusal.
+	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file,
+	 *     or the refusal.
 	 */
 	private function runForDownload(string $uuid, IUser $user): array {
 		return $this->runs->openForDownload(

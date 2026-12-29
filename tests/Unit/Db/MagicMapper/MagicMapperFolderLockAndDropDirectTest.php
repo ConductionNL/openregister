@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -158,9 +159,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 
 		$mapper = $this->mapper([], $logger);
 		$this->inject($mapper, 'db', $db);
-		$this->inject(
-			$mapper,
-			'liveMagicTablesMemo',
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = (
 			[
 				'openregister_table_1_7' => ['registerId' => 1, 'schemaId' => 7],
 				'openregister_table_3_9' => ['registerId' => 3, 'schemaId' => 9],
@@ -201,7 +200,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	}//end testNoUsableUuidAsksNoTable()
 
 	/**
-	 * The object, register and schema findAcrossAllSources answers for u-lock, asked without access filters.
+	 * The object, register and schema findAcross answers for u-lock, asked without access filters.
 	 *
 	 * @param MagicMapper&MockObject $mapper The mapper.
 	 *
@@ -210,15 +209,19 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	private function found(MagicMapper $mapper): array {
 		$found = ['object' => new ObjectEntity(), 'register' => new Register(), 'schema' => new Schema()];
 		$found['object']->setUuid('u-lock');
-		$mapper->expects($this->once())->method('findAcrossAllSources')
-			->with('u-lock', false, false, false)
+		$mapper->expects($this->once())->method('findAcross')
+			->with(
+				$this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'u-lock' && $find->includeDeleted === false && $find->registerIdScope === null),
+				false,
+				false
+			)
 			->willReturn($found);
 
 		return $found;
 	}//end found()
 
 	public function testLockingByUuidLocksTheObjectWhereverItLivesAndAnswersTheLock(): void {
-		$mapper = $this->mapper(['findAcrossAllSources', 'lockIn']);
+		$mapper = $this->mapper(['findAcross', 'lockIn']);
 		$found  = $this->found($mapper);
 
 		$locked = new ObjectEntity();
@@ -237,7 +240,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	}//end testLockingByUuidLocksTheObjectWhereverItLivesAndAnswersTheLock()
 
 	public function testUnlockingByUuidReleasesTheCallersLockWithoutBreakingAnother(): void {
-		$mapper = $this->mapper(['findAcrossAllSources', 'unlockIn']);
+		$mapper = $this->mapper(['findAcross', 'unlockIn']);
 		$found  = $this->found($mapper);
 
 		$mapper->expects($this->once())->method('unlockIn')

@@ -142,25 +142,51 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 
 		$columns = [];
 		foreach (array_values($raw) as $position => $column) {
-			$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
-			$name = trim((string)($column['name'] ?? ''));
-			if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
-				$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
-			}
-
+			$problem = $this->entryProblem(column: $column, columns: $columns, where: [$side, $position]);
 			if ($problem !== null) {
 				$run->problems[] = $problem;
 				continue;
 			}
 
 			$columns[] = [
-				'name' => $name,
+				'name' => self::nameOf(column: $column),
 				'type' => DecisionTableEvaluator::effectiveType(type: (string)($column['type'] ?? 'string')),
 			];
 		}//end foreach
 
 		return $columns;
 	}//end validateColumns()
+
+	/**
+	 * Why one column entry is dropped: malformed, or a name the side already declares; null when it is kept.
+	 *
+	 * @param mixed                                         $column  The column entry.
+	 * @param array<int, array{name: string, type: string}> $columns The columns kept so far on this side.
+	 * @param array{0: string, 1: int}                      $where   The side and the entry's position.
+	 *
+	 * @return string|null
+	 */
+	private function entryProblem(mixed $column, array $columns, array $where): string|null {
+		[$side, $position] = $where;
+		$name    = self::nameOf(column: $column);
+		$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
+		if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
+			$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
+		}
+
+		return $problem;
+	}//end entryProblem()
+
+	/**
+	 * A column entry's trimmed name; empty when it has none.
+	 *
+	 * @param mixed $column The column entry.
+	 *
+	 * @return string
+	 */
+	private static function nameOf(mixed $column): string {
+		return trim((string)($column['name'] ?? ''));
+	}//end nameOf()
 
 	/**
 	 * Why one column entry is dropped (not an object, or unnamed), or null
@@ -177,7 +203,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 			return sprintf('%s is not an object', $where);
 		}
 
-		if (trim((string)($column['name'] ?? '')) === '') {
+		if (self::nameOf(column: $column) === '') {
 			return sprintf('%s has no name', $where);
 		}
 
@@ -353,12 +379,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 				subject: new UnaryTestValue(value: self::PROBES[$column['type']], type: $column['type'])
 			);
 		} catch (DecisionEvaluationException $e) {
-			return sprintf(
-				'column "%s": the cell "%s" cannot be executed (%s)',
-				$column['name'],
-				$expression,
-				$e->getErrorCode()
-			);
+			return sprintf('column "%s": the cell "%s" cannot be executed (%s)', $column['name'], $expression, $e->getErrorCode());
 		}
 
 		return null;

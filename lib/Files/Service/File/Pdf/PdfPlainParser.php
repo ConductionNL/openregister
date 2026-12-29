@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\SanitizationException;
-use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use Throwable;
 
 /**

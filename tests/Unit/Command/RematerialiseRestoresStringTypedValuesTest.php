@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -133,7 +134,7 @@ class RematerialiseRestoresStringTypedValuesTest extends TestCase {
 
 		$command = new RematerialiseCalculationsCommand(
 			new RematerialiseStorage($registers, $schemas, $magic, $objects),
-			new RematerialiseEvaluation($evaluator, $this->createMock(ReferenceResolver::class), ($aggregates ?? $this->createMock(AggregateReferenceResolver::class))),
+			new RematerialiseEvaluation($evaluator, new RematerialisePreResolvers($this->createMock(ReferenceResolver::class), ($aggregates ?? $this->createMock(AggregateReferenceResolver::class)))),
 			new SchemaTypeConverter()
 		);
 

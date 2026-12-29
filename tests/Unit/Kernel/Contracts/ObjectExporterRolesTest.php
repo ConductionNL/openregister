@@ -78,7 +78,7 @@ final class ObjectExporterRolesTest extends TestCase {
 
 	public function testEveryRoleIsBoundToExportService(): void {
 		foreach (array_keys(self::ROLES) as $role) {
-			$this->assertSame(ExportService::class, ContractBindings::BINDINGS[$role] ?? null, $role);
+			$this->assertSame(ExportService::class, ContractBindings::bindings()[$role] ?? null, $role);
 		}
 	}
 }

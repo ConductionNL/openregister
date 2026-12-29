@@ -109,7 +109,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		$this->object->setUuid(self::OBJ);
 		$this->object->setOwner('owner-uid');
 
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $this->object,
 				'register' => new Register(),
