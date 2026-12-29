@@ -319,3 +319,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T13:50:21Z cb-6 run-end 39m reason:other: review queue held by other workers and priority PRs already approved; coverage slices ran out by file name, stopped before 45m to write up stories:ConductionNL/launchpad#4672
 2026-12-29T14:12:49Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:53:36Z cb-6 end ConductionNL/launchpad#4672 accepted #5137, 2 coverage slices (PRs #5140, #5141), shillinq#4224 sent to Ruben with a question, 8 reviews approved (learniq#4123 #4130 #4138, openregister#21630 #21636, keepiq#2959, versioniq#1507, hermiq#2912 promotion)
+- 2026-12-29T14:53:36Z cb-6 run-end 42m reason:other: review queue emptied by siblings, no more claimable work in time stories:ConductionNL/launchpad#4672,ConductionNL/shillinq#4224
