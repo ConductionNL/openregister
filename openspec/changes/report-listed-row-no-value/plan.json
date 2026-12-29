@@ -1,0 +1,11 @@
+{
+    "change": "report-listed-row-no-value",
+    "tracking_issue": 21680,
+    "feature_branch": "feature/21680/empty-listed-row-no-value",
+    "tasks": [
+        {"id": 1, "title": "OpenSpec change", "status": "done"},
+        {"id": 2, "title": "withListedRows takes the metric", "status": "done"},
+        {"id": 3, "title": "Callers pass the metric", "status": "done"},
+        {"id": 4, "title": "Unit tests", "status": "done"}
+    ]
+}

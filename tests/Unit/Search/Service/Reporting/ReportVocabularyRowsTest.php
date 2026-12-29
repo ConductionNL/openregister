@@ -137,6 +137,15 @@ final class ReportVocabularyRowsTest extends TestCase {
 		$this->assertSame(['', '', 'https://example.org/scheme/categories'], [$this->lookups[0]->schemaRef, $this->lookups[0]->property, $this->lookups[0]->schemeUri]);
 	}//end testASchemeUriNamesTheVocabularyAndAValueOutsideItFollowsUnderItsOwnKey()
 
+	public function testAVocabularyValueNothingMatchedHasNoValueInAnAveragedSection(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'category', 'metric' => 'avg', 'field' => 'amount', 'vocabulary' => 'https://example.org/scheme/categories'];
+		$options = [['value' => 'a', 'label' => 'Alpha'], ['value' => 'b', 'label' => 'Beta']];
+
+		$groups = $this->resolve([['key' => 'b', 'value' => 2.5]], $this->vocabulary($options), $section)['groups'];
+
+		$this->assertSame([['key' => 'a', 'value' => null, 'label' => 'Alpha'], ['key' => 'b', 'value' => 2.5, 'label' => 'Beta']], $groups);
+	}//end testAVocabularyValueNothingMatchedHasNoValueInAnAveragedSection()
+
 	public function testASectionWithoutAVocabularyKeepsItsGroupsUnlabelled(): void {
 		$groups = $this->resolve([['key' => 'b', 'value' => 1]], $this->vocabulary(self::seventeen()), ['type' => 'grouped', 'groupBy' => 'category', 'vocabulary' => false])['groups'];
 

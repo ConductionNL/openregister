@@ -178,6 +178,21 @@ final class ReportStatusHistoryTest extends TestCase {
 		self::assertSame(['nieuw' => 1, 'in_behandeling' => 3, 'afgehandeld' => 1, 'gesloten' => 0], self::byKey($to));
 	}
 
+	/**
+	 * A listed status nobody has left has no duration to average, so it has no value; a count still shows 0.
+	 */
+	public function testAListedStatusWithoutADurationHasNoValueInAnAveragedSection(): void {
+		$rows = ['nieuw', 'in_behandeling', 'gesloten'];
+		$averaged = $this->service()->groups(
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'status', 'metric' => 'avg', 'durationUnit' => 'days', 'rows' => $rows]
+		);
+		$counted = $this->service()->groups(span: self::span(), section: ['groupBy' => 'to', 'rows' => $rows]);
+
+		self::assertSame(['nieuw' => round(5 / 3, 4), 'in_behandeling' => 3.0, 'gesloten' => null], self::byKey($averaged));
+		self::assertSame(0, self::byKey($counted)['gesloten']);
+	}
+
 	public function testATotalSectionMeasuresEveryTransition(): void {
 		$service = $this->service();
 		$count = $service->groups(span: self::span(), section: ['type' => 'total', 'title' => 'Overgangen']);

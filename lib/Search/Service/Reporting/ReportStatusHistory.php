@@ -86,7 +86,7 @@ class ReportStatusHistory {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
 
-		return (new ReportSectionRows())->withListedRows(groups: self::measured(buckets: $buckets, plan: $plan), rows: ($section['rows'] ?? []));
+		return (new ReportSectionRows())->listedBy(groups: self::measured(buckets: $buckets, plan: $plan), section: $section);
 	}//end groups()
 
 	/**

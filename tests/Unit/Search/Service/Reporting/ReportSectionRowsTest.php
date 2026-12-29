@@ -42,6 +42,54 @@ class ReportSectionRowsTest extends TestCase {
 	];
 
 	/**
+	 * A listed row nothing matched has no value for avg, min and max, so it is not mistaken for a real 0.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyListedRowHasNoValueForAnAveragedSection(): void {
+		$rows = new ReportSectionRows();
+
+		foreach (['avg', 'min', 'max', 'AVG'] as $metric) {
+			$result = $rows->listedBy(groups: self::GROUPS, section: ['rows' => ['open', 'unmatched'], 'metric' => $metric]);
+
+			$this->assertSame(['key' => 'unmatched', 'value' => null], $result[1], $metric);
+			$this->assertSame(['key' => 'open', 'value' => 4], $result[0], $metric);
+		}
+	}//end testAnEmptyListedRowHasNoValueForAnAveragedSection()
+
+	/**
+	 * Count, sum and a section without a metric still show 0 for a listed row nothing matched.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyListedRowStaysZeroForCountAndSum(): void {
+		$rows = new ReportSectionRows();
+
+		foreach (['count', 'sum', '', null] as $metric) {
+			$result = $rows->listedBy(groups: self::GROUPS, section: ['rows' => ['unmatched'], 'metric' => $metric]);
+
+			$this->assertSame(['key' => 'unmatched', 'value' => 0], $result[0], (string)$metric);
+		}
+	}//end testAnEmptyListedRowStaysZeroForCountAndSum()
+
+	/**
+	 * A grouped section reads its metric from the section, and the empty row keeps its listed place.
+	 *
+	 * @return void
+	 */
+	public function testAShapedAveragedSectionKeepsTheEmptyRowWithoutAValue(): void {
+		$rows = new ReportSectionRows();
+		$groups = [['key' => 'open', 'value' => 4.5]];
+
+		$shaped = $rows->shaped(groups: $groups, section: ['metric' => 'avg', 'rows' => ['unmatched', 'open']]);
+		$counted = $rows->shaped(groups: [['key' => 'open', 'value' => 4]], section: ['metric' => 'count', 'rows' => ['unmatched', 'open']]);
+
+		$this->assertSame(['key' => 'unmatched', 'value' => null], $shaped[0]);
+		$this->assertSame(['key' => 'open', 'value' => 4.5], $shaped[1]);
+		$this->assertSame(['key' => 'unmatched', 'value' => 0], $counted[0]);
+	}//end testAShapedAveragedSectionKeepsTheEmptyRowWithoutAValue()
+
+	/**
 	 * Without listed rows the groups keep their order.
 	 *
 	 * @return void

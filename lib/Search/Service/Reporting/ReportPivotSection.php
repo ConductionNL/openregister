@@ -75,7 +75,7 @@ final class ReportPivotSection {
 	private function pivot(array $section, Closure $groupsBy): array {
 		$row = (string)$section['groupBy'];
 		$column = (string)$section['columnBy'];
-		$rowTotals = (new ReportSectionRows())->withListedRows(groups: $groupsBy(['field' => $row]), rows: ($section['rows'] ?? []));
+		$rowTotals = (new ReportSectionRows())->listedBy(groups: $groupsBy(['field' => $row]), section: $section);
 		$columnTotals = $groupsBy(['field' => $column]);
 
 		return [
