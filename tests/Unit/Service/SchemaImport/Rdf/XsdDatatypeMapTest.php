@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
 
 use OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap;
-use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -93,7 +93,7 @@ class XsdDatatypeMapTest extends TestCase {
 	public function testEveryFormatTheTableWritesIsAcceptedByOpenRegister(): void {
 		foreach (self::table() as [$datatype]) {
 			$format = (new XsdDatatypeMap())->map($datatype)['format'] ?? '';
-			$this->assertContains($format, PropertyValidatorHandler::STRING_FORMATS, $datatype);
+			$this->assertContains($format, PropertyVocabularyTables::stringFormats(), $datatype);
 		}
 	}
 
