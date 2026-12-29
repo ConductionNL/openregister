@@ -242,7 +242,7 @@ class RecordPdfController extends Controller {
 			return $this->refusals()->notFound();
 		}
 
-		$pdf = $this->exportService->recordToPdf(object: $object, schema: $target['schema'], currentUser: $target['user']);
+		$pdf = $this->exportService->recordToPdf(object: $object, reader: ['schema' => $target['schema'], 'user' => $target['user']]);
 		return $this->refusals()->download(pdf: $pdf, name: $object->getName(), id: $id);
 	}//end pdfDownload()
 }//end class

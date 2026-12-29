@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -173,12 +174,29 @@ final class ReferencedByServiceTest extends TestCase {
 		$capture = [];
 		$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers);
 
-		$service->getReferencingGroups($this->object('uuid-address'), [], true);
+		$service->getReferencingGroups($this->object('uuid-address'), new ReferencedByRequest(query: [], rbac: true));
 
 		$this->assertNotEmpty($capture);
 		foreach ($capture as $filters) {
 			$this->assertTrue($filters['_rbac']);
 			$this->assertSame('uuid-address', $filters['_relations_contains']);
+		}
+	}
+
+	public function testWithoutARequestTheReverseViewAppliesAccess(): void {
+		$registers = [1 => $this->register(1, 'zaken')];
+		$schemas = [10 => $this->schema(10, 'melding')];
+		$rowsBy = [10 => [$this->object('uuid-melding', 'Melding 1')]];
+		$tables = [['registerId' => 1, 'schemaId' => 10, 'tableName' => 't10']];
+
+		$capture = [];
+		$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers);
+
+		$service->getReferencingGroups($this->object('uuid-address'));
+
+		$this->assertNotEmpty($capture);
+		foreach ($capture as $filters) {
+			$this->assertTrue($filters['_rbac']);
 		}
 	}
 
@@ -191,7 +209,7 @@ final class ReferencedByServiceTest extends TestCase {
 		$capture = [];
 		$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers);
 
-		$service->getReferencingGroups($this->object('uuid-address'), [], false);
+		$service->getReferencingGroups($this->object('uuid-address'), new ReferencedByRequest(query: [], rbac: false));
 
 		foreach ($capture as $filters) {
 			$this->assertFalse($filters['_rbac']);
@@ -241,10 +259,7 @@ final class ReferencedByServiceTest extends TestCase {
 		$capture = [];
 		$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers);
 
-		$result = $service->getReferencingGroups(
-			$this->object('uuid-address'),
-			['_schema' => 'melding', '_limit' => 2, '_offset' => 1]
-		);
+		$result = $service->getReferencingGroups($this->object('uuid-address'), new ReferencedByRequest(query: ['_schema' => 'melding', '_limit' => 2, '_offset' => 1], rbac: true));
 
 		$this->assertCount(1, $result['groups']);
 		$this->assertSame(3, $result['groups'][0]['total']);

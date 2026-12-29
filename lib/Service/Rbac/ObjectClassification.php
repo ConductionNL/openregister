@@ -46,16 +46,15 @@ final class ObjectClassification {
 	/**
 	 * The object's label as the scale ranks it, logging a label it cannot place.
 	 *
-	 * @param ClassificationScale  $scale    The schema's scale.
-	 * @param string               $objectId The object's uuid, for the log line.
-	 * @param array<string, mixed> $data     The object's data.
+	 * @param ClassifiedObject $object The object with its schema's scale.
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
 	 */
-	public function rank(ClassificationScale $scale, string $objectId, array $data): int {
-		$label = ($data[$scale->property()] ?? null);
+	public function rank(ClassifiedObject $object): int {
+		$scale = $object->scale;
+		$label = $object->label();
 		if ($scale->isKnown(label: $label) === false) {
 			$shown = 'nothing';
 			if (is_scalar($label) === true && (string)$label !== '') {
@@ -63,7 +62,7 @@ final class ObjectClassification {
 			}
 
 			$this->logger->warning(
-				'Object "' . $objectId . '" carries ' . $shown . ' in "' . $scale->property()
+				'Object "' . $object->objectId() . '" carries ' . $shown . ' in "' . $scale->property()
 				. '", which is not a declared classification level; treating it as "' . $scale->highest() . '"'
 			);
 		}
@@ -74,16 +73,14 @@ final class ObjectClassification {
 	/**
 	 * Whether a caller holding a clearance may read the object.
 	 *
-	 * @param ClassificationScale  $scale     The schema's scale.
-	 * @param string               $clearance The caller's resolved clearance.
-	 * @param string               $objectId  The object's uuid.
-	 * @param array<string, mixed> $data      The object's data.
+	 * @param ClassifiedObject $object    The object with its schema's scale.
+	 * @param string           $clearance The caller's resolved clearance.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
-	public function readable(ClassificationScale $scale, string $clearance, string $objectId, array $data): bool {
-		return $this->rank(scale: $scale, objectId: $objectId, data: $data) < count($scale->admittedLabels(clearance: $clearance));
+	public function readable(ClassifiedObject $object, string $clearance): bool {
+		return $this->rank(object: $object) < count($object->scale->admittedLabels(clearance: $clearance));
 	}//end readable()
 }//end class

@@ -418,6 +418,32 @@ class FlowEngineTest extends TestCase {
 		$this->assertStringContainsString('unbounded loop', $result['error']);
 	}//end testAnUnboundedLoopIsAbortedAndReportedAsAFailure()
 
+	public function testACyclicFlowStopsAtItsOwnMaxNodesLimit(): void {
+		// The flow's own limits.maxNodes bounds the walk well below the engine
+		// ceiling, and the run's error names the limit that stopped it.
+		$dispatcher = new RecordingDispatcher();
+		$result = $this->runFlow(
+			[
+				'id' => 'loop',
+				'limits' => ['maxNodes' => 10],
+				'nodes' => [
+					['id' => 'a', 'type' => 'test.step'],
+					['id' => 'b', 'type' => 'test.step'],
+				],
+				'edges' => [
+					['id' => 'there', 'from' => 'a', 'to' => 'b'],
+					['id' => 'back', 'from' => 'b', 'to' => 'a'],
+				],
+			],
+			$dispatcher
+		);
+
+		$this->assertSame(FlowEngine::STATUS_FAILED, $result['status']);
+		$this->assertSame('Flow stopped at its limit of 10 node executions (limits.maxNodes).', $result['error']);
+		$this->assertLessThanOrEqual(10, count($dispatcher->dispatched));
+		$this->assertGreaterThan(0, count($dispatcher->dispatched));
+	}//end testACyclicFlowStopsAtItsOwnMaxNodesLimit()
+
 	public function testAPinnedStepIsNotExecutedAndItsOutputIsUsed(): void {
 		// Pin the first step's output. The dispatcher must never run it, the log
 		// must mark it pinned, and the next step must see the pinned items.

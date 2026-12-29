@@ -70,7 +70,7 @@ final class ExampleSetRunReport {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+	 * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
 	 */
 	public function start(string $action, array $sets, ?array $entry=null): array {
 		$exampleSets = $this->exampleSets;
