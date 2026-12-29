@@ -263,7 +263,7 @@ class FlowStreamPassWalker {
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function failOnStream(FlowStreamHop $hop, Throwable $error): array|null {
-		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: FlowHopAttempts::attemptState(hop: $hop));
+		$failure = FlowStepFailure::of(hop: $hop, failed: ['error' => $error, 'state' => FlowHopAttempts::attemptState(hop: $hop)]);
 		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
 			$hop->pass->log[] = $hop->onStream(entry: $failure->entry);
 			return $this->parkOnStream(hop: $hop, suspension: $failure->suspension);
