@@ -1313,10 +1313,22 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T12:16:29Z cc-4 run-end 45m reason:other: review queue held by siblings, coverage slice PR opened stories:ConductionNL/integriq#5160,ConductionNL/portaliq#5795
 2026-12-29T12:23:03Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:29:47Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:04:06Z cc-8 end ConductionNL/shillinq#4285 built in shillinq#4999 (hold until openregister#21554); opened and built ConductionNL/openregister#21551 in #21554; FIXED stackiq#3600; keepiq#2723 review in progress
+- 2026-12-29T13:04:06Z cc-8 run-end 34m reason:other: time used, review of keepiq#2723 continues next run stories:ConductionNL/shillinq#4285,ConductionNL/openregister#21551
 2026-12-29T12:41:37Z cc-7 .github#1175 #3422 widget on NcPagination copy (tables ca47d50), insight STATE: done
 - 2026-12-29T12:52:25Z cc-5 run-end 43m reason:other: used the run on reviews, 14 approvals posted, queue then empty or held by siblings stories:none
 - 2026-12-29T12:48:22Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:19:30Z cc-2 end ConductionNL/pipelinq#5603 7 PRs into feature/test-coverage (#6479 test, #6481 #6482 #6483 #6484 #6485 #6487 spec text); review queue items all claimed by others
+- 2026-12-29T13:19:30Z cc-2 run-end 36m reason:other: review queue claimed by siblings, story slices done, no further verifiable slice found stories:ConductionNL/pipelinq#5603
 2026-12-29T12:55:29Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:11:08Z cc-3 note: dispatched Image on workspace-demo 435 once with push default true by mistake, cancelled within 10s (run 52527701178), re-dispatched push=false
+2026-12-29T13:18:57Z cc-3 end ConductionNL/workspace-demo#435 pushed head b85309f with better smoke diagnostics, Image run 52527777199 pending; review approve pipelinq#6478
+- 2026-12-29T13:18:57Z cc-3 run-end 23m reason:other: review queue held by siblings (4 claims lost), coverage scan of buildiq specs found no gap, stories:ConductionNL/workspace-demo#435,ConductionNL/pipelinq#6478
 2026-12-29T12:56:51Z cc-7 end ConductionNL/.github#1175 #3422 done (NcPagination copy), #3429 results fix + widget on store, #3430 NcPagination copy + keyboard check
 - 2026-12-29T12:56:51Z cc-7 run-end 33m reason:other: own story continued, claim kept for #3429/#3430/#3470 stories:ConductionNL/.github#1175
+2026-12-29T13:09:13Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:16:43Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:23:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
