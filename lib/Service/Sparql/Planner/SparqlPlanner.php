@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sparql\Planner;
 
-use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
@@ -114,7 +113,7 @@ final class SparqlPlanner {
 	private function node(array $algebra, array $schemas): PlannedQuery {
 		return match ($algebra['op'] ?? '') {
 			'project' => $this->projected(algebra: $algebra, schemas: $schemas),
-			'distinct' => self::wrapped(planned: $this->node(algebra: $algebra['pattern'], schemas: $schemas), distinct: true),
+			'distinct' => $this->node(algebra: $algebra['pattern'], schemas: $schemas)->distinct(),
 			'reduced' => $this->node(algebra: $algebra['pattern'], schemas: $schemas),
 			'filter', 'bgp' => $this->pattern(algebra: $algebra, schemas: $schemas),
 			default => throw new SparqlPlanningException(
@@ -190,28 +189,14 @@ final class SparqlPlanner {
 			}
 		}
 
-		if ($planned->plan === null) {
-			return new PlannedQuery(plan: null, variables: $kept);
+		if ($planned->plan === null || $kept === []) {
+			// A SELECT list that names no bound variable still has one solution per match, each
+			// with no bindings: keep the rows, map no column. A Project of no columns is no query.
+			return new PlannedQuery(plan: $planned->plan, variables: $kept);
 		}
 
 		return new PlannedQuery(plan: new MagicQueryPlan(root: new Project(input: $planned->plan->root, columns: array_values($kept))), variables: $kept);
 	}//end projected()
-
-	/**
-	 * A planned query under DISTINCT.
-	 *
-	 * @param PlannedQuery $planned  The query.
-	 * @param bool         $distinct Whether to wrap it.
-	 *
-	 * @return PlannedQuery
-	 */
-	private static function wrapped(PlannedQuery $planned, bool $distinct): PlannedQuery {
-		if ($planned->plan === null || $distinct === false) {
-			return $planned;
-		}
-
-		return new PlannedQuery(plan: new MagicQueryPlan(root: new Distinct(input: $planned->plan->root)), variables: $planned->variables);
-	}//end wrapped()
 
 	/**
 	 * The named variables, without their `?`; blank nodes are not visible in results.
