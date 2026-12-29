@@ -282,7 +282,7 @@ class ReportDateDifference {
 	 *
 	 * @return float|null
 	 */
-	private static function between(?DateTimeInterface $to, ?DateTimeInterface $from): ?float {
+	private static function between(DateTimeInterface|null $to, DateTimeInterface|null $from): float|null {
 		if ($to === null || $from === null) {
 			return null;
 		}
