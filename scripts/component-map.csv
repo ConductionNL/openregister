@@ -95,6 +95,7 @@ BackgroundJob/ConfigurationCheckJob.php,179,BackgroundJob,Configuration,Configur
 BackgroundJob/ConnectionSeamReportJob.php,78,BackgroundJob,Compliance,Compliance/BackgroundJob/ConnectionSeamReportJob.php,0,,Integrations
 BackgroundJob/ConsistencyCheckJob.php,33,BackgroundJob,Configuration,Configuration/BackgroundJob/ConsistencyCheckJob.php,0,,Configuration
 BackgroundJob/ContextChatSubmissionJob.php,,BackgroundJob,,,,,Integrations
+BackgroundJob/Support/ContextChatEntrySync.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/ForwardedJobRunner.php,,BackgroundJob,,,,,Core
 BackgroundJob/DbalIntrospectionJob.php,62,BackgroundJob,Service,Service/BackgroundJob/DbalIntrospectionJob.php,0,,Core
 BackgroundJob/DeferredObjectEventJob.php,80,BackgroundJob,Service,Service/BackgroundJob/DeferredObjectEventJob.php,0,,Core
@@ -415,7 +416,7 @@ Controller/PrincipalReachController.php,44,Controller,Access,Access/Controller/P
 Controller/ProcessingLogController.php,185,Controller,Compliance,Compliance/Controller/ProcessingLogController.php,0,,Compliance
 Controller/ProcessingPurposeController.php,225,Controller,Compliance,Compliance/Controller/ProcessingPurposeController.php,0,,Compliance
 Controller/PropertyVocabularyController.php,52,Controller,Service,Service/Controller/PropertyVocabularyController.php,0,,Core
-Controller/QualityController.php,61,Controller,Compliance,Compliance/Controller/QualityController.php,0,,Compliance
+Controller/QualityController.php,61,Controller,Compliance,Compliance/Controller/QualityController.php,0,,Core
 Controller/RecordPdfController.php,72,Controller,Configuration,Configuration/Controller/RecordPdfController.php,0,,Configuration
 Controller/Support/RecordPdfServices.php,20,Controller,Configuration,Configuration/Controller/RecordPdfServices.php,0,,Configuration
 Controller/Support/RecordPdfRendering.php,12,Controller,Configuration,Configuration/Controller/RecordPdfRendering.php,0,,Configuration
@@ -3280,7 +3281,8 @@ Service/Integration/Providers/XwikiProvider.php,150,Service,Integrations,Integra
 Service/Integration/QueryTimeContract.php,18,Service,Integrations,Integrations/Service/Integration/QueryTimeContract.php,0,,Integrations
 Service/Interaction/AddressedObject.php,,Service,,,,,Kernel
 Service/Interaction/FavouriteService.php,25,Service,Work,Work/Service/Interaction/FavouriteService.php,0,,Notifications
-Service/Interaction/ReadHistoryService.php,125,Service,Compliance,Compliance/Service/Interaction/ReadHistoryService.php,0,335,Processes
+Service/Interaction/ReadHistoryService.php,125,Service,Compliance,Compliance/Service/Interaction/ReadHistoryService.php,0,335,Compliance
+Service/Interaction/ProcessingListRead.php,,Service,,,,,Compliance
 Service/Interaction/ReadStateService.php,141,Service,Work,Work/Service/Interaction/ReadStateService.php,1,208,Core
 Service/Interaction/ReadStateServiceInterface.php,,Service,,,,,Core
 Service/Interaction/SubstantiveChangeEvaluator.php,136,Service,Work,Work/Service/Interaction/SubstantiveChangeEvaluator.php,0,,Processes
@@ -5363,7 +5365,7 @@ Service/Import/BaseImportHistory.php,50,Service,Configuration,Configuration/Serv
 Service/Import/BaseImportQueue.php,90,Service,Configuration,Configuration/Service/Import/BaseImportQueue.php,0,,Configuration
 Service/Import/BaseSetReaderInterface.php,8,Service,Configuration,Configuration/Service/Import/BaseSetReaderInterface.php,0,,Configuration
 Service/Import/BaserowBaseReader.php,160,Service,Configuration,Configuration/Service/Import/BaserowBaseReader.php,0,,Configuration
-Service/Import/BaseFieldTypeTables.php,,Service,,,,,Core
+Service/Import/BaseFieldTypeTables.php,,Service,,,,,Configuration
 Service/Import/BaserowCells.php,41,Service,Configuration,Configuration/Service/Import/BaserowCells.php,0,,Configuration
 Service/Import/BundleObjectRouting.php,58,Service,Configuration,Configuration/Service/Import/BundleObjectRouting.php,0,,Configuration
 Service/Import/BaseSetReader.php,29,Service,Configuration,Configuration/Service/Import/BaseSetReader.php,0,,Configuration
@@ -5491,6 +5493,7 @@ Service/Anonymisation/DetectorVersionReader.php,49,Service,Compliance,Compliance
 Service/Object/RelationAddressRewrite.php,42,Service,Service,Service/Object/RelationAddressRewrite.php,0,,Core
 Service/Object/RelationAddressRewriteInterface.php,6,Service,Service,Service/Object/RelationAddressRewriteInterface.php,0,,Core
 Files/Service/TextExtraction/ArchiveExtraction.php,146,Files,Files,Files/Service/TextExtraction/ArchiveExtraction.php,0,,Files
+Files/Service/TextExtraction/ArchiveOnDisk.php,,Files,,,,,Files
 Files/Service/TextExtraction/ArchiveMemberReader.php,117,Files,Files,Files/Service/TextExtraction/ArchiveMemberReader.php,0,,Files
 Files/Service/TextExtraction/ArchiveTextExtractor.php,271,Files,Files,Files/Service/TextExtraction/ArchiveTextExtractor.php,0,,Files
 Files/Service/TextExtraction/ArchiveContainers.php,134,Files,Files,Files/Service/TextExtraction/ArchiveContainers.php,0,,Files
@@ -5642,6 +5645,8 @@ Exception/ReviewRequiredException.php,,Exception,,,,,Files
 Migration/Version1Date20261114100200.php,,Migration,,,,,Platform
 Files/Service/File/Sanitizer/MetadataMask.php,,Files,,,,,Files
 Files/Service/File/Sanitizer/MetadataMaskingSanitizerInterface.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/SanitizationPaths.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/FieldsInPart.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfInfoText.php,,Files,,,,,Files
 Db/OriginalCustody.php,,Db,,,,,Files
 Db/OriginalCustodyMapper.php,,Db,,,,,Files
@@ -5807,6 +5812,7 @@ Service/Rbac/MandateEvidence.php,,Service,Access,Access/Service/Rbac/MandateEvid
 Kernel/Contracts/MandateEvidenceInterface.php,,Kernel,Kernel,Kernel/Contracts/MandateEvidenceInterface.php,0,,Kernel
 Service/Task/TaskSubstitution.php,,Service,Work,Work/Service/Task/TaskSubstitution.php,0,,Processes
 BackgroundJob/TaskSubstitutionJob.php,,BackgroundJob,Work,Work/BackgroundJob/TaskSubstitutionJob.php,0,,Processes
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,Work,Work/BackgroundJob/Support/TaskSubstitutionPages.php,0,,Processes
 Listener/TaskAbsenceListener.php,,Listener,Flows,Flows/Listener/TaskAbsenceListener.php,0,,Processes
 Kernel/Contracts/AuditCategory.php,,Kernel,,,,,Kernel
 Service/Audit/AdministrativeRetention.php,,Service,,,,,Compliance
