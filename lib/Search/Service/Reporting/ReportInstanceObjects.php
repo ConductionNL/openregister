@@ -112,8 +112,8 @@ final class ReportInstanceObjects {
 	 */
 	private function answers(AggregationQuery $query): array {
 		$answers = [];
-		foreach ($this->pairs() as [$register, $schema]) {
-			$answer = $this->answer(register: $register, schema: $schema, query: $query);
+		foreach ($this->pairs() as $pair) {
+			$answer = $this->answer(pair: $pair, query: $query);
 			if ($answer !== null) {
 				$answers[] = $answer;
 			}
@@ -139,15 +139,14 @@ final class ReportInstanceObjects {
 	/**
 	 * One pair's answer, null when the reader may not aggregate it or it no longer resolves.
 	 *
-	 * @param string           $register The register id.
-	 * @param string           $schema   The schema id.
-	 * @param AggregationQuery $query    The query.
+	 * @param array{0: string, 1: string} $pair  The register id and the schema id.
+	 * @param AggregationQuery            $query The query.
 	 *
 	 * @return array<string, mixed>|null The runner's envelope.
 	 */
-	private function answer(string $register, string $schema, AggregationQuery $query): ?array {
+	private function answer(array $pair, AggregationQuery $query): ?array {
 		try {
-			return $this->runner->runAdhocByRef(registerRef: $register, schemaRef: $schema, query: $query);
+			return $this->runner->runAdhocByRef(registerRef: $pair[0], schemaRef: $pair[1], query: $query);
 		} catch (NotAuthorizedException | RuntimeException) {
 			return null;
 		}
