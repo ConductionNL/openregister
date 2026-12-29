@@ -245,7 +245,8 @@ final class ReportPeriod {
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition
-	 * already on that property is kept beside it.
+	 * already on that property is kept beside it. A date property of `none`
+	 * leaves the filter map as it is.
 	 *
 	 * @param array<string, mixed> $filter The filter map.
 	 * @param string               $field  The date property.
@@ -255,6 +256,11 @@ final class ReportPeriod {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function narrow(array $filter, string $field): array {
+		if ($field === ReportDateWindow::NONE) {
+			// A template without a date window counts every object its filters select.
+			return $filter;
+		}
+
 		$existing = ($filter[$field] ?? []);
 		if (is_array($existing) === false) {
 			$existing = ['eq' => $existing];

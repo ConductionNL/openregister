@@ -221,6 +221,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			ReportDateWindow::assertSection(template: $template, section: $section, index: $index);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);

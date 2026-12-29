@@ -90,7 +90,7 @@
           "dateField": {
             "type": "string",
             "title": "Date property",
-            "description": "The date property a period narrows; _created when empty.",
+            "description": "The date property a period narrows; _created when empty. none renders without a date window: every object the filters select counts, and options that need a date are refused.",
             "maxLength": 128
           },
           "sections": {
@@ -145,7 +145,7 @@
                 "dateField": {
                   "type": "string",
                   "title": "Date property",
-                  "description": "This section's date property, when not the template's."
+                  "description": "This section's date property, when not the template's; none for no date window."
                 },
                 "groupBy": {
                   "type": "string",

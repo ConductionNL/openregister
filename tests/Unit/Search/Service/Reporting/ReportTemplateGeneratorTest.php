@@ -225,6 +225,33 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testAYearsValueOutsideOneToTwentyIsRefused()
 
+	public function testATemplateWithoutADateWindowCountsWithoutAPeriodFilter(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+
+		$this->assertCount(1, $this->runs);
+		$this->assertArrayNotHasKey('_created', $this->runs[0]['query']->filter);
+		$this->assertArrayNotHasKey('none', $this->runs[0]['query']->filter);
+	}//end testATemplateWithoutADateWindowCountsWithoutAPeriodFilter()
+
+	public function testATemplateWithoutADateWindowRefusesAComparisonBeforeReading(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total', 'compareWithPreviousYear' => true]];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('a comparison without a date window must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('compareWithPreviousYear', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testATemplateWithoutADateWindowRefusesAComparisonBeforeReading()
+
 	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
 		$template = $this->template();
 		$template['fiscalYearStart'] = 13;
