@@ -29,6 +29,7 @@ use LogicException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -69,8 +70,8 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 		$expected = (new RandomSequenceCode(alphabet: GeneratedIdentifierDeclaration::DEFAULT_ALPHABET, length: 10, key: 'key'))->encode(number: 7);
 
 		$this->assertTrue($declaration->isRandom());
-		$this->assertSame('Z-'.$expected, $declaration->render(sequenceValue: 7, moment: $moment, randomKey: 'key'));
-		$next = $declaration->render(sequenceValue: 8, moment: $moment, randomKey: 'key');
+		$this->assertSame('Z-'.$expected, $declaration->render(draw: new SequenceDraw(value: 7, randomKey: 'key'), moment: $moment));
+		$next = $declaration->render(draw: new SequenceDraw(value: 8, randomKey: 'key'), moment: $moment);
 		$this->assertMatchesRegularExpression('/^Z-[0-9A-HJ-NP-Z]{10}$/', $next);
 	}//end testARandomSequenceRendersTheCode()
 
@@ -82,7 +83,7 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	public function testThreeCreatesGetThreeUnrelatedCodes(): void {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => '{seq}', 'kind' => 'random', 'length' => 10, 'alphabet' => '0123456789']);
 		$moment = new DateTimeImmutable('2026-11-13');
-		$codes = array_map(static fn (int $n): string => $declaration->render(sequenceValue: $n, moment: $moment, randomKey: 'key'), [1, 2, 3]);
+		$codes = array_map(static fn (int $n): string => $declaration->render(draw: new SequenceDraw(value: $n, randomKey: 'key'), moment: $moment), [1, 2, 3]);
 
 		$this->assertCount(3, array_unique($codes));
 		$this->assertNotSame(['0000000001', '0000000002', '0000000003'], $codes);
@@ -97,7 +98,7 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => '{seq}', 'kind' => 'random', 'length' => 6]);
 
 		$this->expectException(LogicException::class);
-		$declaration->render(sequenceValue: 1, moment: new DateTimeImmutable());
+		$declaration->render(draw: new SequenceDraw(value: 1), moment: new DateTimeImmutable());
 	}//end testARandomSequenceNeedsTheKey()
 
 	/**
@@ -120,7 +121,7 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => 'Z-{seq:4}', 'kind' => 'counter']);
 
 		$this->assertFalse($declaration->isRandom());
-		$this->assertSame('Z-0042', $declaration->render(sequenceValue: 42, moment: new DateTimeImmutable()));
+		$this->assertSame('Z-0042', $declaration->render(draw: new SequenceDraw(value: 42), moment: new DateTimeImmutable()));
 		$this->assertSame(['sequence' => 42, 'period' => ''], $declaration->parse(value: 'Z-0042'));
 	}//end testTheCounterKindIsUnchanged()
 

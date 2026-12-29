@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use Throwable;
 
 /**
@@ -97,7 +98,7 @@ final class IdentifierObjectRewrite {
 		}
 
 		$moment = self::momentOf(object: $object, period: $parsed['period']);
-		$new    = $pass->current->render(sequenceValue: $parsed['sequence'], moment: $moment);
+		$new    = $pass->current->render(draw: new SequenceDraw(value: $parsed['sequence']), moment: $moment);
 		if ($new === $old) {
 			return null;
 		}
