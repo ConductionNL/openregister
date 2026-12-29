@@ -4636,13 +4636,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$trgm    = $this->trgmProbe();
-		$indexer = new MagicTableIndexer(
+		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $trgm,
-			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
-		);
+			trgm: $this->trgmProbe(),
+			textSearchConfig: $this->textSearch?->active()
+		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
 
@@ -4663,13 +4662,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
-		$trgm    = $this->trgmProbe();
-		$indexer = new MagicTableIndexer(
+		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $trgm,
-			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
-		);
+			trgm: $this->trgmProbe(),
+			textSearchConfig: $this->textSearch?->active()
+		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
 
@@ -5976,7 +5974,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$existing   = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
 
-		$indexer    = new MagicTableIndexer(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe());
+		$indexer    = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 
 		return $indexer->describe(run: $run, schema: $schema, existing: $existing);
 	}//end tableIndexes()
@@ -6027,7 +6025,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function dropUnaskedIndexes(string $tableName, Schema $schema): void {
 		$run     = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe());
+		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		try {
 			$existing = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
