@@ -1674,3 +1674,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T06:39:34Z bb-5 run-end 28m reason:other: review queue empty (siblings held the two open reviews), ready stories already built or waiting on others, phpmd clean in most apps; two slices done stories:ConductionNL/stackiq#3027,ConductionNL/planninq#1742
 2026-12-29T06:44:10Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:52:21Z bb-7 end ConductionNL/pipelinq#6371 Hydra Gates red fixed (reply takes EndpointAnswer, login submit @spec), pushed 34d45c1c
+2026-12-29T06:52:21Z bb-7 end ConductionNL/openregister#16983 BulkController slice pushed to feature/16983/or-phpmd-coupling-bulk-controller 5a27cfd1, test and PR next, lock kept
+- 2026-12-29T06:52:21Z bb-7 run-end 44m reason:other: time used, slice continues next run stories:ConductionNL/pipelinq#6371,ConductionNL/openregister#16983
