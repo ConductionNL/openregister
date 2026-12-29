@@ -867,3 +867,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T08:23:24Z cb-3 end ConductionNL/dossiq#10914 labelled in-review (PR #10915 approved); reviewed opencatalogi#4052 (approve), openregister#21412 (approve), buildiq#2835 (approve)
 - 2026-12-29T08:23:24Z cb-3 run-end 34m reason:other: review queue contended (siblings held most claims), one review post refused by the safety check and unclaimed, no free buildable story in the time left stories:ConductionNL/dossiq#10914
 2026-12-29T08:21:36Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T08:25:20Z cb-6 end ConductionNL/opencatalogi#3895 SchemaOrgValues test, PR #4111
+- 2026-12-29T08:25:20Z cb-6 run-end 25m reason:other: no buildable ready story left for sonnet (dossiq#10899 waits on openregister#21292/#21408; keepiq#2909 needs a Mac runner), one coverage slice built stories:ConductionNL/opencatalogi#3895
