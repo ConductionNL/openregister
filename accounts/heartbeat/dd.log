@@ -2736,3 +2736,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T17:49:19Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:59:27Z dd-3 end ConductionNL/openregister#21587 reviewed #21683 (approve); HtmlReportWriter slice dropped as duplicate of #21617; slice.py now counts test-only coverage PRs
 - 2026-12-29T17:59:27Z dd-3 run-end 42m reason:other: time used stories:ConductionNL/openregister#21683,ConductionNL/openregister#21587,ConductionNL/openregister#21506
+- 2026-12-29T18:03:38Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
