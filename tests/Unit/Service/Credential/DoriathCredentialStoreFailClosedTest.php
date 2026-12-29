@@ -29,6 +29,8 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,9 @@ use RuntimeException;
 /**
  * The Doriath-backed store refuses to write when it is not provisioned and
  * answers null, never a guess, when a read cannot be completed.
- *
- * @covers \OCA\OpenRegister\Service\Credential\DoriathCredentialStore
- * @uses   \OCA\OpenRegister\Service\Credential\DoriathKeyMaterial
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DoriathCredentialStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DoriathKeyMaterial::class)]
 class DoriathCredentialStoreFailClosedTest extends TestCase {
 
 	private const UUID = '00000000-0000-0000-0000-000000000001';

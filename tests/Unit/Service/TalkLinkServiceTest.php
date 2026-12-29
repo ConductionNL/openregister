@@ -40,6 +40,7 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -306,9 +307,8 @@ class TalkLinkServiceTest extends TestCase {
 
 	/**
 	 * Real Talk Manager round-trip — only runs when `spreed` is loaded.
-	 *
-	 * @group requires-app-spreed
 	 */
+	#[Group('requires-app-spreed')]
 	public function testLinkRoomEndToEndWithRealTalk(): void {
 		if (class_exists('OCA\\Talk\\Manager') === false) {
 			$this->markTestSkipped('NC Talk (spreed) is not installed');

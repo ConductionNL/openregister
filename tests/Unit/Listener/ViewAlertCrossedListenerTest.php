@@ -56,37 +56,37 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ViewAlertCrossedListener
- * @covers \OCA\OpenRegister\Listener\ViewAlertMailer
- * @covers \OCA\OpenRegister\Listener\ViewAlertNotifier
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Event\ViewAlertCrossedEvent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\EmailSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageAudience
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Listener\ViewAlertAudience
- * @uses \OCA\OpenRegister\Listener\ViewAlertMail
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
- * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertCrossedListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertMailer::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertNotifier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ViewAlertCrossedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\EmailSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageChannels::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertMail::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
 class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**

@@ -52,12 +52,10 @@ use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileOverwrite;
-use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
-use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
@@ -159,10 +157,8 @@ final class FileServiceFacadeTest extends TestCase {
 			'fileFormattingHandler' => FileFormattingHandler::class,
 			'documentProcessingHandler' => DocumentProcessingHandlerInterface::class,
 			'filePublishingHandler' => FilePublishingHandler::class,
-			'fileVersioningHandler' => FileVersioningHandler::class,
 			'fileLockHandler' => FileLockHandler::class,
 			'fileBatchHandler' => FileBatchHandler::class,
-			'filePreviewHandler' => FilePreviewHandler::class,
 			'fileAuditHandler' => FileAuditHandlerInterface::class,
 		];
 
@@ -912,15 +908,12 @@ final class FileServiceFacadeTest extends TestCase {
 	// ---------------------------------------------------------- delegation
 
 	/**
-	 * The handler getters hand out the wired handlers.
+	 * The audit and lock getters hand out the wired handlers.
 	 *
 	 * @return void
 	 */
 	public function testHandlerGetters(): void {
-		$this->assertSame($this->double('fileVersioningHandler'), $this->service->getVersioningHandler());
 		$this->assertSame($this->double('fileLockHandler'), $this->service->getLockHandler());
-		$this->assertSame($this->double('fileBatchHandler'), $this->service->getBatchHandler());
-		$this->assertSame($this->double('filePreviewHandler'), $this->service->getPreviewHandler());
 		$this->assertSame($this->double('fileAuditHandler'), $this->service->getAuditHandler());
 	}//end testHandlerGetters()
 
