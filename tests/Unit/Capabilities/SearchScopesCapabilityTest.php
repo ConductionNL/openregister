@@ -30,18 +30,20 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\Capabilities\IInitialStateExcludedCapability;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
- * @covers \OCA\OpenRegister\Capabilities\SearchScopesCapability
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Capabilities\SearchScopesCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 final class SearchScopesCapabilityTest extends TestCase {
 
 	private SearchScopeCatalog&MockObject $catalog;

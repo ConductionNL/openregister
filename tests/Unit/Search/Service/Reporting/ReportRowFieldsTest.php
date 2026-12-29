@@ -1,81 +1,109 @@
 <?php
 
 /**
- * Tests for ReportRowFields: how a report names an object's fields and filters.
+ * ReportRowFields: metadata and property names of a report row, and the filter in the object search's spelling.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
- *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+// phpcs:disable PEAR.Commenting.FunctionComment.MissingReturn -- PHPUnit fixtures and tests; the signature IS the contract.
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportRowFields::class)]
-class ReportRowFieldsTest extends TestCase {
+final class ReportRowFieldsTest extends TestCase {
+	/**
+	 * @return array<string, array{0: string, 1: string|null}>
+	 */
+	public static function columns(): array {
+		return [
+			'@self prefix, any name' => ['@self.anything', 'anything'],
+			'underscore, known metadata' => ['_created', 'created'],
+			'underscore, every metadata name' => ['_organisation', 'organisation'],
+			'underscore, unknown name is a property' => ['_custom', null],
+			'plain property' => ['status', null],
+			'metadata name without underscore is a property' => ['created', null],
+			'bare underscore' => ['_', null],
+		];
+	}
 
-	public function testANameAddressesAMetadataColumnOrAProperty(): void {
-		$this->assertSame('created', ReportRowFields::metadataColumn('@self.created'));
-		$this->assertSame('anything', ReportRowFields::metadataColumn('@self.anything'), '`@self.` addresses any column.');
-		$this->assertSame('owner', ReportRowFields::metadataColumn('_owner'));
-		$this->assertNull(ReportRowFields::metadataColumn('_status'), 'Only the listed metadata may drop `@self.`.');
-		$this->assertNull(ReportRowFields::metadataColumn('created'), 'A bare name is a property.');
-	}//end testANameAddressesAMetadataColumnOrAProperty()
+	#[DataProvider('columns')]
+	public function testMetadataColumnNamesTheSelfColumnOrNull(string $name, ?string $expected): void {
+		$this->assertSame($expected, ReportRowFields::metadataColumn($name));
+	}
 
-	public function testAValueIsReadFromMetadataOrTheProperty(): void {
-		$row = ['status' => 'open', 'created' => 'property', '@self' => ['created' => '2026-01-02', 'uuid' => 'u-1']];
+	public function testAMetadataFieldIsReadFromTheSelfBlock(): void {
+		$row = ['created' => 'property wins not', '@self' => ['created' => '2026-01-02', 'owner' => 'alice']];
 
 		$this->assertSame('2026-01-02', ReportRowFields::valueOf($row, '_created'));
-		$this->assertSame('u-1', ReportRowFields::valueOf($row, '@self.uuid'));
-		$this->assertSame('property', ReportRowFields::valueOf($row, 'created'));
-		$this->assertSame('open', ReportRowFields::valueOf($row, 'status'));
-		$this->assertNull(ReportRowFields::valueOf($row, 'missing'));
-		$this->assertNull(ReportRowFields::valueOf(['status' => 'open'], '_owner'), 'A row without metadata has no owner.');
-	}//end testAValueIsReadFromMetadataOrTheProperty()
+		$this->assertSame('alice', ReportRowFields::valueOf($row, '@self.owner'));
+	}
 
-	public function testAFilterPutsMetadataUnderSelfAndUnwrapsAnExactValue(): void {
-		$params = ReportRowFields::searchParams(
-			[
-				'status'       => ['eq' => 'open'],
-				'_owner'       => 'admin',
-				'@self.schema' => 7,
-				'amount'       => ['gte' => 10, 'lte' => 20],
-			]
-		);
+	public function testAPropertyIsReadFromTheRowItself(): void {
+		$row = ['status' => 'open', '@self' => ['status' => 'not this']];
+
+		$this->assertSame('open', ReportRowFields::valueOf($row, 'status'));
+	}
+
+	public function testAMissingFieldIsNull(): void {
+		$this->assertNull(ReportRowFields::valueOf(['a' => 1], 'b'));
+		$this->assertNull(ReportRowFields::valueOf(['a' => 1], '_created'));
+		$this->assertNull(ReportRowFields::valueOf(['a' => 1, '@self' => []], '@self.owner'));
+	}
+
+	public function testAFalsyValueIsKeptAndNotTurnedIntoNull(): void {
+		$this->assertSame(0, ReportRowFields::valueOf(['n' => 0], 'n'));
+		$this->assertSame('', ReportRowFields::valueOf(['@self' => ['name' => '']], '_name'));
+	}
+
+	public function testSearchParamsMoveMetadataUnderSelfAndKeepProperties(): void {
+		$params = ReportRowFields::searchParams([
+			'status' => 'open',
+			'_created' => ['gte' => '2026-01-01'],
+			'@self.owner' => 'alice',
+		]);
 
 		$this->assertSame(
-			[
-				'status' => 'open',
-				'@self'  => ['owner' => 'admin', 'schema' => 7],
-				'amount' => ['gte' => 10, 'lte' => 20],
-			],
+			['status' => 'open', '@self' => ['created' => ['gte' => '2026-01-01'], 'owner' => 'alice']],
 			$params
 		);
-	}//end testAFilterPutsMetadataUnderSelfAndUnwrapsAnExactValue()
+	}
 
-	public function testAnExactValueTogetherWithARangeIsRefused(): void {
+	public function testAnExactValueIsUnwrappedFromEq(): void {
+		$this->assertSame(
+			['status' => 'open', '@self' => ['owner' => 'alice']],
+			ReportRowFields::searchParams(['status' => ['eq' => 'open'], '_owner' => ['eq' => 'alice']])
+		);
+	}
+
+	public function testAnEmptyFilterGivesNoParams(): void {
+		$this->assertSame([], ReportRowFields::searchParams([]));
+	}
+
+	public function testARangeAndANumericMetadataValueAreKeptAsGiven(): void {
+		$this->assertSame(
+			['amount' => ['gte' => 10, 'lte' => 20], '@self' => ['schema' => 7]],
+			ReportRowFields::searchParams(['amount' => ['gte' => 10, 'lte' => 20], '@self.schema' => 7])
+		);
+	}
+
+	public function testAnExactValueTogetherWithARangeIsRefusedAndNamesTheField(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The filter on amount has an exact value and a range');
 
 		ReportRowFields::searchParams(['amount' => ['eq' => 5, 'gte' => 1]]);
-	}//end testAnExactValueTogetherWithARangeIsRefused()
-}//end class
+	}
+}

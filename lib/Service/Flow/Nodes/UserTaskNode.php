@@ -66,12 +66,13 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
+use OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -90,7 +91,7 @@ use RuntimeException;
  * is the task-form reader, which the node needs so a form declaration is
  * refused when the step is SAVED rather than when the performer meets it;
  * dropping a name here would move that failure onto the performer.
- * @SuppressWarnings(PHPMD.StaticAccess) FlowTaskBridge::outcomeBagFor is a
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowTaskOutcomeBag::of is a
  * stateless helper over a value; a factory to call it would add a dependency
  * to say the same thing.
  *
@@ -116,9 +117,9 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	/**
 	 * Creates and reads the node's task.
 	 *
-	 * @var FlowTaskBridge
+	 * @var FlowTaskNodeBridgeInterface
 	 */
-	private readonly FlowTaskBridge $bridge;
+	private readonly FlowTaskNodeBridgeInterface $bridge;
 
 	/**
 	 * Arms the task's business timer.
@@ -389,7 +390,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
 	private function pass(UserTaskStep $step, FlowNodeResumeState $resume): array {
-		$taskUuid = trim((string)$resume->get(key: FlowTaskBridge::SLOT_TASK_UUID, default: ''));
+		$taskUuid = trim((string)$resume->get(key: FlowTaskNodeBridgeInterface::SLOT_TASK_UUID, default: ''));
 		if ($taskUuid === '') {
 			$this->createTask(step: $step, resume: $resume);
 
@@ -425,7 +426,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 			$this->bridge->recordHeartbeatRecovery(task: $task);
 		}
 
-		$bag = FlowTaskBridge::outcomeBagFor(task: $task);
+		$bag = FlowTaskOutcomeBag::of(task: $task);
 
 		$this->refuseIfRejected(step: $step, bag: $bag);
 		$this->refuseIfWithdrawn(step: $step, bag: $bag);
@@ -564,7 +565,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
 	private function runUuidOf(array $context): string {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			throw new RuntimeException('openregister.user-task cannot create a task outside a persisted run: the task must carry the run uuid.');
 		}

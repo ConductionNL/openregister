@@ -64,18 +64,25 @@ final class NoteTraitHost extends NoteWriterParent {
 		public NoteTimeline $timeline,
 		private IComment $comment,
 	) {
+		// Stand-ins for NoteService's NoteCommentView and NoteMetadata, which the traits call.
+		$this->view     = new class {
+			public function commentToArray(IComment $comment): array {
+				return ['id' => (string)$comment->getId(), 'message' => $comment->getMessage()];
+			}
+		};
+		$this->metadata = new class {
+			public function readVisibility(IComment $comment): string {
+				return 'public';
+			}
+		};
 	}
+
+	public object $view;
+
+	public object $metadata;
 
 	private function loadComment(int $noteId): IComment {
 		return $this->comment;
-	}
-
-	private function commentToArray(IComment $comment): array {
-		return ['id' => (string)$comment->getId(), 'message' => $comment->getMessage()];
-	}
-
-	private function readVisibility(IComment $comment): string {
-		return 'public';
 	}
 
 	public function deleted(IComment $comment): void {

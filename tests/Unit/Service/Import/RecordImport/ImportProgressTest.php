@@ -53,11 +53,11 @@ class ImportProgressTest extends TestCase {
 	public function testAReportIsReadBackWithAnHourToLive(): void {
 		$progress = $this->progress();
 
-		$progress->report(key: 'k', rows: 250, done: false);
+		$progress->reading(key: 'k', rows: 250);
 		$this->assertSame(['rows' => 250, 'done' => false], $progress->read(key: 'k'));
 		$this->assertSame(3600, $this->stored['k'][1]);
 
-		$progress->report(key: 'k', rows: 300, done: true);
+		$progress->finished(key: 'k', rows: 300);
 		$this->assertSame(['rows' => 300, 'done' => true], $progress->read(key: 'k'));
 	}
 
@@ -72,7 +72,7 @@ class ImportProgressTest extends TestCase {
 	public function testWithoutACacheReportsAreDroppedAndReadAsNull(): void {
 		$progress = $this->progress(available: false);
 
-		$progress->report(key: 'k', rows: 10, done: true);
+		$progress->finished(key: 'k', rows: 10);
 
 		$this->assertNull($progress->read(key: 'k'));
 		$this->assertSame([], $this->stored);

@@ -36,6 +36,10 @@ class AnonymisationLogTest extends TestCase {
 		$this->assertSame('string', $fieldTypes['sanitization']);
 		$this->assertSame('integer', $fieldTypes['replacements']);
 		$this->assertSame('integer', $fieldTypes['durationMs']);
+		$this->assertSame('string', $fieldTypes['steps']);
+		$this->assertSame('string', $fieldTypes['verification']);
+		$this->assertSame('string', $fieldTypes['detector']);
+		$this->assertSame('string', $fieldTypes['profile']);
 		$this->assertSame('datetime', $fieldTypes['created']);
 	}
 

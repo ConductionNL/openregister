@@ -54,7 +54,7 @@ class EntityFieldTypeTablesTest extends TestCase
     #[DataProvider('tables')]
     public function testEachTypedFieldIsAPropertyOfItsEntity(string $table, string $entity): void
     {
-        $types = constant($table.'::TYPES');
+        $types = $table::types();
         self::assertIsArray($types);
         self::assertNotSame([], $types);
 
@@ -70,7 +70,7 @@ class EntityFieldTypeTablesTest extends TestCase
     #[DataProvider('tables')]
     public function testANewEntityCarriesEveryTypeOfItsTable(string $table, string $entity): void
     {
-        $types = constant($table.'::TYPES');
+        $types = $table::types();
 
         $registered = (new $entity())->getFieldTypes();
 
@@ -85,7 +85,7 @@ class EntityFieldTypeTablesTest extends TestCase
     {
         $known = ['string', 'integer', 'int', 'boolean', 'bool', 'float', 'double', 'json', 'datetime', 'blob'];
 
-        $unknown = array_diff(array_unique(array_values(constant($table.'::TYPES'))), $known);
+        $unknown = array_diff(array_unique(array_values($table::types())), $known);
 
         self::assertSame([], array_values($unknown), $table.' uses a type the mapper does not convert');
     }

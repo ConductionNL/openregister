@@ -36,7 +36,7 @@ interface TextEntityDetectorInterface {
 	 *
 	 * @return array<int, array> Detected entities with type, value, category, position and confidence.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function detectInText(string $text, string $method): array;
 }//end interface

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
  * The anonymisation disclosure (Compliance) reports it; text extraction
  * (Files) owns the patterns and binds its answer in its own registrar.
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 interface DetectionPatternsVersionInterface {
 
@@ -34,7 +34,7 @@ interface DetectionPatternsVersionInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public function patternsVersion(): string;
 
@@ -43,7 +43,7 @@ interface DetectionPatternsVersionInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public function patternsChangedAt(): string;
 }//end interface

@@ -100,7 +100,7 @@ class ExpiredObjectReader {
 			return null;
 		}
 
-		if (ExpiryDeclaration::of(schema: $schema) === null) {
+		if ($this->sources->expiry->declares(schema: $schema) === false) {
 			return null;
 		}
 

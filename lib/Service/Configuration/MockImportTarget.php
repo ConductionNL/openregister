@@ -69,7 +69,7 @@ final class MockImportTarget
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function resolve(array $data): ?array {
+	public function resolve(array $data): array|null {
 		if (($data['x-openregister']['type'] ?? null) !== 'mock') {
 			return null;
 		}
@@ -194,7 +194,7 @@ final class MockImportTarget
 	 *
 	 * @return array<string, Register>|null Lower-cased slug => register.
 	 */
-	private function existingRegisters(array $data): ?array {
+	private function existingRegisters(array $data): array|null {
 		$declared = ($data['components']['registers'] ?? null);
 		if (is_array($declared) === false || $declared === []) {
 			return null;
