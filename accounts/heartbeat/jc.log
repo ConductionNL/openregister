@@ -1105,6 +1105,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T13:25:07Z jc-4 run-end 41m reason:other: 45-minute budget used, review queue taken by siblings stories:ConductionNL/portaliq#5797,ConductionNL/portaliq#5083,ConductionNL/pipelinq#5946
 2026-12-29T13:26:10Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:39:18Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:20:18Z jc-3 end ConductionNL/portaliq#5084 slice PR #5864 (five scenarios say what their tests cover); reviewed 9 PRs (launchpad#5135, buildiq#2870, humaniq#2049, learniq#4106, filinq#3418, #3425, #3424, versioniq#1501) all approved
+- 2026-12-29T14:20:18Z jc-3 run-end 41m reason:other: review queue emptied by sibling workers, no further PR claimable stories:ConductionNL/portaliq#5084
 2026-12-29T14:05:12Z jc-1 end ConductionNL/dossiq#10354 four spec slices (prometheus-metrics, pdok-integration, voorbeeldzaken-navigation, termijnbewaking-schemas) as PRs 10980, 10982, 10983, 10984; six reviews approved
 - 2026-12-29T14:05:13Z jc-1 run-end 40m reason:other: review queue empty after claims lost to siblings, coverage slices done stories:ConductionNL/dossiq#10354
 2026-12-29T13:32:01Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
