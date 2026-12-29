@@ -14,6 +14,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\JourneyRunController;
+use OCA\OpenRegister\Controller\Support\JourneyRunGuard;
+use OCA\OpenRegister\Controller\Support\JourneyRunServices;
+use OCA\OpenRegister\Controller\Support\JourneyRunSubject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormSubmission;
@@ -44,6 +47,27 @@ use RuntimeException;
 
 /**
  * The controller over the real run service, with the stored journeys and the submit path mocked.
+#[CoversClass(\OCA\OpenRegister\Controller\JourneyRunController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\JourneyRunController::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunService::class)]
@@ -175,12 +199,17 @@ class JourneyRunControllerTest extends TestCase {
 		);
 
 		$this->controller = new JourneyRunController(
-			appName: 'openregister',
 			request: $request,
-			runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
-			userSession: $session,
-			throttler: $this->throttler,
-			logger: $this->createMock(LoggerInterface::class)
+			services: new JourneyRunServices(
+				run: new JourneyRunSubject(
+					runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
+					userSession: $session
+				),
+				guard: new JourneyRunGuard(
+					throttler: $this->throttler,
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end setUp()
 
@@ -466,12 +495,17 @@ class JourneyRunControllerTest extends TestCase {
 		$l10n    = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new JourneyRunController(
-			appName: 'openregister',
 			request: $request,
-			runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
-			userSession: $this->createMock(IUserSession::class),
-			throttler: $throttler,
-			logger: $logger
+			services: new JourneyRunServices(
+				run: new JourneyRunSubject(
+					runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
+					userSession: $this->createMock(IUserSession::class)
+				),
+				guard: new JourneyRunGuard(
+					throttler: $throttler,
+					logger: $logger
+				)
+			)
 		);
 
 		$this->assertSame(404, $controller->start(journeyId: 'nope')->getStatus());

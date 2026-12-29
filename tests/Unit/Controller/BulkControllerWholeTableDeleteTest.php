@@ -37,6 +37,21 @@ use PHPUnit\Framework\TestCase;
 /**
  * `mallory` manages the schema and the register through the `planners` group; only `root` is
  * an administrator, and the lookup answers per user id, so a check for anybody but the caller fails.
+#[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]

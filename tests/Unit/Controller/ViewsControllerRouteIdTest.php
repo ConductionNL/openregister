@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\ViewStoreServices;
 use OCA\OpenRegister\Search\Controller\ViewsController;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Service\ViewEdit;
@@ -46,6 +47,23 @@ use Psr\Log\LoggerInterface;
  * names. The request double merges in Nextcloud's order, and each action is
  * called with the merged value, as the dispatcher calls it.
  *
+#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake::class)]
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
  */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
@@ -170,8 +188,7 @@ class ViewsControllerRouteIdTest extends TestCase {
 		return new ViewsController(
 			new MergingRequestFake(urlParams: $urlParams, body: $body),
 			new ViewsControllerServices(
-				$service,
-				$this->createMock(ViewPresentationService::class),
+				new ViewStoreServices($service, $this->createMock(ViewPresentationService::class)),
 				$this->createMock(LoggerInterface::class),
 				$viewers,
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()

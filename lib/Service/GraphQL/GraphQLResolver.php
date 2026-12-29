@@ -84,6 +84,13 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	private array $partialErrors = [];
 
 	/**
+	 * Turns an object into its GraphQL output array.
+	 *
+	 * @var GraphQLObjectArray
+	 */
+	private readonly GraphQLObjectArray $arrays;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GraphQLResolverObjects $objects The object and register collaborators the GraphQL resolver reads and writes through.
@@ -97,6 +104,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		private readonly GraphQLResolverShaping $shaping,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->arrays = new GraphQLObjectArray();
 	}//end __construct()
 
 	/**
@@ -119,16 +127,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
 
 		try {
-			$register = $this->findRegisterForSchema(schema: $schema);
-
-			// Set register/schema context on ObjectService (required for query routing).
-			$this->objects->objectService->setRegister($register);
-			$this->objects->objectService->setSchema($schema);
-
-			$object = $this->objects->getObject->find(
-				request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: true),
-				scope: new ReadScope(register: $register, schema: $schema)
-			);
+			$object = $this->findForRead(schema: $schema, id: $id);
 
 			// Apply property-level RBAC filtering.
 			return $this->filterProperties(schema: $schema, item: $object);
@@ -137,6 +136,31 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		}//end try
 
 	}//end resolveSingle()
+
+	/**
+	 * Find one object of a schema for a single query, with RBAC, multitenancy and audit.
+	 *
+	 * @param Schema $schema The register schema
+	 * @param string $id     The object id
+	 *
+	 * @return ObjectEntity The object
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such object
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
+	 */
+	private function findForRead(Schema $schema, string $id): ObjectEntity {
+		$register = $this->findRegisterForSchema(schema: $schema);
+
+		// Set register/schema context on ObjectService (required for query routing).
+		$this->objects->objectService->setRegister($register);
+		$this->objects->objectService->setSchema($schema);
+
+		return $this->objects->getObject->find(
+			request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: true),
+			scope: new ReadScope(register: $register, schema: $schema)
+		);
+	}//end findForRead()
 
 	/**
 	 * Resolve a list query with pagination, filtering, and facets.
@@ -173,12 +197,11 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$result = $this->searchPage(query: $query);
 
 		// Convert results to arrays and apply property-level RBAC.
-		$filteredResults = [];
-		foreach (($result['results'] ?? []) as $item) {
-			if ($item instanceof ObjectEntity === true || is_array(value: $item) === true) {
-				$filteredResults[] = $this->filterProperties(schema: $schema, item: $item);
-			}
-		}
+		$objects         = array_filter(
+			($result['results'] ?? []),
+			static fn (mixed $item): bool => $item instanceof ObjectEntity === true || is_array(value: $item) === true
+		);
+		$filteredResults = array_values(array_map(fn ($item): array => $this->filterProperties(schema: $schema, item: $item), $objects));
 
 		if ($bounded instanceof BoundedQueryRunInterface === true) {
 			$bounded->consume(rows: count($filteredResults));
@@ -237,17 +260,12 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$this->checkSchemaPermission(schema: $schema, action: 'create');
 
 		$input = $args['input'];
-		$this->refuseForbiddenFields(
-			fields: $this->rights->propertyRbac->unauthorizedWrites(
-				$schema,
-				new PropertyWrite(stored: [], isCreate: true, incoming: $input)
-			)
-		);
+		$this->refuseForbiddenCreate(schema: $schema, input: $input);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
 
 		try {
-			return $this->objectToArray(object: $this->objects->objectService->saveObject(
+			return $this->arrays->of(object: $this->objects->objectService->saveObject(
 				object: $input,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			));
@@ -256,6 +274,27 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		}
 
 	}//end resolveCreate()
+
+	/**
+	 * Refuse a create that writes a property the caller may not write.
+	 *
+	 * @param Schema $schema The register schema
+	 * @param array  $input  The create input
+	 *
+	 * @return void
+	 *
+	 * @throws Error When the input writes a forbidden property
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
+	 */
+	private function refuseForbiddenCreate(Schema $schema, array $input): void {
+		$this->refuseForbiddenFields(
+			fields: $this->rights->propertyRbac->unauthorizedWrites(
+				$schema,
+				new PropertyWrite(stored: [], isCreate: true, incoming: $input)
+			)
+		);
+	}//end refuseForbiddenCreate()
 
 	/**
 	 * Resolve an update mutation.
@@ -278,19 +317,9 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$register = $this->findRegisterForSchema(schema: $schema);
 
 		try {
-			// Check property-level write RBAC against the stored record.
-			$stored = $this->objects->getObject->find(
-				request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: false),
-				scope: new ReadScope(register: $register, schema: $schema)
-			);
-			$this->refuseForbiddenFields(
-				fields: $this->rights->propertyRbac->unauthorizedWrites(
-					$schema,
-					new PropertyWrite(stored: $stored->getMatchEnvelope(), isCreate: false, incoming: $input)
-				)
-			);
+			$this->refuseUnwritableFields(scope: new ReadScope(register: $register, schema: $schema), args: $args);
 
-			return $this->objectToArray(object: $this->objects->objectService->saveObject(
+			return $this->arrays->of(object: $this->objects->objectService->saveObject(
 				object: $input,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: (string) $id)
 			));
@@ -301,6 +330,32 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		}//end try
 
 	}//end resolveUpdate()
+
+	/**
+	 * Refuse an update that writes a property the caller may not write, judged against the stored record.
+	 *
+	 * @param ReadScope            $scope The register and schema being written.
+	 * @param array<string, mixed> $args  The mutation arguments: the object `id` and the incoming `input`.
+	 *
+	 * @return void
+	 *
+	 * @throws Error With code FIELD_FORBIDDEN when any field is refused.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object does not exist.
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md
+	 */
+	private function refuseUnwritableFields(ReadScope $scope, array $args): void {
+		$stored = $this->objects->getObject->find(
+			request: new ObjectFindRequest(id: (string) $args['id'], extend: [], files: false, rbac: true, multitenancy: true, audit: false),
+			scope: $scope
+		);
+		$this->refuseForbiddenFields(
+			fields: $this->rights->propertyRbac->unauthorizedWrites(
+				$scope->schema,
+				new PropertyWrite(stored: $stored->getMatchEnvelope(), isCreate: false, incoming: $args['input'])
+			)
+		);
+	}//end refuseUnwritableFields()
 
 	/**
 	 * Refuse a write when the property check named fields the caller may not write.
@@ -412,7 +467,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			$loaded = $this->objects->relationHandler->bulkLoadRelationshipsBatched($uuids);
 
 			foreach ($loaded as $key => $object) {
-				$this->relationCache[$key] = $this->objectToArray(object: $object);
+				$this->relationCache[$key] = $this->arrays->of(object: $object);
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning('GraphQL relation batch load failed: ' . $e->getMessage());
@@ -535,7 +590,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$readable = fn (array $probe): array => $this->rights->propertyRbac->filterReadableProperties($schema, $probe);
 		$data = $item;
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $this->objectToArray(object: $item), filter: $readable);
+			$data = $item->filterAsRecord(data: $this->arrays->of(object: $item), filter: $readable);
 		}
 
 		if (is_array($item) === true) {
@@ -566,47 +621,6 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	}//end filterProperties()
 
 	/**
-	 * Convert an ObjectEntity to an array for GraphQL output.
-	 *
-	 * @param ObjectEntity $object The object entity
-	 *
-	 * @return array<string, mixed> The array representation
-	 */
-	private function objectToArray(ObjectEntity $object): array {
-		$data = $object->getObject();
-
-		// Add metadata fields.
-		$data['_uuid'] = $object->getUuid();
-		$data['_register'] = $object->getRegister();
-		$data['_schema'] = $object->getSchema();
-
-		$created = $object->getCreated();
-		$data['_created'] = $this->formatDateOrPassthrough(value: $created);
-
-		$updated = $object->getUpdated();
-		$data['_updated'] = $this->formatDateOrPassthrough(value: $updated);
-
-		$data['_owner'] = $object->getOwner();
-
-		return $data;
-	}//end objectToArray()
-
-	/**
-	 * Format a DateTimeInterface as ATOM, or pass through unchanged.
-	 *
-	 * @param mixed $value The value to format.
-	 *
-	 * @return mixed The ATOM-formatted string or the original value.
-	 */
-	private function formatDateOrPassthrough(mixed $value): mixed {
-		if ($value instanceof \DateTimeInterface === true) {
-			return $value->format(\DateTimeInterface::ATOM);
-		}
-
-		return $value;
-	}//end formatDateOrPassthrough()
-
-	/**
 	 * Find the register for a schema.
 	 *
 	 * @param Schema $schema The schema
@@ -617,15 +631,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	private function findRegisterForSchema(Schema $schema): ?Register {
 		try {
-			// Schemas have a register property, but it may be null.
-			// Try to find a register that contains this schema.
-			$registers = $this->objects->registerMapper->findAll();
-			foreach ($registers as $register) {
-				$schemaIds = $register->getSchemas() ?? [];
-				if (in_array(needle: $schema->getId(), haystack: $schemaIds) === true) {
-					return $register;
-				}
-			}
+			return $this->registerHolding(schema: $schema);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'Could not find register for schema ' . $schema->getId() . ': ' . $e->getMessage()
@@ -634,6 +640,29 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 
 		return null;
 	}//end findRegisterForSchema()
+
+	/**
+	 * The first register that lists the schema.
+	 *
+	 * Schemas have a register property, but it may be null, so the registers are searched.
+	 *
+	 * @param Schema $schema The schema
+	 *
+	 * @return Register|null The register, or null when none lists it
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 */
+	private function registerHolding(Schema $schema): ?Register {
+		$registers = $this->objects->registerMapper->findAll();
+		foreach ($registers as $register) {
+			$schemaIds = $register->getSchemas() ?? [];
+			if (in_array(needle: $schema->getId(), haystack: $schemaIds) === true) {
+				return $register;
+			}
+		}
+
+		return null;
+	}//end registerHolding()
 
 	/**
 	 * Get collected partial errors.

@@ -43,6 +43,16 @@ use RuntimeException;
  * two organisations, org-b2 is his active one), so a forged
  * userId, requestedBy, owner or organisation request value cannot widen the
  * scope. Set UPDATE_GOLDEN=1 to rewrite the fixture.
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
  */
 #[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]

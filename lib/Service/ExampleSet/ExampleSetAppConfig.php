@@ -134,18 +134,10 @@ class ExampleSetAppConfig {
 		$this->store->write(target: $target);
 		$entry = ['app' => $target->app, 'key' => $target->key, 'had' => $prior['had'], 'old' => $prior['old'], 'new' => $target->value];
 		$entry += ['generated' => false, 'type' => $target->type];
-		if ($target->kind === ExampleSetConfigValue::KIND_SECRET) {
-			// The record never holds the run password: a fingerprint tells the written value from a later one.
-			$entry['new']         = '';
-			$entry['secret']      = true;
-			$entry['fingerprint'] = hash('sha256', $target->value);
-		}
-		if ($target->kind === ExampleSetConfigValue::KIND_FLOOR) {
-			$entry['atLeast'] = true;
-		}
 
-		return $entry;
+		return (new ExampleSetEntryMark())->marked(target: $target, entry: $entry);
 	}//end writeEntry()
+
 
 	/**
 	 * Generate a value, store it as sensitive, and describe it without the value.

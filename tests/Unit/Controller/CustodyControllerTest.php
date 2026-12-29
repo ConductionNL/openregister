@@ -90,7 +90,6 @@ class CustodyControllerTest extends TestCase {
 		}
 
 		return new RedactionCustodyController(
-			appName: 'openregister',
 			request: $this->createMock(IRequest::class),
 			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $userSession, rootFolder: $root),
 			rootFolder: $root,

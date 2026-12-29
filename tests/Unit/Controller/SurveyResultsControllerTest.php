@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SurveyResultsController;
+use OCA\OpenRegister\Controller\Support\SurveyCaller;
+use OCA\OpenRegister\Controller\Support\SurveyReadGate;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException;
@@ -33,6 +35,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Who gets what from a survey's results and export routes.
+#[CoversClass(\OCA\OpenRegister\Controller\SurveyResultsController::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\SurveyResultsController::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
@@ -80,11 +88,9 @@ class SurveyResultsControllerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 		$this->controller = new SurveyResultsController(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->results,
-			$this->session,
-			$this->groups
+			new SurveyReadGate(results: $this->results, caller: new SurveyCaller(userSession: $this->session, groupManager: $this->groups))
 		);
 	}//end setUp()
 

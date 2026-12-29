@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
 use OCA\OpenRegister\Service\Flow\FlowProgressService;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
@@ -76,8 +75,7 @@ class FlowProgressControllerTest extends TestCase {
 			request: $this->request,
 			flows: $this->flows,
 			access: $this->access,
-			progress: $this->progress,
-			temporal: new TaskTemporalProjection()
+			progress: $this->progress
 		);
 	}
 

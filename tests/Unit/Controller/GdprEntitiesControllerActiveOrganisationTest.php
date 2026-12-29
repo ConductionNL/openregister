@@ -43,6 +43,17 @@ use Psr\Log\LoggerInterface;
  * The database is a small in-memory table that applies the organisation
  * filter the controller binds, so the assertions are about which rows come
  * back, not about which query was built.
+#[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]
 #[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]

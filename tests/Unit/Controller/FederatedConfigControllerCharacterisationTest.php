@@ -25,8 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
+use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederatedConfigControllerFactory;
 use OCP\IConfig;
@@ -523,7 +525,7 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->config->expects($this->never())->method('getUserValue');
 		$this->params = ['topic' => ' t ', 'repo' => ' o/r ', 'path' => ' b.json '];
-		$this->service->expects($this->once())->method('discover')->with('t', null)->willReturn([]);
+		$this->service->expects($this->once())->method('discover')->with('t', new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of()))->willReturn([]);
 		$this->service->expects($this->once())->method('fetchBundle')->with('o/r', 'b.json', null)->willReturn(['k' => 'v']);
 
 		$controller = $this->controller();
@@ -544,7 +546,7 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 			->with('bob', 'openregister', 'pref_federated-config-credential', '')
 			->willReturn('cred-9');
 		$this->params = ['topic' => 't', 'repo' => 'o/r', 'path' => 'b.json'];
-		$this->service->expects($this->once())->method('discover')->with('t', 'cred-9')->willReturn([]);
+		$this->service->expects($this->once())->method('discover')->with('t', new GitHubReadAccess(credentialId: 'cred-9', identity: BrokerIdentity::of()))->willReturn([]);
 		$this->service->expects($this->once())->method('fetchBundle')->with('o/r', 'b.json', 'cred-9')->willReturn([]);
 
 		$controller = $this->controller();
@@ -562,7 +564,7 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 		$this->signIn('bob');
 		$this->config->method('getUserValue')->willReturn('');
 		$this->params = ['topic' => 't', 'repo' => 'o/r', 'path' => 'b.json'];
-		$this->service->expects($this->once())->method('discover')->with('t', null)->willReturn([]);
+		$this->service->expects($this->once())->method('discover')->with('t', new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of()))->willReturn([]);
 		$this->service->expects($this->once())->method('fetchBundle')->with('o/r', 'b.json', null)->willReturn([]);
 
 		$controller = $this->controller();

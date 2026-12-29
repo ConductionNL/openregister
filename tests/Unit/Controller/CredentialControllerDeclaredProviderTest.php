@@ -26,8 +26,8 @@ use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderResolver;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
@@ -61,8 +61,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialVault::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMint::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpdateRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpdateRequests::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]

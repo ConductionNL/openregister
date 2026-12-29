@@ -90,7 +90,7 @@ class ResolverListCommand extends Command {
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$appId = (string)$input->getArgument('app-id');
-		$map = $this->resolverService->enumerateAppConfigs($appId);
+		$map   = $this->resolverService->enumerateAppConfigs($appId);
 
 		if ($map === []) {
 			$output->writeln(
@@ -100,10 +100,22 @@ class ResolverListCommand extends Command {
 		}
 
 		$output->writeln(sprintf('<info>Resolver keys for app "%s":</info>', $appId));
-		foreach ($map as $key => $value) {
-			$output->writeln(sprintf('  <info>%s</info> = %s', $key, $value));
-		}
+		self::writeKeys(output: $output, map: $map);
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Print the resolver keys of one app, one per line.
+	 *
+	 * @param OutputInterface       $output Console output stream.
+	 * @param array<string, string> $map    The resolver keys and their values.
+	 *
+	 * @return void
+	 */
+	private static function writeKeys(OutputInterface $output, array $map): void {
+		foreach ($map as $key => $value) {
+			$output->writeln(sprintf('  <info>%s</info> = %s', $key, $value));
+		}
+	}//end writeKeys()
 }//end class

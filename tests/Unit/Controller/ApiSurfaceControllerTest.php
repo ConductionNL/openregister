@@ -42,6 +42,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ApiSurfaceControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 class ApiSurfaceControllerTest extends TestCase {
 
 	/**

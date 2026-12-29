@@ -41,6 +41,9 @@ use ReflectionProperty;
  * the storage are doubles.
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]

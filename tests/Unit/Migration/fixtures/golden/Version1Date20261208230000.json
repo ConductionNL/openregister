@@ -1,0 +1,92 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_audit_tombstones": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "audit_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "audit_hash",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "reason",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 32
+                        }
+                    ],
+                    [
+                        "purged_at",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "keyed",
+                        "boolean",
+                        {
+                            "notnull": false,
+                            "default": false
+                        }
+                    ],
+                    [
+                        "previous_hash",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "hash",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_audtomb_audit_uniq": [
+                        [
+                            "audit_id"
+                        ],
+                        true
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_audit_tombstones"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

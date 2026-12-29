@@ -270,7 +270,7 @@ class TaskSequence extends Entity implements JsonSerializable, TaskSequenceInter
 	 * Constructor: registers the column types.
 	 */
 	public function __construct() {
-		foreach (TaskSequenceFieldTypes::TYPES as $fieldName => $type) {
+		foreach (TaskSequenceFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

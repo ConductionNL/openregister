@@ -25,6 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ScopesController;
+use OCA\OpenRegister\Controller\Support\ScopesAccess;
+use OCA\OpenRegister\Controller\Support\ScopesControllerParts;
+use OCA\OpenRegister\Controller\Support\ScopesLookups;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -95,10 +98,16 @@ class ScopesControllerA24GoldenTest extends TestCase {
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
 		$this->controller = new ScopesController(
-			$this->createMock(IRequest::class),
-			new ControllerSession($this->userSession, $this->groupManager, new NullLogger()),
-			new ScopesControllerServices($this->registers, $this->schemas),
-			$this->permissions
+			request: $this->createMock(IRequest::class),
+			services: new ScopesControllerParts(
+				access: new ScopesAccess(
+					session: new ControllerSession($this->userSession, $this->groupManager, new NullLogger()),
+					permissionHandler: $this->permissions
+				),
+				lookups: new ScopesLookups(
+					services: new ScopesControllerServices($this->registers, $this->schemas)
+				)
+			)
 		);
 	}
 

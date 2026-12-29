@@ -70,6 +70,24 @@ class McpProtectedResource {
 	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-protected-resource-metadata-req-mcp-auth-001
 	 */
 	public function authorizationServers(): array {
+		$servers = $this->configuredServers();
+		if ($servers !== []) {
+			return $servers;
+		}
+
+		if ($this->appManager->isEnabledForAnyone('oidc') === true) {
+			return [rtrim($this->urlGenerator->getAbsoluteURL('/'), '/')];
+		}
+
+		return [];
+	}//end authorizationServers()
+
+	/**
+	 * The http(s) servers the setting lists, without a trailing slash and without duplicates.
+	 *
+	 * @return array<int, string>
+	 */
+	private function configuredServers(): array {
 		$configured = $this->appConfig->getValueString('openregister', self::SETTING, '');
 		$servers    = [];
 		foreach (explode(',', $configured) as $server) {
@@ -79,16 +97,8 @@ class McpProtectedResource {
 			}
 		}
 
-		if ($servers !== []) {
-			return array_values(array_unique($servers));
-		}
-
-		if ($this->appManager->isEnabledForAnyone('oidc') === true) {
-			return [rtrim($this->urlGenerator->getAbsoluteURL('/'), '/')];
-		}
-
-		return [];
-	}//end authorizationServers()
+		return array_values(array_unique($servers));
+	}//end configuredServers()
 
 	/**
 	 * The absolute URL of the MCP endpoint, the protected resource's identifier

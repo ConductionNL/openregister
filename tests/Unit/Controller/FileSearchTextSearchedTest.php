@@ -44,6 +44,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSearchControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]

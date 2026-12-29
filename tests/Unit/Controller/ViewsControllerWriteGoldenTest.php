@@ -36,6 +36,24 @@ use Psr\Log\LoggerInterface;
  * user `alice`: a reach built for anyone else reaches nothing and may change
  * nothing, so a forged owner or userId in the body shows up as a refusal or
  * as a different recorded uid. Set UPDATE_GOLDEN=1 to rewrite the fixture.
+#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidViewAlertException::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
@@ -124,8 +142,7 @@ class ViewsControllerWriteGoldenTest extends TestCase {
 		$controller = new ViewsController(
 			$request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				$this->viewService($case),
-				$this->createMock(ViewPresentationService::class),
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices($this->viewService($case), $this->createMock(ViewPresentationService::class)),
 				$logger,
 				$this->resolver($case),
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()

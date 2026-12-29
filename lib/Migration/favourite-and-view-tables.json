@@ -1,0 +1,145 @@
+{
+    "tables": {
+        "openregister_favourites": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "user_id": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_fav_user_object": [
+                    [
+                        "user_id",
+                        "object_uuid"
+                    ],
+                    true
+                ],
+                "or_fav_object": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "or_fav_user_scope": [
+                    [
+                        "user_id",
+                        "register",
+                        "schema"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_object_views": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "user_id": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "viewed_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_objview_user_object": [
+                    [
+                        "user_id",
+                        "object_uuid"
+                    ],
+                    true
+                ],
+                "or_objview_object": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "or_objview_user_time": [
+                    [
+                        "user_id",
+                        "viewed_at"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

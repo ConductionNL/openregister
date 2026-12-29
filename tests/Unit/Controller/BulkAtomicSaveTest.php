@@ -45,6 +45,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]

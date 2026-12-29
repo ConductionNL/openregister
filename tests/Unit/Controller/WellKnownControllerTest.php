@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Controller\WellKnownController::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\WellKnownControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Support\AppConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WellKnownControllerTest extends TestCase {
 

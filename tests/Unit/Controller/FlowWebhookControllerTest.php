@@ -38,6 +38,11 @@ use RuntimeException;
  * The public address of an incoming-webhook trigger: a signed call queues one
  * run; every refusal answers the same 404 and queues nothing.
  *
+#[CoversClass(\OCA\OpenRegister\Controller\FlowWebhookController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookAdmission::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookQueueing::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookAnswers::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookCall::class)]
  * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
  */
 #[CoversClass(\OCA\OpenRegister\Controller\FlowWebhookController::class)]
