@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\EmailLinkReconciler;
 use OCA\OpenRegister\Service\MailTableQueries;
 use OCA\OpenRegister\Service\EntityLink;
@@ -105,8 +104,7 @@ class EmailLinkReconcilerTest extends TestCase {
 				return 1;
 			}
 		);
-		$mapper = $this->createMock(EmailLinkMapperInterface::class);
-		$mapper->method('delete')->willReturnCallback(
+		$accountLinks->method('delete')->willReturnCallback(
 			function (Entity $link): Entity {
 				$this->removed[] = $link->getId();
 				return $link;
@@ -132,7 +130,7 @@ class EmailLinkReconcilerTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, objectLinks: $objectLinks, mail: new MailTableQueries(db: $db), logger: $this->logger);
+		return new EmailLinkReconciler(accountLinks: $accountLinks, objectLinks: $objectLinks, mail: new MailTableQueries(db: $db), logger: $this->logger);
 	}
 
 	/**

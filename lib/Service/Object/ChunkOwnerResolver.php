@@ -81,13 +81,15 @@ class ChunkOwnerResolver {
 	}//end resolve()
 
 	/**
-	 * The identifier a chunk hit's owner is found by: the object id, or the uuid of the file's owner.
+	 * The identifier a chunk hit's owner is found by: the object's uuid (its id for a chunk stamped before the
+	 * uuid key), or the uuid of the file's owner.
 	 *
 	 * @param array $hit One row from {@see ChunkMapper::searchByKeyword()}.
 	 *
 	 * @return int|string|null The identifier, or null when the hit names no owner.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private function ownerIdentifier(array $hit): int|string|null {
 		$entityId = ($hit['entity_id'] ?? null);
@@ -96,11 +98,31 @@ class ChunkOwnerResolver {
 		}
 
 		if (($hit['entity_type'] ?? 'file') === 'object') {
-			return (int)$entityId;
+			return self::objectIdentifier(hit: $hit, entityId: $entityId);
 		}
 
 		return $this->fileMapper->findOwningObjectUuid(fileId: (int)$entityId);
 	}//end ownerIdentifier()
+
+	/**
+	 * The identifier an object's chunk hit names its object by: the uuid, since the numeric id may name an object in
+	 * another register/schema table too; the id for a chunk stamped before the uuid key.
+	 *
+	 * @param array      $hit      One row from {@see ChunkMapper::searchByKeyword()}.
+	 * @param int|string $entityId The hit's numeric id.
+	 *
+	 * @return int|string The identifier.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	private static function objectIdentifier(array $hit, int|string $entityId): int|string {
+		$uuid = ($hit['entity_uuid'] ?? null);
+		if (is_string($uuid) === true && $uuid !== '') {
+			return $uuid;
+		}
+
+		return (int)$entityId;
+	}//end objectIdentifier()
 
 	/**
 	 * Log, at DEBUG, a chunk hit whose owner could not be resolved.

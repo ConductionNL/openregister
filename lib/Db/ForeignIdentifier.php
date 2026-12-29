@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ class ForeignIdentifier extends Entity implements JsonSerializable {
 	/**
 	 * Declare the column types.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function __construct() {
 		$this->addType(fieldName: 'objectUuid', type: 'string');
@@ -90,7 +90,7 @@ class ForeignIdentifier extends Entity implements JsonSerializable {
 	 *
 	 * @return array{issuer: string|null, value: string|null, object: string|null, created: string|null}
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Middleware\MiddlewareRegistrar;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
-use OCA\OpenRegister\Files\FilesRegistrar;
+use OCA\OpenRegister\Files\FilesBootstrap;
 use OCA\OpenRegister\Mcp\McpRegistrar;
 use OCA\OpenRegister\Search\SearchRegistrar;
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
@@ -174,7 +174,7 @@ class Application extends App implements IBootstrap {
 		AppHostRegistrar::aliasOwnStoreController(context: $context);
 		ServiceBootstrap::register(context: $context);
 		SearchRegistrar::register(context: $context);
-		FilesRegistrar::register(context: $context);
+		FilesBootstrap::register(context: $context);
 		McpRegistrar::register(context: $context);
 		NotificationsRegistrar::register(context: $context);
 		ContextChatRegistrar::register(context: $context);

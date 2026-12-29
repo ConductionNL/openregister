@@ -128,13 +128,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	public const MAX_RECIPIENTS = 20;
 
 	/**
-	 * The fields an update may set to null explicitly; any other field keeps its stored value on null.
-	 *
-	 * @var list<string>
-	 */
-	private const NULLABLE_UPDATE_FIELDS = ['schemaId', 'scheduleDayOfWeek', 'scheduleDayOfMonth'];
-
-	/**
 	 * Maximum export size, in bytes, that is attached directly to the
 	 * delivery email. Larger exports fall back to Files delivery plus a
 	 * link in the email body — SMTP servers/relays commonly cap message
@@ -143,17 +136,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @var int
 	 */
 	public const MAX_EMAIL_ATTACHMENT_BYTES = 10485760;
-
-	/**
-	 * Elapsed-period thresholds in seconds, keyed by schedule type.
-	 *
-	 * @var array<string,int>
-	 */
-	private const PERIOD_SECONDS = [
-		'daily' => 86400,
-		'weekly' => 604800,
-		'monthly' => 2592000,
-	];
 
 	/**
 	 * Collaborator, assigned from its bundle in the constructor.
@@ -521,7 +503,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		);
 		foreach (array_keys($merged) as $key) {
 			$sent = array_key_exists($key, $data);
-			if ($sent === true && ($data[$key] !== null || in_array($key, self::NULLABLE_UPDATE_FIELDS, true) === true)) {
+			if ($sent === true && ($data[$key] !== null || in_array($key, self::tables()['nullableUpdateFields'], true) === true)) {
 				$merged[$key] = $data[$key];
 			}
 		}
@@ -1143,7 +1125,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return true;
 		}
 
-		$periodSeconds = (self::PERIOD_SECONDS[$report->getScheduleType()] ?? self::PERIOD_SECONDS['daily']);
+		$periods       = self::tables()['periodSeconds'];
+		$periodSeconds = ($periods[$report->getScheduleType()] ?? $periods['daily']);
 		$elapsed = ($now->getTimestamp() - $lastRunAt->getTimestamp());
 
 		return $elapsed >= $periodSeconds;
@@ -2568,4 +2551,22 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		$this->ownerServices->notificationManager->notify($notification);
 	}//end sendNotice()
+
+	/**
+	 * The fixed tables, read once per process from scheduled-report-tables.json beside this class.
+	 *
+	 * `nullableUpdateFields` are the fields an update may set to null explicitly (any other field
+	 * keeps its stored value on null); `periodSeconds` the elapsed-period threshold in seconds per
+	 * schedule type, `daily` being the fallback.
+	 *
+	 * @return array<string, array<mixed>> The tables, keyed `nullableUpdateFields` and `periodSeconds`.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/scheduled-report-tables.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
 }//end class

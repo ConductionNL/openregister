@@ -371,7 +371,7 @@ class ObjectsProvider implements IFilteringProvider {
 		$entries = $this->formatEntries(results: $searchResults['results'], term: $page->search);
 		$this->logSearchCompleted(entries: $entries, total: $searchResults['total']);
 
-		return $this->resultPage(entries: $entries, page: $page);
+		return $this->resultPage(hits: ['objects' => $entries, 'files' => []], page: $page);
 	}//end objectArmOnlyPage()
 
 	/**
@@ -400,7 +400,7 @@ class ObjectsProvider implements IFilteringProvider {
 		$files   = $this->kinded(entries: $this->fileArm->entries(page: $page, target: $target), kind: FileHitSearch::KIND_FILE);
 		$this->logSearchCompleted(entries: array_merge($entries, $files), total: ($searchResults['total'] + count($files)));
 
-		return $this->resultPage(entries: $entries, page: $page, fileEntries: $files);
+		return $this->resultPage(hits: ['objects' => $entries, 'files' => $files], page: $page);
 	}//end objectAndFileArmPage()
 
 	/**
@@ -518,26 +518,29 @@ class ObjectsProvider implements IFilteringProvider {
 	 * result carrying the next offset as the cursor. A short or empty
 	 * page completes the result.
 	 *
-	 * @param array<int, mixed> $entries The search entries
-	 * @param ListQuery         $page    The requested page
-	 * @param array<int, SearchResultEntry> $fileEntries The file hits, after the object hits; they do not count toward a full page.
+	 * @param array<string, array> $hits The object hits (`objects`), and the file hits after them (`files`),
+	 *                                   which do not count toward a full page.
+	 * @param ListQuery            $page The requested page
+	 *
+	 * @psalm-param array{objects: array<int, mixed>, files: array<int, SearchResultEntry>} $hits
 	 *
 	 * @return SearchResult
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult::paginated/complete is standard Nextcloud search pattern
 	 */
-	private function resultPage(array $entries, ListQuery $page, array $fileEntries=[]): SearchResult {
-		if (count($entries) >= $page->limit) {
+	private function resultPage(array $hits, ListQuery $page): SearchResult {
+		$entries = array_merge($hits['objects'], $hits['files']);
+		if (count($hits['objects']) >= $page->limit) {
 			return SearchResult::paginated(
 				$this->getSectionName(),
-				array_merge($entries, $fileEntries),
+				$entries,
 				(($page->offset ?? 0) + $page->limit)
 			);
 		}
 
 		return SearchResult::complete(
 			name: $this->getSectionName(),
-			entries: array_merge($entries, $fileEntries)
+			entries: $entries
 		);
 	}//end resultPage()
 

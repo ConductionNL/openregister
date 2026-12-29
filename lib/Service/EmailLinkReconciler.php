@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -56,8 +55,7 @@ class EmailLinkReconciler {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkAccountQueries      $accountLinks The links per Mail account.
-	 * @param EmailLinkMapperInterface     $links        The email links.
+	 * @param EmailLinkAccountQueries      $accountLinks The links per Mail account; also removes a link.
 	 * @param LinkedEntityServiceInterface $objectLinks  The objects' linked-entity relations.
 	 * @param MailTableQueries             $mail         The Mail app's queries; its connection reaches
 	 *                                                   the Mail app's tables.
@@ -65,7 +63,6 @@ class EmailLinkReconciler {
 	 */
 	public function __construct(
 		private readonly EmailLinkAccountQueries $accountLinks,
-		private readonly EmailLinkMapperInterface $links,
 		private readonly LinkedEntityServiceInterface $objectLinks,
 		private readonly MailTableQueries $mail,
 		private readonly LoggerInterface $logger,
@@ -181,7 +178,7 @@ class EmailLinkReconciler {
 			return 'kept';
 		}
 
-		$this->links->delete($link);
+		$this->accountLinks->delete($link);
 		$this->moveObjectRelation(link: $link, toMessageId: null);
 		return 'removed';
 	}//end settle()

@@ -69,6 +69,13 @@ final class LifecycleEdgeResolver {
 	private array $memo = [];
 
 	/**
+	 * Reads one definition's edges. Stateless, so this class builds it itself.
+	 *
+	 * @var LifecycleEdgeList
+	 */
+	private readonly LifecycleEdgeList $list;
+
+	/**
 	 * Wire the resolver.
 	 *
 	 * The object read path comes from the container when first needed: the
@@ -76,14 +83,13 @@ final class LifecycleEdgeResolver {
 	 * they are built would run in a circle through ObjectService itself.
 	 *
 	 * @param ContainerInterface $container Supplies ObjectOperationsInterface.
-	 * @param LifecycleEdgeList  $list      Reads one definition's edges.
 	 * @param LoggerInterface    $logger    Where skipped edges are reported.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly LifecycleEdgeList $list,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->list = new LifecycleEdgeList();
 	}//end __construct()
 
 	/**

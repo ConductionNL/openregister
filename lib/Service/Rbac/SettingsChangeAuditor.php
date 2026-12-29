@@ -237,6 +237,7 @@ class SettingsChangeAuditor implements SettingsUpdateAuditInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
+	#[\Override]
 	public function recordUpdate(string $app, array $before, array $after, array $secretKeys = []): int {
 		return $this->recordChange(app: $app, change: new SettingsChange(before: $before, after: $after, secretKeys: $secretKeys));
 	}//end recordUpdate()

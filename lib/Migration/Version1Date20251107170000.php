@@ -34,6 +34,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251107170000 extends SimpleMigrationStep {
 	/**
+	 * The options of the chunks_json column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'JSON-encoded array of text chunks with metadata',
+	];
+
+	/**
 	 * Modify the database schema
 	 *
 	 * @param IOutput $output Output handler
@@ -74,15 +85,7 @@ class Version1Date20251107170000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table->addColumn(
-			'chunks_json',
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'default' => null,
-				'comment' => 'JSON-encoded array of text chunks with metadata',
-			]
-		);
+		$table->addColumn('chunks_json', Types::TEXT, self::COLUMN_OPTIONS);
 		$output->info(message: '✅ Added chunks_json column to file_texts table');
 	}//end addChunksColumn()
 

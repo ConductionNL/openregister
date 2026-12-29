@@ -720,8 +720,7 @@ class QueryHandler implements QueryHandlerInterface {
 				limit: $scope['limit'],
 				offset: $scope['offset']
 			),
-			activeOrgUuid: $scope['activeOrgUuid'],
-			ids: self::widenedIds(scope: $scope),
+			reach: new ContentSearchReach(activeOrgUuid: $scope['activeOrgUuid'], ids: self::widenedIds(scope: $scope)),
 			termGroups: $run->termGroups
 		);
 	}//end contentWidening()
