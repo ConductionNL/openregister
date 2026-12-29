@@ -933,3 +933,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T11:37:06Z cb-6 end ConductionNL/planninq#1741 PRs #1964 (membership sync tests) and #1965 (spec note) into feature/test-coverage
 - 2026-12-29T11:37:06Z cb-6 run-end 38m reason:other: sandbox git/gh calls slow; no free reviews or ready stories done after two slices stories:ConductionNL/planninq#1741
 - 2026-12-29T11:40:53Z cb-6 run-end 39m reason:other: PRs planninq#1964 and #1965 opened; both queued reviews (keepiq#2934, integriq#5839, larpinq#1655) were claimed by siblings, every scenario of planninq/versioniq has a link or exclusion, priority promotions already merged (the earlier run-end line said 38m, ignore it) stories:ConductionNL/planninq#1741
+- 2026-12-29T11:44:45Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
