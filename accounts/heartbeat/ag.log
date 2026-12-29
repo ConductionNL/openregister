@@ -494,10 +494,25 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T18:50:12Z ag-2 run-end 20m reason:other: auto mode refused the approve post on openregister#21761 (claim released); remaining opencatalogi classes without own test are data holders or already covered stories:ConductionNL/opencatalogi#3895,ConductionNL/buildiq#2887,ConductionNL/learniq#4188
 2026-12-29T18:38:08Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:16:24Z ag-3 run-end 46m reason:other: time used; reviewed learniq#4192 (approved), 5 coverage slices openregister#21770,#21773,#21774,#21777,#21782 stories:ConductionNL/openregister#17037
 2026-12-29T18:42:25Z ag-7 end ConductionNL/.github#1341 tables#3456 list page built end to end (API, cleanup, export/import, UI, dialog, sort and columns applied), draft PR ConductionNL/tables#155, insight partial (quick filters left)
 - 2026-12-29T18:42:25Z ag-7 run-end 39m reason:other: run time used, story continues (claim kept, progress comment posted) stories:ConductionNL/.github#1341
 2026-12-29T18:43:36Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:50:41Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:31:11Z ag-5 end ConductionNL/opencatalogi#3895 three test slices (PRs 4140, 4141, 4142); approved hermiq#3016, hermiq#3015, openregister#21783
+- 2026-12-29T19:31:11Z ag-5 run-end 45m reason:other: review queue and test candidates mostly claimed by siblings; shillinq#4753 conflict fix not pushed (push refused) stories:ConductionNL/opencatalogi#3895
 - 2026-12-29T18:52:55Z ag-4 run-end 12m reason:other: auto mode refused review post twice (learniq#4194, thematiq#4128); pushed l10n fix 5c1d4101 to learniq#4194 branch stories:none
 2026-12-29T19:03:44Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:50:33Z ag-8 end ConductionNL/integriq#5159 slices PaymentCall (#5890) and OutboundRecord (#5891) into feature/test-coverage; pipelinq#6531 fixes the 16 risky tests that keep promotion pipelinq#6527 red; approved thematiq#4137 #4138 #4135, integriq#5884, buildiq#2894, openregister#21691, portaliq#4985; dossiq#10949 unclaimed after the review post was refused
+- 2026-12-29T19:50:33Z ag-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6527
+2026-12-29T19:29:26Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:39:06Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:41:16Z ag-7 end ConductionNL/.github#1341 tables#3456 done (quick filters, sort rules, repair step; 9 Playwright green), 3454 note corrected; reviews learniq#4199 portaliq#5900 approved
+- 2026-12-29T19:41:16Z ag-7 run-end 37m reason:other: run time used, story continues (claim kept, progress comment posted) stories:ConductionNL/.github#1341
+2026-12-29T19:43:55Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:50:01Z ag-5 start
+2026-12-29T19:56:58Z ag-5 end ConductionNL/decidiq#3564 reviewed, FIXED (e2e workflow spec) handed back; thematiq#4142/#4117 post refused by safety check, unclaimed
+- 2026-12-29T19:56:58Z ag-5 run-end 14m reason:other: auto mode refused the thematiq review post, claims released stories:ConductionNL/decidiq#3564
