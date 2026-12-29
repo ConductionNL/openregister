@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T15:54:43Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/humaniq#2068	8a1d29543b80fe3d2237cc5dbc6fa6d1eab38220	-	2026-12-29	feature/test-coverage<-feature/1748/cov-change-placement-cb7	test(change-approval): ChangePlacement has a unit test (slice of 1748)	review
-ConductionNL/humaniq#2069	a230c8067ebdb8641632ec7e212e61f608d77a6d	-	2026-12-29	feature/test-coverage<-feature/1748/cov-cost-allocation-run-cb7	test(cost-allocation): CostAllocationRun has a unit test (slice of 1748)	review
-ConductionNL/larpinq#1666	94d7579772555fb895f0a7775fadbd9e20b2f90c	-	2026-12-29	feature/test-coverage<-feature/1453/portal-receiver-scenario-link-bb4	test(portal-contribution): the receiver assertion scenario is linked to its unit	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T16:22:04Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/hermiq#3012	76f4bdaea054bf432a5e1640aae42c2d680e6f6e	-	2026-12-29	feature/test-coverage<-feature/2604/cov-talk-turn-bb14	test(talk): TalkTurn has a unit test (slice of 2604)	review
+ConductionNL/integriq#5877	da0b7f66bf8a162e140702b74b823e7c88f1a08f	-	2026-12-29	feature/test-coverage<-feature/5159/pdok-wkt-point-test-link-cb2	docs(pdok-adapter): link the WKT centroid scenario to its unit test (slice of #5	review
+ConductionNL/openregister#21687	3fad56f64c598900e06e9a11a6f73759c0620ac1	-	2026-12-29	feature/test-coverage<-feature/21587/audit-trail-scope-test	test(report): ReportAuditTrailScope has its own unit test (slice of 21587)	review
