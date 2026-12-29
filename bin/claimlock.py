@@ -89,6 +89,9 @@ def claim(ref, worker, hours):
         status, _ = _api("PUT", ref, fields)
         if status in (200, 201):
             return True
+        if status == 403:
+            # Cloud sessions' proxy refuses contents-API writes (29 Dec 2026): take the lock with a git push instead.
+            return _git_claim(ref, worker, hours)
         # 409 or 422: someone wrote the file or the branch moved in between; read again and decide.
     return False
 
@@ -102,4 +105,54 @@ def release(ref, worker):
         status, _ = _api("DELETE", ref, {"message": f"release {ref} {worker}", "branch": BRANCH, "sha": r[2]})
         if status == 200:
             return True
+        if status == 403:
+            return _git_release(ref, worker)
     return False
+
+
+def _git(*args):
+    return subprocess.run(["git", "-C", ST, *args], capture_output=True, text=True, timeout=180)
+
+
+def _git_sync():
+    """Bring this clone up to the state branch (st-push merges and pushes; nothing to push is fine)."""
+    return subprocess.run(["bash", os.path.join(ST, "bin", "st-push.sh")], capture_output=True, text=True,
+                          timeout=900).returncode
+
+
+def _git_claim(ref, worker, hours):
+    """Fallback lock through a commit and bin/st-push.sh, for sessions whose proxy refuses contents-API writes.
+    A worker that added the same file first makes the merge conflict: keep theirs and report the lock as lost."""
+    name = "accounts/claims/" + ref.replace("/", "_").replace("#", "_")
+    _git_sync()
+    h = holder(ref, hours)
+    if h and h[0] != worker:
+        return False
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(os.path.join(ST, name), "w") as f:
+        f.write(f"{worker} {now}\n")
+    _git("add", name)
+    if _git("commit", "-qm", f"claim {ref} {worker}").returncode != 0:
+        return False
+    rc = _git_sync()
+    if rc == 2:
+        _git("fetch", "-q", "--depth", "50", "--no-tags", "origin", BRANCH)
+        _git("merge", "-q", "--no-edit", "-X", "theirs", "FETCH_HEAD")
+        _git_sync()
+        return False
+    if rc != 0:
+        return False
+    h = holder(ref, hours)
+    return bool(h and h[0] == worker)
+
+
+def _git_release(ref, worker):
+    """Fallback release through a commit and bin/st-push.sh."""
+    name = "accounts/claims/" + ref.replace("/", "_").replace("#", "_")
+    _git_sync()
+    h = holder(ref, 10_000)
+    if not h or h[0] != worker:
+        return None
+    _git("rm", "-q", name)
+    _git("commit", "-qm", f"release {ref} {worker}")
+    return _git_sync() == 0
