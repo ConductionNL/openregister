@@ -2277,3 +2277,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T22:56:05Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:02:47Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:34:35Z bb-16 end ConductionNL/openregister#20726 conflict resolved and FIXED review posted; #21874 and #21876 coverage PRs opened for #21587
+- 2026-12-29T23:34:35Z bb-16 run-end 32m reason:other: GitHub API rate limit exhausted until 23:53Z stories:ConductionNL/openregister#20726,ConductionNL/openregister#21587
