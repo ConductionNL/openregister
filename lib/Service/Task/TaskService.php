@@ -890,9 +890,8 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * completion. Any other terminal task stays closed, and the caller needs
 	 * the same rights as for `complete`.
 	 *
-	 * @param string      $uuid   The task uuid.
-	 * @param TaskAnswer  $answer The late answer: result text, comment and any submitted fields.
-	 * @param string|null $actor  The answering identity, who must be the assignee.
+	 * @param TaskActorRef $ref    The task and the answering identity, who needs the same rights as for `complete`.
+	 * @param TaskAnswer   $answer The late answer: result text, comment and any submitted fields.
 	 *
 	 * @return Task The task, completed as `received`.
 	 *
@@ -903,7 +902,9 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
 	 */
 	#[\Override]
-	public function completeLate(string $uuid, TaskAnswer $answer, ?string $actor): Task {
+	public function completeLate(TaskActorRef $ref, TaskAnswer $answer): Task {
+		$uuid = $ref->uuid;
+		$actor = $ref->actor;
 		// Separation of duties first, as for every completion (flow-approval-consolidation D-8):
 		// a requester who answers their own expired approval late is refused like an on-time one.
 		$this->assertSequenceDecidable(completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $answer, actor: $actor));

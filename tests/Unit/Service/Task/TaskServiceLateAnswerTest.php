@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\TaskRelationMapper;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
@@ -131,7 +132,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 		$this->tasks->expects(self::once())->method('reopenIfExpired')->willReturn(true);
 		$this->tasks->expects(self::once())->method('updateIfOpen')->willReturn(true);
 
-		$result = $this->service()->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done', resultText: 'Here it is', comment: 'Sorry, late'), actor: 'alice');
+		$result = $this->service()->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'alice'), answer: new TaskAnswer(outcome: 'done', resultText: 'Here it is', comment: 'Sorry, late'));
 
 		self::assertSame(Task::STATE_COMPLETED, $result->getState());
 		self::assertSame('received', $result->getOutcome());
@@ -151,7 +152,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 			$this->tasks = $tasks;
 
 			try {
-				$this->service()->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+				$this->service()->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'alice'), answer: new TaskAnswer(outcome: 'done'));
 				self::fail('reopened a task that ended ' . $outcome);
 			} catch (TaskConflictException $refused) {
 				self::assertStringContainsString($outcome, $refused->getMessage());
@@ -168,7 +169,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 		$this->tasks->expects(self::never())->method('reopenIfExpired');
 
 		$this->expectException(TaskConflictException::class);
-		$this->service()->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+		$this->service()->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'alice'), answer: new TaskAnswer(outcome: 'done'));
 	}//end testAnOpenTaskIsNotAcceptedAsALateAnswer()
 
 	public function testACallerWithoutRightsIsRefusedBeforeAnythingChanges(): void {
@@ -177,7 +178,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 		$this->tasks->expects(self::never())->method('reopenIfExpired');
 
 		try {
-			$this->service()->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'mallory');
+			$this->service()->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'mallory'), answer: new TaskAnswer(outcome: 'done'));
 			self::fail('a stranger answered late');
 		} catch (TaskAccessDeniedException $denied) {
 			self::assertSame('not yours', $denied->getMessage());
@@ -193,7 +194,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 		$this->tasks->expects(self::never())->method('updateIfOpen');
 
 		$this->expectException(TaskConflictException::class);
-		$this->service()->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+		$this->service()->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'alice'), answer: new TaskAnswer(outcome: 'done'));
 	}//end testALostReopeningRaceIsAConflict()
 
 	public function testTheRequesterOfAnApprovalCannotAnswerItLate(): void {
@@ -205,7 +206,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 
 		try {
 			$this->service(guards: new TaskGuards(sequenceGuard: $sequence))
-				->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+				->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'alice'), answer: new TaskAnswer(outcome: 'done'));
 			self::fail('the requester answered their own approval late');
 		} catch (TaskSeparationOfDutiesException $refused) {
 			self::assertSame('alice requested this approval', $refused->getMessage());
