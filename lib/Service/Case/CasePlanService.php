@@ -218,9 +218,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 * Bring plan items over from another engine, convergently, as an app's
 	 * own in-process code: see {@see CasePlanEnsurer}. Never routed.
 	 *
-	 * @param string $objectUuid The anchoring object.
-	 * @param int|null $registerId Its register.
-	 * @param int|null $schemaId Its schema.
+	 * @param CaseAnchor $anchor The anchoring object with its register and schema.
 	 * @param array<string, mixed> $definition `settings` + nested `items`, a node MAY carry `state`.
 	 * @param array<int, mixed> $history Entries `{item, from?, to, at, actor?, reason?}`.
 	 * @param string $app The acting app id.
@@ -233,8 +231,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-items-can-be-ensured-convergently-with-their-recorded-states
 	 */
-	public function ensureItems(string $objectUuid, ?int $registerId, ?int $schemaId, array $definition, array $history, string $app): array {
-		$anchor = new CaseAnchor(objectUuid: $objectUuid, registerId: $registerId, schemaId: $schemaId);
+	public function ensureItems(CaseAnchor $anchor, array $definition, array $history, string $app): array {
 		$request = new CaseItemsEnsureRequest(anchor: $anchor, definition: $definition, history: $history, actor: $this->systemActor(app: $app));
 
 		return $this->ensurer()->ensure(request: $request);

@@ -126,6 +126,7 @@ class GoldenWalkLogger extends AbstractLogger {
  * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamHop

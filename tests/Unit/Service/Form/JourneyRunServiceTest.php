@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRunService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepCommit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]

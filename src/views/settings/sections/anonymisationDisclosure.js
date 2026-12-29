@@ -41,6 +41,18 @@ function engineLabel(detector) {
 }
 
 /**
+ * The model a detector record names, with its version when it has one.
+ *
+ * @param {object} detector A detector version record with a known model.
+ * @return {string}
+ */
+function modelLabel(detector) {
+	return isKnown(detector.modelVersion)
+		? `${detector.model} ${detector.modelVersion}`
+		: detector.model
+}
+
+/**
  * Which version of the detector a record names: the model with its version,
  * else the pattern set for the pattern backend, else the engine's.
  *
@@ -53,9 +65,7 @@ export function detectorLabel(detector) {
 		return 'unknown'
 	}
 	if (isKnown(detector.model)) {
-		return isKnown(detector.modelVersion)
-			? `${detector.model} ${detector.modelVersion}`
-			: detector.model
+		return modelLabel(detector)
 	}
 	if (isKnown(detector.patternSetVersion)) {
 		return `${detector.engine || 'regex'} ${detector.patternSetVersion}`

@@ -182,24 +182,6 @@ class MdtoDocumentWriter {
 	}//end element()
 
 	/**
-	 * Add a `begripGegevens` element.
-	 *
-	 * The XSD makes `begripLabel` and `begripBegrippenlijst` both
-	 * `minOccurs="1"`, so the list name is never optional.
-	 *
-	 * @param DOMElement $parent The parent element.
-	 * @param string $name The element name, without prefix.
-	 * @param MdtoBegrip $begrip The term.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-generated-mdto-documents-must-validate-against-the-vendored-mdto-xml-1-0-1-xsd
-	 */
-	public function begrip(DOMElement $parent, string $name, MdtoBegrip $begrip): void {
-		$this->fillBegrip(element: $this->element(parent: $parent, name: $name), begrip: $begrip);
-	}//end begrip()
-
-	/**
 	 * Fill an empty `begripGegevens` element with the term's label, code and list.
 	 *
 	 * @param DOMElement $element The element, as {@see element()} created it.
@@ -231,21 +213,6 @@ class MdtoDocumentWriter {
 
 		return $root;
 	}//end rootElement()
-
-	/**
-	 * Add a `verwijzingGegevens` element.
-	 *
-	 * @param DOMElement $parent The parent element.
-	 * @param string $name The element name, without prefix.
-	 * @param MdtoVerwijzing $verwijzing The reference.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-generated-mdto-documents-must-validate-against-the-vendored-mdto-xml-1-0-1-xsd
-	 */
-	public function verwijzing(DOMElement $parent, string $name, MdtoVerwijzing $verwijzing): void {
-		$this->fillVerwijzing(element: $this->element(parent: $parent, name: $name), verwijzing: $verwijzing);
-	}//end verwijzing()
 
 	/**
 	 * Fill an empty `verwijzingGegevens` element with the reference's name and, when known, its identification.

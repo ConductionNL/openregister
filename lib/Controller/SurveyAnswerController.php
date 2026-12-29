@@ -88,12 +88,7 @@ class SurveyAnswerController extends Controller {
 			return self::refusal(refused: $refused);
 		}
 
-		$this->answering->recordUse(
-			visit: $visit,
-			act: ObjectAccessLinksInterface::ACT_READ,
-			ipAddress: $this->request->getRemoteAddress()
-		);
-
+		$this->recordUse(visit: $visit, act: ObjectAccessLinksInterface::ACT_READ);
 		return new JSONResponse(data: $form);
 	}//end show()
 
@@ -121,20 +116,39 @@ class SurveyAnswerController extends Controller {
 			return new JSONResponse(data: ['error' => 'The answers must be a list.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->answered(visit: $visit, answers: $answers);
+	}//end submit()
+
+	/**
+	 * Store the answers of an open invitation and record the use: 201 with the answer set id, or the refusal.
+	 *
+	 * @param SurveyAnswerVisit $visit   The open invitation.
+	 * @param array             $answers The answers given.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answered(SurveyAnswerVisit $visit, array $answers): JSONResponse {
 		try {
 			$answerSet = $this->answering->answer(visit: $visit, answers: $answers);
 		} catch (SurveyAnswerRefusedException $refused) {
 			return self::refusal(refused: $refused);
 		}
 
-		$this->answering->recordUse(
-			visit: $visit,
-			act: SurveyAnswering::ACT_ANSWERED,
-			ipAddress: $this->request->getRemoteAddress()
-		);
-
+		$this->recordUse(visit: $visit, act: SurveyAnswering::ACT_ANSWERED);
 		return new JSONResponse(data: ['answerSet' => $answerSet['id']], statusCode: Http::STATUS_CREATED);
-	}//end submit()
+	}//end answered()
+
+	/**
+	 * Record a use of the invitation link from the caller's address.
+	 *
+	 * @param SurveyAnswerVisit $visit The open invitation.
+	 * @param string            $act   What the holder did.
+	 *
+	 * @return void
+	 */
+	private function recordUse(SurveyAnswerVisit $visit, string $act): void {
+		$this->answering->recordUse(visit: $visit, act: $act, ipAddress: $this->request->getRemoteAddress());
+	}//end recordUse()
 
 	/**
 	 * The 404 for a link that opens no invitation, counted against the caller.
