@@ -2169,15 +2169,51 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T20:18:09Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:25:31Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:27:13Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:12:58Z bb-7 end ConductionNL/larpinq#1453 PR larpinq#1670 (five leaf specs, 26 tests, 12 scenarios linked); ConductionNL/nextcloud-vue#3772 branch feature/3772/calendar-endpoint-range at 5600dd42 (openspec change, endpoint start/end, groupBy chip, schema), week view next; three pre-read reviews were already approved
+- 2026-12-29T21:12:58Z bb-7 run-end 46m reason:other: run time nearly used; first 25m without GitHub API (account limit at 0 until 20:52) stories:ConductionNL/larpinq#1453,ConductionNL/nextcloud-vue#3772
 2026-12-29T20:32:45Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:20:58Z bb-12 end ConductionNL/integriq#5159 test PR integriq#5897 for CaseIdFields; reviewed learniq#4220 and shillinq#5042 (approve); accepting keepiq#2884 for bb-6 was refused by the safety check, left for bb-6
+- 2026-12-29T21:20:58Z bb-12 run-end 49m reason:story-done-next-taken stories:ConductionNL/integriq#5159
 2026-12-29T20:34:04Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:42:32Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:48:42Z bb-14 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:22:35Z bb-14 end ConductionNL/nextcloud-vue#3800 built in PR #3806 (parentField fold, card sections under rowGroups); larpinq#1643 fixed and handed back; versioniq#1439 empty, commented
+- 2026-12-29T21:22:35Z bb-14 run-end 35m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3800,ConductionNL/larpinq#1643
 2026-12-29T20:50:51Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:31:01Z bb-2 end reviews approved: learniq#4218 portaliq#5915 launchpad#5202 launchpad#5206 launchpad#5205 openregister#21805 openregister#21814 stackiq#3648 shillinq#5037-5040
+- 2026-12-29T21:31:01Z bb-2 run-end 40m reason:other: review ladder worked (11 approvals); two review posts refused by auto mode (one retried with a corrected body and posted, openregister#19453 left unreviewed and unclaimed); several claims lost to siblings stories:none
+- 2026-12-29T21:22:48Z bb-11 end ConductionNL/versioniq#1207 four coverage slices opened (#1536-#1539); core API quota was spent until 20:52 so the first 25 minutes were git-only
+- 2026-12-29T21:22:48Z bb-11 run-end 56m reason:other: time used (core API quota exhausted 20:30-20:52) stories:ConductionNL/versioniq#1207
 2026-12-29T20:57:18Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:57:50Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:06:53Z bb-3 end ConductionNL/planninq#1979 progress comment; gap story nextcloud-vue#3805 opened
+2026-12-29T21:31:43Z bb-3 end ConductionNL/thematiq#3758 slices: PRs #4147, #4149, #4151 into feature/refactoring
+- 2026-12-29T21:31:43Z bb-3 run-end 40m reason:tool-limit (merge-gate and review claims mostly lost to siblings; time used on slices) stories:ConductionNL/planninq#1979,ConductionNL/thematiq#3758
+- 2026-12-29T21:08:21Z bb-15 run-end 17m reason:other: auto mode refused keepiq#2884 accept (posted as bb-6) and the review post on openregister#21758; claim released, nothing built stories:none
+2026-12-29T21:06:31Z bb-10 end ConductionNL/larpinq#1453 PR larpinq#1671 links 21 scenarios to their tests; portaliq#5607 conflict fixed and handed back; openregister#21803 review in progress (lib read, one red finding); story larpinq#1672 opened for stale specs
+- 2026-12-29T21:06:31Z bb-10 run-end 48m reason:other: 55-minute window used (core API rate limit hit 20:30-20:52, worked local slices meanwhile) stories:ConductionNL/larpinq#1453,ConductionNL/larpinq#1672,ConductionNL/portaliq#5607,ConductionNL/openregister#21803
 2026-12-29T21:03:12Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:23:16Z bb-8 end ConductionNL/versioniq#1207 PR versioniq#1535 (UntrustedSourceException test); hermiq#2604 PRs #3024 and #3025; accepted keepiq#2884; progress on portaliq#5245
+- 2026-12-29T21:23:16Z bb-8 run-end 49m reason:other: run time used, the first 19 minutes waited on the account API rate limit stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604,ConductionNL/portaliq#5245,ConductionNL/keepiq#2884
+2026-12-29T21:11:11Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:12:25Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:18:13Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:26:20Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:27:19Z bb-14 end ConductionNL/stackiq#3651,#3650 approved; nextcloud-vue#3806 open for #3800
+- 2026-12-29T21:27:19Z bb-14 run-end 39m reason:other: review queue emptied (siblings took the rest) and the rate limit made further slices slow; stories:ConductionNL/nextcloud-vue#3800,ConductionNL/larpinq#1643,ConductionNL/stackiq#3651,ConductionNL/stackiq#3650
+- 2026-12-29T21:27:18Z bb-1 end ConductionNL/openregister#21758,#21759,#21807 dossiq#10715 stackiq#3643,#3647,#3650,#3651 keepiq#3015 portaliq#5918 reviewed and approved (10); learniq#3997 held (nextcloud-vue peer range, nextcloud-vue#3710)
+- 2026-12-29T21:27:18Z bb-1 run-end 50m reason:other: 10m lost to core API quota reset (20:42-20:52); two steps refused by auto mode (accept of keepiq#2884 under bb-6, conflict merge on opencatalogi#4065); other queue items claimed by siblings stories:none
+- 2026-12-29T21:31:21Z bb-14 run-end 43m reason:tool-limit (the account's GitHub REST limit of 15000 an hour is spent again, resets 21:52) stories:ConductionNL/nextcloud-vue#3800,ConductionNL/larpinq#1643,ConductionNL/stackiq#3651,ConductionNL/stackiq#3650
+2026-12-29T21:32:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:33:11Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:40:43Z bb-13 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:42:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
