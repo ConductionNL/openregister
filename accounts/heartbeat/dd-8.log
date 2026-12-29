@@ -22,3 +22,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T16:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:39Z dd-8 end ConductionNL/openregister#21506 phpmd compare stream vs main: 2 new pairs left; #21691 fixes the StaticAccess one, ExampleSetChanges complexity next
 - 2026-12-29T16:39Z dd-8 run-end 43m reason:other: time used, story progress posted stories:ConductionNL/openregister#21506
+2026-12-29T22:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
