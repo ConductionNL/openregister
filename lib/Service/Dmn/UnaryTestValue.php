@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Dmn;
  * operand coerced to the same type; the comparison lives here so the type
  * that decides how equality works travels with the value.
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 final class UnaryTestValue {
 
@@ -56,7 +56,7 @@ final class UnaryTestValue {
 	 *
 	 * @return bool True when equal.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function equals(mixed $coerced): bool {
 		if ($this->type === 'number' || $this->type === 'date') {
@@ -76,7 +76,7 @@ final class UnaryTestValue {
 	 *
 	 * @throws DecisionEvaluationException `invalid_expression` on an operator outside the grammar.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function compare(string $operator, mixed $coerced): bool {
 		return match ($operator) {

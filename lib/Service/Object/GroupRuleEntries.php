@@ -92,7 +92,7 @@ final class GroupRuleEntries {
 	 *
 	 * @return bool True only for a well-formed slot the caller occupies, whose clause passes.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public function slotGrants(mixed $entry, GroupRuleRequest $request, array $heldRoles): bool {
 		$role = PartyRoleSlots::slotOf(entry: $entry);

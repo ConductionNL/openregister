@@ -102,6 +102,29 @@ final class NoteSyncFields {
 	}//end link()
 
 	/**
+	 * Remove the source link and the text it was synced to from a comment's metadata.
+	 *
+	 * The link carries the source's own metadata (an author id there goes with it); the text,
+	 * author, visibility and the rest of the comment's metadata stay.
+	 *
+	 * @param IComment $comment The comment.
+	 *
+	 * @return boolean Whether a source link was there and is removed.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function unlink(IComment $comment): bool {
+		$metaData = $this->metaDataOf(comment: $comment);
+		$had      = (array_key_exists(self::SOURCE, $metaData) === true || array_key_exists(NoteSyncOrder::SYNCED_TEXT, $metaData) === true);
+		unset($metaData[self::SOURCE], $metaData[NoteSyncOrder::SYNCED_TEXT]);
+		if ($had === true) {
+			$comment->setMetaData($metaData);
+		}
+
+		return $had;
+	}//end unlink()
+
+	/**
 	 * The source link and, for an external author, `isExternal`, as note fields.
 	 *
 	 * @param IComment $comment The comment being read.
