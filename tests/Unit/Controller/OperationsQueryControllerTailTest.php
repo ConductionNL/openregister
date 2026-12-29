@@ -54,7 +54,7 @@ final class OperationsQueryControllerTailTest extends TestCase {
 			['rows' => 0, 'truncated' => false, 'durationMs' => 2, 'outcome' => 'error']
 		);
 
-		$response = (new OperationsQueryController($request, $runner, new AdminQueryExport(), $audit))->run();
+		$response = (new OperationsQueryController($request, $runner, $audit))->run();
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame($result, $response->getData());

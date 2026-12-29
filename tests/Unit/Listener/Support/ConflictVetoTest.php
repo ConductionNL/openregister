@@ -40,8 +40,8 @@ class ConflictVetoTest extends TestCase {
 		return new class {
 			use ConflictVeto;
 
-			public function veto(ObjectDeletingEvent $event, array $refusal, array $detail): void {
-				$this->vetoAsConflict($event, $refusal, $detail);
+			public function veto(ObjectDeletingEvent $event, array $refusal): void {
+				$this->vetoAsConflict($event, $refusal);
 			}
 		};
 	}
@@ -50,7 +50,7 @@ class ConflictVetoTest extends TestCase {
 		$event = new ObjectDeletingEvent(new ObjectEntity());
 		$this->assertFalse($event->isPropagationStopped());
 
-		$this->host()->veto($event, ['message' => 'Referenced', 'status' => 400], ['referencedBy' => ['a-1']]);
+		$this->host()->veto($event, ['message' => 'Referenced', 'status' => 400, 'referencedBy' => ['a-1']]);
 
 		$this->assertSame(['message' => 'Referenced', 'status' => 409, 'referencedBy' => ['a-1']], $event->getErrors());
 		$this->assertTrue($event->isPropagationStopped());
@@ -59,9 +59,20 @@ class ConflictVetoTest extends TestCase {
 	public function testRefusalWithoutStatusOrDetailStillAnswersConflict(): void {
 		$event = new ObjectDeletingEvent(new ObjectEntity());
 
-		$this->host()->veto($event, ['message' => 'Locked'], []);
+		$this->host()->veto($event, ['message' => 'Locked']);
 
 		$this->assertSame(['message' => 'Locked', 'status' => 409], $event->getErrors());
 		$this->assertTrue($event->isPropagationStopped());
+	}
+
+	public function testFiguresFollowCodeMessageAndStatusWhateverTheirOrderInTheRefusal(): void {
+		$event = new ObjectDeletingEvent(new ObjectEntity());
+
+		$this->host()->veto($event, ['uuid' => 'u-1', 'message' => 'Frozen', 'code' => 'frozen', 'frozenBy' => 'alice']);
+
+		$this->assertSame(
+			['message' => 'Frozen', 'code' => 'frozen', 'status' => 409, 'uuid' => 'u-1', 'frozenBy' => 'alice'],
+			$event->getErrors()
+		);
 	}
 }

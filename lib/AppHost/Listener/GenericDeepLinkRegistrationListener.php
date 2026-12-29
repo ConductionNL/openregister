@@ -163,7 +163,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	protected function loadDeepLinks(): array {
 		// The registry asks on EVERY page render (the platform capability is
@@ -194,7 +194,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	private function cachedOrRead(ICache $cache, string $manifestPath): array {
 		$key = $this->cacheKey(manifestPath: $manifestPath);
@@ -223,7 +223,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	private function readDeepLinks(string $manifestPath): ?array {
 		$manifest = $this->readManifest(manifestPath: $manifestPath);

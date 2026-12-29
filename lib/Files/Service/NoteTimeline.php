@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  * the closure check and the reader's groups. The last three are optional; without them
  * nothing is announced, nothing is refused and a note for named groups is read by nobody.
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class NoteTimeline {
 
@@ -50,7 +50,7 @@ final class NoteTimeline {
 	 * @param ?EntryClosureCheckInterface  $closures   Refuses a note on an object closed to new entries; none is refused without it.
 	 * @param ?AudienceGroupCheckInterface $audience   The reader's groups; without it a note for named groups is read by nobody.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectTimelineInterface $visibility,

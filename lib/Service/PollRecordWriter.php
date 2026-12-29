@@ -55,11 +55,11 @@ final class PollRecordWriter {
 	 * Constructor.
 	 *
 	 * @param IDBConnection      $db      Database connection.
-	 * @param LinkServiceRuntime $runtime The current user and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime The current user and the logger.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
