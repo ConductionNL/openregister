@@ -273,3 +273,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T01:28:13Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:52:07Z rc-1 end ConductionNL/versioniq#1207 and ConductionNL/planninq#1741: PRs versioniq#1426 #1427 #1428 #1429 and planninq#1925 #1926 #1927 open into feature/test-coverage (coverage slices)
 - 2026-12-29T01:52:07Z rc-1 run-end 24m reason:other: remaining class-level coverage gaps in versioniq, planninq and humaniq are already covered or locked by siblings; stories:ConductionNL/versioniq#1207,ConductionNL/planninq#1741
+- 2026-12-29T02:28:22Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
