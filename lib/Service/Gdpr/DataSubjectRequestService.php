@@ -228,7 +228,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		}
 
 		// Drafts: the detector never saw their text (openregister#4708).
-		$drafts = $this->records->draftText?->discover(query: $query, rbac: $scope->rbac, multitenancy: $scope->multitenancy) ?? [];
+		$drafts = $this->records->draftText?->discover(query: $query, scope: $scope) ?? [];
 		foreach ($drafts as $key => $entry) {
 			$merged[$key] ??= ['object_id' => $entry['object_id'], 'object_uuid' => $entry['object_uuid'], 'gdprEntities' => [], 'subjectFields' => []];
 			$merged[$key]['gdprEntities'] = array_merge($merged[$key]['gdprEntities'], $entry['gdprEntities']);
