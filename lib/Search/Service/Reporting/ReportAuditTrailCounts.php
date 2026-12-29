@@ -98,7 +98,12 @@ class ReportAuditTrailCounts {
 	private function counted(ReportSectionRun $run, callable $key): array {
 		$counts = [];
 		try {
+			$recorded = $this->recordedFilters(run: $run);
 			foreach ($this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)) as $entry) {
+				if ($recorded !== [] && (new ReportRecordedFields())->matches(entry: $entry, filters: $recorded) === false) {
+					continue;
+				}
+
 				$value = $key($entry);
 				$counts[$value] = (($counts[$value] ?? 0) + 1);
 			}
@@ -144,10 +149,19 @@ class ReportAuditTrailCounts {
 	 */
 	private function groupKey(ReportSectionRun $run): callable {
 		$field = (string)($run->section['groupBy'] ?? '');
-		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
+		$recorded = new ReportRecordedFields();
+		$known = in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === true || $recorded->names(field: $field) === true;
+		if ($run->type() !== 'grouped' || $known === false) {
 			throw new InvalidArgumentException(
-				sprintf('An audit trail section MUST be total, series or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
+				sprintf(
+					'An audit trail section MUST be total, series or grouped by one of: %s, or by a recorded field changed.<path>',
+					implode(', ', self::GROUP_FIELDS)
+				)
 			);
+		}
+
+		if ($recorded->names(field: $field) === true) {
+			return static fn (array $entry): string => self::label(value: $recorded->value(entry: $entry, field: $field));
 		}
 
 		return static fn (array $entry): string => (string)($entry[$field] ?? '');
@@ -224,18 +238,74 @@ class ReportAuditTrailCounts {
 	 * @throws \RuntimeException When the named register or schema does not exist.
 	 */
 	private function filters(ReportSectionRun $run): array {
-		$unknown = array_diff(array_keys($run->source->filter), self::FILTER_FIELDS);
+		$columns = $this->columnFilters(run: $run);
+		$unknown = array_diff(array_keys($columns), self::FILTER_FIELDS);
 		if ($unknown !== []) {
 			throw new InvalidArgumentException(
-				sprintf('An audit trail source can filter on %s, not on: %s', implode(', ', self::FILTER_FIELDS), implode(', ', $unknown))
+				sprintf(
+					'An audit trail source can filter on %s or on a recorded field changed.<path>, not on: %s',
+					implode(', ', self::FILTER_FIELDS),
+					implode(', ', $unknown)
+				)
 			);
 		}
 
-		$filters = array_merge($run->source->filter, $this->scope->ids(source: $run->source));
+		$filters = array_merge($columns, $this->scope->ids(source: $run->source));
 		$filters['created'] = ['gte' => $run->period->from . ' 00:00:00', 'lt' => $run->period->exclusiveEnd() . ' 00:00:00'];
 
 		return $filters;
 	}//end filters()
+
+	/**
+	 * The source's filters on the trail's own columns: every filter that does not name a recorded field.
+	 *
+	 * @param ReportSectionRun $run The section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function columnFilters(ReportSectionRun $run): array {
+		$recorded = new ReportRecordedFields();
+
+		return array_filter(
+			$run->source->filter,
+			static fn (string $field): bool => $recorded->names(field: $field) === false,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end columnFilters()
+
+	/**
+	 * The source's filters on recorded fields, applied to each entry after the walk.
+	 *
+	 * @param ReportSectionRun $run The section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function recordedFilters(ReportSectionRun $run): array {
+		return array_diff_key($run->source->filter, $this->columnFilters(run: $run));
+	}//end recordedFilters()
+
+	/**
+	 * The group label of a recorded value: a scalar as text, nothing as an empty key.
+	 *
+	 * @param mixed $value The recorded value.
+	 *
+	 * @return string
+	 */
+	private static function label(mixed $value): string {
+		if ($value === true) {
+			return 'true';
+		}
+
+		if ($value === false) {
+			return 'false';
+		}
+
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return '';
+	}//end label()
 
 	/**
 	 * The signed-in user's id.

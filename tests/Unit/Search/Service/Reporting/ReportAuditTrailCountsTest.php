@@ -82,8 +82,8 @@ class ReportAuditTrailCountsTest extends TestCase {
 
 	private FakeReadableAuditTrail $trail;
 
-	private function counts(string $user = 'auditor', array $readable = ['auditor' => ['a', 'b', 'c'], 'clerk' => ['a']]): ReportAuditTrailCounts {
-		$this->trail = new FakeReadableAuditTrail(self::ENTRIES, $readable);
+	private function counts(string $user = 'auditor', array $readable = ['auditor' => ['a', 'b', 'c'], 'clerk' => ['a']], array $entries = self::ENTRIES): ReportAuditTrailCounts {
+		$this->trail = new FakeReadableAuditTrail($entries, $readable);
 		$register = new Register();
 		$register->setId(7);
 		$schema = new Schema();
@@ -226,4 +226,43 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$user->method('getUID')->willReturn('ann');
 		return $user;
 	}
+
+	/**
+	 * Run entries that record their agent, status, duration, dry-run flag and token usage.
+	 */
+	private const RUNS = [
+		['object' => 'a', 'action' => 'run', 'user' => 'ann', 'created' => '2026-01-05T10:00:00+00:00', 'changed' => ['agentId' => 'ag-1', 'status' => 'ok', 'durationMs' => 1200, 'usage' => ['promptTokens' => 10]]],
+		['object' => 'a', 'action' => 'run', 'user' => 'ann', 'created' => '2026-01-06T10:00:00+00:00', 'changed' => ['agentId' => 'ag-1', 'status' => 'error', 'durationMs' => 300]],
+		['object' => 'b', 'action' => 'agent-run', 'user' => 'bob', 'created' => '2026-02-02T10:00:00+00:00', 'changed' => ['agentId' => 'ag-2', 'status' => 'ok', 'dryRun' => false]],
+		['object' => 'b', 'action' => 'agent-run', 'user' => 'bob', 'created' => '2026-02-03T10:00:00+00:00', 'changed' => ['agentId' => 'ag-2', 'status' => 'ok', 'dryRun' => true]],
+		['object' => 'c', 'action' => 'update', 'user' => 'bob', 'created' => '2026-03-01T10:00:00+00:00', 'changed' => ['title' => 'x']],
+	];
+
+	public function testARecordedFieldFilterLeavesOutTheEntriesThatDoNotMeetIt(): void {
+		$source = self::source(['filters' => ['changed.dryRun' => ['ne' => true], 'changed.status' => ['ok', 'error']]]);
+		$data = $this->counts(entries: self::RUNS)->data(new ReportSectionRun($source, ['type' => 'total', 'title' => 'Runs'], self::quarter()));
+
+		$this->assertSame([['key' => 'Runs', 'value' => 3]], $data['groups']);
+		$this->assertArrayNotHasKey('changed.dryRun', $this->trail->asked['filters']);
+		$this->assertArrayNotHasKey('changed.status', $this->trail->asked['filters']);
+	}
+
+	public function testAColumnFilterStillGoesToTheTrailBesideARecordedOne(): void {
+		$source = self::source(['filters' => ['action' => 'run', 'changed.status' => 'ok']]);
+		$data = $this->counts(entries: self::RUNS)->data(new ReportSectionRun($source, ['type' => 'total'], self::quarter()));
+
+		$this->assertSame('run', $this->trail->asked['filters']['action']);
+		// The fake trail does not filter on columns, so only the recorded filter narrowed this count.
+		$this->assertSame(3, $data['groups'][0]['value']);
+	}
+
+	public function testASectionGroupsByARecordedField(): void {
+		$runs = $this->counts(entries: self::RUNS);
+		$byStatus = $runs->data(new ReportSectionRun(self::source(['filters' => ['changed.dryRun' => ['ne' => true]]]), ['type' => 'grouped', 'groupBy' => 'changed.status'], self::quarter()));
+		$this->assertSame([['key' => 'ok', 'value' => 2], ['key' => '', 'value' => 1], ['key' => 'error', 'value' => 1]], $byStatus['groups']);
+
+		$byAgent = $runs->data(new ReportSectionRun(self::source(['filters' => ['changed.agentId' => ['ag-1', 'ag-2']]]), ['type' => 'grouped', 'groupBy' => 'changed.agentId'], self::quarter()));
+		$this->assertSame([['key' => 'ag-1', 'value' => 2], ['key' => 'ag-2', 'value' => 2]], $byAgent['groups']);
+	}
+
 }
