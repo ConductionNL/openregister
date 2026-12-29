@@ -57,9 +57,9 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	}//end testAWrongSignatureIsInvalid()
 
 	public function testNoStoredSecretMatchesNothing(): void {
-		$broker = $this->fixture->broker(test: $this);
+		$verifier = $this->fixture->verifier(test: $this);
 
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::UNSTORED)));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::UNSTORED)));
 		$this->assertStringContainsString('"result":"invalid"', $this->auditLines()[0]);
 	}//end testNoStoredSecretMatchesNothing()
 
