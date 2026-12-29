@@ -108,7 +108,7 @@ class ExampleSetRunJob extends QueuedJob {
 		}
 
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
-		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
+		$limit     = self::limitBytes(limit: $this->memoryLimit());
 		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
 			$this->defer(set: $argument['set'], deferral: ($deferrals + 1));
 			return;
@@ -152,6 +152,17 @@ class ExampleSetRunJob extends QueuedJob {
 	protected function memoryInUse(): int {
 		return memory_get_usage(true);
 	}//end memoryInUse()
+
+	/**
+	 * This process's php.ini memory_limit, as written ('512M', '-1').
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	protected function memoryLimit(): string {
+		return (string) ini_get('memory_limit');
+	}//end memoryLimit()
 
 	/**
 	 * Whether the run should wait for a fresher cron process.

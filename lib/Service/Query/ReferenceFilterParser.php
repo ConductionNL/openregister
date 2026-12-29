@@ -198,7 +198,7 @@ final class ReferenceFilterParser {
 	/**
 	 * The filters RelatedRowFilterParser reads from one forward block.
 	 *
-	 * @param array<string, array<string, mixed>> $forwardBlock The conditions, keyed by schema id, then property.
+	 * @param array<int|string, array<string, mixed>> $forwardBlock The conditions, keyed by schema id, then property.
 	 *
 	 * @return array<int, RelatedRowFilter> The filters.
 	 *

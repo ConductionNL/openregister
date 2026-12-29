@@ -720,7 +720,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return string The label followed by the sent field names.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function withFieldNames(string $label): string {
 		return $label . ' (fields: ' . implode(', ', array_keys($this->request->getParams())) . ')';
@@ -736,7 +736,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function logsFailed(\Exception $e): JSONResponse {
 		return $this->handleApiException(e: $e, context: 'Webhook log listing failed');

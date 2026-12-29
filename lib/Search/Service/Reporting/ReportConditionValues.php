@@ -50,7 +50,7 @@ final class ReportConditionValues {
 	private const DATE_SHAPE = '/^\d{4}-\d{2}-\d{2}/';
 
 	/**
-	 * Whether a comparison has `TODAY` on one side.
+	 * Whether a comparison has `TODAY`, `PERIOD_START` or `PERIOD_END` on one side: it compares calendar days.
 	 *
 	 * @param array<string, mixed> $node The comparison.
 	 *
@@ -59,7 +59,13 @@ final class ReportConditionValues {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function comparesDays(array $node): bool {
-		return $node['left'] === ['today' => true] || $node['right'] === ['today' => true];
+		foreach ([$node['left'], $node['right']] as $operand) {
+			if ($operand === ['today' => true] || array_key_exists('period', $operand) === true) {
+				return true;
+			}
+		}
+
+		return false;
 	}//end comparesDays()
 
 

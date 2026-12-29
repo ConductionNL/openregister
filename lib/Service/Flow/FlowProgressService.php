@@ -92,7 +92,8 @@ class FlowProgressService {
 		[$from, $to] = [$period->from, $period->to];
 
 		$organisation = (string)$flow->getOrganisation();
-		$byStatus = ($this->sources->runs->countByStatusInWindow(flowIds: [$flowId], window: $this->window(organisation: $organisation, period: $period))[$flowId] ?? []);
+		$window   = $this->window(organisation: $organisation, period: $period);
+		$byStatus = ($this->sources->runs->countByStatusInWindow(flowIds: [$flowId], window: $window)[$flowId] ?? []);
 		$counts = $this->stepCounts(flow: $flow, period: $period);
 
 		return [

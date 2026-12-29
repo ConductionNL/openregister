@@ -499,7 +499,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textSignaturesFor(DedupRun $run): ?array {
-		if ($this->texts->objects === null || $this->texts->objects->textRulesOf(rules: $run->getRules()) === []) {
+		if ($this->texts->objects === null || $this->texts->objects->textRules(rules: $run->getRules()) === []) {
 			return null;
 		}
 

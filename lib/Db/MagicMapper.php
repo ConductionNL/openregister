@@ -108,6 +108,20 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
+use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
+use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
+use OCA\OpenRegister\Db\MagicMapper\PlanScanResolver;
+use OCA\OpenRegister\Db\MagicMapper\ResolvedScan;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
+use OCA\OpenRegister\Db\MagicMapper\ScanColumns;
+use OCA\OpenRegister\Db\MagicMapper\ScanCompiler;
+use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
+use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSource;
+use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -176,6 +190,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
@@ -190,6 +205,7 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception as DbException;
 use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -201,6 +217,8 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
@@ -285,7 +303,12 @@ use OCA\OpenRegister\Service\SystemOperationContext;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface, ObjectRowStoreInterface, LinkedObjectRowsInterface {
+class MagicMapper extends AbstractObjectMapper implements
+	MagicMapperInterface,
+	ObjectReaderInterface,
+	ObjectRowStoreInterface,
+	LinkedObjectRowsInterface
+{
 	use MagicColumnNameTrait;
 
 	/**
@@ -800,7 +823,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			catalogue: $this->catalogue()
 		);
 
-		$this->rbacHandler         = $this->buildRbacHandler();
+		$this->rbacHandler         = $this->createRbacHandler();
 		$this->organizationHandler = $this->buildOrganizationHandler();
 	}//end initializeAccessHandlers()
 
@@ -818,33 +841,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end accessIdentity()
 
 	/**
-	 * The collaborators the RBAC handler reads settings and conditions from.
-	 *
-	 * @return MagicRbacSupport
-	 */
-	private function rbacSupport(): MagicRbacSupport {
-		return new MagicRbacSupport(
-			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
-			container: $this->container,
-			logger: $this->logger
-		);
-	}//end rbacSupport()
-
-	/**
-	 * Build the RBAC handler over the metadata column healer.
-	 *
-	 * @return MagicRbacHandler
-	 */
-	private function buildRbacHandler(): MagicRbacHandler {
-		return new MagicRbacHandler(
-			identity: $this->accessIdentity(),
-			settings: new MagicRbacSettings(appConfig: $this->appConfig, metadataColumns: $this->metadataColumnHealer),
-			support: $this->rbacSupport(),
-			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
-		);
-	}//end buildRbacHandler()
-
-	/**
 	 * Build the organisation handler.
 	 *
 	 * @return MagicOrganizationHandler
@@ -857,6 +853,48 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			logger: $this->logger
 		);
 	}//end buildOrganizationHandler()
+
+	/**
+	 * The RBAC handler, reading metadata columns from the healer and a table's
+	 * columns from the column cache, so a match rule on a column a diverged
+	 * table lacks compiles to nothing (openregister#11364).
+	 *
+	 * @return MagicRbacHandler The handler.
+	 */
+	private function createRbacHandler(): MagicRbacHandler {
+		return new MagicRbacHandler(
+			identity: $this->accessIdentity(),
+			settings: $this->rbacSettings(),
+			support: $this->rbacSupport(),
+			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
+		);
+	}//end createRbacHandler()
+
+	/**
+	 * The collaborators the RBAC handler evaluates rules with.
+	 *
+	 * @return MagicRbacSupport The collaborators.
+	 */
+	private function rbacSupport(): MagicRbacSupport {
+		return new MagicRbacSupport(
+			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
+			container: $this->container,
+			logger: $this->logger
+		);
+	}//end rbacSupport()
+
+	/**
+	 * The settings the RBAC handler reads, with the column readers it judges match rules by.
+	 *
+	 * @return MagicRbacSettings The settings.
+	 */
+	private function rbacSettings(): MagicRbacSettings {
+		return new MagicRbacSettings(
+			appConfig: $this->appConfig,
+			metadataColumns: $this->metadataColumnHealer,
+			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+		);
+	}//end rbacSettings()
 
 	/**
 	 * The request's token grant source, for the RBAC handler's token ceiling.
@@ -1625,6 +1663,106 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
 		return $this->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
 	}//end getTableNameForRegisterSchema()
+
+	/**
+	 * Run a query plan as one SQL statement with the caller's access rules inside every scan.
+	 *
+	 * Every scan is resolved to its magic table, compiled with the list path's rules (lifecycle
+	 * defaults, lenses, organisation boundary and the row-level read rule) and the plan is
+	 * composed over the compiled scans. Null means the plan cannot run as one statement (a
+	 * scan the caller cannot resolve, or an organisation scope SQL cannot express), so the
+	 * caller falls back to the PHP path.
+	 *
+	 * @param MagicQueryPlan $plan The plan.
+	 *
+	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
+	 *
+	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	public function executePlan(MagicQueryPlan $plan): ?array {
+		$platform = (string) $this->db->getDatabaseProvider();
+		$resolver = $this->planResolver(platform: $platform);
+		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$executor = new PlanExecutor(
+			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
+			dialect: new ScanTable(name: '', platform: $platform),
+			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
+		);
+
+		return $executor->execute(plan: $plan);
+	}//end executePlan()
+
+	/**
+	 * Resolves a plan scan to its schema, table and the caller's access.
+	 *
+	 * @param string $platform The database platform.
+	 *
+	 * @return PlanScanResolver
+	 */
+	private function planResolver(string $platform): PlanScanResolver {
+		return new PlanScanResolver(
+			lookup: fn (ScanTarget $target): ?ScanSource => $this->planSource(target: $target),
+			tableName: fn (Register $register, Schema $schema): string => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
+			access: new ScanAccessResolver(tables: $this, scopes: $this->organizationHandler),
+			platform: $platform
+		);
+	}//end planResolver()
+
+	/**
+	 * The columns a plan scan selects for the caller: a property column only when its read rule admits the caller at all.
+	 *
+	 * @return ScanColumns
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacRuleChecks is the named builder of the RBAC rule checks.
+	 */
+	private function planColumns(): ScanColumns {
+		$visibility = RbacRuleChecks::aggregateVisibility(rbac: $this->planPropertyRbac(), logger: $this->logger);
+
+		return new ScanColumns(
+			tableColumns: fn (string $table): array => array_map('strval', array_keys($this->getExistingTableColumns(tableName: $table))),
+			mayRead: static fn (Schema $schema, string $property): bool => $visibility->maySummarise(schema: $schema, property: $property)
+		);
+	}//end planColumns()
+
+	/**
+	 * The property read check for a plan, or null when it cannot be had.
+	 *
+	 * Without it AggregateVisibility withholds every governed property, which is the safe direction.
+	 *
+	 * @return PropertyRbacHandlerInterface|null
+	 */
+	private function planPropertyRbac(): ?PropertyRbacHandlerInterface {
+		try {
+			return $this->container->get(PropertyRbacHandlerInterface::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] No property read check for a plan; governed properties are withheld',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end planPropertyRbac()
+
+	/**
+	 * The register and schema a plan scan names, as the caller may read them, or null.
+	 *
+	 * @param ScanTarget $target The scan's register and schema.
+	 *
+	 * @return ScanSource|null The source, or null when either is unknown or not readable.
+	 */
+	private function planSource(ScanTarget $target): ?ScanSource {
+		try {
+			return new ScanSource(
+				register: $this->registerMapper->find(id: $target->register),
+				schema: $this->schemaMapper->find(id: $target->schema)
+			);
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end planSource()
 
 	/**
 	 * Check if a specialized table exists for register+schema combination
@@ -6194,7 +6332,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$keys = $this->identifierKeyParams(qb: $qb, identifier: $lookup->identifier);
 		$qb->where(
 			$qb->expr()->orX(
-				...array_map(static fn (string $column, string $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
+				...array_map(static fn (string $column, IParameter $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
 				...$this->identifierTextMatches(qb: $qb, identifier: $lookup->identifier)
 			)
 		);
@@ -6210,7 +6348,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param IQueryBuilder $qb         The query the parameters bind to.
 	 * @param string|int    $identifier The identifier to look up.
 	 *
-	 * @return array<string, string> Named parameter per qualified column name.
+	 * @return array<string, IParameter> Named parameter per qualified column name, kept as a
+	 *                                   parameter so the builder does not quote it as a column.
 	 */
 	private function identifierKeyParams(IQueryBuilder $qb, string|int $identifier): array {
 		$prefix = 't.' . self::METADATA_PREFIX;
@@ -8997,7 +9136,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, int> Uuid => folder file id; objects without a numeric folder are absent.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function findFolderIdsByUuids(array $uuids): array {
@@ -10957,7 +11096,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		$entity->setObject(array_merge(($entity->getObject() ?? []), $item['modified']));
+		$entity->setObject(array_merge($entity->getObject(), $item['modified']));
 		if ($this->softDeleteSingleFullRow(entity: $entity) === true) {
 			return [['entity' => $entity, 'old' => $item['old']]];
 		}
@@ -12842,7 +12981,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$stmt->execute([$fullTableNameLower]);
 
 		$columns = ['names' => [], 'types' => []];
-		while (($row = $stmt->fetch()) !== false) {
+		// Stop on anything that is not a row: a driver or double that answers
+		// null instead of false would otherwise loop for ever.
+		while (is_array($row = $stmt->fetch()) === true) {
 			$columns['names'][$row['col']] = true;
 			$columns['types'][$row['col']] = (string)($row['col_type'] ?? '');
 		}
@@ -14454,13 +14595,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	private function deferredCreatedArgument(string $uuid, RegisterSchema $table): array {
-		return [
+		$argument = [
 			'uuid'       => $uuid,
 			'registerId' => (int)($table->register->getId() ?? 0),
 			'schemaId'   => (int)($table->schema->getId() ?? 0),
 			'action'     => 'created',
 			'user'       => ($this->userSession->getUser()?->getUID() ?? ''),
 		];
+
+		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
+		if ((new QuietWrites())->active() === true) {
+			$argument['quiet'] = true;
+		}
+
+		return $argument;
 	}//end deferredCreatedArgument()
 
 	/**
@@ -14476,12 +14624,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares by design.
 	 */
 	private function queueCreatedAfterCommit(ObjectEntity $entity, \Closure $add): void {
-		(new AfterCommitQueue())->defer(function () use ($add, $entity): void {
+		// A quiet write that falls back to the inline event announces it quietly too.
+		$quiet    = new QuietWrites();
+		$wasQuiet = $quiet->active();
+		(new AfterCommitQueue())->defer(function () use ($add, $entity, $quiet, $wasQuiet): void {
 			try {
 				$add();
 			} catch (\Throwable $e) {
 				$this->logDeferralFailure(error: $e, uuid: (string)$entity->getUuid());
-				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				$announce = function () use ($entity): void {
+					(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				};
+				if ($wasQuiet === true) {
+					$quiet->during(operation: $announce);
+					return;
+				}
+
+				$announce();
 			}
 		});
 	}//end queueCreatedAfterCommit()
@@ -14830,8 +14989,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param RegisterSchema $table  Its register and schema.
 	 *
 	 * @return ObjectEntity The deleted entity.
+	 *
+	 * @throws Exception If the entity is no object.
 	 */
 	private function timedDelete(Entity $entity, RegisterSchema $table): ObjectEntity {
+		if ($entity instanceof ObjectEntity === false) {
+			throw new Exception('Entity must be an instance of ObjectEntity');
+		}
+
 		return $this->timedQuery(
 			operation: 'delete',
 			run: fn () => $this->deleteObjectIn(
@@ -16924,7 +17089,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $request The search request: queries and flags
 	 * @param array $scope   The search scope
 	 *
-	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither
+	 *     a relation nor a term.
 	 */
 	private function unscopedAnswer(array $request, array $scope): ?array {
 		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {

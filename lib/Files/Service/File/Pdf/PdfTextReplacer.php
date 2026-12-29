@@ -76,35 +76,35 @@ use Throwable;
 class PdfTextReplacer {
 
 	/**
-	 * Measures the structure tree around a replacement (REQ-ORTPR-001/002).
+	 * Structure-tree measurement before and after redaction (REQ-ORTPR-001/002).
 	 *
-	 * @var PdfStructureMeter
+	 * @var PdfStructureMeasure
 	 */
-	private readonly PdfStructureMeter $structureMeter;
+	private readonly PdfStructureMeasure $structure;
 
 	/**
-	 * Re-reads the output for residual entity text.
+	 * Residual check of the redacted output.
 	 *
-	 * @var PdfResidualValidator
+	 * @var PdfResidualCheck
 	 */
-	private readonly PdfResidualValidator $residualValidator;
+	private readonly PdfResidualCheck $residualCheck;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface        $logger         Logger for diagnostic surfaces (PII-free).
-	 * @param PdfStructureMeter|null $structureMeter Structure meter; a default instance is created
-	 *                                               when omitted (test seam only — production
-	 *                                               callers never pass this).
+	 * @param LoggerInterface          $logger    Logger for diagnostic surfaces (PII-free).
+	 * @param PdfStructureMeasure|null $structure Structure measurement; a default instance is
+	 *                                            created when omitted (test seam only, production
+	 *                                            callers never pass this).
 	 *
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		?PdfStructureMeter $structureMeter = null,
+		?PdfStructureMeasure $structure = null,
 	) {
-		$this->structureMeter    = $structureMeter ?? new PdfStructureMeter();
-		$this->residualValidator = new PdfResidualValidator(logger: $logger);
+		$this->structure     = $structure ?? new PdfStructureMeasure();
+		$this->residualCheck = new PdfResidualCheck(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -140,9 +140,15 @@ class PdfTextReplacer {
 
 		$plan = self::longestFirstPlan(plan: $plan);
 		$doc  = $this->loadDocument(pdfBytes: $pdfBytes);
-		[$structureResult, $stats] = $this->replaceMeasured(doc: $doc, plan: $plan);
+		[$measurement, $stats] = $this->replaceMeasured(doc: $doc, plan: $plan);
 
 		$outputBytes = $this->serialise(doc: $doc);
+
+		// Attest the conservative `preserved` rule (design.md D1) and build
+		// the contracted result block (REQ-ORTPR-002/003). This never
+		// changes $outputBytes — preservation is measurement + honest
+		// degradation, not a repair the current stack can perform.
+		$structureResult = $measurement->attest(streamsModified: (int)($stats['streams_modified'] ?? 0));
 
 		// Validation: re-extract the output and collect any residual
 		// substitution-map keys. The residual needles go back to the caller,
@@ -164,7 +170,7 @@ class PdfTextReplacer {
 	private function unchangedRedaction(string $pdfBytes, RedactionPlan $plan): PdfRedaction {
 		return new PdfRedaction(
 			bytes: $pdfBytes,
-			structurePreservation: $this->structureMeter->attestUnchanged(pdfBytes: $pdfBytes, preserveStructure: $plan->preserveStructure)
+			structurePreservation: $this->structure->unchanged(pdfBytes: $pdfBytes, preserveStructure: $plan->preserveStructure)
 		);
 	}//end unchangedRedaction()
 
@@ -186,24 +192,22 @@ class PdfTextReplacer {
 	/**
 	 * Replace the plan's text in a loaded document, measuring its structure tree before and after.
 	 *
-	 * Measures BEFORE any mutation, reusing this same loaded $doc (no second
-	 * parse, REQ-ORTPR-001), then attests the conservative `preserved` rule
-	 * (design.md D1) on the same document after replacement. This never
-	 * changes the output bytes: preservation is measurement and honest
-	 * degradation, not a repair the current stack can perform.
+	 * Both counts are taken on this same in-memory document (no second parse,
+	 * REQ-ORTPR-001); see {@see PdfStructureMeasure::before()}.
 	 *
 	 * @param PDFDoc        $doc  The loaded document; mutated in place.
 	 * @param RedactionPlan $plan The plan, longest needle first.
 	 *
-	 * @return array{0: mixed, 1: array<string, mixed>} The `structurePreservation` block and the replace stats.
+	 * @return array The structure measurement (index 0) and the replace stats (index 1).
+	 *
+	 * @phpstan-return array{0: mixed, 1: array<string, mixed>}
+	 * @psalm-return   array{0: mixed, 1: array<string, mixed>}
 	 */
 	private function replaceMeasured(PDFDoc $doc, RedactionPlan $plan): array {
-		$before    = $this->structureMeter->baseline(doc: $doc, preserveStructure: $plan->preserveStructure);
-		$stats     = $this->replaceText(doc: $doc, substitutions: $plan->substitutions);
-		$structure = $this->structureMeter->measureReplaced(doc: $doc, before: $before)
-			->attest(streamsModified: (int)($stats['streams_modified'] ?? 0));
+		$before = $this->structure->before(doc: $doc, rawOption: $plan->preserveStructure);
+		$stats  = $this->replaceText(doc: $doc, substitutions: $plan->substitutions);
 
-		return [$structure, $stats];
+		return [$this->structure->after(doc: $doc, before: $before), $stats];
 	}//end replaceMeasured()
 
 	/**
@@ -370,9 +374,9 @@ class PdfTextReplacer {
 	/**
 	 * Re-extract the output PDF and return the substitution-map keys that survive in it.
 	 *
-	 * Delegates to {@see PdfResidualValidator::validateOutput()}: residual
-	 * entity text is logged PII-free and returned; a strict plan whose output
-	 * cannot be re-read is refused.
+	 * The check itself is {@see PdfResidualCheck::validate()}: residual entity
+	 * text is logged PII-free and returned; a strict run whose output cannot
+	 * be re-read is refused.
 	 *
 	 * @param SerialisedPdf $output The serialised output PDF bytes and SAPP's replace stats.
 	 * @param RedactionPlan $plan   The original substitution map and the strict policy.
@@ -384,7 +388,7 @@ class PdfTextReplacer {
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function validateOutput(SerialisedPdf $output, RedactionPlan $plan): array {
-		return $this->residualValidator->validateOutput(output: $output, plan: $plan);
+		return $this->residualCheck->validate(output: $output, plan: $plan);
 	}//end validateOutput()
 
 	/**

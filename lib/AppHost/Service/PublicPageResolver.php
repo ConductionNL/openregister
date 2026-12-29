@@ -308,6 +308,18 @@ class PublicPageResolver {
 			return [];
 		}
 
+		return $this->decodeManifest(appId: $appId, raw: $raw);
+	}//end loadManifest()
+
+	/**
+	 * The decoded manifest, or [] with a warning when it is not valid JSON.
+	 *
+	 * @param string $appId The app the manifest belongs to.
+	 * @param string $raw   The manifest file's contents.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function decodeManifest(string $appId, string $raw): array {
 		$decoded = json_decode($raw, associative: true);
 		if (is_array($decoded) === false) {
 			$this->manifests->logger->warning('[PublicPageResolver] The manifest of ' . $appId . ' is not valid JSON');
@@ -315,7 +327,7 @@ class PublicPageResolver {
 		}
 
 		return $decoded;
-	}//end loadManifest()
+	}//end decodeManifest()
 
 	/**
 	 * The text of the app's bundled manifest; null when there is none or it cannot be read.

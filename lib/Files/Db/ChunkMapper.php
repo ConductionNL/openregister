@@ -62,6 +62,8 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param LoggerInterface|null         $logger     PSR-3 logger (nullable for BC with existing constructions).
 	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
 	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -83,6 +85,47 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function findEntitiesPublic(IQueryBuilder $query): array {
 		return parent::findEntities(query: $query);
 	}//end findEntitiesPublic()
+
+	/**
+	 * An object's chunks, keyed by the object's uuid rather than its numeric id.
+	 *
+	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function objectChunks(): ObjectChunks {
+		return new ObjectChunks(chunks: $this, db: $this->db);
+	}//end objectChunks()
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return Chunk[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function findByObjectUuid(string $objectUuid): array {
+		return $this->objectChunks()->find(objectUuid: $objectUuid);
+	}//end findByObjectUuid()
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function deleteByObjectUuid(string $objectUuid): void {
+		$this->objectChunks()->delete(objectUuid: $objectUuid);
+	}//end deleteByObjectUuid()
 
 	/**
 	 * Find chunks by source reference.
@@ -434,7 +477,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param KeywordChunkSearch $search The query text, the result cap, optional filters and the fallback flag.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md

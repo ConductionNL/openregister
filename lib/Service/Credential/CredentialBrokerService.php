@@ -110,13 +110,6 @@ use Throwable;
 class CredentialBrokerService implements CredentialBrokerInterface, CredentialBrokerHmacInterface {
 
 	/**
-	 * The personal (owner-scoped) credential scope — the default when absent.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_PERSONAL = CredentialAdmission::SCOPE_PERSONAL;
-
-	/**
 	 * The organisation (membership-scoped) credential scope.
 	 *
 	 * @var string

@@ -295,6 +295,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// reason. It never resolves default-open: AccessReviewGate only asks
 		// when the cascaded block writes it.
 		'readGrants',
+		// Filing a note under another account, canonical on this path for the same reason.
+		'noteAs',
 	];
 
 	/**
@@ -2853,7 +2855,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller holds a read grant on the check's object.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmits(PermissionCheck $check): bool {
 		$object = $check->object;

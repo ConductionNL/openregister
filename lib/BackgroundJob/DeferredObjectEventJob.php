@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUser;
 use Throwable;
 
 /**
@@ -96,7 +97,11 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
 		try {
-			$this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
+			// A quiet write's event stays quiet when it is dispatched here, outside the write.
+			$this->platform->dispatching(
+				quiet: (((array)$argument)['quiet'] ?? false) === true,
+				dispatch: fn () => $this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid))
+			);
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
@@ -192,11 +197,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function restoreActingUser(string $uid, string $uuid): bool {
-		$actingUser = null;
-		if ($uid !== '') {
-			$actingUser = $this->actor->userManager->get($uid);
-		}
-
+		$actingUser = $this->actingUser(uid: $uid);
 		if ($actingUser === null) {
 			$this->warnNoActingUser(uid: $uid, uuid: $uuid);
 			return false;
@@ -205,6 +206,21 @@ class DeferredObjectEventJob extends QueuedJob {
 		$this->actor->userSession->setUser($actingUser);
 		return true;
 	}//end restoreActingUser()
+
+	/**
+	 * The user the job acts for, or null when none was captured or the account is gone.
+	 *
+	 * @param string $uid The acting user's uid, empty when none was captured.
+	 *
+	 * @return IUser|null
+	 */
+	private function actingUser(string $uid): ?IUser {
+		if ($uid === '') {
+			return null;
+		}
+
+		return $this->actor->userManager->get($uid);
+	}//end actingUser()
 
 	/**
 	 * Log that no acting user could be restored for an object.

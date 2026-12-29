@@ -36,6 +36,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -105,6 +106,11 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write delivers no webhook.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		$eventClass = get_class($event);
 
 		// No webhook for this event: return before the entity is serialised.
