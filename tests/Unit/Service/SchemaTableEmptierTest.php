@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\SchemaDeletionService;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaTableEmptier;
 use OCA\OpenRegister\Service\TableDeletionRun;
 use OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess;
@@ -85,14 +87,7 @@ class SchemaTableEmptierTest extends TestCase {
 			}
 		);
 
-		$stores = new SchemaDeletionStores(
-			tables: $this->tables,
-			reader: $this->tables,
-			access: new FileGuardOnlyAccess(),
-			registerMapper: $this->createMock(RegisterMapper::class),
-			schemaMapper: $this->createMock(SchemaMapper::class),
-			auditTrailMapper: $this->audit
-		);
+		$stores = new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $this->tables, reader: $this->tables, access: new FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)), auditTrailMapper: $this->audit);
 
 		$this->emptier = new SchemaTableEmptier(db: $db, stores: $stores);
 	}//end setUp()
