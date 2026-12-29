@@ -80,7 +80,7 @@ class ReportHardeningControls {
 	 * @param ReportSectionRun $run The section and its filters; the period is ignored.
 	 *
 	 * @return array<string, mixed> `{groups: [], table: {columns, rows}}` for a rows section, one row per control with
-	 *                              its values in ROW_FIELDS order (`note` empty when unset); `{groups: [{key, value}]}`
+	 *                              its values in ROW_FIELDS order (an unknown value stays null, `note` is empty when unset); `{groups: [{key, value}]}`
 	 *                              for a total section.
 	 *
 	 * @throws NotAuthorizedException When the reader is not an administrator.
@@ -103,12 +103,31 @@ class ReportHardeningControls {
 		}
 
 		$table = array_map(
-			static fn (array $row): array => array_map(static fn (string $field): mixed => ($row[$field] ?? ''), self::ROW_FIELDS),
+			static fn (array $row): array => array_map(
+				static fn (string $field): mixed => self::cell(row: $row, field: $field),
+				self::ROW_FIELDS
+			),
 			$rows
 		);
 
 		return ['groups' => [], 'table' => ['columns' => self::ROW_FIELDS, 'rows' => $table]];
 	}//end data()
+
+	/**
+	 * A row's value of a field: null stays null (an unknown reading), a field the row lacks is empty.
+	 *
+	 * @param array<string, mixed> $row   The control row.
+	 * @param string               $field The field.
+	 *
+	 * @return mixed
+	 */
+	private static function cell(array $row, string $field): mixed {
+		if (array_key_exists($field, $row) === false) {
+			return '';
+		}
+
+		return $row[$field];
+	}//end cell()
 
 	/**
 	 * Refuse a reader who is not an administrator.

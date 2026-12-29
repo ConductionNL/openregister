@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
+use OCA\OpenRegister\Search\Service\Reporting\HardeningReportAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControls;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportHardeningControls::class)]
+#[CoversClass(HardeningReportAnswer::class)]
 class ReportHardeningParityTest extends TestCase {
 
 	/**
@@ -130,7 +132,7 @@ class ReportHardeningParityTest extends TestCase {
 
 		$this->assertNotSame([], $old['failing'], 'the fixture has controls below their floor');
 		$oldRows = array_map(
-			static fn (array $row): array => array_map(static fn (string $field): mixed => ($row[$field] ?? ''), ReportHardeningControls::ROW_FIELDS),
+			static fn (array $row): array => array_map(static fn (string $field): mixed => (array_key_exists($field, $row) === true ? $row[$field] : ''), ReportHardeningControls::ROW_FIELDS),
 			$old['controls']
 		);
 		$this->assertSame($oldRows, json_decode((string)json_encode($new['controls']['table']['rows']), true));
@@ -145,5 +147,23 @@ class ReportHardeningParityTest extends TestCase {
 		$this->assertSame($service->report()['observed'], $observed);
 		$this->assertSame(false, $observed['passwordPolicyRuns']);
 		$this->assertArrayHasKey('addressAllowlists', $observed);
+	}
+
+	public function testTheRouteAnswerFromTheEngineEqualsTheOldReport(): void {
+		$service = $this->service();
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+		$answer = new HardeningReportAnswer(controls: new ReportHardeningControls(hardening: $service, session: $session, groups: $groups), hardening: $service);
+
+		$old = json_decode((string)json_encode($service->report()), true);
+		$new = json_decode((string)json_encode($answer->answer(template: $this->template())), true);
+		unset($old['generated'], $new['generated']);
+
+		$this->assertSame($old, $new);
+		$this->assertFalse($new['meetsAllFloors']);
 	}
 }

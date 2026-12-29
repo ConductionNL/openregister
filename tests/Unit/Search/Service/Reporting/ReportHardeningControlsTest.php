@@ -105,7 +105,7 @@ class ReportHardeningControlsTest extends TestCase {
 		$this->assertSame(ReportHardeningControls::ROW_FIELDS, $data['table']['columns']);
 		$expected = array_map(
 			static fn (HardeningControl $control): array => array_map(
-				static fn (string $field): mixed => ($control->jsonSerialize()[$field] ?? ''),
+				static fn (string $field): mixed => (array_key_exists($field, $control->jsonSerialize()) === true ? $control->jsonSerialize()[$field] : ''),
 				ReportHardeningControls::ROW_FIELDS
 			),
 			$this->controls()
@@ -114,6 +114,7 @@ class ReportHardeningControlsTest extends TestCase {
 		$this->assertSame(['password.minimumLength', 'session.lifetimeSeconds', 'password.checksBreachDatabase'], array_column($data['table']['rows'], 0));
 		$this->assertSame([false, true, false], array_column($data['table']['rows'], 9), 'meetsFloor per control');
 		$this->assertSame('The password policy app is not running.', $data['table']['rows'][2][10]);
+		$this->assertNull($data['table']['rows'][2][5], 'an unknown value stays null');
 	}
 
 	public function testFailingControlsAreCounted(): void {
