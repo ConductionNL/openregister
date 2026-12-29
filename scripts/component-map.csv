@@ -5753,6 +5753,7 @@ Service/Rbac/MandateEvidence.php,,Service,Access,Access/Service/Rbac/MandateEvid
 Kernel/Contracts/MandateEvidenceInterface.php,,Kernel,Kernel,Kernel/Contracts/MandateEvidenceInterface.php,0,,Kernel
 Service/Task/TaskSubstitution.php,,Service,Work,Work/Service/Task/TaskSubstitution.php,0,,Processes
 BackgroundJob/TaskSubstitutionJob.php,,BackgroundJob,Work,Work/BackgroundJob/TaskSubstitutionJob.php,0,,Processes
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,Work,Work/BackgroundJob/Support/TaskSubstitutionPages.php,0,,Processes
 Listener/TaskAbsenceListener.php,,Listener,Flows,Flows/Listener/TaskAbsenceListener.php,0,,Processes
 Kernel/Contracts/AuditCategory.php,,Kernel,,,,,Kernel
 Service/Audit/AdministrativeRetention.php,,Service,,,,,Compliance
