@@ -1244,3 +1244,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:12:52Z rn-1 run-end 38m reason:other: review queue emptied by siblings, coverage slices taken until the time was used stories:thematiq#3757,thematiq#4052
 2026-12-29T02:16:31Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:23:36Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:31:47Z rn-8 end ConductionNL/openregister#17233 chat-engine controllers and routes removed on feature/17233/chat-engine-remains (ebca869f), progress comment posted; reviewed openregister#21253 (approve); hydra#982 red is Actions billing, commented and Ruben notified
+- 2026-12-29T02:31:47Z rn-8 run-end 38m reason:other: 45-minute budget nearly used, story continues next run on its branch stories:ConductionNL/openregister#17233,ConductionNL/openregister#21253,ConductionNL/hydra#982
+2026-12-29T02:41:31Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
