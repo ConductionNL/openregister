@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;

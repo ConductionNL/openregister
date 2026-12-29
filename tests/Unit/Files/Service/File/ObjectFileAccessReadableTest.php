@@ -28,6 +28,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ObjectFileAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 final class ObjectFileAccessReadableTest extends TestCase {
 
 	/**
