@@ -42,6 +42,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Middleware\RequestMetricsMiddleware::class)]
 #[CoversClass(\OCA\OpenRegister\Middleware\Support\RequestMetricsRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseConstraintException::class)]
 final class RequestMetricsMiddlewareTest extends TestCase {
 
 	/**
