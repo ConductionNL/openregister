@@ -64,4 +64,21 @@ class ObjectNoteConfigFormTest extends TestCase {
 			$this->assertArrayHasKey('label', $option);
 		}
 	}
+	public function testTheFieldsComeInTheEditorsOrder(): void {
+		$this->assertSame(
+			[
+				'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
+				'sourceSystem', 'sourceUrl', 'sourceVersion', 'createdAt', 'authorName', 'sourceVisibility',
+				'adopt', 'unknownAuthor',
+			],
+			array_column($this->fields(), 'key')
+		);
+	}
+
+	public function testTheNoteTextIsRequiredAndTheAuthorHelpNamesWhoMaySetIt(): void {
+		$byKey = array_column($this->fields(), null, 'key');
+		$this->assertTrue($byKey['message']['required']);
+		$this->assertStringContainsString('administrator', $byKey['author']['help']);
+		$this->assertStringContainsString('noteAs', $byKey['author']['help']);
+	}
 }
