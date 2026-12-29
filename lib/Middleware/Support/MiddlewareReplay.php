@@ -63,7 +63,6 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 		\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class,
 		\OCA\OpenRegister\Middleware\RateLimitMiddleware::class,
 		\OCA\OpenRegister\Middleware\PublicApiCorsMiddleware::class,
-		\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class,
 		\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class,
 		\OCA\OpenRegister\Middleware\ObjectSourceErrorMiddleware::class,
 		\OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware::class,

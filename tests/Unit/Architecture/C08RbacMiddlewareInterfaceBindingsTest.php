@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\Chat\ChatProxyHandler;
-use OCA\OpenRegister\Service\Chat\ChatProxyHandlerInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
@@ -54,7 +52,6 @@ final class C08RbacMiddlewareInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		AnonymousEnvelope::class => [AnonymousEnvelopeInterface::class, CoreServiceBindings::class],
-		ChatProxyHandler::class => [ChatProxyHandlerInterface::class, PlatformServiceRegistrar::class],
 		RevealFlusher::class => [RevealFlusherInterface::class, CoreServiceBindings::class],
 	];
 

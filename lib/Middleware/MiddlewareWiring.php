@@ -119,15 +119,6 @@ final class MiddlewareWiring {
 		// Scoped to public endpoints only and never sets allow-credentials.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PublicApiCorsMiddleware::class);
 
-		// Register the ChatCompatMiddleware (or-chat-proxy-deprecation): adds
-		// Deprecation/Sunset/Link response headers to every chat/agents/
-		// conversations controller response and forwards those requests
-		// server-side to hermiq. ON by default since
-		// or-chat-engine-decommission; operators opt out via the
-		// `openregister.chat.proxyTo` appconfig value (any value != 'hermiq').
-		// Any failure falls back to serving the request locally unchanged.
-		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class);
-
 		// Register the LoadSheddingMiddleware (operate-load-shedding D-5): maps
 		// DependencyUnavailableException — thrown when a dependency's circuit
 		// breaker is open — onto 503 with a Retry-After and a problem document

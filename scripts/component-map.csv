@@ -243,7 +243,6 @@ Controller/AccessLinkController.php,272,Controller,Access,Access/Controller/Acce
 Controller/AccessLinkPageController.php,29,Controller,Access,Access/Controller/AccessLinkPageController.php,0,,Core
 Controller/ActivityFeedController.php,189,Controller,Integrations,Integrations/Controller/ActivityFeedController.php,0,,Integrations
 Controller/ActivityLinksController.php,118,Controller,Integrations,Integrations/Controller/ActivityLinksController.php,0,,Integrations
-Controller/AgentsController.php,301,Controller,Platform,Platform/Controller/AgentsController.php,0,,Platform
 Controller/AnalyticsLinksController.php,106,Controller,Integrations,Integrations/Controller/AnalyticsLinksController.php,0,,Integrations
 Controller/AnalyticsSeriesController.php,54,Controller,Integrations,Integrations/Controller/AnalyticsSeriesController.php,0,,Integrations
 Controller/AnonymisationBackendController.php,53,Controller,Compliance,Compliance/Controller/AnonymisationBackendController.php,0,,Compliance
@@ -271,9 +270,6 @@ Controller/CalendarFeedController.php,164,Controller,Work,Work/Controller/Calend
 Controller/CaseCmmnController.php,40,Controller,Work,Work/Controller/CaseCmmnController.php,0,,Processes
 Controller/CaseController.php,173,Controller,Work,Work/Controller/CaseController.php,0,,Processes
 Controller/CaseTokenController.php,47,Controller,Integrations,Integrations/Controller/CaseTokenController.php,0,,Integrations
-Controller/ChatController.php,524,Controller,Platform,Platform/Controller/ChatController.php,0,,Platform
-Controller/ChatHealthController.php,58,Controller,Platform,Platform/Controller/ChatHealthController.php,0,,Platform
-Controller/ChatStreamController.php,249,Controller,Platform,Platform/Controller/ChatStreamController.php,0,,Platform
 Controller/CollectiveLinksController.php,112,Controller,Integrations,Integrations/Controller/CollectiveLinksController.php,0,,Integrations
 Controller/CompanyLookupController.php,63,Controller,Integrations,Integrations/Controller/CompanyLookupController.php,0,,Integrations
 Controller/ConfigurationBundleController.php,,Controller,,,,,Configuration
@@ -285,7 +281,6 @@ Controller/ConsumersController.php,68,Controller,Integrations,Integrations/Contr
 Controller/ContactsController.php,273,Controller,Integrations,Integrations/Controller/ContactsController.php,0,,Integrations
 Controller/ContentReportController.php,194,Controller,Compliance,Compliance/Controller/ContentReportController.php,0,,Compliance
 Controller/ContextsController.php,102,Controller,Service,Service/Controller/ContextsController.php,0,,Core
-Controller/ConversationController.php,379,Controller,Platform,Platform/Controller/ConversationController.php,0,,Platform
 Controller/CorrectionsController.php,56,Controller,Compliance,Compliance/Controller/CorrectionsController.php,0,,Compliance
 Controller/CospendLinksController.php,106,Controller,Integrations,Integrations/Controller/CospendLinksController.php,0,,Integrations
 Controller/CredentialController.php,506,Controller,Integrations,Integrations/Controller/CredentialController.php,0,,Integrations
@@ -437,7 +432,6 @@ Controller/Support/BreakGlassTargets.php,70,Controller,Access,Access/Controller/
 Controller/Support/AccessLinkDomain.php,16,Controller,Access,Access/Controller/Support/AccessLinkDomain.php,0,,Core
 Controller/Support/AccessLinkPlatform.php,14,Controller,Access,Access/Controller/Support/AccessLinkPlatform.php,0,,Core
 Controller/Support/ActivityLinksControllerServices.php,,Controller,,,,,Integrations
-Controller/Support/AgentsControllerServices.php,16,Controller,Platform,Platform/Controller/Support/AgentsControllerServices.php,0,,Platform
 Controller/Support/ApiTokenSettingsControllerServices.php,16,Controller,Configuration,Configuration/Controller/Support/ApiTokenSettingsControllerServices.php,0,,Configuration
 Controller/Support/ArchivalControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/ArchivalControllerServices.php,0,,Compliance
 Controller/Support/ArchivalDecisions.php,16,Controller,Compliance,Compliance/Controller/Support/ArchivalDecisions.php,0,,Compliance
@@ -461,12 +455,8 @@ Controller/Support/CalendarFeedControllerServices.php,10,Controller,Work,Work/Co
 Controller/Support/CalendarFeedDomain.php,16,Controller,Work,Work/Controller/Support/CalendarFeedDomain.php,0,,Processes
 Controller/Support/CalendarFeedPlatform.php,12,Controller,Work,Work/Controller/Support/CalendarFeedPlatform.php,0,,Processes
 Controller/Support/CaseControllerServices.php,16,Controller,Work,Work/Controller/Support/CaseControllerServices.php,0,,Processes
-Controller/Support/ChatControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ChatControllerServices.php,0,,Platform
 Controller/Support/ChatDomain.php,12,Controller,Platform,Platform/Controller/Support/ChatDomain.php,0,,Platform
-Controller/Support/ChatMappers.php,16,Controller,Platform,Platform/Controller/Support/ChatMappers.php,0,,Platform
 Controller/Support/ChatPlatform.php,14,Controller,Platform,Platform/Controller/Support/ChatPlatform.php,0,,Platform
-Controller/Support/ChatStreamChat.php,16,Controller,Platform,Platform/Controller/Support/ChatStreamChat.php,0,,Core
-Controller/Support/ChatStreamControllerServices.php,10,Controller,Platform,Platform/Controller/Support/ChatStreamControllerServices.php,0,,Core
 Controller/Support/ChatStreamPlatform.php,12,Controller,Platform,Platform/Controller/Support/ChatStreamPlatform.php,0,,Core
 Controller/Support/ChatStreamTurn.php,12,Controller,Platform,Platform/Controller/Support/ChatStreamTurn.php,0,,Platform
 Controller/Support/ConfigDeploymentControllerServices.php,16,Controller,Configuration,Configuration/Controller/Support/ConfigDeploymentControllerServices.php,0,,Configuration
@@ -479,7 +469,6 @@ Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Int
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
 Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
-Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
 Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
 Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
 Controller/Support/ConversationPlatform.php,10,Controller,Platform,Platform/Controller/Support/ConversationPlatform.php,0,,Core
@@ -1671,11 +1660,9 @@ Middleware/AnonymousEnvelopeMiddleware.php,26,Middleware,Platform,Platform/Middl
 Middleware/ApiCallerMiddleware.php,77,Middleware,Platform,Platform/Middleware/ApiCallerMiddleware.php,0,,Platform
 Middleware/ApiVersionMiddleware.php,80,Middleware,Platform,Platform/Middleware/ApiVersionMiddleware.php,0,,Platform
 Middleware/AuthRateLimitExceededException.php,16,Middleware,Platform,Platform/Middleware/AuthRateLimitExceededException.php,0,,Platform
-Middleware/ChatCompatMiddleware.php,112,Middleware,Platform,Platform/Middleware/ChatCompatMiddleware.php,0,,Platform
 Middleware/EncryptedFieldFilterMiddleware.php,38,Middleware,Platform,Platform/Middleware/EncryptedFieldFilterMiddleware.php,0,,Platform
 Middleware/Exception/ApiVersionRefusedException.php,62,Middleware,Platform,Platform/Middleware/Exception/ApiVersionRefusedException.php,0,,Platform
 Middleware/Exception/CallerRefusedException.php,50,Middleware,Platform,Platform/Middleware/Exception/CallerRefusedException.php,0,,Platform
-Middleware/Exception/ChatProxiedResponseException.php,16,Middleware,Platform,Platform/Middleware/Exception/ChatProxiedResponseException.php,0,,Platform
 Middleware/LanguageMiddleware.php,112,Middleware,Platform,Platform/Middleware/LanguageMiddleware.php,0,,Platform
 Middleware/LoadSheddingMiddleware.php,143,Middleware,Platform,Platform/Middleware/LoadSheddingMiddleware.php,0,,Platform
 Middleware/MaintenanceModeHeldException.php,6,Middleware,Configuration,Configuration/Middleware/MaintenanceModeHeldException.php,0,,Platform
@@ -2327,7 +2314,6 @@ Service/Case/Nodes/CaseOpenNode.php,83,Service,Flows,Flows/Service/Case/Nodes/Ca
 Service/Case/UnarmedTimerMarkers.php,71,Service,Work,Work/Service/Case/UnarmedTimerMarkers.php,0,,Processes
 Service/Case/ZaaktypeCaseSkeletonMapper.php,317,Service,Work,Work/Service/Case/ZaaktypeCaseSkeletonMapper.php,0,,Processes
 Service/CaseTokenService.php,177,Service,Integrations,Integrations/Service/CaseTokenService.php,1,,Integrations
-Service/Chat/ChatProxyHandler.php,143,Service,Platform,Platform/Service/Chat/ChatProxyHandler.php,0,,Platform
 Service/CollectiveLinkService.php,330,Service,Integrations,Integrations/Service/CollectiveLinkService.php,0,,Integrations
 Service/ComparableInstants.php,28,Service,Access,Access/Service/ComparableInstants.php,0,,Core
 Service/ConditionMatcher.php,222,Service,Access,Access/Service/ConditionMatcher.php,14,102,Core
@@ -4152,7 +4138,6 @@ Service/Calendar/,,Service,,,,,Processes
 Service/CalendarEvent/,,Service,,,,,Integrations
 Service/Capability/,,Service,,,,,Integrations
 Service/Case/,,Service,,,,,Processes
-Service/Chat/,,Service,,,,,Platform
 Service/Config/,,Service,,,,,Configuration
 Service/Configuration/,,Service,,,,,Configuration
 Service/ConfigurationDeployment/,,Service,,,,,Configuration
@@ -6313,8 +6298,6 @@ Controller/Support/AuditTrailDesks.php,,Controller,,,,,Compliance
 Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
-Controller/Support/ChatFamilyControllerInterface.php,,Controller,,,,,Platform
-Controller/Support/ChatHealthControllerServices.php,,Controller,,,,,Platform
 Controller/Support/ConfigurationAction.php,,Controller,,,,,Configuration
 Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConversationChange.php,,Controller,,,,,Platform
