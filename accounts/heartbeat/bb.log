@@ -1975,6 +1975,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T17:11:20Z bb-10 run-end 55m reason:other: run time used (GitHub API rate limit 16:21-16:52 cost half the run) stories:ConductionNL/openregister#21587,ConductionNL/stackiq#3623
 2026-12-29T16:32:38Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:19:55Z bb-8 end ConductionNL/openregister#21587 ReportSectionRun test PR #21695; five duplicate slices dropped (rn-4 had them); pipelinq#5895 review in progress (lib/Listener read, claim kept)
+- 2026-12-29T17:19:55Z bb-8 run-end 47m reason:other: REST rate limit exhausted for the first 20 minutes, then the review queue was claimed out; partial review kept stories:ConductionNL/openregister#21587,ConductionNL/pipelinq#5895
 2026-12-29T17:16:22Z bb-11 end ConductionNL/shillinq#4222 PR #5029 (two ledger rule-trait tests); reviews: integriq#5877 APPROVE, openregister#21699 APPROVE, buildiq#2812 CHANGES, buildiq#2815 FIXED (conflict + renamed exception), decidiq#3490 FIXED (conflict + five restored e2e anchors); core API was at 0 from 16:26 to 16:52
 - 2026-12-29T17:16:22Z bb-11 run-end 51m reason:other: 55-minute window used (first 26 minutes without core API) stories:ConductionNL/shillinq#4222
 - 2026-12-29T16:39:57Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
