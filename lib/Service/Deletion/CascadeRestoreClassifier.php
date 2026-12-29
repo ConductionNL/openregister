@@ -260,6 +260,7 @@ class CascadeRestoreClassifier {
 
 		return (string)$schema;
 	}//end schemaOfRow()
+
 	/**
 	 * Whether a dependant was soft-deleted by the same act as the root.
 	 *

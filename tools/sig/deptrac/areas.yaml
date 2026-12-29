@@ -7090,9 +7090,9 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolDescriptors[.]php$'
         - type: directory
-          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
-        - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolInvoker[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolVerbs[.]php$'
         - type: directory
