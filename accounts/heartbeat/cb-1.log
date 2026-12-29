@@ -2522,3 +2522,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T23:52:59Z cb-1 run-end 25m reason:other: context and time spent on slice locks and claims; review queue empty, integriq#5744 waits on openregister#20803/#20983 stories:ConductionNL/versioniq#1207
 - 2026-12-29T00:38:17Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T01:12:30Z cb-1 end ConductionNL/dossiq#10899 slices 1 and 2 in PR #10906 (reads by id, task-only create/answer/status); follow-up story dossiq#10907 opened
+- 2026-12-29T01:12:30Z cb-1 run-end 34m reason:other: review queue entries all held by other workers; built dossiq#10899 until the remaining parts needed a design story stories:ConductionNL/dossiq#10899,ConductionNL/dossiq#10907
