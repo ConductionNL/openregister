@@ -2276,6 +2276,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:18:46Z bb-13 end reviews: launchpad#5001 APPROVE, openregister#20688 CHANGES (superseded); openregister#19583 released unposted (push and post refused by the safety check)
 - 2026-12-29T23:18:46Z bb-13 run-end 38m reason:other: GitHub core rate limit used 11m at start, then a refused push and review post stories:none
 - 2026-12-29T22:44:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:47:14Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:21:08Z bb-14 end ConductionNL/nextcloud-vue#3772 built week view, PR #3822 up; reviewed openregister#21873 (approve)
+- 2026-12-29T23:21:08Z bb-14 run-end 43m reason:other: story-done, review posted; first 6 minutes waited for GitHub core rate limit reset, one review post (filinq#3450) refused by safety check and unclaimed stories:ConductionNL/nextcloud-vue#3772
 2026-12-29T22:49:32Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:56:05Z bb-15 start
