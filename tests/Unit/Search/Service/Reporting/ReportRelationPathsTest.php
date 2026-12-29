@@ -335,7 +335,7 @@ final class ReportRelationPathsTest extends TestCase {
 		$section = [
 			'type' => 'grouped',
 			'groupBy' => 'person.department',
-			'columnBy' => 'person.department',
+			'columnBy' => 'side',
 			'rows' => ['Sales', 'Legal'],
 		];
 
