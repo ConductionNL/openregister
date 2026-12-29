@@ -1865,11 +1865,6 @@
 			"class": "OCA\\OpenRegister\\Db\\ProcessingActivityMapper",
 			"eager": true,
 			"service": true
-		},
-		"OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapperInterface": {
-			"class": "OCA\\OpenRegister\\Db\\ProcessingActivityMapperInterface",
-			"eager": true,
-			"service": true
 		}
 	}
 }

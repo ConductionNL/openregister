@@ -31,11 +31,6 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
-namespace OCA\OpenRegister\Db {
-	interface VerwerkingsactiviteitMapperInterface extends \OCA\OpenRegister\Db\ProcessingActivityMapperInterface {
-	}
-}
-
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
