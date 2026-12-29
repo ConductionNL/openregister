@@ -1718,3 +1718,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T09:14:05Z bb-7 run-end 50m reason:other: review queue fully claimed by siblings, slice lock push contention on the state branch stories:ConductionNL/humaniq#1748
 2026-12-29T09:20:06Z bb-3 end ConductionNL/pipelinq#6465 relabelled status:in-review (built by #6468); no claim possible: the proxy refuses the contents-API write bin/claimlock.py uses (403), so every review, story and slice claim read as lost
 - 2026-12-29T09:20:06Z bb-3 run-end 20m reason:error: claimlock contents-API write refused by proxy (403), no claim could be taken stories:ConductionNL/pipelinq#6465
+- 2026-12-29T09:19:26Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
