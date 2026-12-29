@@ -35,6 +35,9 @@ use InvalidArgumentException;
  * `limit` cuts the list (default 1000); a cut list ends with a row naming the
  * limit and the number of objects, so every writer shows it.
  *
+ * With `items` naming a list field, the section has one row per item of that
+ * list inside each object instead of one per object (see `ReportRowItems`).
+ *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
  *
@@ -50,9 +53,16 @@ final class ReportRowList {
 	/**
 	 * The columns, each with a title and either a field or a classifier.
 	 *
-	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null}>
+	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool}>
 	 */
 	private array $columns = [];
+
+	/**
+	 * The items option: one row per item of a list, or one per object when it names none.
+	 *
+	 * @var ReportRowItems
+	 */
+	private ReportRowItems $itemRows;
 
 	/**
 	 * The sort field, or null for the reader's order.
@@ -94,6 +104,7 @@ final class ReportRowList {
 			$this->columns[] = self::column(column: $column, index: $index);
 		}
 
+		$this->itemRows = new ReportRowItems(items: ($section['items'] ?? null), columns: $this->columns);
 		$this->readSort(sort: ($section['sort'] ?? null));
 		$this->limit = self::limitOf(limit: ($section['limit'] ?? self::DEFAULT_LIMIT));
 	}//end __construct()
@@ -122,7 +133,7 @@ final class ReportRowList {
 	 * @param mixed   $column The column.
 	 * @param integer $index  Its position, for the refusal.
 	 *
-	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null}
+	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool}
 	 *
 	 * @throws InvalidArgumentException When it names no field and no rules.
 	 */
@@ -140,17 +151,17 @@ final class ReportRowList {
 	}//end column()
 
 	/**
-	 * A column that shows a field: a field name, or `{field, title}`.
+	 * A column that shows a field: a field name, `{field, title}`, or `{object, title}` for a field of the object an item sits in.
 	 *
 	 * @param mixed $column The column.
 	 *
-	 * @return array{title: string, field: string, classifier: null}|null Null when it names no field.
+	 * @return array{title: string, field: string, classifier: null, object: bool}|null Null when it names no field.
 	 */
 	private static function fieldColumn(mixed $column): ?array {
 		$field = $column;
 		$title = $column;
 		if (is_array($column) === true) {
-			$field = ($column['field'] ?? null);
+			$field = ($column['field'] ?? $column['object'] ?? null);
 			$title = ($column['title'] ?? $field);
 		}
 
@@ -158,7 +169,7 @@ final class ReportRowList {
 			return null;
 		}
 
-		return ['title' => (string) $title, 'field' => $field, 'classifier' => null];
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => is_array($column) && isset($column['object'])];
 	}//end fieldColumn()
 
 	/**
@@ -210,6 +221,10 @@ final class ReportRowList {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function fields(): array {
+		if ($this->itemRows->isActive() === true) {
+			return $this->itemRows->objectFields();
+		}
+
 		$fields = [];
 		foreach ($this->columns as $column) {
 			$more = [$column['field']];
@@ -238,7 +253,7 @@ final class ReportRowList {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function table(iterable $rows, DateTimeImmutable $today): array {
-		$objects = $this->sorted(objects: iterator_to_array($rows, false));
+		$objects = $this->sorted(objects: $this->itemRows->expand(objects: iterator_to_array($rows, false)));
 		$total = count($objects);
 		$listed = [];
 		foreach (array_slice($objects, 0, $this->limit) as $object) {
@@ -246,7 +261,7 @@ final class ReportRowList {
 		}
 
 		if ($total > $this->limit) {
-			$listed[] = [sprintf('Showing the first %d of %d objects (limit %d).', $this->limit, $total, $this->limit)];
+			$listed[] = [sprintf('Showing the first %d of %d %s (limit %d).', $this->limit, $total, $this->itemRows->noun(), $this->limit)];
 		}
 
 		return ['columns' => array_column($this->columns, 'title'), 'rows' => $listed];
@@ -323,7 +338,7 @@ final class ReportRowList {
 				continue;
 			}
 
-			$cells[] = self::cell(value: ReportRowFields::valueOf(row: $object, field: (string)$column['field']));
+			$cells[] = self::cell(value: $this->itemRows->valueOf(row: $object, column: $column));
 		}
 
 		return $cells;
