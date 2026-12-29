@@ -89,7 +89,7 @@ class ChunkOwnerResolver {
 	 * @return int|string|null The identifier, or null when the hit names no owner.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private function ownerIdentifier(array $hit): int|string|null {
 		$entityId = ($hit['entity_id'] ?? null);
@@ -113,7 +113,7 @@ class ChunkOwnerResolver {
 	 *
 	 * @return int|string The identifier.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function objectIdentifier(array $hit, int|string $entityId): int|string {
 		$uuid = ($hit['entity_uuid'] ?? null);

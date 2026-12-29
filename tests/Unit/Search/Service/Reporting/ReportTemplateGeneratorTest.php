@@ -82,6 +82,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportResultStore::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -566,6 +567,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 	}//end testAHistogramIsASectionTypeTheTemplateAccepts()
 
 	/**
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAMalformedHistogramIsRefusedBeforeAnythingIsRead(): void {
+		$malformed = [
+			'descending buckets' => [['field' => 'doorlooptijd', 'buckets' => [30, 7]], 'ascending numbers'],
+			'text buckets' => [['field' => 'doorlooptijd', 'buckets' => ['7']], 'ascending numbers'],
+			'no buckets' => [['field' => 'doorlooptijd'], 'ascending numbers'],
+			'no field or dates' => [['buckets' => [7, 30]], 'Name a `field`'],
+			'dates without earlier' => [['dates' => ['later' => 'TODAY'], 'buckets' => [7]], 'Name a `field`'],
+		];
+
+		foreach ($malformed as $case => [$section, $message]) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'age', 'type' => 'histogram'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+				$this->fail(sprintf('%s is refused', $case));
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString($message, $e->getMessage(), $case);
+			}
+		}
+
+		$this->assertSame([], $this->runs, 'nothing is read');
+	}//end testAMalformedHistogramIsRefusedBeforeAnythingIsRead()
+
+	/**
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function testAnAuditTrailTemplateIsCountedByTheTrailNotTheObjectQuery(): void {
@@ -594,5 +621,37 @@ class ReportTemplateGeneratorTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+	/**
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function testAnEntriesSectionHandsItsTableToTheWriters(): void {
+		$template = ['name' => 'Audit', 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'entries', 'columns' => ['action']]]];
+		$table = ['columns' => ['action'], 'rows' => [['update'], ['create']]];
+		$trail = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class);
+		$trail->expects($this->once())->method('data')->willReturn(['groups' => [], 'table' => $table]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format) use ($table): array {
+				$this->assertSame($table, $content->resolvedWidgets[0]['data']['table']);
+				$this->assertSame('entries', $content->resolvedWidgets[0]['widget']['type']);
+				return ['mime' => 'text/csv', 'filename' => 'audit.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, auditTrail: $trail))
+			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function testAnEntriesSectionOverObjectsIsRefusedBeforeTheyAreRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'entries', 'columns' => ['action']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('audit trail');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}
 }
