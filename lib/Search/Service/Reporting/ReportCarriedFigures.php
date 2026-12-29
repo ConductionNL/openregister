@@ -54,7 +54,7 @@ final class ReportCarriedFigures {
 	}//end __construct()
 
 	/**
-	 * Refuse a malformed `carry` or `flags` before anything is read.
+	 * Refuse a malformed `carry` or `flags`, or one naming a figure the section does not count, before anything is read.
 	 *
 	 * @param int|string $index The section's position, for the message.
 	 *
@@ -65,101 +65,8 @@ final class ReportCarriedFigures {
 	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
 	 */
 	public function assertValid(int|string $index): void {
-		$this->assertCarry(index: $index);
-		$this->assertKnown(index: $index);
-		$this->assertFlags(index: $index);
+		(new ReportCarriedFiguresCheck(section: $this->section, index: $index))->assert(columns: $this->columns());
 	}//end assertValid()
-
-	/**
-	 * Refuse a `carry` on a section that does not repeat over periods, or one that does not name the metric that
-	 * opens and the metric that closes a period.
-	 *
-	 * @param int|string $index The section's position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `carry` is misplaced or incomplete.
-	 *
-	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
-	 */
-	private function assertCarry(int|string $index): void {
-		if (array_key_exists('carry', $this->section) === false) {
-			return;
-		}
-
-		if (array_key_exists('years', $this->section) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `carry` needs `years`, the periods it carries a figure across', (string) $index));
-		}
-
-		$carry = $this->section['carry'];
-		if (is_array($carry) === false || is_string($carry['into'] ?? null) === false || is_string($carry['from'] ?? null) === false) {
-			throw new InvalidArgumentException(
-				sprintf('Section %s: `carry` MUST name the metric that opens a period (`into`) and the one that closes it (`from`)', (string) $index)
-			);
-		}
-	}//end assertCarry()
-
-	/**
-	 * Refuse `flags` that are not a list of `{name, left, op, right}` with a known comparison.
-	 *
-	 * @param int|string $index The section's position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When a flag is malformed or its `op` is unknown.
-	 *
-	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
-	 */
-	private function assertFlags(int|string $index): void {
-		if (array_key_exists('flags', $this->section) === false) {
-			return;
-		}
-
-		$flags = $this->section['flags'];
-		if (is_array($flags) === false || array_is_list($flags) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `flags` MUST be a list', (string) $index));
-		}
-
-		foreach ($flags as $flag) {
-			if ((new ReportFigureComparison())->isFlag(flag: $flag) === false) {
-				throw new InvalidArgumentException(
-					sprintf(
-						'Section %s: each of `flags` MUST have a name, a left and a right figure and an `op` of %s',
-						(string) $index,
-						implode(' ', ReportFigureComparison::OPS)
-					)
-				);
-			}
-		}
-	}//end assertFlags()
-
-	/**
-	 * Refuse a carry whose `into`, `from` or `start` is not one of the section's metrics.
-	 *
-	 * @param int|string $index The section's position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the carry names a figure the section does not count.
-	 *
-	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
-	 */
-	private function assertKnown(int|string $index): void {
-		$carry = ($this->section['carry'] ?? null);
-		if (is_array($carry) === false) {
-			return;
-		}
-
-		$known = array_keys($this->columns());
-		foreach (['into', 'from', 'start'] as $role) {
-			$name = ($carry[$role] ?? null);
-			if ($name !== null && in_array($name, $known, true) === false) {
-				throw new InvalidArgumentException(
-					sprintf('Section %s: `carry.%s` names `%s`, which is not one of the section\'s `metrics`', (string) $index, $role, (string) $name)
-				);
-			}
-		}
-	}//end assertKnown()
 
 	/**
 	 * The section's blocks with the carry applied over the chained periods and the flags added to every block.
@@ -172,23 +79,30 @@ final class ReportCarriedFigures {
 	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
 	 */
 	public function apply(array $blocks, int $chained): array {
-		if (is_array($this->section['carry'] ?? null) === true) {
-			$previous = null;
-			$last     = min($chained, count($blocks));
-			for ($i = 0; $i < $last; $i++) {
-				$blocks[$i]['data'] = $this->carried(data: $blocks[$i]['data'], previous: $previous);
-				$previous = $blocks[$i]['data'];
-			}
+		return $this->flaggedBlocks(blocks: $this->carriedBlocks(blocks: $blocks, chained: $chained));
+	}//end apply()
+
+	/**
+	 * The blocks with each chained block opening on the one before it.
+	 *
+	 * @param array<int, array{widget: array<string, mixed>, data: array<string, mixed>}> $blocks  The blocks, chained ones first.
+	 * @param int                                                                         $chained The leading blocks in the chain.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 */
+	private function carriedBlocks(array $blocks, int $chained): array {
+		if (is_array($this->section['carry'] ?? null) === false) {
+			return $blocks;
 		}
 
-		if (is_array($this->section['flags'] ?? null) === true && $this->section['flags'] !== []) {
-			foreach ($blocks as $i => $block) {
-				$blocks[$i]['data'] = $this->flagged(data: $block['data']);
-			}
+		$previous = null;
+		foreach (array_slice(array_keys($blocks), 0, $chained) as $position) {
+			$blocks[$position]['data'] = $this->carried(data: $blocks[$position]['data'], previous: $previous);
+			$previous = $blocks[$position]['data'];
 		}
 
 		return $blocks;
-	}//end apply()
+	}//end carriedBlocks()
 
 	/**
 	 * One block with each group's `into` set to its `from` in the block before, or to its `start` (or zero) in the first.
@@ -199,87 +113,126 @@ final class ReportCarriedFigures {
 	 * @return array<string, mixed>
 	 */
 	private function carried(array $data, ?array $previous): array {
-		$columns = $this->columns();
-		$carry = $this->section['carry'];
-		$into = $columns[$carry['into']];
-		$from = $columns[$carry['from']];
-		$start = null;
-		if (is_string($carry['start'] ?? null) === true) {
-			$start = $columns[$carry['start']];
+		$into = $this->columns()[$this->section['carry']['into']];
+		$closing = $this->closingByKey(previous: $previous);
+		$rows = ($data['table']['rows'] ?? []);
+		foreach ($rows as $position => $row) {
+			$rows[$position][$into] = $this->opening(row: $row, closing: $closing);
 		}
 
+		$data['table']['rows'] = $rows;
+		if ($into === 1) {
+			$data['groups'] = $this->groupsFromTable(groups: ($data['groups'] ?? []), rows: $rows);
+		}
+
+		return $data;
+	}//end carried()
+
+	/**
+	 * Each group's closing figure in the block before, by group key; null for the first block.
+	 *
+	 * @param array<string, mixed>|null $previous The block before.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function closingByKey(?array $previous): ?array {
+		if ($previous === null) {
+			return null;
+		}
+
+		$from = $this->columns()[$this->section['carry']['from']];
 		$closing = [];
 		foreach (($previous['table']['rows'] ?? []) as $row) {
 			$closing[(string) $row[0]] = ($row[$from] ?? null);
 		}
 
-		$rows = ($data['table']['rows'] ?? []);
-		foreach ($rows as $r => $row) {
-			$opening = ($row[$start] ?? 0);
-			if ($previous !== null) {
-				$opening = ($closing[(string) $row[0]] ?? 0);
-			}
-
-			$rows[$r][$into] = $opening;
-		}
-
-		$data['table']['rows'] = $rows;
-		return $this->withGroupValues(data: $data, column: $into);
-	}//end carried()
+		return $closing;
+	}//end closingByKey()
 
 	/**
-	 * The block's `groups` brought in line with the table when the carried metric is the first one, which `groups` shows.
+	 * A row's opening figure: its closing figure before, or in the first block its `start` figure, else zero.
 	 *
-	 * @param array<string, mixed> $data   The block's data.
-	 * @param int                  $column The carried metric's column.
+	 * @param array<int, mixed>         $row     The row.
+	 * @param array<string, mixed>|null $closing The closing figures before, by key; null in the first block.
 	 *
-	 * @return array<string, mixed>
+	 * @return mixed
 	 */
-	private function withGroupValues(array $data, int $column): array {
-		if ($column !== 1 || is_array($data['groups'] ?? null) === false) {
-			return $data;
+	private function opening(array $row, ?array $closing): mixed {
+		if ($closing !== null) {
+			return ($closing[(string) $row[0]] ?? 0);
 		}
 
-		$byKey = [];
-		foreach ($data['table']['rows'] as $row) {
-			$byKey[(string) $row[0]] = $row[1];
+		$start = ($this->section['carry']['start'] ?? null);
+		if (is_string($start) === false) {
+			return 0;
 		}
 
-		foreach ($data['groups'] as $g => $group) {
+		return ($row[$this->columns()[$start]] ?? 0);
+	}//end opening()
+
+	/**
+	 * The `groups` brought in line with the table's first metric, which they show.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The block's groups.
+	 * @param array<int, array<int, mixed>>    $rows   The table rows, carried.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function groupsFromTable(array $groups, array $rows): array {
+		$byKey = array_column($rows, 1, 0);
+		foreach ($groups as $position => $group) {
 			$key = (string) ($group['key'] ?? '');
 			if (array_key_exists($key, $byKey) === true) {
-				$data['groups'][$g]['value'] = $byKey[$key];
+				$groups[$position]['value'] = $byKey[$key];
 			}
 		}
 
-		return $data;
-	}//end withGroupValues()
+		return $groups;
+	}//end groupsFromTable()
 
 	/**
-	 * One block with a column per flag: true when the comparison holds, false when it does not or a figure is absent.
+	 * The blocks with a column per flag on every block that has a table.
 	 *
-	 * @param array<string, mixed> $data The block's data, with its `table`.
+	 * @param array<int, array{widget: array<string, mixed>, data: array<string, mixed>}> $blocks The blocks.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 */
+	private function flaggedBlocks(array $blocks): array {
+		$flags = ($this->section['flags'] ?? []);
+		if (is_array($flags) === false || $flags === []) {
+			return $blocks;
+		}
+
+		foreach ($blocks as $position => $block) {
+			if (is_array($block['data']['table'] ?? null) === true) {
+				$blocks[$position]['data']['table'] = $this->flaggedTable(table: $block['data']['table'], flags: $flags);
+			}
+		}
+
+		return $blocks;
+	}//end flaggedBlocks()
+
+	/**
+	 * A table with a column per flag: true when the comparison holds, false when it does not or a figure is absent.
+	 *
+	 * @param array<string, mixed>             $table The table.
+	 * @param array<int, array<string, mixed>> $flags The flags.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function flagged(array $data): array {
-		if (is_array($data['table'] ?? null) === false) {
-			return $data;
-		}
-
+	private function flaggedTable(array $table, array $flags): array {
 		$columns = $this->columns();
 		$compare = new ReportFigureComparison();
-		foreach ($this->section['flags'] as $flag) {
-			$data['table']['columns'][] = $flag['name'];
-			foreach (($data['table']['rows'] ?? []) as $r => $row) {
-				$left = ($row[($columns[$flag['left']] ?? -1)] ?? null);
-				$right = ($row[($columns[$flag['right']] ?? -1)] ?? null);
-				$data['table']['rows'][$r][] = $compare->holds(left: $left, op: $flag['op'], right: $right);
+		foreach ($flags as $flag) {
+			$table['columns'][] = $flag['name'];
+			foreach (($table['rows'] ?? []) as $position => $row) {
+				$figures = [($row[$columns[$flag['left']]] ?? null), ($row[$columns[$flag['right']]] ?? null)];
+				$table['rows'][$position][] = $compare->holds(op: $flag['op'], figures: $figures);
 			}
 		}
 
-		return $data;
-	}//end flagged()
+		return $table;
+	}//end flaggedTable()
 
 	/**
 	 * The table column of each metric by its `as`: the row key is column 0, the metrics follow in order.

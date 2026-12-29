@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportPeriod::class)]
 #[UsesClass(ReportCarriedFigures::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportCarriedFiguresCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFigureComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear::class)]
 #[CoversClass(ReportSectionRows::class)]
@@ -300,6 +301,10 @@ class ReportTemplateGeneratorTest extends TestCase {
 				'key'     => 'reserves',
 				'type'    => 'grouped',
 				'groupBy' => 'reserve',
+				'metrics' => [
+					['metric' => 'sum', 'field' => 'closing', 'as' => 'closing'],
+					['metric' => 'max', 'field' => 'floor', 'as' => 'floor'],
+				],
 				'flags'   => [['name' => 'underFloor', 'left' => 'closing', 'op' => '<', 'right' => 'floor']],
 			],
 		];

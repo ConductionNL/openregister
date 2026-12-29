@@ -58,21 +58,19 @@ final class ReportFigureComparison {
 	/**
 	 * Whether `left op right` holds for two numbers; false when either is absent or not a number.
 	 *
-	 * @param mixed  $left  The left figure.
-	 * @param string $op    One of `<`, `<=`, `>`, `>=`, `=`, `!=`.
-	 * @param mixed  $right The right figure.
+	 * @param string            $op      One of `<`, `<=`, `>`, `>=`, `=`, `!=`.
+	 * @param array{mixed, mixed} $figures The left and the right figure.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
 	 */
-	public function holds(mixed $left, string $op, mixed $right): bool {
-		if (is_numeric($left) === false || is_numeric($right) === false) {
+	public function holds(string $op, array $figures): bool {
+		if (is_numeric($figures[0]) === false || is_numeric($figures[1]) === false) {
 			return false;
 		}
 
-		$left = (float) $left;
-		$right = (float) $right;
+		[$left, $right] = array_map(floatval(...), $figures);
 
 		return match ($op) {
 			'<' => $left < $right,

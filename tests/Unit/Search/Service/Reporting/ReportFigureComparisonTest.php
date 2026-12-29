@@ -45,14 +45,14 @@ class ReportFigureComparisonTest extends TestCase {
 	public function testEachComparisonAndAnAbsentFigure(): void {
 		$compare = new ReportFigureComparison();
 
-		$this->assertTrue($compare->holds(1, '<', 2));
-		$this->assertFalse($compare->holds(2, '<', 2));
-		$this->assertTrue($compare->holds(2, '<=', 2));
-		$this->assertTrue($compare->holds(3, '>', 2));
-		$this->assertTrue($compare->holds('2', '>=', 2.0));
-		$this->assertTrue($compare->holds(2, '=', '2'));
-		$this->assertTrue($compare->holds(2, '!=', 3));
-		$this->assertFalse($compare->holds(null, '<', 2), 'An absent figure never holds.');
-		$this->assertFalse($compare->holds(1, '<', 'none'));
+		$this->assertTrue($compare->holds('<', [1, 2]));
+		$this->assertFalse($compare->holds('<', [2, 2]));
+		$this->assertTrue($compare->holds('<=', [2, 2]));
+		$this->assertTrue($compare->holds('>', [3, 2]));
+		$this->assertTrue($compare->holds('>=', ['2', 2.0]));
+		$this->assertTrue($compare->holds('=', [2, '2']));
+		$this->assertTrue($compare->holds('!=', [2, 3]));
+		$this->assertFalse($compare->holds('<', [null, 2]), 'An absent figure never holds.');
+		$this->assertFalse($compare->holds('<', [1, 'none']));
 	}//end testEachComparisonAndAnAbsentFigure()
 }//end class

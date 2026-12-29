@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportCarriedFigures::class)]
 #[UsesClass(ReportGroupedTable::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportCarriedFiguresCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFigureComparison::class)]
 class ReportCarriedFiguresTest extends TestCase {
 
@@ -146,4 +147,18 @@ class ReportCarriedFiguresTest extends TestCase {
 		$this->expectExceptionMessage('`carry.from` names `closingBalance`');
 		(new ReportCarriedFigures($section))->assertValid(0);
 	}//end testACarryNamingAFigureTheSectionDoesNotCountIsRefused()
+	public function testAFlagNamingAFigureTheSectionDoesNotCountIsRefused(): void {
+		$section = $this->section(['flags' => [['name' => 'underFloor', 'left' => 'closng', 'op' => '<', 'right' => 'floor']]]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`flag underFloor.left` names `closng`');
+		(new ReportCarriedFigures($section))->assertValid(0);
+	}//end testAFlagNamingAFigureTheSectionDoesNotCountIsRefused()
+
+	public function testACarryWithAStartAndKnownFiguresIsAccepted(): void {
+		$section = $this->section(['carry' => ['into' => 'opening', 'from' => 'closing', 'start' => 'openingBalance']]);
+
+		(new ReportCarriedFigures($section))->assertValid(0);
+		$this->addToAssertionCount(1);
+	}//end testACarryWithAStartAndKnownFiguresIsAccepted()
 }//end class
