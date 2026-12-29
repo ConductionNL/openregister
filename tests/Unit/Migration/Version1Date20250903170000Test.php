@@ -81,10 +81,26 @@ class Version1Date20250903170000Test extends TestCase {
 			['objects_uuid_perf_idx:uuid', 'objects_created_perf_idx:created', 'objects_updated_perf_idx:updated'],
 			$this->indexes
 		);
-		$this->assertContains('Skipped index: objects_slug_perf_idx due to potential key size limit', $this->lines);
-		$this->assertContains("Added performance index: objects_uuid_perf_idx on column 'uuid'", $this->lines);
-		$this->assertContains('=== Performance Index Migration Completed Successfully ===', $this->lines);
-		$this->assertSame('=== OpenRegister Performance Index Migration ===', $this->lines[0]);
+		$this->assertSame(
+			[
+				'=== OpenRegister Performance Index Migration ===',
+				"Added performance index: objects_uuid_perf_idx on column 'uuid'",
+				'Skipped index: objects_slug_perf_idx due to potential key size limit',
+				'Skipped index: objects_owner_perf_idx due to potential key size limit',
+				'Skipped index: objects_application_perf_idx due to potential key size limit',
+				'Skipped index: objects_version_perf_idx due to potential key size limit',
+				"Added performance index: objects_created_perf_idx on column 'created'",
+				"Added performance index: objects_updated_perf_idx on column 'updated'",
+				"Skipping 'name', 'summary', 'description' indexes due to MySQL key size limits",
+				'Skipping complex index creation to avoid MySQL key length issues',
+				'Skipping complex multi-column indexes to avoid MySQL key size limits',
+				'Focus on basic indexes that provide maximum performance benefit',
+				'=== Performance Index Migration Completed Successfully ===',
+				'Expected performance improvement: 80-95% reduction in query time',
+				'Target: 30 second queries should now run in <1 second',
+			],
+			$this->lines
+		);
 	}
 
 	public function testExistingIndexesAndMissingColumnsAreLeftAlone(): void {

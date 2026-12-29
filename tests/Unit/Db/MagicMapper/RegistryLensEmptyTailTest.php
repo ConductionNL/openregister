@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
  */
 
 declare(strict_types=1);

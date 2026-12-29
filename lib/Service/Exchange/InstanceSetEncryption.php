@@ -85,12 +85,12 @@ class InstanceSetEncryption {
 		$mode         = self::modeOf(block: $block);
 		$organisation = $this->activeOrganisation();
 		if ($mode === 'key') {
-			return $this->keyEntry(block: $block, organisation: $organisation, fileHeader: $fileHeader);
+			return $this->keyEntry(block: $block, fileHeader: $fileHeader) + ['organisation' => $organisation];
 		}
 
 		$request = new JobKeyRequest(jobName: $jobName, uid: $uid, organisation: $organisation);
 
-		return $this->passphraseEntry(block: $block, entry: $request, fileHeader: $fileHeader);
+		return $this->passphraseEntry(entry: $request, stretch: $this->stretchOf(block: $block, fileHeader: $fileHeader));
 	}//end forJob()
 
 	/**
@@ -117,8 +117,7 @@ class InstanceSetEncryption {
 		$header = ($fileHeader ?? self::headerFromText(text: (string)($entry['header'] ?? '')));
 
 		return $this->jobKeys->withKey(
-			credentialId: (string)($entry['credential'] ?? ''),
-			organisation: $organisation,
+			entry: $entry,
 			work: static fn (string $key): mixed => $work($key, $header)
 		);
 	}//end withKey()
@@ -363,13 +362,14 @@ class InstanceSetEncryption {
 	/**
 	 * The entry for an export key: its id, checked against a load's fingerprint when the job runs.
 	 *
-	 * @param array<string, mixed>    $block        The request's block.
-	 * @param string                  $organisation The active organisation.
-	 * @param EncryptedSetHeader|null $fileHeader   A load's file header.
+	 * The caller adds the active organisation.
 	 *
-	 * @return array<string, string> The entry.
+	 * @param array<string, mixed>    $block      The request's block.
+	 * @param EncryptedSetHeader|null $fileHeader A load's file header.
+	 *
+	 * @return array{mode: string, keyId: string} The entry, without its organisation.
 	 */
-	private function keyEntry(array $block, string $organisation, ?EncryptedSetHeader $fileHeader): array {
+	private function keyEntry(array $block, ?EncryptedSetHeader $fileHeader): array {
 		$keyId = ($block['keyId'] ?? null);
 		if (is_string($keyId) === false || $keyId === '') {
 			throw new InvalidArgumentException('An encryption block with mode key names a keyId.');
@@ -379,23 +379,36 @@ class InstanceSetEncryption {
 			throw new InvalidArgumentException('This set was encrypted with a passphrase.');
 		}
 
-		return ['mode' => 'key', 'keyId' => $keyId, 'organisation' => $organisation];
+		return ['mode' => 'key', 'keyId' => $keyId];
 	}//end keyEntry()
+
+	/**
+	 * The passphrase of a block and the header it is stretched with: a load's own, else a new one.
+	 *
+	 * @param array<string, mixed>    $block      The request's block.
+	 * @param EncryptedSetHeader|null $fileHeader A load's file header.
+	 *
+	 * @return array{passphrase: string, header: EncryptedSetHeader} What the key is stretched from.
+	 */
+	private function stretchOf(array $block, ?EncryptedSetHeader $fileHeader): array {
+		return [
+			'passphrase' => self::passphraseOf(block: $block, fileHeader: $fileHeader),
+			'header'     => ($fileHeader ?? $this->keys->passphraseHeader()),
+		];
+	}//end stretchOf()
 
 	/**
 	 * The entry for a passphrase: stretched now, the key stored as a one-use job key.
 	 *
-	 * @param array<string, mixed>    $block      The request's block.
-	 * @param JobKeyRequest           $entry      Who starts which job, for which organisation.
-	 * @param EncryptedSetHeader|null $fileHeader A load's file header.
+	 * @param JobKeyRequest                                         $entry   Who starts which job, for which organisation.
+	 * @param array{passphrase: string, header: EncryptedSetHeader} $stretch The passphrase and the header it is stretched with.
 	 *
 	 * @return array<string, string> The entry.
 	 */
-	private function passphraseEntry(array $block, JobKeyRequest $entry, ?EncryptedSetHeader $fileHeader): array {
-		$passphrase = self::passphraseOf(block: $block, fileHeader: $fileHeader);
-		$header     = ($fileHeader ?? $this->keys->passphraseHeader());
-		$key        = $this->keys->passphraseKey(passphrase: $passphrase, header: $header);
-		$credential = $this->jobKeys->store(jobName: $entry->jobName, key: $key, organisation: $entry->organisation, owner: $entry->uid);
+	private function passphraseEntry(JobKeyRequest $entry, #[\SensitiveParameter] array $stretch): array {
+		$header = $stretch['header'];
+		$key    = $this->keys->passphraseKey(passphrase: $stretch['passphrase'], header: $header);
+		$credential = $this->jobKeys->store(job: $entry, key: $key);
 		sodium_memzero($key);
 
 		return [

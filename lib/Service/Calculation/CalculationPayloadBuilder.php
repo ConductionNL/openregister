@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Build the enriched payload materialised calculations evaluate against.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
@@ -83,7 +83,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *
 	 * @return array<string, mixed> The enriched evaluation payload.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	#[\Override]
@@ -161,7 +161,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *
 	 * @return array<string, mixed> The payload without `@self` / `@ref` / `@aggregate` / the unresolved list.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	#[\Override]

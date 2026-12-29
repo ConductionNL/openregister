@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowExecution;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
@@ -54,7 +55,7 @@ class FlowRunAdvancerDeletedSubjectTest extends TestCase {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);
 
 		$this->advancer = new FlowRunAdvancer(
-			$this->mapper,
+			new FlowRunAdvanceRecording($this->mapper),
 			new FlowExecution($this->resolvers, $this->runner, new NullLogger())
 		);
 	}
@@ -179,7 +180,7 @@ class FlowRunAdvancerDeletedSubjectTest extends TestCase {
 
 		$this->mapper->expects($this->never())->method('update');
 
-		$this->advancer->advanceStream($run, 'stream-1', 0);
+		$this->advancer->advanceStream($run, new FlowStreamAdvance(streamId: 'stream-1', budget: 0));
 	}
 
 	public function testAdvanceStreamStillFailsWithoutAPayload(): void {
@@ -189,7 +190,7 @@ class FlowRunAdvancerDeletedSubjectTest extends TestCase {
 		$this->runner->expects($this->never())->method('advanceBranch');
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$this->advancer->advanceStream($run, 'stream-1', 0);
+		$this->advancer->advanceStream($run, new FlowStreamAdvance(streamId: 'stream-1', budget: 0));
 
 		$this->assertSame(FlowRun::STATUS_FAILED, $run->getStatus());
 	}

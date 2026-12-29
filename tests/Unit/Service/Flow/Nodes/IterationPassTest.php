@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+ * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
  */
 class IterationPassTest extends TestCase {
 
@@ -48,7 +48,7 @@ class IterationPassTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function testWithACursorTheSourceContextCarriesIt(): void {
 		$cursor = new FlowPageCursor(current: 'page-2');

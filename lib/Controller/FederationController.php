@@ -85,6 +85,7 @@ class FederationController extends Controller {
 		'sharedWith'        => null,
 		'remoteInstanceUrl' => null,
 		'crosses'           => null,
+		'fields'            => null,
 	];
 
 	/**

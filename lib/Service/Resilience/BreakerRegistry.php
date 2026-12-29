@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Service\Resilience;
 
 use OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
-use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -77,17 +75,15 @@ class BreakerRegistry {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICacheFactory   $cacheFactory The cache factory.
-	 * @param IAppConfig      $appConfig    The thresholds source.
-	 * @param ITimeFactory    $clock        The clock.
-	 * @param LoggerInterface $logger       The logger.
+	 * @param BreakerBackends $backends The cache the state lives in and the config the thresholds come from.
+	 * @param ITimeFactory    $clock    The clock.
+	 * @param LoggerInterface $logger   The logger.
 	 * @param ConnectionStatusReportInterface|null $connections Told when a breaker on a declared connection opens or closes.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ICacheFactory $cacheFactory,
-		private readonly IAppConfig $appConfig,
+		private readonly BreakerBackends $backends,
 		private readonly ITimeFactory $clock,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConnectionStatusReportInterface $connections = null,
@@ -220,7 +216,7 @@ class BreakerRegistry {
 	 */
 	private function buildBreaker(): CircuitBreaker {
 		return new CircuitBreaker(
-			store: (new BreakerCacheResolver(cacheFactory: $this->cacheFactory, logger: $this->logger))->store(),
+			store: (new BreakerCacheResolver(cacheFactory: $this->backends->cacheFactory, logger: $this->logger))->store(),
 			thresholds: $this->thresholds(),
 			clock: $this->clock,
 			reporting: new BreakerReporting(logger: $this->logger, onChange: function (string $key, bool $open, int $coolDown): void {
@@ -237,6 +233,6 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function thresholds(): BreakerThresholds {
-		return (new BreakerThresholdReader(appConfig: $this->appConfig, logger: $this->logger))->thresholds();
+		return (new BreakerThresholdReader(appConfig: $this->backends->appConfig, logger: $this->logger))->thresholds();
 	}//end thresholds()
 }//end class
