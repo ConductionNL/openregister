@@ -4210,6 +4210,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sparql/Parser/[^/]*$'
         - type: directory
+          value: 'lib/Service/Sparql/Update/[^/]*$'
+        - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
         - type: directory
           value: 'lib/Service/Urn/[^/]*$'
@@ -7084,9 +7086,9 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolDescriptors[.]php$'
         - type: directory
-          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
-        - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolInvoker[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolVerbs[.]php$'
         - type: directory
