@@ -56,6 +56,8 @@ use RuntimeException;
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileSelection::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**

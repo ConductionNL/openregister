@@ -29,11 +29,10 @@ use OCA\OpenRegister\Notifications\Controller\Support\NotificationRequestTrait;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\Support\NotificationRequestTrait
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationRequestTrait::class)]
 class NotificationRequestTraitTest extends TestCase {
 
 	/**

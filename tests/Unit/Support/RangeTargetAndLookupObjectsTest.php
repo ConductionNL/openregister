@@ -31,24 +31,24 @@ use OCA\OpenRegister\Service\Party\PartyLinkRequest;
 use OCA\OpenRegister\Service\Party\PartyLinkTarget;
 use OCA\OpenRegister\Service\PropertyTranslation;
 use OCA\OpenRegister\Service\SchemaImport\MergeInstruction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter
- * @covers \OCA\OpenRegister\Service\Object\CascadeChild
- * @covers \OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation
- * @covers \OCA\OpenRegister\Service\PropertyTranslation
- * @covers \OCA\OpenRegister\Service\Party\PartyLinkRequest
- * @covers \OCA\OpenRegister\Service\ConfigLookup
- * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
- * @covers \OCA\OpenRegister\Service\SchemaImport\MergeInstruction
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Service\ObjectTranslationRequest
- * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
- * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
- * @uses \OCA\OpenRegister\Service\Party\PartyLinkTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadeChild::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyTranslation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyLinkRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ConfigLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\MergeInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectTranslationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkTarget::class)]
 final class RangeTargetAndLookupObjectsTest extends TestCase {
 
 	public function testRowRangeFilterIsInclusive(): void {

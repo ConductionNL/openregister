@@ -17,13 +17,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Form\FormDestinationAccessFindings;
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class FormDestinationAccessFindingsTest extends TestCase {
 
 	private FormDestinationAccessFindings $findings;

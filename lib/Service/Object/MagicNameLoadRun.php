@@ -79,10 +79,11 @@ final class MagicNameLoadRun {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function tableQuery(Register $register, int|string $schemaId): NameTableQuery {
+		$table = new MagicNameTable(registerId: $register->getId(), schemaId: $schemaId);
 		return new NameTableQuery(
-			tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
+			tableName: $table->tableName(),
 			uuids: $this->remainingUuids(),
-			source: CacheHandler::objectNameSource(register: $register->getId(), schema: $schemaId)
+			source: CacheHandler::objectNameSource(register: $table->registerId, schema: $table->schemaId)
 		);
 	}//end tableQuery()
 }//end class

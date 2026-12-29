@@ -38,10 +38,13 @@ final class ReportGroupedSection {
 	/**
 	 * Constructor.
 	 *
-	 * @param Closure $run Runs an AggregationQuery with the caller's rights and answers the runner's envelope.
+	 * @param Closure      $run      Runs an AggregationQuery with the caller's rights and answers the runner's envelope.
+	 * @param Closure|null $products `fn(array $factors, array $filter, string $groupBy): array<string, float>`, the SUMPRODUCT per group
+	 *                               with the caller's rights; null leaves SUMPRODUCT out of calculated columns.
 	 */
 	public function __construct(
 		private readonly Closure $run,
+		private readonly ?Closure $products = null,
 	) {
 	}//end __construct()
 
@@ -70,7 +73,7 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertValid(array $section): void {
-		ReportGroupedTable::metrics(section: $section);
+		ReportGroupedColumns::assertValid(section: $section, metrics: ReportGroupedTable::metrics(section: $section));
 	}//end assertValid()
 
 	/**
@@ -79,27 +82,140 @@ final class ReportGroupedSection {
 	 * @param array<string, mixed> $section The section.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
-	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>}
+	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>, groupCount: int}
 	 *
 	 * @throws \InvalidArgumentException When the metrics are malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(array $section, array $filter): array {
-		$metrics = ReportGroupedTable::metrics(section: $section);
-		$query   = AggregationQuery::create(
-			metric: $metrics[0]['metric'],
-			field: $metrics[0]['field'],
+		$metrics    = ReportGroupedTable::metrics(section: $section);
+		$queried    = self::plain(metrics: $metrics);
+		$query      = AggregationQuery::create(
+			metric: $queried[0]['metric'],
+			field: $queried[0]['field'],
 			filter: $filter,
-			layout: self::layout(section: $section, metrics: $metrics)
+			layout: self::layout(section: $section, metrics: $queried)
 		);
-		$groups  = (($this->run)($query)['groups'] ?? []);
+		$groups     = (($this->run)($query)['groups'] ?? []);
+		$calculated = array_values(array_filter($metrics, static fn (array $entry): bool => $entry['metric'] === ReportGroupedTable::EXPRESSION));
+		if ($calculated !== []) {
+			$request = ['section' => $section, 'filter' => $filter];
+			$groups  = $this->withCalculated(request: $request, groups: $groups, columns: ['plain' => $queried, 'calculated' => $calculated]);
+		}
+
+		$ranked = ReportGroupedColumns::ranked(groups: $groups, section: $section);
 
 		return [
-			'groups' => $this->firstValueGroups(groups: $groups, metric: $metrics[0]),
-			'table'  => ReportGroupedTable::metricsTable(section: $section, groups: $groups),
+			'groups'     => $this->firstValueGroups(groups: $ranked['groups'], metric: $metrics[0]),
+			'table'      => ReportGroupedTable::metricsTable(section: $section, groups: $ranked['groups']),
+			'groupCount' => $ranked['total'],
 		];
 	}//end data()
+
+	/**
+	 * The metrics the aggregation runner answers itself: every one but the calculated columns, or a count when there is none.
+	 *
+	 * @param array<int, array<string, mixed>> $metrics The checked metrics.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function plain(array $metrics): array {
+		$plain = array_values(array_filter($metrics, static fn (array $entry): bool => $entry['metric'] !== ReportGroupedTable::EXPRESSION));
+		if ($plain === []) {
+			return [['metric' => AggregationQuery::METRIC_COUNT, 'field' => null, 'as' => 'count', 'label' => 'count']];
+		}
+
+		return $plain;
+	}//end plain()
+
+	/**
+	 * Every group's row with the calculated columns added under their keys; a column with no value for a group reads 0.
+	 *
+	 * @param array<string, mixed>             $request `{section, filter}`: the section and the period-narrowed source filter.
+	 * @param array<int, array<string, mixed>> $groups  The runner's groups for the plain metrics.
+	 * @param array<string, mixed>             $columns `{plain, calculated}`: the metrics the runner answered and the calculated ones.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \InvalidArgumentException When an expression cannot be grouped.
+	 */
+	private function withCalculated(array $request, array $groups, array $columns): array {
+		$groupBy = (string)($request['section']['groupBy'] ?? '');
+		$byKey   = [];
+		foreach ($columns['calculated'] as $column) {
+			$evaluator = new ReportMetricGroups(
+				run: $this->groupedRun(filter: $request['filter']),
+				groupBy: $groupBy,
+				products: $this->groupedProducts(filter: $request['filter'])
+			);
+			$values    = $evaluator->values(expression: new ReportMetricExpression(expression: $column['expression']), decimals: $column['decimals']);
+			foreach ($values as $entry) {
+				$byKey[$column['as']][$entry['key']] = ($entry['value'] ?? 0.0);
+			}
+		}
+
+		$out = [];
+		foreach ($groups as $group) {
+			$key    = (string)($group['key'] ?? '');
+			$values = self::valuesOf(group: $group, firstKey: $columns['plain'][0]['as']);
+			foreach ($columns['calculated'] as $column) {
+				$values[$column['as']] = ($byKey[$column['as']][$key] ?? 0.0);
+			}
+
+			unset($group['value']);
+			$group['values'] = $values;
+			$out[]           = $group;
+		}
+
+		return $out;
+	}//end withCalculated()
+
+	/**
+	 * A group's values by column key: those of a multi-metric answer, or its one value under the first column's key.
+	 *
+	 * @param array<string, mixed> $group    The runner's group.
+	 * @param string               $firstKey The first plain column's key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function valuesOf(array $group, string $firstKey): array {
+		if (is_array($group['values'] ?? null) === true) {
+			return $group['values'];
+		}
+
+		return [$firstKey => ($group['value'] ?? null)];
+	}//end valuesOf()
+
+	/**
+	 * The grouped run an expression's aggregations go through: the source filter narrowed by the aggregation's own condition.
+	 *
+	 * @param array<string, mixed> $filter The period-narrowed source filter.
+	 *
+	 * @return Closure `fn(string $metric, ?string $field, array $extra, string $groupBy): array`, the run's groups.
+	 */
+	private function groupedRun(array $filter): Closure {
+		return fn (string $metric, ?string $field, array $extra, string $groupBy): array => (array)((($this->run)(
+			AggregationQuery::grouped(metric: $metric, field: $field, filter: array_merge($filter, $extra), groupBy: ['field' => $groupBy])
+		))['groups'] ?? []);
+	}//end groupedRun()
+
+	/**
+	 * The SUMPRODUCT per group, narrowed like the other aggregations; null when no per-object reader is wired.
+	 *
+	 * @param array<string, mixed> $filter The period-narrowed source filter.
+	 *
+	 * @return Closure|null `fn(array $factors, array $extra, string $groupBy): array<string, float>`
+	 */
+	private function groupedProducts(array $filter): ?Closure {
+		if ($this->products === null) {
+			return null;
+		}
+
+		$products = $this->products;
+
+		return static fn (array $factors, array $extra, string $groupBy): array => $products($factors, array_merge($filter, $extra), $groupBy);
+	}//end groupedProducts()
 
 	/**
 	 * The query layout: grouped by the section's field, with every metric when there is more than one.
