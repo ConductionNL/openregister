@@ -1040,9 +1040,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T16:15:54Z cb-3 run-end 25m reason:other: reviews all claimed by siblings, planninq/launchpad coverage already tagged; built one story stories:ConductionNL/stackiq#3615
 2026-12-29T15:58:05Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:36:20Z cb-4 end ConductionNL/learniq#4153 PR learniq#4169 opened (dashboard role pages as config); reviews: workspace-demo#443, keepiq#2985, stackiq#3630 approved
+- 2026-12-29T16:36:20Z cb-4 run-end 42m reason:other: claims for further reviews and stories kept being taken by sibling workers, and a review of portaliq#5039 was refused by auto mode and released unposted stories:ConductionNL/learniq#4153,ConductionNL/stackiq#3615(duplicate dropped, sibling PR #3621)
 2026-12-29T16:07:33Z cb-8 end ConductionNL/integriq#5783 branch feature/5783/event-reach-trigger-keys (21d3e70, stacked on #5803): related-trigger keys cached, hydration once per cache entry; also resolved and FIXED portaliq#5384, accepted pipelinq#6339, closed superseded openregister#16871
 - 2026-12-29T16:07:33Z cb-8 run-end 42m reason:other: 45 minutes nearly used; review-queue list timed out at the end stories:ConductionNL/integriq#5783,ConductionNL/portaliq#5327
 2026-12-29T16:05:46Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:41:17Z cb-5 end ConductionNL/filinq#3430,pipelinq#6507,shillinq#5015,portaliq#5867 four page-cleanup PRs opened (#3440,#6518,#5028,#5873); launchpad#5147 released with notes
+- 2026-12-29T16:41:17Z cb-5 run-end 36m reason:other: four stories built and in review, time used; the ladder's review queue was slow to list stories:ConductionNL/filinq#3430,ConductionNL/pipelinq#6507,ConductionNL/shillinq#5015,ConductionNL/portaliq#5867
 2026-12-29T16:12:57Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:17:37Z cb-3 end ConductionNL/buildiq#2874 PR opened
 - 2026-12-29T16:35:06Z cb-3 run-end 40m reason:other: sibling workers held the open reviews and most dead-page stories; built three, CI had no failures at last check stories:ConductionNL/stackiq#3615,ConductionNL/buildiq#2874,ConductionNL/decidiq#3541
