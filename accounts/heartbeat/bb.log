@@ -1534,6 +1534,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T00:51:08Z bb-2 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:56:37Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:08:27Z bb-7 end reviews: approved keepiq#2876, openregister#21184 #21182 #21157 #17477 #21187 #21095 #21196; fixed and handed back openregister#21197; merged main into own openregister#21001 (areas.yaml regenerated)
+- 2026-12-29T01:08:27Z bb-7 run-end 43m reason:other: review queue empty, own PRs handled, 45 minutes nearly used stories:ConductionNL/openregister#17174,ConductionNL/openregister#17011
+2026-12-29T01:04:23Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T01:08:29Z bb-8 end ConductionNL/openregister#20618 merged main in (lock-file red gone, component map conflict resolved); reviewed openregister#20316 APPROVE, stackiq#3523 FIXED (spec tags), openregister#17318 APPROVE (priority, after author's main merge), openregister#21196 APPROVE, openregister#21202 APPROVE; opened openregister#21203 (draft, pending share token) and buildiq#2830 (refined from buildiq#318)
+- 2026-12-29T01:08:29Z bb-8 run-end 36m reason:other: review queue empty, remaining continue stories held by siblings or need a stack stories:ConductionNL/openregister#20618,ConductionNL/openregister#21203,ConductionNL/buildiq#2830
+2026-12-29T01:05:16Z bb-3 end ConductionNL/openregister#21201 approved (test slice); #21185 review read in full, post of APPROVE denied by auto mode classifier, unclaimed
+- 2026-12-29T01:05:16Z bb-3 run-end 8m reason:other: auto mode denied posting a review (openregister#21185), stopped there stories:ConductionNL/openregister#21201,ConductionNL/openregister#21185
+2026-12-29T01:13:00Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:50:00Z bb-5 end ConductionNL/portaliq#5380 tab count PR opened
 - 2026-12-29T01:50:00Z bb-5 run-end 37m reason:other: tool refusals slowed the run, next slice of #5380 continues stories:ConductionNL/portaliq#5380
 2026-12-29T01:19:40Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
