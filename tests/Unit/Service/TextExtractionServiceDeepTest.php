@@ -862,6 +862,23 @@ class TextExtractionServiceDeepTest extends TestCase {
 		$this->service->extractObject(999);
 	}//end testExtractObjectDeletedObject()
 
+	/**
+	 * A queued entry with a uuid is looked up by that uuid, once, so an object that shares its numeric id
+	 * with an object in another table is found in its own table.
+	 *
+	 * @spec openspec/changes/text-extraction-queue-by-uuid/specs/event-driven-architecture/spec.md
+	 *
+	 * @return void
+	 */
+	public function testExtractObjectLooksTheObjectUpByItsUuid(): void {
+		$this->objectMapper->expects($this->once())
+			->method('find')
+			->with('uuid-in-table-b')
+			->willThrowException(new DoesNotExistException('not found'));
+
+		$this->service->extractObject('uuid-in-table-b');
+	}//end testExtractObjectLooksTheObjectUpByItsUuid()
+
 	// =========================================================================
 	// getStats
 	// =========================================================================

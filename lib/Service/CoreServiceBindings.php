@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\RemoteRecipientDenialInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNoteAsRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue;
@@ -160,6 +161,7 @@ use OCA\OpenRegister\Service\Object\ObjectNameWriterInterface;
 use OCA\OpenRegister\Service\Object\ObjectReadAccess;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface as CoreObjectReadAccessInterface;
+use OCA\OpenRegister\Service\Object\ObjectNoteAsRights;
 use OCA\OpenRegister\Service\Object\ObjectUpdateRights;
 use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillService;
@@ -491,6 +493,8 @@ final class CoreServiceBindings {
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
 		ShareGrantorInterface::class => ShareGrantor::class,
+		// What the sweep job and the user-removal listener ask of the sharer views.
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface::class => \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
 		// What federation (FederationShareService) asks of the share checks (Y52).
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class
@@ -544,6 +548,7 @@ final class CoreServiceBindings {
 		CoreObjectReadAccessInterface::class => ObjectReadAccess::class,
 		ObjectReadCheckInterface::class => ObjectReadAccess::class,
 		ObjectUpdateRightsInterface::class => ObjectUpdateRights::class,
+		ObjectNoteAsRightsInterface::class => ObjectNoteAsRights::class,
 		CalculationRecomputeQueueInterface::class => CalculationRecomputeQueue::class,
 		ObjectReadersInterface::class => PermissionHandler::class,
 		ObjectSlugBackfillServiceInterface::class => ObjectSlugBackfillService::class,
@@ -711,6 +716,7 @@ final class CoreServiceBindings {
 		ConceptRepositoryInterface::class => ConceptRepository::class,
 		ConceptShapeGuardInterface::class => ConceptShapeGuard::class,
 		VocabularyDeclarationResolverInterface::class => VocabularyDeclarationResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\VocabularyLabelsInterface::class => \OCA\OpenRegister\Service\Vocabulary\VocabularyLabels::class,
 		PlaceholderResolverInterface::class => PlaceholderResolver::class,
 		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
 		PropertySearchProfileInterface::class => PropertySearchProfile::class,

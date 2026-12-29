@@ -37,7 +37,8 @@ use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
  * Merges the fresh mapping three-way against the baseline and the current
  * properties, keeps excluded properties out unless the request adds them,
  * refuses unconfirmed conflicts (409 conflicts_unresolved), a confirmed or
- * kept name that is no conflict (422 unknown_conflict) and an
+ * kept name that is no conflict (422 unknown_conflict), a name both
+ * confirmed and kept (422 conflicting_decision) and an
  * unacknowledged breaking merge (409 breaking_change), and writes through
  * the schema update gate. A relink points the schema at another reference
  * of the same provider: every current property stays and the baseline is
@@ -132,6 +133,11 @@ class SourceReimport {
 	 * @return array{status: int, body: array<string, mixed>}|null
 	 */
 	private function unwrittenAnswer(Schema $schema, array $merge): ?array {
+		$both = $this->conflictingDecisions(request: $merge['request']);
+		if ($both !== []) {
+			return $this->conflictingDecision(names: $both);
+		}
+
 		if ($this->refusesUnknown(merge: $merge) === true) {
 			return $this->unknownConflicts(unknown: $merge['unknown']);
 		}
@@ -142,6 +148,40 @@ class SourceReimport {
 
 		return null;
 	}//end unwrittenAnswer()
+
+	/**
+	 * The names an applied update both takes from the source and keeps local.
+	 *
+	 * The merge checks the confirmed names first, so without this refusal a
+	 * name in both lists would silently take the source over the local definition.
+	 *
+	 * @param ReimportRequest $request The request.
+	 *
+	 * @return list<string> The names in both lists; empty when there are none or nothing is applied.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	private function conflictingDecisions(ReimportRequest $request): array {
+		if ($request->apply === false || $request->relink !== '') {
+			return [];
+		}
+
+		return array_values(array_intersect($request->resolvedConflicts, $request->keptConflicts));
+	}//end conflictingDecisions()
+
+	/**
+	 * The refusal of names that are both taken from the source and kept local.
+	 *
+	 * @param list<string> $names The names.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	private function conflictingDecision(array $names): array {
+		$message = 'Take these properties from the source or keep them local, not both: '.implode(', ', $names).'.';
+		return ['status' => 422, 'body' => ['error' => 'conflicting_decision', 'message' => $message, 'detail' => ['conflicting' => $names]]];
+	}//end conflictingDecision()
 
 	/**
 	 * Whether an applied update names a confirmed or kept conflict that does not exist.

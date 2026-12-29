@@ -51,6 +51,13 @@ class ObjectTextExtractionChunkJobTest extends TestCase {
 	private array $extracted = [];
 
 	/**
+	 * The object uuids the extraction service was asked for, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $extractedByUuid = [];
+
+	/**
 	 * A job whose extraction service records each id and throws for the ids in $failing.
 	 *
 	 * @param string               $objectManagement The objectManagement app config (JSON).
@@ -67,7 +74,12 @@ class ObjectTextExtractionChunkJobTest extends TestCase {
 
 		$extractor = $this->createMock(TextExtractionServiceInterface::class);
 		$extractor->method('extractObject')->willReturnCallback(
-			function (int $objectId, bool $forceReExtract = false) use ($failing): void {
+			function (int|string $objectId, bool $forceReExtract = false) use ($failing): void {
+				if (is_string($objectId) === true) {
+					$this->extractedByUuid[] = $objectId;
+					return;
+				}
+
 				$this->extracted[] = $objectId;
 				if (in_array($objectId, $failing, true) === true) {
 					throw new RuntimeException('extraction failed');
@@ -131,6 +143,33 @@ class ObjectTextExtractionChunkJobTest extends TestCase {
 
 		$this->assertSame([1, 2, 3], $this->extracted);
 	}//end testAFailureOnOneObjectDoesNotStopTheChunk()
+
+	/**
+	 * Entries that carry a uuid are read by it, so two objects sharing numeric id 42 in different tables are each read.
+	 *
+	 * @return void
+	 */
+	public function testEntriesWithAUuidAreReadByTheirUuid(): void {
+		$this->runJob(
+			job: $this->job(),
+			entries: [['id' => 42, 'uuid' => 'uuid-in-table-a'], ['id' => 42, 'uuid' => 'uuid-in-table-b']]
+		);
+
+		$this->assertSame(['uuid-in-table-a', 'uuid-in-table-b'], $this->extractedByUuid);
+		$this->assertSame([], $this->extracted);
+	}//end testEntriesWithAUuidAreReadByTheirUuid()
+
+	/**
+	 * An entry queued before the uuid was carried has only its id, and is read by that id as before.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryWithOnlyAnIdIsReadByItsId(): void {
+		$this->runJob(job: $this->job(), entries: [['id' => 7], ['id' => 8, 'uuid' => 'uuid-8']]);
+
+		$this->assertSame([7], $this->extracted);
+		$this->assertSame(['uuid-8'], $this->extractedByUuid);
+	}//end testAnEntryWithOnlyAnIdIsReadByItsId()
 
 	/**
 	 * An entry without a usable id is skipped.
