@@ -1002,3 +1002,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T14:20:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:30:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:13:28Z cb-1 end openregister#21636,versioniq#1510,learniq#4139,hermiq#2912,openregister#21651,stackiq#3614,openregister#21650 approved; humaniq#2056 FIXED (audit window class name) and handed back
+- 2026-12-29T15:13:28Z cb-1 run-end 42m reason:other: review queue worked down; remaining PRs were claimed or already reviewed by siblings, and the one assigned story (humaniq#2046) is held by cb-8 stories:humaniq#2056
