@@ -787,3 +787,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T04:20:02Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:27:37Z cb-4 end ConductionNL/versioniq#1207 5 coverage slices (PRs 1452-1456); approved versioniq#1451, keepiq#2897, learniq#4046, portaliq#4972; pipelinq#5694 review handed back unposted (auto mode refused it)
 - 2026-12-29T04:27:37Z cb-4 run-end 36m reason:other: ladder worked, safety check refused one review post stories:ConductionNL/versioniq#1207
+- 2026-12-29T04:31Z cb-3 end ConductionNL/openregister#16984 PR #21313 LockHandler slice; reviewed versioniq#1449, openregister#21289
+- 2026-12-29T04:31Z cb-3 run-end 40m reason:other: review queue emptied by siblings, one refactoring slice done, no time for the next stories:ConductionNL/openregister#16984
