@@ -2002,3 +2002,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T09:42:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:51:11Z rc-7 end ConductionNL/buildiq#2764 promotion approved after reading its 27 direct commits; integriq#5785 conflict with main resolved; openregister#20360 four slice PRs (#21460 #21461 #21463 #21464)
 - 2026-12-29T09:51:11Z rc-7 run-end 42m reason:other: 45-minute window used; review queue fully claimed by siblings stories:ConductionNL/buildiq#2764,ConductionNL/integriq#5633,ConductionNL/integriq#5634,ConductionNL/openregister#20360
+2026-12-29T09:55:35Z rc-8 end reviews: approved launchpad#5123, humaniq#1944 (promotion, 2 no-PR commits), integriq#5831, stackiq#3596, thematiq#4082; claim locks taken by git push because the proxy refuses claimlock contents-API writes (hydra#986)
+- 2026-12-29T09:55:35Z rc-8 run-end 40m reason:other: review queue empty of unheld PRs; account story openregister#21409 is being pushed by a sibling rc worker stories:none
