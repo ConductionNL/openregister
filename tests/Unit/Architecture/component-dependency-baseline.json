@@ -164,6 +164,7 @@
   "lib/AppInfo/Application.php -> lib/Service/WritePhase.php",
   "lib/BackgroundJob/BlobMigrationRun.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/ExternalGrantLapseJob.php -> lib/Service/Rbac/RbacChecks.php",
+  "lib/BackgroundJob/Support/AutoTransitionServices.php -> lib/BackgroundJob/Support/AutoTransitionActorCheck.php",
   "lib/BackgroundJob/Support/LogCleanUpTrails.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/LeafRegistryInterface.php",
