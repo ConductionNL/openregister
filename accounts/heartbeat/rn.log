@@ -1628,3 +1628,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T18:34:18Z rn-8 run-end 43m reason:other: 45-minute budget used, story continues next run stories:ConductionNL/nextcloud-vue#3768
 - 2026-12-29T18:35:05Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:12:09Z rn-1 end reviews: launchpad#5178, keepiq#3002, openregister#21771, keepiq#3001, openregister#21769, openregister#21775 approved; decidiq#3238 and openregister#21587 claimed, no free slice, released with comments
+- 2026-12-29T19:12:09Z rn-1 run-end 37m reason:other: six reviews posted; review claims and cleanup slices mostly taken by siblings stories:ConductionNL/decidiq#3238,ConductionNL/openregister#21587
