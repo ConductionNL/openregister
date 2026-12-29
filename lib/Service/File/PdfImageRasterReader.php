@@ -90,7 +90,7 @@ final class PdfImageRasterReader {
 			$samples = $image->get_stream(false);
 		}
 
-		if (self::fitsSize(samples: $samples, size: $size) === false) {
+		if (is_string($samples) === false || self::fitsSize(samples: $samples, size: $size) === false) {
 			throw new PdfImageUnreadableException(
 				reason: sprintf('the image\'s encoding %s cannot be burned.', $this->named(filters: $filters))
 			);

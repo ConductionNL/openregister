@@ -302,7 +302,12 @@ use OCA\OpenRegister\Service\SystemOperationContext;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface, ObjectRowStoreInterface, LinkedObjectRowsInterface {
+class MagicMapper extends AbstractObjectMapper implements
+	MagicMapperInterface,
+	ObjectReaderInterface,
+	ObjectRowStoreInterface,
+	LinkedObjectRowsInterface
+{
 	use MagicColumnNameTrait;
 
 	/**
@@ -6348,8 +6353,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$prefix = 't.' . self::METADATA_PREFIX;
 
 		return [
-			$prefix . 'id' => $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
-			$prefix . 'uuid' => $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
+			$prefix . 'id' => (string) $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
+			$prefix . 'uuid' => (string) $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
 		];
 	}//end identifierKeyParams()
 
@@ -11089,7 +11094,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		$entity->setObject(array_merge(($entity->getObject() ?? []), $item['modified']));
+		$entity->setObject(array_merge($entity->getObject(), $item['modified']));
 		if ($this->softDeleteSingleFullRow(entity: $entity) === true) {
 			return [['entity' => $entity, 'old' => $item['old']]];
 		}
@@ -14982,8 +14987,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param RegisterSchema $table  Its register and schema.
 	 *
 	 * @return ObjectEntity The deleted entity.
+	 *
+	 * @throws Exception If the entity is no object.
 	 */
 	private function timedDelete(Entity $entity, RegisterSchema $table): ObjectEntity {
+		if ($entity instanceof ObjectEntity === false) {
+			throw new Exception('Entity must be an instance of ObjectEntity');
+		}
+
 		return $this->timedQuery(
 			operation: 'delete',
 			run: fn () => $this->deleteObjectIn(
@@ -17076,7 +17087,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $request The search request: queries and flags
 	 * @param array $scope   The search scope
 	 *
-	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither
+	 *     a relation nor a term.
 	 */
 	private function unscopedAnswer(array $request, array $scope): ?array {
 		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {
