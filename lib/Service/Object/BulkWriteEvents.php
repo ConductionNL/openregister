@@ -173,7 +173,12 @@ final class BulkWriteEvents {
 	}//end withSelf()
 
 	/**
-	 * The object the event carries: the stored one with the row's data, or a new one.
+	 * The object the event carries: the stored one with the row's data merged in, or a new one.
+	 *
+	 * A bulk update keeps every property its row leaves out, so the pre-save
+	 * event judges the stored object with the row merged in, not the row alone.
+	 * A row that only rewrites one field of an object under a lifecycle would
+	 * otherwise read as clearing its state and be refused.
 	 *
 	 * @param array            $row The row.
 	 * @param BulkSafeguardRun $run The safeguard pass.
@@ -188,6 +193,10 @@ final class BulkWriteEvents {
 
 		$business = $row;
 		unset($business['@self']);
+		if ($run->rowExisting !== null) {
+			$business = array_merge($run->rowExisting->getObject(), $business);
+		}
+
 		$entity->setObject($business);
 		$entity->setUuid((string)$run->rowUuid);
 		$entity->setSchema((string)$run->rowSchema?->getId());

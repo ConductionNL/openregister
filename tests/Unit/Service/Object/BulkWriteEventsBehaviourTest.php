@@ -193,6 +193,37 @@ class BulkWriteEventsBehaviourTest extends TestCase {
 	}//end testAnExistingRowFiresUpdatingOnACopy()
 
 	/**
+	 * A row that carries some fields of a stored object is judged merged into it: what the row leaves out stays.
+	 *
+	 * @return void
+	 */
+	public function testAPartialRowIsJudgedMergedIntoTheStoredObject(): void {
+		$existing = new ObjectEntity();
+		$existing->setObject(['title' => 'Kept', 'status' => 'active', 'members' => ['anna']]);
+		$run = new BulkSafeguardRun(null);
+		$run->rowUuid = 'u-10';
+		$run->rowExisting = $existing;
+		$run->rowSchema = $this->schema();
+		$seen = null;
+		$events = $this->events(
+			listener: function (Event $event) use (&$seen): void {
+				$seen = array_diff_key($event->getNewObject()->getObject(), ['id' => true]);
+			}
+		);
+
+		[$row, $denial] = $events->screen(['members' => ['anna', 'bob']], $run);
+
+		$this->assertSame(['title' => 'Kept', 'status' => 'active', 'members' => ['anna', 'bob']], $seen);
+		$this->assertSame(['title' => 'Kept', 'status' => 'active', 'members' => ['anna', 'bob']], array_diff_key($row, ['id' => true]));
+		$this->assertNull($denial);
+		$this->assertSame(
+			['title' => 'Kept', 'status' => 'active', 'members' => ['anna']],
+			array_diff_key($existing->getObject(), ['id' => true]),
+			'the stored object is not changed'
+		);
+	}//end testAPartialRowIsJudgedMergedIntoTheStoredObject()
+
+	/**
 	 * A stopped event returns the row untouched with the listener's message, or the default denial for the action.
 	 *
 	 * @return void
