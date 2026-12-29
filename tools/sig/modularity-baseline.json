@@ -1321,15 +1321,15 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 516,
-  "Configuration": 121,
-  "Core": 16904,
+  "Compliance": 517,
+  "Configuration": 122,
+  "Core": 16767,
   "Files": 264,
-  "Integrations": 2031,
+  "Integrations": 2032,
   "Kernel": 14253,
   "Notifications": 578,
   "Platform": 0,
-  "Processes": 364,
+  "Processes": 365,
   "Search": 181
  },
  "kernel_files": [
@@ -2140,6 +2140,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17117,
- "total_loc": 607242,
+ "total_loc": 608822,
  "violation_degree": 0.0018
 }

@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Db\DbWiring;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\File\CreateFileHandler;
@@ -42,7 +42,7 @@ final class CreateFileObjectReaderPortTest extends TestCase {
 		$this->assertTrue(is_subclass_of(MagicMapper::class, ObjectReaderInterface::class));
 		$this->assertStringContainsString(
 			'ObjectReaderInterface::class => MagicMapper::class',
-			(string)file_get_contents((new ReflectionClass(DbRegistrar::class))->getFileName())
+			(string)file_get_contents((new ReflectionClass(DbWiring::class))->getFileName())
 		);
 	}
 
