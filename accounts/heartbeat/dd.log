@@ -2769,3 +2769,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T19:03:26Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:14:29Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:21:14Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:04:57Z dd-2 end ConductionNL/openregister#17037 two coverage slices into feature/test-coverage: #21789 ObjectChangeFlowNodes, #21791 BulkSaveOutcomes; accepted handed-back #19667; #16968 measured at 6 references against the order, all covered by approved PRs #21657 and #21012
+- 2026-12-29T20:04:57Z dd-2 run-end 42m reason:other: untested-class slices with logic all taken, review queue empty at last read, state fetch hung stories:ConductionNL/openregister#17037,ConductionNL/openregister#16968
