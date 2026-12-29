@@ -1714,3 +1714,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T09:02:10Z bb-6 end ConductionNL/larpinq#1453 PaymentLeafTest slice, PR 1652
 - 2026-12-29T09:02:10Z bb-6 run-end 50m reason:other: review and slice locks were all held by siblings, state clone was stale until re-cloned; one coverage slice built stories:ConductionNL/larpinq#1453
 2026-12-29T09:05:17Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:14:05Z bb-7 end ConductionNL/humaniq#1748 slice Vocabulary test up as humaniq#2039; second slice (PatternDayEquivalents) not started, slice lock lost every push race
+- 2026-12-29T09:14:05Z bb-7 run-end 50m reason:other: review queue fully claimed by siblings, slice lock push contention on the state branch stories:ConductionNL/humaniq#1748
+2026-12-29T09:20:06Z bb-3 end ConductionNL/pipelinq#6465 relabelled status:in-review (built by #6468); no claim possible: the proxy refuses the contents-API write bin/claimlock.py uses (403), so every review, story and slice claim read as lost
+- 2026-12-29T09:20:06Z bb-3 run-end 20m reason:error: claimlock contents-API write refused by proxy (403), no claim could be taken stories:ConductionNL/pipelinq#6465
+- 2026-12-29T09:19:26Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:21:04Z bb-8 end ConductionNL/openregister#17037 reviews: opencatalogi#4052 learniq#4073 learniq#4076 openregister#21431 #21430 #21440 hermiq#2989 approved, openregister#21432 fixed (architecture test); coverage slice SharerViewMount as openregister#21452 (slice lock release lost the push race, expires by itself)
+- 2026-12-29T09:21:04Z bb-8 run-end 49m reason:story-done-next-taken stories:ConductionNL/openregister#17037
