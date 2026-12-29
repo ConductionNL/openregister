@@ -1239,3 +1239,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T09:14:08Z cc-3 end ConductionNL/learniq#3614 slice ConflictScan test PR #4080
 - 2026-12-29T09:24:56Z cc-3 run-end 35m reason:other: review claims lost to siblings every time; hermiq#2911 approved, six learniq coverage slice PRs (#4080-#4086) stories:ConductionNL/learniq#3614
 - 2026-12-29T09:23:18Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T09:32:44Z cc-7 run-end 18m reason:error: claimlock contents-API writes refused by proxy (403), every claim reads as lost; reported on hydra#986 stories:none
+2026-12-29T09:29:52Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
