@@ -2532,3 +2532,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:19:35Z cb-1 end ConductionNL/launchpad#4672 7 coverage slices (PRs 5162,5165-5168,5170,5173), accepted shillinq#4775, approved openregister#21732
 - 2026-12-29T18:19:35Z cb-1 run-end 47m reason:other: time used, ladder reached coverage stream stories:ConductionNL/launchpad#4672
+2026-12-29T18:38:04Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:48:01Z cb-1 end ConductionNL/learniq#4154 Compliance slice PR learniq#4195; reviewed learniq#4192 (APPROVE); fixed shillinq#4775 gate 108
+- 2026-12-29T18:48:01Z cb-1 run-end 55m reason:story-done-next-taken stories:ConductionNL/learniq#4154
