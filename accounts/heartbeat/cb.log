@@ -928,3 +928,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T11:23:32Z cb-1 end ConductionNL/keepiq#2723 merged main in, fixed PHPUnit 13 conflicts; approved 11 reviews (keepiq#2921,#2922; portaliq#5819; thematiq#4085; pipelinq#6474; buildiq#2852; openregister#21511,#21510,#21512; stackiq#3598); shillinq#4961 unclaimed after a refused post
 - 2026-12-29T11:23:32Z cb-1 run-end 46m reason:other: review queue empty or held by siblings stories:ConductionNL/keepiq#2723
 2026-12-29T11:26:03Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:28:50Z cb-3 end ConductionNL/shillinq#4224 urencriterium guard reads humaniq by setting (PR 4961); opencatalogi#3895 slice PR 4116; reviewed keepiq#2931 (approve)
+- 2026-12-29T11:28:50Z cb-3 run-end 37m reason:other: queue contention (claims timed out, slices held by siblings), time used on one story, one coverage slice and one review stories:ConductionNL/shillinq#4224,ConductionNL/opencatalogi#3895
