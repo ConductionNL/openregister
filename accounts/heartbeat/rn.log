@@ -1565,3 +1565,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T15:24:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:01:51Z rn-8 end ConductionNL/hydra#971 pins bumped in Nextcloud-base#242, awaiting a human merge and the live check; reviewed shillinq#5018, thematiq#4070, openregister#21204, learniq#4166, launchpad#5151, portaliq#5373 (all approved); pipelinq#6002 review in progress (claim kept)
 - 2026-12-29T16:01:51Z rn-8 run-end 41m reason:other: 45-minute window nearly used, review in progress stories:ConductionNL/hydra#971
+2026-12-29T16:09:35Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
