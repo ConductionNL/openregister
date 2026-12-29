@@ -41,6 +41,7 @@ final class ShaclResult {
 	 * @param string                     $severity  The result severity IRI.
 	 * @param array<string, mixed>|null  $path      The compiled result path, when the shape has one.
 	 * @param array<string, string>|null $value     The offending value node, when there is one.
+	 * @param list<array<string, string>> $messages  The shape's sh:message literals, before substitution.
 	 */
 	public function __construct(
 		public readonly array $focusNode,
@@ -49,6 +50,7 @@ final class ShaclResult {
 		public readonly string $severity,
 		public readonly ?array $path=null,
 		public readonly ?array $value=null,
+		public readonly array $messages=[],
 	) {
 	}//end __construct()
 }//end class

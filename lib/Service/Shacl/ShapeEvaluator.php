@@ -191,6 +191,7 @@ final class ShapeEvaluator {
 			severity: $shape['targets']['severity'],
 			path: $path,
 			value: $value?->toRdfPhp(),
+			messages: ($shape['messages'] ?? []),
 		);
 	}//end result()
 

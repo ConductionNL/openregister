@@ -90,6 +90,34 @@ final class ShaclReport {
 	}//end omitted()
 
 	/**
+	 * One entry per listed result in the shape of the JSON Schema validation errors (REQ-SHV-007).
+	 *
+	 * @param string $language The request language.
+	 *
+	 * @return list<array{property: string|null, keyword: string, message: string, severity: string, errors: array<string, mixed>}>
+	 */
+	public function toErrorEntries(string $language): array {
+		$messages = new ResultMessage();
+		$entries  = [];
+		foreach ($this->listed as $result) {
+			$entries[] = [
+				'property' => $messages->property(result: $result),
+				'keyword'  => $messages->keyword(component: $result->component),
+				'message'  => $messages->forLanguage(result: $result, language: $language),
+				'severity' => strtolower(substr($result->severity, (strrpos($result->severity, '#') + 1))),
+				'errors'   => [
+					'shape'      => $result->shape,
+					'focusNode'  => $result->focusNode['value'] ?? null,
+					'value'      => $result->value,
+					'constraint' => $result->component,
+				],
+			];
+		}
+
+		return $entries;
+	}//end toErrorEntries()
+
+	/**
 	 * The report in Turtle.
 	 *
 	 * @return string

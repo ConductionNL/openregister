@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
+use EasyRdf\Literal;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Service\Shacl\Constraint\ClosedConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\QualifiedCountConstraint;
@@ -229,6 +230,12 @@ final class ShapeCompiler {
 			'path'        => $compiled,
 			'constraints' => $this->registry->declaredBy(shapes: $shapes, shape: $shape),
 			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
+			'messages'    => array_values(
+				array_map(
+					static fn (Literal $message): array => $message->toRdfPhp(),
+					array_filter($shapes->all($shape->getUri(), '<'.self::SH.'message>'), static fn ($node): bool => $node instanceof Literal)
+				)
+			),
 		];
 	}//end shape()
 

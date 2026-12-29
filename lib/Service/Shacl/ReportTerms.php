@@ -83,6 +83,10 @@ final class ReportTerms {
 				$graph->add($entry, self::SH.'resultPath', $this->path(graph: $graph, path: $result->path));
 			}
 
+			foreach ((new ResultMessage())->all(result: $result) as $message) {
+				$graph->add($entry, self::SH.'resultMessage', $this->term(graph: $graph, term: $message));
+			}
+
 			if ($result->value !== null) {
 				$graph->add($entry, self::SH.'value', $this->term(graph: $graph, term: $result->value));
 			}

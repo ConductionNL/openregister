@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 
 use EasyRdf\Graph;
 use OCA\OpenRegister\Service\Shacl\ReportTerms;
+use OCA\OpenRegister\Service\Shacl\ResultMessage;
 use OCA\OpenRegister\Service\Shacl\ShaclReport;
 use OCA\OpenRegister\Service\Shacl\ShaclResult;
 use OCA\OpenRegister\Service\Shacl\ShapeCompiler;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ShaclReport::class)]
 #[CoversClass(ReportTerms::class)]
+#[CoversClass(ResultMessage::class)]
 #[UsesClass(ShaclResult::class)]
 #[UsesClass(ShapeCompiler::class)]
 #[UsesClass(ShapeEvaluator::class)]
@@ -42,7 +44,7 @@ final class ShaclReportTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
 
 	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ggm: <http://example.org/ggm#> .\n"
-		."@prefix obj: <http://example.org/objects/> .\n";
+		."@prefix obj: <http://example.org/objects/> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n";
 
 	/**
 	 * Validate data against shapes.
@@ -151,4 +153,79 @@ final class ShaclReportTest extends TestCase {
 		$this->assertSame(5000, ShaclReport::RESULT_CAP);
 		$this->assertSame(0, (new ShaclReport(results: array_fill(0, 10, $result)))->omitted());
 	}//end testResultsCap()
+
+	/**
+	 * A Dutch sh:message with a placeholder is picked for nl and filled in as plain text.
+	 *
+	 * @return void
+	 */
+	public function testMessageLanguageAndPlaceholders(): void {
+		$report = $this->report(
+			'ggm:S a sh:NodeShape ; sh:targetClass ggm:Adres ; sh:property [ sh:path ggm:postcode ; sh:pattern "^[0-9]{4} ?[A-Z]{2}$" ; '
+			.'sh:message "Postcode {$value} heeft niet de vorm 1234 AB."@nl, "Postcode {$value} is not of the form 1234 AB."@en ] .',
+			'obj:a1 a ggm:Adres ; ggm:postcode "<b>x</b>" .'
+		);
+
+		$entries = $report->toErrorEntries(language: 'nl');
+		$this->assertCount(1, $entries);
+		$this->assertSame('Postcode <b>x</b> heeft niet de vorm 1234 AB.', $entries[0]['message']);
+		$this->assertSame('sh:pattern', $entries[0]['keyword']);
+		$this->assertSame('postcode', $entries[0]['property']);
+		$this->assertSame('violation', $entries[0]['severity']);
+		$this->assertSame('http://example.org/objects/a1', $entries[0]['errors']['focusNode']);
+
+		$this->assertSame('Postcode <b>x</b> is not of the form 1234 AB.', $report->toErrorEntries(language: 'en-GB')[0]['message']);
+		$this->assertSame('Postcode <b>x</b> heeft niet de vorm 1234 AB.', $report->toErrorEntries(language: 'de')[0]['message']);
+
+		$graph = new Graph();
+		$graph->parse($report->toTurtle(), 'turtle');
+		$result = $graph->allOfType(self::SH.'ValidationResult')[0]->getUri();
+		$this->assertCount(2, $graph->all($result, '<'.self::SH.'resultMessage>'));
+	}//end testMessageLanguageAndPlaceholders()
+
+	/**
+	 * Without sh:message the message is generated; a node result has no property; a nested focus node prefixes its pointer.
+	 *
+	 * @return void
+	 */
+	public function testGeneratedMessagesAndProperties(): void {
+		$report = $this->report(
+			'ggm:S a sh:NodeShape ; sh:targetClass ggm:Adres ; sh:severity sh:Warning ; sh:closed true ; '
+			.'sh:property [ sh:path ggm:huisnummer ; sh:minCount 1 ; sh:message "Nummer ontbreekt bij {?focusNode}" ] .',
+			'obj:a1 a ggm:Adres .'
+		);
+
+		$entries = $report->toErrorEntries(language: 'en');
+		$keywords = array_column($entries, 'keyword');
+		sort($keywords);
+		$this->assertSame(['sh:closed', 'sh:minCount'], $keywords);
+		foreach ($entries as $entry) {
+			if ($entry['keyword'] === 'sh:closed') {
+				$this->assertSame('type', $entry['property']);
+				$this->assertSame("Property 'type' does not satisfy sh:closed", $entry['message']);
+				$this->assertSame('warning', $entry['severity']);
+				continue;
+			}
+
+			$this->assertSame('Nummer ontbreekt bij http://example.org/objects/a1', $entry['message']);
+		}
+
+		$messages = new ResultMessage();
+		$nested   = new ShaclResult(
+			focusNode: ['type' => 'uri', 'value' => 'http://example.org/objects/a1#/adres'],
+			component: self::SH.'PatternConstraintComponent',
+			shape: '_:b1',
+			severity: self::SH.'Violation',
+			path: ['predicate' => 'http://example.org/ggm#postcode']
+		);
+		$this->assertSame('adres/postcode', $messages->property(result: $nested));
+		$node = new ShaclResult(
+			focusNode: ['type' => 'uri', 'value' => 'http://example.org/objects/a1'],
+			component: self::SH.'QualifiedMinCountConstraintComponent',
+			shape: '_:b1',
+			severity: self::SH.'Info'
+		);
+		$this->assertNull($messages->property(result: $node));
+		$this->assertSame('The object does not satisfy sh:qualifiedMinCount', $messages->forLanguage(result: $node, language: 'nl'));
+	}//end testGeneratedMessagesAndProperties()
 }//end class
