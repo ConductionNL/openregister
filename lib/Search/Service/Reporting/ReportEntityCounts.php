@@ -29,7 +29,10 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
 use OCA\OpenRegister\Db\WebhookLogMapper;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 
 /**
  * Answers a `total` section whose data source is `entities`: the number of registers, schemas,
@@ -47,7 +50,9 @@ class ReportEntityCounts {
 	 * @param SourceMapper       $sources       Lists the sources the reader may read.
 	 * @param ConfigurationMapper $configurations Lists the configurations the reader may read.
 	 * @param OrganisationMapper $organisations Lists the organisations the reader may read.
-	 * @param WebhookLogMapper   $webhookLogs   Counts the webhook logs.
+	 * @param WebhookLogMapper   $webhookLogs   Counts the webhook logs, for administrators only.
+	 * @param IUserSession       $userSession   Names the reader.
+	 * @param IGroupManager      $groups        Tells whether the reader is an administrator.
 	 */
 	public function __construct(
 		private readonly RegisterMapper $registers,
@@ -56,6 +61,8 @@ class ReportEntityCounts {
 		private readonly ConfigurationMapper $configurations,
 		private readonly OrganisationMapper $organisations,
 		private readonly WebhookLogMapper $webhookLogs,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groups,
 	) {
 	}//end __construct()
 
@@ -67,6 +74,8 @@ class ReportEntityCounts {
 	 * @return array{groups: array<int, array{key: string, value: int}>}
 	 *
 	 * @throws InvalidArgumentException When the section is not a total.
+	 *
+	 * @spec openspec/changes/report-entity-counts-source/specs/rapportage-bi-export/spec.md
 	 */
 	public function data(ReportSectionRun $run): array {
 		if ($run->type() !== 'total') {
@@ -91,9 +100,34 @@ class ReportEntityCounts {
 			'schema' => count($this->schemas->findAll()),
 			'source' => count($this->sources->findList(query: new ListQuery(limit: ListQuery::UNBOUNDED))),
 			'configuration' => count($this->configurations->findAll()),
-			'organisation' => count($this->organisations->findAll(limit: ListQuery::UNBOUNDED)),
-			'webhookLog' => $this->webhookLogs->countAll(),
+			'organisation' => count($this->organisations->findByUserId($this->userId())),
+			'webhookLog' => $this->adminOnlyWebhookLogs(),
 			default => throw new InvalidArgumentException(sprintf('Unknown entity kind: %s', $entity)),
 		};
 	}//end count()
+
+	/**
+	 * The reader's uid, empty when nobody is signed in.
+	 *
+	 * @return string
+	 */
+	private function userId(): string {
+		return (string)$this->userSession->getUser()?->getUID();
+	}//end userId()
+
+	/**
+	 * The webhook log count, which only an administrator may read.
+	 *
+	 * @return int
+	 *
+	 * @throws NotAuthorizedException When the reader is not an administrator.
+	 */
+	private function adminOnlyWebhookLogs(): int {
+		$uid = $this->userId();
+		if ($uid === '' || $this->groups->isAdmin($uid) === false) {
+			throw new NotAuthorizedException(message: 'Only an administrator may count webhook logs.');
+		}
+
+		return $this->webhookLogs->countAll();
+	}//end adminOnlyWebhookLogs()
 }//end class

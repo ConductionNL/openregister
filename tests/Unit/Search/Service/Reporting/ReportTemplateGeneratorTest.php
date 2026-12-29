@@ -545,4 +545,35 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
+
+	/**
+	 * @spec openspec/changes/report-entity-counts-source/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAnEntitiesTemplateIsCountedByTheEntityCounterNotTheObjectQuery(): void {
+		$template = ['name' => 'Overview', 'dataSource' => ['type' => 'entities'], 'sections' => [['type' => 'total', 'entity' => 'schema']]];
+		$objects = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$entities = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportEntityCounts::class);
+		$entities->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'Total', 'value' => 5]]]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format): array {
+				$this->assertSame([['key' => 'Total', 'value' => 5]], $content->resolvedWidgets[0]['data']['groups']);
+				return ['mime' => 'text/csv', 'filename' => 'overview.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator($objects, $render, entities: $entities))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/report-entity-counts-source/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAnEntitiesTemplateWithoutTheEntityCounterIsRefused(): void {
+		$template = ['dataSource' => ['type' => 'entities'], 'sections' => [['type' => 'total', 'entity' => 'schema']]];
+		$generator = new ReportTemplateGenerator($this->createMock(ReportSectionQuery::class), $this->createMock(ReportRenderService::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
 }

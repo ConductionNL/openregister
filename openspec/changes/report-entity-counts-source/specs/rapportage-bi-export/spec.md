@@ -20,4 +20,4 @@ A report template whose data source type is `entities` SHALL count, per `total` 
 
 - **GIVEN** a reader who may read only some organisations' entities
 - **WHEN** the template renders
-- **THEN** only the entities the reader may read are counted, because each kind is listed through its mapper, which applies the reader's rights
+- **THEN** only the entities the reader may read are counted, because registers, schemas, sources and configurations are listed through mappers that apply the reader's rights, organisations are the reader's own, and webhook logs are counted for an administrator only (anyone else is refused)

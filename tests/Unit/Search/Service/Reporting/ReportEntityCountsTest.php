@@ -35,6 +35,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportEntityCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +47,7 @@ use PHPUnit\Framework\TestCase;
  */
 class ReportEntityCountsTest extends TestCase {
 
-	private function counts(): ReportEntityCounts {
+	private function counts(bool $admin = true, string $uid = 'ann'): ReportEntityCounts {
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('findAll')->willReturn([1, 2, 3]);
 		$schemas = $this->createMock(SchemaMapper::class);
@@ -53,11 +57,18 @@ class ReportEntityCountsTest extends TestCase {
 		$configurations = $this->createMock(ConfigurationMapper::class);
 		$configurations->method('findAll')->willReturn([1]);
 		$organisations = $this->createMock(OrganisationMapper::class);
-		$organisations->method('findAll')->willReturn([1, 2, 3, 4]);
+		$organisations->method('findByUserId')->willReturnCallback(static fn (string $user): array => ($user === 'ann' ? [1, 2, 3, 4] : [1]));
 		$logs = $this->createMock(WebhookLogMapper::class);
 		$logs->method('countAll')->willReturn(42);
 
-		return new ReportEntityCounts($registers, $schemas, $sources, $configurations, $organisations, $logs);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($uid === '' ? null : $user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($admin);
+
+		return new ReportEntityCounts($registers, $schemas, $sources, $configurations, $organisations, $logs, $session, $groups);
 	}
 
 	private function sectionRun(string $entity, string $type = 'total'): ReportSectionRun {
@@ -102,5 +113,21 @@ class ReportEntityCountsTest extends TestCase {
 	public function testOnlyATotalCanCountEntities(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->counts()->data($this->sectionRun('schema', 'grouped'));
+	}
+
+	public function testOrganisationsAreCountedForTheReaderOnly(): void {
+		self::assertSame(4, $this->counts(true, 'ann')->data($this->sectionRun('organisation'))['groups'][0]['value']);
+		self::assertSame(1, $this->counts(false, 'bob')->data($this->sectionRun('organisation'))['groups'][0]['value']);
+	}
+
+	public function testWebhookLogsAreForAdministratorsOnly(): void {
+		foreach ([$this->counts(false, 'bob'), $this->counts(true, '')] as $counts) {
+			try {
+				$counts->data($this->sectionRun('webhookLog'));
+				self::fail('counted webhook logs for a non-administrator');
+			} catch (NotAuthorizedException $refused) {
+				self::assertStringContainsString('administrator', $refused->getMessage());
+			}
+		}
 	}
 }

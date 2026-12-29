@@ -44,7 +44,7 @@ final class ReportSectionSource {
 	public const ENTITIES = ['register', 'schema', 'source', 'configuration', 'organisation', 'webhookLog'];
 
 	/**
-	 * What the section counts: `objects` or `auditTrail`.
+	 * What the section counts: `objects`, `auditTrail` or `entities`.
 	 *
 	 * @var string
 	 */
