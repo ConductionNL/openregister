@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -43,14 +43,14 @@ final class DeletionDelegates {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSourceRegistry|null    $objectSourceRegistry Writable object-source provider registry.
+	 * @param ObjectSourceRegistryInterface|null    $objectSourceRegistry Writable object-source provider registry.
 	 * @param RegisterMapperInterface|null $registerMapper       Register mapper for register lookups.
 	 * @param IEventDispatcher|null        $eventDispatcher      Announces a delete, soft or permanent, to the object-event listeners.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly ?ObjectSourceRegistry $objectSourceRegistry=null,
+		public readonly ?ObjectSourceRegistryInterface $objectSourceRegistry=null,
 		public readonly ?RegisterMapperInterface $registerMapper=null,
 		public readonly ?IEventDispatcher $eventDispatcher=null,
 	) {

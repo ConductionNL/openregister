@@ -31,6 +31,8 @@ use GraphQL\Language\AST\OperationDefinitionNode;
 use GraphQL\Language\Parser;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
 use OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface;
+use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
+use OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 
 /**
@@ -91,11 +93,8 @@ class AdminQueryRunner implements AdminQueryRunnerInterface {
 		$this->assertReadOnly(query: $query);
 
 		return $this->graphql->executeBounded(
-			query: $query,
-			variables: $variables,
-			operationName: $operationName,
-			rowCap: self::ROW_CAP,
-			deadline: (microtime(true) + (float)self::DEADLINE_SECONDS)
+			request: new GraphQLRequest(query: $query, variables: $variables, operationName: $operationName),
+			bounded: new BoundedRun(rowCap: self::ROW_CAP, deadline: (microtime(true) + (float)self::DEADLINE_SECONDS))
 		);
 	}//end run()
 

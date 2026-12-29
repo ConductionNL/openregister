@@ -222,7 +222,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @var array|null List of consumer organisation UUIDs
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	protected ?array $sharedWith = null;
 
@@ -302,7 +302,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 * Sets up field types for all properties
 	 */
 	public function __construct() {
-		foreach (RegisterFieldTypes::TYPES as $fieldName => $type) {
+		foreach (RegisterFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -430,13 +430,21 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 			return $this->slug;
 		}
 
-		// An entity that was never saved has no id yet.
+		return $this->idLabel();
+	}//end __toString()
+
+	/**
+	 * The label of a register without a title or slug, by its id.
+	 *
+	 * @return string The label; an entity that was never saved has no id yet.
+	 */
+	private function idLabel(): string {
 		if (empty($this->id) === true) {
 			return 'Register #unknown';
 		}
 
 		return 'Register #' . $this->id;
-	}//end __toString()
+	}//end idLabel()
 
 	/**
 	 * The member list a configuration keeps its registers in, see ManagedByConfigurationTrait.

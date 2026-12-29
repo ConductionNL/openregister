@@ -38,13 +38,13 @@ final class SearchResultShaper {
 	/**
 	 * Constructor.
 	 *
-	 * @param RenderObject  $renderHandler The renderer that applies extends, field selection and property authorization.
+	 * @param RenderObjectInterface  $renderHandler The renderer that applies extends, field selection and property authorization.
 	 * @param IAppContainer $container     The container the schema mapper is taken from.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
-		private readonly RenderObject $renderHandler,
+		private readonly RenderObjectInterface $renderHandler,
 		private readonly IAppContainer $container,
 	) {
 	}//end __construct()

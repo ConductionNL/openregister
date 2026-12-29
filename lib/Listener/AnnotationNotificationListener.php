@@ -49,7 +49,7 @@ use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
@@ -114,6 +114,22 @@ class AnnotationNotificationListener implements IEventListener {
 			return;
 		}
 
+		if ($event instanceof ObjectNoteAddedEvent) {
+			$this->handleNoteAdded(event: $event);
+			return;
+		}
+
+		$this->handleWrite(event: $event);
+	}//end handle()
+
+	/**
+	 * Hand a created, updated or deleted object event to its trigger; any other event is ignored.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return void
+	 */
+	private function handleWrite(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent) {
 			$this->handleCreated(event: $event);
 			return;
@@ -124,15 +140,10 @@ class AnnotationNotificationListener implements IEventListener {
 			return;
 		}
 
-		if ($event instanceof ObjectNoteAddedEvent) {
-			$this->handleNoteAdded(event: $event);
-			return;
-		}
-
 		if ($event instanceof ObjectDeletedEvent) {
 			$this->handleDeleted(event: $event);
 		}
-	}//end handle()
+	}//end handleWrite()
 
 	/**
 	 * Dispatch the `deleted` trigger for a deleted object, always inline.

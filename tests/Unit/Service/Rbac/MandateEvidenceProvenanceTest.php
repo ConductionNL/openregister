@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -58,6 +59,24 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class MandateEvidenceProvenanceTest extends TestCase {
+
+	/**
+	 * A task about a subject object, in a register, or about a schema.
+	 *
+	 * @param string|null $objectUuid The subject object.
+	 * @param int|null    $registerId The register the subject lives in.
+	 * @param int|null    $schemaId   The schema.
+	 *
+	 * @return Task The task.
+	 */
+	private static function taskAbout(?string $objectUuid, ?int $registerId, ?int $schemaId): Task {
+		$task = new Task();
+		$task->setObjectUuid($objectUuid);
+		$task->setRegisterId($registerId);
+		$task->setSchemaId($schemaId);
+
+		return $task;
+	}//end taskAbout()
 
 	/**
 	 * The subject's uuid.
@@ -172,7 +191,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 			}
 		);
 
-		$evidence = $this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: '  ' . self::SUBJECT . ' ', registerId: 4, schemaId: 99);
+		$evidence = $this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: '  ' . self::SUBJECT . ' ', registerId: 4, schemaId: 99));
 
 		$this->assertSame(['verb' => 'decide', 'source' => 'schema', 'rule' => 'teamleider', 'until' => '2026-12-31'], $evidence);
 		$this->assertSame(['12'], $this->schemaLookups, 'the subject\'s schema wins over the one named');
@@ -192,9 +211,9 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 			['decide' => ['granted' => true, 'rule' => 'admin']]
 		);
 
-		$first = $this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: null, registerId: 4, schemaId: 12);
-		$second = $this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: '', registerId: null, schemaId: 12);
-		$third = $this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: null, registerId: null, schemaId: 12);
+		$first = $this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: null, registerId: 4, schemaId: 12));
+		$second = $this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: '', registerId: null, schemaId: 12));
+		$third = $this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: null, registerId: null, schemaId: 12));
 
 		$this->assertSame(['verb' => 'decide', 'source' => 'object', 'rule' => ['user' => 'chris'], 'until' => null], $first);
 		$this->assertNull($second['until']);
@@ -215,7 +234,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 
 		$this->assertSame(
 			['verb' => 'inspect', 'source' => MandateEvidence::SOURCE_CUSTOM, 'rule' => null, 'until' => null, 'app' => 'dossiq'],
-			$this->mandates()->evidence(verb: 'inspect', uid: 'chris', objectUuid: null, registerId: null, schemaId: 12)
+			$this->mandates()->evidence(verb: 'inspect', uid: 'chris', task: self::taskAbout(objectUuid: null, registerId: null, schemaId: 12))
 		);
 	}//end testAnAppsOwnVerbIsEvidencedAsItsVote()
 
@@ -229,8 +248,8 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 		$this->catalogue->method('declarationFor')->willReturnOnConsecutiveCalls(['canonical' => true, 'app' => 'openregister'], null);
 
 		$expected = ['verb' => 'read', 'source' => 'none', 'rule' => null, 'until' => null];
-		$this->assertSame($expected, $this->mandates()->evidence(verb: 'read', uid: 'chris', objectUuid: null, registerId: null, schemaId: 12));
-		$this->assertSame($expected, $this->mandates()->evidence(verb: 'read', uid: 'chris', objectUuid: null, registerId: null, schemaId: 12));
+		$this->assertSame($expected, $this->mandates()->evidence(verb: 'read', uid: 'chris', task: self::taskAbout(objectUuid: null, registerId: null, schemaId: 12)));
+		$this->assertSame($expected, $this->mandates()->evidence(verb: 'read', uid: 'chris', task: self::taskAbout(objectUuid: null, registerId: null, schemaId: 12)));
 	}//end testACanonicalVerbWithoutARuleIsEvidencedByItsSourceAlone()
 
 	/**
@@ -241,7 +260,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 	public function testSomebodyWhoDoesNotHoldItHasNone(): void {
 		$this->permissions->expects($this->never())->method('provenanceFor');
 
-		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'mallory', objectUuid: null, registerId: null, schemaId: 12));
+		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'mallory', task: self::taskAbout(objectUuid: null, registerId: null, schemaId: 12)));
 		$this->assertSame('mallory', $this->asks[0]->userId);
 	}//end testSomebodyWhoDoesNotHoldItHasNone()
 
@@ -251,7 +270,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSubjectAndNoSchemaIsNotHeld(): void {
-		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: null, registerId: 4, schemaId: null));
+		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: null, registerId: 4, schemaId: null)));
 		$this->assertSame([], $this->asks);
 		$this->assertSame([], $this->schemaLookups);
 	}//end testNoSubjectAndNoSchemaIsNotHeld()
@@ -267,9 +286,9 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 		$this->objects->method('find')->willReturn($bare);
 		$this->permissions->method('provenanceFor')->willReturn(['decide' => ['granted' => true, 'source' => 'schema', 'role' => 'x']]);
 
-		$this->assertNotNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: null, schemaId: 12));
+		$this->assertNotNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: self::SUBJECT, registerId: null, schemaId: 12)));
 		$this->assertSame(['12'], $this->schemaLookups);
-		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: null, schemaId: null));
+		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: self::SUBJECT, registerId: null, schemaId: null)));
 	}//end testASubjectWithoutASchemaFallsBackToTheNamedOne()
 
 	/**
@@ -284,8 +303,8 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 		$this->objects->method('find')->willReturnOnConsecutiveCalls($bare, self::subject());
 		$this->permissions->method('provenanceFor')->willReturn(['decide' => ['granted' => true, 'source' => 'schema', 'role' => 'x']]);
 
-		$this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: 7, schemaId: null);
-		$this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: 7, schemaId: null);
+		$this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: self::SUBJECT, registerId: 7, schemaId: null));
+		$this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: self::SUBJECT, registerId: 7, schemaId: null));
 
 		$this->assertSame('7', $this->asks[0]->register);
 		$this->assertSame($bare, $this->asks[0]->object);
@@ -304,6 +323,6 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('The subject ' . self::SUBJECT . ' could not be loaded.');
 
-		$this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: 4, schemaId: 12);
+		$this->mandates()->evidence(verb: 'decide', uid: 'chris', task: self::taskAbout(objectUuid: self::SUBJECT, registerId: 4, schemaId: 12));
 	}//end testANamedSubjectThatCannotBeLoadedThrows()
 }//end class

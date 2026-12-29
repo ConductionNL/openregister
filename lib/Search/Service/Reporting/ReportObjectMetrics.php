@@ -74,7 +74,7 @@ class ReportObjectMetrics {
 			ReportMetricExpression::SUMEXPR => $this->expressionSum(source: $source, call: $call),
 			ReportMetricExpression::SUMPRODUCT => $this->products->sum(source: $source, call: $call),
 			ReportMetricExpression::PERCENTILE => $this->dates->percentileFor(source: $source, read: $call),
-			default => $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']),
+			default => $this->dates->average(source: $source, call: $call),
 		};
 	}//end answer()
 
@@ -135,8 +135,8 @@ class ReportObjectMetrics {
 	/**
 	 * The groups of a section over a status history.
 	 *
-	 * @param ReportSectionSource  $source Where the section counts, with its status field.
-	 * @param array<string, mixed> $call   `{section, filter}`: the section and its filter narrowed to the period.
+	 * @param ReportSectionSpan    $span    Where the section counts (its source's status field) and over which period.
+	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -145,11 +145,11 @@ class ReportObjectMetrics {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function statusHistory(ReportSectionSource $source, array $call): array {
+	public function statusHistory(ReportSectionSpan $span, array $section): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $call['section'], filter: $call['filter']);
+		return $this->history->groups(span: $span, section: $section);
 	}//end statusHistory()
 }//end class

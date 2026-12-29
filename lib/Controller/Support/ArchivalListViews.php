@@ -197,7 +197,7 @@ final class ArchivalListViews {
 	 *
 	 * @return array<string, mixed> The response data.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	private function withCurrentConflicts(array $serialised, array $listData): array {
 		if ($this->conflictRefresh === null) {

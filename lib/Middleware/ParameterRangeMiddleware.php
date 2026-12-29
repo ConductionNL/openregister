@@ -63,15 +63,23 @@ class ParameterRangeMiddleware extends Middleware {
 			throw $exception;
 		}
 
-		return new JSONResponse(
-			data: [
-				'error'     => 'parameter_out_of_range',
-				'parameter' => $exception->getParameterName(),
-				'value'     => $exception->getActualValue(),
-				'min'       => $exception->getMinValue(),
-				'max'       => $exception->getMaxValue(),
-			],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
+		return new JSONResponse(data: self::bodyOf(exception: $exception), statusCode: Http::STATUS_BAD_REQUEST);
 	}//end afterException()
+
+	/**
+	 * The 400 body naming the parameter, its value and its range.
+	 *
+	 * @param ParameterOutOfRangeException $exception The refusal.
+	 *
+	 * @return array<string, mixed> The body.
+	 */
+	private static function bodyOf(ParameterOutOfRangeException $exception): array {
+		return [
+			'error'     => 'parameter_out_of_range',
+			'parameter' => $exception->getParameterName(),
+			'value'     => $exception->getActualValue(),
+			'min'       => $exception->getMinValue(),
+			'max'       => $exception->getMaxValue(),
+		];
+	}//end bodyOf()
 }//end class

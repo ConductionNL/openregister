@@ -33,41 +33,13 @@ final class LifecycleTransitionOptionsValidator {
 	use LifecycleErrorBuilding;
 
 	/**
-	 * The refusals of a transition's `condition`, per rule problem; `%s` is the action.
+	 * The refusals of a transition's `condition` (`conditionRefusals`) and of its
+	 * `autoWhen` (`autoWhenRefusals`), per rule problem; `%s` is the action. Read once
+	 * from lifecycle-transition-refusals.json.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, array<string, string>>|null
 	 */
-	private const CONDITION_REFUSALS = [
-		'scalar' => 'Transition "%s" `condition` must be a rule object, in the JSON AST such as '
-			. '{"not": {"eq": [{"prop": "object.motivering"}, null]}} or in the legacy '
-			. 'JSONLogic such as {"!!": {"var": "object.motivering"}}. '
-			. 'A string or other scalar is refused: '
-			. 'it would evaluate as a literal and allow every attempt. The '
-			. '"@self.field == \'value\'" form belongs on an `actions[]` entry, not here.',
-		'empty' => 'Transition "%s" `condition` must not be empty.',
-		'invalid' => 'Transition "%s" `condition` is neither a valid JSON-AST expression such as '
-			. '{"gt": [{"prop": "object.bedrag"}, 500]} nor a valid JSONLogic one such as '
-			. '{">": [{"var": "object.bedrag"}, 500]}.',
-	];
-
-	/**
-	 * The refusals of a transition's `autoWhen`, per rule problem; `%s` is the action.
-	 *
-	 * @var array<string, string>
-	 */
-	private const AUTO_WHEN_REFUSALS = [
-		'scalar' => 'Transition "%s" `autoWhen` must be a rule object, in the JSON AST such as '
-			. '{"not": {"eq": [{"prop": "object.motivering"}, null]}} or in the legacy '
-			. 'JSONLogic such as {"!!": {"var": "object.motivering"}}. '
-			. 'A string or other scalar is refused: '
-			. 'it would evaluate as a literal and fire the transition on every write from '
-			. 'its `from` state. The "@self.field == \'value\'" form belongs on an '
-			. '`actions[]` entry, not here.',
-		'empty' => 'Transition "%s" `autoWhen` must not be empty.',
-		'invalid' => 'Transition "%s" `autoWhen` is neither a valid JSON-AST expression nor a valid '
-			. 'JSONLogic one. Write it as a rule object, for example '
-			. '{"not": {"eq": [{"prop": "object.motivering"}, null]}}.',
-	];
+	private static ?array $refusalTables = null;
 
 	/**
 	 * Constructor.
@@ -208,7 +180,7 @@ final class LifecycleTransitionOptionsValidator {
 			return [];
 		}
 
-		return [$this->error(code: 'lifecycle-condition-malformed', message: sprintf(self::CONDITION_REFUSALS[$problem], $action))];
+		return [$this->error(code: 'lifecycle-condition-malformed', message: sprintf(self::refusals(name: 'conditionRefusals')[$problem], $action))];
 	}//end validateTransitionCondition()
 
 
@@ -353,7 +325,7 @@ final class LifecycleTransitionOptionsValidator {
 			return [];
 		}
 
-		return [$this->error(code: 'lifecycle-autowhen-malformed', message: sprintf(self::AUTO_WHEN_REFUSALS[$problem], $action))];
+		return [$this->error(code: 'lifecycle-autowhen-malformed', message: sprintf(self::refusals(name: 'autoWhenRefusals')[$problem], $action))];
 	}//end validateAutoWhenRule()
 
 
@@ -384,4 +356,22 @@ final class LifecycleTransitionOptionsValidator {
 
 		return false;
 	}//end declaresRequiredInput()
+
+	/**
+	 * One of the tables read from lifecycle-transition-refusals.json.
+	 *
+	 * @param string $name The table: conditionRefusals or autoWhenRefusals.
+	 *
+	 * @return array<string, string> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function refusals(string $name): array {
+		if (self::$refusalTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/lifecycle-transition-refusals.json');
+			self::$refusalTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$refusalTables[$name];
+	}//end refusals()
 }//end class

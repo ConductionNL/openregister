@@ -81,17 +81,28 @@ class SaveWarningsMiddleware extends Middleware {
 			return $response;
 		}
 
-		$header = json_encode($warnings, JSON_UNESCAPED_SLASHES);
-		if (is_string($header) === true) {
-			$response->addHeader(self::HEADER, $header);
-		}
-
+		$this->intoHeader(response: $response, warnings: $warnings);
 		if ($response instanceof JSONResponse) {
 			$this->intoBody(response: $response, warnings: $warnings);
 		}
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * Put the warnings on the response as a JSON header.
+	 *
+	 * @param Response     $response The response.
+	 * @param array<mixed> $warnings The request's save warnings.
+	 *
+	 * @return void
+	 */
+	private function intoHeader(Response $response, array $warnings): void {
+		$header = json_encode($warnings, JSON_UNESCAPED_SLASHES);
+		if (is_string($header) === true) {
+			$response->addHeader(self::HEADER, $header);
+		}
+	}//end intoHeader()
 
 	/**
 	 * Add the warnings to a single-object body as `@self.warnings`.

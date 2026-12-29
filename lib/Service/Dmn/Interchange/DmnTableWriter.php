@@ -134,19 +134,44 @@ final class DmnTableWriter {
 			self::element(parent: $element, name: 'description')->textContent = (string)$rule['description'];
 		}
 
+		self::inputCells(element: $element, rule: $rule);
+		self::outputCells(element: $element, rule: $rule);
+
+	}//end rule()
+
+	/**
+	 * Write a rule's input entries as unary tests, each with an id after the rule's.
+	 *
+	 * @param DOMElement           $element The rule element, with its id set.
+	 * @param array<string, mixed> $rule    The rule.
+	 *
+	 * @return void
+	 */
+	private static function inputCells(DOMElement $element, array $rule): void {
+		$id = $element->getAttribute('id');
 		foreach (array_values((array)($rule['inputEntries'] ?? [])) as $index => $entry) {
 			$cell = self::element(parent: $element, name: 'inputEntry');
 			$cell->setAttribute('id', $id . '-in-' . $index);
 			self::element(parent: $cell, name: 'text')->textContent = self::unaryTest(entry: $entry);
 		}
+	}//end inputCells()
 
+	/**
+	 * Write a rule's output entries as literals, each with an id after the rule's.
+	 *
+	 * @param DOMElement           $element The rule element, with its id set.
+	 * @param array<string, mixed> $rule    The rule.
+	 *
+	 * @return void
+	 */
+	private static function outputCells(DOMElement $element, array $rule): void {
+		$id = $element->getAttribute('id');
 		foreach (array_values((array)($rule['outputEntries'] ?? [])) as $index => $entry) {
 			$cell = self::element(parent: $element, name: 'outputEntry');
 			$cell->setAttribute('id', $id . '-out-' . $index);
 			self::element(parent: $cell, name: 'text')->textContent = self::literal(value: $entry);
 		}
-
-	}//end rule()
+	}//end outputCells()
 
 	/**
 	 * A value made safe for an XML id (an NCName).

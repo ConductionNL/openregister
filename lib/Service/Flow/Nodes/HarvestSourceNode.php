@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowRunAsScope;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -231,7 +231,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 		$this->validateConfig(config: $call->config);
 
 		$context     = $call->context;
-		$executionId = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$executionId = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($executionId === '') {
 			$executionId = (string) new UuidV4();
 		}

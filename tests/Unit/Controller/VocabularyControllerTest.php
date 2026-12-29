@@ -87,7 +87,6 @@ class VocabularyControllerTest extends TestCase {
 				declarationResolver: new \OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver(
 					tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(
 						schemas: $this->schemaMapper,
-						declarations: new \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory(),
 						objects: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 					),
 					request: $request

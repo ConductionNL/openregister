@@ -68,6 +68,7 @@ use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Db\MailMessageKey;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
@@ -375,7 +376,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 * @return array{items: array<int,array<string,mixed>>, total: int, nextCursor: ?int}
 	 */
 	private function linkedEmailPage(string $objectUuid, LinkPageWindow $window): array {
-		$links = $this->mapper->findByObjectUuid($objectUuid, $window->limit + 1, $window->offset);
+		$links = $this->mapper->findByObject(objectUuid: $objectUuid, query: new ListQuery(limit: $window->limit + 1, offset: $window->offset));
 		$total = $this->mapper->countByObjectUuid($objectUuid);
 
 		$hasMore = count($links) > $window->limit;

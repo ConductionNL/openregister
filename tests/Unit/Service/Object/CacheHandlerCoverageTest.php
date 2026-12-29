@@ -571,7 +571,7 @@ class CacheHandlerCoverageTest extends TestCase {
 		$this->nameDistributedCache->method('get')
 			->willThrowException(new \Exception('Redis failure'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => null]);
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new \Exception('not found'));

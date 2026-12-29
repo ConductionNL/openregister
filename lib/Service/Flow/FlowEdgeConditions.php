@@ -62,23 +62,35 @@ final class FlowEdgeConditions {
 				continue;
 			}
 
-			$edgeId = trim((string)($edge['id'] ?? ''));
-			if ($edgeId === '') {
-				$edgeId = (string)$index;
-			}
-
-			$from       = implode(', ', array_map(static fn (mixed $end): string => trim((string)$end), (array)($edge['from'] ?? [])));
-			$findings[] = [
-				'type' => '',
-				'app' => '',
-				'step' => $edgeId,
-				'reason' => FlowNodePreflight::REASON_EDGE_CONDITION_UNREAD,
-				'detail' => sprintf(self::DETAIL, $edgeId, $from),
-			];
+			$findings[] = self::finding(edge: $edge, index: (string)$index);
 		}
 
 		return $findings;
 	}//end findings()
+
+	/**
+	 * The finding for one edge whose condition is not read.
+	 *
+	 * @param array<string, mixed> $edge  The edge.
+	 * @param string               $index Its position, the id when it has none.
+	 *
+	 * @return array{type: string, app: string, step: string, reason: string, detail: string} The finding.
+	 */
+	private static function finding(array $edge, string $index): array {
+		$edgeId = trim((string)($edge['id'] ?? ''));
+		if ($edgeId === '') {
+			$edgeId = $index;
+		}
+
+		$from = implode(', ', array_map(static fn (mixed $end): string => trim((string)$end), (array)($edge['from'] ?? [])));
+		return [
+			'type' => '',
+			'app' => '',
+			'step' => $edgeId,
+			'reason' => FlowNodePreflight::REASON_EDGE_CONDITION_UNREAD,
+			'detail' => sprintf(self::DETAIL, $edgeId, $from),
+		];
+	}//end finding()
 
 	/**
 	 * Whether a condition is absent: null, an empty string or an empty array.

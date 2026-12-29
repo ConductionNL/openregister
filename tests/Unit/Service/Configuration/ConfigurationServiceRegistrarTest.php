@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
@@ -144,7 +144,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => ReferenceCardDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => ReferenceCardDeclarationCheckListener::class],
 				[
 					'event' => 'OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent',
 					'listener' => 'OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener',

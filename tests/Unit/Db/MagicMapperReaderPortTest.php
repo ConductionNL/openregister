@@ -59,6 +59,36 @@ final class MagicMapperReaderPortTest extends TestCase {
 		$this->assertNull($mapper->readState(userId: 'piet', objectUuid: 'u-2'));
 	}
 
+	public function testMarkSeenHandsTheMapperOneSightingBuiltFromThePlainValues(): void {
+		$seenAt   = new \DateTime('2026-01-02T03:04:05+00:00');
+		$recorded = [];
+		$states   = $this->createMock(ObjectReadStateMapperInterface::class);
+		$states->expects($this->exactly(2))->method('markSeen')->willReturnCallback(
+			function (ObjectReadState $sighting) use (&$recorded): ObjectReadState {
+				$recorded[] = [
+					$sighting->getUserId(),
+					$sighting->getObjectUuid(),
+					$sighting->getRegister(),
+					$sighting->getSchema(),
+					$sighting->getLastSeenAt()?->format('c'),
+				];
+				return $sighting;
+			}
+		);
+
+		$mapper = $this->mapperWith(id: ObjectReadStateMapperInterface::class, service: $states);
+		$mapper->markSeen(userId: 'piet', objectUuid: 'u-1', register: '5', schema: '7', seenAt: $seenAt);
+		$mapper->markSeen(userId: 'anna', objectUuid: 'u-2');
+
+		$this->assertSame(
+			[
+				['piet', 'u-1', '5', '7', '2026-01-02T03:04:05+00:00'],
+				['anna', 'u-2', null, null, null],
+			],
+			$recorded
+		);
+	}
+
 	private function mapperWith(string $id, object $service): MagicMapper {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with($id)->willReturn($service);
