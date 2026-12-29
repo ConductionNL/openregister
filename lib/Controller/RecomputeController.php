@@ -100,20 +100,55 @@ class RecomputeController extends Controller {
 			return new JSONResponse(['error' => 'Send either ids or filters, not both'], Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			$table = $this->rematerialiser->table(register: $register, schema: $schema);
-		} catch (Throwable $e) {
+		$table = $this->tableOf(register: $register, schema: $schema);
+		if ($table === null) {
 			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
+		return $this->runOrQueue(table: $table, selection: $selection);
+	}//end recompute()
+
+	/**
+	 * The register and schema's table, or null when either is not found.
+	 *
+	 * @param string $register The register id or slug.
+	 * @param string $schema   The schema id or slug.
+	 *
+	 * @return RegisterSchema|null
+	 */
+	private function tableOf(string $register, string $schema): ?RegisterSchema {
+		try {
+			return $this->rematerialiser->table(register: $register, schema: $schema);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end tableOf()
+
+	/**
+	 * Recompute the selection now, or queue it when it is larger than the synchronous limit.
+	 *
+	 * @param RegisterSchema     $table     The register and schema's table.
+	 * @param RecomputeSelection $selection The objects to recompute.
+	 *
+	 * @return JSONResponse The run's result, or the queued job.
+	 */
+	private function runOrQueue(RegisterSchema $table, RecomputeSelection $selection): JSONResponse {
 		if ($this->rematerialiser->countUpTo(table: $table, selection: $selection) > CalculationRematerialiser::SYNC_LIMIT) {
-			return $this->queue(table: $table, selection: $selection, dryRun: $dryRun);
+			return $this->queue(table: $table, selection: $selection);
 		}
 
-		$result = $this->rematerialiser->run(table: $table, selection: $selection, dryRun: $dryRun);
+		$result = $this->rematerialiser->run(table: $table, selection: $selection, dryRun: $this->dryRun());
 		return new JSONResponse($result->toArray());
-	}//end recompute()
+	}//end runOrQueue()
+
+	/**
+	 * Whether the request asks to count only.
+	 *
+	 * @return bool
+	 */
+	private function dryRun(): bool {
+		return filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
+	}//end dryRun()
 
 	/**
 	 * The request's selection: `ids`, or `filters` (none: the whole schema); null when both are sent.
@@ -150,21 +185,18 @@ class RecomputeController extends Controller {
 	 *
 	 * @param RegisterSchema     $table     The register and schema.
 	 * @param RecomputeSelection $selection The rows and the user asking.
-	 * @param bool               $dryRun    Count only.
 	 *
-	 * @return JSONResponse `{run}` with status 202.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The request's own dry-run flag, carried into the job.
+	 * @return JSONResponse `{run}` with status 202; the request's dry-run flag is carried into the job.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	private function queue(RegisterSchema $table, RecomputeSelection $selection, bool $dryRun): JSONResponse {
+	private function queue(RegisterSchema $table, RecomputeSelection $selection): JSONResponse {
 		$argument = array_merge(
 			$selection->toArgument(),
 			[
 				'register' => $table->register->getId(),
 				'schema'   => $table->schema->getId(),
-				'dryRun'   => $dryRun,
+				'dryRun'   => $this->dryRun(),
 			]
 		);
 		$this->recomputeQueue->queue(argument: $argument);

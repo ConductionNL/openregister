@@ -53,7 +53,7 @@ final class ReportMoment {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public static function of(mixed $value): ?DateTimeInterface {
+	public static function of(mixed $value): DateTimeInterface|null {
 		if ($value instanceof DateTimeInterface) {
 			return $value;
 		}

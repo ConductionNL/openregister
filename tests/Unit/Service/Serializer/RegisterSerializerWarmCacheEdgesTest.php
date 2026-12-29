@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Serializer;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -67,7 +68,7 @@ class RegisterSerializerWarmCacheEdgesTest extends TestCase {
 		$serializer = new RegisterSerializer($mapper, $this->createMock(LoggerInterface::class));
 		$property   = new ReflectionProperty(RegisterSerializer::class, 'schemaCache');
 		$property->setValue($serializer, $cache);
-		(new ReflectionMethod(RegisterSerializer::class, 'warmSchemaCache'))->invoke($serializer, $registers, $extend);
+		(new ReflectionMethod(RegisterSerializer::class, 'warmSchemaCache'))->invoke($serializer, $registers, new RegisterListExtension(extend: $extend));
 
 		return $property->getValue($serializer);
 	}//end warm()

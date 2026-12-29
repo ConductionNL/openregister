@@ -61,7 +61,7 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkParts;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Tests\Unit\Db\FluentQueryBuilderTrait;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -177,6 +177,7 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingStore
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamHop
@@ -188,6 +189,7 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
  * @uses \OCA\OpenRegister\Service\Flow\FlowHop
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWalkLimit
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
  * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
@@ -275,7 +277,7 @@ class RunLockReleaseTerminalityTest extends TestCase {
 
 		// The listener, wired to the dispatcher exactly as Application.php
 		// wires it, over a registry that records what it was asked to release.
-		$registry = $this->createMock(ObjectWriterInterface::class);
+		$registry = $this->createMock(ObjectRunLocksInterface::class);
 		$registry->method('releaseRunLocks')->willReturnCallback(function (string $runUuid): int {
 			$this->released[] = $runUuid;
 			return 1;

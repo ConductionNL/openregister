@@ -83,6 +83,35 @@ class ObjectExtractionDeferralTest extends TestCase {
 	}//end testDefersTheObjectIdToTheChunkJob()
 
 	/**
+	 * Two objects that share numeric id 42 in different magic tables are both queued, keyed on their uuids.
+	 *
+	 * @return void
+	 */
+	public function testTwoObjectsWithTheSameIdAreKeyedOnTheirUuids(): void {
+		$calls    = [];
+		$deferral = $this->createMock(ListenerDeferralInterface::class);
+		$deferral->expects($this->exactly(2))
+			->method('defer')
+			->willReturnCallback(
+				static function (string $jobClass, array $entry, int $chunkSize, ?string $dedupeKey) use (&$calls): void {
+					$calls[] = [$entry, $dedupeKey];
+				}
+			);
+
+		$subject = new ObjectExtractionDeferral(deferral: $deferral, appConfig: $this->createMock(IAppConfig::class));
+		$subject->deferObjectExtraction(objectId: 42, objectUuid: 'uuid-in-table-a');
+		$subject->deferObjectExtraction(objectId: 42, objectUuid: 'uuid-in-table-b');
+
+		$this->assertSame(
+			[
+				[['id' => 42, 'uuid' => 'uuid-in-table-a'], 'uuid-in-table-a'],
+				[['id' => 42, 'uuid' => 'uuid-in-table-b'], 'uuid-in-table-b'],
+			],
+			$calls
+		);
+	}//end testTwoObjectsWithTheSameIdAreKeyedOnTheirUuids()
+
+	/**
 	 * Whether extraction is deferred follows the shared kill switch.
 	 *
 	 * @return void

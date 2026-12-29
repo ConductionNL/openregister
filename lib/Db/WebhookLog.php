@@ -175,7 +175,7 @@ class WebhookLog extends Entity implements JsonSerializable {
 	 * @return void
 	 */
 	public function __construct() {
-		foreach (WebhookLogFieldTypes::TYPES as $fieldName => $type) {
+		foreach (WebhookLogFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 

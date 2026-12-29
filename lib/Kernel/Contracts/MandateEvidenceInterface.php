@@ -47,15 +47,15 @@ interface MandateEvidenceInterface {
 	/**
 	 * The evidence that a person holds a verb, or null when they do not.
 	 *
-	 * The check runs against the subject object when one is named (its schema
-	 * and register), else against the named schema; null when neither names a
-	 * schema or the verb is not grantable.
+	 * The check runs against the task's subject object when it names one (its
+	 * schema and register), else against the task's schema; null when neither
+	 * names a schema or the verb is not grantable.
 	 *
-	 * @param string      $verb       The verb asked.
-	 * @param string      $uid        The person asked about.
-	 * @param string|null $objectUuid The subject object, if any.
-	 * @param int|null    $registerId The register the subject lives in, if known.
-	 * @param int|null    $schemaId   The schema to check against when there is no subject.
+	 * @param string        $verb The verb asked.
+	 * @param string        $uid  The person asked about.
+	 * @param TaskInterface $task The task: its subject object, the register that
+	 *                            object lives in, and the schema to check against
+	 *                            when there is no subject.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
@@ -63,5 +63,5 @@ interface MandateEvidenceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
-	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array;
+	public function evidence(string $verb, string $uid, TaskInterface $task): ?array;
 }//end interface

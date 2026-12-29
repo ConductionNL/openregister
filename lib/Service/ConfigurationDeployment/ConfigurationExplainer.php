@@ -87,15 +87,7 @@ class ConfigurationExplainer {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function explain(string $configKey, ConfigurationScope $scope = new ConfigurationScope()): array {
-		$answer = $this->answerFor(
-			configKey: $configKey,
-			chain: $this->chainFor(
-				configKey: $configKey,
-				register: $scope->register,
-				bundle: $scope->bundle,
-				subject: $scope->subject
-			)
-		);
+		$answer = $this->answerFor(configKey: $configKey, chain: $this->chainWithin(configKey: $configKey, scope: $scope));
 
 		// Local-changes-to-app-shipped-configuration D-6: the divergence is reported
 		// beside the layers, where the baseline itself is explained.
@@ -109,6 +101,24 @@ class ConfigurationExplainer {
 		return $answer;
 
 	}//end explain()
+
+	/**
+	 * Every layer's answer for one key within a scope, lowest precedence first.
+	 *
+	 * @param string             $configKey The configuration key.
+	 * @param ConfigurationScope $scope     The register, bundle and subject to read within.
+	 *
+	 * @return array<int, ConfigurationSnapshot> The chain.
+	 */
+	private function chainWithin(string $configKey, ConfigurationScope $scope): array {
+		return $this->chainFor(
+			configKey: $configKey,
+			register: $scope->register,
+			bundle: $scope->bundle,
+			subject: $scope->subject
+		);
+
+	}//end chainWithin()
 
 	/**
 	 * The explanation of one key from its chain.
@@ -162,7 +172,6 @@ class ConfigurationExplainer {
 	 */
 	private function foundAnswer(string $configKey, ConfigurationSnapshot $effective): array {
 		$deployment = $this->deploymentFor(uuid: $effective->deploymentUuid);
-		$predates   = ($effective->hasProvenance() === false);
 
 		return [
 			'found' => true,
@@ -170,7 +179,7 @@ class ConfigurationExplainer {
 			'layer' => $effective->layer,
 			'layerRef' => $effective->layerRef,
 			'deployment' => $deployment,
-			'predatesFirstDeployment' => $predates,
+			'predatesFirstDeployment' => ($effective->hasProvenance() === false),
 			'explanation' => self::explanationFor(
 				setAt: self::setAt(configKey: $configKey, effective: $effective),
 				deployment: $deployment
@@ -267,7 +276,7 @@ class ConfigurationExplainer {
 				continue;
 			}
 
-			$chain[] = $this->store->read(layer: $layer, layerRef: $reference, configKey: $configKey);
+			$chain[] = $this->store->readAt(address: new ConfigurationAddress(layer: $layer, layerRef: $reference, configKey: $configKey));
 		}
 
 		return $chain;

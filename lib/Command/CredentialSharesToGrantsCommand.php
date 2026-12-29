@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Move brokered credentials' share lists onto object grants.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
  */
 class CredentialSharesToGrantsCommand extends Command {
 	/**
@@ -67,7 +67,7 @@ class CredentialSharesToGrantsCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -93,7 +93,7 @@ class CredentialSharesToGrantsCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

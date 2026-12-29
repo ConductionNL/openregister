@@ -33,6 +33,13 @@ namespace OCA\OpenRegister\Service\Rbac;
 final class ClassificationDeclarationValidator {
 
 	/**
+	 * The schema key the block sits under: the scale's own.
+	 *
+	 * @var string
+	 */
+	public const ANNOTATION = ClassificationScale::ANNOTATION;
+
+	/**
 	 * The faults in a block, empty when it can be honoured.
 	 *
 	 * @param mixed               $block      The block as written.

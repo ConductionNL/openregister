@@ -73,6 +73,28 @@ class ObjectStateWriteException extends Exception {
 	public const HTTP_STATUS = 409;
 
 	/**
+	 * The refusal sentences, for callers that list translatable messages
+	 * without reaching into the marker that fills them in.
+	 *
+	 * @var string
+	 */
+	public const ARCHIVED_TEMPLATE = ObjectStateMarker::ARCHIVED_TEMPLATE;
+
+	/**
+	 * The refusal for an object frozen on entering a state.
+	 *
+	 * @var string
+	 */
+	public const FROZEN_ON_STATE_TEMPLATE = ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE;
+
+	/**
+	 * The refusal for an object frozen without a state.
+	 *
+	 * @var string
+	 */
+	public const FROZEN_TEMPLATE = ObjectStateMarker::FROZEN_TEMPLATE;
+
+	/**
 	 * The state that refused: `archived` or `frozen`.
 	 *
 	 * @var string|null

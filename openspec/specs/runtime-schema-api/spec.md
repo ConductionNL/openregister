@@ -305,7 +305,7 @@ Such a form role SHALL NOT count as a forwarded vocabulary key and SHALL NOT
 become a key of a property built from a form submission. The accepted form
 roles SHALL be published on the extending-forms read. The form roles are
 `hideOnCreate`, `sort` (where the field sits), `group` (the heading it sits
-under) and `placeholder` (the empty input's example text).
+under), `placeholder` (the empty input's example text), `readOnlyWhen` (a condition on the object that locks the field) and `readOnlyHint` (the reason shown while it is locked).
 
 #### Scenario: a declaration that maps hideOnCreate is accepted
 

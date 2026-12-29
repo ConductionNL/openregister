@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Db\ContactLink\PartyLinkPresence;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetParties;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -100,7 +102,7 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 		$map           = [
 			PartyLinkSeedInterface::class     => new PartyLinkSeeds(roles: $this->roles),
 			ObjectOperationsInterface::class  => $this->parties,
-			ContactLinkMapperInterface::class => $this->links,
+			PartyLinkPresenceInterface::class => new PartyLinkPresence(links: $this->links),
 		];
 		$container     = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => $map[$id]);

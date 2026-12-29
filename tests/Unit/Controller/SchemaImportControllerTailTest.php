@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+ * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
  */
 
 declare(strict_types=1);

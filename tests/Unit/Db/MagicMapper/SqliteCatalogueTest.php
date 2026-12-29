@@ -166,6 +166,19 @@ class SqliteCatalogueTest extends TestCase {
 	}//end testTablesAreFoundByNameAndPattern()
 
 	/**
+	 * The column names of every matching table come back lower-cased, keyed by table.
+	 *
+	 * @return void
+	 */
+	public function testColumnNamesAreReadForEveryMatchingTable(): void {
+		$tables = (new SqliteCatalogue(db: $this->db))->columnNamesByTable(pattern: 'oc_openregister_table_%');
+
+		$this->assertSame(['oc_openregister_table_3_7'], array_keys($tables));
+		$this->assertSame(['_id', '_uuid', 'titel', 'bedrag', 'datum', '_deleted'], $tables['oc_openregister_table_3_7']);
+		$this->assertSame([], (new SqliteCatalogue(db: $this->db))->columnNamesByTable(pattern: 'oc_nothing_%'));
+	}//end testColumnNamesAreReadForEveryMatchingTable()
+
+	/**
 	 * Columns answer as information_schema rows: type without size, sizes split out.
 	 *
 	 * @return void

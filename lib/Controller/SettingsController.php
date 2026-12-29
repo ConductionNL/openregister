@@ -121,13 +121,6 @@ use RuntimeException;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)     NC AppFramework controller groups all settings
- *   endpoints (general/rbac/multitenancy/retention/llm/file/object/cache) in one class per
- *   the thin-controller architecture; splitting would require multiple route groups and controllers
- *   for a natural single responsibility surface.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complexity is distributed across 15 thin
- *   delegation methods each containing a single try/catch; the overall score exceeds the threshold
- *   purely from method count, not from deep conditional logic in any single method.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   NC AppFramework controller requires DI for
  *   AppFramework types (IRequest, IAppConfig, IDBConnection, ContainerInterface)
  *   plus SettingsService, LoggerInterface, and IL10N — all are single-call
@@ -353,23 +346,19 @@ class SettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array, array{}>
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateSearchBackend(): JSONResponse {
-		$value = $this->request->getParam(key: 'accentInsensitive');
-		if (is_bool($value) === false && in_array($value, ['true', 'false', '1', '0'], true) === false) {
+		$enabled = self::accentFlag(value: $this->request->getParam(key: 'accentInsensitive'));
+		if ($enabled === null) {
 			return new JSONResponse(data: ['error' => 'accentInsensitive must be true or false.'], statusCode: 400);
 		}
 
-		$enabled = ($value === true || $value === 'true' || $value === '1');
-
 		try {
-			$handler = $this->container->get(SearchBackendSettingsInterface::class);
-			$handler->setAccentInsensitive(enabled: $enabled);
-			return new JSONResponse(data: $handler->getSearchBackendConfig());
+			return new JSONResponse(data: $this->storedSearchBackend(enabled: $enabled));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (Exception $e) {
@@ -377,6 +366,38 @@ class SettingsController extends Controller {
 			return new JSONResponse(data: ['error' => 'The search settings could not be stored.'], statusCode: 500);
 		}
 	}//end updateSearchBackend()
+
+	/**
+	 * The accent-insensitive flag a request gives: a boolean, or 'true', 'false', '1' or '0'; null for anything else.
+	 *
+	 * @param mixed $value The request parameter.
+	 *
+	 * @return bool|null
+	 */
+	private static function accentFlag(mixed $value): ?bool {
+		if (is_bool($value) === true) {
+			return $value;
+		}
+
+		return match ($value) {
+			'true', '1' => true,
+			'false', '0' => false,
+			default => null,
+		};
+	}//end accentFlag()
+
+	/**
+	 * Store the accent-insensitive search setting and read the search backend configuration back.
+	 *
+	 * @param bool $enabled Whether search ignores accents.
+	 *
+	 * @return array<string, mixed> The search backend configuration.
+	 */
+	private function storedSearchBackend(bool $enabled): array {
+		$handler = $this->container->get(SearchBackendSettingsInterface::class);
+		$handler->setAccentInsensitive(enabled: $enabled);
+		return $handler->getSearchBackendConfig();
+	}//end storedSearchBackend()
 
 	/**
 	 * Read the state of the indexes behind object search.
@@ -463,11 +484,7 @@ class SettingsController extends Controller {
 
 			return new JSONResponse(data: ['queued' => true, 'alreadyQueued' => false], statusCode: 202);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[SettingsController] Could not queue the search index run',
-				context: ['exception' => $e->getMessage()]
-			);
-
+			$this->logger->error(message: '[SettingsController] Could not queue the search index run', context: ['exception' => $e->getMessage()]);
 			return new JSONResponse(data: ['error' => 'The search index run could not be queued.'], statusCode: 500);
 		}
 	}//end queueSearchIndexRun()

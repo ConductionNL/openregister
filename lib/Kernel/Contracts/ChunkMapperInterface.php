@@ -67,6 +67,32 @@ interface ChunkMapperInterface {
 	public function deleteBySource(string $sourceType, int $sourceId): void;
 
 	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * An object's numeric id repeats across register/schema tables, so its chunks are found by its uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function findByObjectUuid(string $objectUuid): array;
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function deleteByObjectUuid(string $objectUuid): void;
+
+	/**
 	 * Count all chunks in the database.
 	 *
 	 * @return int Total chunk count
@@ -107,7 +133,7 @@ interface ChunkMapperInterface {
 	 *                                   keeps its documented empty-on-non-Postgres behaviour.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md

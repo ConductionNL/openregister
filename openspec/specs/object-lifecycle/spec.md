@@ -753,9 +753,9 @@ derived-field maintenance) belong on `ObjectTransitionedEvent` listeners.
 
 ### Requirement: The delete pipeline MUST honour register/schema scope when both are supplied
 
-When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcrossAllSources()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
+When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcross()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
 
-When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcrossAllSources`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
+When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcross`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
 
 `ObjectServiceMapperAdapter::delete(array $criteria)` MUST forward the adapter's own bound `(register, schema)` to `ObjectService::deleteObject()`. The array form MUST NOT collapse to an unscoped delete when the adapter itself is scoped.
 
@@ -788,7 +788,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 #### Scenario: Legacy unscoped delete remains unchanged
 - **GIVEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123')` with no register/schema (the pre-existing form)
 - **WHEN** the pipeline runs
-- **THEN** the legacy `findAcrossAllSources()` lookup MUST be used (preserves backward compatibility)
+- **THEN** the legacy `findAcross()` lookup MUST be used (preserves backward compatibility)
 - **AND** the row MUST be deleted if found in any magic table
 - **AND** the docblock `@deprecated` notice MUST point callers at the scoped form
 
@@ -4322,6 +4322,7 @@ the date SHALL behave exactly as on an open object.
 - **WHEN** a user saves a change to one of its fields
 - **THEN** the write is refused and the message names the archive, Anna and that date
 - **AND** the object is unchanged
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectArchiveGuardTest.php::testWriteToAnArchivedObjectIsRefusedAndSaysWhy and tests/Unit/Exception/ObjectStateWriteExceptionGoldenTest.php::testArchivedWithAFullMarker (phpunit)
 
 #### Scenario: an archived object is not deleted
 
@@ -4957,3 +4958,25 @@ carries. Asking SHALL NOT open a scope or lift any check.
 - **GIVEN** no operation running inside `keepingStates()`
 - **WHEN** an app asks `isKeepingStates()`
 - **THEN** the answer SHALL be false and no create keeps its state because of the question
+
+### Requirement: An update cannot clear a required property that has a default
+
+A property that is in the schema's `required` list and declares a `default` MUST NOT be cleared by an update. On create, an empty value still means "use the default". On update, a value sent as `null` or as an empty string is refused with a validation error that names the property, and a property left out of the update keeps its stored value.
+
+#### Scenario: An update sends an empty string for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsAnEmptyStringIsNamed
+- **GIVEN** a schema whose `required` list names `status` and whose `status` has a `default`
+- **WHEN** an object is updated with `status` sent as an empty string
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update sends null for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsNullIsNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated with `status` sent as null
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update leaves the property out
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testAPropertyLeftOutIsNotNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated without `status`
+- **THEN** the update is accepted and `status` keeps its stored value

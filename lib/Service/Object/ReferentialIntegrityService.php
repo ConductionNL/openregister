@@ -33,7 +33,9 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -47,9 +49,12 @@ use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Service\CauseFrame;
+use OCA\OpenRegister\Service\WriteCause;
 use RuntimeException;
 
 /**
@@ -219,9 +224,17 @@ class ReferentialIntegrityService {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple action types require distinct handling paths
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function applyDeletionActions(DeletionAnalysis $analysis, CascadeDeleteOrigin $origin): array {
-		return ['retained' => $this->applyInOrder(analysis: $analysis, origin: $origin)];
+		// Every write here is a consequence of the root delete: the audit names
+		// cause `cascade` and, as its run, the root object (REQ-RCN-001).
+		$retained = (new WriteCause())->runAs(
+			frame: new CauseFrame(cause: WriteCause::CASCADE, run: $origin->cascadeSource),
+			operation: fn (): array => $this->applyInOrder(analysis: $analysis, origin: $origin)
+		);
+
+		return ['retained' => $retained];
 	}//end applyDeletionActions()
 
 	/**
@@ -511,7 +524,7 @@ class ReferentialIntegrityService {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function cascadePropertyTable(array $property, RegisterSchema $owner): ?RegisterSchema {
+	public function cascadePropertyTable(array $property, RegisterSchema $owner): RegisterSchema|null {
 		$targetRef = $this->extractTargetRef(property: $property);
 		if ($targetRef === null) {
 			return $owner;
@@ -857,6 +870,22 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function magicTableNames(): array {
+		$sqlite = new SqliteCatalogueReader(db: $this->storage->db);
+		if ($sqlite->applies() === true) {
+			return $this->withoutPrefix(names: $sqlite->tableNamesLike(pattern: '%openregister_table_%'));
+		}
+
+		return $this->informationSchemaTableNames();
+	}//end magicTableNames()
+
+	/**
+	 * The magic table names read from information_schema, without their table prefix.
+	 *
+	 * @return array<int, string> The table names.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function informationSchemaTableNames(): array {
 		$stmt = $this->storage->db->prepare(
 			"SELECT table_name FROM information_schema.tables WHERE table_name LIKE '*PREFIX*openregister_table_%' "
 			. "AND table_schema = {$this->currentSchemaFunction()}"
@@ -870,7 +899,18 @@ class ReferentialIntegrityService {
 		}
 
 		return $tables;
-	}//end magicTableNames()
+	}//end informationSchemaTableNames()
+
+	/**
+	 * The table names cut at `openregister_table_`, so the database prefix is gone.
+	 *
+	 * @param array<int, string> $names Table names with their prefix.
+	 *
+	 * @return array<int, string> The names without prefix.
+	 */
+	private function withoutPrefix(array $names): array {
+		return array_map(static fn (string $name): string => (string) strstr($name, 'openregister_table_'), $names);
+	}//end withoutPrefix()
 
 	/**
 	 * The SQL function that names the current schema on this database.
@@ -1965,24 +2005,33 @@ class ReferentialIntegrityService {
 	 * @return ObjectEntity|null
 	 */
 	private function findIntegrityAuditObject(string $objectUuid): ?ObjectEntity {
-		try {
-			$found = $this->storage->objectEntityMapper->findAcrossAllSources(
-				identifier: $objectUuid,
-				includeDeleted: true,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		$object = ($found['object'] ?? null);
+		$object = ($this->integrityAuditLookup(objectUuid: $objectUuid)['object'] ?? null);
 		if ($object instanceof ObjectEntity) {
 			return $object;
 		}
 
 		return null;
 	}//end findIntegrityAuditObject()
+
+	/**
+	 * Look an object up across every source, deleted ones included, without
+	 * RBAC or multitenancy; an empty result when the lookup fails.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function integrityAuditLookup(string $objectUuid): array {
+		try {
+			return $this->storage->objectEntityMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $objectUuid, includeDeleted: true),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end integrityAuditLookup()
 
 	/**
 	 * Apply SET_NULL action: clear the reference in the dependent object.
@@ -2048,9 +2097,8 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function rewriteDependent(array $target, \Closure $rewrite): ObjectEntity {
-		$context = $this->storage->objectEntityMapper->findAcrossAllSources(
-			identifier: $target['objectUuid'],
-			includeDeleted: false,
+		$context = $this->storage->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $target['objectUuid']),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -2106,7 +2154,7 @@ class ReferentialIntegrityService {
 	 *
 	 * PERF: the previous implementation fed every target through
 	 * MagicMapper::deleteObjects(), which runs a full cross-magic-table scan
-	 * (findAcrossAllSources) PER UUID, and wrote one single-row audit INSERT per
+	 * (findAcross) PER UUID, and wrote one single-row audit INSERT per
 	 * target. For N cascade targets that is ~N cross-table scans + N INSERTs
 	 * inside the delete transaction. This method mirrors the legacy-cascade
 	 * batch path (DeleteObject::cascadeDeleteObjects): ONE batched cross-table
@@ -2137,13 +2185,26 @@ class ReferentialIntegrityService {
 		$run->deleted = $deleted;
 		$this->writeBatchCascadeAuditTrails(run: $run);
 
-		$fallbackTargets = array_values(
-			array_filter($cascadeTargets, static fn (array $target): bool => isset($run->handled[$target['objectUuid']]) === false)
-		);
+		$fallbackTargets = $this->unhandledTargets(cascadeTargets: $cascadeTargets, handled: $run->handled);
 		if (empty($fallbackTargets) === false) {
 			$this->applyPerObjectCascadeDelete(cascadeTargets: $fallbackTargets, origin: $origin);
 		}
 	}//end applyBatchCascadeDelete()
+
+	/**
+	 * The cascade targets the batch path did not handle, in order; they fall
+	 * back to the per-object path.
+	 *
+	 * @param array<int, array<string, mixed>> $cascadeTargets The cascade targets.
+	 * @param array<string, mixed>             $handled        The uuids the batch handled, as keys.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function unhandledTargets(array $cascadeTargets, array $handled): array {
+		return array_values(
+			array_filter($cascadeTargets, static fn (array $target): bool => isset($handled[$target['objectUuid']]) === false)
+		);
+	}//end unhandledTargets()
 
 	/**
 	 * The live cascade targets, found in one batched cross-table lookup; none when it fails.
@@ -2169,7 +2230,7 @@ class ReferentialIntegrityService {
 		}
 
 		return [];
-	}//end applyBatchCascadeDelete()
+	}//end resolveCascadeTargets()
 
 	/**
 	 * Soft-delete a batch of resolved cascade targets.
@@ -2297,14 +2358,7 @@ class ReferentialIntegrityService {
 	 */
 	private function cascadeAuditRow(ObjectEntity $entity, array $cascadeContext): mixed {
 		try {
-			return $this->controls->auditTrailMapper->buildEntry(
-				change: new AuditedChange(
-					old: $entity,
-					new: null,
-					action: self::CASCADE_DELETE,
-					details: new AuditedChangeDetails(cascadeContext: $cascadeContext)
-				)
-			);
+			return $this->controls->auditTrailMapper->buildEntry(change: $this->cascadeDeleteChange(entity: $entity, cascadeContext: $cascadeContext));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ReferentialIntegrity] Could not build cascade audit row',
@@ -2314,6 +2368,24 @@ class ReferentialIntegrityService {
 
 		return null;
 	}//end cascadeAuditRow()
+
+	/**
+	 * The audited change of a cascade delete: the entity gone, with the
+	 * cascade context as its details.
+	 *
+	 * @param ObjectEntity         $entity         The deleted entity.
+	 * @param array<string, mixed> $cascadeContext What triggered the cascade.
+	 *
+	 * @return AuditedChange
+	 */
+	private function cascadeDeleteChange(ObjectEntity $entity, array $cascadeContext): AuditedChange {
+		return new AuditedChange(
+			old: $entity,
+			new: null,
+			action: self::CASCADE_DELETE,
+			details: new AuditedChangeDetails(cascadeContext: $cascadeContext)
+		);
+	}//end cascadeDeleteChange()
 
 	/**
 	 * Insert the cascade audit rows in one statement; a failure is logged, never thrown.
