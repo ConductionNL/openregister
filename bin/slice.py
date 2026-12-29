@@ -3,7 +3,7 @@
 workers write the same test file twice, ClientVcardControllerTest among them, and every pair conflicted).
 
   bin/slice.py claim <owner/repo> <slice> --worker <WORKER> [--story <owner/repo#n>]
-                                                    # exit 0: yours; exit 3: another worker holds it or is changing it
+                                                    # exit 0: yours; exit 3: another worker holds it or is changing it; exit 4: lost the push race, claim again
   bin/slice.py release <owner/repo> <slice> --worker <WORKER>
   bin/slice.py taken <owner/repo#n> [--worker <WORKER>]
                                                     # the classes other workers are changing for this story
@@ -28,6 +28,7 @@ import random
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -184,10 +185,22 @@ def main():
             if who:
                 print(f"slice {a.slice} is being changed by {who} for {a.story}; take another")
                 return 3
-        if claimlock.claim(r, a.worker, HOURS):
+        # A lost push race also returns False with nobody holding the lock (29 Dec 2026: workers skipped free
+        # slices because this said "held by another worker"); try again a few times before giving up.
+        ok = claimlock.claim(r, a.worker, HOURS)
+        for _ in range(3):
+            if ok or claimlock.holder(r, HOURS):
+                break
+            time.sleep(random.uniform(2, 6))
+            ok = claimlock.claim(r, a.worker, HOURS)
+        if ok:
             print(f"slice {a.slice} in {a.target} is yours for {HOURS} hours")
             return 0
-        print(f"slice {a.slice} in {a.target} is held by {(claimlock.holder(r, HOURS) or ['another worker'])[0]}; take another")
+        h = claimlock.holder(r, HOURS)
+        if not h:
+            print(f"slice {a.slice} in {a.target}: nobody holds it, but every lock push lost the race; run the claim again")
+            return 4
+        print(f"slice {a.slice} in {a.target} is held by {h[0]}; take another")
         return 3
     claimlock.release(r, a.worker)
     print(f"released slice {a.slice} in {a.target}")
