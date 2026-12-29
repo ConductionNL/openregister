@@ -70,6 +70,12 @@
             "title": "Data source",
             "description": "The register, schema and filters every section counts in unless it names its own.",
             "properties": {
+              "type": {
+                "type": "string",
+                "title": "Kind of data",
+                "description": "What the sections count: objects (default), auditTrail, or entities (OpenRegister's own registers, schemas, sources, configurations, organisations and webhook logs, one kind per section through its entity key).",
+                "enum": ["objects", "auditTrail", "entities"]
+              },
               "register": {
                 "type": "string",
                 "title": "Register",
@@ -109,6 +115,12 @@
                   "type": "string",
                   "title": "Key",
                   "description": "A stable identifier of the section."
+                },
+                "entity": {
+                  "type": "string",
+                  "title": "Entity",
+                  "description": "With dataSource.type entities, the kind of entity the section counts as a total.",
+                  "enum": ["register", "schema", "source", "configuration", "organisation", "webhookLog"]
                 },
                 "title": {
                   "type": "string",

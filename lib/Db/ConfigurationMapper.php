@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Search\ConfigurationCountInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -55,7 +56,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterface {
+class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterface, ConfigurationCountInterface {
 
 	use ColumnFiltersTrait;
 	use MultiTenancyTrait;
@@ -589,6 +590,18 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * The number of configurations the current reader may read, as findAll() lists them.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/report-entity-counts-source/specs/rapportage-bi-export/spec.md
+	 */
+	#[\Override]
+	public function countReadable(): int {
+		return count($this->findAll());
+	}//end countReadable()
 
 	/**
 	 * The configurations of one listing, newest first.

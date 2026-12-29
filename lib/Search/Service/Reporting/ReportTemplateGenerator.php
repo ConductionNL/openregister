@@ -93,6 +93,7 @@ class ReportTemplateGenerator {
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
+	 * @param ReportEntityCounts|null $entities Counts a template over OpenRegister's own entities; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -101,6 +102,7 @@ class ReportTemplateGenerator {
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
+		private readonly ?ReportEntityCounts $entities = null,
 	) {
 	}//end __construct()
 
@@ -378,11 +380,11 @@ class ReportTemplateGenerator {
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
-		if ($run->source->type !== 'auditTrail') {
-			return $this->objectData(run: $run, sets: $sets);
-		}
-
-		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+		return match ($run->source->type) {
+			'entities' => ($this->entities?->data(run: $run) ?? throw new InvalidArgumentException('Entity counts are not available as a data source here')),
+			'auditTrail' => ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available here')),
+			default => $this->objectData(run: $run, sets: $sets),
+		};
 	}//end sectionData()
 
 	/**
