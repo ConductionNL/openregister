@@ -1947,3 +1947,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T16:04:59Z bb-8 end ConductionNL/opencatalogi#3934 template sections and OpenSpec change pushed on feature/3934/woo-annual-report-timeliness (2fc72321); dependency openregister#21679 opened; parity test next, claim kept
 - 2026-12-29T16:04:59Z bb-8 run-end 50m reason:other: 55-minute window used (start lost ~10 min to the account's exhausted API quota) stories:ConductionNL/opencatalogi#3934,ConductionNL/openregister#21679
 2026-12-29T16:05:46Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:20:17Z bb-4 end ConductionNL/keepiq#2458 slice PR keepiq#2983 (RotationRaise, OwnedSecretCleanup tests)
+- 2026-12-29T16:20:17Z bb-4 run-end 25m reason:other: auto mode refused the review post for openregister#21681 (claim released); then built one coverage slice; stopped before the 55 minutes (no further story started) stories:ConductionNL/keepiq#2458

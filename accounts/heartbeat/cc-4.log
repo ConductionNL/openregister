@@ -318,3 +318,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T15:40:20Z cc-4 end ConductionNL/portaliq#5865 answered both change requests (43836a1b); reviewed thematiq#4109; PRs learniq#4148, launchpad#5146, launchpad#5148
 - 2026-12-29T15:40:20Z cc-4 run-end 40m reason:other: review queue held by siblings after the first review, cleanup slices continued until the time was used stories:ConductionNL/portaliq#5216,ConductionNL/learniq#3614,ConductionNL/launchpad#4810
 2026-12-29T16:00:32Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:35:26Z cc-4 end ConductionNL/workspace-demo#435 PR #444 opened, Collabora image run green
+- 2026-12-29T16:35:26Z cc-4 run-end 40m reason:other: review queue held by siblings except portaliq#5588 (conflict fixed and handed back), then workspace-demo#435 PR and four learniq coverage slices until the time was used stories:ConductionNL/workspace-demo#435,ConductionNL/learniq#3614
