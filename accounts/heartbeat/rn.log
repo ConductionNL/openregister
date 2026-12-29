@@ -1248,3 +1248,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:31:47Z rn-8 run-end 38m reason:other: 45-minute budget nearly used, story continues next run on its branch stories:ConductionNL/openregister#17233,ConductionNL/openregister#21253,ConductionNL/hydra#982
 2026-12-29T02:41:31Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:48:19Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
