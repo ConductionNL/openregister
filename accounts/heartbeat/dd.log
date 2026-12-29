@@ -2335,3 +2335,10 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T01:18:53Z dd-5 run-end 38m reason:other: review queue empty, remaining cleanup candidates too small for the time left stories:ConductionNL/thematiq#3742,ConductionNL/openregister#21028,ConductionNL/openregister#21089
 2026-12-29T01:17:08Z dd-4 end ConductionNL/openregister#17037 coverage slices #21190 #21195 #21201 #21202 #21208 (RecordPdfDownload, FederatedObjectChanges, FederatedObjectCreates, FederatedShareLookup, TaskInboxCaller); review queue empty for this session's repos
 - 2026-12-29T01:17:08Z dd-4 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/openregister#17037
+2026-12-29T01:24:12Z dd-6 review ConductionNL/openregister#20803 APPROVE, #21193 APPROVE, #21192 APPROVE, #21150 FIXED (AccessLinkController still named the old TrimmedRequestParam), #20618 APPROVE, #20668 FIXED (merged base, ofDistinct -> distinct()), #20247 APPROVE
+2026-12-29T01:24:12Z dd-6 end ConductionNL/openregister#17481 PR #21204 open for review (histogram labels, early refusal, one TODAY per read)
+2026-12-29T01:24:12Z dd-6 end ConductionNL/openregister#19943 first part pushed on feature/19943/fast-non-admin-object-reads (per-table catalogue read); claim kept, measurement on the stack next
+- 2026-12-29T01:24:12Z dd-6 run-end 38m reason:other: 45-minute budget used stories:ConductionNL/openregister#17481,ConductionNL/openregister#19943
+2026-12-29T01:21:16Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T01:24:26Z dd-7 end ConductionNL/openregister#16986 PR #21210 (HeldGrantChangeLog onto the change-log ports, AuthorizationAuditService unexposed, -76 exposed LOC); reviewed #20270 (APPROVE)
+- 2026-12-29T01:24:26Z dd-7 run-end 45m reason:other: 45-minute budget used after one review and one slice stories:ConductionNL/openregister#16986,ConductionNL/openregister#17167
