@@ -1492,3 +1492,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T12:06:56Z rn-1 run-end 38m reason:other: budget of the run used, review queue emptied by siblings, last slice (bookings-deposits) needs a spec decision stories:ConductionNL/shillinq#4222,ConductionNL/.github#1352,ConductionNL/openregister#21438
 2026-12-29T12:16:43Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:22:27Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:34:30Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
