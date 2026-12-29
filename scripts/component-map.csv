@@ -6747,6 +6747,8 @@ Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
 Search/Service/Reporting/ReportVocabularyRows.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
+Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Files/Service/NoteComments.php,,Files,,,,,Files
 Files/Service/NoteStore.php,,Files,,,,,Files
 Files/Service/NoteContext.php,,Files,,,,,Files
@@ -6756,6 +6758,7 @@ Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Service/Sparql/,,Service,,,,,Core
 Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
 Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
@@ -6772,5 +6775,6 @@ Service/Audit/AuditArchiveMover.php,,Service,,,,,Compliance
 Service/Audit/AuditArchiveStore.php,,Service,,,,,Compliance
 Service/Audit/AuditChainWindow.php,,Service,,,,,Compliance
 Kernel/Contracts/AuditArchiveAge.php,,Kernel,,,,,Kernel
+Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
