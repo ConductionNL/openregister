@@ -1811,6 +1811,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T02:50:59Z rc-7 end ConductionNL/larpinq#1459 PR #1642 up (listeners per component, frontend in the map, sigrid.yaml components); ConductionNL/integriq#5302 PRs integriq#5792 and humaniq#2011 up, dossiq schema PR next; fixed openregister#20316 ratchet by merging main; approved openregister#21248 #21247 #21240, integriq#5791
 - 2026-12-29T02:50:59Z rc-7 run-end 41m reason:other: 45-minute budget nearly used after two story PRs and four reviews; integriq#5302 continues next run (dossiq schema PR) stories:ConductionNL/larpinq#1459,ConductionNL/integriq#5302
 2026-12-29T02:42:36Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:46:22Z rc-2 end versioniq#1207 slice: one-click enable scenario marker; scan found no other unlinked scenario
+2026-12-29T02:50:36Z rc-2 end keepiq#2458 slice: leaf-folder cascade scenario markers (PR keepiq#2889); versioniq#1442
+2026-12-29T02:51:10Z rc-2 run-end 20m reason:other: review claims were all lost to siblings (3 tries); built two spec-marker slices stories:ConductionNL/versioniq#1207,ConductionNL/keepiq#2458
 2026-12-29T02:44:24Z rc-6 end ConductionNL/thematiq#4052 PR 4054 up; versioniq#1207 slices PRs 1436-1441 (one real test); reviews: portaliq#5787, hermiq#2958, learniq#4033, launchpad#5089, openregister#21011, dossiq#10909 (all approved); story dossiq#10910 drafted
 - 2026-12-29T02:44:24Z rc-6 run-end 43m reason:other: queue empty and most reviews taken by siblings; no failing tool stories:ConductionNL/thematiq#4052,ConductionNL/versioniq#1207
 2026-12-29T02:50:28Z rc-4 start
