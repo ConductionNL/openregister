@@ -87,11 +87,11 @@ class BpmnImportPass {
 	 */
 	public function kindOf(DOMElement $element): string {
 		$local = (string)$element->localName;
-		$definition = $this->eventDefinitionOf(element: $element);
-		if ($definition === '' && $local === 'endEvent' && $this->hasDefinition(element: $element, definition: 'error') === true) {
+		if ($this->isErrorEnd(element: $element) === true) {
 			return 'errorEndEvent';
 		}
 
+		$definition = $this->eventDefinitionOf(element: $element);
 		if ($definition === '') {
 			return $local;
 		}
@@ -102,6 +102,17 @@ class BpmnImportPass {
 
 		return ($local . ':' . $definition);
 	}//end kindOf()
+
+	/**
+	 * Whether an element is an end event carrying an error definition.
+	 *
+	 * @param DOMElement $element The element.
+	 *
+	 * @return bool True for an error end event.
+	 */
+	private function isErrorEnd(DOMElement $element): bool {
+		return $element->localName === 'endEvent' && $this->hasDefinition(element: $element, definition: 'error') === true;
+	}//end isErrorEnd()
 
 	/**
 	 * Whether an element carries an event definition of one kind.
