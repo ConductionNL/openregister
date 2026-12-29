@@ -44,6 +44,7 @@ use OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
@@ -73,6 +74,7 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers
+ * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk
  * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
  * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker
@@ -296,7 +298,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function testDetectionRunsPerMember(): void {
 		$this->extract(
@@ -491,7 +493,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	public function testRefusedUnsupportedAndOverBoundMembersAreListed(): void {
 		$path = $this->zip(['../../config/config.php' => '<?php', 'programma.bin' => "\x00\x01", 'a.txt' => 'A.', 'b.txt' => 'B.']);
 
-		$extraction = $this->extractor()->extractPath(path: $path, bounds: new ArchiveBounds(maxMembers: 3));
+		$extraction = $this->extractor()->extractPath(archive: new ArchiveOnDisk(path: $path), bounds: new ArchiveBounds(maxMembers: 3));
 
 		$this->assertSame([['path' => 'a.txt', 'text' => 'A.']], $extraction->texts());
 		$this->assertSame(

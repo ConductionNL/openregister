@@ -85,19 +85,18 @@ class GitHubRepoReader {
 	/**
 	 * The files of a repository a read wants, from one archive or else file by file.
 	 *
-	 * @param GitHubRepoRead     $read     The repository, ref and identity.
-	 * @param array<int, string> $paths    Exact paths, and prefixes ending in `/`; [] wants every file.
-	 * @param int                $maxBytes The most bytes the files may hold together.
-	 * @param int                $maxFiles The most files a file-by-file read fetches.
+	 * @param GitHubRepoRead      $read      The repository, ref and identity.
+	 * @param GitHubFileSelection $selection The paths the read wants ([] wants every file) and its bounds.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
-	public function files(GitHubRepoRead $read, array $paths, int $maxBytes, int $maxFiles): array {
-		$wanted = $this->paths->matcher(paths: $paths);
+	public function files(GitHubRepoRead $read, GitHubFileSelection $selection): array {
+		$wanted = $this->paths->matcher(paths: $selection->paths);
+		$budget = $selection->budget;
 
-		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $maxBytes]);
+		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $budget->maxBytes]);
 		if ($archive !== null) {
 			return ['files' => $archive, 'truncated' => false, 'source' => self::SOURCE_ARCHIVE];
 		}
@@ -109,7 +108,7 @@ class GitHubRepoReader {
 
 		return $this->filesOneByOne(
 			read: $read,
-			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $maxBytes, 'files' => $maxFiles]
+			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $budget->maxBytes, 'files' => $budget->maxFiles]
 		);
 	}//end files()
 

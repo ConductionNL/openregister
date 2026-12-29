@@ -48,9 +48,8 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface, FlowNodeR
 	/**
 	 * Refuse unless the user holds the right of every step in the new and the stored document.
 	 *
-	 * @param IUser                     $user     The author.
-	 * @param array<string, mixed>      $document The document being saved (`nodes`, `edges`).
-	 * @param array<string, mixed>|null $stored   The stored document of the flow being changed, or null.
+	 * @param IUser            $user The author.
+	 * @param FlowDocumentEdit $edit The document being saved (`nodes`, `edges`) and the stored one, if any.
 	 *
 	 * @return void
 	 *
@@ -58,7 +57,7 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface, FlowNodeR
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
-	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void;
+	public function assertMayAuthor(IUser $user, FlowDocumentEdit $edit): void;
 
 	/**
 	 * Refuse unless the signed-in caller holds the right of every step in the new and the stored document.
@@ -98,5 +97,6 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface, FlowNodeR
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function nodeRights(): array;
 }//end interface
