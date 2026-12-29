@@ -2,7 +2,7 @@
 
 - [x] Write the OpenSpec change for this report (proposal, spec delta with these scenarios, tasks)
 - [x] Engine: a field `@self.<column>.<key>` reads one key in a metadata column
-- [ ] Engine: a section's `field` may be a list; the first field with a value counts
+- [ ] Engine: a section's `field` may be a list; the first field with a value counts (open decision: only objects scored before the quality envelope existed carry a body `qualityScore` alone; if a repair step can fill their envelope, the fallback is not needed)
 - [x] Engine: a condition operand `$<name>` reads a declared template parameter (classify rules)
 - [x] Engine: `AVG`, `SUM`, `MIN` and `MAX` of `@self.quality.score` (the total is the histogram's sum, since `COUNT` takes a condition, not a field). Grouped and total sections aggregate in SQL over columns (`AggregationQuery`), which cannot read a key inside the `quality` json column; read the values per row as `MEDIAN` and `P<n>` already do, or teach the aggregation a json key of a metadata column
 - [x] Engine: check that the histogram's and classify's row reads ask for the `quality` column when a field names `@self.quality.<key>`, and that the read guard treats it as metadata (checked: the row reader reads whole objects, and `metadataColumn()` marks `@self.quality.score` as metadata, so the property guard skips it)
@@ -10,5 +10,5 @@
 - [x] Register: add `histogram` to the section `type` enum of the `report-templates` schema in `report_templates_register.json` (the engine renders it; the schema refuses a stored template with it), and its `field`, `buckets` and `dates` properties
 - [x] Define the template `quality-statistics` in openregister's register configuration
 - [x] Parity test: old quality statistics code against the template on a fixture
-- [ ] Point the screen, route, exports and schedules at the engine
+- [ ] Point the screen, route, exports and schedules at the engine. Design for the next step: `QualityController::stats()` reads the thresholds from the schema's `x-openregister-quality` annotation (register-scoped, as `QualityStatisticsService::loadAnnotation()` does today), binds `register`, `schema`, `goodThreshold`, `fairThreshold`, and has `ReportTemplateGenerator::generate()` render `quality-statistics` as json over an all-time period (1970-01-01 to today: the engine requires a period and narrows on `_created`). It maps the json document's sections back to today's shape: `average` from section `average`, `buckets` from the `good`, `fair` and `poor` groups of section `buckets` (`unscored` dropped), `histogram` as `{min, max, count}` per group of section `histogram` (bucket `i` is `[i/10, (i+1)/10)`), `total` as the histogram's sum. Another `format` hands the generator's file back as a download. The data quality page keeps its request (`src/store/modules/quality.js`)
 - [ ] Remove the old classes, routes and tests
