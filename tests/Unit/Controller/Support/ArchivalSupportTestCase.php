@@ -27,8 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\ArchivalAccess;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
@@ -179,11 +182,14 @@ abstract class ArchivalSupportTestCase extends TestCase {
 			session: $this->session(),
 			mappers: $this->mappers(),
 			decisions: new ArchivalDecisions(
-				destructionService: $this->createMock(DestructionServiceInterface::class),
-				legalHoldService: $this->createMock(LegalHoldServiceInterface::class),
-				reviews: $this->reviews,
-				outcomes: $this->outcomes,
-				conflictRefresh: $conflictRefresh
+				destruction: new ArchivalDestruction(
+					destructionService: $this->createMock(DestructionServiceInterface::class),
+					legalHoldService: $this->createMock(LegalHoldServiceInterface::class)
+				),
+				review: new ArchivalReview(
+					outcomes: new ArchivalReviewOutcomes(reviews: $this->reviews, outcomes: $this->outcomes),
+					conflictRefresh: $conflictRefresh
+				)
 			),
 			nomination: new ArchivalNomination(
 				nominations: $this->nominations,
