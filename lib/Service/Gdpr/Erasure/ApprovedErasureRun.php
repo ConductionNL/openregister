@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
 use OCA\OpenRegister\Db\ErasurePreview;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 
 /**
  * The approved preview being run, its discovery hits and the report so far.
@@ -76,6 +76,6 @@ final class ApprovedErasureRun {
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function mode(): string {
-		return (string)($this->record->getEraseMode() ?? DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE);
+		return (string)($this->record->getEraseMode() ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE);
 	}//end mode()
 }//end class

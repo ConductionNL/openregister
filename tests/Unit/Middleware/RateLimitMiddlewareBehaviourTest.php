@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use OCA\OpenRegister\Middleware\AuthRateLimitExceededException;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\RateLimitMiddleware;
-use OCA\OpenRegister\Service\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
@@ -39,7 +39,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Middleware\AuthRateLimitExceededException::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\FailedAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt::class)]
 class RateLimitMiddlewareBehaviourTest extends TestCase {
 
 	private RequestSecurityInterface&MockObject $security;

@@ -31,6 +31,7 @@ use RuntimeException;
  * conceptShape() answers the scheme's stored shape or an empty one; a failing read answers nothing; clearCache() re-reads.
  *
  * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptRepository
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptResults
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register

@@ -341,11 +341,24 @@ class ObjectGraphTransfer {
 		}
 
 		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			if (is_array($node) === true && ($node['resolved'] ?? false) !== true && ($node['external'] ?? false) !== true) {
+			if (self::isUnreadable(node: $node) === true) {
 				throw new ObjectGraphTransferRefusal('The transfer reaches an object you may not read: '.(string)($node['uuid'] ?? ''), 403);
 			}
 		}
 	}//end checkWalk()
+
+	/**
+	 * Whether a walked node is an object of this instance the caller could not read.
+	 *
+	 * @param mixed $node One node of the walk.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $node
+	 */
+	private static function isUnreadable(mixed $node): bool {
+		return is_array($node) === true && ($node['resolved'] ?? false) !== true && ($node['external'] ?? false) !== true;
+	}//end isUnreadable()
 
 	/**
 	 * One object, read by the caller.

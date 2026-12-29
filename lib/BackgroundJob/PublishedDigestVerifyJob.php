@@ -23,14 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\FileDigest;
-use OCA\OpenRegister\Db\FileDigestMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,19 +60,15 @@ class PublishedDigestVerifyJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory               $time    The clock.
-	 * @param FileDigestMapper           $digests The digest records.
-	 * @param PublishedDigestService     $service Verifies a file and records a mismatch.
-	 * @param IRootFolder                $root    Finds a file by id.
-	 * @param MagicObjectFinderInterface $objects Finds the object a file belongs to, as the system.
-	 * @param LoggerInterface            $logger  Raises the mismatch for operations.
+	 * @param ITimeFactory           $time    The clock.
+	 * @param PublishedDigestRecords $records The open records and the file and object each one names.
+	 * @param PublishedDigestService $service Verifies a file and records a mismatch.
+	 * @param LoggerInterface        $logger  Raises the mismatch for operations.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly FileDigestMapper $digests,
+		private readonly PublishedDigestRecords $records,
 		private readonly PublishedDigestService $service,
-		private readonly IRootFolder $root,
-		private readonly MagicObjectFinderInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -98,7 +92,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 		$counts = ['checked' => 0, 'changed' => 0];
 		$afterId = 0;
 		do {
-			$page    = $this->digests->findOpenAfter(afterId: $afterId, limit: self::PAGE_SIZE);
+			$page    = $this->records->openAfter(afterId: $afterId, limit: self::PAGE_SIZE);
 			$afterId = $this->checkPage(page: $page, counts: $counts);
 		} while (count($page) === self::PAGE_SIZE);
 
@@ -156,7 +150,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 */
 	private function findProblem(FileDigest $record): ?array {
 		try {
-			$file = $this->root->getFirstNodeById((int)$record->getFileId());
+			$file = $this->records->fileOf(record: $record);
 			if ($file instanceof File === false) {
 				return ['current' => '', 'reason' => 'the file is gone'];
 			}
@@ -223,7 +217,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 */
 	private function writeAuditRow(FileDigest $record, string $current): void {
 		try {
-			$object = $this->findOwner(record: $record);
+			$object = $this->records->ownerOf(record: $record);
 			if ($object instanceof ObjectEntity === true) {
 				$this->service->recordMismatch(object: $object, record: $record, current: $current);
 			}
@@ -234,20 +228,4 @@ class PublishedDigestVerifyJob extends TimedJob {
 			);
 		}
 	}//end writeAuditRow()
-
-	/**
-	 * Find the object a file belongs to, as the system and including deleted objects.
-	 *
-	 * @param FileDigest $record The open record.
-	 *
-	 * @return mixed The object, or whatever the finder returns when there is none.
-	 */
-	private function findOwner(FileDigest $record): mixed {
-		return $this->objects->findAcrossAllSources(
-			identifier: (string)$record->getObjectUuid(),
-			includeDeleted: true,
-			_rbac: false,
-			_multitenancy: false
-		)['object'];
-	}//end findOwner()
 }//end class

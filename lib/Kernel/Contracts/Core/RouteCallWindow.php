@@ -24,7 +24,7 @@ use DateTime;
 /**
  * Which routes, and since when, a question about their callers covers.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+ * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
  */
 final class RouteCallWindow {
 

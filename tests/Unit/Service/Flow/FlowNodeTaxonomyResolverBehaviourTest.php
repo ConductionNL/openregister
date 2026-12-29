@@ -116,4 +116,19 @@ class FlowNodeTaxonomyResolverBehaviourTest extends TestCase {
 		$this->assertTrue($resolver->isEnd(node: $end));
 		$this->assertFalse($resolver->isTrigger(node: $end));
 	}//end testAnUndeclaringNodeGetsTheFallbacksAndARole()
+
+	/**
+	 * The palette part names role, kind and category in that order, with the
+	 * same values the single readers give.
+	 *
+	 * @return void
+	 */
+	public function testThePalettePartCarriesRoleKindAndCategoryInOrder(): void {
+		$resolver = new FlowNodeTaxonomyResolver(logger: $this->createMock(LoggerInterface::class));
+		$node     = $this->declaring(kind: IFlowNodeTaxonomy::KIND_USER_TASK, category: IFlowNodeTaxonomy::CATEGORY_HUMAN);
+		$end      = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowEndNode::class]);
+
+		$this->assertSame(['role' => 'step', 'kind' => 'userTask', 'category' => 'human'], $resolver->entryOf(node: $node));
+		$this->assertSame(['role' => 'end', 'kind' => 'serviceTask', 'category' => 'other'], $resolver->entryOf(node: $end));
+	}//end testThePalettePartCarriesRoleKindAndCategoryInOrder()
 }//end class

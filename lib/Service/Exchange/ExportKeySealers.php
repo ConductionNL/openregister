@@ -122,16 +122,10 @@ class ExportKeySealers implements ExportKeySealersInterface {
 
 		$keys = [];
 		foreach ($objects as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
+			$key = $this->keyEntry(object: $object, organisation: $organisation);
+			if ($key !== null) {
+				$keys[] = $key;
 			}
-
-			$data = $object->getObject();
-			if (($data['provider'] ?? null) !== BrokeredKeys::EXPORT_PROVIDER || ($data['organisation'] ?? null) !== $organisation) {
-				continue;
-			}
-
-			$keys[] = ['id' => (string) $object->getUuid(), 'createdAt' => (string) ($data['createdAt'] ?? '')];
 		}
 
 		// ATOM timestamps sort as strings; a key that does not say when it was made sorts last.
@@ -139,4 +133,37 @@ class ExportKeySealers implements ExportKeySealersInterface {
 
 		return array_column($keys, 'id');
 	}//end candidates()
+
+	/**
+	 * The id and creation time of an object that is one of the organisation's export keys, else null.
+	 *
+	 * @param mixed  $object       A credential object.
+	 * @param string $organisation The organisation.
+	 *
+	 * @return array{id: string, createdAt: string}|null
+	 */
+	private function keyEntry(mixed $object, string $organisation): ?array {
+		if ($object instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		$data = $object->getObject();
+		if ($this->isOwnExportKey(data: $data, organisation: $organisation) === false) {
+			return null;
+		}
+
+		return ['id' => (string) $object->getUuid(), 'createdAt' => (string) ($data['createdAt'] ?? '')];
+	}//end keyEntry()
+
+	/**
+	 * Whether a credential's data is an export key of the organisation.
+	 *
+	 * @param array<string, mixed> $data         The credential's data.
+	 * @param string               $organisation The organisation.
+	 *
+	 * @return bool
+	 */
+	private function isOwnExportKey(array $data, string $organisation): bool {
+		return ($data['provider'] ?? null) === BrokeredKeys::EXPORT_PROVIDER && ($data['organisation'] ?? null) === $organisation;
+	}//end isOwnExportKey()
 }//end class

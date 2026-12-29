@@ -93,6 +93,17 @@ class LeanBootTest extends TestCase {
 	}//end testWithServerRootWritesTheRootOut()
 
 	/**
+	 * An OC that no `::` follows, here before a comma and at the very end, is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnOcWithoutDoubleColonStays(): void {
+		$rendered = LeanServerRoot::writeOut(source: "<?php\n\$CONFIG = ['x' => OC, 'y' => OC::\$SERVERROOT];\nOC", root: '/r');
+
+		$this->assertSame("<?php\n\$CONFIG = ['x' => OC, 'y' => '/r'];\nOC", $rendered);
+	}//end testAnOcWithoutDoubleColonStays()
+
+	/**
 	 * The official image's apps.config.php is read from a copy in the data directory, with the real root.
 	 *
 	 * @return void

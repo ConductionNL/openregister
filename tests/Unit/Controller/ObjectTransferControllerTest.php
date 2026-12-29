@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -41,8 +42,11 @@ use RuntimeException;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectTransferController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransferInput::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectGraphTransferRefusal::class)]
+#[UsesClass(WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
@@ -109,6 +113,30 @@ class ObjectTransferControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['digest' => 'abc'], $response->getData());
+	}
+
+	/**
+	 * Reading the root is a lookup: an administrator moving the graph is not a person opening the object.
+	 *
+	 * @return void
+	 */
+	public function testTheRootReadIsALookup(): void {
+		(new WriteCause())->reset();
+		$seen = [];
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects->method('find')->willReturnCallback(
+			static function () use (&$seen): ObjectEntity {
+				$seen[] = (new WriteCause())->current()['cause'];
+				return new ObjectEntity();
+			}
+		);
+
+		$transfer = $this->createMock(originalClassName: ObjectGraphTransfer::class);
+		$this->controller(body: ['targetOrganisation' => 'org-b'], objects: $objects, transfer: $transfer)
+			->preview('zaken', 'zaak', 'case-1');
+
+		$this->assertSame(expected: [WriteCause::LOOKUP], actual: $seen);
+		$this->assertSame(expected: WriteCause::PERSON, actual: (new WriteCause())->current()['cause'], message: 'the frame closes after the read');
 	}
 
 	/**

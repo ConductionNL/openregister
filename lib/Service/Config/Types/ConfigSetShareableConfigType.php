@@ -252,14 +252,27 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 
 		$app = trim((string)($selection['app'] ?? ''));
 		if ($app !== '') {
-			$found = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 50, offset: 0));
-			if ($found !== []) {
-				return $found[0];
-			}
-
-			throw new UnexpectedValueException(sprintf('No configuration set for app "%s".', $app));
+			return $this->resolveByApp(app: $app);
 		}
 
 		throw new UnexpectedValueException('Sharing a configuration set needs a configuration id or an app.');
 	}//end resolve()
+
+	/**
+	 * The first configuration set of an app in the active organisation.
+	 *
+	 * @param string $app The app id.
+	 *
+	 * @return \OCA\OpenRegister\Db\Configuration The configuration set.
+	 *
+	 * @throws UnexpectedValueException When the app has none.
+	 */
+	private function resolveByApp(string $app) {
+		$found = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 50, offset: 0));
+		if ($found !== []) {
+			return $found[0];
+		}
+
+		throw new UnexpectedValueException(sprintf('No configuration set for app "%s".', $app));
+	}//end resolveByApp()
 }//end class

@@ -32,6 +32,16 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20241128221000 extends SimpleMigrationStep {
 	/**
+	 * The columns added to the objects table where missing: name => [type, options, default].
+	 * The JSON columns have no default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+	 */
+	private const OBJECT_COLUMNS = [
+		'uri'       => [Types::STRING, ['notnull' => true, 'length' => 255], ''],
+		'files'     => [Types::JSON, ['notnull' => false]],
+		'relations' => [Types::JSON, ['notnull' => false]],
+	];
+
+	/**
 	 * Execute actions before schema changes
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -63,33 +73,15 @@ class Version1Date20241128221000 extends SimpleMigrationStep {
 
 		// Update the openregister_objects table.
 		$table = $schema->getTable('openregister_objects');
-		if ($table->hasColumn('uri') === false) {
-			$table->addColumn(
-				name: 'uri',
-				typeName: Types::STRING,
-				options: [
-					'notnull' => true,
-					'length' => 255,
-				]
-			)->setDefault('');
-		}
+		foreach (self::OBJECT_COLUMNS as $name => $column) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('files') === false) {
-			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
-			$table->addColumn(
-				name: 'files',
-				typeName: Types::JSON,
-				options: ['notnull' => false]
-			);
-		}
-
-		if ($table->hasColumn('relations') === false) {
-			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
-			$table->addColumn(
-				name: 'relations',
-				typeName: Types::JSON,
-				options: ['notnull' => false]
-			);
+			$added = $table->addColumn(name: $name, typeName: $column[0], options: $column[1]);
+			if (array_key_exists(2, $column) === true) {
+				$added->setDefault($column[2]);
+			}
 		}
 
 		return $schema;

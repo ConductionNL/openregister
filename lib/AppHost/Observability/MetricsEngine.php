@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Observability;
 
-use OCP\ICache;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -38,11 +37,25 @@ use Throwable;
  * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
  */
 class MetricsEngine {
+
+	/**
+	 * Reads and writes the cached samples of a metric.
+	 *
+	 * @var MetricSampleCache
+	 */
+	private readonly MetricSampleCache $sampleCache;
+
+	/**
+	 * Renders the samples as Prometheus text; stateless, so the engine builds its own.
+	 *
+	 * @var PrometheusRenderer
+	 */
+	private readonly PrometheusRenderer $renderer;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param MetricSources      $sources  One source per declarative metric kind.
-	 * @param PrometheusRenderer $renderer Text renderer.
 	 * @param MetricsRuntime     $runtime  App versions, cache and NC version.
 	 * @param LoggerInterface    $logger   PSR logger.
 	 * @param HealthCheckExecutor|null $health Runs the health checks for an app whose
@@ -50,11 +63,12 @@ class MetricsEngine {
 	 */
 	public function __construct(
 		private readonly MetricSources $sources,
-		private readonly PrometheusRenderer $renderer,
 		private readonly MetricsRuntime $runtime,
 		private readonly LoggerInterface $logger,
 		private readonly ?HealthCheckExecutor $health = null,
 	) {
+		$this->sampleCache = new MetricSampleCache();
+		$this->renderer    = new PrometheusRenderer();
 	}//end __construct()
 
 	/**
@@ -69,11 +83,7 @@ class MetricsEngine {
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
-		$rendered = [];
-		foreach ($samples as $sample) {
-			$rendered[$sample->name] = true;
-		}
-
+		$rendered = array_fill_keys(keys: array_column(array: $samples, column_key: 'name'), value: true);
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
 				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
@@ -118,32 +128,15 @@ class MetricsEngine {
 		$cache = $this->runtime->cacheFactory->createDistributed('openregister_apphost_metrics');
 		$cacheKey = $appId . ':' . $descriptor->name;
 
-		$restored = $this->cachedSamples(cache: $cache, cacheKey: $cacheKey);
+		$restored = $this->sampleCache->cachedSamples(cache: $cache, cacheKey: $cacheKey);
 		if ($restored !== null) {
 			return $restored;
 		}
 
 		$samples = $this->dispatch(appId: $appId, descriptor: $descriptor);
-		$cache->set($cacheKey, $this->encodeSamples(samples: $samples), $descriptor->cacheTtl);
+		$cache->set($cacheKey, $this->sampleCache->encodeSamples(samples: $samples), $descriptor->cacheTtl);
 		return $samples;
 	}//end collectCached()
-
-	/**
-	 * Read and decode a cached payload.
-	 *
-	 * @param ICache $cache    The distributed cache.
-	 * @param string $cacheKey The entry key.
-	 *
-	 * @return MetricSample[]|null Null when there is no usable cached payload.
-	 */
-	private function cachedSamples(ICache $cache, string $cacheKey): ?array {
-		$cached = $cache->get($cacheKey);
-		if (is_string($cached) === false) {
-			return null;
-		}
-
-		return $this->decodeSamples(payload: $cached);
-	}//end cachedSamples()
 
 	/**
 	 * Route a descriptor to its source.
@@ -267,81 +260,4 @@ class MetricsEngine {
 			samples: [['labels' => $labels, 'value' => 1]]
 		);
 	}//end infoMetric()
-
-	/**
-	 * Encode samples for the cache.
-	 *
-	 * @param MetricSample[] $samples Samples.
-	 *
-	 * @return string JSON payload.
-	 */
-	private function encodeSamples(array $samples): string {
-		$plain = [];
-		foreach ($samples as $sample) {
-			$plain[] = [
-				'name' => $sample->name,
-				'type' => $sample->type,
-				'help' => $sample->help,
-				'samples' => $sample->samples,
-			];
-		}
-
-		return (string)json_encode($plain);
-	}//end encodeSamples()
-
-	/**
-	 * Decode cached samples.
-	 *
-	 * @param string $payload JSON payload.
-	 *
-	 * @return MetricSample[]|null Null when the payload is unusable.
-	 */
-	private function decodeSamples(string $payload): ?array {
-		$decoded = json_decode($payload, associative: true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		$samples = array_map(fn (mixed $row): ?MetricSample => $this->decodeRow(row: $row), $decoded);
-		if (in_array(null, $samples, true) === true) {
-			return null;
-		}
-
-		return array_values($samples);
-	}//end decodeSamples()
-
-	/**
-	 * Decode one cached sample row.
-	 *
-	 * @param mixed $row One decoded row.
-	 *
-	 * @return MetricSample|null Null when the row lacks name, type or samples.
-	 */
-	private function decodeRow(mixed $row): ?MetricSample {
-		if (is_array($row) === false || isset($row['name'], $row['type'], $row['samples']) === false) {
-			return null;
-		}
-
-		return new MetricSample(
-			name: (string)$row['name'],
-			type: (string)$row['type'],
-			help: (string)($row['help'] ?? ''),
-			samples: $this->arrayOrEmpty(value: $row['samples'])
-		);
-	}//end decodeRow()
-
-	/**
-	 * The value when it is an array, otherwise an empty array.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<mixed, mixed> The array.
-	 */
-	private function arrayOrEmpty(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [];
-	}//end arrayOrEmpty()
 }//end class

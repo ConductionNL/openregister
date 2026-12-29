@@ -157,13 +157,8 @@ class InstanceSetLoader {
 			return [['kind' => 'register', 'item' => $name, 'status' => 'failed', 'error' => $error->getMessage()]];
 		}
 
-		$rows = [['kind' => 'register', 'item' => $name, 'status' => 'loaded']];
-		$rows = array_merge($rows, self::schemaRows(result: $result));
-		$saved = [];
-		if ($this->unlisted !== null) {
-			$saved = $this->unlisted->save(export: $export, result: $result, name: $name, registerId: self::firstRegisterId(result: $result));
-		}
-
+		$rows  = array_merge([['kind' => 'register', 'item' => $name, 'status' => 'loaded']], self::schemaRows(result: $result));
+		$saved = ($this->unlisted?->save(export: $export, result: $result, name: $name, registerId: self::firstRegisterId(result: $result)) ?? []);
 		$rows  = array_merge($rows, self::objectRows(export: $export, result: $result, saved: $saved));
 
 		return array_merge($rows, $this->loadFiles(files: $files, registerId: self::firstRegisterId(result: $result)));

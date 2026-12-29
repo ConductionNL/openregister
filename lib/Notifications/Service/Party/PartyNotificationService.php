@@ -135,14 +135,7 @@ class PartyNotificationService {
 	private function notify(array $message, ?string $role): array {
 		$recipients = $this->recipientsForObject(objectUuid: $message['objectUuid'], role: $role);
 
-		$message['decisions'] = $this->optOut->askQuestion(
-			question: new OptOutQuestion(
-				channel: 'email',
-				category: $message['category'],
-				addresses: $this->askable(recipients: $recipients),
-				correlationId: 'openregister-parties:' . $message['objectUuid']
-			)
-		);
+		$message['decisions'] = $this->optOut->askQuestion(question: $this->optOutQuestion(message: $message, recipients: $recipients));
 
 		$sent = [];
 		foreach ($recipients as $recipient) {
@@ -151,6 +144,23 @@ class PartyNotificationService {
 
 		return $sent;
 	}//end notify()
+
+	/**
+	 * The one opt-out question for a message: its category, and the addresses of every askable recipient.
+	 *
+	 * @param array<string, string>                  $message    The object uuid, subject, body and category.
+	 * @param array<int, array<string, string|null>> $recipients The object's recipients.
+	 *
+	 * @return OptOutQuestion The e-mail question, correlated to the object.
+	 */
+	private function optOutQuestion(array $message, array $recipients): OptOutQuestion {
+		return new OptOutQuestion(
+			channel: 'email',
+			category: $message['category'],
+			addresses: $this->askable(recipients: $recipients),
+			correlationId: 'openregister-parties:' . $message['objectUuid']
+		);
+	}//end optOutQuestion()
 
 	/**
 	 * The addresses of the recipients no indicator refuses and that have one.
@@ -194,21 +204,31 @@ class PartyNotificationService {
 			return ['party' => $recipient['party'], 'address' => null, 'outcome' => $this->refusalOutcome(decision: $decision)];
 		}
 
-		$content = self::contentFor(recipient: $recipient, message: $message);
+		$content = self::contentFor(recipient: $recipient, message: $message) + ['unsubscribe' => $decision['unsubscribe']];
+		$outcome = $this->sendTo(recipient: $recipient, content: $content);
 
-		return [
-			'party' => $recipient['party'],
-			'address' => $recipient['address'],
-			'outcome' => $this->email->sendMailTo(
-				addressee: new MailAddressee(address: $recipient['address'], displayName: (string)($recipient['displayName'] ?? '')),
-				content: new MailContent(
-					subject: $content['subject'],
-					body: $this->optOut->withLink(body: $content['body'], unsubscribe: $decision['unsubscribe']),
-					unsubscribe: $decision['unsubscribe']
-				)
-			),
-		];
+		return ['party' => $recipient['party'], 'address' => $recipient['address'], 'outcome' => $outcome];
 	}//end outcomeFor()
+
+	/**
+	 * Mail one recipient its content, with the unsubscribe link in the body and
+	 * the unsubscribe header, and answer the mailer's outcome.
+	 *
+	 * @param array<string, string|null> $recipient The recipient, with an address.
+	 * @param array<string, mixed>       $content   The `subject`, `body` and `unsubscribe` link.
+	 *
+	 * @return string The mailer's outcome.
+	 */
+	private function sendTo(array $recipient, array $content): string {
+		return $this->email->sendMailTo(
+			addressee: new MailAddressee(address: $recipient['address'], displayName: (string)($recipient['displayName'] ?? '')),
+			content: new MailContent(
+				subject: $content['subject'],
+				body: $this->optOut->withLink(body: $content['body'], unsubscribe: $content['unsubscribe']),
+				unsubscribe: $content['unsubscribe']
+			)
+		);
+	}//end sendTo()
 
 	/**
 	 * What a recipient is sent: the message, or only a pointer for an address marked unverified (D-4).
@@ -221,7 +241,7 @@ class PartyNotificationService {
 	 *
 	 * @return array{subject: string, body: string} What is mailed.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public static function contentFor(array $recipient, array $message): array {
 		if (($recipient['addressVerified'] ?? null) === false) {

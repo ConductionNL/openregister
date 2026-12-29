@@ -51,6 +51,25 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525130000 extends SimpleMigrationStep {
 	/**
+	 * The table this step creates or extends.
+	 */
+	private const TABLE_NAME = 'openregister_poll_links';
+
+	/**
+	 * The Tier-2 poll columns after schema_id, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const POLL_COLUMNS = [
+		'poll_title'   => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'poll_type'    => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
+		'deadline'     => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'voter_count'  => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'option_count' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'closed'       => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -66,23 +85,16 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_poll_links') === false) {
 			$this->createPollLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_poll_links') === true
-			&& $this->extendPollLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_poll_links') === true) {
+			$this->extendPollLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
@@ -129,7 +141,7 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendPollLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_poll_links');
+		$table = $schema->getTable(self::TABLE_NAME);
 		$changed = false;
 
 		if ($table->hasColumn('schema_id') === false) {
@@ -143,42 +155,40 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasColumn('poll_title') === false) {
-			$table->addColumn('poll_title', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added poll_title column to openregister_poll_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('poll_type') === false) {
-			$table->addColumn('poll_type', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-			$output->info('Added poll_type column to openregister_poll_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('deadline') === false) {
-			$table->addColumn('deadline', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added deadline column to openregister_poll_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('voter_count') === false) {
-			$table->addColumn('voter_count', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-			$output->info('Added voter_count column to openregister_poll_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('option_count') === false) {
-			$table->addColumn('option_count', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-			$output->info('Added option_count column to openregister_poll_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('closed') === false) {
-			$table->addColumn('closed', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
-			$output->info('Added closed column to openregister_poll_links');
+		if ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::POLL_COLUMNS]) === true) {
 			$changed = true;
 		}
 
 		return $changed;
 	}//end extendPollLinksTable()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
+	 * Table. Both answer hasColumn() and addColumn().
+	 *
+	 * @param IOutput              $output  Migration output.
+	 * @param array<string, mixed> $missing The table (`table`, an ITable or Doctrine Table) and its columns
+	 *                                      (`columns`, column name to type and options).
+	 *
+	 * @psalm-param array{table: object, columns: array<string, array{0: string, 1: array<string, mixed>}>} $missing
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(IOutput $output, array $missing): bool {
+		$table   = $missing['table'];
+		$changed = false;
+		foreach ($missing['columns'] as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $options);
+			$output->info('Added '.$name.' column to '.self::TABLE_NAME);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

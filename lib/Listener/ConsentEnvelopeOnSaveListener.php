@@ -208,9 +208,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 *     (also null once the event is stopped — the caller checks `isPropagationStopped()`).
 	 */
 	private function applyConsentProperties(ConsentSaveContext $context): ?array {
-		$run = new ConsentApplyRun();
-		$run->context = $context;
-		$run->data = $context->incoming;
+		$run = self::newRun(context: $context);
 		foreach (array_keys($context->properties) as $name) {
 			$run->property = $name;
 			$result = $this->evaluateProperty(run: $run);
@@ -225,6 +223,20 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 
 		return self::changedPayload(before: $context->incoming, after: $run->data);
 	}//end applyConsentProperties()
+
+	/**
+	 * A fresh run over a save, starting from the incoming data.
+	 *
+	 * @param ConsentSaveContext $context The save being evaluated.
+	 *
+	 * @return ConsentApplyRun
+	 */
+	private static function newRun(ConsentSaveContext $context): ConsentApplyRun {
+		$run = new ConsentApplyRun();
+		$run->context = $context;
+		$run->data = $context->incoming;
+		return $run;
+	}//end newRun()
 
 	/**
 	 * The payload after evaluation when it differs from the submitted one, else null.

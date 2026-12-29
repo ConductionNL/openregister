@@ -25,29 +25,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller;
 
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Files\Controller\Support\AnonymizationPlanner;
-use OCA\OpenRegister\Files\Controller\Support\AnonymizationReport;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileTextEndpoints;
-use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
-use OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
-use OCA\OpenRegister\Service\File\DocumentAnonymization;
-use OCA\OpenRegister\Service\FileServiceInterface;
-use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use InvalidArgumentException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * FileTextController
@@ -69,32 +58,11 @@ class FileTextController extends Controller {
 	use RequiresJsonBodyTrait;
 
 	/**
-	 * Text extraction service
+	 * The controller's injected services.
 	 *
-	 * @var TextExtractionService
+	 * @var FileTextControllerServices
 	 */
-	private readonly TextExtractionService $textExtractor;
-
-	/**
-	 * File service for file operations
-	 *
-	 * @var FileServiceInterface
-	 */
-	private readonly FileServiceInterface $fileService;
-
-	/**
-	 * Logger
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * The session bundle, which answers the admin check.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
+	private readonly FileTextControllerServices $services;
 
 	/**
 	 * Whether the caller can open a file.
@@ -110,20 +78,6 @@ class FileTextController extends Controller {
 	 */
 	private readonly FileTextEndpoints $endpoints;
 
-	/**
-	 * Picks the entities an anonymisation replaces, or the refusal.
-	 *
-	 * @var AnonymizationPlanner
-	 */
-	private readonly AnonymizationPlanner $planner;
-
-	/**
-	 * Builds the answer of a finished anonymisation.
-	 *
-	 * @var AnonymizationReport
-	 */
-	private readonly AnonymizationReport $report;
-
 
 
 
@@ -138,19 +92,14 @@ class FileTextController extends Controller {
 		FileTextControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->textExtractor = $services->domain->textExtractor;
-		$this->fileService = $services->domain->fileService;
-		$this->logger = $services->session->logger;
-		$this->session = $services->session;
+		$this->services = $services;
 		$this->fileAccess = new CallerFileAccess(
-			fileReadScope: $services->domain->fileReadScope,
+			fileReadScope: $services->domain->scopes->read,
 			userSession: $services->session->userSession,
 			rootFolder: $services->platform->rootFolder,
-			fileChangeScope: $services->domain->fileChangeScope
+			fileChangeScope: $services->domain->scopes->change
 		);
 		$this->endpoints = new FileTextEndpoints(request: $request, services: $services);
-		$this->planner = new AnonymizationPlanner(request: $request, services: $services);
-		$this->report = new AnonymizationReport(fileService: $this->fileService, logger: $this->logger);
 	}//end __construct()
 
 
@@ -179,7 +128,7 @@ class FileTextController extends Controller {
 	 * @return bool True if a user is signed in and belongs to the admin group.
 	 */
 	private function isCurrentUserAdmin(): bool {
-		return $this->session->isAdmin();
+		return $this->services->session->isAdmin();
 	}//end isCurrentUserAdmin()
 
 	/**
@@ -207,10 +156,10 @@ class FileTextController extends Controller {
 		try {
 			return $this->extractedTextResponse(
 				fileId: $fileId,
-				read: $this->textExtractor->readExtractedText(fileId: $fileId)
+				read: $this->services->domain->textExtractor->readExtractedText(fileId: $fileId)
 			);
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to get file text', message: 'Failed to retrieve file text', e: $e, fileId: $fileId);
+			return $this->failed(failure: ['action' => 'Failed to get file text', 'message' => 'Failed to retrieve file text', 'fileId' => $fileId], e: $e);
 		}//end try
 	}//end getFileText()
 
@@ -333,32 +282,19 @@ class FileTextController extends Controller {
 	 */
 	private function storeProvidedText(int $fileId): ?JSONResponse {
 		try {
-			$this->textExtractor->extractFromProvidedText(request: $this->providedTextRequest(fileId: $fileId));
+			$this->services->domain->textExtractor->extractFromProvidedText(request: $this->endpoints->providedText->requestFor(fileId: $fileId));
 		} catch (InvalidArgumentException $e) {
 			return $this->providedTextFailure(message: $e->getMessage(), fileId: $fileId, statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (NotFoundException) {
 			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to store provided file text', message: 'Failed to store the provided text', e: $e, fileId: $fileId);
+			$failure = ['action' => 'Failed to store provided file text', 'message' => 'Failed to store the provided text', 'fileId' => $fileId];
+			return $this->failed(failure: $failure, e: $e);
 		}
 
 		return null;
 	}//end storeProvidedText()
 
-	/**
-	 * The request body's text, words and policy context as a provided-text request.
-	 *
-	 * @param int $fileId The file id.
-	 *
-	 * @return ProvidedTextRequest The provided-text request; an invalid body throws InvalidArgumentException.
-	 */
-	private function providedTextRequest(int $fileId): ProvidedTextRequest {
-		return (new ProvidedTextBody())->toRequest(
-			fileId: $fileId,
-			params: $this->request->getParams(),
-			policyContext: (new PolicyContextParam())->from(request: $this->request)
-		);
-	}//end providedTextRequest()
 
 	/**
 	 * A refused provided-text request.
@@ -388,11 +324,11 @@ class FileTextController extends Controller {
 		}
 
 		try {
-			$result = $this->textExtractor->extractPendingFiles($this->requestedBulkLimit());
+			$result = $this->services->domain->textExtractor->extractPendingFiles($this->requestedBulkLimit());
 
 			return new JSONResponse(data: self::bulkExtractSummary(result: $result));
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed bulk extraction', message: 'Bulk extraction failed', e: $e);
+			return $this->failed(failure: ['action' => 'Failed bulk extraction', 'message' => 'Bulk extraction failed'], e: $e);
 		}//end try
 	}//end bulkExtract()
 
@@ -450,9 +386,9 @@ class FileTextController extends Controller {
 		}
 
 		try {
-			return self::statsResponse(stats: $this->textExtractor->getStats());
+			return self::statsResponse(stats: $this->services->domain->textExtractor->getStats());
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to get stats', message: 'Failed to retrieve statistics', e: $e);
+			return $this->failed(failure: ['action' => 'Failed to get stats', 'message' => 'Failed to retrieve statistics'], e: $e);
 		}//end try
 	}//end getStats()
 
@@ -495,7 +431,7 @@ class FileTextController extends Controller {
 			// TODO: Implement chunk deletion for file.
 			return self::chunkDeletionNotImplemented();
 		} catch (\Exception $e) {
-			return $this->failed(action: 'Failed to delete file text', message: 'Failed to delete file text', e: $e, fileId: $fileId);
+			return $this->failed(failure: ['action' => 'Failed to delete file text', 'message' => 'Failed to delete file text', 'fileId' => $fileId], e: $e);
 		}//end try
 	}//end deleteFileText()
 
@@ -566,7 +502,7 @@ class FileTextController extends Controller {
 	 * @return void
 	 */
 	private function logAnonymizing(int $fileId): void {
-		$this->logger->info(
+		$this->services->session->logger->info(
 			message: '[FileTextController] Anonymizing file',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'file_id' => $fileId]
 		);
@@ -594,7 +530,7 @@ class FileTextController extends Controller {
 	 */
 	private function unexpectedAnonymizeFailure(\Exception $exception, int $fileId): JSONResponse {
 		// PII-redacted (ADR-005): only the exception message and the file id are surfaced.
-		$this->logger->error(
+		$this->services->session->logger->error(
 			message: '[FileTextController] Failed to anonymize file',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'file_id' => $fileId, 'error' => $exception->getMessage()]
 		);
@@ -617,59 +553,46 @@ class FileTextController extends Controller {
 	 * @throws \Exception                When anonymisation fails otherwise.
 	 */
 	private function anonymize(int $fileId): JSONResponse {
-		$fileNode = $this->fileService->getFileById($fileId);
-		$plan     = $this->planner->plan(fileId: $fileId, fileNode: $fileNode);
+		$fileNode = $this->services->domain->fileService->getFileById($fileId);
+		$plan     = $this->endpoints->planner->plan(fileId: $fileId, fileNode: $fileNode);
 		if ($plan instanceof JSONResponse) {
 			return $plan;
 		}
 
 		// The anonymizeDocument call marks the relation rows itself, so this controller MUST NOT
 		// mark them again (a second UPDATE would overwrite anonymized_value).
-		$anonymizedFile = $this->fileService->anonymizeDocument(node: $fileNode, anonymization: $this->documentAnonymization(plan: $plan));
+		$anonymizedFile = $this->services->domain->fileService->anonymizeDocument(
+			node: $fileNode,
+			anonymization: $this->endpoints->anonymizeOptions->documentFor(plan: $plan)
+		);
 
-		return $this->report->response(
-			responseData: $this->report->responseData(plan: $plan, fileIds: $this->report->fileIds(fileId: $fileId, anonymizedFile: $anonymizedFile))
+		$report = $this->endpoints->report;
+		return $report->response(
+			responseData: $report->responseData(plan: $plan, fileIds: $report->fileIds(fileId: $fileId, anonymizedFile: $anonymizedFile))
 		);
 	}//end anonymize()
 
-	/**
-	 * The anonymisation of a plan's entities under its profile and the requested options.
-	 *
-	 * @param array{0: array<int, array<string, mixed>>, 1: array<string, mixed>|null} $plan The entities and profile.
-	 *
-	 * @return DocumentAnonymization The anonymisation.
-	 */
-	private function documentAnonymization(array $plan): DocumentAnonymization {
-		return new DocumentAnonymization(
-			entities: $plan[0],
-			scope: $this->endpoints->anonymizeOptions->scope(),
-			fileKey: $this->endpoints->anonymizeOptions->dossierKey(),
-			preserveStructure: $this->endpoints->anonymizeOptions->preserveStructure(),
-			profile: $plan[1]
-		);
-	}//end documentAnonymization()
 
 	/**
 	 * Log a failed file-text action and answer 500.
 	 *
-	 * @param string     $action  What failed, as the log names it.
-	 * @param string     $message What failed, as the response names it.
-	 * @param \Exception $e       The failure.
-	 * @param int|null   $fileId  The file, when the action had one.
+	 * @param array{action: string, message: string, fileId?: int} $failure What failed, as the log and as the response name it,
+	 *                                                              and the file when the action had one.
+	 * @param \Exception                                           $e       The failure.
 	 *
 	 * @return JSONResponse The 500 response.
 	 */
-	private function failed(string $action, string $message, \Exception $e, ?int $fileId=null): JSONResponse {
+	private function failed(array $failure, \Exception $e): JSONResponse {
 		$context = ['file' => __FILE__, 'line' => __LINE__];
-		if ($fileId !== null) {
-			$context['file_id'] = $fileId;
+		if (isset($failure['fileId']) === true) {
+			$context['file_id'] = $failure['fileId'];
 		}
 
 		$context['error'] = $e->getMessage();
-		$this->logger->error(message: '[FileTextController] '.$action, context: $context);
+		$this->services->session->logger->error(message: '[FileTextController] '.$failure['action'], context: $context);
 
 		return new JSONResponse(
-			data: ['success' => false, 'message' => $message.': '.$e->getMessage()],
+			data: ['success' => false, 'message' => $failure['message'].': '.$e->getMessage()],
 			statusCode: 500
 		);
 	}//end failed()

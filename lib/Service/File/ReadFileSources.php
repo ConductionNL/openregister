@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCP\Files\IRootFolder;
 
@@ -32,13 +33,13 @@ final readonly class ReadFileSources {
 	 * Bundle the services.
 	 *
 	 * @param IRootFolder                $rootFolder        Root folder for file operations.
-	 * @param FolderManagementHandler    $folderMgmtHandler Folder management handler.
+	 * @param ManagedFoldersInterface    $folderMgmtHandler Folder management handler.
 	 * @param MagicObjectFinderInterface $objectMapper      Object mapper for magic table operations.
 	 * @param ObjectFileRecordsInterface|null $fileMapper   Optional OR-side file records for category-based filtering.
 	 */
 	public function __construct(
 		public IRootFolder $rootFolder,
-		public FolderManagementHandler $folderMgmtHandler,
+		public ManagedFoldersInterface $folderMgmtHandler,
 		public MagicObjectFinderInterface $objectMapper,
 		public ?ObjectFileRecordsInterface $fileMapper = null,
 	) {

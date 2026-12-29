@@ -20,6 +20,8 @@
 
 namespace OCA\OpenRegister\Db\Organisation;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of an organisation, in registration order.
  *
@@ -28,62 +30,17 @@ namespace OCA\OpenRegister\Db\Organisation;
 final class OrganisationFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from organisation-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * Identity facet (ADR-022 §3): the statutory identifiers a leaf app
+	 * used to keep in its own publisher/vendor record.
+	 * Relationship facet.
+	 *
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'slug' => 'string',
-		'name' => 'string',
-		'description' => 'string',
-		'users' => 'json',
-		'groups' => 'json',
-		'owner' => 'string',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-		'active' => 'boolean',
-		'storageQuota' => 'integer',
-		'bandwidthQuota' => 'integer',
-		'requestQuota' => 'integer',
-		'userQuota' => 'integer',
-		'objectQuota' => 'integer',
-		'objectQuotaSchema' => 'string',
-		'authorization' => 'json',
-		'parent' => 'string',
-		'mail' => 'json',
-		'contacts' => 'json',
-		'notes' => 'json',
-		'todos' => 'json',
-		'calendar' => 'json',
-		'talk' => 'json',
-		'deck' => 'json',
-		'status' => 'string',
-		'environment' => 'string',
-		'provisionedAt' => 'datetime',
-		'suspendedAt' => 'datetime',
-		'deprovisionedAt' => 'datetime',
-		'retainedAt' => 'datetime',
-		// Identity facet (ADR-022 §3): the statutory identifiers a leaf app
-		// used to keep in its own publisher/vendor record.
-		'type' => 'string',
-		'isLocalTenant' => 'boolean',
-		'remoteInstanceUrl' => 'string',
-		'contactEmail' => 'string',
-		'defaultPermissionLevel' => 'string',
-		'qualityScore' => 'integer',
-		'qualityStatus' => 'string',
-		'summary' => 'string',
-		'oin' => 'string',
-		'tooi' => 'string',
-		'rsin' => 'string',
-		'kvk' => 'string',
-		'legalName' => 'string',
-		'pki' => 'string',
-		'image' => 'string',
-		// Relationship facet.
-		'registrationStatus' => 'string',
-		'mergedInto' => 'string',
-		'mergedAt' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/organisation-field-types.json');
+	}//end types()
 }//end class

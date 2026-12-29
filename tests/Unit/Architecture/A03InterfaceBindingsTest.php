@@ -26,8 +26,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
@@ -87,8 +87,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicRbacPredicateInterface::class,
 		MagicOrganisationBoundaryInterface::class,
 		MagicColumnDriftInterface::class,
+		MagicDecimalWideningInterface::class,
 		MagicFolderLookupInterface::class,
-		MagicIdentifierLookupInterface::class,
 		MagicMultiTableSearchInterface::class,
 		MagicTrashListingInterface::class,
 		MagicTrashPageInterface::class,
@@ -126,13 +126,13 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	private const CALLERS = [
 		'Command/MagicTableSelection.php' => MagicTableLocatorInterface::class,
-		'Controller/CalculationsController.php' => MagicTableRowReaderInterface::class,
+		'Controller/Support/CalculationsControllerServices.php' => MagicTableRowReaderInterface::class,
 		'Controller/ContentReportController.php' => MagicObjectFinderInterface::class,
 		'Controller/EntityRelationsController.php' => MagicObjectFinderInterface::class,
 		'Controller/TranslationController.php' => MagicObjectFinderInterface::class,
 		'Files/Service/TextExtraction/ObjectHandler.php' => MagicObjectFinderInterface::class,
 		'Listener/UniqueConstraintListener.php' => MagicObjectSearchInterface::class,
-		'Notifications/BackgroundJob/ScheduledNotificationJob.php' => MagicObjectFinderInterface::class,
+		'Notifications/BackgroundJob/ScheduledRuleRun.php' => MagicObjectFinderInterface::class,
 		'Notifications/Service/EmailService.php' => ObjectReaderInterface::class,
 		'Search/BackgroundJob/ReportRenderJob.php' => MagicTableRowReaderInterface::class,
 		'Search/Controller/ReportsController.php' => MagicObjectFinderInterface::class,
@@ -212,8 +212,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('roles')]
 	public function testTheRoleIsBound(string $role): void {
-		$this->assertArrayHasKey($role, DbRegistrar::BINDINGS);
-		$this->assertSame(MagicMapper::class, DbRegistrar::BINDINGS[$role]);
+		$this->assertArrayHasKey($role, DbRegistrar::bindings());
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[$role]);
 	}//end testTheRoleIsBound()
 
 	/**

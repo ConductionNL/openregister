@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 
 /**
  * The writers the action runner holds.
@@ -34,11 +34,11 @@ final class ObjectActionWriters {
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine       $transitions Runs a `transition` body.
+	 * @param TransitionEngineInterface       $transitions Runs a `transition` body.
 	 * @param ObjectActionSelfAssign $selfAssign  Runs a `selfAssign` body.
 	 */
 	public function __construct(
-		public readonly TransitionEngine $transitions,
+		public readonly TransitionEngineInterface $transitions,
 		public readonly ObjectActionSelfAssign $selfAssign,
 	) {
 	}//end __construct()

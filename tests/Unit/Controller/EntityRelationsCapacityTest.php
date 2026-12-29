@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -45,6 +46,7 @@ use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionService;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
@@ -109,7 +111,7 @@ class EntityRelationsCapacityTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class), $auditTrailMapper, $userSession, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $logger])
+			->setConstructorArgs([$this->createMock(IDBConnection::class), new EntityRelationDecisionNotices($auditTrailMapper, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))), $userSession, $logger])
 			->onlyMethods(['find', 'update', 'linkDecision'])
 			->getMock();
 		$mapper->method('find')->willReturn($relation);
@@ -149,7 +151,7 @@ class EntityRelationsCapacityTest extends TestCase {
 				fileOwners: new ReviewPolicyFileOwners($rootFolder, $this->createMock(ManagedFileOwnerLookup::class)),
 				logger: $logger
 			),
-			fileSettings: $fileSettings
+			guards: new RelationDecisionGuards(fileSettings: $fileSettings)
 		);
 
 		$visibility = $this->createMock(DecisionVisibility::class);

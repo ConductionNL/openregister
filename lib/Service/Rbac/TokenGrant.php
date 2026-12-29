@@ -283,20 +283,26 @@ class TokenGrant {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function covers(?string $schemaSlug, ?string $registerSlug): bool {
-		if ($this->schemas !== null) {
-			if ($schemaSlug === null || in_array($schemaSlug, $this->schemas, true) === false) {
-				return false;
-			}
-		}
-
-		if ($this->registers !== null) {
-			if ($registerSlug === null || in_array($registerSlug, $this->registers, true) === false) {
-				return false;
-			}
-		}
-
-		return true;
+		return self::reaches(allowed: $this->schemas, slug: $schemaSlug)
+			&& self::reaches(allowed: $this->registers, slug: $registerSlug);
 	}//end covers()
+
+	/**
+	 * Whether one axis of the grant reaches a slug: an absent axis does not narrow,
+	 * a present one is a closed list that a missing slug is not in.
+	 *
+	 * @param array<int, string>|null $allowed The axis, null when the grant does not narrow it.
+	 * @param string|null             $slug    The schema or register slug.
+	 *
+	 * @return bool True when the axis reaches the slug.
+	 */
+	private static function reaches(?array $allowed, ?string $slug): bool {
+		if ($allowed === null) {
+			return true;
+		}
+
+		return $slug !== null && in_array($slug, $allowed, true) === true;
+	}//end reaches()
 
 	/**
 	 * Whether the grant has lapsed.

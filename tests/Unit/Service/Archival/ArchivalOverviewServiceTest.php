@@ -140,6 +140,11 @@ class ArchivalOverviewServiceTest extends TestCase {
 
 		$this->assertSame('Melding Lindelaan', $overview['legalHolds'][0]['title']);
 		$this->assertSame('Woo-verzoek 2026-14', $overview['legalHolds'][0]['reason']);
+		$this->assertSame('Pieter Jansen', $overview['legalHolds'][0]['placedByName']);
+		$this->assertSame(
+			['placedBy' => 'pieter', 'placedDate' => '2026-10-01T10:00:00+00:00', 'holdCount' => 1],
+			array_intersect_key($overview['legalHolds'][0], ['placedBy' => 0, 'placedDate' => 0, 'holdCount' => 0])
+		);
 		$this->assertFalse($overview['legalHoldsTruncated']);
 
 		$this->assertSame('2026-10-01T08:00:00+00:00', $overview['edepot']['lastTransferAt']);

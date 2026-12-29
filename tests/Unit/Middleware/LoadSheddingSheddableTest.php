@@ -52,9 +52,9 @@ require_once __DIR__ . '/../Service/Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DatabasePressureMeter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\Sheddable::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LoadSheddingSheddableTest extends TestCase {

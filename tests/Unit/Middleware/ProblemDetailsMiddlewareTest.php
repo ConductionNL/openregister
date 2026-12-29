@@ -31,8 +31,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\SecretBearingPaths::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDescription::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
 class ProblemDetailsMiddlewareTest extends TestCase {
 
 	/**

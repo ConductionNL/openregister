@@ -52,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersions::class)]
 class ApiVersionMiddlewareTest extends TestCase {
 

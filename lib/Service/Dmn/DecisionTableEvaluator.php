@@ -30,12 +30,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dmn;
 
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
+
 /**
  * Evaluates a decisionTable definition against a runtime inputs map.
  *
  * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
  */
-class DecisionTableEvaluator {
+class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 
 	/**
 	 * The hit policies this evaluator implements.
@@ -430,6 +432,20 @@ class DecisionTableEvaluator {
 			throw new DecisionEvaluationException(errorCode: 'no_rule_matched');
 		}
 
+		$this->assertHitPolicy(hitPolicy: $hitPolicy, match: $match);
+	}//end assertSingleWinner()
+
+	/**
+	 * Hold a non-empty match to its hit policy: UNIQUE allows one rule, ANY requires the rules to agree.
+	 *
+	 * @param string    $hitPolicy A hit policy other than COLLECT.
+	 * @param RuleMatch $match     The matching rules and the declared outputs.
+	 *
+	 * @return void
+	 *
+	 * @throws DecisionEvaluationException `hit_policy_violation`.
+	 */
+	private function assertHitPolicy(string $hitPolicy, RuleMatch $match): void {
 		if ($hitPolicy === 'UNIQUE' && count($match->rules) > 1) {
 			throw new DecisionEvaluationException(errorCode: 'hit_policy_violation', details: ['matchedRuleIds' => $match->ids()]);
 		}
@@ -437,7 +453,7 @@ class DecisionTableEvaluator {
 		if ($hitPolicy === 'ANY') {
 			$this->assertAllOutputsAgree(match: $match);
 		}
-	}//end assertSingleWinner()
+	}//end assertHitPolicy()
 
 	/**
 	 * The type a declared column type actually evaluates under.

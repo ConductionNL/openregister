@@ -156,7 +156,7 @@ class MagicPostgresIndexes
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function foldedIndexesPossible(): bool {
 		if ($this->trgm->available() === false) {
@@ -184,7 +184,7 @@ class MagicPostgresIndexes
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function createFoldedTrigramIndex(MagicTableIndexRun $run, string $name, string $quotedColumn): void {
 		$expression = (new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true))

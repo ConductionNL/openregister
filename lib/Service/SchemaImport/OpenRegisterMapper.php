@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 
 /**
  * Applies the mapping guard rails of design.md section 8 to mapped property definitions.
@@ -209,7 +210,7 @@ final class OpenRegisterMapper {
 		}
 
 		$format = $definition['format'];
-		if (is_string($format) === true && in_array($format, PropertyValidatorHandler::STRING_FORMATS, true) === true) {
+		if (is_string($format) === true && in_array($format, PropertyVocabularyTables::stringFormats(), true) === true) {
 			return $definition;
 		}
 

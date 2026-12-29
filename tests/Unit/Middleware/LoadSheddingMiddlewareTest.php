@@ -38,9 +38,9 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 class LoadSheddingMiddlewareTest extends TestCase {
 

@@ -45,6 +45,17 @@ class Version1Date20261214070000 extends TargetedMigrationStep {
 	private const TABLE = 'openregister_verwerkingsactiviteiten';
 
 	/**
+	 * The columns this step adds when the table lacks them, in order: type and options.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const ADDED_COLUMNS = [
+		'special_categories' => [Types::BOOLEAN, ['notnull' => false, 'default' => false]],
+		'special_categories_basis' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'legitimate_interest_assessment' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Add each column that is still missing.
 	 *
 	 * @param IOutput $output        Migration output.
@@ -69,16 +80,10 @@ class Version1Date20261214070000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::TABLE);
-		if ($table->hasColumn('special_categories') === false) {
-			$table->addColumn('special_categories', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-		}
-
-		if ($table->hasColumn('special_categories_basis') === false) {
-			$table->addColumn('special_categories_basis', Types::TEXT, ['notnull' => false, 'default' => null]);
-		}
-
-		if ($table->hasColumn('legitimate_interest_assessment') === false) {
-			$table->addColumn('legitimate_interest_assessment', Types::TEXT, ['notnull' => false, 'default' => null]);
+		foreach (self::ADDED_COLUMNS as $column => [$type, $columnOptions]) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, $type, $columnOptions);
+			}
 		}
 
 		return $schema;

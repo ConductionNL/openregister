@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rules;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -182,10 +184,9 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 */
 	private function storedObject(Schema $schema, ObjectRef $ref): ?ObjectEntity {
 		try {
-			return $this->rows()->findInRegisterSchemaTable(
-				identifier: $ref->id,
-				register: $this->targets->catalog->registers()->find($ref->register),
-				schema: $schema
+			return $this->rows()->findInTable(
+				table: new RegisterSchema(register: $this->targets->catalog->registers()->find($ref->register), schema: $schema),
+				find: new MagicIdentifierFind(identifier: $ref->id)
 			);
 		} catch (Throwable $e) {
 			return null;

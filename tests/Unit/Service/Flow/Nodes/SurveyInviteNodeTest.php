@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode;
 use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
+use OCA\OpenRegister\Service\Survey\SurveySubject;
 use OCA\OpenRegister\Service\Survey\SurveyInvitations;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -40,6 +41,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SurveyInviteNode::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
+#[UsesClass(SurveySubject::class)]
 #[UsesClass(FlowNodeCall::class)]
 #[UsesClass(FlowNodeResumeState::class)]
 #[UsesClass(FlowResumeState::class)]

@@ -126,4 +126,94 @@ class ObjectShareLookupTest extends TestCase {
 		$this->assertSame($folder, $lookup->objectFolder(objectUuid: 'abc'));
 		$this->assertSame($entity, $files->received);
 	}//end testObjectFolderPassesTheResolvedEntity()
+
+	/**
+	 * Without a FileService there is no folder, and the entity is not looked up.
+	 *
+	 * @return void
+	 */
+	public function testObjectFolderIsNullWithoutAFileService(): void {
+		$mapper = new class {
+			public int $calls = 0;
+
+			public function find(string $uuid): object {
+				$this->calls++;
+				return new \stdClass();
+			}
+		};
+
+		$lookup = new ObjectShareLookup(container: $this->container(services: [
+			'OCA\\OpenRegister\\Db\\MagicMapper' => $mapper,
+		]));
+
+		$this->assertNull($lookup->objectFolder(objectUuid: 'abc'));
+		$this->assertSame(0, $mapper->calls);
+	}//end testObjectFolderIsNullWithoutAFileService()
+
+	/**
+	 * Without a mapper the uuid itself goes to the FileService, and a non-folder answer is null.
+	 *
+	 * @return void
+	 */
+	public function testObjectFolderFallsBackToTheUuidAndRefusesANonFolder(): void {
+		$files = new class {
+			public mixed $received = null;
+
+			public function getObjectFolder(mixed $input): string {
+				$this->received = $input;
+				return 'not a folder';
+			}
+		};
+
+		$lookup = new ObjectShareLookup(container: $this->container(services: [
+			'OCA\\OpenRegister\\Service\\FileService' => $files,
+		]));
+
+		$this->assertNull($lookup->objectFolder(objectUuid: 'abc'));
+		$this->assertSame('abc', $files->received);
+	}//end testObjectFolderFallsBackToTheUuidAndRefusesANonFolder()
+
+	/**
+	 * A FileService that throws gives no folder.
+	 *
+	 * @return void
+	 */
+	public function testObjectFolderIsNullWhenTheFileServiceThrows(): void {
+		$files = new class {
+			public function getObjectFolder(mixed $input): never {
+				throw new RuntimeException('no folder');
+			}
+		};
+
+		$lookup = new ObjectShareLookup(container: $this->container(services: [
+			'OCA\\OpenRegister\\Service\\FileService' => $files,
+		]));
+
+		$this->assertNull($lookup->objectFolder(objectUuid: 'abc'));
+	}//end testObjectFolderIsNullWhenTheFileServiceThrows()
+
+	/**
+	 * The entity is null without a mapper, when the mapper finds no object, and when it throws.
+	 *
+	 * @return void
+	 */
+	public function testObjectEntityIsNullOnEveryFailure(): void {
+		$this->assertNull((new ObjectShareLookup(container: $this->container(services: [])))->objectEntity(objectUuid: 'abc'));
+
+		$empty = new class {
+			public function find(string $uuid): ?object {
+				return null;
+			}
+		};
+		$lookup = new ObjectShareLookup(container: $this->container(services: ['OCA\\OpenRegister\\Db\\MagicMapper' => $empty]));
+		$this->assertNull($lookup->objectEntity(objectUuid: 'abc'));
+
+		$failing = new class {
+			public function find(string $uuid): never {
+				throw new RuntimeException('gone');
+			}
+		};
+		$lookup = new ObjectShareLookup(container: $this->container(services: ['OCA\\OpenRegister\\Db\\MagicMapper' => $failing]));
+		$this->assertNull($lookup->objectEntity(objectUuid: 'abc'));
+	}//end testObjectEntityIsNullOnEveryFailure()
 }//end class
