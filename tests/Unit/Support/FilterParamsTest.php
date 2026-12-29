@@ -24,7 +24,6 @@ use OCA\OpenRegister\Support\AggregationFilterRequest;
 use OCA\OpenRegister\Support\FilterParams;
 use OCA\OpenRegister\Support\UnknownFilterKeys;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,10 +32,6 @@ use Psr\Log\LoggerInterface;
  * rules that keep a control parameter out of both.
  */
 #[CoversClass(\OCA\OpenRegister\Support\FilterParams::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewObjectQueries::class)]
-#[UsesClass(\OCA\OpenRegister\Support\AggregationFilterRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
 class FilterParamsTest extends TestCase {
 
 	/**
