@@ -34,11 +34,11 @@ final class BusinessTime implements BusinessTimeInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingCalendarService $calendars  The working calendar resolution.
+	 * @param WorkingCalendarServiceInterface $calendars  The working calendar resolution.
 	 * @param SlaCalculatorInterface $calculator The business-time calculator.
 	 */
 	public function __construct(
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly SlaCalculatorInterface $calculator,
 	) {
 	}//end __construct()

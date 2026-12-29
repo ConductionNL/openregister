@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  */
 interface MagicCrossTableReaderInterface extends
 	MagicUuidReaderInterface,
-	MagicIdentifierLookupInterface,
 	MagicTrashListingInterface,
 	MagicTrashPageInterface,
 	MagicFolderLookupInterface,

@@ -26,7 +26,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Config\BundleManageCaller;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
+use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -66,7 +68,7 @@ class BundleManageGuardLookupFailuresTest extends TestCase {
 		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
 		$this->groups    = $this->createMock(IGroupManager::class);
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->guard = new BundleManageGuard($this->registers, $this->schemas, $session, $this->groups);
+		$this->guard = new BundleManageGuard(new RegisterSchemaMappers($this->registers, $this->schemas), new BundleManageCaller($session, $this->groups));
 	}//end setUp()
 
 	/**

@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSearchControllerServices
  * @uses   \OCA\OpenRegister\Files\Db\ChunkMapper
+ * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  * @uses   \OCA\OpenRegister\Files\Db\Chunk
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules

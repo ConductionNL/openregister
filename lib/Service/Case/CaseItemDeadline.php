@@ -24,8 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Case;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\CaseItem;
+use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 
 /**
  * The item, the purpose and the moment of one plan-item deadline.
@@ -47,4 +49,33 @@ final class CaseItemDeadline {
 		public readonly DateTimeInterface $deadline,
 	) {
 	}//end __construct()
+
+	/**
+	 * The budget and anchor of this deadline's timer: a whole number of hours
+	 * (calendar days past the hour bound), the anchor set back so anchor + budget
+	 * is the deadline.
+	 *
+	 * @param int $seconds How far ahead the deadline is.
+	 *
+	 * @return array{sla: array{value: int, unit: string}, anchorEvent: string, anchorEventAt: string} The timing keys.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
+	 */
+	public function timing(int $seconds): array {
+		$unit = SlaCalculatorInterface::UNIT_HOURS;
+		$step = 3600;
+		if ((int)ceil($seconds / 3600) > SlaCalculatorInterface::MAX_VALUE) {
+			$unit = SlaCalculatorInterface::UNIT_CALENDAR_DAYS;
+			$step = 86400;
+		}
+
+		$value = max(SlaCalculatorInterface::MIN_VALUE, (int)ceil($seconds / $step));
+		$anchor = DateTimeImmutable::createFromInterface($this->deadline)->modify(sprintf('-%d seconds', $value * $step));
+
+		return [
+			'sla' => ['value' => $value, 'unit' => $unit],
+			'anchorEvent' => 'case.item.active',
+			'anchorEventAt' => $anchor->format(DATE_ATOM),
+		];
+	}//end timing()
 }//end class

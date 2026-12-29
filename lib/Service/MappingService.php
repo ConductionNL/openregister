@@ -286,9 +286,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			return [self::REJECTED => ['reason' => $rejected->reason, 'mapping' => $this->mappingLabel(mapping: $mapping)]];
 		}
 
-		foreach ($values as $key => $value) {
-			$dotArray->set($key, $value);
-		}
+		self::setValues(dotArray: $dotArray, values: $values);
 
 		$this->applyUnsets(mapping: $mapping, dotArray: $dotArray);
 		$this->applyCasts(mapping: $mapping, dotArray: $dotArray);
@@ -297,6 +295,20 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 
 		return $this->unwrapRootValue(output: $output);
 	}//end executeMapping()
+
+	/**
+	 * Write the mapped values into the output, each under its (dotted) output key.
+	 *
+	 * @param Dot                      $dotArray The output being built.
+	 * @param array<int|string, mixed> $values   Output key => value.
+	 *
+	 * @return void
+	 */
+	private static function setValues(Dot $dotArray, array $values): void {
+		foreach ($values as $key => $value) {
+			$dotArray->set($key, $value);
+		}
+	}//end setValues()
 
 	/**
 	 * Map (transform) one input array with a mapping a caller outside Integrations holds.
@@ -459,12 +471,12 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		$values   = [];
 
 		foreach ($run->mapping->getMapping() as $key => $value) {
-			if ($this->isInputPath(value: $value) === true && $dotInput->has($value) === true) {
+			if ($this->isPresentPath(dotInput: $dotInput, value: $value) === true) {
 				$values[$key] = $dotInput->get($value);
 				continue;
 			}
 
-			if ($key === '#' && is_string($value) === true && preg_match('/{{|{%/', $value) !== 1) {
+			if (self::isMissingRootPath(key: $key, value: $value) === true) {
 				$values[$key] = null;
 				continue;
 			}
@@ -477,6 +489,30 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 
 		return $values;
 	}//end mappedValues()
+
+	/**
+	 * Whether a rule's value is a path that the input holds.
+	 *
+	 * @param Dot   $dotInput The input, addressable by dotted path.
+	 * @param mixed $value    The rule's value.
+	 *
+	 * @return bool
+	 */
+	private function isPresentPath(Dot $dotInput, mixed $value): bool {
+		return $this->isInputPath(value: $value) === true && $dotInput->has($value) === true;
+	}//end isPresentPath()
+
+	/**
+	 * Whether a rule is the root rule (`#`) holding a path without Twig tags, which the input did not hold.
+	 *
+	 * @param int|string $key   The rule's output key.
+	 * @param mixed      $value The rule's value.
+	 *
+	 * @return bool
+	 */
+	private static function isMissingRootPath(int|string $key, mixed $value): bool {
+		return $key === '#' && is_string($value) === true && preg_match('/{{|{%/', $value) !== 1;
+	}//end isMissingRootPath()
 
 	/**
 	 * Render one rule's value as a Twig template against the input.
@@ -501,16 +537,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	private function renderRule(MappingRun $run, int|string $key): mixed {
 		$template = (string)$run->mapping->getMapping()[$key];
 		try {
-			$expression = $this->nativeValue->expressionOf(twig: $this->twig(), template: $template);
-			if ($expression !== null) {
-				return $this->nativeValue->evaluate(
-					template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
-					context: $run->input,
-					keepScalars: $this->nativeValue->isExplicit(expression: $expression)
-				);
-			}
-
-			return $this->getCachedTemplate(templateString: $template)->render($run->input);
+			return $this->renderTemplate(run: $run, template: $template);
 		} catch (Throwable $e) {
 			$rejected = MappingRejected::foundIn(error: $e);
 			if ($rejected !== null) {
@@ -523,6 +550,29 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			);
 		}
 	}//end renderRule()
+
+	/**
+	 * Render one template against the run's input: a single expression keeps its native type, anything else is text.
+	 *
+	 * @param MappingRun $run      The input rendered against.
+	 * @param string     $template The rule's template.
+	 *
+	 * @return mixed The value, or the rendered text.
+	 *
+	 * @throws Throwable When the template fails to compile or render.
+	 */
+	private function renderTemplate(MappingRun $run, string $template): mixed {
+		$expression = $this->nativeValue->expressionOf(twig: $this->twig(), template: $template);
+		if ($expression === null) {
+			return $this->getCachedTemplate(templateString: $template)->render($run->input);
+		}
+
+		return $this->nativeValue->evaluate(
+			template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
+			context: $run->input,
+			keepScalars: $this->nativeValue->isExplicit(expression: $expression)
+		);
+	}//end renderTemplate()
 
 	/**
 	 * Remove the mapping's unset keys from the output.
@@ -1012,21 +1062,55 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
-		if ($this->events === null) {
+		$event = $this->collectContributedFunctions();
+		if ($event === null) {
 			return ['functions' => [], 'names' => []];
 		}
 
+		$this->warnAboutFunctionClashes(event: $event);
+
+		return [
+			'functions' => $event->getFunctions(),
+			'names' => $event->getAllowedNames(),
+		];
+	}//end contributedFunctions()
+
+	/**
+	 * Ask the other apps for their functions, or null when nobody can be asked or asking failed.
+	 *
+	 * A failure is logged as a warning and never stops mappings from evaluating.
+	 *
+	 * @return RegisterMappingFunctionsEvent|null The answered event, or null.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	private function collectContributedFunctions(): ?RegisterMappingFunctionsEvent {
+		if ($this->events === null) {
+			return null;
+		}
+
 		try {
-			$event = $this->dispatchContributedFunctions(events: $this->events);
+			return $this->dispatchContributedFunctions(events: $this->events);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[MappingService] Could not collect contributed Twig functions: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 
-			return ['functions' => [], 'names' => []];
+			return null;
 		}//end try
+	}//end collectContributedFunctions()
 
+	/**
+	 * Log every function name that more than one owner registered; the first owner keeps it.
+	 *
+	 * @param RegisterMappingFunctionsEvent $event The answered event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	private function warnAboutFunctionClashes(RegisterMappingFunctionsEvent $event): void {
 		foreach ($event->getClashes() as $name => $owners) {
 			$this->logger->warning(
 				message: sprintf(
@@ -1038,12 +1122,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 				context: ['function' => $name, 'owners' => $owners]
 			);
 		}
-
-		return [
-			'functions' => $event->getFunctions(),
-			'names' => $event->getAllowedNames(),
-		];
-	}//end contributedFunctions()
+	}//end warnAboutFunctionClashes()
 
 	/**
 	 * Ask other apps for their Twig functions.

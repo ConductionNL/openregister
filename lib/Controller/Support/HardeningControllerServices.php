@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
 /**
  * The collaborators of HardeningController, wired by DI autowiring.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 final class HardeningControllerServices {
 	/**
@@ -51,7 +51,7 @@ final class HardeningControllerServices {
 	 * @param HardeningFloorsInterface $policy Reads the floors in force.
 	 * @param ElevationServiceInterface $elevation Guards the administration writes with a fresh sign-in.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function __construct(
 		public readonly HardeningReportServiceInterface $reportService,
@@ -67,7 +67,7 @@ final class HardeningControllerServices {
 	 *
 	 * @return array<string, mixed> The answer of the floors endpoint.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function floorsAnswer(): array {
 		$floors = $this->policy->floors();
@@ -98,7 +98,7 @@ final class HardeningControllerServices {
 	 * @throws HardeningFloorExceptionInterface When a value would breach a floor
 	 * @throws InvalidArgumentException When a control or origin is not valid
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function appliedHardening(array $body, string $requesterAddress): array {
 		$answer = ['controls' => $this->appliedControls(requested: ($body['controls'] ?? []))];
@@ -127,7 +127,7 @@ final class HardeningControllerServices {
 	 *
 	 * @throws InvalidArgumentException When a surface, a list or an entry is not valid, or a list would lock this request out
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function appliedAddressAllowlists(array $requested, string $requesterAddress): array {
 		$lists = [];
@@ -180,7 +180,7 @@ final class HardeningControllerServices {
 	 * @throws HardeningFloorExceptionInterface When a floor would breach the declared minimum
 	 * @throws InvalidArgumentException When a control is not valid
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function appliedFloors(array $requested): array {
 		$applied = [];
