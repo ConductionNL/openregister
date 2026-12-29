@@ -1905,3 +1905,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T05:52:37Z rc-8 end ConductionNL/stackiq#3028 nine refactoring slices (#3544-#3551, #3553)
 2026-12-29T05:52:37Z rc-8 end ConductionNL/stackiq#3284 promotion re-checked: #3539 covers every red check, waits for merge
 - 2026-12-29T05:52:37Z rc-8 run-end 36m reason:other: nine cleanup PRs opened, review queue fully claimed by others, portaliq#5264 claimed by rc-7 first, Nextcloud-base and tables fork not reachable stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3284,ConductionNL/.github#1183
+2026-12-29T05:56:24Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:25:57Z rc-5 end ConductionNL/stackiq#3284 PRs #3557 and #3561 into feature/refactoring (promotion's risky tests and gate 122); versioniq#1207 slices #1474 #1475 #1476 and the ReleaseFeed one
+- 2026-12-29T06:25:57Z rc-5 run-end 36m reason:other: every review in the queue was claimed by siblings; worked the promotion fix and coverage slices, ended with the context in use stories:ConductionNL/stackiq#3284,ConductionNL/versioniq#1207
