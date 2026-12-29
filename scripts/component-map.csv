@@ -3502,6 +3502,7 @@ Service/Object/InverseTarget.php,7,Service,Service,Service/Object/InverseTarget.
 Service/Object/LanguageKeyedMap.php,20,Service,Service,Service/Object/LanguageKeyedMap.php,0,,Core
 Service/Object/LanguageMetaSubject.php,14,Service,Service,Service/Object/LanguageMetaSubject.php,0,,Core
 Service/Object/LinkedEntityEnricher.php,245,Service,Service,Service/Object/LinkedEntityEnricher.php,0,,Core
+Service/Object/LinkedEntryLookup.php,70,Service,Service,Service/Object/LinkedEntryLookup.php,0,,Core
 Service/Object/LockHandler.php,344,Service,Service,Service/Object/LockHandler.php,0,,Core
 Service/Object/LockReleaseRecorder.php,62,Service,Service,Service/Object/LockReleaseRecorder.php,0,,Core
 Service/Object/MergeFileMover.php,,Service,,,,,Core
