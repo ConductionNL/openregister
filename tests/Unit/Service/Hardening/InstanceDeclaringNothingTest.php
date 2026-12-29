@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
@@ -118,8 +119,7 @@ class InstanceDeclaringNothingTest extends TestCase {
 		$registers->method('find')->willReturn($register);
 
 		$gate = new SecondFactorReadGate(
-			registry: $registry,
-			users: $this->createMock(IUserManager::class),
+			providers: new SecondFactorProviders(registry: $registry, users: $this->createMock(IUserManager::class)),
 			session: $this->createMock(ISession::class),
 			registers: $registers,
 			logger: $this->createMock(LoggerInterface::class)

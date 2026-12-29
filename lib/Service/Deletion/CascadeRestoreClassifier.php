@@ -157,18 +157,18 @@ final class CascadeRestoreClassifier {
 	 */
 	private function classifyDependant(ObjectEntity $object, CascadeRestoreContext $context): CascadeRestoreItem {
 		if ($object->isSoftDeleted() === false) {
-			return $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored or recreated since');
+			return $this->items->item(object: $object, verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored or recreated since'));
 		}
 
 		if (self::deletedWith(object: $object, root: $context->root) === false) {
-			return $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_ALREADY, reason: 'deleted again later, by another act');
+			return $this->items->item(object: $object, verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'deleted again later, by another act'));
 		}
 
 		if ($this->windowPassed(object: $object, now: $context->now) === true) {
-			return $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_GONE, reason: 'its recovery window has passed');
+			return $this->items->item(object: $object, verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_GONE, reason: 'its recovery window has passed'));
 		}
 
-		$item = $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object');
+		$item = $this->items->item(object: $object, verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object'));
 
 		return $this->items->writable(item: $item, object: $object);
 	}//end classifyDependant()

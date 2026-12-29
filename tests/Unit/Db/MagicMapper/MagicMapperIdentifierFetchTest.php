@@ -35,6 +35,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -168,12 +169,12 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 			}
 		);
 		$qb->method('createNamedParameter')->willReturnCallback(
-			function ($value, $type = null): string {
+			function ($value, $type = null): IParameter {
 				if ($type === IQueryBuilder::PARAM_INT) {
 					$this->idParams[] = $value;
 				}
 
-				return ':p' . (is_scalar($value) ? $value : '');
+				return $this->boundParameter(placeholder: ':p' . (is_scalar($value) ? $value : ''));
 			}
 		);
 		$qb->method('createFunction')->willReturnCallback(
@@ -317,4 +318,18 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 
 		$this->assertSame([7], $this->idParams);
 	}//end testACanonicalIntegerIsBoundAsTheId()
+
+	/**
+	 * A bound parameter that prints as the given placeholder, as the real builder's do.
+	 *
+	 * @param string $placeholder The placeholder text.
+	 *
+	 * @return IParameter The parameter double.
+	 */
+	private function boundParameter(string $placeholder): IParameter {
+		$parameter = $this->createMock(IParameter::class);
+		$parameter->method('__toString')->willReturn($placeholder);
+
+		return $parameter;
+	}//end boundParameter()
 }//end class
