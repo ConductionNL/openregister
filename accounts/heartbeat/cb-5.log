@@ -295,3 +295,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T02:05:34Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T02:18:03Z cb-5 end ConductionNL/keepiq#2458 slice PR keepiq#2888; versioniq#1207 verified complete on stream
 - 2026-12-29T02:18:03Z cb-5 run-end 28m reason:other: review queue empty, assigned stories claimed or done, coverage scans found only one real gap stories:ConductionNL/keepiq#2458,ConductionNL/versioniq#1207
+2026-12-29T07:07:08Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

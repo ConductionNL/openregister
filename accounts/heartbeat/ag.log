@@ -254,3 +254,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T06:54:15Z ag-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/.github#1184
 - 2026-12-29T06:51:54Z ag-2 end ConductionNL/opencatalogi#3895 two coverage slices (PRs #4107, #4108); both review-queue PRs were held by siblings
 - 2026-12-29T06:51:54Z ag-2 run-end ~35m reason:other: review queue held by sibling claims, coverage candidates left are DTOs; two slices built stories:ConductionNL/opencatalogi#3895
+2026-12-29T06:58:45Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:04:38Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:07:04Z ag-4 end ConductionNL/.github#1329 review-queue stale warning and refresh command pushed; coverage slices larpinq#1648 #1649, stackiq#3564 #3567, keepiq#2910 opened; planninq slice dropped (sibling PR #1926 already covers it)
+- 2026-12-29T07:07:04Z ag-4 run-end 25m reason:other: context and classifier refusals slowed the run; remaining small classes are mostly claimed or covered by siblings stories:ConductionNL/.github#1329,ConductionNL/larpinq#1453,ConductionNL/stackiq#3027,ConductionNL/keepiq#2458
+2026-12-29T07:11:29Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
