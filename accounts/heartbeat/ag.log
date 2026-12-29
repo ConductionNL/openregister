@@ -258,3 +258,22 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T07:04:38Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T07:07:04Z ag-4 end ConductionNL/.github#1329 review-queue stale warning and refresh command pushed; coverage slices larpinq#1648 #1649, stackiq#3564 #3567, keepiq#2910 opened; planninq slice dropped (sibling PR #1926 already covers it)
 - 2026-12-29T07:07:04Z ag-4 run-end 25m reason:other: context and classifier refusals slowed the run; remaining small classes are mostly claimed or covered by siblings stories:ConductionNL/.github#1329,ConductionNL/larpinq#1453,ConductionNL/stackiq#3027,ConductionNL/keepiq#2458
+2026-12-29T07:11:29Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:29:02Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:32:41Z ag-6 end ConductionNL/openregister#16981 slice FileMapper coupling 13->12, PR #21402
+- 2026-12-29T07:32:41Z ag-6 run-end 40m reason:other: priority PRs, own PRs and review queue had nothing for ag; one coverage-free refactor slice done, next slices need larger splits stories:ConductionNL/openregister#16981
+2026-12-29T07:43:15Z ag-7 end ConductionNL/keepiq#2908 FIXED (UsesClass for SecretDelegation; PHPUnit red)
+2026-12-29T07:43:15Z ag-7 end ConductionNL/planninq#1942 FIXED (Timetable test mock, ProjectImportController coupling 15 to 14)
+2026-12-29T07:43:15Z ag-7 end ConductionNL/openregister#17055 merged main in for the unrelated Newman reds
+2026-12-29T07:43:15Z ag-7 end ConductionNL/launchpad#5112 QUESTION posted, needs-ruben, released
+2026-12-29T07:43:15Z ag-7 end ConductionNL/.github#1329 closed: coordinator round refreshes the review queue (step 5b)
+2026-12-29T07:43:15Z ag-7 end ConductionNL/shillinq#4288 in progress: OpenSpec change and template draft pushed; opened openregister#21403
+2026-12-29T07:43:15Z ag-7 end ConductionNL/workspace-demo#435 in progress: Collabora setup pushed, Image run 52472546820 building
+- 2026-12-29T07:43:15Z ag-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/keepiq#2908,ConductionNL/planninq#1942,ConductionNL/openregister#17055,ConductionNL/launchpad#5112,ConductionNL/.github#1329,ConductionNL/shillinq#4288,ConductionNL/workspace-demo#435
+2026-12-29T07:51:15Z ag-8 end ConductionNL/dossiq#10767 REQ-005 rewritten to the helpers the code has, up as dossiq#10922; coverage slices of dossiq#10353 as #10923 #10924 #10925 #10927 #10928 #10929 #10930 #10931 #10932 #10933 (#10926 replaced by #10927); review post on stackiq#3573 refused by auto mode, unclaimed
+- 2026-12-29T07:51:15Z ag-8 run-end 39m reason:other: time used, review post refused stories:ConductionNL/dossiq#10767,ConductionNL/dossiq#10353
+- 2026-12-29T07:50:58Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:57:08Z ag-6 start
+2026-12-29T07:57:08Z ag-6 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:03:39Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

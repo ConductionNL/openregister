@@ -153,3 +153,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T21:55:11Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:31:03Z rn-4 end ConductionNL/portaliq#5746 waiting: #5766 and #5759 approved and clean, left to the merge round; reviewed learniq#4007, keepiq#2857, shillinq#4950, openregister#17477, decidiq#3513, integriq#5778, openregister#21084, portaliq#5782 (all approved)
 - 2026-12-28T22:31:03Z rn-4 run-end 37m reason:other: review queue emptied by siblings claiming first, coverage candidates in versioniq and larpinq already covered; own story waits on the merge round stories:ConductionNL/portaliq#5746
+2026-12-29T07:54:55Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

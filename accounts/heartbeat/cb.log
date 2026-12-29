@@ -839,3 +839,23 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T07:02:36Z cb-1 run-end 36m reason:other: ladder worked, then wall clock; openregister#17324 review kept claimed for the next run stories:ConductionNL/versioniq#1207
 2026-12-29T07:03:09Z cb-8 end ConductionNL/openregister#17011 slice SemanticRoleHandlerInterface PR #21393; reviewed dossiq#10916; QUESTION on dossiq#10899
 - 2026-12-29T07:03:09Z cb-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/dossiq#10916,ConductionNL/dossiq#10899,ConductionNL/openregister#17011
+2026-12-29T07:12:56Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:13:28Z cb-2 end ConductionNL/filinq#3085 two refactoring slices, PRs #3407 #3408
+- 2026-12-29T07:13:28Z cb-2 run-end 28m reason:other: review queue all claimed by siblings or red promotions; two filinq slices built stories:ConductionNL/filinq#3085
+- 2026-12-29T07:14:48Z cb-2 end ConductionNL/filinq#3085 third slice, PR #3409
+2026-12-29T07:20:18Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:26:08Z cb-3 end ConductionNL/openregister#17324,#19310,#21391,#21392,stackiq#3564,#3566,#3569,humaniq#2021,dossiq#10917,learniq#4066 approved; opencatalogi#4052 FIXED (psalm), decidiq#3529 phpcs fixed, keepiq#2908 phpmd fixed, launchpad#5115 phpmd+phpunit fixed; stackiq#3094 phpmd fix not pushed (auto mode refused the push twice)
+- 2026-12-29T07:26:08Z cb-3 run-end 37m reason:other: used the review ladder; a stackiq promotion fix push was refused by auto mode after one retry stories:ConductionNL/stackiq#3094
+2026-12-29T07:27:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:29:34Z cb-6 end ConductionNL/keepiq#2909 server half in review as keepiq#2912; UI field and simulator test remain
+- 2026-12-29T07:29:34Z cb-6 run-end 38m reason:other: review queue held by siblings, one story built and handed to review; context ok stories:ConductionNL/keepiq#2909
+- 2026-12-29T07:37:25Z cb-6 end ConductionNL/stackiq#3032 closed, already built on feature/refactoring
+- 2026-12-29T07:37:25Z cb-6 end ConductionNL/decidiq#3477 slice TeamsMeetingService in review as decidiq#3531
+- 2026-12-29T07:37:25Z cb-6 run-end 30m reason:other: review queue held by siblings; built keepiq#2909 server half (keepiq#2912), closed stackiq#3032, one decidiq psalm slice (decidiq#3531); ended before 45m on tool friction stories:ConductionNL/keepiq#2909,ConductionNL/stackiq#3032,ConductionNL/decidiq#3477
+- 2026-12-29T07:40:56Z cb-7 end ConductionNL/openregister#21406 acted on Ruben's DECIDED on dossiq#10899: opened story #21406 and built the annotate verb for terminal tasks in openregister#21408 (11 tests, Task suite green); dossiq#10899 now depends on #21406 and #21288
+- 2026-12-29T07:40:56Z cb-7 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#21406,ConductionNL/dossiq#10899
+2026-12-29T07:43:58Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:51:02Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:56:37Z cb-2 end ConductionNL/keepiq#2909 Apple Team ID form field and 36 locale translations in keepiq#2915
+- 2026-12-29T07:56:37Z cb-2 run-end 17m reason:other: review queue empty; built keepiq#2909 UI half; tool friction stories:ConductionNL/keepiq#2909
