@@ -12,7 +12,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -29,11 +30,12 @@ final class HeldGrantChangeLogTest extends TestCase {
 	 */
 	public function testASchemaGrantIsRecordedAsASchemaChange(): void {
 		$change = $this->change();
-		$log    = $this->createMock(AuthorizationAuditService::class);
-		$log->expects($this->once())->method('recordSchemaChange')->with($change);
-		$log->expects($this->never())->method('recordRegisterChange');
+		$schemaLog = $this->createMock(SchemaAccessChangeLogInterface::class);
+		$schemaLog->expects($this->once())->method('recordSchemaChange')->with($change);
+		$registerLog = $this->createMock(RegisterAccessChangeLogInterface::class);
+		$registerLog->expects($this->never())->method('recordRegisterChange');
 
-		(new HeldGrantChangeLog(accessLog: $log, logger: $this->createMock(LoggerInterface::class)))->schemaChanged(change: $change);
+		(new HeldGrantChangeLog(schemaLog: $schemaLog, registerLog: $registerLog, logger: $this->createMock(LoggerInterface::class)))->schemaChanged(change: $change);
 	}//end testASchemaGrantIsRecordedAsASchemaChange()
 
 	/**
@@ -43,11 +45,12 @@ final class HeldGrantChangeLogTest extends TestCase {
 	 */
 	public function testARegisterGrantIsRecordedAsARegisterChange(): void {
 		$change = $this->change();
-		$log    = $this->createMock(AuthorizationAuditService::class);
-		$log->expects($this->once())->method('recordRegisterChange')->with($change);
-		$log->expects($this->never())->method('recordSchemaChange');
+		$schemaLog = $this->createMock(SchemaAccessChangeLogInterface::class);
+		$schemaLog->expects($this->never())->method('recordSchemaChange');
+		$registerLog = $this->createMock(RegisterAccessChangeLogInterface::class);
+		$registerLog->expects($this->once())->method('recordRegisterChange')->with($change);
 
-		(new HeldGrantChangeLog(accessLog: $log, logger: $this->createMock(LoggerInterface::class)))->registerChanged(change: $change);
+		(new HeldGrantChangeLog(schemaLog: $schemaLog, registerLog: $registerLog, logger: $this->createMock(LoggerInterface::class)))->registerChanged(change: $change);
 	}//end testARegisterGrantIsRecordedAsARegisterChange()
 
 	/**
@@ -56,14 +59,14 @@ final class HeldGrantChangeLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRowIsWarnedAboutAndDoesNotThrow(): void {
-		$log = $this->createMock(AuthorizationAuditService::class);
+		$log = $this->createMock(RegisterAccessChangeLogInterface::class);
 		$log->method('recordRegisterChange')->willThrowException(new RuntimeException('log table gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with($this->stringContains('not written to the access change log'), ['exception' => 'log table gone']);
 
-		(new HeldGrantChangeLog(accessLog: $log, logger: $logger))->registerChanged(change: $this->change());
+		(new HeldGrantChangeLog(schemaLog: $this->createMock(SchemaAccessChangeLogInterface::class), registerLog: $log, logger: $logger))->registerChanged(change: $this->change());
 	}//end testAFailingRowIsWarnedAboutAndDoesNotThrow()
 
 	/**
