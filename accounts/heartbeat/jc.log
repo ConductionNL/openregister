@@ -1246,3 +1246,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T19:45:53Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:07:22Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:45:44Z jc-7 end ConductionNL/pipelinq#6527 red PHPUnit fixed by pipelinq#6551 (risky tests); launchpad#5181 red PHPUnit+phpmd fixed by launchpad#5197; approved openregister#19871 promotion and #21800; FIXED pipelinq#6285 (conflict + ownSystem allowlist), openregister#18279 and #17988 (conflicts, interface retype); opened pipelinq#6554 (main erase tests)
+- 2026-12-29T20:45:44Z jc-7 run-end 39m reason:other: time used, review queue claimed by siblings stories:ConductionNL/pipelinq#6554
