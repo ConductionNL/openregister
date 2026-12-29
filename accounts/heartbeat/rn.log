@@ -1634,3 +1634,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:48:29Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:55:12Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:33:15Z rn-4 end ConductionNL/thematiq#3757 5 coverage slices as PRs #4131 #4132 #4136 #4137 #4138; 4 reviews approved (humaniq#2094, opencatalogi#4142, openregister#21783, launchpad#5184)
+- 2026-12-29T19:33:15Z rn-4 run-end 39m reason:other: used the time, most review PRs were held by siblings stories:ConductionNL/thematiq#3757
