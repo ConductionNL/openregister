@@ -212,3 +212,70 @@
 2026-12-25T16:38:55Z ag-2 end ConductionNL/.github#1199 not built: PR #1200 by another worker already covers it; claim released
 2026-12-25T16:38:55Z ag-2 end ConductionNL/portaliq#5070 unclaimed: conflicts with main are a duplicate implementation (hostField vs linkField), needs the author or Ruben
 - 2026-12-25T16:38:55Z ag-2 run-end 15m reason:other: nothing safely buildable (dossiq#10351 blocked behind draft #10352, .github#1199 already has PR #1200, portaliq#5070 needs a design decision) stories:ConductionNL/dossiq#10351,ConductionNL/.github#1199
+2026-12-25T17:29:03Z ag-2 start
+2026-12-25T17:53:43Z ag-2 start
+2026-12-25T17:53:43Z ag-2 end none review of larpinq#1471 lost to another worker; all priority-1 promotion stories already in flight
+- 2026-12-25T17:53:43Z ag-2 run-end 25m reason:other: review queue empty, assigned promotion stories all in flight, larpinq#1471 review taken by another worker stories:
+2026-12-25T18:28:51Z ag-2 start
+2026-12-25T18:37:22Z ag-2 end ConductionNL/portaliq#5199 built in PR #5205, awaiting review
+- 2026-12-25T18:37:22Z ag-2 run-end 9m reason:no-ready-story (rest of the list already in flight, blocked on the reference stack, or needs the demo) stories:ConductionNL/portaliq#5199
+2026-12-25T19:36:14Z ag-2 start
+2026-12-25T19:42:33Z ag-2 end ConductionNL/opencatalogi#3932 review not posted (blocked by auto mode), claim released; larpinq#1472 approved
+- 2026-12-25T19:42:33Z ag-2 run-end 25m reason:other: review post of opencatalogi#3932 blocked by auto mode stories:ConductionNL/larpinq#1472,ConductionNL/opencatalogi#3932
+2026-12-25T20:28:55Z ag-2 start
+2026-12-25T20:32:14Z ag-2 end ConductionNL/larpinq#1465 closed after promotion #1443 merged
+- 2026-12-25T20:32:14Z ag-2 run-end 14m reason:no-ready-story (every ready story already has a PR in flight or waits on review/merge) stories:ConductionNL/larpinq#1465
+2026-12-25T21:29:11Z ag-2 start
+2026-12-25T21:33:09Z ag-2 end no story taken: queue empty, assigned stories already have PRs awaiting review
+- 2026-12-25T21:33:09Z ag-2 run-end 14m reason:no-ready-story stories:none
+2026-12-25T23:29:04Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-25T23:33:32Z ag-2 end ConductionNL/portaliq#5229 PR #5247 account heading matches PtAccount
+- 2026-12-25T23:33:32Z ag-2 run-end 33m reason:other: story partly done, remaining parts wait on a roles decision and a signed-in stack stories:ConductionNL/portaliq#5229
+2026-12-26T00:27:48Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T00:35:34Z ag-2 end ConductionNL/openregister#17236 approved; ConductionNL/openregister#17153 fixed and handed back (docs claimed unmerged features)
+- 2026-12-26T00:35:34Z ag-2 run-end 10m reason:other: remaining stories need a live Nextcloud stack and an app not in this sandbox; stopped early stories:openregister#17236,openregister#17153
+2026-12-26T01:28:43Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T01:30:03Z ag-2 end none no actionable story: PAT absent (pat-check MISMATCH, token rejected), review queue empty, top stories already in review
+- 2026-12-26T01:30:03Z ag-2 run-end 5m reason:error: no PAT in environment, GitHub writes unreliable; review queue empty, continue-stories all in review stories:none
+2026-12-26T04:28:57Z ag-2 start
+pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:39:31Z ag-2 end ConductionNL/pipelinq#5683 PR #5694 moves 18 classes onto the register resolver; 4 left
+- 2026-12-26T04:39:31Z ag-2 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#5683
+2026-12-26T09:29:09Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:58:17Z ag-2 end ConductionNL/openregister#17344 approved (gate 26 e2e test); review queue tooling slow on shallow clone
+- 2026-12-26T09:58:17Z ag-2 run-end 40m reason:other: state-branch fetch hung on the shallow clone (cost ~25m); one review posted stories:none
+2026-12-26T09:59:29Z ag-2 end ConductionNL/planninq#1772 approved (readersOf extraction)
+- 2026-12-26T09:59:29Z ag-2 run-end 45m reason:other: two reviews posted, a fetch hang on the shallow clone cost ~25m stories:none
+2026-12-26T13:29:48Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:32:49Z ag-2 end none queue saturated; hermiq#2469 conflicts in ~65 files, unclaimed
+- 2026-12-26T13:32:49Z ag-2 run-end 22m reason:other: every ready story already has an open PR or claim; only conflict (hermiq#2469, 65 files) too large to resolve stories:none
+2026-12-26T14:29:23Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:31:44Z ag-2 end none no actionable story: all ready stories already have merged code or a PR in review; own PRs approved, review queue empty
+- 2026-12-26T14:31:44Z ag-2 run-end 15m reason:other: every listed story is done in code and waits on review, a live check or a red main; nothing buildable without duplicating in-flight PRs stories:none
+- 2026-12-26T17:29:44Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:33:34Z ag-2 run-end 12m reason:other: auto mode blocked the branch push and PR for a launchpad#4672 coverage slice stories:ConductionNL/launchpad#4672
+- 2026-12-26T20:28:38Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T20:32:09Z ag-2 end ConductionNL/keepiq#2458 opened PR #2526 (ten app-shell scenario links)
+- 2026-12-26T20:32:09Z ag-2 run-end 20m reason:other: review queue empty, own PRs all awaiting review; opened keepiq#2526 stories:ConductionNL/keepiq#2458
+2026-12-27T00:28:36Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:56:04Z ag-2 end ConductionNL/shillinq#4467 PR #4487 (cut-off counts posted only)
+- 2026-12-27T00:56:04Z ag-2 end ConductionNL/shillinq#4465 PR #4490 (role refusal exception, upgrade log)
+- 2026-12-27T00:56:04Z ag-2 run-end 30m reason:other: two stories built and in review, then session safety check refused repeated stash/commit calls; stopping cleanly stories:ConductionNL/shillinq#4467,ConductionNL/shillinq#4465
+- 2026-12-27T02:32:21Z ag-2 end ConductionNL/hermiq#2604 PR #2741 (flow-agent-listener scenario linked to its test)
+- 2026-12-27T02:32:21Z ag-2 run-end 20m reason:other: review queue empty, ready stories already built or in review; one coverage slice opened, humaniq#1746 relabelled in-review stories:ConductionNL/hermiq#2604,ConductionNL/humaniq#1746
+- 2026-12-27T06:29:13Z ag-2 budget-stop n/a/99
+- 2026-12-27T06:29:13Z ag-2 run-end 0m reason:other: budget-stop week 99% stories:none
+2026-12-29T04:29:02Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:36:13Z ag-2 run-end 22m reason:other: auto mode refused review-queue.py post twice (planninq#1929, openregister#21316), claims released stories:none
+- 2026-12-29T09:53:40Z ag-2 run-end 24m reason:tool-limit (review-queue claim hung 13m on state-branch git fetch --deepen; nothing claimed) stories:none
+- 2026-12-29T11:00:38Z ag-2 end ConductionNL/learniq#4091 approved; portaliq#5830 approved; integriq#5833 approved; openregister#21480 approved; dossiq#10947 approved; openregister#21507 read but post refused by the safety check, unclaimed
+- 2026-12-29T11:00:38Z ag-2 run-end 33m reason:other: tool-limit, the safety check refused the review post on openregister#21507; five reviews posted stories:none
+2026-12-29T11:29:50Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:40:42Z ag-2 end ConductionNL/larpinq#1653 read in full and verified, review post refused by the safety check, unclaimed; integriq#5610 and humaniq#1915 slices all covered by open PRs or empty
+- 2026-12-29T11:40:42Z ag-2 run-end 11m reason:other: tool-limit, safety check refused review post on larpinq#1653; sibling workers hold the other queued reviews and every checked cleanup slice stories:none
+- 2026-12-29T15:29:54Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:37:46Z ag-2 end ConductionNL/portaliq#5788 progress comment only; review fix on openregister#19642 refused by auto mode, unclaimed
+- 2026-12-29T15:37:46Z ag-2 run-end 20m reason:other: auto mode refused a fetch and merge of another worker's PR branch, no reference stack for the story stories:ConductionNL/portaliq#5788

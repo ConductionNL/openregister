@@ -12,6 +12,10 @@ import os
 import subprocess
 import sys
 
+# The account's own GitHub token (environment variable PAT, Ruben 25 Dec 2026) for every gh call this script makes.
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

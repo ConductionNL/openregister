@@ -11,6 +11,10 @@ import json
 import os
 import subprocess
 
+# The account's own GitHub token (environment variable PAT, Ruben 25 Dec 2026) for every gh call this script makes.
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
+
 ST = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPS = ("openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq "
         "portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq").split()

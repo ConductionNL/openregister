@@ -1,0 +1,4 @@
+2026-12-29T14:03:37Z bb-16 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:52:16Z bb-16 end ConductionNL/keepiq#2458 five coverage slices (PRs 2963-2968) plus 5 approvals (launchpad#5141, learniq#4122, #4120, integriq#5867, #5870)
+- 2026-12-29T14:52:16Z bb-16 run-end 50m reason:other: time used, last 6 min lost to the GitHub rate limit stories:ConductionNL/keepiq#2458

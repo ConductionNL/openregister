@@ -110,3 +110,15 @@
 2026-12-21T17:22:09Z rn-8 start
 2026-12-21T17:45:59Z rn-8 end app-shillinq green:yes(main; #4086 fix in #4107, #4085 unblocked) scenarios:0 perf:0 sig:7 units (#4108)
 - 2026-12-21T17:45:59Z rn-8 run-end 24m(sandbox clock) reason:context-full lanes:app-shillinq
+2026-12-26T21:22:52Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:39:56Z rn-8 end ConductionNL/pipelinq#5643 gate 66 fixed in #5823; gate 122 split into #5824, 22 of 77 findings fixed in #5827 #5829 #5831 #5832
+- 2026-12-26T21:39:56Z rn-8 run-end 24m(sandbox clock) reason:context-full stories:ConductionNL/pipelinq#5643,ConductionNL/pipelinq#5824
+2026-12-27T10:23:24Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:01:00Z rn-8 end ConductionNL/hydra#945 measure rows fixed, all 11 boards measured, ready as workspace-demo#407; hydra#947 FilesNew menu fix thematiq#3894, LpWorkspace split to hydra#954 (QUESTION); reviewed decidiq#3422 (APPROVE)
+- 2026-12-27T11:01:00Z rn-8 run-end 39m reason:other: time used, claim on hydra#947 kept with progress stories:ConductionNL/hydra#945,ConductionNL/hydra#947,ConductionNL/hydra#954
+- 2026-12-28T03:22:53Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:59:41Z rn-8 end reviews: 24 APPROVE (launchpad#4983 #4984, humaniq#1923 #1924 #1925 #1926 #1928, hermiq#2897, thematiq#3972 #3973, pipelinq#6342, openregister#19762 #19764 #19765 #19770 #19772, shillinq#4885, keepiq#2732, dossiq#10655 #10755 #10756 #10757 #10758, larpinq#1595); closed openregister#18907 as superseded by #18544; portaliq#5310 to status:in-review (pipelinq#6327, portaliq#5695); stackiq#3421 waits for the merge round
+- 2026-12-28T03:59:41Z rn-8 run-end 37m reason:other: review queue empty, assigned stories in review or waiting on merges stories:ConductionNL/openregister#16962,ConductionNL/portaliq#5310,ConductionNL/stackiq#3284
+2026-12-28T08:22:35Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:42:46Z rn-8 end ConductionNL/launchpad#5007 spend chart reads shillinq (bd60e5dd), deps shillinq#4924 nextcloud-vue#3738 opened; reviews: dossiq#10745 integriq#5680 buildiq#2808 buildiq#2810 APPROVE
+- 2026-12-28T08:42:46Z rn-8 run-end 25m(sandbox clock) reason:other: review queue empty, story waits on dossiq#10850 and a stack check stories:ConductionNL/launchpad#5007,ConductionNL/shillinq#4923,ConductionNL/nextcloud-vue#3737

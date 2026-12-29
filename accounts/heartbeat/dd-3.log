@@ -13,3 +13,27 @@
 2026-12-21T10:27:50Z dd-3 start
 2026-12-21T10:50:00Z dd-3 end app-dossiq green:n 2 reds left (packages tender-chain budget 1510/1506, 692/690 ms) scenarios:not worked perf:0 sig:44 units (dossiq#10194)
 - 2026-12-21T10:50:00Z dd-3 run-end 23m reason:context-full lanes:app-dossiq(dossiq#10194 44 units)
+2026-12-26T19:28:20Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:03:48Z dd-3 end ConductionNL/openregister#16978 slices 6+7 in PR #17721 (AppEntityEventsInterface into three roles, BulkJobMember reads into their own role); reviews: APPROVE #17683, APPROVE #17689, partial #17698 up to 80ed8425; #16983 analysed (only FlowRunMapper 14 left in lib/Db), claim released
+- 2026-12-26T20:03:48Z dd-3 run-end 37m reason:other: review queue empty and no free story in this session's repos with time left for a slice stories:ConductionNL/openregister#16978,ConductionNL/openregister#16983
+2026-12-26T21:28:02Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:08:45Z dd-3 end ConductionNL/openregister#16978 slices 11-14 in PRs #17800 (ObjectWriterInterface), #17801 (SchemaInterface), #17803 (IntegrationProvider), #17804 (RegisterInterface); no kernel contract above 8 methods once the open slices merge; story set to status:in-review, claim released; review queue empty
+- 2026-12-26T22:08:45Z dd-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16978
+2026-12-27T02:28:26Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:08:24Z dd-3 end ConductionNL/openregister#16983 slice ObjectIntegrationsController (CBO 23 -> under 13) in PR #18107 into feature/refactoring; review queue had only #17942, claimed by another worker
+- 2026-12-27T03:08:24Z dd-3 run-end 42m reason:other: slice done and PR open, review queue taken, under 5 minutes left stories:ConductionNL/openregister#16983
+2026-12-28T06:27:59Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:06:41Z dd-3 end ConductionNL/openregister#16983 MdtoSupplements coupling slice in PR #20028; ConductionNL/openregister#17037 eight unit-test slices (#20035 #20039 #20042 #20047 #20048 #20049 #20054 #20057, into feature/refactoring); reviews: approved #20002 #20025 #20058
+- 2026-12-28T07:06:41Z dd-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
+2026-12-28T07:28:01Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:05:13Z dd-3 end ConductionNL/openregister#16983 ScheduledReminders coupling slice in PR #20125; NoteService slice in progress on feature/16983/or-phpmd-coupling-note-service-dd3 (head 8300a911, NoteMetadata/NoteCommentView/NotePoster split out with tests); reviews: approved #20132 #20135 #20146 #20147 #20148 #20149
+- 2026-12-28T08:05:13Z dd-3 run-end 39m reason:other: review queue empty, next NoteService step needs a signature change that would not fit in the minutes left stories:ConductionNL/openregister#16983
+2026-12-28T08:28:03Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:04:27Z dd-3 end ConductionNL/hydra#954 measure 8/1 -> 5/0 high/medium with both branches; left: heading colour variable resolves to #181D27 on .launchpad-container, traced in story comments; claim kept. Built shillinq#4926 (read grants, Refs #4691), shillinq#4927 (Closes #4894), shillinq#4928 (Closes #4826); shillinq#4231 set to needs-ruben (XSDs not committed). Reviews: approved openregister#20203, #20208, #20221, #20225, launchpad#5034; FIXED launchpad#4918, #4922, #5018 (conflicts); CHANGES launchpad#4874, #4869, #4925, #4999, #4859 (superseded by commits already on feature/refactoring)
+- 2026-12-28T09:04:27Z dd-3 run-end 37m reason:other: 45-minute run nearly used; review queue worked down, three stories built, one continued stories:ConductionNL/shillinq#4691,ConductionNL/shillinq#4894,ConductionNL/shillinq#4826,ConductionNL/shillinq#4231,ConductionNL/hydra#954
+2026-12-28T09:09:28Z dd-3 note after run-end line: also FIXED launchpad#4937 (spec conflict plus a missing REQ-TMPL-031 heading) and approved openregister#20245; unclaimed openregister#20239 without a verdict (JSON data not read in full)

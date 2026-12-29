@@ -162,3 +162,28 @@
 2026-12-25T16:13:30Z jc-8 start
 2026-12-25T16:47:55Z jc-8 end ConductionNL/stackiq#3072 24 gate 122 units within the thresholds in PR #3075 (91 -> 67 locally); released umbrella stackiq#3041 (already split); approved launchpad#4743
 - 2026-12-25T16:47:55Z jc-8 run-end 36m reason:other: review queue empty, too little time left for another story stories:ConductionNL/stackiq#3072
+2026-12-25T18:14:01Z jc-8 start
+2026-12-25T18:37:31Z jc-8 end ConductionNL/openregister#16988 gate 4: merged main into #16901 (870b8acd, CI rerun); gate 14 split into #17145 with a QUESTION (two handlers for the archival classification endpoint); verified #16879 (gate 119 Woo rename) on main-merged tree, 0 procedure files, tests green; review queue empty
+- 2026-12-25T18:37:31Z jc-8 run-end 30m reason:other: review queue empty, remaining stories claimed or waiting on CI/Ruben, too little time for another story stories:ConductionNL/openregister#16988,ConductionNL/openregister#17145
+2026-12-25T20:13:08Z jc-8 start
+2026-12-25T20:34:11Z jc-8 end ConductionNL/openregister#16988 reviewed and approved openregister#17157 (gate 119 rename, 0 procedure files) and .github#1159 (gate 7 checker, 26 -> 0 on main); full-tree security gates on main: 5/6/8/9 pass, 4/7/14 waiting on open PRs or Ruben, 82 not reached
+- 2026-12-25T20:34:11Z jc-8 run-end 54m reason:other: time used, review queue empty, assigned story waits on open PRs and a QUESTION stories:ConductionNL/openregister#16988
+2026-12-25T22:13:32Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T22:44:27Z jc-8 end ConductionNL/portaliq#5219 conflict resolved (8293ec5c) + phpmd complexity fix (7b3c69fd), FIXED and handed back
+2026-12-25T22:44:27Z jc-8 end ConductionNL/integriq#5271 PR #5277 ready for review (tempo-worklog-outbound + entry flows, head 0294a488)
+2026-12-25T22:44:27Z jc-8 end ConductionNL/pipelinq#1301 triage refined into pipelinq#5667 (draft, under .github#1208)
+- 2026-12-25T22:44:27Z jc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/portaliq#5219,ConductionNL/integriq#5271,ConductionNL/pipelinq#5667
+2026-12-26T03:14:00Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T03:49:35Z jc-8 end ConductionNL/portaliq#5198 draft #5273 works off 7 of 8 gate 122 findings on promotion #4846; reviewed portaliq#5255 (FIXED, conflict) and versioniq#1232 (APPROVE); closed stackiq#3070 and #3041
+- 2026-12-26T03:49:35Z jc-8 run-end 37m reason:other: time used, story continues stories:ConductionNL/portaliq#5198,ConductionNL/stackiq#3070,ConductionNL/stackiq#3041,ConductionNL/versioniq#1231
+2026-12-26T07:13:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:40:35Z jc-8 review ConductionNL/launchpad#4717 APPROVE; ConductionNL/pipelinq#5688 APPROVE; ConductionNL/openregister#16856 conflict resolved (b7402ef5) but the PR was closed by another jc worker meanwhile, unclaimed
+2026-12-26T07:40:35Z jc-8 end ConductionNL/portaliq#5198 PR #5297 into feature/refactoring clears the last phpmd red (TooManyMethods) on promotion #4846
+- 2026-12-26T07:40:35Z jc-8 run-end 34m reason:other: review queue empty, remaining assigned stories already built by other workers, next candidate (buildiq#2632 floor units) too large for the minutes left stories:ConductionNL/portaliq#5198
+2026-12-26T08:20:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:54:58Z jc-8 review ConductionNL/filinq#3067 FIXED (conflict resolved d49c2779); ConductionNL/dossiq#10260 CHANGES (superseded by base tests); ConductionNL/dossiq#10253 CHANGES (superseded by dc8086c1); ConductionNL/openregister#16638 CHANGES (main already formatted); ConductionNL/portaliq#4829 FIXED (main merged, 68daf035)
+2026-12-26T08:54:58Z jc-8 end ConductionNL/portaliq#5128 PR #5301 ticks 5.3; ConductionNL/dossiq#10370 PR #10454 archives the change, 7b split to dossiq#10453 (blocked on 1.0); ConductionNL/portaliq#5096 PR #5302 archives client-account-invitation; opened pipelinq#5703 for portaliq#5097
+- 2026-12-26T08:54:58Z jc-8 run-end 35m reason:other: review queue empty and the remaining ready stories wait on other repos or merges, not enough minutes left for a new cross-repo build stories:ConductionNL/portaliq#5128,ConductionNL/dossiq#10370,ConductionNL/portaliq#5096
+2026-12-26T18:14:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:34:27Z jc-8 end ConductionNL/portaliq#5269 gap list posted, draft PR #5422 (domain and back-up blocks from real data); 16992 left to jc-7 (#17672), 17221 in review via #17222; review queue empty
+- 2026-12-26T18:34:27Z jc-8 run-end 47m reason:other: time used; state-branch fetch without --depth hung 3 min, fetching with --depth 50 worked stories:ConductionNL/portaliq#5269

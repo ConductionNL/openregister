@@ -7,7 +7,8 @@
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
 
 REST only. `list` searches open `story` issues labelled `status:ready` and
-not `status:claimed` across the organisation (hydra included when the token
+not `status:claimed`, `status:needs-ruben`, `status:in-review` or
+`status:blocked` across the organisation (hydra included when the token
 can read it), ordered by priority:N, then oldest: first those assigned to
 --login (bin/stories-assign.py), then unassigned ones. `claim` assigns your
 account's login and adds status:claimed, with no comment; a lock file on the
@@ -22,6 +23,10 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+
+# The account's own GitHub token (environment variable PAT, Ruben 25 Dec 2026) for every gh call this script makes.
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claimlock  # noqa: E402
@@ -66,19 +71,42 @@ def search(q, pages=10):
     return items
 
 
+# A story with one of these labels is waiting on someone else, even when status:ready is still on it: a QUESTION: for
+# Ruben, a PR in review, or another story. Listing it sends every worker to check the same story again.
+WAITING = ("status:needs-ruben", "status:in-review", "status:blocked")
+NOT_WAITING = " ".join(f"-label:{w}" for w in WAITING)
+
+
 def ready(extra, model="opus", pages=10):
-    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {extra}", pages)
+    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {NOT_WAITING} {extra}", pages)
     if model == "sonnet":
-        items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"])]
-    return sorted(items, key=lambda i: (prio(i), i["created_at"]))
+        # A Sonnet worker also takes small Opus stories, at most 3 points (Ruben, 26 Dec 2026).
+        def small(i):
+            pts = [int(l["name"].split(":")[1]) for l in i["labels"] if re.match(r"points:\d+$", l["name"])]
+            return bool(pts) and pts[0] <= 3
+        items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"]) or small(i)]
+    # Within a priority, the biggest story first: big work is often the foundation others wait on (Ruben, 26 Dec 2026).
+    return sorted(items, key=lambda i: (prio(i), -points(i), i["created_at"]))
+
+
+def points(i):
+    pts = [int(l["name"].split(":")[1]) for l in i["labels"] if re.match(r"points:\d+$", l["name"])]
+    return pts[0] if pts else 0
 
 
 def cmd_list(a):
     """Stories assigned to your account's login first, then unassigned ones; a story assigned to another account is
     theirs."""
+    cont = []
+    if a.login:
+        # Unfinished work of your account: claimed by it, but no worker holds the lock any more (the run that started it
+        # ended). Continue it from its branch and the story's progress comment (WORKER.md, ladder step 3).
+        for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed {NOT_WAITING} assignee:{a.login}", 1):
+            if not claimlock.holder(ref(i), CLAIM_HOURS):
+                cont.append(i)
     mine = ready(f"assignee:{a.login}", a.model, 1) if a.login else []
     rest = ready("no:assignee", a.model)
-    for tag, items in (("assigned", mine), ("open", rest)):
+    for tag, items in (("continue", cont), ("assigned", mine), ("open", rest)):
         for i in items[: a.limit]:
             print(f"{prio(i):>3}  {ref(i):<40} {tag:<8} {i['title'][:90]}")
 
@@ -90,6 +118,38 @@ def parse(r):
     return m.group(1), m.group(2), int(m.group(3))
 
 
+# Workflows that assign people automatically (the issue-triage workflow assigns rubenvdlinde to every new issue). An
+# assignment one of them made is not a claim (hydra#922).
+AUTO_ASSIGNERS = {"github-actions[bot]"}
+
+
+def rival_assignees(issue, assignee, events):
+    """The assignees of `issue`, other than `assignee`, that count as a rival claim: every one whose latest `assigned`
+    event in `events` (the issue's events, oldest first) was made by a person, not by a workflow in AUTO_ASSIGNERS. An
+    assignee with no `assigned` event in the list counts as a rival, so a missing event never frees a story."""
+    by = {}
+    for e in events:
+        if e.get("event") == "assigned" and e.get("assignee"):
+            by[e["assignee"]["login"].lower()] = ((e.get("assigner") or e.get("actor") or {}).get("login") or "").lower()
+    auto = {x.lower() for x in AUTO_ASSIGNERS}
+    return [
+        x["login"]
+        for x in issue.get("assignees", [])
+        if x["login"].lower() != assignee.lower() and by.get(x["login"].lower()) not in auto
+    ]
+
+
+def issue_events(o, r, n):
+    """The issue's events, oldest first (up to 1,000)."""
+    out = []
+    for page in range(1, 11):
+        batch = gh(f"repos/{o}/{r}/issues/{n}/events?per_page=100&page={page}")
+        out += batch
+        if len(batch) < 100:
+            break
+    return out
+
+
 def cmd_claim(a):
     """Claim a story: assign your account's login (visible on GitHub) and take the state-branch lock (decides between
     the workers of one account). No comment. Exit 0 the story is yours, 3 someone else has it."""
@@ -97,10 +157,13 @@ def cmd_claim(a):
     issue = gh(f"repos/{o}/{r}/issues/{n}")
     others = [x["login"] for x in issue.get("assignees", []) if x["login"].lower() != a.assignee.lower()]
     if others:
+        others = rival_assignees(issue, a.assignee, issue_events(o, r, n))
+    if others:
         print(f"lost: assigned to {others}")
         sys.exit(3)
     if not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
-        print(f"lost: {claimlock.holder(f'{o}/{r}#{n}', CLAIM_HOURS)[0]} of your account has it")
+        h = claimlock.holder(f"{o}/{r}#{n}", CLAIM_HOURS, live=True)
+        print(f"lost: {h[0]} of your account has it" if h else "lost: the lock push lost the race every time; try again")
         sys.exit(3)
     gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.assignee]})
     gh(f"repos/{o}/{r}/issues/{n}/labels", "-X", "POST", data={"labels": ["status:claimed"]})

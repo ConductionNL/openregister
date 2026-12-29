@@ -251,3 +251,34 @@
 2026-12-25T09:53:26Z cc-3 start
 2026-12-25T10:00:11Z cc-3 end ConductionNL/keepiq#2459 PR #2495 split two units; reviewed+merged planninq#1756
 - 2026-12-25T10:00:11Z cc-3 run-end 40m reason:other: ran out of useful time after 1 review and 1 story stories:ConductionNL/keepiq#2459
+2026-12-27T15:54:11Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:28:57Z cc-3 end ConductionNL/larpinq#1453 slice portal-identity: PortalIdentityFragmentTest in PR 1539 (into feature/test-coverage)
+2026-12-27T16:28:57Z cc-3 review approved: pipelinq#6206, pipelinq#6217, pipelinq#6219, shillinq#4618, shillinq#4620, openregister#16938, #16900, #18873, hermiq#2633, decidiq#3444
+- 2026-12-27T16:28:57Z cc-3 run-end 40m reason:other: review queue empty and no slice small enough to finish in the time left stories:ConductionNL/larpinq#1453
+2026-12-27T19:55:22Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:35:34Z cc-3 end ConductionNL/stackiq#3261 built the deelnames notice in PR #3362 (gate 122 fixed); 10 coverage slices into feature/test-coverage (stackiq#3027, versioniq#1207); 12 reviews posted (11 APPROVE, 1 FIXED on openregister#19199)
+- 2026-12-27T20:35:34Z cc-3 run-end 46m reason:other: ladder worked to the end, review queue empty, coverage slices taken stories:ConductionNL/stackiq#3261,ConductionNL/stackiq#3027,ConductionNL/versioniq#1207
+2026-12-27T23:53:13Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:10:57Z cc-3 progress ConductionNL/.github#1293 PR #1294 open; planninq coverage slice checked (nothing left), learniq has only DTO classes untested
+2026-12-28T00:15:44Z cc-3 end ConductionNL/pipelinq#6125 PR pipelinq#6297; ConductionNL/.github#1293 PR .github#1294; ConductionNL/integriq#5545 PRs integriq#5593 #5596 (claim kept)
+- 2026-12-28T00:15:44Z cc-3 run-end 28m reason:other: clock-bound stop, no queue work left; ladder items taken but PR reviews pending stories:ConductionNL/.github#1293,ConductionNL/pipelinq#6125,ConductionNL/integriq#5545
+2026-12-28T00:21:20Z cc-3 end (corrected) ConductionNL/humaniq#1748 PR humaniq#1906; ConductionNL/integriq#5545 PRs #5593 #5596 #5597 #5598 #5599 #5601 #5603 (claim kept)
+- 2026-12-28T00:21:20Z cc-3 run-end 35m reason:other: review queue empty and no slice left that is checkable without Playwright on a stack (clock-bound, earlier run-end line at 28m was written too soon) stories:ConductionNL/.github#1293,ConductionNL/pipelinq#6125,ConductionNL/integriq#5545,ConductionNL/humaniq#1748
+2026-12-28T18:55:27Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:15:17Z cc-3 run-end 27m reason:other: every slice I tried in integriq and buildiq was locked by a sibling worker, pipelinq's phpmd baseline is down to one entry that PR #6339 covers, priority PRs needed nothing from this account, and slice.py claim ran 2 to 5 minutes per call stories:ConductionNL/pipelinq#5945,ConductionNL/integriq#5610,ConductionNL/buildiq#2746
+2026-12-28T21:53:51Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:16:57Z cc-3 end ConductionNL/learniq#3614 survey only, no slice buildable (data holders)
+- 2026-12-28T22:16:57Z cc-3 run-end 35m reason:other: review queue already covered by siblings, #21086 taken by Ruben, learniq coverage had no logic-bearing untested class stories:ConductionNL/learniq#3614
+2026-12-28T23:54:48Z cc-3 start
+pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
+2026-12-29T00:04:45Z cc-3 end ConductionNL/learniq#3614 two coverage slices (PRs 4017, 4019)
+- 2026-12-29T00:04:45Z cc-3 run-end 17m reason:other: ladder runs out of buildable work for sonnet; priority PRs already approved, review queue claimed by a sibling, own claimed stories wait on open PRs stories:ConductionNL/learniq#3614
+2026-12-29T00:54:26Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:53:53Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:28:16Z cc-3 end ConductionNL/openregister#16628 conflict resolved and pushed (3c159188), review continues next run; 5 reviews posted, 1 PR closed
+- 2026-12-29T16:28:16Z cc-3 run-end 43m reason:other: ladder steps 1-2 only, queue emptied of claimable PRs; stories not reached stories:none

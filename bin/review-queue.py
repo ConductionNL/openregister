@@ -7,6 +7,7 @@
   bin/review-queue.py post   <owner/repo#n> --worker <name> --head <sha> --verdict APPROVE|CHANGES|FIXED --body-file <f> [--comments-file <json>]
   bin/review-queue.py accept <owner/repo#n> --worker <name> [--body-file <f>]   # the author takes the reviewer's fix
   bin/review-queue.py merge  <owner/repo#n>        # exit 0 merged; 5 left for the merge round; 1 not approved
+  bin/review-queue.py refresh [--limit 60]         # rewrite accounts/review-queue.tsv from the search (a round calls it)
   bin/review-queue.py mine   --login <login>       # PRs assigned to you: handed back or changes requested
   bin/review-queue.py promo-check <owner/repo#n>   # a promotion's commits all came in through merged PRs (exit 0)
   bin/review-queue.py red    <owner/repo#n> --why <checks>  # hand a PR with a new red back to its author's account
@@ -26,12 +27,19 @@ update-branch merge); any other push makes it stale. `list` never calls update-b
 NNR_READONLY=1.
 """
 import argparse
+import hashlib
+import itertools
 import json
+import time
 import os
 import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+
+# The account's own GitHub token (environment variable PAT, Ruben 25 Dec 2026) for every gh call this script makes.
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claimlock  # noqa: E402
@@ -56,7 +64,7 @@ SIGNED = re.compile(r"^(Reviewed|Accepted) by (\S+) at ([0-9a-f]{7,40})\.?\s*$",
 FOOTER = re.compile(r"Generated (with|by) .*Claude Code", re.I)
 STORY_CLAIM = re.compile(r"^claim (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)/([\w.-]+))?#(\d+)", re.I)
-BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|gm)-?([1-8])(?:-|$)")  # feature/cov-scenarios-cb6-1224
+BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|bb|gm)-?([1-9]|1[0-6])(?:-|$)")  # feature/cov-scenarios-cb6-1224; bb and workers 9-16 since 29 Dec 2026
 CLAIM_HOURS = 1
 SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user still acts as
 
@@ -135,7 +143,10 @@ def plain(text):
 def taken(pr, login, worker):
     """Is this PR claimed by someone else: assigned to another agent account, or locked by another worker of yours."""
     agents = {l.lower() for l in login_short()}
-    if any(x["login"].lower() in agents and x["login"].lower() != (login or "").lower() for x in pr.get("assignees") or []):
+    # The PR author's own login is assigned when a CHANGES or FIXED review hands the PR back: that is not a review claim,
+    # and counting it blocked the re-review that only the requesting account can give (28 Dec 2026, openregister#17536).
+    others = agents - {(login or "").lower(), (pr.get("user") or {}).get("login", "").lower()}
+    if any(x["login"].lower() in others for x in pr.get("assignees") or []):
         return True
     h = claimlock.holder(f"{ORG}/{pr['base']['repo']['name']}#{pr['number']}", CLAIM_HOURS)
     return bool(h and h[0] != worker)
@@ -330,16 +341,78 @@ def candidates(repos):
                 yield r, pr
 
 
-def queue_file(repos):
-    """accounts/review-queue.tsv as (repo, pr) when the merge round wrote it in the last two hours, else None."""
+def searched(repos, seed=""):
+    """Open, non-draft PRs with no review at all, from GitHub's search (a few calls for the whole fleet), fetched one by
+    one only when reached. The merge round's queue file misses whole repos when its API budget runs out partway (27 Dec
+    2026: 758 stream PRs had no review while the file listed none of them), so this fills the gap."""
+    trusted = authors()
+    items = []
+    # One search per base: an org-wide search returns the oldest PRs of repos outside the fleet first.
+    for base in ("feature/test-coverage", "feature/refactoring", "feature/performance", "main"):
+        # Newest first: the oldest unreviewed PRs into main are repos outside the fleet and pre-pool lane PRs, so two
+        # pages oldest-first left nothing after filtering while 578 fleet PRs into main waited (28 Dec 2026).
+        for page in (1, 2, 3):
+            try:
+                res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:none+base:{base}"
+                         f"&sort=created&order=desc&per_page=100&page={page}")
+            except RuntimeError:
+                break
+            items += res.get("items", [])
+            if len(res.get("items", [])) < 100:
+                break
+    # Approved PRs that conflict with their base: the merge worker never touches a conflicting PR and leaves it to this
+    # queue, and the review:none search above never finds an approved one, so they sat forever (29 Dec 2026: 2,977 open
+    # PRs approved, most of them into main conflicting after the refactoring promotions). Offered as kind conflict.
+    approved = []
+    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance"):
+        try:
+            res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:approved+base:{base}"
+                     f"&sort=created&order=asc&per_page=100")
+        except RuntimeError:
+            continue
+        approved += res.get("items", [])
+    conflict_numbers = {(i["repository_url"].rsplit("/", 1)[-1], i["number"]) for i in approved}
+    items += approved
+    rows = []
+    for i in items:
+        r = i["repository_url"].rsplit("/", 1)[-1]
+        if r in NEVER or r not in (repos or REPOS) or i["user"]["login"] not in trusted:
+            continue
+        if any(l["name"] in ("hold", "status:needs-ruben") for l in i.get("labels", [])):
+            continue
+        rows.append((r, i["number"]))
+    if seed and rows:
+        k = int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(rows)
+        rows = rows[k:] + rows[:k]
+    for r, n in rows:
+        try:
+            pr = gh(f"repos/{ORG}/{r}/pulls/{n}")
+        except RuntimeError:
+            continue
+        b, h = pr["base"]["ref"], pr["head"]["ref"]
+        live = "development" if r == "nextcloud-vue" else "main"
+        if (r, n) in conflict_numbers:
+            if pr.get("mergeable_state") != "dirty":
+                continue  # approved and mergeable: the merge worker's; "unknown" is computed by this read for the next one
+            pr["_kind"] = "conflict"
+        if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
+            yield r, pr
+
+
+def queue_file(repos, seed=""):
+    """accounts/review-queue.tsv as a lazy sequence of (repo, pr) when the merge round wrote it in the last six hours,
+    else None. Rows are read from the file in order (reviews first, then conflicts, each oldest first) and each PR is
+    fetched only when the caller reaches it, so a worker asking for three PRs does not fetch fifty."""
     try:
         rows = open(os.path.join(ST, "accounts", "review-queue.tsv")).read().splitlines()
         at = ts(re.search(r"at (\S+Z):", rows[0]).group(1))
     except (OSError, IndexError, AttributeError):
         return None
-    if datetime.now(timezone.utc) - at > timedelta(hours=2):
+    # Each PR is re-read before it is offered, so an older file is still safe; the live listing it replaces took 5 to
+    # 12 minutes when the merge round missed three hours (26 Dec 2026).
+    if datetime.now(timezone.utc) - at > timedelta(hours=6):
         return None
-    out = []
+    parsed = []
     for row in rows[1:]:
         f = row.split("\t")
         if len(f) < 2:
@@ -347,28 +420,116 @@ def queue_file(repos):
         o, r, n = parse(f[0])
         if repos and r not in repos:
             continue
-        try:
-            pr = gh(f"repos/{o}/{r}/pulls/{n}")
-        except RuntimeError:
-            continue
-        if pr["state"] != "open" or pr["draft"] or pr["head"]["sha"] != f[1]:
-            continue  # merged, closed or moved since the round checked it
-        if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
-            continue
-        pr["_kind"] = f[6] if len(f) > 6 else "review"
-        out.append((r, pr))
-    # Reviews first, then the conflicts, each oldest first.
-    return sorted(out, key=lambda x: (x[1]["_kind"] == "conflict", x[1]["created_at"]))
+        parsed.append((f[6] if len(f) > 6 else "review", f[4] if len(f) > 4 else "", o, r, n, f[1]))
+    parsed.sort(key=lambda x: (x[0] == "conflict", x[1]))
+    # Every worker started at the oldest PR and lost the claim to another (26 Dec 2026); each worker starts the reviews
+    # at its own point in the list instead, and wraps around.
+    reviews = [p for p in parsed if p[0] != "conflict"]
+    if seed and reviews:
+        k = int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(reviews)
+        parsed = reviews[k:] + reviews[:k] + [p for p in parsed if p[0] == "conflict"]
+
+    def gen():
+        for kind, _, o, r, n, head in parsed:
+            try:
+                pr = gh(f"repos/{o}/{r}/pulls/{n}")
+            except RuntimeError:
+                continue
+            if pr["state"] != "open" or pr["draft"] or pr["head"]["sha"] != head:
+                continue  # merged, closed or moved since the round checked it
+            if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
+                continue
+            pr["_kind"] = kind
+            yield r, pr
+    return gen()
+
+
+def queue_age():
+    """How old accounts/review-queue.tsv is (a timedelta), or None when it cannot be read."""
+    try:
+        first = open(os.path.join(ST, "accounts", "review-queue.tsv")).readline()
+        return datetime.now(timezone.utc) - ts(re.search(r"at (\S+Z):", first).group(1))
+    except (OSError, AttributeError):
+        return None
+
+
+def stale_queue_notice(age):
+    """One line for a queue file older than two hours, so an empty list is not read as nothing to review."""
+    if age is None or age <= timedelta(hours=2):
+        return ""
+    return (f"NOTE: accounts/review-queue.tsv is {age.total_seconds() / 3600:.0f} hours old; PRs opened since are not in it. "
+            "This list comes from the priority list and a search; run with --live for a full scan.")
 
 
 def cmd_list(a):
     """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
-    found, fast = 0, None if a.live else queue_file(a.repos)
-    allc = fast if fast is not None else sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
+    notice = stale_queue_notice(queue_age())
+    if notice and not a.live:
+        print(notice, file=sys.stderr)
+    found, fast = 0, None if a.live else queue_file(a.repos, f"{a.worker or a.login or ''}{time.time() // 120:.0f}")
+    if fast is None and not a.live:
+        # No fresh queue file: nothing has written it since the laptop merge round stopped (28 Dec 2026), and the live
+        # scan of every repo timed out, so workers stopped on "review queue empty" with 416 PRs into main unreviewed.
+        # The priority list and the search answer within a minute.
+        fast = iter(())
+    seed = f"{a.worker or a.login or ''}{time.time() // 120:.0f}"
+    # Priority PRs come first, whatever their age (Ruben, 28 Dec 2026: the report engine blocks ~220 stories).
+    prio = []
+    try:
+        for line in open(os.path.join(ST, "accounts", "priority-prs.txt")):
+            ref = line.split("#  ")[0].split("  #")[0].strip()
+            if ref and not ref.startswith("#"):
+                prio.append(parse(ref))
+    except OSError:
+        pass
+
+    # Each worker starts the priority list at its own point: in a fixed order every sibling scanned the same claimed
+    # PRs first and ended on "held by siblings" (28 Dec 2026).
+    if seed and prio:
+        k = int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(prio)
+        prio = prio[k:] + prio[:k]
+
+    def prioritised():
+        for o, r, n in prio:
+            if a.repos and r not in a.repos:
+                continue
+            try:
+                pr = gh(f"repos/{o}/{r}/pulls/{n}")
+            except RuntimeError:
+                continue
+            if pr["state"] == "open" and not pr["draft"]:
+                if pr.get("mergeable_state") == "dirty":
+                    pr["_kind"] = "conflict"
+                yield r, pr
+    if fast is not None:
+        # Alternate the two sources, so a run of claimed or reviewed file rows cannot use up the scan.
+        allc = itertools.chain(prioritised(), (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None))
+    else:
+        allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
+    scanned = 0
     for r, pr in allc:
         if found >= a.limit:
             break
+        scanned += 1
+        if fast is not None and scanned > 40:
+            break  # a listing answers within about a minute; the next call starts elsewhere (26 Dec 2026: lists hung 5-12 min)
+        if taken(pr, a.login, a.worker):
+            continue  # cheap checks first: a claimed PR costs no review lookups
         if exempt(pr):
+            # Exempt from the pool's gate, but main's ruleset still wants one approval from another account (27 Dec
+            # 2026: 20 workflow-sync PRs sat unapproved since 26 Dec). Offer it once per head until GitHub has one.
+            head = pr["head"]["sha"]
+            try:
+                revs = gh(f"repos/{ORG}/{r}/pulls/{pr['number']}/reviews?per_page=100")
+            except RuntimeError:
+                continue
+            if any(v.get("state") == "APPROVED" and v.get("commit_id") == head for v in revs):
+                continue
+            if a.login and pr["user"]["login"] == a.login:
+                continue
+            found += 1
+            print(f"{ORG}/{r}#{pr['number']}\tapprove-{exempt(pr).replace(' ', '-')}\thead:{head}\tauthor:coordinator"
+                  f"\tcreated:{pr['created_at'][:10]}\t{pr['base']['ref']}<-{pr['head']['ref']}\t{pr['title'][:80]}")
             continue
         author = author_worker(ORG, r, pr)
         if same_worker(a.worker, author):
@@ -380,8 +541,6 @@ def cmd_list(a):
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
                 continue  # cost guard: one review per head
-        if taken(pr, a.login, a.worker):
-            continue
         if fast is None and not green(ORG, r, pr)[0]:
             continue
         found += 1
@@ -523,7 +682,7 @@ def cmd_promo_check(a):
     for c in gh(f"repos/{o}/{r}/pulls/{n}/commits?per_page=100", paginate=True):
         if len(c.get("parents", [])) >= 2:
             continue  # a merge commit: main brought into the stream, or a PR merged into it
-        via = [p for p in gh(f"repos/{o}/{r}/commits/{c['sha']}/pulls") if p.get("merged_at") and p["base"]["ref"] in (stream, "main")]
+        via = [p for p in gh(f"repos/{o}/{r}/commits/{c['sha']}/pulls?per_page=100", paginate=True) if p.get("merged_at") and p["base"]["ref"] in (stream, "main")]
         if via:
             prs.update(p["number"] for p in via)
         else:
@@ -560,14 +719,41 @@ def cmd_mine(a):
     q = f"org:{ORG}+is:pr+is:open+assignee:{a.login}"
     for it in gh(f"search/issues?q={q}&per_page=50&sort=created&order=asc").get("items", []):
         o, r = it["repository_url"].rsplit("/", 2)[-2:]
-        pr = gh(f"repos/{o}/{r}/pulls/{it['number']}")
-        author = author_worker(o, r, pr)
-        state, why, _ = verdict(o, r, pr, author)
-        if state not in ("handed-back", "changes"):
-            ok, how = green(o, r, pr)
-            if not ok and "new red" in how:
-                state, why = "red", how
-        print(f"{o}/{r}#{pr['number']}\t{state}\tauthor:{author}\t{why}\t{pr['title'][:70]}")
+        try:
+            pr = gh(f"repos/{o}/{r}/pulls/{it['number']}")
+            author = author_worker(o, r, pr)
+            state, why, _ = verdict(o, r, pr, author)
+            if state not in ("handed-back", "changes"):
+                ok, how = green(o, r, pr)
+                if not ok and "new red" in how:
+                    state, why = "red", how
+        except RuntimeError as e:
+            # A repository this session cannot read must not hide the rest of the list (28 Dec 2026).
+            print(f"{o}/{r}#{it['number']}\tunreadable\t-\t{str(e)[:80]}\t{it['title'][:70]}", flush=True)
+            continue
+        print(f"{o}/{r}#{pr['number']}\t{state}\tauthor:{author}\t{why}\t{pr['title'][:70]}", flush=True)
+
+
+def cmd_refresh(a):
+    """Rewrite accounts/review-queue.tsv from the search, for a round that runs while the cloud merge round does not.
+    Rows are PRs with no review (kind review) and PRs that conflict with their base (kind conflict), at most --limit.
+    Checks are not read here: list re-reads each PR before it offers it."""
+    rows = []
+    for r, pr in itertools.islice(searched(a.repos, ""), a.limit):
+        state = pr.get("mergeable_state")
+        if state not in ("clean", "unstable", "blocked", "has_hooks", "dirty"):
+            continue
+        kind = "conflict" if state == "dirty" else "review"
+        title = pr["title"][:80].replace("\t", " ")
+        rows.append((pr["created_at"][:10], f"{ORG}/{r}#{pr['number']}", pr["head"]["sha"], "-", pr["created_at"][:10],
+                     f"{pr['base']['ref']}<-{pr['head']['ref']}", title, kind))
+    rows.sort(key=lambda x: (x[7] == "conflict", x[0], x[1]))
+    head = ("# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at "
+            f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}: ref, head, author worker, created, base<-head, "
+            "title, kind. Rewritten by review-queue.py refresh.")
+    with open(os.path.join(ST, "accounts", "review-queue.tsv"), "w") as f:
+        f.write(head + "\n" + "".join("\t".join(x[1:]) + "\n" for x in rows))
+    print(f"wrote {len(rows)} rows")
 
 
 def cmd_gate(a):
@@ -589,7 +775,7 @@ def cmd_author(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red", "unclaim"])
+    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red", "unclaim", "refresh"])
     ap.add_argument("ref", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
@@ -613,7 +799,7 @@ def main():
     if a.cmd == "post" and not (a.head and a.verdict and a.body_file):
         sys.exit("post needs --head, --verdict and --body-file")
     {"list": cmd_list, "claim": cmd_claim, "post": cmd_post, "gate": cmd_gate, "author": cmd_author,
-     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red, "unclaim": cmd_unclaim}[a.cmd](a)
+     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red, "unclaim": cmd_unclaim, "refresh": cmd_refresh}[a.cmd](a)
 
 
 if __name__ == "__main__":

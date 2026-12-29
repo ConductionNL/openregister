@@ -16,6 +16,10 @@ base=$(gh api repos/$R/pulls/$n --jq .base.ref); base=${base:-main}
 # gets the base merged in (update-branch, a merge commit, never a rebase) and waits for its new checks: updating every
 # behind PR on every round re-ran CI for 100+ PRs per merge.
 ok() {
+  # Ruben's rule is about main. A workstream branch has no required checks and its promotion to main is tested in
+  # full, so a PR into one merges behind its base (27 Dec 2026: updating every behind stream PR after each merge kept
+  # ~940 approved stream PRs waiting and re-ran CI on 100+ PRs a round).
+  case "$base" in feature/test-coverage|feature/performance|feature/refactoring) exit 0;; esac
   behind=$(gh api "repos/$R/compare/$base...$head" --jq .behind_by 2>/dev/null)
   [ "${behind:-0}" -gt 0 ] || exit 0
   # NNR_READONLY=1 (bin/review-queue.py, a reviewer): report a behind PR as green and never touch its branch.
@@ -38,6 +42,19 @@ if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); 
 # (ag-7, 16 Dec), so its two-instances job is no new red on a PR. Latest finished run per workflow among main's last 100.
 rids=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=$base&status=completed&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")][0]|select(.conclusion=="failure")|.id' 2>/dev/null)
 rids="$rids $(gh api "repos/$R/actions/runs?branch=$base&status=completed&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")]|group_by(.workflow_id)|.[]|max_by(.run_number)|select(.conclusion=="failure")|.id' 2>/dev/null)"
+# Push runs only as well: skipped issue_comment runs (Backport, 83 of main's last 100 on 27 Dec 2026) pushed
+# api-test-coverage out of that window, so main's own Newman red read as a new red on every PR (dd-5).
+# A "success" whose path filter skipped every step tested nothing (api-test-coverage on main at b7ebc906, 27 Dec
+# 2026: Newman's steps all skipped, so main's 12 unit reds read as new on every openregister PR; dd-5). Per workflow,
+# walk the latest four push runs: a failure is main's red; a success counts only when it ran more than four steps.
+rids="$rids $(gh api "repos/$R/actions/runs?branch=$base&status=completed&event=push&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")]|group_by(.workflow_id)|.[]|sort_by(-.run_number)|.[0:4]|map("\(.id):\(.conclusion)")|join(" ")' 2>/dev/null | while read -r line; do
+  for rc in $line; do
+    [ "${rc#*:}" = failure ] && { echo "${rc%%:*}"; break; }
+    ran=$(gh api "repos/$R/actions/runs/${rc%%:*}/jobs?per_page=100" --jq '[.jobs[].steps[]?|select(.conclusion=="success")]|length' 2>/dev/null)
+    [ "${ran:-0}" -gt 4 ] && break
+  done
+done)"
+rids=$(echo $rids | tr ' ' '\n' | sort -u | tr '\n' ' ')
 sha=$(gh api repos/$R/commits/$base --jq .sha)
 mainfails=$( { for rid in $rids; do gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; done; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
 echo "$mainfails" > $cache.$$ && mv $cache.$$ $cache; fi

@@ -99,3 +99,85 @@
 2026-12-21T16:24:40Z rn-6 run-end 16m reason:context-full lanes:app-pipelinq
 2026-12-21T19:08:21Z rn-6 start
 2026-12-21T19:08:21Z rn-6 budget-stop ?/99
+2026-12-26T10:08:33Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:36:03Z rn-6 end ConductionNL/portaliq#5242 stack built and signed in; blocks stay at Laden, recipe posted on .github#1239
+- 2026-12-26T10:36:03Z rn-6 run-end 30m reason:other: render stories need a working signed-in render, blocks did not load; recipe documented stories:ConductionNL/portaliq#5242,ConductionNL/portaliq#5114,ConductionNL/portaliq#5112
+- 2026-12-26T10:37:38Z rn-6 note: serve.sh needs PHP_CLI_SERVER_WORKERS (see .github#1239)
+2026-12-26T13:08:43Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:12:56Z rn-6 end ConductionNL/integriq#5324 approved (tempo-leave memory fix); hermiq#2469 unclaimed (too large, conflicting); other reviews lost to other workers
+- 2026-12-26T13:12:56Z rn-6 run-end 25m reason:other: review queue emptied for this worker, context budget used; no story built stories:ConductionNL/integriq#5324
+2026-12-26T18:09:54Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:13:42Z rn-6 end ConductionNL/shillinq#4282 PR #4420 ready; ConductionNL/pipelinq#5643 PR #5741 opened
+- 2026-12-26T18:13:42Z rn-6 run-end 25m reason:other: remaining stories wait on reviews or are cleanup slices stories:ConductionNL/shillinq#4282,ConductionNL/pipelinq#5643
+- 2026-12-26T19:15:38Z rn-6 addressed changes requested on ConductionNL/shillinq#4420 (216ba864)
+2026-12-26T21:09:09Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:45:49Z rn-6 end ConductionNL/stackiq#3028 seven refactoring commits on PR #3164 (units of 50 to 78 lines cut to 11 to 43); also slice PRs on planninq#1741 (#1792-#1798), versioniq#1207 (#1261), humaniq#1748 (#1817), hermiq#2601 (#2693)
+- 2026-12-26T21:45:49Z rn-6 run-end 38m reason:work-done-queue-empty stories:ConductionNL/stackiq#3028,ConductionNL/planninq#1741,ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/hermiq#2601
+2026-12-27T03:08:59Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:43:16Z rn-6 end ConductionNL/launchpad#4672 five coverage slice PRs into feature/test-coverage (#4820, #4823, #4824, #4825, #4827, #4830); also reviewed hermiq#2727, dossiq#10508, dossiq#10511 (approved), fixed conflicts on decidiq#3301, integriq#5414, #5407, #5446, filinq#3214, closed duplicate integriq#5366, asked changes on openregister#16918 (main already has it), reopened openregister#17699
+- 2026-12-27T03:43:16Z rn-6 run-end 34m reason:work-done-queue-empty stories:ConductionNL/launchpad#4672,ConductionNL/launchpad#4670,ConductionNL/openregister#18193
+2026-12-27T03:45:22Z rn-6 end ConductionNL/launchpad#4672 three more coverage slice PRs (#4830, #4834, #4835); eight in total this run
+- 2026-12-27T03:45:22Z rn-6 run-end 38m reason:work-done-queue-empty stories:ConductionNL/launchpad#4672
+2026-12-27T04:09:21Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:24:06Z rn-6 end ConductionNL/openregister#16963 slice DataSubjectDeadline::extendCase, PR #18276; reopened #17699 after duplicate pair closed
+- 2026-12-27T04:24:06Z rn-6 run-end 33m reason:other: no further method above the complexity threshold found by phpmd in a quick scan; review queue empty stories:ConductionNL/openregister#16963
+2026-12-27T11:24:56Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:14:59Z rn-6 end ConductionNL/shillinq#4559 duplicate of sibling run's gate-122 fix, dropped mine; approved pipelinq#6093
+- 2026-12-27T12:14:59Z rn-6 run-end 50m reason:other: shillinq#4559 gate fix was done in parallel by a sibling run, mine dropped stories:ConductionNL/shillinq#4559,ConductionNL/pipelinq#6093
+2026-12-27T13:08:45Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:35:44Z rn-6 end ConductionNL/nextcloud-vue#3662 swept filinq and integriq clean, claim kept
+- 2026-12-27T13:35:44Z rn-6 run-end 42m reason:other: story progress, review queue empty stories:ConductionNL/nextcloud-vue#3662,ConductionNL/portaliq#5589
+2026-12-27T15:08:52Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:43:30Z rn-6 end ConductionNL/portaliq#5083 slices #5623 #5624 #5627 #5630 #5633 #5634 opened; 11 reviews posted (9 approve, 2 changes on superseded openregister refactors)
+- 2026-12-27T15:43:30Z rn-6 run-end 40m reason:other: queue empty and the coverage slices done within the time, ladder worked to the end stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5084,ConductionNL/portaliq#5629
+2026-12-27T22:09:11Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:12:14Z rn-6 end ConductionNL/decidiq#3270 PR 3462 opened for phpstan findings
+- 2026-12-27T22:12:14Z rn-6 run-end 12m reason:other: tool-limit, built one story; no local phpstan stories:ConductionNL/decidiq#3270
+2026-12-28T04:08:52Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:23:31Z rn-6 end ConductionNL/hermiq#2863 slice 3 PR #2905 open, CI queued
+- 2026-12-28T04:23:31Z rn-6 run-end 16m reason:other: CI queue stalled, no further buildable item picked stories:ConductionNL/hermiq#2863
+2026-12-28T09:08:52Z rn-6 start pat-check rn verdict=NO-GRAPHQL
+2026-12-28T09:29:44Z rn-6 end ConductionNL/launchpad#4810 slice PR #5040 (3 stale phpmd entries); review of stackiq#3465 FIXED
+- 2026-12-28T09:29:44Z rn-6 run-end 40m reason:other: reviews all claimed by siblings, one conflict fix reviewed, one slice PR stories:ConductionNL/launchpad#4810,ConductionNL/stackiq#3465
+2026-12-28T10:08:47Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:48:37Z rn-6 end ConductionNL/openregister#20292,#20297,#16962(slices),learniq#3925 PRs openregister#20331 #20335 #20341 #20364 learniq#3928; promo launchpad#4755 + 8 reviews (planninq#1879 buildiq#2816 integriq#5702 learniq#3929 keepiq#2795 stackiq#3472 larpinq#1622 #1623 APPROVE, keepiq#2672 comment)
+- 2026-12-28T10:48:37Z rn-6 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#20292,ConductionNL/openregister#20297,ConductionNL/openregister#16962,ConductionNL/learniq#3925
+2026-12-28T13:09:17Z rn-6 start
+- 2026-12-28T13:09:17Z rn-6 pat-check rn as=reinecluade-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:49:28Z rn-6 end reviews: humaniq#1830 openregister#20578 #20580 #20581 #20573 #20585 #20594 #20597 opencatalogi#4093 approved, opencatalogi#4092 fixed
+- 2026-12-28T13:49:28Z rn-6 run-end 41m reason:other: review queue empty after 10 reviews stories:none
+2026-12-28T18:10:09Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:26:50Z rn-6 end ConductionNL/shillinq#4863,openregister#20829,integriq#5753,openregister#20827,openregister#20831 reviewed and approved (5 PRs)
+2026-12-28T18:26:50Z rn-6 run-end 27m reason:other: review queue emptied by siblings (every remaining PR claimed), learniq/versioniq coverage candidates were value holders with no useful test; no ready story taken stories:none-built
+2026-12-28T19:09:46Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:41:19Z rn-6 end ConductionNL/larpinq#1453 three test slices opened against main were duplicates of feature/test-coverage and were closed; no other free slice found
+- 2026-12-28T19:41:19Z rn-6 run-end 32m reason:other: review queue empty, own PRs waiting on merge, every free coverage slice already on feature/test-coverage or held by siblings stories:ConductionNL/larpinq#1453
+2026-12-28T21:10:15Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:29:27Z rn-6 end ConductionNL/integriq#5772 PR integriq#5774 opened; reviewed decidiq#3506, decidiq#3509, openregister#20618
+- 2026-12-28T21:29:27Z rn-6 run-end 40m reason:other: story built and PR opened; review queue otherwise claimed by siblings stories:ConductionNL/integriq#5772
+2026-12-29T01:19:25Z rn-6 run-end 35m reason:review work, queue handled; reviewed hermiq#2965 #2964 approved, openregister#21207 fixed+handed back stories:none
+2026-12-29T03:08:31Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:27:08Z rn-6 end ConductionNL/humaniq#2033 slice TransitionPaymentCalculator PR #2037
+2026-12-29T08:29:21Z rn-6 end ConductionNL/humaniq#2033 slice ObjectListenerRegistrations
+2026-12-29T08:33:04Z rn-6 end ConductionNL/thematiq#3757 slice FigmaCssValue
+2026-12-29T08:42:10Z rn-6 end ConductionNL/humaniq#1944 approved promotion
+- 2026-12-29T08:45:02Z rn-6 run-end 35m reason:other: review claims mostly lost to siblings; 3 slices + 1 promotion review done stories:humaniq#2033,thematiq#3757,humaniq#1944
+2026-12-29T12:09:48Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:49:26Z rn-6 end ConductionNL/thematiq#3757 slice environment-marker as PR #4092; reviews posted: versioniq#1487 (changes), openregister#21538, #21540, #21550, portaliq#5837, #5846, #5847, dossiq#10965, #10972, versioniq#1493, #1496, buildiq#2864, #2865 (approve); follow-up story openregister#21553
+- 2026-12-29T12:49:26Z rn-6 run-end 41m reason:other: review queue emptied by siblings, one coverage slice built (the rest of the thematiq specs already link their tests), budget of the run used stories:ConductionNL/thematiq#3757,ConductionNL/openregister#21553
+2026-12-29T15:10:49Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:45:31Z rn-6 end ConductionNL/openregister#16854 FIXED (merge conflict + lockNoteAsManager fatal), pipelinq#6035 FIXED (empty after merge), portaliq#5506 APPROVE, openregister#21011 APPROVE, openregister#17768 and #18085 CHANGES (conflicts); #20247 approval refused by safety check, unclaimed
+- 2026-12-29T15:45:31Z rn-6 run-end 36m reason:other: review post refused by auto mode on openregister#20247, claim released; ladder steps 1-2 only, no story built stories:ConductionNL/openregister#16854,ConductionNL/pipelinq#6035,ConductionNL/portaliq#5506,ConductionNL/openregister#21011,ConductionNL/openregister#17768,ConductionNL/openregister#18085

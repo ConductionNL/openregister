@@ -205,3 +205,48 @@
 2026-12-25T16:56:29Z ag-6 start
 2026-12-25T16:59:12Z ag-6 end ConductionNL/.github#1185 already measured today, released
 - 2026-12-25T16:59:12Z ag-6 run-end 25m reason:no-ready-story (assigned stories already have PRs or today's measurement; review queue empty) stories:none
+2026-12-25T17:55:45Z ag-6 start
+2026-12-25T18:19:49Z ag-6 end ConductionNL/decidiq#3260 PR 3261 open, main Hydra Gates fixes (gates 16, 122 clean locally)
+- 2026-12-25T18:19:49Z ag-6 run-end 24m reason:other: queue empty, remaining stories claimed or done stories:ConductionNL/decidiq#3260
+2026-12-25T19:55:42Z ag-6 start
+2026-12-25T20:13:32Z ag-6 end ConductionNL/openregister#17141 renamed the Woo report classes (PR 17157); approved buildiq#2623, versioniq#1224, portaliq#5210 and promotion larpinq#1443; fixed the conflict on portaliq#5021
+- 2026-12-25T20:13:32Z ag-6 run-end 23m reason:other: no ready story left that is not already in a PR; review queue empty stories:ConductionNL/openregister#17141,ConductionNL/portaliq#5021,ConductionNL/hermiq#2649
+2026-12-25T20:57:23Z ag-6 start
+- 2026-12-25T20:59:42Z ag-6 run-end 12m reason:other: all assigned stories already had open PRs or progress; review queue empty; red PRs 16912/16914 need only gate stories 17141/17088 stories:none
+2026-12-25T22:57:09Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-25T23:00:28Z ag-6 end none no buildable story: 17212 waits on QUESTION, 1219/3672/5273 done or dependent on open PRs, 17190 waits on engine 17163
+- 2026-12-25T23:00:28Z ag-6 run-end 8m reason:other: review queue empty, own PRs approved, every ready story already has an open PR or waits on a decision or an engine story stories:none
+2026-12-26T10:56:24Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:02:33Z ag-6 progress portaliq#5100 PR 5321
+2026-12-26T11:05:54Z ag-6 end ConductionNL/portaliq#5100 PR 5321 archives six finished changes (stories 5100 5102 5116 5119 5126 5127); closed opencatalogi#3923 and portaliq#5202 as already merged
+- 2026-12-26T11:05:54Z ag-6 run-end 20m reason:other: ready stories were already built or waiting on live demo checks; archived six finished portal changes in one PR stories:portaliq#5100,portaliq#5102,portaliq#5116,portaliq#5119,portaliq#5126,portaliq#5127
+2026-12-26T12:56:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:03:04Z ag-6 end ConductionNL/keepiq#2499 approved; ConductionNL/hermiq#2469 sent back as too large to review
+- 2026-12-26T13:03:04Z ag-6 run-end 15m reason:other: review queue empty after keepiq#2499 and hermiq#2469; every ready story already built and waiting on review or a live check stories:ConductionNL/keepiq#2499,ConductionNL/hermiq#2469
+2026-12-26T16:57:24Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:22:40Z ag-6 end ConductionNL/portaliq#5347 draft PR 5405 built, render pending (no ticket row for the test user)
+- 2026-12-26T17:22:40Z ag-6 run-end 30m reason:other: story built as draft PR, render blocked on missing example data; context and tool time used stories:ConductionNL/portaliq#5347
+2026-12-26T18:56:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T19:00:39Z ag-6 end ConductionNL/learniq#3655 slice 3 PR #3660; portaliq#5347 duplicate draft closed
+- 2026-12-26T19:00:39Z ag-6 run-end 25m reason:other: stopped early, runner clock and API budget limited further slices stories:ConductionNL/learniq#3655,ConductionNL/portaliq#5347
+- 2026-12-26T22:56:40Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:38:40Z ag-6 end reviews: pipelinq#5821,#5839,#5827,#5831 versioniq#1259,#1257 hermiq#2685,#2687,#2682 buildiq#2656,#2662 filinq#3216,#3215 stackiq#3147 all APPROVE
+- 2026-12-26T23:38:40Z ag-6 run-end 42m reason:other: review queue worked, 14 PRs approved; later claims slow (queue calls 2-4 min each) stories:none
+- 2026-12-26T23:56:46Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:07:16Z ag-6 end ConductionNL/keepiq#2458 PRs #2539 #2540 #2541 (spec links, 2 tests)
+- 2026-12-27T00:07:16Z ag-6 run-end 10m reason:other: no queued reviews, portaliq#5225 waits on unmerged stacked PRs; coverage slices pushed stories:ConductionNL/keepiq#2458,ConductionNL/portaliq#5225
+2026-12-27T05:57:32Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:58:41Z ag-6 budget-stop n/a/99
+- 2026-12-27T05:58:41Z ag-6 run-end 2m reason:other: budget-stop, week 99% stories:none
+2026-12-27T06:57:18Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-29T09:33:17Z ag-6 end ConductionNL/openregister#17037 slices ConfigLookup (PR #21451) and DenialQuestion (PR #21454); approved keepiq#2908, buildiq#2843, hermiq#2988, hermiq#2987
+- 2026-12-29T09:33:17Z ag-6 run-end 40m reason:other: review claims on the rest of the queue were all held by sibling workers; no coverage candidates with logic left in the sampled classes stories:ConductionNL/openregister#17037
+2026-12-29T14:58:00Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:36:00Z ag-6 end ConductionNL/portaliq#5788 progress comment (stack built, start page needs a signed-in client to measure); openregister#17037 slice ErasureBucket PR #21658; CHANGES on openregister#16534 (conflict with main's own refactor)
+- 2026-12-29T15:36:00Z ag-6 run-end 39m reason:other: review claims held by siblings, class-level coverage saturated stories:ConductionNL/portaliq#5788,ConductionNL/openregister#17037
+2026-12-29T18:58:00Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:33:32Z ag-6 end ConductionNL/openregister#21761 reviewed 9 PRs: FIXED openregister#21761 and learniq#3784; APPROVED humaniq#2097, learniq#4202, buildiq#2894, thematiq#4133, keepiq#3005, integriq#5888
+- 2026-12-29T19:33:32Z ag-6 run-end 37m reason:other: review queue emptied for ag-6 (remaining items claimed by siblings), no story built stories:none

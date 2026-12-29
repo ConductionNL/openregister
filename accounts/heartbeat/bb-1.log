@@ -1,0 +1,52 @@
+2026-12-25T21:19:05Z bb-1 start
+2026-12-25T21:22:28Z bb-1 end ConductionNL/openregister#16879 review CHANGES: superseded by main (#17157), recommend close
+- 2026-12-25T21:22:28Z bb-1 run-end 5m reason:other: one review posted, no story built (stories need a full gate or Nextcloud environment, run cut short) stories:none
+2026-12-26T04:43:43Z bb-1 start pat-check bb-1 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:46:07Z bb-1 end ConductionNL/portaliq#5130 archive PR #5279 opened, awaiting review
+- 2026-12-26T04:46:07Z bb-1 run-end 33m reason:other: one PR per repo reached after archive; remaining work waits on others merges stories:ConductionNL/portaliq#5130
+2026-12-26T05:43:57Z bb-1 start
+pat-check bb-1 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T05:51:55Z bb-1 end ConductionNL/learniq#3648 promotion conflict resolved, FIXED posted at 7bacec1f
+- 2026-12-26T05:51:55Z bb-1 run-end 28m reason:other: one conflict fixed and handed back; remaining ready stories need a full stack or are already done and wait on review stories:ConductionNL/learniq#3648
+2026-12-26T13:43:49Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:46:07Z bb-1 run-end 8m reason:other: auto mode blocked a git fetch/merge in a clone of shillinq for #4358; no work built stories:ConductionNL/shillinq#4358
+2026-12-26T14:43:30Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:51:31Z bb-1 end ConductionNL/planninq#1741 slices 1-3 as PRs 1780-1782; reviewed versioniq#1249, portaliq#5332
+- 2026-12-26T14:51:31Z bb-1 run-end 10m reason:other: tool-limit (auto mode blocked repeated bash calls); stories:ConductionNL/planninq#1741
+2026-12-27T11:43:26Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:49:33Z bb-1 end accepted pipelinq#6094 and #6096; approved integriq#5515; portaliq#5575 review released (fix push blocked by auto mode)
+- 2026-12-27T11:49:33Z bb-1 run-end 20m reason:other: tool-limit (auto mode blocked a push to portaliq#5575) stories:none
+2026-12-27T16:44:28Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:52:51Z bb-1 end ConductionNL/shillinq#4223 four coverage slices as PRs #4647 #4648 #4649 #4650 into feature/test-coverage
+- 2026-12-27T16:52:51Z bb-1 run-end 15m reason:other: tool-limit (auto mode refused several first Bash attempts; repeated verbatim as instructed, session kept being interrupted) stories:ConductionNL/shillinq#4223
+2026-12-27T22:42:27Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:55:38Z bb-1 end ConductionNL/learniq#3677 PR #3803 built; decidiq#3346 asked QUESTION (premise false); versioniq#1207 slice found nothing left
+- 2026-12-27T22:55:38Z bb-1 run-end 20m reason:other: tool refusals and review claims all lost; ended after one story built stories:ConductionNL/learniq#3677,ConductionNL/decidiq#3346,ConductionNL/versioniq#1207
+2026-12-27T23:43:24Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:21:57Z bb-1 end ConductionNL/pipelinq#6145 PR #6295 built (BSN erasure wiring); ConductionNL/dossiq#10428 PR #10714 built; ConductionNL/pipelinq#5927 PR #6296 built; ConductionNL/stackiq#3032 branch pushed, claim kept; stackiq#3213 closed (already on main); reviewed learniq#3819, #3820, openregister#19450, #19497, #19502, versioniq#1326, stackiq#3393, #3394, pipelinq#6297
+- 2026-12-28T00:21:57Z bb-1 run-end 40m reason:other: story-done-next-taken, three PRs opened and one story continued, review queue empty at the end stories:ConductionNL/pipelinq#6145,ConductionNL/dossiq#10428,ConductionNL/pipelinq#5927,ConductionNL/stackiq#3032
+- 2026-12-28T00:24:30Z bb-1 note also reviewed keepiq#2718 after the run-end line; run lasted 42m
+2026-12-28T04:43:24Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:19:11Z bb-1 end ConductionNL/stackiq#3032 PR #3435 built (phpmd split); ConductionNL/openregister#16982 slices PR #19891, #19904, #19912 (Flow classes under the complexity limit)
+- 2026-12-28T05:19:11Z bb-1 run-end 36m reason:other: ladder worked to the time limit, review queue empty at the start, story 3032 closed out with a PR and three slices of 16982 opened stories:ConductionNL/stackiq#3032,ConductionNL/openregister#16982
+2026-12-28T12:44:50Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:03:15Z bb-1 end ConductionNL/versioniq#1207 slices PR #1355, #1357 opened (unit tests for PolicyChange, PolicyFileContents); priority PRs and review queue had nothing free for bb-1
+- 2026-12-28T13:03:15Z bb-1 run-end 33m reason:other: ladder worked, priority PRs held by siblings, review queue empty, two coverage slices opened stories:ConductionNL/versioniq#1207
+2026-12-29T07:43:58Z bb-1 start
+- pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:20:15Z bb-1 end ConductionNL/buildiq#2834 two refactoring slices up as PRs #2835 and #2838; stackiq#3094 promotion approved
+- 2026-12-29T08:20:15Z bb-1 run-end 40m reason:other: buildiq#2834 slices all locked by siblings; pipelinq#6317 investigated, claim kept stories:ConductionNL/buildiq#2834,ConductionNL/pipelinq#6317
+2026-12-29T09:00:05Z bb-1 start
+- 2026-12-29T09:03:24Z bb-1 end ConductionNL/pipelinq#6465 PR pipelinq#6468 opened
+- 2026-12-29T09:03:24Z bb-1 run-end 57m reason:story-done-next-taken stories:ConductionNL/pipelinq#6465
+2026-12-29T13:43:53Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:32:34Z bb-1 end reviews: portaliq#5861 openregister#21590 #21588 #21600 #21597 #21617 dossiq#10982 #10985 launchpad#5139 #5140 decidiq#3538 #3540 portaliq#5864 stackiq#3608 humaniq#2054 learniq#4111 #4119 #4124 (all APPROVE)
+- 2026-12-29T14:32:34Z bb-1 run-end 53m reason:other: review queue emptied for the time left (remaining items claimed by siblings) stories:none
+2026-12-29T14:44:48Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:29:58Z bb-1 end ConductionNL/portaliq#5800 read the client-link code, posted findings and next steps; no PR
+- 2026-12-29T15:29:58Z bb-1 run-end 45m reason:other: reviewed openregister#21584, learniq#4116 and #4117 (approved), learniq#4141 and #4142 (changes, duplicates); review queue then held by siblings; the data-holder classes in humaniq have no logic to test; the first 7 minutes waited for the API rate limit stories:ConductionNL/portaliq#5800,ConductionNL/humaniq#1748

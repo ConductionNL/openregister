@@ -1,0 +1,2 @@
+# Standing assignment boosts read by bin/stories-assign.py: short=stories[:opus] until=<UTC ISO>; a --boost on the command line wins.
+bb=32:16 until=2026-12-30T05:00:00Z  # bb runs pool bb-1..bb-16 until its weekly reset (Ruben, 29 Dec 2026)
