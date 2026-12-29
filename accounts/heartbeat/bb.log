@@ -1651,3 +1651,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T05:43:23Z bb-4 run-end 41m reason:other: review queue empty, remaining slices held by siblings; one review post refused by auto mode (openregister#21334 unclaimed, back in queue) stories:ConductionNL/learniq#3614
 - 2026-12-29T05:45:09Z bb-5 run-end 33m reason:other: four coverage slices opened as PRs, slice claims got slow near the end stories:ConductionNL/versioniq#1207
 2026-12-29T05:50:24Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:52:26Z bb-6 end ConductionNL/humaniq#1749,ConductionNL/hermiq#2605 six refactoring slices as PRs (humaniq 2013-2015, hermiq 2979-2983 minus one) and one approval of openregister#21350
+- 2026-12-29T05:55:43Z bb-6 run-end 36m reason:other: six hermiq and three humaniq refactoring slices (PRs humaniq 2013-2015, hermiq 2979-2984), one review approved; sibling workers held most other slices and reviews stories:ConductionNL/humaniq#1749,ConductionNL/hermiq#2605
+- 2026-12-29T05:56:39Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
