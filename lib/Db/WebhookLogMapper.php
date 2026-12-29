@@ -132,6 +132,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @spec openspec/changes/report-entity-counts-source/specs/rapportage-bi-export/spec.md
 	 */
+	#[\Override]
 	public function countAll(): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*)'))->from($this->getTableName());
