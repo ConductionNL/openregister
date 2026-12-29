@@ -1231,3 +1231,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T18:55:26Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:07:45Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:14:03Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:32:55Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:33:55Z jc-5 end ConductionNL/openregister#21785 reviews approved: openregister#21772 #21530 #21785, keepiq#3001, hermiq#2989, decidiq#3562, launchpad#5176, learniq#4197; launchpad#4810 measured PlacementService (cbo 17), progress comment posted
+- 2026-12-29T19:33:55Z jc-5 run-end 39m reason:other: review queue emptied by siblings, one refactor slice measured but too big for the time left stories:ConductionNL/launchpad#4810
