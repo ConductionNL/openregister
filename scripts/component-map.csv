@@ -167,6 +167,7 @@ Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/ExampleSetController.php,170,Controller,Configuration,Configuration/Controller/ExampleSetController.php,0,,Configuration
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
+Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
 BulkAction/ExportSelectionFile.php,189,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionFile.php,0,,Configuration
@@ -4854,7 +4855,7 @@ Service/ProtectedPropertyRead.php,,Service,,,,,Core
 Service/RateLimitResetInterface.php,,Service,,,,,Core
 Service/ReadCaptureRun.php,,Service,,,,,Compliance
 Service/RecordUpdate.php,,Service,,,,,Kernel
-Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Core
+Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Configuration
 Service/RegisterImportCall.php,,Service,,,,,Configuration
 Service/RegisterImportDocument.php,,Service,,,,,Configuration
 Service/RegisterImportRoute.php,,Service,,,,,Configuration
