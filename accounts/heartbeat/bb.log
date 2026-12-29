@@ -1636,3 +1636,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T05:14:45Z bb-1 run-end 33m reason:other: coverage slices done, state branch busy so slice claims often lost the push race stories:ConductionNL/keepiq#2458,ConductionNL/nextcloud-vue#3752
 2026-12-29T05:13:52Z bb-8 end ConductionNL/planninq#1742 six refactoring slices up (#1932-#1937); reviewed decidiq#3522 planninq#1931 openregister#21325 humaniq#2012 integriq#5795 learniq#4052 hermiq#2971 versioniq#1464 versioniq#1465; opened integriq#5799
 - 2026-12-29T05:13:52Z bb-8 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/planninq#1742,ConductionNL/integriq#5799
+2026-12-29T05:20:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
