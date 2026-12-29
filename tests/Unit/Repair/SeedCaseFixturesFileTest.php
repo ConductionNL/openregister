@@ -23,7 +23,6 @@ use ReflectionMethod;
  * permit defaults point at the class's own permit object and the defined
  * origin, and the zaaktype fixture keeps its out-of-order statustypen, its
  * roltypen and resultaattypen and the two elements the mapping does not cover.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Repair\SeedCaseFixtures::class)]
 class SeedCaseFixturesFileTest extends TestCase {
