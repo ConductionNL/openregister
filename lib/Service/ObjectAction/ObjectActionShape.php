@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Flow\FlowNextHint;
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevation::refusals() is a stateless reader; the save path
  *   and the read path must reach the same answer.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 final class ObjectActionShape {
 
@@ -48,7 +48,7 @@ final class ObjectActionShape {
 	 *
 	 * @return SchemaRules The rules.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function rulesFor(array $lifecycle, ?array $authorization): SchemaRules {
 		return new SchemaRules(lifecycle: $lifecycle, authorization: $authorization);
@@ -62,7 +62,7 @@ final class ObjectActionShape {
 	 *
 	 * @return array<string, list<string>> Action key => its refusals; an empty list when the entry is sound.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function refusalsIn(array $declarations, SchemaRules $rules): array {
 		$keys = array_keys($declarations);
@@ -88,7 +88,7 @@ final class ObjectActionShape {
 	 *
 	 * @return list<string> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function refusals(ObjectActionEntry $action, SchemaRules $rules): array {
 		$bodies = ObjectActionDefinition::bodiesOf(definition: $action->definition);
@@ -115,7 +115,7 @@ final class ObjectActionShape {
 	 *
 	 * @return list<string> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function declarationRefusals(string $key, array $definition, array $lifecycle, ?array $authorization): array {
 		return self::refusals(
