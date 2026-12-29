@@ -274,3 +274,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T07:51:15Z ag-8 run-end 39m reason:other: time used, review post refused stories:ConductionNL/dossiq#10767,ConductionNL/dossiq#10353
 - 2026-12-29T07:50:58Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:57:08Z ag-6 start
+2026-12-29T07:57:08Z ag-6 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
