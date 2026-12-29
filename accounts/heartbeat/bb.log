@@ -2273,10 +2273,19 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T22:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:33:24Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:40:59Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:18:46Z bb-13 end reviews: launchpad#5001 APPROVE, openregister#20688 CHANGES (superseded); openregister#19583 released unposted (push and post refused by the safety check)
+- 2026-12-29T23:18:46Z bb-13 run-end 38m reason:other: GitHub core rate limit used 11m at start, then a refused push and review post stories:none
 - 2026-12-29T22:44:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:49:32Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:56:05Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:13:04Z bb-12 end ConductionNL/launchpad#5001 FIXED promotion (PHPUnit strict-coverage attributes, three @spec targets); pushed a binding-count fix to openregister feature/refactoring for #21767; closed duplicate versioniq#1459; REST quota was exhausted for the first 20 minutes
+- 2026-12-29T23:13:04Z bb-12 run-end 39m reason:other: 45-minute window used; first 20 minutes blocked by the account's exhausted REST quota stories:ConductionNL/launchpad#5001,ConductionNL/openregister#21767,ConductionNL/versioniq#1459,ConductionNL/hermiq#2912
 2026-12-29T23:04:35Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:13:48Z bb-8 end ConductionNL/shillinq#4222 DepositOrderCancellation test PR #5046; integriq#5159 DocumentAdditionRun test PR #5903; learniq#4059 conflict resolved and FIXED; portaliq#5514 fix accepted
+- 2026-12-29T23:13:48Z bb-8 run-end 42m reason:other: core API rate limit until 22:53 and every queued review held by siblings; slices done instead stories:ConductionNL/shillinq#4222,ConductionNL/integriq#5159,ConductionNL/learniq#4059,ConductionNL/portaliq#5514
+2026-12-29T23:11:07Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:11:14Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:18:11Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
