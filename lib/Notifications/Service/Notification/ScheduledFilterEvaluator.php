@@ -283,7 +283,7 @@ final class ScheduledFilterEvaluator {
 			$type = $this->comparison->typeOf(value: $operand);
 		}
 
-		return $this->comparison->same(actual: $actual, expected: $expected, type: $type);
+		return $this->comparison->same(read: ['actual' => $actual, 'type' => $type], expected: $expected);
 	}//end sameValue()
 
 	/**

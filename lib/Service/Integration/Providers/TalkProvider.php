@@ -36,7 +36,6 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- self-documenting IntegrationProvider metadata getters mirror the contract in the interface.
 
-use DateTime;
 use OCA\OpenRegister\Db\TalkLink;
 use OCA\OpenRegister\Db\TalkLinkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -224,11 +223,12 @@ class TalkProvider extends AbstractIntegrationProvider {
 			return null;
 		}
 
-		try {
-			return (new DateTime($iso))->getTimestamp();
-		} catch (Throwable $e) {
+		$parsed = date_create($iso);
+		if ($parsed === false) {
 			return null;
 		}
+
+		return $parsed->getTimestamp();
 	}//end isoTimestamp()
 
 	/**
@@ -562,7 +562,7 @@ class TalkProvider extends AbstractIntegrationProvider {
 	 */
 	private function creationTimestamp(object $comment): ?int {
 		$created = $this->optionalCall(target: $comment, method: 'getCreationDateTime');
-		if ($created instanceof \DateTimeInterface) {
+		if (is_object($created) === true && method_exists($created, 'getTimestamp') === true) {
 			return $created->getTimestamp();
 		}
 

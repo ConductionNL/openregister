@@ -412,14 +412,14 @@ class ExportRunRecorderTest extends TestCase {
 	public function testTheAreaNamesAnExpiredRunAsExpired(): void {
 		$this->recordOne(retention: 3600);
 
-		$before = $this->recorder->listVisible(viewer: new ExportRunViewer(actor: 'alice'), query: new ListQuery(limit: 50, offset: 0));
+		$before = $this->recorder->listVisible(new ExportRunViewer(actor: 'alice'), new ListQuery(limit: 50));
 		$this->assertCount(1, $before);
 		$this->assertFalse($before[0]['expired'], 'A run inside its retention was listed as expired.');
 		$this->assertTrue($before[0]['downloadable']);
 
 		$this->clock += 3601;
 
-		$after = $this->recorder->listVisible(viewer: new ExportRunViewer(actor: 'alice'), query: new ListQuery(limit: 50, offset: 0));
+		$after = $this->recorder->listVisible(new ExportRunViewer(actor: 'alice'), new ListQuery(limit: 50));
 		$this->assertTrue($after[0]['expired'], 'A run past its retention was listed as available.');
 		$this->assertFalse($after[0]['downloadable'], 'An expired run was offered as a link to nothing.');
 		$this->assertSame('expired', $after[0]['status'], 'The area renders status: an expired run the sweep has not reached read as available.');
@@ -438,7 +438,7 @@ class ExportRunRecorderTest extends TestCase {
 		$this->recordOne(actor: 'alice');
 		$this->recordOne(actor: 'bob');
 
-		$mine = $this->recorder->listVisible(viewer: new ExportRunViewer(actor: 'alice'), query: new ListQuery(limit: 50, offset: 0));
+		$mine = $this->recorder->listVisible(new ExportRunViewer(actor: 'alice'), new ListQuery(limit: 50));
 
 		$actors = array_column($mine, 'actor');
 		$this->assertNotContains('bob', $actors, "Another principal's export run was listed.");
@@ -454,7 +454,7 @@ class ExportRunRecorderTest extends TestCase {
 		$this->recordOne(actor: 'alice');
 		$this->recordOne(actor: 'bob');
 
-		$all = $this->recorder->listVisible(viewer: new ExportRunViewer(actor: 'root', seesEveryRun: true), query: new ListQuery(limit: 50, offset: 0));
+		$all = $this->recorder->listVisible(new ExportRunViewer(actor: 'root', seesEveryRun: true), new ListQuery(limit: 50));
 
 		$this->assertCount(2, $all);
 	}//end testAnAdministratorSeesEveryRun()
@@ -467,7 +467,7 @@ class ExportRunRecorderTest extends TestCase {
 	public function testAnAnonymousCallerSeesNothing(): void {
 		$this->recordOne();
 
-		$this->assertSame([], $this->recorder->listVisible(viewer: new ExportRunViewer(actor: null), query: new ListQuery(limit: 50, offset: 0)));
+		$this->assertSame([], $this->recorder->listVisible(new ExportRunViewer(actor: null), new ListQuery(limit: 50)));
 	}//end testAnAnonymousCallerSeesNothing()
 
 	/**

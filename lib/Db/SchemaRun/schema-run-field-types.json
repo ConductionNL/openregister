@@ -1,0 +1,18 @@
+{
+    "uuid": "string",
+    "schemaId": "integer",
+    "registerId": "integer",
+    "type": "string",
+    "state": "string",
+    "proposedDefinition": "json",
+    "plan": "json",
+    "options": "json",
+    "processed": "integer",
+    "total": "integer",
+    "cursor": "integer",
+    "report": "json",
+    "startedBy": "string",
+    "rolledBackFrom": "integer",
+    "created": "datetime",
+    "updated": "datetime"
+}

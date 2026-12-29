@@ -33,6 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
@@ -52,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
@@ -75,8 +79,7 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 		$nodes = [
 			new MapNode($l10n, $urls, $this->createMock(MappingRunnerInterface::class), $this->createMock(MappingLookupInterface::class)),
 			new AuditTrailNode(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				userManager: $this->createMock(IUserManager::class),
+				reader: new AuditTrailReader(services: new AuditTrailServices(objects: $this->createMock(ObjectOperationsInterface::class), userManager: $this->createMock(IUserManager::class)), presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
 				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
 			),
 			new ExtendInputNode(
@@ -125,6 +128,22 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 			$this->assertSame('/core/img/actions/rename.svg', $palette['openregister.map']['icon']);
 		}
 	}
+
+	/**
+	 * The map node resolves from the one shared catalogue, whichever app owns the flow asking.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-mapping-is-available-to-every-apps-flows
+	 *
+	 * @return void
+	 */
+	public function testTheMapNodeResolvesFromTheSharedCatalogueForEveryApp(): void {
+		$registry = $this->registry();
+
+		// The catalogue is not keyed by the owning app: one lookup by type serves a flow of any app.
+		$this->assertInstanceOf(MapNode::class, $registry->get('openregister.map'));
+		$this->assertSame($registry->get('openregister.map'), $registry->get('openregister.map'));
+		$this->assertArrayHasKey('openregister.map', $registry->all());
+	}//end testTheMapNodeResolvesFromTheSharedCatalogueForEveryApp()
 
 	public function testTheAuditTrailNodeIsOfferedInBothScopesWithItsConfigKeys(): void {
 		foreach ([IManager::SCOPE_ADMIN, IManager::SCOPE_USER] as $scope) {

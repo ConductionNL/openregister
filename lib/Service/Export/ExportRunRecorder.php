@@ -179,31 +179,13 @@ class ExportRunRecorder {
 	 *     and its file, or 404/410 with an error.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
-	 *     ExportRightService, as in listVisible().
+	 *     ExportRightService, as in the ExportRunViewer listVisible() takes.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function openForDownload(string $uuid, string $callerUid, bool $seesEveryRun): array {
 		return $this->parts->reader->openForDownload(uuid: $uuid, viewer: new ExportRunViewer(actor: $callerUid, seesEveryRun: $seesEveryRun));
 	}//end openForDownload()
-
-	/**
-	 * The runs one caller sees in the area.
-	 *
-	 * @param string|null $actor        The caller.
-	 * @param bool        $seesEveryRun Whether the caller sees every run (from ExportRightService).
-	 * @param ListQuery   $query        Page and equality filters on register, schema, profile, source or status.
-	 *
-	 * @return array<int, array<string, mixed>> The runs, each saying whether it has expired.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
-	 *     ExportRightService: it decides whose runs are in scope, not a mode switch.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	public function listVisibleTo(?string $actor, bool $seesEveryRun, ListQuery $query): array {
-		return $this->listVisible(viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $seesEveryRun), query: $query);
-	}//end listVisibleTo()
 
 	/**
 	 * The runs one viewer sees in the area.

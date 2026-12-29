@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/views/spec.md
+ * @spec openspec/specs/saved-search-views/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Db;
 
 use Exception;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Event\ViewCreatedEvent;
 use OCA\OpenRegister\Event\ViewDeletedEvent;
 use OCA\OpenRegister\Event\ViewUpdatedEvent;
@@ -83,7 +83,7 @@ class ViewMapperWritesTest extends TestCase {
 		return new ViewMapper(
 			$db,
 			new ViewMapperAccess(
-				new TenancyServices($organisations, $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+				new MapperTenancy($db, $organisations, $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
 				$this->createMock(IAppConfig::class)
 			),
 			$dispatcher

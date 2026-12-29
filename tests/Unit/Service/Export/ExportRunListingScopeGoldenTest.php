@@ -100,8 +100,8 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousOrEmptyCallerIsRefusedWithoutAQuery(): void {
-		$this->assertSame([], $this->recorder->listVisible(viewer: new ExportRunViewer(actor: null, seesEveryRun: true), query: new ListQuery()));
-		$this->assertSame([], $this->recorder->listVisible(viewer: new ExportRunViewer(actor: '', seesEveryRun: true), query: new ListQuery()));
+		$this->assertSame([], $this->recorder->listVisible(new ExportRunViewer(actor: null, seesEveryRun: true), new ListQuery(limit: 50)));
+		$this->assertSame([], $this->recorder->listVisible(new ExportRunViewer(actor: '', seesEveryRun: true), new ListQuery(limit: 50)));
 		$this->assertSame([], $this->calls, 'A caller without an identity reached the mapper.');
 	}//end testAnAnonymousOrEmptyCallerIsRefusedWithoutAQuery()
 
@@ -112,8 +112,8 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 	 */
 	public function testACallerIsScopedToTheirOwnRuns(): void {
 		$rows = $this->recorder->listVisible(
-			viewer: new ExportRunViewer(actor: 'alice', seesEveryRun: false),
-			query: new ListQuery(limit: 20, offset: 40, filters: ['actor' => 'bob', 'status' => 'served'])
+			new ExportRunViewer(actor: 'alice', seesEveryRun: false),
+			new ListQuery(limit: 20, offset: 40, filters: ['actor' => 'bob', 'status' => 'served'])
 		);
 
 		$this->assertSame([['alice', ['actor' => 'bob', 'status' => 'served'], 20, 40]], $this->calls);
@@ -128,26 +128,8 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministratorIsNotScoped(): void {
-		$this->recorder->listVisible(viewer: new ExportRunViewer(actor: 'root', seesEveryRun: true), query: new ListQuery(limit: 50, offset: 0));
+		$this->recorder->listVisible(new ExportRunViewer(actor: 'root', seesEveryRun: true), new ListQuery(limit: 50));
 
 		$this->assertSame([[null, [], 50, 0]], $this->calls);
 	}//end testAnAdministratorIsNotScoped()
-
-	/**
-	 * The controller's entry point maps the caller's scope onto the viewer:
-	 * a caller is scoped to their own runs, one who sees every run is not.
-	 *
-	 * @return void
-	 */
-	public function testListVisibleToScopesByWhatTheCallerSees(): void {
-		$query = new ListQuery(limit: 10, offset: 5, filters: ['status' => 'served']);
-
-		$rows = $this->recorder->listVisibleTo(actor: 'alice', seesEveryRun: false, query: $query);
-		$this->recorder->listVisibleTo(actor: 'root', seesEveryRun: true, query: $query);
-
-		$this->assertSame([['alice', ['status' => 'served'], 10, 5], [null, ['status' => 'served'], 10, 5]], $this->calls);
-		$this->assertCount(1, $rows);
-		$this->assertSame([], $this->recorder->listVisibleTo(actor: null, seesEveryRun: true, query: $query));
-		$this->assertCount(2, $this->calls, 'A caller without an identity reached the mapper.');
-	}//end testListVisibleToScopesByWhatTheCallerSees()
 }//end class

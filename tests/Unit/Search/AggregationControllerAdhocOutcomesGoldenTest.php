@@ -203,7 +203,7 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 		$params['metric'] = 'median';
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 		$this->assertSame(
-			[400, ['error' => 'aggregation metric MUST be one of: count, sum, avg, min, max (got: median)'], null],
+			[400, ['error' => 'aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: median)'], null],
 			$this->outcome($this->controller($params)->$action('r', 's'))
 		);
 	}//end testInvalidInputIs400BeforeRunning()

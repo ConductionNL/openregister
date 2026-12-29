@@ -40,6 +40,14 @@ use Throwable;
 class RequestAlertMetricsProvider implements IMetricsProvider {
 
 	/**
+	 * Each gauge, in order: its name, the outcome it publishes and its help text.
+	 */
+	private const GAUGES = [
+		'error_rate_exceeded'    => ['errorRateExceeded', 'Whether the 5xx share of the last judged window is over the configured threshold'],
+		'response_time_exceeded' => ['responseTimeExceeded', 'Whether the p95 response time of the last judged window is over the configured threshold'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RequestAlertEvaluator $evaluator Holds the outcomes.
@@ -60,26 +68,33 @@ class RequestAlertMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
-		try {
-			$outcomes = $this->evaluator->outcomes();
-		} catch (Throwable $e) {
-			$this->logger->warning('[Observability] request alert outcomes could not be read: '.$e->getMessage());
-			$outcomes = ['errorRateExceeded' => false, 'responseTimeExceeded' => false];
+		$outcomes = $this->outcomes();
+		$samples  = [];
+		foreach (self::GAUGES as $name => [$outcome, $help]) {
+			$samples[] = new MetricSample(
+				name: $name,
+				type: 'gauge',
+				help: $help,
+				samples: [['labels' => [], 'value' => (int) $outcomes[$outcome]]]
+			);
 		}
 
-		return [
-			new MetricSample(
-				name: 'error_rate_exceeded',
-				type: 'gauge',
-				help: 'Whether the 5xx share of the last judged window is over the configured threshold',
-				samples: [['labels' => [], 'value' => (int) $outcomes['errorRateExceeded']]]
-			),
-			new MetricSample(
-				name: 'response_time_exceeded',
-				type: 'gauge',
-				help: 'Whether the p95 response time of the last judged window is over the configured threshold',
-				samples: [['labels' => [], 'value' => (int) $outcomes['responseTimeExceeded']]]
-			),
-		];
+		return $samples;
 	}//end metrics()
+
+	/**
+	 * The stored outcomes, or both false when they cannot be read (logged).
+	 *
+	 * @return array{errorRateExceeded: bool, responseTimeExceeded: bool}
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private function outcomes(): array {
+		try {
+			return $this->evaluator->outcomes();
+		} catch (Throwable $e) {
+			$this->logger->warning('[Observability] request alert outcomes could not be read: '.$e->getMessage());
+			return ['errorRateExceeded' => false, 'responseTimeExceeded' => false];
+		}
+	}//end outcomes()
 }//end class

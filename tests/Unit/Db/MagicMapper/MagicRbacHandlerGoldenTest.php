@@ -61,6 +61,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
+ * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
  * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings

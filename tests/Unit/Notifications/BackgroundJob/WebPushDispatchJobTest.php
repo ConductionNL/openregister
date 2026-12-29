@@ -89,6 +89,24 @@ class WebPushDispatchJobTest extends TestCase {
 		$this->addToAssertionCount(1);
 	}
 
+	public function testLogsTheEndpointCountOnDelivery(): void {
+		$this->webPushService->method('deliver')->willReturn(3);
+		$this->logger->expects($this->once())->method('debug')
+			->with('[WebPushDispatchJob] Delivered web-push to 3 endpoint(s) for "carol".');
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->runJob(['uid' => 'carol']);
+	}
+
+	public function testLogsTheRecipientAndReasonOfAFailedDelivery(): void {
+		$this->webPushService->method('deliver')->willThrowException(new \RuntimeException('push service down'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('[WebPushDispatchJob] Delivery to "bob" failed: push service down');
+		$this->logger->expects($this->never())->method('debug');
+
+		$this->runJob(['uid' => 'bob']);
+	}
+
 	public function testBuildsActionPayloadFromDeclaredActions(): void {
 		$captured = null;
 		$this->webPushService->method('deliver')

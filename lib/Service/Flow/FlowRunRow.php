@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunRow {
+
 	/**
 	 * Name whose rights the run uses and which graph it is pinned to.
 	 *
@@ -78,6 +79,9 @@ class FlowRunRow {
 		$run->setContext($options->context);
 		$this->placeSubject(run: $run, subject: $options->subject);
 		$run->setParentRunUuid($this->parentRunUuid(options: $options));
+		if (($options->context[FlowRunQueueOptions::HELD_BY_CALLER] ?? false) === true) {
+			$run->setStatus(FlowRun::STATUS_RUNNING);
+		}
 
 		return $this->attributedAndPinned(run: $run);
 	}//end build()

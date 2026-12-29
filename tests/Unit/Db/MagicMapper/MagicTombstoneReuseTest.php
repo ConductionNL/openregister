@@ -43,6 +43,28 @@ class MagicTombstoneReuseTest extends TestCase {
 		self::assertSame($row, (new MagicTombstoneReuse())->rowOver(stored: null, row: $row));
 	}//end testOverALiveRowTheRowIsWrittenAsItIs()
 
+	public function testADeletedRowOverADeletedRowKeepsItsMarker(): void {
+		// A second DELETE of a soft-deleted object writes the object again with a new marker.
+		$stored = ['_uuid' => 'u1', '_deleted' => '{"deletedAt":"2026-12-01"}', 'title' => 'Old', 'note' => 'kept'];
+		$row    = ['_uuid' => 'u1', '_deleted' => '{"deletedAt":"2026-12-27"}', 'title' => 'Old'];
+
+		$written = (new MagicTombstoneReuse())->rowOver(stored: $stored, row: $row);
+
+		self::assertSame($row, $written);
+		self::assertSame('{"deletedAt":"2026-12-27"}', $written['_deleted']);
+	}//end testADeletedRowOverADeletedRowKeepsItsMarker()
+
+	public function testAnArrayMarkerCountsWhenItHoldsSomething(): void {
+		$reuse = new MagicTombstoneReuse();
+
+		self::assertFalse($reuse->isDeleted(row: ['_deleted' => []]));
+		self::assertTrue($reuse->isDeleted(row: ['_deleted' => ['deletedAt' => '2026-12-27']]));
+
+		// An empty array on the new row is a live write: the tombstone is reused and its marker cleared.
+		$written = $reuse->rowOver(stored: ['_uuid' => 'u1', '_deleted' => '{"deletedAt":"2026-12-01"}'], row: ['_uuid' => 'u1', '_deleted' => []]);
+		self::assertNull($written['_deleted']);
+	}//end testAnArrayMarkerCountsWhenItHoldsSomething()
+
 	public function testAnEmptyMarkerIsNotADeletion(): void {
 		$reuse = new MagicTombstoneReuse();
 

@@ -43,11 +43,17 @@ use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 
 /**
  * Shared schema-update gate + changelog recorder.
+ *
+ * Implements the two Kernel ports so a caller in another area (the configuration
+ * import) can classify and record a change without naming this Core class.
  */
-class SchemaVersioningService {
+class SchemaVersioningService implements SchemaChangeClassifierInterface, SchemaChangelogInterface {
 	/**
 	 * Pure diff/classification: constructor-less, so it is built here, not injected.
 	 *
@@ -65,11 +71,11 @@ class SchemaVersioningService {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaChangelogRecorder $changelog Changelog persistence, actor resolution and warnings.
+	 * @param SchemaChangelogRecorderInterface $changelog Changelog persistence, actor resolution and warnings.
 	 * @param SchemaPopulationRuns    $runs      The run ledger (for invalid counts).
 	 */
 	public function __construct(
-		private readonly SchemaChangelogRecorder $changelog,
+		private readonly SchemaChangelogRecorderInterface $changelog,
 		private readonly SchemaPopulationRuns $runs,
 	) {
 		$this->diffService = new SchemaDiffService();

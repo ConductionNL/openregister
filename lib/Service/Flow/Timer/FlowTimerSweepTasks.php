@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 
 /**
@@ -35,13 +35,13 @@ final class FlowTimerSweepTasks {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param TaskMapper|null           $tasks       The task-timeout range scan (task-expiry-and-outcomes D-3).
+	 * @param TaskMapperInterface|null  $tasks       The task-timeout range scan (task-expiry-and-outcomes D-3).
 	 * @param TaskServiceInterface|null $taskService Applies a due task's declared behaviour.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
 	public function __construct(
-		public readonly ?TaskMapper $tasks = null,
+		public readonly ?TaskMapperInterface $tasks = null,
 		public readonly ?TaskServiceInterface $taskService = null,
 	) {
 	}//end __construct()
