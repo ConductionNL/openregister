@@ -239,6 +239,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller', 'OCA\\OpenRegister\\Service\\Credential\\BrokerCaller');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall', 'OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\DashboardService', 'OCA\\OpenRegister\\Service\\DashboardService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\EmailService', 'OCA\\OpenRegister\\Service\\EmailService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\ExampleSet\\ExampleSetTimelineEntries', 'OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetTimelineEntries');

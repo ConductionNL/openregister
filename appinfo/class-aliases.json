@@ -1905,6 +1905,16 @@
 			"class": "OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Credential\\BrokerCaller": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall",
+			"eager": false,
+			"service": true
 		}
 	}
 }

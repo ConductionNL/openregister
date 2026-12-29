@@ -78,6 +78,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\IUserSession;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.

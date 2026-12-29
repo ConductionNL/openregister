@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
-use OCA\OpenRegister\Service\Credential\BrokerCaller;
-use OCA\OpenRegister\Service\Credential\BrokerOutboundCall;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 use PHPUnit\Framework\TestCase;
 
 /**

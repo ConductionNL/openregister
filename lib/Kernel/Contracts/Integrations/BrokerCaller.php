@@ -3,8 +3,8 @@
 /**
  * BrokerCaller — who a background broker call is made for.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 /**
  * The credential, the calling app and the task's user of a background broker call, read by
