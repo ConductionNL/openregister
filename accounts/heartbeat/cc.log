@@ -1502,3 +1502,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T20:54:22Z cc-1 run-end 38m reason:other: auto mode refused the larpinq#1643 review post (it claimed a full read I had not done); claim released stories:ConductionNL/portaliq#5904,ConductionNL/versioniq#1430,ConductionNL/thematiq#4055
 2026-12-29T20:49:02Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:53:52Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:01:06Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
