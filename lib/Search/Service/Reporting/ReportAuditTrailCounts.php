@@ -25,12 +25,9 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 use LengthException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
-use OCA\OpenRegister\Kernel\Contracts\ReferencedAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCP\IUserSession;
-use RuntimeException;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -59,40 +56,29 @@ class ReportAuditTrailCounts {
 	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
 	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
 	 * @param IUserSession                $userSession Whose rights the count runs with.
-	 * @param ReferencedAuditTrailInterface|null $referenced The trail walked by column filters, for a source with a reference scope.
-	 * @param MagicRbacPredicateInterface|null   $access     Tells which referenced objects the signed-in user may read.
 	 */
 	public function __construct(
 		private readonly ReadableAuditTrailInterface $trail,
 		private readonly ReportAuditTrailScope $scope,
 		private readonly IUserSession $userSession,
-		private readonly ?ReferencedAuditTrailInterface $referenced=null,
-		private readonly ?MagicRbacPredicateInterface $access=null,
 	) {
 	}//end __construct()
 
 	/**
-	 * A section's data over the audit trail, as `{groups: [{key, value}]}`.
+	 * The groups the section shows.
 	 *
 	 * @param ReportSectionRun $run The section, the register, schema and filters it counts, and the period on the entry's `created`.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>}
 	 *
-	 * @throws InvalidArgumentException When the section type, a filter or the grouping field is not one the trail has,
-	 *                                  or the trail is too long to count over this period and filters.
+	 * @throws InvalidArgumentException When the section asks for what an audit trail cannot give.
 	 * @throws NotAuthorizedException When nobody is signed in.
-	 * @throws \RuntimeException When the named register or schema does not exist.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function data(ReportSectionRun $run): array {
-		$metric = (new ReportRecordedMetric())->of(section: $run->section);
-		$this->assertScopedPaths(run: $run);
-		if ($metric !== null && $run->type() === 'series') {
-			throw new InvalidArgumentException('An audit trail metric MUST be on a total or grouped section');
-		}
-
-		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run), metric: $metric);
+		$metric = $this->metricOf(run: $run);
+		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run));
 		if ($metric !== null && $run->type() === 'total') {
 			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => ($counts[''] ?? null)]]];
 		}
@@ -101,46 +87,47 @@ class ReportAuditTrailCounts {
 	}//end data()
 
 	/**
-	 * The readable entries of the section's scope, counted per key.
+	 * The metric over a recorded number the section asks for, null when it counts.
+	 *
+	 * @param ReportSectionRun $run The section run.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When the metric or the recorded paths are not allowed.
+	 */
+	private function metricOf(ReportSectionRun $run): ?string {
+		$metric = (new ReportRecordedMetric())->of(section: $run->section);
+		$this->assertScopedPaths(run: $run);
+		if ($metric !== null && $run->type() === 'series') {
+			throw new InvalidArgumentException('An audit trail metric MUST be on a total or grouped section');
+		}
+
+		return $metric;
+	}//end metricOf()
+
+	/**
+	 * The count or the figure of each group, over the entries the reader may count.
 	 *
 	 * @param ReportSectionRun                         $run The section.
 	 * @param callable(array<string, mixed>): string $key Names the group an entry counts in.
-	 * @param string|null                            $metric The metric over a recorded number, null to count.
 	 *
-	 * @return array<int|string, int|float|null> Per key, the count or the metric's figure.
+	 * @return array<string, int|float|null> By group.
 	 *
-	 * @throws InvalidArgumentException When a filter is unknown or the trail is too long to count.
-	 * @throws NotAuthorizedException When nobody is signed in.
+	 * @throws InvalidArgumentException When the walk is longer than the trail allows one caller.
 	 */
-	private function counted(ReportSectionRun $run, callable $key, ?string $metric=null): array {
-		$counts = [];
-		$values = [];
-		$numbers = new ReportRecordedMetric();
-		$field = (string)($run->section['field'] ?? '');
+	private function counted(ReportSectionRun $run, callable $key): array {
+		$tally    = new ReportAuditTrailTally(run: $run, key: $key);
+		$recorded = $this->recordedFilters(run: $run);
 		try {
-			$recorded = $this->recordedFilters(run: $run);
 			foreach ($this->entries(run: $run) as $entry) {
-				if ($recorded !== [] && (new ReportRecordedFields())->matches(entry: $entry, filters: $recorded) === false) {
-					continue;
-				}
-
-				$value = $key($entry);
-				$counts[$value] = (($counts[$value] ?? 0) + 1);
-				$values[$value] ??= [];
-				if ($metric !== null) {
-					$values[$value] = $this->withNumber(list: $values[$value], number: $numbers->number(entry: $entry, field: $field));
-				}
+				$tally->addWhen(entry: $entry, filters: $recorded);
 			}
 		} catch (LengthException $e) {
 			// The caller can fix this with a shorter period or a filter, so it is a 400, not a 500.
 			throw new InvalidArgumentException($e->getMessage(), 0, $e);
 		}
 
-		if ($metric === null) {
-			return $counts;
-		}
-
-		return array_map(static fn (array $list): ?float => $numbers->figure(metric: $metric, values: $list), $values);
+		return $tally->result();
 	}//end counted()
 
 	/**
@@ -150,45 +137,17 @@ class ReportAuditTrailCounts {
 	 * @param ReportSectionRun $run The section run.
 	 *
 	 * @return iterable<array<string, mixed>>
-	 *
-	 * @throws RuntimeException When the source has a reference scope and this install cannot check it.
 	 */
 	private function entries(ReportSectionRun $run): iterable {
-		$reference = $run->source->reference;
-		if ($reference === null) {
-			return $this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run));
-		}
-
-		if ($this->referenced === null || $this->access === null) {
-			throw new RuntimeException('A reference scope cannot be checked here.');
+		$filters = $this->filters(run: $run);
+		if ($run->source->reference === null) {
+			return $this->trail->readable(userId: $this->userId(), filters: $filters);
 		}
 
 		$this->userId();
-		$ids    = $this->scope->referenceIds(source: $run->source);
-		$access = $this->access;
 
-		return (new ReportReferenceScope())->keep(
-			entries: $this->referenced->referenced(filters: $this->filters(run: $run)),
-			field: $reference['field'],
-			readable: static fn (array $uuids): ?array => $access->readableUuidsOrNull(registerId: $ids['register'], schemaId: $ids['schema'], uuids: $uuids)
-		);
+		return $this->scope->referenced(run: $run, filters: $filters);
 	}//end entries()
-
-	/**
-	 * The list with the number added, or unchanged when the entry recorded none.
-	 *
-	 * @param array<int, float> $list   The numbers so far.
-	 * @param float|null        $number The entry's number.
-	 *
-	 * @return array<int, float>
-	 */
-	private function withNumber(array $list, ?float $number): array {
-		if ($number !== null) {
-			$list[] = $number;
-		}
-
-		return $list;
-	}//end withNumber()
 
 	/**
 	 * The function that names the group an entry counts in, by section type.
@@ -225,7 +184,28 @@ class ReportAuditTrailCounts {
 	private function groupKey(ReportSectionRun $run): callable {
 		$field = (string)($run->section['groupBy'] ?? '');
 		$recorded = new ReportRecordedFields();
-		$known = in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === true || $recorded->names(field: $field) === true;
+		$this->assertGroupable(run: $run, field: $field);
+
+		if ($recorded->names(field: $field) === true) {
+			return static fn (array $entry): string => self::label(value: $recorded->value(entry: $entry, field: $field));
+		}
+
+		return static fn (array $entry): string => (string)($entry[$field] ?? '');
+	}//end groupKey()
+
+	/**
+	 * Refuse a grouped section whose field the trail does not offer.
+	 *
+	 * @param ReportSectionRun $run   The section run.
+	 * @param string           $field The `groupBy` field.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is not grouped or the field is unknown.
+	 */
+	private function assertGroupable(ReportSectionRun $run, string $field): void {
+		$column = in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true);
+		$known  = $column === true || (new ReportRecordedFields())->names(field: $field) === true;
 		if ($run->type() !== 'grouped' || $known === false) {
 			throw new InvalidArgumentException(
 				sprintf(
@@ -234,13 +214,7 @@ class ReportAuditTrailCounts {
 				)
 			);
 		}
-
-		if ($recorded->names(field: $field) === true) {
-			return static fn (array $entry): string => self::label(value: $recorded->value(entry: $entry, field: $field));
-		}
-
-		return static fn (array $entry): string => (string)($entry[$field] ?? '');
-	}//end groupKey()
+	}//end assertGroupable()
 
 	/**
 	 * The groups a section answers with, from the counts per key.
@@ -314,7 +288,25 @@ class ReportAuditTrailCounts {
 	 */
 	private function filters(ReportSectionRun $run): array {
 		$columns = $this->columnFilters(run: $run);
-		$unknown = array_diff(array_keys($columns), self::FILTER_FIELDS);
+		$this->assertKnownColumns(columns: array_keys($columns));
+
+		$filters = array_merge($columns, $this->scope->ids(source: $run->source));
+		$filters['created'] = ['gte' => $run->period->from . ' 00:00:00', 'lt' => $run->period->exclusiveEnd() . ' 00:00:00'];
+
+		return $filters;
+	}//end filters()
+
+	/**
+	 * Refuse a filter on a column the trail does not offer.
+	 *
+	 * @param array<int, string> $columns The columns the source filters on.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a column is not one of FILTER_FIELDS.
+	 */
+	private function assertKnownColumns(array $columns): void {
+		$unknown = array_diff($columns, self::FILTER_FIELDS);
 		if ($unknown !== []) {
 			throw new InvalidArgumentException(
 				sprintf(
@@ -324,12 +316,7 @@ class ReportAuditTrailCounts {
 				)
 			);
 		}
-
-		$filters = array_merge($columns, $this->scope->ids(source: $run->source));
-		$filters['created'] = ['gte' => $run->period->from . ' 00:00:00', 'lt' => $run->period->exclusiveEnd() . ' 00:00:00'];
-
-		return $filters;
-	}//end filters()
+	}//end assertKnownColumns()
 
 	/**
 	 * The source's filters on the trail's own columns: every filter that does not name a recorded field.
@@ -359,19 +346,11 @@ class ReportAuditTrailCounts {
 	 */
 	private function assertScopedPaths(ReportSectionRun $run): void {
 		$reference = $run->source->reference;
-		if ($reference === null) {
-			return;
+		if ($reference !== null) {
+			$used  = [(string)($run->section['groupBy'] ?? ''), (string)($run->section['field'] ?? '')];
+			$named = array_merge(array_keys($this->recordedFilters(run: $run)), $used);
+			ReportReferenceScope::assertReadable(named: $named, scopeField: $reference['field']);
 		}
-
-		$recorded = new ReportRecordedFields();
-		$named    = array_merge(
-			array_keys($this->recordedFilters(run: $run)),
-			[(string)($run->section['groupBy'] ?? ''), (string)($run->section['field'] ?? '')]
-		);
-		(new ReportReferenceScope())->assertReadable(
-			paths: array_values(array_filter($named, static fn (string $name): bool => $recorded->names(field: $name))),
-			scopeField: $reference['field']
-		);
 	}//end assertScopedPaths()
 
 	/**

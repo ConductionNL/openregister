@@ -85,10 +85,22 @@ class ReportRecordedMetric {
 			return (float)array_sum($values) / (float)count($values);
 		}
 
+		return $this->percentileOf(metric: $metric, values: $values);
+	}//end figure()
+
+	/**
+	 * The percentile a MEDIAN or P<n> metric names, over the numbers.
+	 *
+	 * @param string            $metric The metric name.
+	 * @param array<int, float> $values The numbers.
+	 *
+	 * @return float|null
+	 */
+	private function percentileOf(string $metric, array $values): ?float {
 		$distribution = new ReportDistribution();
 
 		return $distribution->percentile(values: $values, rank: (float)$distribution->rankOf(name: $metric));
-	}//end figure()
+	}//end percentileOf()
 
 	/**
 	 * The number an entry recorded under the field, or null when it is not a number.
@@ -102,15 +114,11 @@ class ReportRecordedMetric {
 	 */
 	public function number(array $entry, string $field): ?float {
 		$value = (new ReportRecordedFields())->value(entry: $entry, field: $field);
-		if (is_int($value) === true || is_float($value) === true) {
-			return (float)$value;
+		if (is_numeric($value) === false) {
+			return null;
 		}
 
-		if (is_string($value) === true && is_numeric($value) === true) {
-			return (float)$value;
-		}
-
-		return null;
+		return (float)$value;
 	}//end number()
 
 	/**

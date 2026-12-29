@@ -134,23 +134,39 @@ final class ReportSectionSource {
 			return null;
 		}
 
-		$scope = [];
-		if (is_array($value) === true) {
-			$scope = $value;
-		}
-
-		$field    = (string)($scope['field'] ?? '');
-		$register = (string)($scope['register'] ?? '');
-		$schema   = (string)($scope['schema'] ?? '');
-		$recorded = (new ReportRecordedFields())->names(field: $field);
-		if ($type !== 'auditTrail' || $recorded === false || $register === '' || $schema === '') {
+		$reference = self::referenceFields(value: $value);
+		if ($type !== 'auditTrail' || self::isComplete(reference: $reference) === false) {
 			throw new InvalidArgumentException(
 				'A `scope` MUST be on an audit trail source and name a recorded `field` (changed.<path>), a `register` and a `schema`.'
 			);
 		}
 
-		return ['field' => $field, 'register' => $register, 'schema' => $schema];
+		return $reference;
 	}//end referenceOf()
+
+	/**
+	 * The three fields of a raw `scope`, as text.
+	 *
+	 * @param mixed $value The raw `scope`.
+	 *
+	 * @return array{field: string, register: string, schema: string}
+	 */
+	private static function referenceFields(mixed $value): array {
+		$scope = self::map(value: $value);
+
+		return ['field' => (string)($scope['field'] ?? ''), 'register' => (string)($scope['register'] ?? ''), 'schema' => (string)($scope['schema'] ?? '')];
+	}//end referenceFields()
+
+	/**
+	 * Whether a scope names a recorded field, a register and a schema.
+	 *
+	 * @param array{field: string, register: string, schema: string} $reference The scope.
+	 *
+	 * @return bool
+	 */
+	private static function isComplete(array $reference): bool {
+		return (new ReportRecordedFields())->names(field: $reference['field']) === true && $reference['register'] !== '' && $reference['schema'] !== '';
+	}//end isComplete()
 
 	/**
 	 * The first non-null value of a key across the sources, as text.

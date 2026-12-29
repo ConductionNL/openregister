@@ -45,21 +45,33 @@ class ReportReferenceScope {
 	];
 
 	/**
+	 * The scope of one section.
+	 *
+	 * @param string   $field    The recorded field holding the reference, such as `changed.agentId`.
+	 * @param callable $readable Gives the readable subset of the uuids it is given, or null when unknown.
+	 */
+	public function __construct(
+		private readonly string $field,
+		private $readable,
+	) {
+	}//end __construct()
+
+	/**
 	 * Refuse a recorded path a scoped section may not read.
 	 *
-	 * @param array<int, string> $paths      The `changed.<path>` fields the section filters, groups or aggregates on.
+	 * @param array<int, string> $named      The fields the section filters, groups or aggregates on.
 	 * @param string             $scopeField The scope's own recorded field, which is always allowed.
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When a path is outside the scope field and ALLOWED_PATHS.
+	 * @throws \InvalidArgumentException When a recorded path is outside the scope field and ALLOWED_PATHS.
 	 *
 	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
-	public function assertReadable(array $paths, string $scopeField): void {
+	public static function assertReadable(array $named, string $scopeField): void {
 		$open = array_merge([$scopeField], self::ALLOWED_PATHS);
-		foreach ($paths as $path) {
-			if (in_array($path, $open, true) === false) {
+		foreach ($named as $path) {
+			if ((new ReportRecordedFields())->names(field: $path) === true && in_array($path, $open, true) === false) {
 				throw new \InvalidArgumentException(
 					sprintf('A section with a reference scope can read only %s, not %s', implode(', ', $open), $path)
 				);
@@ -70,47 +82,47 @@ class ReportReferenceScope {
 	/**
 	 * The entries whose referenced object the reader may read, in their order.
 	 *
-	 * An entry that records no reference is left out. When the readable set cannot be
-	 * decided (the callable answers null) nothing is kept, so a failed check never discloses.
+	 * An entry that records no reference is left out. When the readable set cannot be decided
+	 * nothing is kept, so a failed check never discloses.
 	 *
-	 * @param iterable<array<string, mixed>>            $entries  The entries, as the trail shows them.
-	 * @param string                                    $field    The recorded field holding the reference, such as `changed.agentId`.
-	 * @param callable(array<string>): (array<string>|null) $readable The readable subset of the given uuids, or null when unknown.
+	 * @param iterable<array<string, mixed>> $entries The entries, as the trail shows them.
 	 *
 	 * @return array<int, array<string, mixed>> The entries that count.
 	 *
 	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
-	public function keep(iterable $entries, string $field, callable $readable): array {
-		$recorded = new ReportRecordedFields();
-		$held     = [];
-		$uuids    = [];
-		foreach ($entries as $entry) {
-			$uuid = $recorded->value(entry: $entry, field: $field);
-			if (is_string($uuid) === false || $uuid === '') {
-				continue;
-			}
-
-			$held[]        = ['entry' => $entry, 'uuid' => $uuid];
-			$uuids[$uuid] = true;
-		}
-
+	public function keep(iterable $entries): array {
+		$held = $this->referencing(entries: $entries);
 		if ($held === []) {
 			return [];
 		}
 
-		$allowed = $readable(array_keys($uuids));
+		$allowed = ($this->readable)(array_values(array_unique(array_column($held, 'uuid'))));
 		if ($allowed === null) {
 			return [];
 		}
 
-		$allowed = array_flip($allowed);
+		$open = array_flip($allowed);
 
-		return array_values(
-			array_map(
-				static fn (array $item): array => $item['entry'],
-				array_filter($held, static fn (array $item): bool => isset($allowed[$item['uuid']]) === true)
-			)
-		);
+		return array_column(array_filter($held, static fn (array $item): bool => isset($open[$item['uuid']])), 'entry');
 	}//end keep()
+
+	/**
+	 * The entries that record a reference, each with the uuid it names.
+	 *
+	 * @param iterable<array<string, mixed>> $entries The entries.
+	 *
+	 * @return array<int, array{entry: array<string, mixed>, uuid: string}>
+	 */
+	private function referencing(iterable $entries): array {
+		$held = [];
+		foreach ($entries as $entry) {
+			$uuid = (new ReportRecordedFields())->value(entry: $entry, field: $this->field);
+			if (is_string($uuid) === true && $uuid !== '') {
+				$held[] = ['entry' => $entry, 'uuid' => $uuid];
+			}
+		}
+
+		return $held;
+	}//end referencing()
 }//end class

@@ -71,15 +71,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	public function referenced(array $filters): iterable {
 		$columns = array_intersect_key($filters, array_flip(AuditTrailMapperInterface::QUERY_COLUMNS));
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			$batch = $this->mapper->findTrail(
-				query: new ListQuery(limit: self::PAGE_SIZE, offset: ($page * self::PAGE_SIZE), filters: $columns, sort: ['created' => 'DESC'])
-			);
-			foreach ($batch as $entry) {
-				if ($entry instanceof AuditTrail === true && $this->isRead(entry: $entry) === false) {
-					yield $this->row(entry: $entry);
-				}
-			}
-
+			$batch = $this->page(columns: $columns, page: $page);
+			yield from $this->rows(batch: $batch);
 			if (count($batch) < self::PAGE_SIZE) {
 				return;
 			}
@@ -87,6 +80,33 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 
 		throw new LengthException('The audit trail is too long to count in one report; narrow the period or the filters.');
 	}//end referenced()
+
+	/**
+	 * One page of the trail, newest first.
+	 *
+	 * @param array<string, mixed> $columns The column filters.
+	 * @param int                  $page    The page, from 0.
+	 *
+	 * @return array<int, mixed> The entries.
+	 */
+	private function page(array $columns, int $page): array {
+		return $this->mapper->findTrail(
+			query: new ListQuery(limit: self::PAGE_SIZE, offset: ($page * self::PAGE_SIZE), filters: $columns, sort: ['created' => 'DESC'])
+		);
+	}//end page()
+
+	/**
+	 * The rows of a page's entries, without the read entries.
+	 *
+	 * @param array<int, mixed> $batch The entries of one page.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rows(array $batch): array {
+		$entries = array_filter($batch, fn (mixed $entry): bool => $entry instanceof AuditTrail && $this->isRead(entry: $entry) === false);
+
+		return array_values(array_map(fn (AuditTrail $entry): array => $this->row(entry: $entry), $entries));
+	}//end rows()
 
 	/**
 	 * Whether the entry records a read of an object.

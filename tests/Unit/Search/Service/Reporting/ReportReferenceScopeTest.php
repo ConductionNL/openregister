@@ -40,14 +40,13 @@ final class ReportReferenceScopeTest extends TestCase {
 	public function testAReaderSeesOnlyTheRunsOfTheAgentsTheyMayRead(): void {
 		$entries = [$this->entry('a', 'agent-1'), $this->entry('b', 'agent-2'), $this->entry('c', 'agent-1')];
 		$asked   = [];
-		$kept    = (new ReportReferenceScope())->keep(
-			entries: $entries,
+		$kept    = (new ReportReferenceScope(
 			field: 'changed.agentId',
 			readable: function (array $uuids) use (&$asked): array {
 				$asked[] = $uuids;
 				return ['agent-1'];
 			}
-		);
+		))->keep(entries: $entries);
 
 		$this->assertSame(['a', 'c'], array_column($kept, 'id'));
 		$this->assertSame([['agent-1', 'agent-2']], $asked);
@@ -55,28 +54,27 @@ final class ReportReferenceScopeTest extends TestCase {
 
 	public function testAnEntryWithoutAReferenceIsLeftOut(): void {
 		$entries = [$this->entry('a', null), $this->entry('b', ''), $this->entry('c', 7), $this->entry('d', 'agent-1')];
-		$kept    = (new ReportReferenceScope())->keep(entries: $entries, field: 'changed.agentId', readable: static fn (array $uuids): array => $uuids);
+		$kept    = (new ReportReferenceScope(field: 'changed.agentId', readable: static fn (array $uuids): array => $uuids))->keep(entries: $entries);
 
 		$this->assertSame(['d'], array_column($kept, 'id'));
 	}
 
 	public function testWhenReadabilityCannotBeDecidedNothingCounts(): void {
 		$entries = [$this->entry('a', 'agent-1')];
-		$kept    = (new ReportReferenceScope())->keep(entries: $entries, field: 'changed.agentId', readable: static fn (array $uuids): ?array => null);
+		$kept    = (new ReportReferenceScope(field: 'changed.agentId', readable: static fn (array $uuids): ?array => null))->keep(entries: $entries);
 
 		$this->assertSame([], $kept);
 	}
 
 	public function testNoReferenceMeansTheReadabilityCheckIsNotAsked(): void {
 		$asked = false;
-		$kept  = (new ReportReferenceScope())->keep(
-			entries: [$this->entry('a', null)],
+		$kept  = (new ReportReferenceScope(
 			field: 'changed.agentId',
 			readable: function (array $uuids) use (&$asked): array {
 				$asked = true;
 				return $uuids;
 			}
-		);
+		))->keep(entries: [$this->entry('a', null)]);
 
 		$this->assertSame([], $kept);
 		$this->assertFalse($asked);

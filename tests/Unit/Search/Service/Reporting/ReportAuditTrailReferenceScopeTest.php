@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReferencedAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReferencedEntries;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCP\IUser;
@@ -42,6 +43,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportReferenceScope
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportReferencedEntries
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailTally
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRecordedMetric
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRecordedFields
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun
@@ -77,7 +81,12 @@ final class ReportAuditTrailReferenceScopeTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($identity);
 
-		return new ReportAuditTrailCounts($own, new ReportAuditTrailScope($lookup), $session, $referenced, ($withScopeCheck === true) ? $access : null);
+		$walk = null;
+		if ($withScopeCheck === true) {
+			$walk = new ReportReferencedEntries($referenced, $access);
+		}
+
+		return new ReportAuditTrailCounts($own, new ReportAuditTrailScope($lookup, $walk), $session);
 	}
 
 	private function section(): ReportSectionRun {

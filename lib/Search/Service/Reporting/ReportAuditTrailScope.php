@@ -34,10 +34,12 @@ class ReportAuditTrailScope {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaLookupInterface $lookup Resolves a register or schema reference.
+	 * @param SchemaLookupInterface        $lookup     Resolves a register or schema reference.
+	 * @param ReportReferencedEntries|null $referenced The entries a reference scope counts; null where it cannot be checked.
 	 */
 	public function __construct(
 		private readonly SchemaLookupInterface $lookup,
+		private readonly ?ReportReferencedEntries $referenced=null,
 	) {
 	}//end __construct()
 
@@ -62,30 +64,44 @@ class ReportAuditTrailScope {
 	}//end ids()
 
 	/**
-	 * The register and schema ids of the object a reference scope points at.
+	 * The entries a source with a reference scope counts for the signed-in reader.
 	 *
-	 * @param ReportSectionSource $source The source; it MUST carry a reference scope.
+	 * @param ReportSectionRun     $run     The section run; its source MUST carry a reference scope.
+	 * @param array<string, mixed> $filters The column filters.
 	 *
-	 * @return array{register: int, schema: int}
+	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws RuntimeException When the register or schema is not found.
+	 * @throws RuntimeException When the scope cannot be checked here or its register or schema is not found.
 	 *
 	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
-	public function referenceIds(ReportSectionSource $source): array {
-		$reference = $source->reference;
-		if ($reference === null) {
-			throw new RuntimeException('The source has no reference scope.');
+	public function referenced(ReportSectionRun $run, array $filters): array {
+		if ($this->referenced === null) {
+			throw new RuntimeException('A reference scope cannot be checked here.');
 		}
 
+		return $this->referenced->entries(filters: $filters, target: $this->target(source: $run->source));
+	}//end referenced()
+
+	/**
+	 * The scope's recorded field with the register and schema ids of the object it points at.
+	 *
+	 * @param ReportSectionSource $source The source with a reference scope.
+	 *
+	 * @return array{field: string, register: int, schema: int}
+	 *
+	 * @throws RuntimeException When the register or schema is not found.
+	 */
+	private function target(ReportSectionSource $source): array {
+		$reference = (array)$source->reference;
 		try {
 			$pair = $this->lookup->resolvePair(registerRef: $reference['register'], schemaRef: $reference['schema']);
 		} catch (Exception $e) {
 			throw new RuntimeException($e->getMessage(), 0, $e);
 		}
 
-		return ['register' => (int)$pair['register']->getId(), 'schema' => (int)$pair['schema']->getId()];
-	}//end referenceIds()
+		return ['field' => $reference['field'], 'register' => (int)$pair['register']->getId(), 'schema' => (int)$pair['schema']->getId()];
+	}//end target()
 
 	/**
 	 * The ids, looked up: a schema within its register when both are named.
