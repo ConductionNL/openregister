@@ -2474,3 +2474,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T07:10:04Z dd-3 end ConductionNL/openregister#17561 PR #21384 into main: SPARQL update mapping finished (phpcs/phpmd/psalm clean, TripleApplier and TermKeys split out with tests, H.1 CSRF decision checked on NC 32-35 and recorded in design 10.1); coverage slice #21385 (ManualEntityResult) into feature/test-coverage
 - 2026-12-29T07:10:04Z dd-3 run-end 42m reason:other: run time used after one story PR and one coverage slice; review queue held by others or too large for the time left stories:ConductionNL/openregister#17561,ConductionNL/openregister#17037
 2026-12-29T07:14:07Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:16:17Z dd-4 end ConductionNL/openregister#16986 reviewed openregister#21382 (approve); slice PR #21395 (SchemaVersioningService behind a Kernel contract, exposed -47); two candidate slices measured and dropped
+- 2026-12-29T07:16:17Z dd-4 run-end 41m reason:other: 45 minutes used stories:ConductionNL/openregister#16986
