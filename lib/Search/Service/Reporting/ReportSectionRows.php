@@ -39,27 +39,41 @@ final class ReportSectionRows {
 	 *
 	 * @param array<int, mixed> $groups The runner's groups (`key`, `value`).
 	 * @param mixed             $rows   The section's listed row keys.
-	 * @param string|null       $metric The section's metric; a listed row nothing matched has no value (null) for avg, min and max, else 0.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function withListedRows(array $groups, mixed $rows, ?string $metric=null): array {
+	public function withListedRows(array $groups, mixed $rows): array {
+		return $this->listedBy(groups: $groups, section: ['rows' => $rows]);
+	}//end withListedRows()
+
+	/**
+	 * The groups with every row the section lists present, a row nothing matched
+	 * showing 0, or no value for the avg, min and max metrics.
+	 *
+	 * @param array<int, mixed>    $groups  The runner's groups (`key`, `value`).
+	 * @param array<string, mixed> $section The section (`rows`, `metric`).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function listedBy(array $groups, array $section): array {
 		$byKey  = self::byKey(groups: $groups);
 		$empty  = 0;
-		if (in_array(strtolower((string)$metric), self::VALUELESS_METRICS, true) === true) {
+		if (in_array(strtolower((string)($section['metric'] ?? '')), self::VALUELESS_METRICS, true) === true) {
 			$empty = null;
 		}
 
 		$result = [];
-		foreach (self::listedKeys(rows: $rows) as $key) {
+		foreach (self::listedKeys(rows: ($section['rows'] ?? [])) as $key) {
 			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => $empty]);
 			unset($byKey[$key]);
 		}
 
 		return array_merge($result, array_values($byKey));
-	}//end withListedRows()
+	}//end listedBy()
 
 	/**
 	 * The groups by their key; a group that is not an array is left out.
@@ -105,7 +119,7 @@ final class ReportSectionRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function shaped(array $groups, array $section): array {
-		$listed = $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? []), metric: (string)($section['metric'] ?? ''));
+		$listed = $this->listedBy(groups: $groups, section: $section);
 
 		return $this->ranked(groups: $listed, section: $section);
 	}//end shaped()

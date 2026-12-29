@@ -1,7 +1,6 @@
 <?php
 
 /**
-/**
  * A pivot's listed row nothing matched has no value for avg, min and max, and 0 for count and sum.
  *
  * SPDX-License-Identifier: EUPL-1.2

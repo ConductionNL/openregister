@@ -50,7 +50,7 @@ class ReportSectionRowsTest extends TestCase {
 		$rows = new ReportSectionRows();
 
 		foreach (['avg', 'min', 'max', 'AVG'] as $metric) {
-			$result = $rows->withListedRows(groups: self::GROUPS, rows: ['open', 'unmatched'], metric: $metric);
+			$result = $rows->listedBy(groups: self::GROUPS, section: ['rows' => ['open', 'unmatched'], 'metric' => $metric]);
 
 			$this->assertSame(['key' => 'unmatched', 'value' => null], $result[1], $metric);
 			$this->assertSame(['key' => 'open', 'value' => 4], $result[0], $metric);
@@ -66,14 +66,14 @@ class ReportSectionRowsTest extends TestCase {
 		$rows = new ReportSectionRows();
 
 		foreach (['count', 'sum', '', null] as $metric) {
-			$result = $rows->withListedRows(groups: self::GROUPS, rows: ['unmatched'], metric: $metric);
+			$result = $rows->listedBy(groups: self::GROUPS, section: ['rows' => ['unmatched'], 'metric' => $metric]);
 
 			$this->assertSame(['key' => 'unmatched', 'value' => 0], $result[0], (string)$metric);
 		}
 	}//end testAnEmptyListedRowStaysZeroForCountAndSum()
 
 	/**
-	 * A grouped section reads its metric from the section, and the empty row sorts after the figures.
+	 * A grouped section reads its metric from the section, and the empty row keeps its listed place.
 	 *
 	 * @return void
 	 */

@@ -67,7 +67,7 @@ final class ReportVocabularyRows {
 			return $data;
 		}
 
-		$data['groups'] = self::labelled(groups: $data['groups'], labels: $labels, metric: (string)($section['metric'] ?? ''));
+		$data['groups'] = self::labelled(groups: $data['groups'], vocabulary: ['labels' => $labels, 'metric' => ($section['metric'] ?? '')]);
 		return $data;
 	}//end apply()
 
@@ -102,15 +102,17 @@ final class ReportVocabularyRows {
 	 * The groups with every vocabulary value present and each labelled.
 	 *
 	 * @param array<int, mixed>     $groups The runner's groups (`key`, `value`), listed rows already in.
-	 * @param array<string, string> $labels Label by value, from labels().
-	 * @param string|null           $metric The section's metric; a vocabulary value nothing matched has no value for avg, min and max.
+	 * @param array<string, mixed>  $vocabulary `labels` (label by value, from labels()) and the section's `metric`;
+	 *                              a value nothing matched has no value for avg, min and max.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function labelled(array $groups, array $labels, ?string $metric=null): array {
-		$groups = (new ReportSectionRows())->withListedRows(groups: $groups, rows: array_map('strval', array_keys($labels)), metric: $metric);
+	public static function labelled(array $groups, array $vocabulary): array {
+		$labels = $vocabulary['labels'];
+		$listed = ['rows' => array_map('strval', array_keys($labels)), 'metric' => $vocabulary['metric']];
+		$groups = (new ReportSectionRows())->listedBy(groups: $groups, section: $listed);
 		return array_map(
 			static fn (array $group): array => $group + ['label' => ($labels[(string)$group['key']] ?? (string)$group['key'])],
 			$groups
