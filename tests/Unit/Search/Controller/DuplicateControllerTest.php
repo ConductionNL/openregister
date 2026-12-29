@@ -36,12 +36,14 @@ use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 
+#[CoversClass(DuplicateController::class)]
 class DuplicateControllerTest extends TestCase {
 
 	private DuplicateDetectionService&MockObject $duplicates;
