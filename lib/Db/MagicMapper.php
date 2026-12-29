@@ -183,6 +183,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
@@ -12400,13 +12401,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
 		];
 
+		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
+		$quiet = new QuietWrites();
+		if ($quiet->active() === true) {
+			$argument['quiet'] = true;
+		}
+
 		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid): void {
+		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid, $quiet): void {
 			try {
 				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
 			} catch (\Throwable $e) {
 				$this->logDeferralFailure(error: $e, uuid: $uuid);
-				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				$announce = function () use ($entity): void {
+					(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				};
+				if (($argument['quiet'] ?? false) === true) {
+					$quiet->during(operation: $announce);
+					return;
+				}
+
+				$announce();
 			}
 		});
 

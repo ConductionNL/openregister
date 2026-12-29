@@ -26,7 +26,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/release.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
+    uses: ConductionNL/.github/.github/workflows/release.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       release-type: unstable
       branch-model: main
@@ -42,7 +42,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/release.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
+    uses: ConductionNL/.github/.github/workflows/release.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
