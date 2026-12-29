@@ -1504,3 +1504,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T20:53:52Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:01:06Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:22:18Z cc-4 end ConductionNL/nextcloud-vue#3767 PR #3807 open, polling stopWhen, shared-request tests
+2026-12-29T21:33:15Z cc-4 end ConductionNL/nextcloud-vue#3805 PR #3811 open, rankField with drag, Move up/down, rollback
+- 2026-12-29T21:33:15Z cc-4 run-end 33m reason:other: both stories built and PR'd, review queue was empty, time check at 33m; remaining budget used on review check stories:ConductionNL/nextcloud-vue#3767,ConductionNL/nextcloud-vue#3805
