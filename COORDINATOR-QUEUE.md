@@ -1,0 +1,1 @@
+- 2026-12-29T15:24:16Z or-phpmd-coupling-2 (pool cb-7) WITHDRAWN openregister#16534: superseded, main (7b7ec6d1e) already has FlowMapper, QualityAuditService and ScheduledMessageScheduler at CBO 12 through its own refactor; ag-6 requested changes for the conflict. Converted to draft (auto-merge was on). Coordinator: close it; nothing to carry over.
