@@ -1163,3 +1163,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T20:49:43Z cb-6 run-end 38m reason:other: review queue left only PRs claimed by siblings and the remaining story half needs a stack and webpack build stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4810
 - 2026-12-29T21:06:56Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:48:21Z cb-5 end ConductionNL/launchpad#4672 slice PR #5211 (title-widget); reviews: openregister#21794,#21830 approved, learniq#4200, thematiq#4150, keepiq#3018,#3019 approved; portaliq#5607, openregister#19384 conflicts fixed and handed back; versioniq#1425 accepted
+- 2026-12-29T21:48:21Z cb-5 run-end 43m reason:other: review queue held by sibling claims after 8 reviews, one coverage slice opened, remaining story work waits on open PRs stories:ConductionNL/launchpad#4672
