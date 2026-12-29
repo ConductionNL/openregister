@@ -2810,3 +2810,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T20:49:22Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:56:19Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:03:21Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:36:08Z dd-8 end ConductionNL/openregister#17037 three coverage slices up as PRs into feature/test-coverage: #21814 PolicyMatch, #21816 DisplayNames, #21817 ObjectFileNameClash; locks released
+- 2026-12-29T21:36:08Z dd-8 run-end 36m reason:other: review queue held only out-of-scope repos, #17188 locked by dd-4, #17011 and #21587 saturated, #17037 untested-class candidates exhausted by my filter stories:ConductionNL/openregister#17037
