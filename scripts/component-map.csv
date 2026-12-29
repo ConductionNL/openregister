@@ -169,6 +169,7 @@ Controller/ExampleSetController.php,170,Controller,Configuration,Configuration/C
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
+Controller/Support/EntityRelationSubjectAccess.php,,Controller,,,,,Processes
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
 BulkAction/ExportSelectionFile.php,189,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionFile.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
