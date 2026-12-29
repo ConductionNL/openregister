@@ -102,8 +102,7 @@ final class ExtendingFormValues {
 		}
 
 		[$arrayKey, $nameKey, $valueKey] = $keys;
-		$target    = $properties[$arrayKey];
-		$valueType = ($target['items']['properties'][$valueKey]['type'] ?? null);
+		$valueType = ($properties[$arrayKey]['items']['properties'][$valueKey]['type'] ?? null);
 
 		return new self(
 			arrayKey: $arrayKey,

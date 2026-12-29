@@ -172,17 +172,15 @@ async function fetchSchemaPage(page, limit) {
 }
 
 /**
- * Search one schema; a failing search shows nothing.
+ * A search of one schema for the typed words; a failing search shows nothing.
  *
  * @param {object} vm The component.
- * @param {object} schema The schema.
  * @param {string} words The typed words.
- * @return {Promise<Array<object>>} The matches.
+ * @return {(schema: object) => Promise<Array<object>>} Searches one schema.
  */
-function searchOne(vm, schema, words) {
-	return vm
-		.fetchResults(vm.registerCache[schema.id], schema, words)
-		.catch((err) => {
+function schemaSearch(vm, words) {
+	return (schema) =>
+		vm.fetchResults(vm.registerCache[schema.id], schema, words).catch((err) => {
 			console.error('[ActionsTab] Search failed for', schema.title, err)
 			return []
 		})
@@ -197,9 +195,7 @@ function searchOne(vm, schema, words) {
  */
 async function searchSchemas(vm, words) {
 	const searchable = vm.schemas.filter((schema) => vm.registerCache[schema.id])
-	const answers = await Promise.all(
-		searchable.map((schema) => searchOne(vm, schema, words)),
-	)
+	const answers = await Promise.all(searchable.map(schemaSearch(vm, words)))
 	return { searchable, answers }
 }
 
@@ -320,11 +316,10 @@ async function prefilledData(vm, schema) {
  * Create through the schema's own app when it offers a dialog, else show ours.
  *
  * @param {object} vm The component.
- * @param {object} schema The schema.
- * @param {object} data The prefilled data.
+ * @param {{schema: object, data: object}} request The schema and the prefilled data.
  * @return {Promise<void>}
  */
-async function launchCreate(vm, schema, data) {
+async function launchCreate(vm, { schema, data }) {
 	const offered = createDialogFor(vm.registerCache[schema.id], schema)
 	if (offered) {
 		vm.creating[schema.id] = false
@@ -362,12 +357,10 @@ function createFailedMessage(vm, schema) {
  * Create through the dialog the schema's own app offers.
  *
  * @param {object} vm The component.
- * @param {object} offered The app's entry, with `open`.
- * @param {object} schema The schema to create.
- * @param {object} data The mail template filled from the open mail.
+ * @param {{offered: object, schema: object, data: object}} request The app's entry (with `open`), the schema to create and the mail template filled from the open mail.
  * @return {Promise<object>} What the dialog created, if anything.
  */
-function openOfferedDialog(vm, offered, schema, data) {
+function openOfferedDialog(vm, { offered, schema, data }) {
 	return offered.open({
 		initialData: data,
 		register: vm.registerCache[schema.id],
@@ -380,12 +373,10 @@ function openOfferedDialog(vm, offered, schema, data) {
  * Post the new object to its register.
  *
  * @param {object} vm The component.
- * @param {object} register The register.
- * @param {object} schema The schema.
- * @param {object} data The object data.
+ * @param {{register: object, schema: object, data: object}} target The register, the schema and the object data.
  * @return {Promise<object>} The created object.
  */
-async function postCreated(vm, register, schema, data) {
+async function postCreated(vm, { register, schema, data }) {
 	const response = await axios.post(vm.objectsUrl(register, schema), data, {
 		timeout: 15000,
 	})
@@ -395,14 +386,13 @@ async function postCreated(vm, register, schema, data) {
 /**
  * Say that a create from an email failed and log why.
  *
- * @param {object} vm The component.
- * @param {object} schema The schema.
+ * @param {string} message The translated failure message.
  * @param {Error} err What went wrong.
  * @return {void}
  */
-function reportCreateFailure(vm, schema, err) {
+function reportCreateFailure(message, err) {
 	const detail = err.response?.data?.error || err.response?.data || ''
-	showError(createFailedMessage(vm, schema))
+	showError(message)
 	console.error('[ActionsTab] Create from email failed:', detail, err)
 }
 
@@ -425,20 +415,19 @@ async function postMailLink(vm, objectUuid) {
  * Say an email is connected, clear the search and tell the panel.
  *
  * @param {object} vm The component.
- * @param {object} schema The schema of the object.
- * @param {object} obj The connected object.
+ * @param {{schema: object, object: object}} link The schema and the connected object.
  * @return {void}
  */
-function announceLinked(vm, schema, obj) {
+function announceLinked(vm, { schema, object }) {
 	showSuccess(
-		t('openregister', 'Connected to {name}', { name: vm.objectName(obj) }),
+		t('openregister', 'Connected to {name}', { name: vm.objectName(object) }),
 	)
 	vm.term = ''
 	vm.searchResults = {}
 	vm.searchedTerm = ''
 	vm.$emit('linked', {
 		schema,
-		object: obj,
+		object,
 		name: itemName(schema, vm.offeredDialog(schema)),
 	})
 }
@@ -817,7 +806,8 @@ export default {
 
 			this.creating[schema.id] = true
 			try {
-				await launchCreate(this, schema, await prefilledData(this, schema))
+				const data = await prefilledData(this, schema)
+				await launchCreate(this, { schema, data })
 			} catch (err) {
 				reportOpenCreateFailure(err)
 			} finally {
@@ -837,7 +827,7 @@ export default {
 		async createWithOfferedDialog(offered, schema, data) {
 			let created
 			try {
-				created = await openOfferedDialog(this, offered, schema, data)
+				created = await openOfferedDialog(this, { offered, schema, data })
 			} catch {
 				showError(createFailedMessage(this, schema))
 				return
@@ -871,11 +861,11 @@ export default {
 
 			this.createSaving = true
 			try {
-				const created = await postCreated(this, register, schema, data)
+				const created = await postCreated(this, { register, schema, data })
 				await this.linkObject(schema, created)
 				this.createDialog = { show: false, schema: null, data: {} }
 			} catch (err) {
-				reportCreateFailure(this, schema, err)
+				reportCreateFailure(createFailedMessage(this, schema), err)
 			} finally {
 				this.createSaving = false
 			}
@@ -917,7 +907,7 @@ export default {
 			try {
 				await postMailLink(this, objectUuid)
 				await this.recordEmailLink(schema, objectUuid)
-				announceLinked(this, schema, obj)
+				announceLinked(this, { schema, object: obj })
 			} catch (err) {
 				showError(t('openregister', 'Failed to connect'))
 				console.error('[ActionsTab] Link failed:', err)

@@ -546,13 +546,6 @@ class ImportHandler {
 	private ?ListedObjectsPass $listedObjects = null;
 
 	/**
-	 * The register, schema and magic-table mappers this handler was given.
-	 *
-	 * @var RegisterSchemaCatalogInterface
-	 */
-	private readonly RegisterSchemaCatalogInterface $catalog;
-
-	/**
 	 * Gives every seed another seed references its stored or fresh UUID.
 	 *
 	 * @var SeedReferenceTargets|null
@@ -566,7 +559,6 @@ class ImportHandler {
 	 * @param ImportHandlerServices          $services The records, schema steps, object service, data path and logger.
 	 */
 	public function __construct(RegisterSchemaCatalogInterface $catalog, ImportHandlerServices $services) {
-		$this->catalog = $catalog;
 		$logger      = $services->logger;
 		$records     = $services->records;
 		$schemaSteps = $services->schemaSteps;

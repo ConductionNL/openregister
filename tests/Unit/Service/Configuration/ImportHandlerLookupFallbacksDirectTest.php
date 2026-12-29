@@ -127,6 +127,17 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	}
 
 	/**
+	 * Give the handler a register mapper; the catalog set up in setUp() hands it to the seed helpers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 *
+	 * @return void
+	 */
+	private function useRegisters(RegisterMapperInterface $registers): void {
+		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
+	}
+
+	/**
 	 * A schema of an app, with its slug and id.
 	 *
 	 * @param int    $id  The id.
@@ -143,25 +154,6 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		return $schema;
 	}
 
-	/**
-	 * Give the handler its register mapper, and the catalog it hands on built from the same mappers.
-	 *
-	 * @param RegisterMapperInterface $registers The register mapper.
-	 *
-	 * @return void
-	 */
-	private function withRegisters(RegisterMapperInterface $registers): void {
-		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
-		$this->class->getProperty('catalog')->setValue(
-			$this->handler,
-			new \OCA\OpenRegister\Db\SchemaCatalog(
-				registers: $registers,
-				schemas: $this->schemas,
-				tables: $this->class->getProperty('objectEntityMapper')->getValue($this->handler)
-			)
-		);
-	}
-
 	private function call(string $method, mixed ...$arguments): mixed {
 		return $this->class->getMethod($method)->invoke($this->handler, ...$arguments);
 	}
@@ -176,14 +168,14 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	}
 
 	public function testAnOwnSchemaSearchTheMapperCannotRunFindsNone(): void {
-		$this->withRegisters($this->createMock(RegisterMapperInterface::class));
+		$this->useRegisters($this->createMock(RegisterMapperInterface::class));
 		$this->schemas->expects($this->once())->method('findBySlug')->willThrowException(new RuntimeException('database gone'));
 
 		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq'));
 	}
 
 	public function testAnOwnSchemaSearchWithoutAnAppOrSlugIsNotRun(): void {
-		$this->withRegisters($this->createMock(RegisterMapperInterface::class));
+		$this->useRegisters($this->createMock(RegisterMapperInterface::class));
 		$this->schemas->expects($this->never())->method('findBySlug');
 
 		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', null));
@@ -204,7 +196,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	public function testAnOwnSchemaThatAnotherAppShipsOrARegisterLinksIsNotAdopted(): void {
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturnMap([[1, []], [2, [7]]]);
-		$this->withRegisters($registers);
+		$this->useRegisters($registers);
 		$this->schemas->method('findBySlug')->willReturn([self::schema(1, 'pipelinq'), self::schema(2, 'dossiq')]);
 
 		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq'), 'One is pipelinq\'s, the other is in register 7.');
@@ -213,7 +205,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	public function testAnOwnUnlinkedSchemaIsAdopted(): void {
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$this->withRegisters($registers);
+		$this->useRegisters($registers);
 		$this->schemas->method('findBySlug')->willReturn([self::schema(1, 'pipelinq'), self::schema(3, 'dossiq')]);
 
 		$this->assertSame(3, $this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq')?->getId());
@@ -228,7 +220,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	public function testTheHighestVersionOfTheExactSlugIsAdopted(): void {
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$this->withRegisters($registers);
+		$this->useRegisters($registers);
 		$old = self::schema(4, 'dossiq');
 		$old->setVersion('1.2.0');
 		$new = self::schema(5, 'dossiq');

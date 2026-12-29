@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
@@ -138,7 +139,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('leverancier', '/apps/openregister/api/objects/zaken/melding/{id}', 'GET', '1')),
+				$this->equalTo(new ApiCallKey('leverancier', new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), '1')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
@@ -154,7 +155,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('', '/apps/openregister/api/capabilities', 'POST', '2')),
+				$this->equalTo(new ApiCallKey('', new ApiCallRoute('/apps/openregister/api/capabilities', 'POST'), '2')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
