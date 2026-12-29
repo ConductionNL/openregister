@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -56,6 +55,7 @@ final class ConfigurationMapperRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->aliasAll(context: $context, bindings: ConfigurationMapperBindings::BINDINGS);
+		// ServiceAliases is Kernel; DbRegistrar::bind only forwards to it and is Core.
+		ServiceAliases::bind(context: $context, bindings: ConfigurationMapperBindings::BINDINGS);
 	}//end register()
 }//end class

@@ -240,8 +240,8 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 	 */
 	public function testAdhocBypassRbacNeitherReadsNorWritesTheCallerScopedCache(): void {
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->expects($this->never())->method('getAdhoc');
-		$cache->expects($this->never())->method('setAdhoc');
+		$cache->expects($this->never())->method('get');
+		$cache->expects($this->never())->method('set');
 		$runner = $this->runner(userId: 'learner-a', groups: ['students'], grants: [], cache: $cache);
 
 		$result = $runner->runAdhoc(
@@ -261,8 +261,8 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 	 */
 	public function testAdhocWithoutBypassStillUsesTheCache(): void {
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->expects($this->once())->method('getAdhoc')->willReturn(null);
-		$cache->expects($this->once())->method('setAdhoc');
+		$cache->expects($this->once())->method('get')->willReturn(null);
+		$cache->expects($this->once())->method('set');
 		$runner = $this->runner(userId: 'learner-a', groups: ['students'], grants: ['read'], cache: $cache);
 
 		$runner->runAdhoc(
@@ -505,7 +505,6 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 		if ($cache === null) {
 			$cache = $this->createMock(AggregationCache::class);
 			$cache->method('get')->willReturn(null);
-			$cache->method('getAdhoc')->willReturn(null);
 		}
 
 		$organisationService = $this->createMock(OrganisationService::class);

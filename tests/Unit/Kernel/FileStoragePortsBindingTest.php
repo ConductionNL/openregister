@@ -49,8 +49,8 @@ final class FileStoragePortsBindingTest extends TestCase {
 	}
 
 	public function testTheFileSizePortResolvesToTheFileMapper(): void {
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[FileSizeTotalsInterface::class]);
-		$this->assertSame(FilesRegistrar::BINDINGS[FileMapperInterface::class], FilesRegistrar::BINDINGS[FileSizeTotalsInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[FileSizeTotalsInterface::class]);
+		$this->assertSame(FilesRegistrar::bindings()[FileMapperInterface::class], FilesRegistrar::bindings()[FileSizeTotalsInterface::class]);
 		$this->assertTrue(is_subclass_of(FileMapperInterface::class, FileSizeTotalsInterface::class));
 	}
 

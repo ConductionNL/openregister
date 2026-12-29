@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SourceHarvester;
+use OCA\OpenRegister\Service\Sync\SourceSyncLedger;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Lock\ILockingProvider;
@@ -87,11 +88,10 @@ class HarvestSourceNodeTest extends TestCase {
 
 		$this->node = new HarvestSourceNode(
 			harvester: new SourceHarvester(
-				sources: $this->sources,
+				ledger: new SourceSyncLedger(sources: $this->sources, logger: $this->logger),
 				fetchers: $this->fetchers,
 				pipeline: $this->pipeline,
-				locks: $this->locks,
-				logger: $this->logger
+				locks: $this->locks
 			),
 			l10n: $l10n,
 			urls: $this->createMock(IURLGenerator::class)

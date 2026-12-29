@@ -110,32 +110,6 @@ class SchemaTool extends AbstractTool {
 		'required' => 'setRequired',
 	];
 
-	protected const FUNCTIONS = [
-		['list_schemas', 'schema', 'list', 'Get a list of all accessible schemas', [
-			'limit' => ['integer', 'Maximum number of schemas to return (default: 100)'],
-			'offset' => ['integer', 'Number of schemas to skip for pagination (default: 0)'],
-			'register' => ['string', 'Filter schemas by register ID (optional)'],
-		], []],
-		['get_schema', 'schema', 'get', 'Get details about a specific schema by ID', [
-			'id' => ['string', 'The schema ID to retrieve'],
-		], ['id']],
-		['create_schema', 'schema', 'create', 'Create a new schema with properties definition', [
-			'title' => ['string', 'The title of the schema'],
-			'description' => ['string', 'A description of what this schema represents'],
-			'properties' => ['object', 'JSON Schema properties definition'],
-			'required' => ['array', 'Array of required property names'],
-		], ['title', 'properties']],
-		['update_schema', 'schema', 'update', 'Update an existing schema', [
-			'id' => ['string', 'The schema ID to update'],
-			'title' => ['string', 'New title for the schema'],
-			'description' => ['string', 'New description for the schema'],
-			'properties' => ['object', 'Updated JSON Schema properties definition'],
-		], ['id']],
-		['delete_schema', 'schema', 'delete', 'Delete a schema (only if it has no objects)', [
-			'id' => ['string', 'The schema ID to delete'],
-		], ['id']],
-	];
-
 	/**
 	 * Execute a function
 	 *
@@ -422,7 +396,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	private function classifyAndBump(Schema $schema, array $changes): ?SchemaChangeSet {
+	private function classifyAndBump(Schema $schema, array $changes): SchemaChangeSet|null {
 		$properties = $changes['properties'];
 		$required = $changes['required'];
 		if ($this->schemaVersioning === null || ($properties === null && $required === null)) {

@@ -102,7 +102,6 @@ final class FlowShares {
 				$byPrincipal[$key] = $clean;
 			}
 		}
-
 		return array_values($byPrincipal);
 	}//end normalise()
 
@@ -135,15 +134,12 @@ final class FlowShares {
 		}
 
 		$type = self::entryType(entry: $entry, index: $index);
-
-		$id = ($entry['id'] ?? null);
+		$id   = ($entry['id'] ?? null);
 		if (self::isPrincipalName(value: $id) === false) {
 			throw new InvalidArgumentException(sprintf('Share entry %s: id must be a non-empty name without commas.', $index));
 		}
 
-		$permission = self::entryPermission(entry: $entry, index: $index);
-
-		return ['type' => $type, 'id' => trim($id), 'permission' => $permission];
+		return ['type' => $type, 'id' => trim($id), 'permission' => self::entryPermission(entry: $entry, index: $index)];
 	}//end entry()
 
 	/**
@@ -234,22 +230,20 @@ final class FlowShares {
 	 * `read` is granted by any entry naming the caller; `run` only by a `run`
 	 * entry. Entries that are not well-formed grant nothing.
 	 *
-	 * @param array|null         $entries    The stored list.
-	 * @param string             $uid        The caller.
-	 * @param array<int, string> $groupIds   The caller's groups.
-	 * @param string             $permission PERMISSION_READ or PERMISSION_RUN.
+	 * @param array|null                                                           $entries The stored list.
+	 * @param array{uid: string, groupIds: array<int, string>, permission: string} $ask     The caller, their groups, and the permission.
 	 *
 	 * @return bool True when granted.
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
-	public static function grants(?array $entries, string $uid, array $groupIds, string $permission): bool {
-		if ($uid === '' || is_array($entries) === false) {
+	public static function grants(?array $entries, array $ask): bool {
+		if ($ask['uid'] === '' || is_array($entries) === false) {
 			return false;
 		}
 
-		$ask = ['uid' => $uid, 'groups' => self::withEveryone(groupIds: $groupIds), 'permission' => $permission];
-		$granting = array_filter($entries, static fn (mixed $entry): bool => self::entryGrants(entry: $entry, ask: $ask));
+		$caller = ['uid' => $ask['uid'], 'groups' => self::withEveryone(groupIds: $ask['groupIds']), 'permission' => $ask['permission']];
+		$granting = array_filter($entries, static fn (mixed $entry): bool => self::entryGrants(entry: $entry, ask: $caller));
 
 		return $granting !== [];
 	}//end grants()
@@ -264,7 +258,7 @@ final class FlowShares {
 	 * @return bool True when the entry grants it.
 	 */
 	private static function entryGrants(mixed $entry, array $ask): bool {
-		if (is_array($entry) === false || self::names(entry: $entry, uid: $ask['uid'], groups: $ask['groups']) === false) {
+		if (is_array($entry) === false || self::names(entry: $entry, ask: $ask) === false) {
 			return false;
 		}
 
@@ -290,21 +284,20 @@ final class FlowShares {
 	/**
 	 * Whether one entry names the caller, directly or through a group.
 	 *
-	 * @param array              $entry  The entry.
-	 * @param string             $uid    The caller.
-	 * @param array<int, string> $groups The caller's groups, everyone included.
+	 * @param array                                                               $entry The entry.
+	 * @param array{uid: string, groups: array<int, string>, permission: string} $ask   The caller, their groups (everyone included) and the permission.
 	 *
 	 * @return bool
 	 */
-	private static function names(array $entry, string $uid, array $groups): bool {
+	private static function names(array $entry, array $ask): bool {
 		$id = ($entry['id'] ?? null);
 		if (is_string($id) === false || $id === '') {
 			return false;
 		}
 
 		return match ($entry['type'] ?? null) {
-			self::TYPE_USER => $id === $uid,
-			self::TYPE_GROUP => in_array($id, $groups, true),
+			self::TYPE_USER => $id === $ask['uid'],
+			self::TYPE_GROUP => in_array($id, $ask['groups'], true),
 			default => false,
 		};
 	}//end names()

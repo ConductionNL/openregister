@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Schema MCP Annotation Vocabulary Unit Tests
  *
  * Verifies that x-openregister-mcp is registered in
- * Schema::ANNOTATION_VOCABULARY and survives the
+ * AnnotationVocabulary::keys() and survives the
  * validateConfigurationArray() round-trip instead of being silently
  * dropped as an unknown x-openregister-* key. Mirrors
  * {@see \OCA\OpenRegister\Tests\Unit\Db\SchemaAnnotationVocabularyTest} for the archival/seed
@@ -29,13 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
- * Tests for Schema::ANNOTATION_VOCABULARY + configuration round-trip of
+ * Tests for AnnotationVocabulary::keys() + configuration round-trip of
  * `x-openregister-mcp`.
  *
  * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
@@ -57,7 +57,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	 *   (Scenario: Dialect key is retained into configuration on import)
 	 */
 	public function testAnnotationVocabularyContainsMcp(): void {
-		$vocabulary = (new ReflectionClass(Schema::class))->getConstant('ANNOTATION_VOCABULARY');
+		$vocabulary = AnnotationVocabulary::keys();
 
 		$this->assertIsArray($vocabulary);
 		$this->assertContains('x-openregister-mcp', $vocabulary);

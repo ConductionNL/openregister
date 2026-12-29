@@ -25,7 +25,6 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
@@ -86,8 +85,7 @@ final class FlowVersionReadsDirectTest extends TestCase {
 		$graphs = new FlowVersionGraphs(
 			pin: $this->pin,
 			guard: $this->createMock(originalClassName: FlowLifecycleGuard::class),
-			triggers: $this->createMock(originalClassName: FlowTriggerIndex::class),
-			semver: new FlowSemanticVersion()
+			triggers: $this->createMock(originalClassName: FlowTriggerIndex::class)
 		);
 
 		return new FlowVersionService(rows: $rows, graphs: $graphs);

@@ -18,7 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
-use OCA\OpenRegister\Service\File\FileValidationHandler;
+use OCA\OpenRegister\Service\File\DangerousFileExtensions;
+use OCA\OpenRegister\Service\File\ExecutableContentDetector;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
@@ -46,9 +47,15 @@ class DangerousExtensionListsTest extends TestCase {
 	}
 
 	public function testUploadValidationListIsPinned(): void {
-		$list = (new ReflectionClassConstant(FileValidationHandler::class, 'DANGEROUS_EXTENSIONS'))->getValue();
+		// The upload validation asks the executable-content screen, which reads this list.
+		$this->assertSame($this->expected(), DangerousFileExtensions::ALL);
 
-		$this->assertSame($this->expected(), $list);
+		$screen = new ExecutableContentDetector();
+		foreach ($this->expected() as $extension) {
+			$this->assertTrue($screen->isDangerousExtension($extension), $extension);
+		}
+
+		$this->assertFalse($screen->isDangerousExtension('pdf'));
 	}
 
 	public function testFilePropertyGuardListIsPinned(): void {

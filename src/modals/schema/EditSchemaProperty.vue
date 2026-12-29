@@ -1024,6 +1024,33 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
+	CALCULATION_EVALUATE_URL,
+	parseCalculationTrial,
+} from './calculationTrial.js'
+import {
+	codedConfigFrom,
+	conceptsAnnotation,
+	conceptTreeParams,
+	helpAnnotation,
+	helpTextsFrom,
+} from './codeListAnnotations.js'
+import {
+	dateOptionsOf,
+	facetableValueOf,
+	facetStateFrom,
+	isCustomFacetConfig,
+	isOrderSet,
+} from './facetForm.js'
+import {
+	assignOrRemove,
+	messageRowsFrom,
+	messagesFromRows,
+	titlesFromRows,
+} from './languageRows.js'
+import { objectHandlingSelect } from './objectHandling.js'
+import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
+import { inversedBySelect, MIME_TYPES } from './propertySelects.js'
+import {
 	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
@@ -1438,50 +1465,7 @@ export default {
 		 * @spec exclude UI display helper — static object-handling select configuration.
 		 */
 		objectConfiguration() {
-			return {
-				handling: {
-					inputLabel: 'Object Handling',
-					multiple: false,
-					options: [
-						{
-							value: 'nested-object',
-							label: t('openregister', 'Nested object'),
-							description: t(
-								'openregister',
-								'Store the data inside the parent object',
-							),
-						},
-						{
-							value: 'nested-schema',
-							label: t('openregister', 'Nested schema'),
-							description: t(
-								'openregister',
-								'Store as a separate object, shown inside the parent in responses',
-							),
-						},
-						{
-							value: 'related-schema',
-							label: t('openregister', 'Related schema'),
-							description: t(
-								'openregister',
-								'Store as a separate object, linked by its ID',
-							),
-						},
-						{
-							value: 'uri',
-							label: t('openregister', 'URI reference'),
-							description: t(
-								'openregister',
-								'Link to an external object by its URI',
-							),
-						},
-					],
-
-					reduce: (option) => option.value,
-					label: 'label',
-					getOptionLabel: (option) => option.label || option.value || '',
-				},
-			}
+			return { handling: objectHandlingSelect() }
 		},
 
 		/**
@@ -1538,25 +1522,7 @@ export default {
 		 * @spec exclude UI display helper — static list of selectable MIME types.
 		 */
 		mimeTypes() {
-			// The upload check enforces this list (fileConfiguration.allowedMimeTypes).
-			return [
-				'application/pdf',
-				'image/jpeg',
-				'image/png',
-				'image/gif',
-				'image/webp',
-				'text/plain',
-				'text/csv',
-				'application/msword',
-				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-				'application/vnd.ms-excel',
-				'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-				'application/vnd.oasis.opendocument.text',
-				'application/vnd.oasis.opendocument.spreadsheet',
-				'application/zip',
-				'application/json',
-				'application/xml',
-			]
+			return [...MIME_TYPES]
 		},
 
 		/**
@@ -1577,37 +1543,11 @@ export default {
 		 */
 		// Dynamic inversedBy options based on selected schema
 		inversedByOptions() {
-			const schema =
+			return inversedBySelect(
 				this.selectedSchema
-				|| this.getSchemaFromRef(this.properties.$ref)
-				|| this.getSchemaFromRef(this.properties.items.$ref)
-			if (!schema || !schema.properties) {
-				return {
-					inputLabel: 'Select Property',
-					multiple: false,
-					options: [],
-					disabled: true,
-				}
-			}
-
-			const properties = Object.keys(schema.properties).map((key) => ({
-				value: key,
-				label: schema.properties[key].title || key,
-				title:
-					schema.properties[key].description
-					|| schema.properties[key].title
-					|| key,
-			}))
-
-			return {
-				inputLabel: 'Select Property',
-				multiple: false,
-				options: properties,
-				reduce: (option) => option.value,
-				label: 'label',
-				getOptionLabel: (option) => option.label || option.value || '',
-				disabled: !schema,
-			}
+					|| this.getSchemaFromRef(this.properties.$ref)
+					|| this.getSchemaFromRef(this.properties.items.$ref),
+			)
 		},
 	},
 
@@ -1620,28 +1560,10 @@ export default {
 			 * @spec exclude UI watcher — resets type-specific form fields when the property type changes.
 			 */
 			handler(newVal, oldVal) {
-				if (newVal.type !== oldVal.type) {
-					// switch types between boolean and non boolean, as boolean type expects a boolean, but others expect a string
-					if (newVal.type === 'boolean') this.properties.default = false
-					if (newVal.type !== 'boolean' && oldVal.type === 'boolean')
-						this.properties.default = ''
-
-					// when number and integer are not selected anymore, set number and integer specific properties to 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.minimum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.maximum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.multipleOf = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMin = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMax = 0
-
-					// when array is not selected anymore, set array specific properties to 0
-					if (newVal.type !== 'array') this.properties.minItems = 0
-					if (newVal.type !== 'array') this.properties.maxItems = 0
-				}
+				Object.assign(
+					this.properties,
+					typeChangeResets(newVal.type, oldVal.type),
+				)
 			},
 		},
 	},
@@ -1759,46 +1681,74 @@ export default {
 		 * @spec openspec/specs/computed-fields/spec.md
 		 */
 		async tryCalculation() {
-			this.calculationTrying = true
 			this.calculationTrialValue = null
-			this.calculationTrialError = ''
-
-			let expression
-			let sample
+			const trial = this.startCalculationTrial()
+			if (trial === null) return
 			try {
-				expression = JSON.parse(this.calculationExpression || 'null')
-				sample = JSON.parse(this.calculationSample || '{}')
-			} catch {
-				this.calculationTrialError = t(
-					'openregister',
-					'The expression or the sample is not valid JSON.',
-				)
-				this.calculationTrying = false
-				return
-			}
-
-			try {
-				const response = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/v1/schemas/calculation-evaluate',
-					),
-					{
-						calculation: { type: this.calculationType, expression },
-						object: sample,
-					},
-				)
-				this.calculationTrialValue = String(response.data?.value ?? '')
-				this.calculationDependencies = response.data?.dependencies || []
+				await this.evaluateCalculation(trial)
 			} catch (error) {
-				const body = error?.response?.data
-				this.calculationTrialError =
-					body?.error?.message
-					|| body?.error
-					|| t('openregister', 'The expression could not be evaluated.')
-				this.calculationDependencies = body?.dependencies || []
+				this.showCalculationError(error?.response?.data)
 			} finally {
 				this.calculationTrying = false
 			}
+		},
+
+		/**
+		 * Clear the last trial and parse the form's expression and sample.
+		 *
+		 * @return {{expression: object|null, sample: object}|null} The trial, or null when the JSON is not valid.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		startCalculationTrial() {
+			const trial = parseCalculationTrial(
+				this.calculationExpression,
+				this.calculationSample,
+			)
+			this.calculationTrying = trial !== null
+			this.calculationTrialError =
+				trial === null
+					? t(
+							'openregister',
+							'The expression or the sample is not valid JSON.',
+						)
+					: ''
+			return trial
+		},
+
+		/**
+		 * Evaluate the trial on the server and show its value and dependencies.
+		 *
+		 * @param {{expression: object|null, sample: object}} trial The parsed trial.
+		 * @return {Promise<void>}
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		async evaluateCalculation(trial) {
+			const response = await axios.post(
+				generateUrl(CALCULATION_EVALUATE_URL),
+				{
+					calculation: {
+						type: this.calculationType,
+						expression: trial.expression,
+					},
+					object: trial.sample,
+				},
+			)
+			this.calculationTrialValue = String(response.data?.value ?? '')
+			this.calculationDependencies = response.data?.dependencies || []
+		},
+
+		/**
+		 * Show why the server could not evaluate the trial.
+		 *
+		 * @param {object|undefined} body The error response body.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		showCalculationError(body) {
+			this.calculationTrialError =
+				body?.error?.message
+				|| body?.error
+				|| t('openregister', 'The expression could not be evaluated.')
+			this.calculationDependencies = body?.dependencies || []
 		},
 
 		/**
@@ -1888,33 +1838,7 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		hydrateMessageRows(messages) {
-			this.messageRows = []
-			if (
-				!messages
-				|| typeof messages !== 'object'
-				|| Array.isArray(messages)
-			) {
-				return
-			}
-			for (const [keyword, message] of Object.entries(messages)) {
-				if (typeof message === 'string') {
-					this.messageRows.push({ keyword, language: '', message })
-					continue
-				}
-				if (
-					message
-					&& typeof message === 'object'
-					&& !Array.isArray(message)
-				) {
-					for (const [language, text] of Object.entries(message)) {
-						this.messageRows.push({
-							keyword,
-							language,
-							message: typeof text === 'string' ? text : '',
-						})
-					}
-				}
-			}
+			this.messageRows = messageRowsFrom(messages)
 		},
 
 		/**
@@ -1950,33 +1874,11 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		applyMessageRows() {
-			const byKeyword = {}
-			for (const row of this.messageRows) {
-				const keyword = typeof row.keyword === 'string' ? row.keyword : ''
-				const message = (row.message || '').trim()
-				if (keyword === '' || message === '') {
-					continue
-				}
-				byKeyword[keyword] ??= { languages: {}, plain: null }
-				const language = (row.language || '').trim()
-				if (language === '') {
-					byKeyword[keyword].plain = message
-				} else {
-					byKeyword[keyword].languages[language] = message
-				}
-			}
-			const messages = {}
-			for (const [keyword, { languages, plain }] of Object.entries(
-				byKeyword,
-			)) {
-				messages[keyword] =
-					Object.keys(languages).length > 0 ? languages : plain
-			}
-			if (Object.keys(messages).length === 0) {
-				delete this.properties['x-error-messages']
-				return
-			}
-			this.properties['x-error-messages'] = messages
+			assignOrRemove(
+				this.properties,
+				'x-error-messages',
+				messagesFromRows(this.messageRows),
+			)
 		},
 
 		/**
@@ -2023,19 +1925,7 @@ export default {
 		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
-			const titles = {}
-			for (const row of this.titleRows) {
-				const language = (row.language || '').trim()
-				const name = (row.name || '').trim()
-				if (language !== '' && name !== '') {
-					titles[language] = name
-				}
-			}
-			if (Object.keys(titles).length === 0) {
-				delete this.properties.titles
-				return
-			}
-			this.properties.titles = titles
+			assignOrRemove(this.properties, 'titles', titlesFromRows(this.titleRows))
 		},
 
 		/**
@@ -2062,31 +1952,14 @@ export default {
 		 * @spec exclude Modal hydration plumbing — loads the stored facet settings into the form.
 		 */
 		hydrateFacetState(facetableValue) {
-			if (facetableValue === true) {
-				this.facetableEnabled = true
-				this.facetConfig = emptyFacetConfig()
-			} else if (facetableValue && typeof facetableValue === 'object') {
-				this.facetableEnabled = true
-				this.facetConfig = {
-					aggregated: facetableValue.aggregated !== false,
-					title: facetableValue.title || '',
-					description: facetableValue.description || '',
-					order:
-						facetableValue.order !== null
-						&& facetableValue.order !== undefined
-							? String(facetableValue.order)
-							: '',
-				}
-				// Initialize date faceting options from config
-				if (facetableValue.type) {
-					this.facetType = facetableValue.type
-				}
-				if (facetableValue.options) {
-					this.hydrateFacetOptions(facetableValue.options)
-				}
-			} else {
-				this.facetableEnabled = false
-				this.facetConfig = emptyFacetConfig()
+			const state = facetStateFrom(facetableValue)
+			this.facetableEnabled = state.enabled
+			this.facetConfig = state.config
+			if (state.type) {
+				this.facetType = state.type
+			}
+			if (state.options) {
+				this.hydrateFacetOptions(state.options)
 			}
 		},
 
@@ -2115,52 +1988,7 @@ export default {
 		 * @spec exclude Modal hydration plumbing — merges the stored property over the form defaults.
 		 */
 		mergedPropertyDefinition(schemaProperty) {
-			const objectConfiguration = schemaProperty.objectConfiguration
-			const items = schemaProperty.items
-			const itemsObjectConfiguration = items && items.objectConfiguration
-			return {
-				...this.properties, // Preserve default structure
-				...schemaProperty, // Override with existing values
-				order: schemaProperty.order ?? 0,
-				minLength: schemaProperty.minLength ?? 0,
-				maxLength: schemaProperty.maxLength ?? 0,
-				minimum: schemaProperty.minimum ?? 0,
-				maximum: schemaProperty.maximum ?? 0,
-				multipleOf: schemaProperty.multipleOf ?? 0,
-				minItems: schemaProperty.minItems ?? 0,
-				maxItems: schemaProperty.maxItems ?? 0,
-				oneOf: schemaProperty.oneOf ?? [],
-				// Preserve nested configurations with existing values or defaults
-				objectConfiguration: {
-					...this.properties.objectConfiguration,
-					...(objectConfiguration || {}),
-					queryParams:
-						objectConfiguration && objectConfiguration.queryParams
-							? objectConfiguration.queryParams
-							: '',
-				},
-
-				fileConfiguration: {
-					...this.properties.fileConfiguration,
-					...(schemaProperty.fileConfiguration || {}),
-				},
-
-				// Ensure items configuration is properly loaded
-				items: {
-					...this.properties.items,
-					...(items || {}),
-					objectConfiguration: {
-						...this.properties.items.objectConfiguration,
-						...(itemsObjectConfiguration || {}),
-
-						queryParams:
-							itemsObjectConfiguration
-							&& itemsObjectConfiguration.queryParams
-								? itemsObjectConfiguration.queryParams
-								: '',
-					},
-				},
-			}
+			return mergePropertyDefinition(this.properties, schemaProperty)
 		},
 
 		/**
@@ -2197,32 +2025,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		hydrateCodeListState(schemaProperty) {
-			const coded = schemaProperty['x-openregister-concepts'] || {}
-			this.codedConfig = {
-				scheme: coded.scheme || '',
-				store: coded.store === 'notation' ? 'notation' : 'uri',
-				branch: coded.branch || '',
-				maxDepth:
-					coded.maxDepth !== null && coded.maxDepth !== undefined
-						? String(coded.maxDepth)
-						: '',
-
-				leafOnly: coded.leafOnly === true,
-				allowDeprecated: coded.allowDeprecated === true,
-				contextProperty: coded.contextProperty || '',
-				scoreProperty: (coded.score && coded.score.property) || '',
-			}
-
+			this.codedConfig = codedConfigFrom(
+				schemaProperty['x-openregister-concepts'],
+			)
 			this.semanticRole = schemaProperty['x-openregister-role'] || ''
-
-			const help = schemaProperty['x-openregister-help']
-			if (typeof help === 'string') {
-				this.helpTextNl = help
-				this.helpTextEn = ''
-			} else {
-				this.helpTextNl = (help && help.nl) || ''
-				this.helpTextEn = (help && help.en) || ''
-			}
+			const help = helpTextsFrom(schemaProperty['x-openregister-help'])
+			this.helpTextNl = help.nl
+			this.helpTextEn = help.en
 
 			this.conceptTree = []
 			this.treeLoaded = false
@@ -2242,45 +2051,14 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		codeListAnnotations() {
-			const annotations = {}
-
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (scheme) {
-				const coded = { scheme, store: this.codedConfig.store }
-				if (this.codedConfig.branch) {
-					coded.branch = this.codedConfig.branch.trim()
-				}
-				if (
-					this.codedConfig.maxDepth !== ''
-					&& this.codedConfig.maxDepth !== null
-					&& this.codedConfig.maxDepth !== undefined
-				) {
-					const depth = parseInt(this.codedConfig.maxDepth, 10)
-					if (!Number.isNaN(depth)) coded.maxDepth = depth
-				}
-				if (this.codedConfig.leafOnly) coded.leafOnly = true
-				if (this.codedConfig.allowDeprecated) coded.allowDeprecated = true
-				if (this.codedConfig.contextProperty) {
-					coded.contextProperty = this.codedConfig.contextProperty.trim()
-				}
-				if (this.codedConfig.scoreProperty) {
-					coded.score = { property: this.codedConfig.scoreProperty.trim() }
-				}
-				annotations['x-openregister-concepts'] = coded
-			} else {
-				annotations['x-openregister-concepts'] = undefined
+			return {
+				'x-openregister-concepts': conceptsAnnotation(this.codedConfig),
+				'x-openregister-role': this.semanticRole || undefined,
+				'x-openregister-help': helpAnnotation(
+					this.helpTextNl,
+					this.helpTextEn,
+				),
 			}
-
-			annotations['x-openregister-role'] = this.semanticRole || undefined
-
-			const help = {}
-			if ((this.helpTextNl || '').trim()) help.nl = this.helpTextNl.trim()
-			if ((this.helpTextEn || '').trim()) help.en = this.helpTextEn.trim()
-			annotations['x-openregister-help'] = Object.keys(help).length
-				? help
-				: undefined
-
-			return annotations
 		},
 
 		/**
@@ -2295,42 +2073,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		async loadConceptTree() {
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (!scheme) return
+			const params = conceptTreeParams(this.codedConfig)
+			if (!params) return
 
 			this.treeLoading = true
 			this.treeError = ''
-
-			const params = new URLSearchParams({ scheme, tree: '1' })
-			if (this.codedConfig.branch)
-				params.set('branch', this.codedConfig.branch.trim())
-			if (this.codedConfig.store) params.set('store', this.codedConfig.store)
-			if (
-				this.codedConfig.maxDepth !== ''
-				&& this.codedConfig.maxDepth !== null
-				&& this.codedConfig.maxDepth !== undefined
-			) {
-				params.set('maxDepth', String(this.codedConfig.maxDepth))
-			}
-			if (this.codedConfig.leafOnly) params.set('leafOnly', 'true')
-			if (this.codedConfig.allowDeprecated)
-				params.set('allowDeprecated', 'true')
-
 			try {
-				const response = await fetch(
-					`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
-					{ headers: { Accept: 'application/json' } },
-				)
-				if (!response.ok) {
-					this.conceptTree = []
-					this.treeError = t(
-						'openregister',
-						'That concept scheme could not be read. Check the URI.',
-					)
-					return
-				}
-				const body = await response.json()
-				this.conceptTree = body.tree || []
+				await this.readConceptTree(params)
 			} catch (err) {
 				this.conceptTree = []
 				this.treeError = String(err)
@@ -2338,6 +2087,29 @@ export default {
 				this.treeLoading = false
 				this.treeLoaded = true
 			}
+		},
+
+		/**
+		 * Read the scheme's hierarchy through the options endpoint into the form.
+		 *
+		 * @param {URLSearchParams} params The tree query.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/skos-concept-registers/spec.md
+		 */
+		async readConceptTree(params) {
+			const response = await fetch(
+				`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
+				{ headers: { Accept: 'application/json' } },
+			)
+			if (!response.ok) {
+				this.conceptTree = []
+				this.treeError = t(
+					'openregister',
+					'That concept scheme could not be read. Check the URI.',
+				)
+				return
+			}
+			this.conceptTree = (await response.json()).tree || []
 		},
 
 		/**
@@ -2533,27 +2305,12 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the facet form into the stored facetable value.
 		 */
 		facetableValue() {
-			if (!this.facetableEnabled) return false
-			const hasDateConfig = this.isDateProperty && this.facetType
-			if (!this.hasCustomFacetConfig() && !hasDateConfig) return true
-
-			const facetableValue = {
-				aggregated: this.facetConfig.aggregated,
-				title: this.facetConfig.title?.trim() || null,
-				description: this.facetConfig.description?.trim() || null,
-				order: this.hasFacetOrder()
-					? parseFloat(this.facetConfig.order) || null
-					: null,
-			}
-			// Add date faceting type and options
-			if (hasDateConfig) {
-				facetableValue.type = this.facetType
-				const options = this.facetDateOptions()
-				if (Object.keys(options).length > 0) {
-					facetableValue.options = options
-				}
-			}
-			return facetableValue
+			return facetableValueOf({
+				enabled: this.facetableEnabled,
+				config: this.facetConfig,
+				dateType: this.isDateProperty && this.facetType,
+				dateOptions: this.facetDateOptions(),
+			})
 		},
 
 		/**
@@ -2561,13 +2318,7 @@ export default {
 		 * @spec exclude Modal save plumbing — decides whether the facet needs a config object.
 		 */
 		hasCustomFacetConfig() {
-			return Boolean(
-				!this.facetConfig.aggregated
-				|| (this.facetConfig.title && this.facetConfig.title.trim())
-				|| (this.facetConfig.description
-					&& this.facetConfig.description.trim())
-				|| this.hasFacetOrder(),
-			)
+			return isCustomFacetConfig(this.facetConfig)
 		},
 
 		/**
@@ -2575,11 +2326,7 @@ export default {
 		 * @spec exclude Modal save plumbing — reads the facet order field.
 		 */
 		hasFacetOrder() {
-			return (
-				this.facetConfig.order !== ''
-				&& this.facetConfig.order !== null
-				&& this.facetConfig.order !== undefined
-			)
+			return isOrderSet(this.facetConfig.order)
 		},
 
 		/**
@@ -2587,29 +2334,13 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the date facet form into stored options.
 		 */
 		facetDateOptions() {
-			const options = {}
-			if (this.facetType === 'date_histogram') {
-				options.interval = this.facetInterval
-				if (this.facetFormat) {
-					options.format = this.facetFormat
-				}
-			} else if (this.facetType === 'date_range') {
-				options.useDefaultRanges = this.facetUseDefaultRanges
-				if (
-					!this.facetUseDefaultRanges
-					&& this.facetCustomRanges.length > 0
-				) {
-					options.ranges = this.facetCustomRanges
-						.filter((r) => r.label)
-						.map((r) => {
-							const range = { label: r.label }
-							if (r.from) range.from = r.from
-							if (r.to) range.to = r.to
-							return range
-						})
-				}
-			}
-			return options
+			return dateOptionsOf({
+				type: this.facetType,
+				interval: this.facetInterval,
+				format: this.facetFormat,
+				useDefaultRanges: this.facetUseDefaultRanges,
+				customRanges: this.facetCustomRanges,
+			})
 		},
 
 		/**

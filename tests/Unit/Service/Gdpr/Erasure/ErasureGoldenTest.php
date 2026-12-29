@@ -302,7 +302,7 @@ final class ErasureGoldenTest extends TestCase {
 
 		$parties = new SubjectPartyCounter();
 
-		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($schemaMapper), new NullLogger()), $parties));
+		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($schemaMapper), new NullLogger())));
 	}//end previewService()
 
 	public function testWholeObjectPreviewClassifiesEveryGroundExactly(): void {

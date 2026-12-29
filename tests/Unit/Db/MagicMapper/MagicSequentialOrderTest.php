@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Support\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
  */
 class MagicSequentialOrderTest extends TestCase {
 	public function testAMetadataKeyTheEntityLacksSortsAsNull(): void {

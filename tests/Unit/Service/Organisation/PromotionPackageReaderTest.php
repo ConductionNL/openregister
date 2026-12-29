@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
@@ -76,8 +77,7 @@ final class PromotionPackageReaderTest extends TestCase {
 	private function reader(): PromotionPackageReader {
 		return new PromotionPackageReader(
 			landing: $this->landing,
-			registers: $this->registers,
-			schemas: $this->schemas,
+			catalog: $this->catalog(),
 			sources: $this->sources,
 			integrations: $this->integrations
 		);
@@ -198,5 +198,17 @@ final class PromotionPackageReaderTest extends TestCase {
 			],
 			array_map(static fn (PromotionComponent $c): array => [$c->type, $c->sourceUuid, $c->definition], $components)
 		);
+	}
+
+	/**
+	 * The catalog handing out this test's register and schema mappers.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($this->schemas);
+		return $catalog;
 	}
 }

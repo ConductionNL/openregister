@@ -64,6 +64,15 @@ interface ScheduledReportMapperInterface {
 	public function findAll(): array;
 
 	/**
+	 * A new, unsaved scheduled report, for a caller that must not name the entity class.
+	 *
+	 * @return ScheduledReport The new entity.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 */
+	public function newReport(): ScheduledReport;
+
+	/**
 	 * Insert through the mapper (QBMapper).
 	 *
 	 * @param ScheduledReport $entity The entity.

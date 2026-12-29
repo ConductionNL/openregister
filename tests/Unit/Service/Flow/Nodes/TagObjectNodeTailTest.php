@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode;
+use OCA\OpenRegister\Service\Flow\Nodes\TagPorts;
 use OCA\OpenRegister\Service\Object\ObjectUpdateRights;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IL10N;
@@ -90,9 +91,8 @@ class TagObjectNodeTailTest extends TestCase {
 		$this->tags = $this->createMock(TaggingHandlerInterface::class);
 
 		return new TagObjectNode(
-			$objects,
+			new TagPorts(objects: $objects, rights: new ObjectUpdateRights(objects: $objects, schemas: $schemas, permissions: $permissions)),
 			$this->tags,
-			new ObjectUpdateRights(objects: $objects, schemas: $schemas, permissions: $permissions),
 			$users,
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);

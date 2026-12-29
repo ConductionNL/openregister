@@ -125,21 +125,35 @@ class SearchProviderIdentities {
 	 * @return array<string, SearchProviderIdentity> The identities by id.
 	 */
 	private function identities(): array {
-		if ($this->identities !== null) {
-			return $this->identities;
+		if ($this->identities === null) {
+			$this->identities = [SearchProviderIdentity::OPENREGISTER => $this->openRegisterIdentity()] + $this->claimedIdentities();
 		}
 
-		$identities = [
-			SearchProviderIdentity::OPENREGISTER => new SearchProviderIdentity(
-				id: SearchProviderIdentity::OPENREGISTER,
-				name: $this->l10n->t('Open Register Objects'),
-				order: self::BASE_ORDER
-			),
-		];
+		return $this->identities;
+	}//end identities()
 
-		$claims = $this->claimsByApp();
-		$order  = self::BASE_ORDER;
-		foreach ($claims as $appId => $claim) {
+	/**
+	 * OpenRegister's own identity, first in order, for every pair no app claims.
+	 *
+	 * @return SearchProviderIdentity The OpenRegister identity.
+	 */
+	private function openRegisterIdentity(): SearchProviderIdentity {
+		return new SearchProviderIdentity(
+			id: SearchProviderIdentity::OPENREGISTER,
+			name: $this->l10n->t('Open Register Objects'),
+			order: self::BASE_ORDER
+		);
+	}//end openRegisterIdentity()
+
+	/**
+	 * One identity per claiming app, ordered after OpenRegister's in the order the apps first claimed.
+	 *
+	 * @return array<string, SearchProviderIdentity> The identities by app id.
+	 */
+	private function claimedIdentities(): array {
+		$identities = [];
+		$order      = self::BASE_ORDER;
+		foreach ($this->claimsByApp() as $appId => $claim) {
 			$order++;
 			$identities[$appId] = new SearchProviderIdentity(
 				id: $appId,
@@ -149,9 +163,8 @@ class SearchProviderIdentities {
 			);
 		}
 
-		$this->identities = $identities;
-		return $this->identities;
-	}//end identities()
+		return $identities;
+	}//end claimedIdentities()
 
 	/**
 	 * The claimed pairs per app, in the order the apps first claimed, with the app's name.
@@ -191,24 +204,39 @@ class SearchProviderIdentities {
 	private static function claimsFrom(array $registrations): array {
 		$claims = [];
 		foreach ($registrations as $registration) {
-			$appId = strtolower(trim($registration->appId));
-			if ($appId === '' || $appId === SearchProviderIdentity::OPENREGISTER) {
-				continue;
+			$appId = self::claimant(registration: $registration);
+			if ($appId !== null) {
+				$claims[$appId] = self::withRegistration(claim: ($claims[$appId] ?? ['name' => '', 'pairs' => []]), registration: $registration);
 			}
-
-			$claim = ($claims[$appId] ?? ['name' => '', 'pairs' => []]);
-			if ($claim['name'] === '' && trim((string)$registration->displayName) !== '') {
-				$claim['name'] = trim((string)$registration->displayName);
-			}
-
-			$pair = SearchProviderIdentity::pairKey(registerSlug: $registration->registerSlug, schemaSlug: $registration->schemaSlug);
-			if (in_array($pair, $claim['pairs'], true) === false) {
-				$claim['pairs'][] = $pair;
-			}
-
-			$claims[$appId] = $claim;
 		}
 
+		return self::namedAfterTheirApp(claims: $claims);
+	}//end claimsFrom()
+
+	/**
+	 * The app a registration claims for: its trimmed, lower-cased app id, or null when that is empty or OpenRegister.
+	 *
+	 * @param object $registration The registration, with its `appId`.
+	 *
+	 * @return string|null
+	 */
+	private static function claimant(object $registration): ?string {
+		$appId = strtolower(trim($registration->appId));
+		if ($appId === '' || $appId === SearchProviderIdentity::OPENREGISTER) {
+			return null;
+		}
+
+		return $appId;
+	}//end claimant()
+
+	/**
+	 * Give every claim without a name its app id as name.
+	 *
+	 * @param array<string, array{name: string, pairs: array}> $claims The claims, by app id.
+	 *
+	 * @return array<string, array{name: string, pairs: array}>
+	 */
+	private static function namedAfterTheirApp(array $claims): array {
 		foreach ($claims as $appId => $claim) {
 			if ($claim['name'] === '') {
 				$claims[$appId]['name'] = $appId;
@@ -216,5 +244,26 @@ class SearchProviderIdentities {
 		}
 
 		return $claims;
-	}//end claimsFrom()
+	}//end namedAfterTheirApp()
+
+	/**
+	 * One app's claim with a registration folded in: the first display name wins, each pair once.
+	 *
+	 * @param array{name: string, pairs: array<int, string>} $claim        The claim so far.
+	 * @param object                                         $registration The registration.
+	 *
+	 * @return array{name: string, pairs: array<int, string>} The claim.
+	 */
+	private static function withRegistration(array $claim, object $registration): array {
+		if ($claim['name'] === '' && trim((string)$registration->displayName) !== '') {
+			$claim['name'] = trim((string)$registration->displayName);
+		}
+
+		$pair = SearchProviderIdentity::pairKey(registerSlug: $registration->registerSlug, schemaSlug: $registration->schemaSlug);
+		if (in_array($pair, $claim['pairs'], true) === false) {
+			$claim['pairs'][] = $pair;
+		}
+
+		return $claim;
+	}//end withRegistration()
 }//end class

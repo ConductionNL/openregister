@@ -1,0 +1,16 @@
+{
+    "uuid": "string",
+    "owner": "string",
+    "name": "string",
+    "description": "string",
+    "registerId": "integer",
+    "schemaId": "integer",
+    "fields": "string",
+    "valueMode": "string",
+    "format": "string",
+    "filters": "string",
+    "wholeSet": "boolean",
+    "retentionDays": "integer",
+    "createdAt": "datetime",
+    "updatedAt": "datetime"
+}

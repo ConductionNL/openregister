@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
+
 /**
  * Renders a curated MDI icon reference to an SVG document for the icon endpoint.
  *

@@ -1,0 +1,22 @@
+{
+    "summary": [
+        "",
+        "🎉 Embedding model tracking added successfully!",
+        "",
+        "📊 Summary:",
+        "   • embedding_model column added to vectors table",
+        "   • Index created for efficient model filtering",
+        "",
+        "✨ Features enabled:",
+        "   • Track which model generated each vector",
+        "   • Detect when embedding model changes",
+        "   • Warn users to regenerate vectors after model change",
+        "   • Selectively delete vectors by model",
+        "",
+        "⚠️  IMPORTANT:",
+        "   • Existing vectors have NULL embedding_model",
+        "   • New vectors will track their model automatically",
+        "   • If you change embedding models, DELETE ALL VECTORS and re-vectorize",
+        ""
+    ]
+}

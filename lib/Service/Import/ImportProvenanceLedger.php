@@ -110,18 +110,28 @@ class ImportProvenanceLedger {
 		}
 
 		$qb = $this->db->getQueryBuilder();
-		$qb->insert(self::TABLE)
-			->values(
-				[
-					'register_id' => $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT),
-					'schema_id' => $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT),
-					'provider' => $qb->createNamedParameter($provenance->provider),
-					'source_identifier' => $qb->createNamedParameter($provenance->sourceIdentifier),
-					'object_uuid' => $qb->createNamedParameter($objectUuid),
-					'created' => $qb->createNamedParameter(new DateTime(), IQueryBuilder::PARAM_DATE),
-				]
-			);
+		$qb->insert(self::TABLE)->values([
+			'register_id' => $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT),
+			'schema_id' => $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT),
+			'provider' => $qb->createNamedParameter($provenance->provider),
+			'source_identifier' => $qb->createNamedParameter($provenance->sourceIdentifier),
+			'object_uuid' => $qb->createNamedParameter($objectUuid),
+			'created' => $qb->createNamedParameter(new DateTime(), IQueryBuilder::PARAM_DATE),
+		]);
 
+		return $this->insert(qb: $qb);
+	}//end record()
+
+	/**
+	 * Run the prepared insert; a concurrent commit of the same record that won the unique index is not an error.
+	 *
+	 * @param IQueryBuilder $qb The prepared insert.
+	 *
+	 * @return bool True when this call wrote the row, false when the concurrent one did.
+	 *
+	 * @throws DbException On any other database failure.
+	 */
+	private function insert(IQueryBuilder $qb): bool {
 		try {
 			$qb->executeStatement();
 		} catch (DbException $exception) {
@@ -134,7 +144,7 @@ class ImportProvenanceLedger {
 		}
 
 		return true;
-	}//end record()
+	}//end insert()
 
 	/**
 	 * The objects a migration record matches under the reserved match key: the one it became, or none.

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
@@ -51,13 +51,13 @@ final class TaskFormInlineSave {
 	 *
 	 * @param ObjectOperationsInterface $objects The ordinary object write.
 	 * @param IUserSession $userSession The acting identity the object write authorizes.
-	 * @param FlowRunContext|null $runContext Names the run this write belongs to,
+	 * @param FlowRunContextInterface|null $runContext Names the run this write belongs to,
 	 *                             so the run's own lock does not refuse it.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		IUserSession $userSession,
-		private readonly ?FlowRunContext $runContext = null,
+		private readonly ?FlowRunContextInterface $runContext = null,
 	) {
 		$this->save = new TaskFormObjectSave(objects: $objects, userSession: $userSession);
 	}//end __construct()

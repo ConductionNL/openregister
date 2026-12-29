@@ -22,6 +22,8 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
+use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
+
 /**
  * The configured OpenAnonymiser transport: ExApp or external endpoint.
  *
@@ -41,4 +43,24 @@ final readonly class OpenAnonymiserTransport {
 		public array $authHeaders=[],
 	) {
 	}//end __construct()
+
+	/**
+	 * The call that posts an analyze request to this transport's external endpoint.
+	 *
+	 * @param array                     $requestBody The analyze request body.
+	 * @param TextDisclosureSource|null $source      The document the text is from, when known.
+	 *
+	 * @return AnalyzeCall The call.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	public function analyzeCall(array $requestBody, ?TextDisclosureSource $source): AnalyzeCall {
+		return new AnalyzeCall(
+			url: $this->endpoint.'/api/v1/analyze',
+			requestBody: $requestBody,
+			serviceName: 'OpenAnonymiser',
+			extraHeaders: $this->authHeaders,
+			source: $source
+		);
+	}//end analyzeCall()
 }//end class

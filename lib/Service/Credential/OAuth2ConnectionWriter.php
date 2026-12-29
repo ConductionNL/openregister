@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use RuntimeException;
 
@@ -52,7 +53,7 @@ class OAuth2ConnectionWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker Mints the credential and its metadata object.
+	 * @param CredentialBrokerStoreInterface $broker Mints the credential and its metadata object.
 	 * @param OAuth2RefreshService $refresh Persists a token set and mirrors its non-secret metadata.
 	 * @param OAuth2AccountIdentity $identities Reads and records whose account was connected.
 	 * @param ObjectOperationsInterface $objectService Loads the credential being re-authorised.
@@ -60,7 +61,7 @@ class OAuth2ConnectionWriter {
 	 * @return void
 	 */
 	public function __construct(
-		CredentialBrokerService $broker,
+		CredentialBrokerStoreInterface $broker,
 		private readonly OAuth2RefreshService $refresh,
 		private readonly OAuth2AccountIdentity $identities,
 		private readonly ObjectOperationsInterface $objectService,

@@ -22,22 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
-/**
- * What the app register import runner needs of RegisterDocumentLoader.
- * Bound to RegisterDocumentLoader in AppHostRegistrar, so it resolves to the same shared instance.
- */
-interface RegisterDocumentLoaderInterface {
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface;
 
-	/**
-	 * The leaf app's register document: the base file plus its register.d fragments.
-	 *
-	 * @param string $appId The leaf app whose register document is read.
-	 *
-	 * @return array{0: array<string, mixed>|null, 1: string, 2?: bool} `[$data, $version, $complete]`;
-	 *                                                                  `$data` is `null` when no
-	 *                                                                  register JSON was found;
-	 *                                                                  `$complete` is false when a
-	 *                                                                  fragment was skipped.
-	 */
-	public function load(string $appId): array;
+/**
+ * RegisterDocumentLoader as the app host's own callers type it.
+ * Bound to RegisterDocumentLoader in AppHostWiring, so it resolves to the same shared instance.
+ * The one method lives on the Kernel port RegisterDocumentsInterface, which callers
+ * outside the app host type instead.
+ */
+interface RegisterDocumentLoaderInterface extends RegisterDocumentsInterface {
 }//end interface

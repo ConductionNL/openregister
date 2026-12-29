@@ -171,9 +171,15 @@ class MagicBulkUpsertSql {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
 	 */
 	public static function changedPredicate(array $columns, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
-		$parts = [];
+		$postgresTable = null;
+		if ($isPostgres === true) {
+			$postgresTable = $fullTableName;
+		}
+
+		$target = new UpsertColumnTarget(postgresTable: $postgresTable, freezeSlug: $freezeSlug);
+		$parts  = [];
 		foreach ($columns as $column) {
-			$parts[] = self::columnChanged(column: $column, isPostgres: $isPostgres, fullTableName: $fullTableName, freezeSlug: $freezeSlug);
+			$parts[] = self::columnChanged(column: $column, target: $target);
 		}
 
 		if ($parts === []) {
@@ -186,33 +192,19 @@ class MagicBulkUpsertSql {
 	/**
 	 * Whether one column's stored value would change.
 	 *
-	 * @param string $column        The column name.
-	 * @param bool   $isPostgres    True for `ON CONFLICT`, false for MySQL/MariaDB.
-	 * @param string $fullTableName The table name, qualifying the stored value on PostgreSQL.
-	 * @param bool   $freezeSlug    Whether `_slug` takes frozenSlugClause().
+	 * @param string             $column The column name.
+	 * @param UpsertColumnTarget $target The platform, table and slug facts of the statement.
 	 *
 	 * @return string The condition.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
 	 */
-	private static function columnChanged(string $column, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
-		$frozen = ($column === '_slug' && $freezeSlug === true);
-		if ($isPostgres === true) {
-			$stored   = "\"{$fullTableName}\".\"{$column}\"";
-			$incoming = "EXCLUDED.\"{$column}\"";
-			if ($frozen === true) {
-				$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
-			}
-
-			return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
+	private static function columnChanged(string $column, UpsertColumnTarget $target): string {
+		$stored = $target->stored(column: $column);
+		$fresh  = $target->fresh(column: $column);
+		if ($target->isPostgres() === true) {
+			return "({$stored})::text IS DISTINCT FROM ({$fresh})::text";
 		}
 
-		$incoming = "VALUES(`{$column}`)";
-		if ($frozen === true) {
-			$incoming = "COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))";
-		}
-
-		return "NOT (`{$column}` <=> {$incoming})";
+		return "NOT ({$stored} <=> {$fresh})";
 	}//end columnChanged()
 
 	/**

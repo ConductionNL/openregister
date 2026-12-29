@@ -20,6 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\RecordPdfController;
+use OCA\OpenRegister\Controller\Support\RecordPdfReader;
+use OCA\OpenRegister\Controller\Support\RecordPdfReading;
+use OCA\OpenRegister\Controller\Support\RecordPdfRendering;
+use OCA\OpenRegister\Controller\Support\RecordPdfServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -37,8 +41,6 @@ use Psr\Log\LoggerInterface;
 
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(RecordPdfController::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfDownload::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfFailures::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -66,11 +68,19 @@ final class RecordPdfControllerTailTest extends TestCase {
 
 		$controller = new RecordPdfController(
 			request: $this->createMock(IRequest::class),
-			userSession: $session,
-			objectService: $objects,
-			exportService: $export,
-			exportGate: $this->createMock(ExportGateInterface::class),
-			logger: $this->createMock(LoggerInterface::class)
+			services: new RecordPdfServices(
+				reading: new RecordPdfReading(
+					reader: new RecordPdfReader(
+						userSession: $session,
+						objectService: $objects
+					),
+					exportGate: $this->createMock(ExportGateInterface::class)
+				),
+				rendering: new RecordPdfRendering(
+					exportService: $export,
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 
 		$response = $controller->show(register: 'zaken', schema: 'zaak', id: 'zaak 42/a');
@@ -93,11 +103,19 @@ final class RecordPdfControllerTailTest extends TestCase {
 
 		$controller = new RecordPdfController(
 			request: $this->createMock(IRequest::class),
-			userSession: $session,
-			objectService: $objects,
-			exportService: $this->createMock(ExportService::class),
-			exportGate: $this->createMock(ExportGateInterface::class),
-			logger: $logger
+			services: new RecordPdfServices(
+				reading: new RecordPdfReading(
+					reader: new RecordPdfReader(
+						userSession: $session,
+						objectService: $objects
+					),
+					exportGate: $this->createMock(ExportGateInterface::class)
+				),
+				rendering: new RecordPdfRendering(
+					exportService: $this->createMock(ExportService::class),
+					logger: $logger
+				)
+			)
 		);
 
 		$response = $controller->show(register: 'elders', schema: 'zaak', id: 'uuid-42');
