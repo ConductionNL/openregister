@@ -1584,6 +1584,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Aggregation/AggregationCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Aggregation/AggregationPeriod[.]php$'
+        - type: directory
           value: 'lib/Service/Aggregation/AggregationPresentation[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/AggregationRunner[.]php$'
@@ -7089,6 +7091,10 @@ deptrac:
           value: 'lib/Mcp/BuiltIn/DerivedToolDescriptors[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolInvoker[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolVerbs[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/IntegrationsToolProvider[.]php$'
         - type: directory
