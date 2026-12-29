@@ -36,6 +36,7 @@ import claimlock  # noqa: E402
 HOURS = 6
 COMMENT_HOURS = 2
 SOURCE_DIRS = ("lib/", "src/")
+COMPONENT_MAP = "scripts/component-map.csv"
 SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$", re.MULTILINE | re.IGNORECASE)
 
 
@@ -80,19 +81,51 @@ def refs_story(body, repo, number):
     return re.search(pattern, body or "", re.IGNORECASE) is not None
 
 
-def pr_slices(prs, worker=None):
-    """{class: 'PR #n'} for every lib/ or src/ file the open PRs change; a PR whose `Worker:` is this worker is skipped.
+def csv_rows(patch):
+    """The first column of every row a patch adds to component-map.csv, as a path or class name."""
+    rows = []
+    for line in (patch or "").splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            first = line[1:].split(",")[0].strip().strip('"')
+            if first and not first.startswith("#"):
+                rows.append(first)
+    return rows
 
-    `prs` is a list of {number, body, files: [path, ...]}.
+
+def _classes(pr):
+    """The classes an open PR changes: its lib/ and src/ files and the rows it adds to component-map.csv."""
+    names = [path for path in pr.get("files", []) if path.startswith(SOURCE_DIRS)]
+    names += pr.get("rows", [])
+    return [key(name) for name in names]
+
+
+def _worker_of(pr):
+    m = re.search(r"^Worker:\s*(\S+)", pr.get("body") or "", re.MULTILINE)
+    return m.group(1) if m else None
+
+
+def pr_slices(prs, worker=None):
+    """{class: 'PR #n'} for every class the open PRs change; a PR whose `Worker:` is this worker is skipped.
+
+    `prs` is a list of {number, body, files: [path, ...], rows: [component-map.csv first columns]}. A class
+    counts through a lib/ or src/ file, or through a row the PR adds to scripts/component-map.csv.
     """
     taken = {}
     for pr in prs:
-        m = re.search(r"^Worker:\s*(\S+)", pr.get("body") or "", re.MULTILINE)
-        if worker and m and m.group(1) == worker:
+        if worker and _worker_of(pr) == worker:
             continue
-        for path in pr.get("files", []):
-            if path.startswith(SOURCE_DIRS):
-                taken.setdefault(key(path), f"PR #{pr['number']}")
+        for name in _classes(pr):
+            taken.setdefault(name, f"PR #{pr['number']}")
+    return taken
+
+
+def own_slices(prs, worker):
+    """{class: 'PR #n'} for the classes open PRs of this same worker name already change (an earlier run's PR)."""
+    taken = {}
+    for pr in prs:
+        if worker and _worker_of(pr) == worker:
+            for name in _classes(pr):
+                taken.setdefault(name, f"PR #{pr['number']}")
     return taken
 
 
@@ -132,20 +165,30 @@ def split_story(story):
     return m.group(1), int(m.group(2))
 
 
-def taken_for(story, worker=None, now=None):
+def story_prs(story):
+    """The open PRs that say `Refs` or `Delivers` to the story, with their files and component-map.csv rows."""
+    repo, number = split_story(story)
+    prs = []
+    for pull in _pages(f"repos/{repo}/pulls?state=open"):
+        if not refs_story(pull.get("body"), repo, number):
+            continue
+        changed = _pages(f"repos/{repo}/pulls/{pull['number']}/files")
+        rows = []
+        for f in changed:
+            if f["filename"] == COMPONENT_MAP:
+                rows += csv_rows(f.get("patch"))
+        prs.append({"number": pull["number"], "body": pull.get("body"), "files": [f["filename"] for f in changed], "rows": rows})
+    return prs
+
+
+def taken_for(story, worker=None, now=None, prs=None):
     """Every class another worker is changing for this story: {class: who}."""
     repo, number = split_story(story)
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(hours=COMMENT_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     # `since` filters on the last update, so an old comment edited recently still comes back; comment_slices drops it.
     taken = comment_slices(_pages(f"repos/{repo}/issues/{number}/comments?since={since}"), now, worker)
-    prs = []
-    for pull in _pages(f"repos/{repo}/pulls?state=open"):
-        if not refs_story(pull.get("body"), repo, number):
-            continue
-        files = [f["filename"] for f in _pages(f"repos/{repo}/pulls/{pull['number']}/files")]
-        prs.append({"number": pull["number"], "body": pull.get("body"), "files": files})
-    for name, who in pr_slices(prs, worker).items():
+    for name, who in pr_slices(story_prs(story) if prs is None else prs, worker).items():
         taken.setdefault(name, who)
     return taken
 
@@ -180,7 +223,12 @@ def main():
     r = ref(a.target, a.slice)
     if a.cmd == "claim":
         if a.story:
-            who = taken_for(a.story, a.worker).get(key(a.slice))
+            prs = story_prs(a.story)
+            mine = own_slices(prs, a.worker).get(key(a.slice))
+            if mine:
+                print(f"slice {a.slice} is already changed by {mine} of {a.worker} for {a.story}; continue that PR")
+                return 3
+            who = taken_for(a.story, a.worker, prs=prs).get(key(a.slice))
             if who:
                 print(f"slice {a.slice} is being changed by {who} for {a.story}; take another")
                 return 3
