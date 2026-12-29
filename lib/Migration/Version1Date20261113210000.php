@@ -80,18 +80,20 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$this->createIndex(table: $this->connection->getQueryBuilder()->getTableName('openregister_audit_trails'), output: $output);
+		$this->createIndex(output: $output);
 	}//end afterTargetedSchemaChange()
 
 	/**
-	 * Create the partial index on the audit trail; a failure is a warning, not an error.
+	 * Create the partial index, reporting a refused statement as a warning.
 	 *
-	 * @param string  $table  The audit trail table's full name.
 	 * @param IOutput $output Output for the migration process.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
 	 */
-	private function createIndex(string $table, IOutput $output): void {
+	private function createIndex(IOutput $output): void {
+		$table = $this->connection->getQueryBuilder()->getTableName('openregister_audit_trails');
 		try {
 			$this->connection->executeStatement(
 				'CREATE INDEX IF NOT EXISTS ' . self::INDEX . ' ON ' . $table . ' (id) WHERE hash IS NULL'
