@@ -31,7 +31,7 @@ use RuntimeException;
  * The actor's export file together with the job's file name: the profile a row is projected with is named
  * after the file, and the row is written to it.
  *
- * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 final class ExportSelectionTarget {
 
@@ -41,7 +41,7 @@ final class ExportSelectionTarget {
 	 * @param ExportSelectionFile $file     The actor's export file.
 	 * @param string              $filename The job's file, with its extension.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function __construct(
 		private readonly ExportSelectionFile $file,
@@ -54,7 +54,7 @@ final class ExportSelectionTarget {
 	 *
 	 * @return string The actor's user id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function owner(): string {
 		return $this->file->owner();
@@ -68,7 +68,7 @@ final class ExportSelectionTarget {
 	 *
 	 * @return ProfileProjection The projection over the never-persisted profile.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function projectionFor(?Schema $schema): ProfileProjection {
 		$fields = ['@self.uuid'];
@@ -95,7 +95,7 @@ final class ExportSelectionTarget {
 	 * @throws LockedException  When the file stays locked through every attempt.
 	 * @throws RuntimeException When the export folder or the file is not what it should be.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function writeRow(string $opening, string $line): void {
 		$this->file->open(filename: $this->filename, opening: $opening)->appendWhenUnlocked(filename: $this->filename, line: $line);

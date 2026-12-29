@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * The register's default language, the request's target language and the property being saved.
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 final class TranslationSaveTarget {
 	/**
@@ -35,7 +35,7 @@ final class TranslationSaveTarget {
 	 * @param string|null $targetLanguage  The request's target language, if any.
 	 * @param string      $property        The property being saved.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function __construct(
 		public readonly string $defaultLanguage,
@@ -51,7 +51,7 @@ final class TranslationSaveTarget {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function forProperty(string $property): self {
 		return new self(defaultLanguage: $this->defaultLanguage, targetLanguage: $this->targetLanguage, property: $property);
@@ -62,7 +62,7 @@ final class TranslationSaveTarget {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function hasTarget(): bool {
 		return $this->targetLanguage !== null && $this->targetLanguage !== '';
@@ -73,7 +73,7 @@ final class TranslationSaveTarget {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function wrappingLanguage(): string {
 		if ($this->hasTarget() === true) {
