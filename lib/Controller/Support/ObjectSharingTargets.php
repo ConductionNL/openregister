@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * The object and its register and schema as the object sharing API resolves them.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingTargets {
 	/**
@@ -37,7 +37,7 @@ final class ObjectSharingTargets {
 	 * @param ObjectOperationsInterface $objectService Resolves an object through the RBAC boundary.
 	 * @param SchemaCatalogInterface    $catalog       Resolves the register and schema entities.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,

@@ -83,12 +83,12 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @param PollLinkMapperInterface $pollLinkMapper Persistence for link rows.
 	 * @param IDBConnection $db Database connection.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly PollLinkMapperInterface $pollLinkMapper,
 		IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->rows    = new PollRowReader(db: $db, runtime: $runtime);
 		$this->records = new PollRecordWriter(db: $db, runtime: $runtime);

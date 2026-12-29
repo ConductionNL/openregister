@@ -31,12 +31,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\Source;
+use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
+use OCA\OpenRegister\Service\Sync\SourceMapping;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCP\ICache;
@@ -106,6 +108,21 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 		return $mapping;
 	}
 
+	/**
+	 * A harvested record holding a raw item under an external id.
+	 *
+	 * @param array<string, mixed> $raw        The raw item.
+	 * @param string               $externalId The item's external id.
+	 *
+	 * @return SyncRecord
+	 */
+	private function record(array $raw, string $externalId): SyncRecord {
+		$record = new SyncRecord();
+		$record->setRawData($raw);
+		$record->setExternalId($externalId);
+		return $record;
+	}
+
 	private function source(): Source {
 		$source = new Source();
 		$source->setUuid('src-uuid');
@@ -116,10 +133,8 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 
 	public function testTheMappedPayloadHasNoProtectedFieldAndTheSourcesProvenance(): void {
 		$payload = $this->pipeline->writablePayload(
-			$this->source(),
-			$this->mapping(),
-			['name' => 'Dataset A', 'state' => 'published', 'issued' => '2026-01-01'],
-			'ds-1'
+			new SourceMapping($this->source(), $this->mapping()),
+			$this->record(['name' => 'Dataset A', 'state' => 'published', 'issued' => '2026-01-01'], 'ds-1')
 		);
 
 		$this->assertSame('Dataset A', $payload['title']);
@@ -133,7 +148,10 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 		$source = new Source();
 		$source->setUuid('src-uuid');
 
-		$payload = $this->pipeline->writablePayload($source, $this->mapping(), ['name' => 'B', 'state' => 'draft', 'issued' => 'x'], 'ds-2');
+		$payload = $this->pipeline->writablePayload(
+			new SourceMapping($source, $this->mapping()),
+			$this->record(['name' => 'B', 'state' => 'draft', 'issued' => 'x'], 'ds-2')
+		);
 
 		$this->assertSame('draft', $payload['status']);
 		$this->assertSame('spoofed-by-the-mapping', $payload['dct:source']);
