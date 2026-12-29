@@ -474,10 +474,19 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T18:08:24Z ag-2 end ConductionNL/openregister#17037 slice DepartmentMatrixSaveCheck test up as #21753; reviewed shillinq#5028, openregister#21726, launchpad#5157, openregister#21204 (APPROVE), shillinq#4753 (FIXED)
 - 2026-12-29T18:08:24Z ag-2 run-end 45m reason:other: time used, reviews and one coverage slice done stories:ConductionNL/openregister#17037
 2026-12-29T17:43:13Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:50:35Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:35:19Z ag-5 end reviews: 14 PRs reviewed (13 approved, 1 conflict fixed: launchpad#5161), no builds
+- 2026-12-29T18:35:19Z ag-5 run-end 45m reason:other: review queue emptied for free PRs (remaining ones claimed by siblings), 45 minutes used stories:ConductionNL/learniq#4181,ConductionNL/openregister#21739,ConductionNL/openregister#21741,ConductionNL/openregister#21742,ConductionNL/openregister#21744,ConductionNL/launchpad#5161,ConductionNL/dossiq#10992,ConductionNL/launchpad#5170,ConductionNL/decidiq#3559,ConductionNL/buildiq#2884,ConductionNL/learniq#4187,ConductionNL/decidiq#3563,ConductionNL/buildiq#2885,ConductionNL/decidiq#3557
 2026-12-29T17:57:44Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:34:35Z ag-6 end reviews: launchpad#5161 dossiq#10992 humaniq#2089 decidiq#3550 decidiq#3560 openregister#21204 keepiq#2998 buildiq#2886 (all APPROVE)
+- 2026-12-29T18:34:35Z ag-6 run-end 44m reason:other: review queue worked, every remaining PR claimed by a sibling stories:ConductionNL/launchpad#5161,ConductionNL/dossiq#10992,ConductionNL/humaniq#2089,ConductionNL/decidiq#3550,ConductionNL/decidiq#3560,ConductionNL/openregister#21204,ConductionNL/keepiq#2998,ConductionNL/buildiq#2886
 2026-12-29T18:04:51Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:11:51Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:22:19Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:39:05Z ag-1 end ConductionNL/portaliq#5790 mine chip may start pressed, pushed 444a5b05, measurement left
+- 2026-12-29T18:39:05Z ag-1 run-end 45m reason:other: reviewed decidiq#3563 and buildiq#2886 (approved), built part of portaliq#5790; two reviews lost to other workers stories:ConductionNL/portaliq#5790
 - 2026-12-29T18:29:33Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:38:08Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

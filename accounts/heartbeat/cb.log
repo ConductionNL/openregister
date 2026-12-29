@@ -1080,6 +1080,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T17:51:56Z cb-6 run-end 39m reason:other: budget of the run used (story built, 2 slices, 1 review) stories:ConductionNL/humaniq#2046,ConductionNL/launchpad#4672
 2026-12-29T17:19:40Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:25:42Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:44:52Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:27:28Z cb-2 end ConductionNL/launchpad#4672 two coverage slices (#5164 ChartTable, #5177 SubscribedCalendarSearch), four PR approvals (learniq#4182, thematiq#4126, humaniq#2090, humaniq#2089)
+- 2026-12-29T18:27:28Z cb-2 run-end 44m reason:other: time used, review queue claimed by siblings stories:ConductionNL/launchpad#4672
 2026-12-29T17:52:02Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:29:27Z cb-3 end ConductionNL/learniq#4154 LearnerHome slice built, PR #4186; accepted stackiq#3621
