@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
-use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -39,14 +38,12 @@ final class DeletedListFilter {
 	 *
 	 * @param DeletedControllerServices $services The deleted controller services (register and schema mappers).
 	 * @param IRequest $request The current request.
-	 * @param DateInputParserInterface $dates Reads the `deletedSince` moment.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DeletedControllerServices $services,
 		private readonly IRequest $request,
-		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 
@@ -148,7 +145,7 @@ final class DeletedListFilter {
 	 * @return DateTimeImmutable|false The moment, or false.
 	 */
 	private function strictMoment(string $raw): DateTimeImmutable|false {
-		$moment = $this->dates->normalize(value: $raw);
+		$moment = $this->services->dates->normalize(value: $raw);
 		if ($moment === null) {
 			return false;
 		}

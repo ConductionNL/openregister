@@ -96,7 +96,7 @@ class DeletedListFilterTest extends TestCase {
 			),
 			access: $blank(DeletedAccess::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 		);
-		return new DeletedListFilter(services: $services, request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
+		return new DeletedListFilter(services: $services, request: $request);
 	}
 
 	/**
