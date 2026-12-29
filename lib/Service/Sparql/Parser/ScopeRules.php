@@ -137,14 +137,27 @@ final class ScopeRules {
 			return 'SELECT * is not allowed with GROUP BY or an aggregate';
 		}
 
-		foreach ($projection as $item) {
-			if ($item['expr'] === null && in_array($item['var'], $keys, true) === false) {
-				return sprintf('?%s is projected but is not a GROUP BY key', $item['var']);
-			}
+		$ungrouped = self::ungrouped(projection: $projection, keys: $keys);
+		if ($ungrouped === []) {
+			return null;
 		}
 
-		return null;
+		return sprintf('?%s is projected but is not a GROUP BY key', $ungrouped[0]);
 	}//end checkGrouped()
+
+	/**
+	 * The plain projected variables that are not grouping keys, in order.
+	 *
+	 * @param list<array<string,mixed>> $projection The projection.
+	 * @param list<string>              $keys       The grouping keys and trailing VALUES variables.
+	 *
+	 * @return list<string>
+	 */
+	private static function ungrouped(array $projection, array $keys): array {
+		$plain = array_column(array_filter($projection, static fn (array $item): bool => $item['expr'] === null), 'var');
+
+		return array_values(array_diff($plain, $keys));
+	}//end ungrouped()
 
 	/**
 	 * A SELECT expression binds no variable already in scope or projected before it; the problem, or null.
