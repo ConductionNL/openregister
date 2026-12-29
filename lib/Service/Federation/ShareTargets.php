@@ -115,19 +115,38 @@ class ShareTargets {
 
 		$schemas = [];
 		foreach ($register->getSchemas() as $schemaRef) {
-			if (self::isSchemaRef(value: $schemaRef) === false) {
+			$schema = $this->schemaWithin(register: $register, schemaRef: $schemaRef);
+			if ($schema === null) {
 				return null;
 			}
 
-			try {
-				$schemas[] = $this->resolver->resolveSchemaWithin(register: $register, schemaRef: $schemaRef);
-			} catch (Throwable $e) {
-				return null;
-			}
+			$schemas[] = $schema;
 		}
 
 		return $schemas;
 	}//end registerSchemas()
+
+	/**
+	 * One schema entry of a register, resolved within that register, or null when it is no reference or does not resolve.
+	 *
+	 * @param Register $register  The register.
+	 * @param mixed    $schemaRef The register's schema entry.
+	 *
+	 * @return Schema|null The schema.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 */
+	private function schemaWithin(Register $register, mixed $schemaRef): ?Schema {
+		if (self::isSchemaRef(value: $schemaRef) === false) {
+			return null;
+		}
+
+		try {
+			return $this->resolver->resolveSchemaWithin(register: $register, schemaRef: $schemaRef);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end schemaWithin()
 
 	/**
 	 * Whether a register's schema entry is a reference: an id or a slug.

@@ -90,13 +90,6 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	];
 
 	/**
-	 * The decoded operator catalogue, null until first read.
-	 *
-	 * @var array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>|null
-	 */
-	private static ?array $operators = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FilterPlaceholdersInterface $placeholders Shared placeholder resolver for literal-string interpolation (Core's port).
@@ -207,7 +200,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		$op = (string)array_key_first($expression);
 		$this->refuseValueSource(op: $op, args: $expression[$op]);
 
-		return match (self::operators()[$op]['category'] ?? null) {
+		return match (CalculationOperatorTable::all()[$op]['category'] ?? null) {
 			'reference', 'string' => $this->evaluateValueOperator(object: $object, expression: $expression),
 			'logic', 'comparison' => $this->evaluateLogicOperator(object: $object, expression: $expression),
 			'arithmetic' => $this->evaluateArithmeticOperator(object: $object, expression: $expression),
@@ -1770,17 +1763,14 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * `arity` is a human-readable shape: a count, a range, `N+` for variadic,
 	 * `0` for none, and `dict` for the operators that take a named-key object.
 	 *
-	 * The table lives in calculation-operators.json beside this class, read once per process.
+	 * The table lives in calculation-operators.json, read once per process by CalculationOperatorTable;
+	 * new code reads it there.
 	 *
 	 * @return array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function operators(): array {
-		if (self::$operators === null) {
-			self::$operators = json_decode((string) file_get_contents(__DIR__.'/calculation-operators.json'), true, 8, JSON_THROW_ON_ERROR);
-		}
-
-		return self::$operators;
+		return CalculationOperatorTable::all();
 	}//end operators()
 }//end class

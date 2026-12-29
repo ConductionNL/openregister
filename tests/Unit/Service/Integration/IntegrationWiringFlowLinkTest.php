@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
  * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
  * @uses \OCA\OpenRegister\Service\FlowLinkService
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring

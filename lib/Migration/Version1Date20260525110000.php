@@ -55,6 +55,28 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525110000 extends SimpleMigrationStep {
 	/**
+	 * The columns of a newly created table: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const CREATE_COLUMNS = [
+		'id'                => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid'       => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id'       => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'         => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'room_token'        => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'room_id'           => [Types::BIGINT, ['notnull' => false, 'default' => null]],
+		'room_name'         => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'room_type'         => [Types::INTEGER, ['notnull' => false, 'default' => null]],
+		'subtitle'          => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'participant_count' => [Types::INTEGER, ['notnull' => false, 'default' => null]],
+		'last_message_data' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'last_activity'     => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'linked_by'         => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'         => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
 	 * The columns an older openregister_talk_links table may lack, in the order they are added:
 	 * type, options and, for a column that gets one, the name of its index.
 	 *
@@ -108,20 +130,10 @@ class Version1Date20260525110000 extends SimpleMigrationStep {
 	private function createTalkLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_talk_links');
 
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('room_token', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('room_id', Types::BIGINT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('room_name', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('room_type', Types::INTEGER, ['notnull' => false, 'default' => null]);
-		$table->addColumn('subtitle', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('participant_count', Types::INTEGER, ['notnull' => false, 'default' => null]);
-		$table->addColumn('last_message_data', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('last_activity', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $column => [$type, $options]) {
+			$table->addColumn($column, $type, $options);
+		}
+
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'room_token'], 'idx_talk_object_room');
@@ -142,22 +154,32 @@ class Version1Date20260525110000 extends SimpleMigrationStep {
 	 */
 	private function extendTalkLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
 		$table   = $schema->getTable('openregister_talk_links');
-		$changed = false;
+		$missing = self::missingColumns(table: $table);
 
-		foreach (self::ADDED_COLUMNS as $column => $spec) {
-			if ($table->hasColumn($column) === true) {
-				continue;
-			}
-
+		foreach ($missing as $column => $spec) {
 			$table->addColumn($column, $spec[0], $spec[1]);
 			if (isset($spec[2]) === true) {
 				$table->addIndex([$column], $spec[2]);
 			}
 
 			$output->info('Added ' . $column . ' column to openregister_talk_links');
-			$changed = true;
 		}
 
-		return $changed;
+		return ($missing !== []);
 	}//end extendTalkLinksTable()
+
+	/**
+	 * The Tier-2 columns the table does not have yet, with their specs.
+	 *
+	 * @param object $table The talk links table (an ITable or a Doctrine Table).
+	 *
+	 * @return array<string, array<int, mixed>>
+	 */
+	private static function missingColumns(object $table): array {
+		return array_filter(
+			self::ADDED_COLUMNS,
+			fn (string $column): bool => $table->hasColumn($column) === false,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end missingColumns()
 }//end class

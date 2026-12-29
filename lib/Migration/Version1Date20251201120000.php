@@ -43,6 +43,16 @@ use OCP\Migration\SimpleMigrationStep;
  * @link      https://www.OpenRegister.app
  */
 class Version1Date20251201120000 extends SimpleMigrationStep {
+
+	/**
+	 * The organisation column's options: a nullable organisation UUID.
+	 */
+	private const ORGANISATION_OPTIONS = [
+		'notnull' => false,
+		'length'  => 36,
+		'default' => null,
+		'comment' => 'Organisation UUID for multi-tenancy',
+	];
 	/**
 	 * Change database schema
 	 *
@@ -85,16 +95,7 @@ class Version1Date20251201120000 extends SimpleMigrationStep {
 		if ($table->hasColumn('organisation') === false) {
 			$output->info('🔧 Adding organisation column to openregister_views table...');
 
-			$table->addColumn(
-				'organisation',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 36,
-					'default' => null,
-					'comment' => 'Organisation UUID for multi-tenancy',
-				]
-			);
+			$table->addColumn('organisation', Types::STRING, self::ORGANISATION_OPTIONS);
 
 			// Add index for performance.
 			$table->addIndex(['organisation'], 'views_organisation_index');
