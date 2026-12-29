@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Keeps the audit trail entries whose referenced object a reader may read.
+ * What one audit trail section may ask for.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
