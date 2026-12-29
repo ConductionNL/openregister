@@ -5395,7 +5395,6 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @throws Exception If the update fails.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is a request-wide claim table the writer and the mapper share by design.
-	 * DraftStatusPolicy hands a one-time promotion from the save to the mapper through request-wide state, by design.
 	 */
 	private function updateExistingObject(MagicRowWrite $write): void {
 		$uuid    = $write->uuid;
@@ -5415,6 +5414,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return void
 	 * @throws DraftAlreadyLeftException When the draft was already left.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftStatusPolicy hands a one-time promotion
+	 * from the save to the mapper through request-wide state, by design.
 	 */
 	private function updateDraftAware(MagicRowWrite $write): void {
 		$leavingDraft   = DraftStatusPolicy::consumeLeaving(uuid: $write->uuid);
