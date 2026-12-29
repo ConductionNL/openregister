@@ -326,3 +326,7 @@
 2026-12-28T21:55:29Z cc-1 end ConductionNL/dossiq#10899 analysed write path, progress comment posted, claim kept; reviewed openregister#18926 APPROVE
 - 2026-12-28T21:55:29Z cc-1 run-end 30m reason:other: reviewed 1 PR, analysed dossiq#10899 (too deep to build without composer install in remaining time) stories:ConductionNL/dossiq#10899
 - 2026-12-28T22:17:59Z cc-1 run-end 33m reason:other: review queue held by siblings, versioniq coverage candidates mostly covered indirectly; 2 reviews approved, 2 slice PRs up (versioniq#1393, #1394), dossiq#10899 analysed and claim kept stories:ConductionNL/dossiq#10899,ConductionNL/versioniq#1207
+- 2026-12-29T03:41:30Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:56:04Z cc-1 end ConductionNL/learniq#3614 slice enrolment deadline test, PR learniq#4044
+- 2026-12-29T03:56:04Z cc-1 run-end 30m reason:other: reviews all claimed by siblings, one coverage slice built; stories:ConductionNL/learniq#3614
