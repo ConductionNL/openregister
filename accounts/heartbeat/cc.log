@@ -1385,3 +1385,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T15:52:04Z cc-1 progress: accepted openregister#16854; reviewed humaniq#1957 (FIXED), opencatalogi#4065 (APPROVE)
 2026-12-29T15:51:08Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:11:39Z cc-8 end ConductionNL/humaniq#2028 PR #2056 gate 122 fixed (25 units split, 4eee615), awaiting re-review; openregister#16534 closed as superseded; openregister#16611 replaced by #21677
+- 2026-12-29T16:11:39Z cc-8 run-end 43m reason:other: 45 minutes used (review queue held by siblings, phpmd slice measurement did not fit) stories:ConductionNL/humaniq#2028,ConductionNL/openregister#16611
