@@ -2023,3 +2023,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:00:01Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:24:07Z bb-3 end ConductionNL/openregister#21686 PR 21758 (histogram in report-templates schema) and ConductionNL/openregister#21680 PR 21759 (empty listed row has no value for avg/min/max); also resolved the conflict on own PR openregister#21683. opencatalogi#3934 was finished meanwhile by bb-1 (PR 4133), claim released.
+- 2026-12-29T18:24:07Z bb-3 run-end 25m reason:other: GitHub API rate limit of the account PAT exhausted (15000/15000, resets about 18:52 UTC), no claims, PRs or comments possible stories:ConductionNL/openregister#21686,ConductionNL/openregister#21680
