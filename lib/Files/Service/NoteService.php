@@ -167,7 +167,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array Array of note arrays in JSON-friendly format
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNotesForObject(string $objectUuid): array {
@@ -255,7 +255,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If the note is not found
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNote(int $noteId): array {
@@ -360,7 +360,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function createNote(NoteDraft $draft): array {
