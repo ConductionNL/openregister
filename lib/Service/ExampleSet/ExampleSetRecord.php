@@ -276,17 +276,9 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 	 */
 	#[\Override]
 	public function isInstalled(array $record): bool {
-		foreach (array_keys(self::BLANK) as $part) {
-			if (in_array($part, self::PREREQUISITE_PARTS, true) === true) {
-				continue;
-			}
+		$own = array_diff_key(array_intersect_key($record, self::BLANK), array_flip(self::PREREQUISITE_PARTS));
 
-			if (($record[$part] ?? []) !== []) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_filter($own, static fn ($held): bool => $held !== []) !== [];
 	}//end isInstalled()
 
 	/**
