@@ -1372,3 +1372,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T06:39:32Z rn-5 run-end 41m reason:other: review queue emptied by sibling workers racing claims; 13 approvals posted, no story built stories:none
 2026-12-29T06:47:47Z rn-8 end ConductionNL/integriq#5784 group D done (PR integriq#5800, approved twice), group C fixed on feature/5784/sync-editor-tests, group A started (2 of 11 pass, 1 fixme on nextcloud-vue#3755); approved openregister#21340
 - 2026-12-29T06:47:47Z rn-8 run-end 40m reason:other: story progress pushed with a progress comment, last three queue reviews taken by siblings stories:ConductionNL/integriq#5784,ConductionNL/nextcloud-vue#3755
+2026-12-29T06:54:13Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
