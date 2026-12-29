@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Reads the audit rows whose actor is the given user and nobody else.
  *
- * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+ * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
  */
 final class OwnAuditActivity implements OwnAuditActivityInterface {
 
@@ -62,7 +62,7 @@ final class OwnAuditActivity implements OwnAuditActivityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+	 * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
 	 */
 	#[\Override]
 	public function isEnabled(): bool {
@@ -74,51 +74,27 @@ final class OwnAuditActivity implements OwnAuditActivityInterface {
 	}//end isEnabled()
 
 	/**
-	 * The entries of one actor in [from, until), oldest first.
+	 * The entries of one actor in the window, oldest first.
 	 *
-	 * @param string            $userId The actor.
-	 * @param DateTimeImmutable $from   First moment included.
-	 * @param DateTimeImmutable $until  First moment not included.
+	 * @param string      $userId The actor.
+	 * @param AuditWindow $window The stretch of time.
 	 *
 	 * @return list<array{created: string, action: string, register: string, schema: string, object: string, title: string, app: string}>
 	 *
 	 * @throws AuditTrailsDisabledException When audit trails are switched off.
 	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+	 * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
 	 */
 	#[\Override]
-	public function entriesOf(string $userId, DateTimeImmutable $from, DateTimeImmutable $until): array {
+	public function entriesOf(string $userId, AuditWindow $window): array {
 		if ($this->isEnabled() === false) {
 			throw new AuditTrailsDisabledException(message: 'Audit trails are switched off');
 		}
 
-		$utc = new DateTimeZone('UTC');
-		$start = $from->setTimezone($utc)->format('Y-m-d H:i:s');
-		$end   = $until->setTimezone($utc)->format('Y-m-d H:i:s');
-		$qb    = $this->db->getQueryBuilder();
-		$qb->select('a.created', 'a.action', 'a.object_uuid', 'a.changed')
-			->addSelect('r.slug AS register_slug', 'r.application AS app', 's.slug AS schema_slug')
-			->from('openregister_audit_trails', 'a')
-			->leftJoin('a', 'openregister_registers', 'r', $qb->expr()->eq('r.uuid', 'a.register_uuid'))
-			->leftJoin('a', 'openregister_schemas', 's', $qb->expr()->eq('s.uuid', 'a.schema_uuid'))
-			->where($qb->expr()->eq('a.user', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->gte('a.created', $qb->createNamedParameter($start, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->lt('a.created', $qb->createNamedParameter($end, IQueryBuilder::PARAM_STR)))
-			->orderBy('a.created', 'ASC')
-			->setMaxResults(self::LIMIT);
-
-		$result  = $qb->executeQuery();
+		$result  = $this->query(userId: $userId, window: $window)->executeQuery();
 		$entries = [];
 		while (($row = $result->fetch()) !== false) {
-			$entries[] = [
-				'created'  => (new DateTimeImmutable((string)$row['created'], $utc))->format(DATE_ATOM),
-				'action'   => (string)$row['action'],
-				'register' => (string)($row['register_slug'] ?? ''),
-				'schema'   => (string)($row['schema_slug'] ?? ''),
-				'object'   => (string)($row['object_uuid'] ?? ''),
-				'title'    => self::titleOf(changed: $row['changed'] ?? null),
-				'app'      => (string)($row['app'] ?? ''),
-			];
+			$entries[] = self::entryOf(row: $row);
 		}
 
 		$result->closeCursor();
@@ -127,13 +103,56 @@ final class OwnAuditActivity implements OwnAuditActivityInterface {
 	}//end entriesOf()
 
 	/**
+	 * The query: one actor, one window, oldest first, bounded.
+	 *
+	 * @param string      $userId The actor.
+	 * @param AuditWindow $window The stretch of time.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function query(string $userId, AuditWindow $window): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('a.created', 'a.action', 'a.object_uuid', 'a.changed')
+			->addSelect('r.slug AS register_slug', 'r.application AS app', 's.slug AS schema_slug')
+			->from('openregister_audit_trails', 'a')
+			->leftJoin('a', 'openregister_registers', 'r', $qb->expr()->eq('r.uuid', 'a.register_uuid'))
+			->leftJoin('a', 'openregister_schemas', 's', $qb->expr()->eq('s.uuid', 'a.schema_uuid'))
+			->where($qb->expr()->eq('a.user', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->gte('a.created', $qb->createNamedParameter($window->start(), IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->lt('a.created', $qb->createNamedParameter($window->end(), IQueryBuilder::PARAM_STR)))
+			->orderBy('a.created', 'ASC')
+			->setMaxResults(self::LIMIT);
+
+		return $qb;
+	}//end query()
+
+	/**
+	 * One result row as an entry.
+	 *
+	 * @param array<string, mixed> $row The joined row.
+	 *
+	 * @return array{created: string, action: string, register: string, schema: string, object: string, title: string, app: string}
+	 */
+	private static function entryOf(array $row): array {
+		return [
+			'created'  => (new DateTimeImmutable((string)$row['created'], new DateTimeZone('UTC')))->format(DATE_ATOM),
+			'action'   => (string)$row['action'],
+			'register' => (string)($row['register_slug'] ?? ''),
+			'schema'   => (string)($row['schema_slug'] ?? ''),
+			'object'   => (string)($row['object_uuid'] ?? ''),
+			'title'    => self::titleOf(changed: $row['changed'] ?? null),
+			'app'      => (string)($row['app'] ?? ''),
+		];
+	}//end entryOf()
+
+	/**
 	 * The object's title or name from the stored change, when it names one; '' otherwise.
 	 *
 	 * @param mixed $changed The stored change (JSON text or null).
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+	 * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
 	 */
 	public static function titleOf(mixed $changed): string {
 		$decoded = null;
@@ -145,17 +164,28 @@ final class OwnAuditActivity implements OwnAuditActivityInterface {
 			return '';
 		}
 
-		foreach (['title', 'name'] as $key) {
-			$value = $decoded[$key] ?? null;
+		return self::firstText(values: [$decoded['title'] ?? null, $decoded['name'] ?? null]);
+	}//end titleOf()
+
+	/**
+	 * The first value that is text, reading a `{old, new}` change as its new side.
+	 *
+	 * @param list<mixed> $values The candidates, in order.
+	 *
+	 * @return string
+	 */
+	private static function firstText(array $values): string {
+		foreach ($values as $value) {
+			$text = $value;
 			if (is_array($value) === true) {
-				$value = $value['new'] ?? ($value[1] ?? null);
+				$text = $value['new'] ?? ($value[1] ?? null);
 			}
 
-			if (is_string($value) === true && $value !== '') {
-				return $value;
+			if (is_string($text) === true && $text !== '') {
+				return $text;
 			}
 		}
 
 		return '';
-	}//end titleOf()
+	}//end firstText()
 }//end class

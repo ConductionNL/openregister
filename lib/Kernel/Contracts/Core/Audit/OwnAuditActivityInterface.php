@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
-use DateTimeImmutable;
+use OCA\OpenRegister\Db\AuditTrail\AuditWindow;
 
 /**
  * The entries one user made themselves (reads included) between two moments.
@@ -39,22 +39,21 @@ interface OwnAuditActivityInterface
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+	 * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
 	 */
 	public function isEnabled(): bool;
 
 	/**
-	 * The entries of one actor in [from, until), oldest first, at most LIMIT of them.
+	 * The entries of one actor in the window, oldest first, at most 5,000 of them.
 	 *
-	 * @param string            $userId The actor, exactly: nobody else's entries come back.
-	 * @param DateTimeImmutable $from   First moment included.
-	 * @param DateTimeImmutable $until  First moment not included.
+	 * @param string      $userId The actor, exactly: nobody else's entries come back.
+	 * @param AuditWindow $window The stretch of time: first moment included, last moment not.
 	 *
 	 * @return list<array{created: string, action: string, register: string, schema: string, object: string, title: string, app: string}>
 	 *
 	 * @throws \OCA\OpenRegister\Exception\AuditTrailsDisabledException When audit trails are switched off.
 	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+	 * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
 	 */
-	public function entriesOf(string $userId, DateTimeImmutable $from, DateTimeImmutable $until): array;
+	public function entriesOf(string $userId, AuditWindow $window): array;
 }//end interface

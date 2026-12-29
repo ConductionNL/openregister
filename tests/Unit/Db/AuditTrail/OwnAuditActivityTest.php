@@ -9,6 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Db\AuditTrail\AuditWindow;
 use OCA\OpenRegister\Db\AuditTrail\OwnAuditActivity;
 use OCA\OpenRegister\Exception\AuditTrailsDisabledException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
@@ -21,7 +22,7 @@ use RuntimeException;
 /**
  * A user's own audit entries for one day: only that actor, in time order, bounded, and off when trails are off.
  *
- * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
+ * @spec openspec/changes/own-audit-activity/specs/audit-trail-immutable/spec.md#requirement-a-users-own-entries-can-be-read-in-process-for-one-day
  */
 class OwnAuditActivityTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -41,6 +42,10 @@ class OwnAuditActivityTest extends TestCase {
 		}
 
 		return new OwnAuditActivity($db, $retention);
+	}
+
+	private function day(DateTimeZone $zone): AuditWindow {
+		return new AuditWindow(new DateTimeImmutable('2026-12-29T00:00:00', $zone), new DateTimeImmutable('2026-12-30T00:00:00', $zone));
 	}
 
 	private function logHas(string $needle): bool {
@@ -76,7 +81,7 @@ class OwnAuditActivityTest extends TestCase {
 		]);
 		$zone = new DateTimeZone('Europe/Amsterdam');
 
-		$entries = $activity->entriesOf('alice', new DateTimeImmutable('2026-12-29T00:00:00', $zone), new DateTimeImmutable('2026-12-30T00:00:00', $zone));
+		$entries = $activity->entriesOf('alice', $this->day($zone));
 
 		$this->assertSame([
 			[
@@ -104,7 +109,7 @@ class OwnAuditActivityTest extends TestCase {
 		$activity = $this->activity([]);
 		$zone = new DateTimeZone('Europe/Amsterdam');
 
-		$activity->entriesOf('alice', new DateTimeImmutable('2026-12-29T00:00:00', $zone), new DateTimeImmutable('2026-12-30T00:00:00', $zone));
+		$activity->entriesOf('alice', $this->day($zone));
 
 		$this->assertTrue($this->logHas('alice'), 'the actor is a bound parameter');
 		$this->assertTrue($this->logHas('2026-12-28 23:00:00'), 'the range starts at local midnight, in UTC');
@@ -127,7 +132,7 @@ class OwnAuditActivityTest extends TestCase {
 
 		$this->assertFalse($activity->isEnabled());
 		$this->expectException(AuditTrailsDisabledException::class);
-		$activity->entriesOf('alice', new DateTimeImmutable('2026-12-29'), new DateTimeImmutable('2026-12-30'));
+		$activity->entriesOf('alice', new AuditWindow(new DateTimeImmutable('2026-12-29'), new DateTimeImmutable('2026-12-30')));
 	}
 
 	public function testTheTrailCountsAsOnWhenTheSettingCannotBeRead(): void {

@@ -7249,3 +7249,4 @@ Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
 Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Compliance
+Db/AuditTrail/AuditWindow.php,,Db,,,,,Compliance
