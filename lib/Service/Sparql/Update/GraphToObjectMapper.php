@@ -193,7 +193,8 @@ final class GraphToObjectMapper {
 		foreach ($top as $own) {
 			$subject = $own[0][0];
 			[$patch, $node, $pointer] = $this->classify(insert: $insert, register: $register, schemas: $schemas, subject: $subject, triples: $own);
-			$this->applier->apply(insert: $insert, patch: $patch, node: $node, pointer: $pointer, triples: $own, subjects: $subjects);
+			$walk = new Traversal(insert: $insert, subjects: $subjects);
+			$this->applier->apply(walk: $walk, visit: new NodeVisit(patch: $patch, node: $node, pointer: $pointer, triples: $own));
 		}
 	}//end mapGraph()
 

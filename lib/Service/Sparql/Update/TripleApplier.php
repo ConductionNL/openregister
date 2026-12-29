@@ -51,6 +51,16 @@ final class TripleApplier {
 	private const METADATA_PREFIX = '_';
 
 	/**
+	 * The operations on a scalar property: insert, then delete.
+	 */
+	private const SCALAR = ['set', 'unset'];
+
+	/**
+	 * The operations on a list property: insert, then delete.
+	 */
+	private const LISTED = ['append', 'pull'];
+
+	/**
 	 * Build the applier.
 	 *
 	 * @param IriResolver   $iris  Recognises skolem IRIs of nested nodes.
@@ -63,14 +73,10 @@ final class TripleApplier {
 	}//end __construct()
 
 	/**
-	 * Add a top-level node's triples to a patch, following blank nodes into nested nodes.
+	 * Add a node's triples to its patch, following blank nodes into nested nodes.
 	 *
-	 * @param bool                                               $insert   Insert or delete.
-	 * @param ObjectPatch                                        $patch    The object's patch.
-	 * @param NodeShape                                          $node     The node's shape.
-	 * @param string                                             $pointer  The node's JSON pointer in the object.
-	 * @param list<array<int,array<string,mixed>>>               $triples  The node's triples.
-	 * @param array<string,list<array<int,array<string,mixed>>>> $subjects Every subject's triples in the graph.
+	 * @param Traversal $walk  Insert or delete, the graph's subjects and the blank nodes followed.
+	 * @param NodeVisit $visit The node: its patch, shape, pointer and triples.
 	 *
 	 * @return void
 	 *
@@ -78,43 +84,42 @@ final class TripleApplier {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
 	 */
-	public function apply(bool $insert, ObjectPatch $patch, NodeShape $node, string $pointer, array $triples, array $subjects): void {
-		$this->walk(walk: new Traversal(insert: $insert, subjects: $subjects), patch: $patch, node: $node, pointer: $pointer, triples: $triples);
-	}//end apply()
-
-	/**
-	 * Add a node's triples to a patch, following blank nodes into nested nodes.
-	 *
-	 * @param Traversal                            $walk    Insert or delete, the graph's subjects and the blank nodes followed.
-	 * @param ObjectPatch                          $patch   The object's patch.
-	 * @param NodeShape                            $node    The node's shape.
-	 * @param string                               $pointer The node's JSON pointer in the object.
-	 * @param list<array<int,array<string,mixed>>> $triples The node's triples.
-	 *
-	 * @return void
-	 *
-	 * @throws UpdateRefusal When a triple cannot be expressed as a change of the node.
-	 *
-	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
-	 */
-	private function walk(Traversal $walk, ObjectPatch $patch, NodeShape $node, string $pointer, array $triples): void {
-		foreach ($triples as $triple) {
+	public function apply(Traversal $walk, NodeVisit $visit): void {
+		foreach ($visit->triples as $triple) {
 			if (self::isType(triple: $triple) === true) {
 				continue;
 			}
 
-			[$property, $shape] = $this->propertyOf(node: $node, triple: $triple);
-			$path  = $pointer . '/' . $property;
-			$list  = $shape->get(key: 'type') === 'array';
-			$child = ($node->nested[$property] ?? null);
-			if ($child !== null) {
-				$this->applyNested(walk: $walk, patch: $patch, child: $child, path: $path, list: $list, triple: $triple);
+			$slot = $this->slotOf(visit: $visit, triple: $triple);
+			if ($slot->child !== null) {
+				$this->applyNested(walk: $walk, slot: $slot);
 				continue;
 			}
 
-			$this->applyValue(insert: $walk->insert, patch: $patch, shape: $shape, path: $path, list: $list, triple: $triple);
+			$this->applyValue(walk: $walk, slot: $slot);
 		}
-	}//end walk()
+	}//end apply()
+
+	/**
+	 * Where a triple lands in the node's patch.
+	 *
+	 * @param NodeVisit                      $visit  The node.
+	 * @param array<int,array<string,mixed>> $triple The triple.
+	 *
+	 * @return TripleSlot
+	 *
+	 * @throws UpdateRefusal For a metadata predicate or one that maps to no property.
+	 */
+	private function slotOf(NodeVisit $visit, array $triple): TripleSlot {
+		[$property, $shape] = $this->propertyOf(node: $visit->node, triple: $triple);
+		return new TripleSlot(
+			patch: $visit->patch,
+			triple: $triple,
+			path: $visit->pointer . '/' . $property,
+			shape: $shape,
+			child: ($visit->node->nested[$property] ?? null)
+		);
+	}//end slotOf()
 
 	/**
 	 * The property a triple's predicate maps to, and its shape.
@@ -130,16 +135,12 @@ final class TripleApplier {
 		$label     = self::label(term: $triple[0]);
 		$predicate = (string) ($triple[1]['value'] ?? '');
 		$property  = $node->propertyFor(predicate: $predicate);
-		if ($property === null || ($triple[1]['type'] ?? '') !== 'iri') {
-			throw new UpdateRefusal(refusal: 'unknown_predicate', iri: $label, detail: 'no property maps ' . $predicate);
-		}
-
-		if (str_starts_with($property, self::METADATA_PREFIX) === true) {
+		if ($property !== null && str_starts_with($property, self::METADATA_PREFIX) === true) {
 			throw new UpdateRefusal(refusal: 'metadata_readonly', iri: $label, detail: 'metadata ' . $predicate . ' is read-only');
 		}
 
-		$shape = ($node->properties[$property] ?? null);
-		if ($shape === null) {
+		$shape = ($node->properties[$property ?? ''] ?? null);
+		if ($shape === null || ($triple[1]['type'] ?? '') !== 'iri') {
 			throw new UpdateRefusal(refusal: 'unknown_predicate', iri: $label, detail: 'no property maps ' . $predicate);
 		}
 
@@ -149,92 +150,109 @@ final class TripleApplier {
 	/**
 	 * Add one plain value to the patch: set or append on insert, unset or pull on delete.
 	 *
-	 * @param bool                           $insert Insert or delete.
-	 * @param ObjectPatch                    $patch  The object's patch.
-	 * @param PropertyShape                  $shape  The property's shape.
-	 * @param string                         $path   The property's JSON pointer.
-	 * @param bool                           $list   Whether the property is a list.
-	 * @param array<int,array<string,mixed>> $triple The triple.
+	 * @param Traversal  $walk Insert or delete.
+	 * @param TripleSlot $slot Where the triple lands.
 	 *
 	 * @return void
 	 */
-	private function applyValue(bool $insert, ObjectPatch $patch, PropertyShape $shape, string $path, bool $list, array $triple): void {
-		$valueShape = $shape;
-		if ($list === true) {
-			$valueShape = $shape->items();
-		}
-
-		$value = $this->terms->convert(property: $valueShape, term: new ObjectTerm(term: $triple[2], subject: self::label(term: $triple[0])));
-		if (isset($triple[2]['lang']) === true && is_array($value) === true) {
-			$patch->add(
-				operation: new PatchOperation(
-					op: self::operation(insert: $insert, single: 'set', removal: 'unset'),
-					path: $path . '/' . array_key_first($value),
-					value: reset($value)
-				)
-			);
+	private function applyValue(Traversal $walk, TripleSlot $slot): void {
+		$term  = new ObjectTerm(term: $slot->triple[2], subject: self::label(term: $slot->triple[0]));
+		$value = $this->terms->convert(property: $slot->valueShape(), term: $term);
+		if ($term->lang !== null && is_array($value) === true) {
+			$path = $slot->path . '/' . array_key_first($value);
+			$slot->patch->add(operation: new PatchOperation(op: self::operation(insert: $walk->insert, ops: self::SCALAR), path: $path, value: reset($value)));
 			return;
 		}
 
-		if ($list === true) {
-			$patch->add(operation: new PatchOperation(op: self::operation(insert: $insert, single: 'append', removal: 'pull'), path: $path, value: $value));
+		if ($slot->isList() === true) {
+			$slot->add(op: self::operation(insert: $walk->insert, ops: self::LISTED), value: $value);
 			return;
 		}
 
-		$patch->add(operation: new PatchOperation(op: self::operation(insert: $insert, single: 'set', removal: 'unset'), path: $path, value: $value));
+		$slot->add(op: self::operation(insert: $walk->insert, ops: self::SCALAR), value: $value);
 	}//end applyValue()
 
 	/**
-	 * A nested-object property's value: a blank node to follow, or a skolem IRI.
+	 * Follow a blank node into a nested node: its values change the nested object,
+	 * or, for a list, become one element appended (insert) or pulled (delete).
 	 *
-	 * @param Traversal                      $walk   Insert or delete, the graph's subjects and the blank nodes followed.
-	 * @param ObjectPatch                    $patch  The object's patch.
-	 * @param NodeShape                      $child  The nested node's shape.
-	 * @param string                         $path   The property's JSON pointer.
-	 * @param bool                           $list   Whether the property is a list of nodes.
-	 * @param array<int,array<string,mixed>> $triple The triple linking the node.
+	 * @param Traversal  $walk Insert or delete, the graph's subjects and the blank nodes followed.
+	 * @param TripleSlot $slot Where the triple lands, with the nested node's shape.
 	 *
 	 * @return void
 	 */
-	private function applyNested(Traversal $walk, ObjectPatch $patch, NodeShape $child, string $path, bool $list, array $triple): void {
-		$object = $triple[2];
-		if (($object['type'] ?? '') === 'iri' && $this->iris->resolveObject(iri: (string)$object['value'])?->isSkolem() === true) {
-			// The link to an existing nested node: its values come with its own subject.
+	private function applyNested(Traversal $walk, TripleSlot $slot): void {
+		$key = $this->nestedKey(walk: $walk, slot: $slot);
+		if ($key === null) {
 			return;
-		}
-
-		$key = self::key(term: $object);
-		if (($object['type'] ?? '') !== 'bnode' || $walk->hasSeen(key: $key) === true) {
-			throw new UpdateRefusal(refusal: 'datatype_mismatch', iri: self::label(term: $triple[0]), detail: 'a nested node is a blank node or a skolem IRI');
 		}
 
 		$walk    = $walk->follow(key: $key);
 		$triples = $walk->triplesOf(key: $key);
-		if ($list === false) {
-			$this->walk(walk: $walk, patch: $patch, node: $child, pointer: $path, triples: $triples);
+		if ($slot->isList() === false) {
+			$this->apply(walk: $walk, visit: new NodeVisit(patch: $slot->patch, node: $slot->child, pointer: $slot->path, triples: $triples));
 			return;
 		}
 
-		$element = new ObjectPatch(target: $patch->target, create: true);
-		$this->walk(walk: $walk->asInsert(), patch: $element, node: $child, pointer: '', triples: $triples);
-		$operation = self::operation(insert: $walk->insert, single: 'append', removal: 'pull');
-		$patch->add(operation: new PatchOperation(op: $operation, path: $path, value: $element->applyTo(data: [])));
+		$element = new ObjectPatch(target: $slot->patch->target, create: true);
+		$this->apply(walk: $walk->asInsert(), visit: new NodeVisit(patch: $element, node: $slot->child, pointer: '', triples: $triples));
+		$slot->add(op: self::operation(insert: $walk->insert, ops: self::LISTED), value: $element->applyTo(data: []));
 	}//end applyNested()
+
+	/**
+	 * The key of the blank node a triple links, or null for the skolem IRI of an
+	 * existing nested node (its values come with its own subject).
+	 *
+	 * @param Traversal  $walk The blank nodes followed so far.
+	 * @param TripleSlot $slot Where the triple lands.
+	 *
+	 * @return string|null
+	 *
+	 * @throws UpdateRefusal When the object is neither a fresh blank node nor a skolem IRI.
+	 */
+	private function nestedKey(Traversal $walk, TripleSlot $slot): ?string {
+		$object = $slot->triple[2];
+		if ($this->isSkolemLink(object: $object) === true) {
+			return null;
+		}
+
+		$key = self::key(term: $object);
+		if (($object['type'] ?? '') !== 'bnode' || $walk->hasSeen(key: $key) === true) {
+			$detail = 'a nested node is a blank node or a skolem IRI';
+			throw new UpdateRefusal(refusal: 'datatype_mismatch', iri: self::label(term: $slot->triple[0]), detail: $detail);
+		}
+
+		return $key;
+	}//end nestedKey()
+
+	/**
+	 * Whether an object term is the skolem IRI of an existing nested node.
+	 *
+	 * @param array<string,mixed> $object The object term.
+	 *
+	 * @return bool
+	 */
+	private function isSkolemLink(array $object): bool {
+		if (($object['type'] ?? '') !== 'iri') {
+			return false;
+		}
+
+		return $this->iris->resolveObject(iri: (string) $object['value'])?->isSkolem() === true;
+	}//end isSkolemLink()
 
 	/**
 	 * The patch operation for an insert or a delete.
 	 *
-	 * @param bool   $insert  Whether the triple is inserted.
-	 * @param string $single  The operation for an insert.
-	 * @param string $removal The operation for a delete.
+	 * @param bool                     $insert Whether the triple is inserted.
+	 * @param array{0: string, 1: string} $ops    The operation for an insert, then for a delete.
 	 *
 	 * @return string
 	 */
-	private static function operation(bool $insert, string $single, string $removal): string {
+	private static function operation(bool $insert, array $ops): string {
 		if ($insert === true) {
-			return $single;
+			return $ops[0];
 		}
 
-		return $removal;
+		return $ops[1];
 	}//end operation()
 }//end class

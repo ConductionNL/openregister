@@ -28,8 +28,10 @@ use OCA\OpenRegister\Service\Sparql\ObjectRef;
 use OCA\OpenRegister\Service\Sparql\PropertyShape;
 use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCA\OpenRegister\Service\Sparql\Update\NodeShape;
+use OCA\OpenRegister\Service\Sparql\Update\NodeVisit;
 use OCA\OpenRegister\Service\Sparql\Update\ObjectPatch;
 use OCA\OpenRegister\Service\Sparql\Update\TermConverter;
+use OCA\OpenRegister\Service\Sparql\Update\Traversal;
 use OCA\OpenRegister\Service\Sparql\Update\TripleApplier;
 use OCA\OpenRegister\Service\Sparql\Update\UpdateRefusal;
 use OCP\IURLGenerator;
@@ -107,7 +109,7 @@ final class TripleApplierTest extends TestCase {
 	 */
 	private function operations(bool $insert, array $triples, array $subjects=[]): array {
 		$patch = new ObjectPatch(target: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1'), create: false);
-		$this->applier()->apply(insert: $insert, patch: $patch, node: self::node(), pointer: '', triples: $triples, subjects: $subjects);
+		$this->applier()->apply(walk: new Traversal(insert: $insert, subjects: $subjects), visit: new NodeVisit(patch: $patch, node: self::node(), pointer: '', triples: $triples));
 		return $patch->operations();
 	}//end operations()
 
@@ -188,12 +190,8 @@ final class TripleApplierTest extends TestCase {
 		foreach ([true => 'append', false => 'pull'] as $insert => $op) {
 			$patch = new ObjectPatch(target: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1'), create: false);
 			$this->applier()->apply(
-				insert: (bool) $insert,
-				patch: $patch,
-				node: $node,
-				pointer: '',
-				triples: [self::triple(predicate: 'adressen', object: $blank)],
-				subjects: $subjects
+				walk: new Traversal(insert: (bool) $insert, subjects: $subjects),
+				visit: new NodeVisit(patch: $patch, node: $node, pointer: '', triples: [self::triple(predicate: 'adressen', object: $blank)])
 			);
 			$this->assertSame([['op' => $op, 'path' => '/adressen', 'value' => ['straat' => 'Kerkstraat']]], $patch->operations());
 		}
@@ -214,12 +212,8 @@ final class TripleApplierTest extends TestCase {
 		$this->expectException(UpdateRefusal::class);
 		$this->expectExceptionMessage('datatype_mismatch');
 		$this->applier()->apply(
-			insert: true,
-			patch: $patch,
-			node: $self,
-			pointer: '',
-			triples: [self::triple(predicate: 'adres', object: $blank)],
-			subjects: $subjects
+			walk: new Traversal(insert: true, subjects: $subjects),
+			visit: new NodeVisit(patch: $patch, node: $self, pointer: '', triples: [self::triple(predicate: 'adres', object: $blank)])
 		);
 	}//end testBlankNodeCycleIsRefused()
 

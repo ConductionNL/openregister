@@ -6779,6 +6779,7 @@ Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
 Service/Sparql/Update/GraphToObjectMapper.php,,Service,,,,,Core
 Service/Sparql/Update/NodeShape.php,,Service,,,,,Core
+Service/Sparql/Update/NodeVisit.php,,Service,,,,,Core
 Service/Sparql/Update/ObjectPatch.php,,Service,,,,,Core
 Service/Sparql/Update/ObjectTerm.php,,Service,,,,,Core
 Service/Sparql/Update/PatchOperation.php,,Service,,,,,Core
@@ -6788,4 +6789,5 @@ Service/Sparql/Update/UpdateCatalogue.php,,Service,,,,,Core
 Service/Sparql/Update/UpdateRefusal.php,,Service,,,,,Core
 Service/Sparql/Update/TermKeys.php,,Service,,,,,Core
 Service/Sparql/Update/TripleApplier.php,,Service,,,,,Core
+Service/Sparql/Update/TripleSlot.php,,Service,,,,,Core
 Service/Sparql/Update/Traversal.php,,Service,,,,,Core
