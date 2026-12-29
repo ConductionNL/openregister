@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowStreamAdvance;
 use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -298,7 +299,7 @@ class FlowTaskBridgeTest extends TestCase {
 		]);
 		$this->advancer->expects($this->once())
 			->method('advanceStream')
-			->with($run, 's-ask', 4)
+			->with($run, new FlowStreamAdvance(streamId: 's-ask', budget: 4))
 			->willReturn($run);
 
 		$this->bridge->continueRun(task: $this->terminalTask());
@@ -315,7 +316,7 @@ class FlowTaskBridgeTest extends TestCase {
 		$this->streams->method('findByRun')->willReturn([$this->stream('s-ask', 'ask')]);
 		$this->advancer->expects($this->once())
 			->method('advanceStream')
-			->with($run, 's-ask', 'all')
+			->with($run, new FlowStreamAdvance(streamId: 's-ask', budget: 'all'))
 			->willReturn($run);
 
 		$this->bridge->continueRun(task: $this->terminalTask());

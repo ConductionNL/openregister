@@ -45,6 +45,9 @@ interface ConfigurationListingInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findListing() with a ListQuery instead;
+	 *             the raw SQL search conditions have no replacement.
 	 */
 	public function findAll(
 		?int $limit = null, ?int $offset = null, ?array $filters = [],

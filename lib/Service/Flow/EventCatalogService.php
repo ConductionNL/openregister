@@ -32,8 +32,8 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/visual-flow-builder/specs/flow-builder/spec.md
- * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+ * @spec openspec/specs/flow-triggers/spec.md#requirement-other-apps-contribute-triggers-to-the-event-catalog
+ * @spec openspec/specs/flow-triggers/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Declares the event catalog that backs flow triggers.
  *
- * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+ * @spec openspec/specs/flow-triggers/spec.md
  */
 class EventCatalogService implements EventCatalogServiceInterface {
 	/**
@@ -67,7 +67,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 * @param IEventDispatcher|null $dispatcher Dispatches RegisterFlowTriggersEvent.
 	 * @param LoggerInterface|null  $logger     Records a refused or failed contribution.
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	public function __construct(
 		private readonly ?IEventDispatcher $dispatcher=null,
@@ -80,7 +80,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @return array<int, array{id: string, label: string, group: string, legacy?: string}>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	#[\Override]
 	public function getCatalog(): array {
@@ -92,7 +92,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	public function knownTriggerIds(): array {
 		$ids = [];
@@ -138,7 +138,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @return list<array{id: string, label: string, group: string}>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	private function contributed(): array {
 		if ($this->contributed !== null) {
@@ -163,7 +163,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @return list<array{id: string, label: string, group: string}>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	private function collect(IEventDispatcher $dispatcher): array {
 		$event = new RegisterFlowTriggersEvent();
@@ -186,7 +186,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @return list<array{id: string, label: string, group: string}>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	private function accepted(array $offered): array {
 		$taken    = array_fill_keys(self::ownIds(), true);
@@ -210,7 +210,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	private static function ownIds(): array {
 		$ids = [];
