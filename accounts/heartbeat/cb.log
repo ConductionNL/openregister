@@ -969,3 +969,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T13:06:25Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:20:58Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:57:40Z cb-7 end ConductionNL/humaniq#2047 reviewed: fixed three Hydra gate findings on the branch (spec-coverage, visual-coverage, maintainability) and handed back
+2026-12-29T13:57:40Z cb-7 end ConductionNL/openregister#21580 reviewed: approved (docs and test only)
+2026-12-29T13:57:40Z cb-7 end ConductionNL/humaniq#1749 slice: PayrollGLPostService::buildLines under the threshold, PR humaniq#2050 into feature/refactoring
+- 2026-12-29T13:57:40Z cb-7 run-end 40m reason:other: the remaining review-queue items were claimed by siblings and too little time was left for a full review stories:ConductionNL/humaniq#2047,ConductionNL/openregister#21580,ConductionNL/humaniq#1749,ConductionNL/integriq#5783
