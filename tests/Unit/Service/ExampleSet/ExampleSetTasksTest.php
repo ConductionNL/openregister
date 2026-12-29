@@ -24,12 +24,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Db\TaskAudit
  * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
@@ -44,9 +46,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
@@ -68,6 +67,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
@@ -146,6 +146,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  */
 class ExampleSetTasksTest extends ExampleSetTestCase {
 	protected function setUp(): void {

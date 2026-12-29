@@ -94,12 +94,7 @@ final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 	 */
 	public function isHealthy(): bool {
 		$started = $this->seconds();
-		try {
-			$result = $this->db->executeQuery('SELECT 1');
-			$result->fetch();
-			$result->closeCursor();
-		} catch (Throwable $e) {
-			$this->logger->warning('[Observability] database round-trip failed: '.$e->getMessage());
+		if ($this->roundTrip() === false) {
 			return false;
 		}
 
@@ -111,6 +106,24 @@ final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 
 		return true;
 	}//end isHealthy()
+
+	/**
+	 * Run one `SELECT 1` round-trip; a failure is logged.
+	 *
+	 * @return bool Whether the round-trip succeeded.
+	 */
+	private function roundTrip(): bool {
+		try {
+			$result = $this->db->executeQuery('SELECT 1');
+			$result->fetch();
+			$result->closeCursor();
+		} catch (Throwable $e) {
+			$this->logger->warning('[Observability] database round-trip failed: '.$e->getMessage());
+			return false;
+		}
+
+		return true;
+	}//end roundTrip()
 
 	/**
 	 * The clock as fractional seconds.

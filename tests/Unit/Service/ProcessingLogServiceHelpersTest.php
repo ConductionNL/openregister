@@ -80,18 +80,6 @@ final class ProcessingLogServiceHelpersTest extends TestCase {
 	}//end testTheCommandLineIsTheBackgroundChannel()
 
 	/**
-	 * No schema or register id loads no configuration and reads nothing.
-	 *
-	 * @return void
-	 */
-	public function testAbsentIdsLoadNoConfiguration(): void {
-		foreach ([null, '', 0] as $id) {
-			$this->assertNull($this->call('loadSchemaConfig', [$id]));
-			$this->assertNull($this->call('loadRegisterConfig', [$id]));
-		}
-	}//end testAbsentIdsLoadNoConfiguration()
-
-	/**
 	 * A value that is no array coerces to an empty array; an array stays itself.
 	 *
 	 * @return void

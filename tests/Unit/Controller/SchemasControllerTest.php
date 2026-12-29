@@ -1082,6 +1082,94 @@ class SchemasControllerTest extends TestCase {
 	}//end testARenameWarnsAboutTheFlowTriggersThatWatchTheOldName()
 
 	/**
+	 * The version an update stores, for a stored 0.0.11 schema and an acknowledged breaking change (openregister#17060).
+	 *
+	 * The versioning service computes the next version the way it does in
+	 * production, from the classified change set.
+	 *
+	 * @param array<string, mixed> $body  The update body.
+	 * @param string               $class The change class the classifier returns.
+	 * @param string               $bump  The bump level the classifier returns.
+	 *
+	 * @return string|null The version handed to the mapper.
+	 */
+	private function versionStoredForABreakingUpdate(array $body, string $class = 'breaking', string $bump = 'major'): ?string {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$schema->setVersion('0.0.11');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$stored = null;
+		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
+			static function (int $id, array $data) use (&$stored, $schema): Schema {
+				$stored = ($data['version'] ?? null);
+				return $schema;
+			}
+		);
+		$this->request->method('getParams')->willReturn($body + ['acknowledgeBreaking' => true]);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'acknowledgeBreaking' ? 'true' : $default
+		);
+		$changeSet = new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([['property' => 'summary', 'kind' => 'removed']], $class, $bump);
+		$this->schemaVersioningService->method('classify')->willReturn($changeSet);
+		$this->schemaVersioningService->method('nextVersion')->willReturnCallback(
+			static fn (Schema $existing, \OCA\OpenRegister\Service\Schema\SchemaChangeSet $set): string => (new \OCA\OpenRegister\Service\Schema\SchemaDiffService())->nextVersion($existing->getVersion(), $set)
+		);
+
+		$result = $this->controller->update(1);
+		$this->assertSame(200, $result->getStatus());
+
+		return $stored;
+	}//end versionStoredForABreakingUpdate()
+
+	/**
+	 * An acknowledged breaking change without a version in the body raises the major version.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testAnAcknowledgedBreakingChangeRaisesTheMajorVersion(): void {
+		$this->assertSame('1.0.0', $this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']]]));
+	}//end testAnAcknowledgedBreakingChangeRaisesTheMajorVersion()
+
+	/**
+	 * A body that sends back the version it read does not pin it: the breaking change still raises the major version.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testABodyEchoingTheStoredVersionStillRaisesTheMajorVersion(): void {
+		$this->assertSame(
+			'1.0.0',
+			$this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']], 'version' => '0.0.11'])
+		);
+	}//end testABodyEchoingTheStoredVersionStillRaisesTheMajorVersion()
+
+	/**
+	 * A body with a version other than the stored one pins it, as before.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testADifferentVersionInTheBodyIsKept(): void {
+		$this->assertSame(
+			'3.0.0',
+			$this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']], 'version' => '3.0.0'])
+		);
+	}//end testADifferentVersionInTheBodyIsKept()
+
+	/**
+	 * A compatible change (an added optional property) raises the minor version, echoed version or not.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testACompatibleChangeRaisesTheMinorVersion(): void {
+		$this->assertSame(
+			'0.1.0',
+			$this->versionStoredForABreakingUpdate(
+				body: ['properties' => ['description' => ['type' => 'string']], 'version' => '0.0.11'],
+				class: 'compatible',
+				bump: 'minor'
+			)
+		);
+	}//end testACompatibleChangeRaisesTheMinorVersion()
+
+	/**
 	 * Without a warning the response is the schema alone, as before.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
@@ -2135,6 +2223,17 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(200, $result->getStatus());
 	}//end testUploadExistingSchemaById()
+
+	public function testUploadToAnUnknownSchemaIdAnswers404(): void {
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Schema not found'));
+		$this->schemaMapper->expects($this->never())->method('update');
+
+		$result = $this->controller->upload(404);
+
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}//end testUploadToAnUnknownSchemaIdAnswers404()
 
 	public function testUploadReturns500OnGenericException(): void {
 		$this->uploadService->method('getUploadedJson')->willReturn(['title' => 'Test']);

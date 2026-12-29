@@ -190,7 +190,7 @@ class CaseUnitsGoldenTest extends TestCase {
 	 *
 	 * @return mixed The result, or {class, message}.
 	 */
-	private static function attempt(callable $call): mixed {
+	private static function attemptCall(callable $call): mixed {
 		try {
 			$result = $call();
 		} catch (Throwable $failure) {
@@ -202,7 +202,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		}
 
 		return self::scrub(value: $result);
-	}//end attempt()
+	}//end attemptCall()
 
 	/**
 	 * A value with clock-stamped fields removed.
@@ -441,7 +441,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		];
 		$out = [];
 		foreach ($inputs as $label => $definition) {
-			$out['validate'][$label] = self::attempt(static fn (): array => $definitions->validate(definition: $definition));
+			$out['validate'][$label] = self::attemptCall(static fn (): array => $definitions->validate(definition: $definition));
 		}
 
 		$adHoc = [
@@ -455,7 +455,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			'stage' => ['key' => 'st', 'type' => 'stage'],
 		];
 		foreach ($adHoc as $label => $node) {
-			$out['adHoc'][$label] = self::attempt(static fn (): array => $definitions->validateAdHoc(node: $node));
+			$out['adHoc'][$label] = self::attemptCall(static fn (): array => $definitions->validateAdHoc(node: $node));
 		}
 
 		$full = [
@@ -477,7 +477,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			'doorlooptijd' => 'P8W',
 			'servicenorm' => ['x'],
 		];
-		$rowFrom = static fn (array $node, string $origin, ?string $flowUuid = null, ?int $flowVersion = null): mixed => self::attempt(
+		$rowFrom = static fn (array $node, string $origin, ?string $flowUuid = null, ?int $flowVersion = null): mixed => self::attemptCall(
 			static fn (): CaseItem => $definitions->rowFrom(
 				placed: new CasePlanPlacement(node: $node, parentId: 9, position: 3),
 				insertion: new CasePlanInsertion(
@@ -511,7 +511,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			['item' => ' volledig ', 'to' => 'completed', 'at' => '2026-09-02T10:00:01+0000'],
 		];
 		$out = [];
-		$out['fresh'] = self::attempt(
+		$out['fresh'] = self::attemptCall(
 			fn (): array => $this->ensurer()->ensure(request: new CaseItemsEnsureRequest(
 				anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
@@ -521,7 +521,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		);
 		$grown = CasePlanEnsurerTest::migrated();
 		$grown['items'][] = ['key' => 'archief', 'type' => CaseItem::TYPE_MILESTONE, 'state' => CaseItem::STATE_COMPLETED];
-		$out['resumed'] = self::attempt(
+		$out['resumed'] = self::attemptCall(
 			fn (): array => $this->ensurer()->ensure(request: new CaseItemsEnsureRequest(
 				anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: null, schemaId: 2),
 				definition: $grown,
@@ -566,7 +566,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			'invalid definition' => [['items' => []], []],
 		];
 		foreach ($refusals as $label => [$definition, $entries]) {
-			$out['refusals'][$label] = self::attempt(
+			$out['refusals'][$label] = self::attemptCall(
 				fn (): array => $this->ensurer()->ensure(request: new CaseItemsEnsureRequest(
 					anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 2),
 					definition: $definition,
@@ -576,7 +576,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			);
 		}
 
-		$out['anchor register'] = self::attempt(
+		$out['anchor register'] = self::attemptCall(
 			fn (): array => $this->ensurer()->ensure(request: new CaseItemsEnsureRequest(
 				anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 5, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
@@ -584,7 +584,7 @@ class CaseUnitsGoldenTest extends TestCase {
 				actor: 'system:dossiq'
 			))
 		);
-		$out['anchor schema'] = self::attempt(
+		$out['anchor schema'] = self::attemptCall(
 			fn (): array => $this->ensurer()->ensure(request: new CaseItemsEnsureRequest(
 				anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 7),
 				definition: CasePlanEnsurerTest::migrated(),
@@ -618,7 +618,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			],
 		];
 		$timers = new CasePlanItemTimers(timers: $core, logger: new NullLogger(), markers: $markers);
-		$out['timed'] = self::attempt(
+		$out['timed'] = self::attemptCall(
 			fn (): array => $this->ensurer($timers)->ensure(request: new CaseItemsEnsureRequest(
 				anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2),
 				definition: $timed,
@@ -632,7 +632,7 @@ class CaseUnitsGoldenTest extends TestCase {
 			'state' => CaseItem::STATE_ACTIVE,
 			'expiresAt' => '2999-03-01T00:00:00+00:00'
 		];
-		$out['timed again'] = self::attempt(
+		$out['timed again'] = self::attemptCall(
 			fn (): array => $this->ensurer($timers)->ensure(request: new CaseItemsEnsureRequest(
 				anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2),
 				definition: $timed,
@@ -658,95 +658,95 @@ class CaseUnitsGoldenTest extends TestCase {
 		$service = $this->service(writes: $writes);
 		$obj = CaseFixtures::OBJECT;
 		$out = [];
-		$out['create'] = self::attempt(
+		$out['create'] = self::attemptCall(
 			static fn (): array => $service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: $obj, registerId: 1, schemaId: 2), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice', provenance: new CasePlanProvenance(flowUuid: 'flow-x', flowVersion: 3)))
 		);
-		$out['create again'] = self::attempt(
+		$out['create again'] = self::attemptCall(
 			static fn (): array => $service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: $obj, registerId: 1, schemaId: 2), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'))
 		);
-		$out['create invalid'] = self::attempt(
+		$out['create invalid'] = self::attemptCall(
 			static fn (): array => $service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2), definition: ['items' => []], actor: 'alice'))
 		);
-		$out['create denied'] = self::attempt(
+		$out['create denied'] = self::attemptCall(
 			static fn (): array => $service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'mallory'))
 		);
-		$out['create anonymous'] = self::attempt(
+		$out['create anonymous'] = self::attemptCall(
 			static fn (): array => $service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2), definition: CasePlanDefinitionTest::permitDefinition(), actor: null))
 		);
-		$out['read stranger'] = self::attempt(static fn (): array => $service->getPlan(objectUuid: self::OTHER, uid: 'alice'));
+		$out['read stranger'] = self::attemptCall(static fn (): array => $service->getPlan(objectUuid: self::OTHER, uid: 'alice'));
 		$check = $this->uuidOf(object: $obj, key: 'completeness-check');
-		$out['transition denied'] = self::attempt(
+		$out['transition denied'] = self::attemptCall(
 			static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $check, to: 'completed', actor: 'mallory', reason: 'x'))
 		);
-		$out['transition bogus'] = self::attempt(static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $check, to: 'bogus', actor: 'alice')));
-		$out['transition illegal'] = self::attempt(static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $check, to: 'enabled', actor: 'alice')));
-		$out['transition'] = self::attempt(
+		$out['transition bogus'] = self::attemptCall(static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $check, to: 'bogus', actor: 'alice')));
+		$out['transition illegal'] = self::attemptCall(static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $check, to: 'enabled', actor: 'alice')));
+		$out['transition'] = self::attemptCall(
 			static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $check, to: 'completed', actor: 'alice', reason: 'Volledig'))
 		);
-		$out['enableable bob'] = self::attempt(static fn (): array => $service->enableableItems(objectUuid: $obj, uid: 'bob'));
+		$out['enableable bob'] = self::attemptCall(static fn (): array => $service->enableableItems(objectUuid: $obj, uid: 'bob'));
 		$advice = $this->uuidOf(object: $obj, key: 'external-advice');
-		$out['enable denied'] = self::attempt(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $advice, uid: 'alice'));
+		$out['enable denied'] = self::attemptCall(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $advice, uid: 'alice'));
 		$decide = $this->uuidOf(object: $obj, key: 'decide');
-		$out['enable not discretionary'] = self::attempt(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $decide, uid: 'bob'));
-		$out['enable'] = self::attempt(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $advice, uid: 'bob'));
-		$out['enable again'] = self::attempt(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $advice, uid: 'bob'));
-		$out['attach'] = self::attempt(
+		$out['enable not discretionary'] = self::attemptCall(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $decide, uid: 'bob'));
+		$out['enable'] = self::attemptCall(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $advice, uid: 'bob'));
+		$out['enable again'] = self::attemptCall(static fn (): CaseItem => $service->enableDiscretionary(itemUuid: $advice, uid: 'bob'));
+		$out['attach'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'extra', 'type' => 'humanTask', 'name' => 'Extra', 'parent' => 'assessment', 'candidateUsers' => ['bob']], actor: 'alice'))
 		);
-		$out['attach root'] = self::attempt(
+		$out['attach root'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'loose', 'type' => 'milestone'], actor: 'alice'))
 		);
-		$out['attach duplicate'] = self::attempt(
+		$out['attach duplicate'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'extra', 'type' => 'humanTask'], actor: 'alice'))
 		);
-		$out['attach under task'] = self::attempt(
+		$out['attach under task'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'x2', 'type' => 'humanTask', 'parent' => 'decide'], actor: 'alice'))
 		);
-		$out['attach unknown parent'] = self::attempt(
+		$out['attach unknown parent'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'x3', 'type' => 'humanTask', 'parent' => 'nope'], actor: 'alice'))
 		);
-		$out['attach inactive parent'] = self::attempt(
+		$out['attach inactive parent'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'x4', 'type' => 'humanTask', 'parent' => 'intake'], actor: 'alice'))
 		);
-		$out['attach denied'] = self::attempt(
+		$out['attach denied'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'x5', 'type' => 'humanTask', 'parent' => 'assessment'], actor: 'mallory'))
 		);
-		$out['attach denied at root'] = self::attempt(
+		$out['attach denied at root'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'x8', 'type' => 'humanTask'], actor: 'mallory'))
 		);
-		$out['attach invalid'] = self::attempt(
+		$out['attach invalid'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: $obj, data: ['key' => 'x6', 'type' => 'humanTask', 'discretionary' => true], actor: 'alice'))
 		);
-		$out['attach no plan'] = self::attempt(
+		$out['attach no plan'] = self::attemptCall(
 			static fn (): CaseItem => $service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: self::OTHER, data: ['key' => 'x7', 'type' => 'humanTask'], actor: 'alice'))
 		);
 		$out[
 			'complete unknown result'
-		] = self::attempt(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'nope', actor: 'alice')));
-		$out['complete open'] = self::attempt(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'verleend', actor: 'alice')));
-		$out['complete denied'] = self::attempt(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'verleend', actor: 'mallory')));
-		$out['stuck boss'] = self::attempt(
+		] = self::attemptCall(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'nope', actor: 'alice')));
+		$out['complete open'] = self::attemptCall(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'verleend', actor: 'alice')));
+		$out['complete denied'] = self::attemptCall(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'verleend', actor: 'mallory')));
+		$out['stuck boss'] = self::attemptCall(
 			static fn (): array => $service->findStuck(query: new ListQuery(limit: 10, offset: 0, filters: ['type' => null, 'state' => 'active']), uid: 'boss')
 		);
-		$out['stuck alice'] = self::attempt(static fn (): array => $service->findStuck(query: new ListQuery(limit: 10, offset: 0, filters: ['type' => null, 'state' => null]), uid: 'alice'));
-		$out['evaluate'] = self::attempt(static fn (): array => $service->evaluate(objectUuid: $obj, uid: 'alice'));
-		$out['timer gone'] = self::attempt(static fn (): bool => $service->onTimerExpired(itemUuid: 'nope', timerUuid: 't-0'));
-		$out['timer'] = self::attempt(static fn (): bool => $service->onTimerExpired(itemUuid: $decide, timerUuid: 't-1'));
-		$out['timer terminal'] = self::attempt(static fn (): bool => $service->onTimerExpired(itemUuid: $decide, timerUuid: 't-2'));
-		$out['realisation'] = self::attempt(static fn (): mixed => $service->onRealisationTerminal(taskUuid: 'task-for-extra'));
-		$out['object event'] = self::attempt(
+		$out['stuck alice'] = self::attemptCall(static fn (): array => $service->findStuck(query: new ListQuery(limit: 10, offset: 0, filters: ['type' => null, 'state' => null]), uid: 'alice'));
+		$out['evaluate'] = self::attemptCall(static fn (): array => $service->evaluate(objectUuid: $obj, uid: 'alice'));
+		$out['timer gone'] = self::attemptCall(static fn (): bool => $service->onTimerExpired(itemUuid: 'nope', timerUuid: 't-0'));
+		$out['timer'] = self::attemptCall(static fn (): bool => $service->onTimerExpired(itemUuid: $decide, timerUuid: 't-1'));
+		$out['timer terminal'] = self::attemptCall(static fn (): bool => $service->onTimerExpired(itemUuid: $decide, timerUuid: 't-2'));
+		$out['realisation'] = self::attemptCall(static fn (): mixed => $service->onRealisationTerminal(taskUuid: 'task-for-extra'));
+		$out['object event'] = self::attemptCall(
 			static fn (): mixed => $service->onObjectEvent(trigger: new CasePlanTrigger(objectUuid: $obj, event: 'object.updated', payload: ['automate' => true]))
 		);
 		$out[
 			'object event no plan'
-		] = self::attempt(static fn (): mixed => $service->onObjectEvent(trigger: new CasePlanTrigger(objectUuid: self::OTHER, event: 'object.updated', payload: [])));
+		] = self::attemptCall(static fn (): mixed => $service->onObjectEvent(trigger: new CasePlanTrigger(objectUuid: self::OTHER, event: 'object.updated', payload: [])));
 		foreach (['extra', 'loose', 'external-advice'] as $key) {
 			$uuid = $this->uuidOf(object: $obj, key: $key);
-			$out['finish ' . $key] = self::attempt(static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $uuid, to: 'completed', actor: 'boss')));
+			$out['finish ' . $key] = self::attemptCall(static fn (): CaseItem => $service->transition(transition: new CaseItemTransition(itemUuid: $uuid, to: 'completed', actor: 'boss')));
 		}
 
-		$out['complete'] = self::attempt(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'verleend', actor: 'boss')));
-		$out['system bad app'] = self::attempt(
+		$out['complete'] = self::attemptCall(static fn (): array => $service->completeCase(completion: new CaseCompletion(objectUuid: $obj, result: 'verleend', actor: 'boss')));
+		$out['system bad app'] = self::attemptCall(
 			static fn (): array => $service->createPlanAsSystem(
 				write: new AppPlanWrite(
 					anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2),
@@ -755,7 +755,7 @@ class CaseUnitsGoldenTest extends TestCase {
 				)
 			)
 		);
-		$out['system'] = self::attempt(
+		$out['system'] = self::attemptCall(
 			static fn (): array => $service->createPlanAsSystem(
 				write: new AppPlanWrite(
 					anchor: new CaseAnchor(objectUuid: self::OTHER, registerId: 1, schemaId: 2),
@@ -764,34 +764,30 @@ class CaseUnitsGoldenTest extends TestCase {
 				)
 			)
 		);
-		$out['system read'] = self::attempt(static fn (): array => $service->getPlanAsSystem(objectUuid: self::OTHER, app: 'dossiq'));
-		$out['system read none'] = self::attempt(static fn (): array => $service->getPlanAsSystem(objectUuid: self::THIRD, app: 'dossiq'));
-		$out['ensure'] = self::attempt(
+		$out['system read'] = self::attemptCall(static fn (): array => $service->getPlanAsSystem(objectUuid: self::OTHER, app: 'dossiq'));
+		$out['system read none'] = self::attemptCall(static fn (): array => $service->getPlanAsSystem(objectUuid: self::THIRD, app: 'dossiq'));
+		$out['ensure'] = self::attemptCall(
 			static fn (): array => $service->ensureItems(
-				objectUuid: self::THIRD,
-				registerId: 1,
-				schemaId: 2,
+				anchor: new CaseAnchor(objectUuid: self::THIRD, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
 				history: [],
 				app: 'dossiq'
 			)
 		);
-		$out['ensure bad app'] = self::attempt(
+		$out['ensure bad app'] = self::attemptCall(
 			static fn (): array => $service->ensureItems(
-				objectUuid: self::THIRD,
-				registerId: 1,
-				schemaId: 2,
+				anchor: new CaseAnchor(objectUuid: self::THIRD, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
 				history: [],
 				app: '9x'
 			)
 		);
-		$out['read invisible'] = self::attempt(static fn (): array => $service->getPlan(objectUuid: self::THIRD, uid: 'alice'));
-		$out['read invisible admin'] = self::attempt(static fn (): array => $service->getPlan(objectUuid: self::THIRD, uid: 'boss'));
-		$out['read anonymous'] = self::attempt(static fn (): array => $service->getPlan(objectUuid: $obj, uid: null));
-		$out['delete denied'] = self::attempt(static fn (): int => $service->deletePlan(objectUuid: self::OTHER, uid: 'mallory'));
-		$out['delete'] = self::attempt(static fn (): int => $service->deletePlan(objectUuid: self::OTHER, uid: 'boss'));
-		$out['delete none'] = self::attempt(static fn (): int => $service->deletePlan(objectUuid: self::OTHER, uid: 'boss'));
+		$out['read invisible'] = self::attemptCall(static fn (): array => $service->getPlan(objectUuid: self::THIRD, uid: 'alice'));
+		$out['read invisible admin'] = self::attemptCall(static fn (): array => $service->getPlan(objectUuid: self::THIRD, uid: 'boss'));
+		$out['read anonymous'] = self::attemptCall(static fn (): array => $service->getPlan(objectUuid: $obj, uid: null));
+		$out['delete denied'] = self::attemptCall(static fn (): int => $service->deletePlan(objectUuid: self::OTHER, uid: 'mallory'));
+		$out['delete'] = self::attemptCall(static fn (): int => $service->deletePlan(objectUuid: self::OTHER, uid: 'boss'));
+		$out['delete none'] = self::attemptCall(static fn (): int => $service->deletePlan(objectUuid: self::OTHER, uid: 'boss'));
 		$out['writes'] = $writes;
 		$out['rows'] = $this->rows();
 		$out['audit'] = $this->auditRows();
@@ -850,44 +846,44 @@ class CaseUnitsGoldenTest extends TestCase {
 			9 => [FlowItems::JSON => ['id' => CaseFixtures::OBJECT, '@self' => 'x']],
 			11 => [FlowItems::JSON => 'x', 'extra' => true],
 		];
-		$out['open no items'] = self::attempt(static fn (): array => $open->execute(new FlowNodeCall(items: [], config: [], context: [])));
-		$out['open bad config'] = self::attempt(
+		$out['open no items'] = self::attemptCall(static fn (): array => $open->execute(new FlowNodeCall(items: [], config: [], context: [])));
+		$out['open bad config'] = self::attemptCall(
 			static fn (): array => $open->execute(new FlowNodeCall(items: $items, config: ['definition' => ['items' => []]], context: $runAs))
 		);
-		$out['open nobody'] = self::attempt(static fn (): array => $open->execute(new FlowNodeCall(items: $items, config: ['definition' => $definition], context: [])));
-		$out['open no object'] = self::attempt(
+		$out['open nobody'] = self::attemptCall(static fn (): array => $open->execute(new FlowNodeCall(items: $items, config: ['definition' => $definition], context: [])));
+		$out['open no object'] = self::attemptCall(
 			static fn (): array => $open->execute(new FlowNodeCall(items: $items, config: ['definition' => $definition], context: $runAs))
 		);
 		$two = [7 => $items[7], 9 => $items[9]];
-		$out['open'] = self::attempt(static fn (): array => $open->execute(new FlowNodeCall(items: $two, config: ['definition' => $definition], context: $runAs)));
-		$out['open again'] = self::attempt(
+		$out['open'] = self::attemptCall(static fn (): array => $open->execute(new FlowNodeCall(items: $two, config: ['definition' => $definition], context: $runAs)));
+		$out['open again'] = self::attemptCall(
 			static fn (): array => $open->execute(new FlowNodeCall(items: $two, config: ['definition' => $definition], context: $runAs))
 		);
-		$out['open other'] = self::attempt(
+		$out['open other'] = self::attemptCall(
 			static fn (): array => $open->execute(new FlowNodeCall(items: [$items[7]], config: ['definition' => $definition, 'uuid' => '{{ other }}'], context: $runAs))
 		);
-		$out['advance no key'] = self::attempt(static fn (): array => $advance->execute(new FlowNodeCall(items: $two, config: ['to' => 'completed'], context: $runAs)));
-		$out['advance bad state'] = self::attempt(
+		$out['advance no key'] = self::attemptCall(static fn (): array => $advance->execute(new FlowNodeCall(items: $two, config: ['to' => 'completed'], context: $runAs)));
+		$out['advance bad state'] = self::attemptCall(
 			static fn (): array => $advance->execute(new FlowNodeCall(items: $two, config: ['item' => 'intake', 'to' => 'done'], context: $runAs))
 		);
-		$out['advance unknown'] = self::attempt(
+		$out['advance unknown'] = self::attemptCall(
 			static fn (): array => $advance->execute(new FlowNodeCall(items: $two, config: ['item' => 'nope', 'to' => 'completed'], context: $runAs))
 		);
-		$out['advance'] = self::attempt(
+		$out['advance'] = self::attemptCall(
 			static fn (): array => $advance->execute(new FlowNodeCall(
 				items: $two,
 				config: ['item' => 'intake', 'to' => 'completed', 'reason' => ' klaar '],
 				context: $runAs
 			))
 		);
-		$out['advance repeat'] = self::attempt(
+		$out['advance repeat'] = self::attemptCall(
 			static fn (): array => $advance->execute(new FlowNodeCall(
 				items: $two,
 				config: ['item' => 'intake', 'to' => 'completed', 'reason' => '  '],
 				context: $runAs
 			))
 		);
-		$out['advance other'] = self::attempt(
+		$out['advance other'] = self::attemptCall(
 			static fn (): array => $advance->execute(new FlowNodeCall(
 				items: [$items[7]],
 				config: ['item' => 'intake', 'to' => 'terminated', 'uuid' => '{{ other }}'],

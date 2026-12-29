@@ -175,6 +175,6 @@ final class GuardedAnnotations {
 	 * @return bool
 	 */
 	private static function isGuarded(int|string $key): bool {
-		return is_string($key) === true && in_array($key, AnnotationVocabulary::KEYS, true) === true;
+		return is_string($key) === true && in_array($key, AnnotationVocabulary::keys(), true) === true;
 	}//end isGuarded()
 }//end class

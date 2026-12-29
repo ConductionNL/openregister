@@ -1,0 +1,239 @@
+{
+    "create": [
+        [
+            "openregister_xwiki_links",
+            "createTable"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "object_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "register_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "page_reference",
+            "string",
+            {
+                "notnull": true,
+                "length": 512
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "space",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "title",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "url",
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "cached_at",
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "linked_by",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "linked_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_xwiki_links",
+            "addUniqueIndex",
+            [
+                "object_uuid",
+                "page_reference"
+            ],
+            "idx_xwiki_object_page"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addIndex",
+            [
+                "object_uuid"
+            ],
+            "idx_xwiki_object"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addIndex",
+            [
+                "register_id"
+            ],
+            "idx_xwiki_register"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_xwiki_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Created openregister_xwiki_links table (Tier-2 schema)"
+        ]
+    ],
+    "extend": [
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_xwiki_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_xwiki_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Added schema_id column to openregister_xwiki_links"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "space",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added space column to openregister_xwiki_links"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "url",
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added url column to openregister_xwiki_links"
+        ],
+        [
+            "openregister_xwiki_links",
+            "addColumn",
+            "cached_at",
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added cached_at column to openregister_xwiki_links"
+        ]
+    ]
+}

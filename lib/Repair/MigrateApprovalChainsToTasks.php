@@ -50,7 +50,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
 use OCA\OpenRegister\Db\TaskCandidateMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Db\TaskSequenceMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
@@ -125,9 +125,9 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	/**
 	 * Inserts tasks (insert dispatches nothing).
 	 *
-	 * @var TaskMapper
+	 * @var TaskMapperInterface
 	 */
-	private readonly TaskMapper $tasks;
+	private readonly TaskMapperInterface $tasks;
 
 	/**
 	 * Maintains the candidate index.
@@ -461,12 +461,23 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 			return [TaskSequence::STATUS_COMPLETED, 'approved'];
 		}
 
-		if (in_array('pending', $statuses, true) === false && in_array('waiting', $statuses, true) === false) {
+		if (self::hasOpenStep(statuses: $statuses) === false) {
 			return [TaskSequence::STATUS_TERMINATED, 'terminated'];
 		}
 
 		return [TaskSequence::STATUS_RUNNING, null];
 	}//end sequenceOutcome()
+
+	/**
+	 * Whether any step of a set is still open: pending or waiting.
+	 *
+	 * @param string[] $statuses The step statuses.
+	 *
+	 * @return bool
+	 */
+	private static function hasOpenStep(array $statuses): bool {
+		return in_array('pending', $statuses, true) === true || in_array('waiting', $statuses, true) === true;
+	}//end hasOpenStep()
 
 	/**
 	 * The first recorded requester in a step set, or null.

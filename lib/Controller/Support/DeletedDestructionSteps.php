@@ -50,6 +50,27 @@ final class DeletedDestructionSteps {
 	}//end __construct()
 
 	/**
+	 * The purge of one stored row: its schema, its recovery window and the caller's `force` waiver.
+	 *
+	 * @param ObjectEntity $object The full stored row.
+	 * @param boolean      $force  Whether the caller waives the open recovery window.
+	 *
+	 * @return PurgeRequest The purge to judge and perform.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	public function purgeRequestFor(ObjectEntity $object, bool $force): PurgeRequest {
+		$schema = $this->services->access->authorizer->resolveSchema(object: $object);
+
+		return new PurgeRequest(
+			object: $object,
+			schema: $schema,
+			window: $this->services->store->deletion->window->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema)),
+			force: $force
+		);
+	}//end purgeRequestFor()
+
+	/**
 	 * Destroy the declared scope of a purge and write its destruction record.
 	 *
 	 * @param PurgeRequest $purge The object, its schema, its recovery window and the caller's waiver.

@@ -25,7 +25,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) Constructor injection of
  * the six collaborators those six endpoints need.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ImportPreviewController extends Controller {
 	use HandlesExceptionsTrait;
@@ -156,32 +156,12 @@ class ImportPreviewController extends Controller {
 	];
 
 	/**
-	 * The conflict policies this instance understands, as policies() lists them.
+	 * The conflict policies this instance understands, as policies() lists them,
+	 * read once from import-conflict-policies.json beside this controller.
 	 *
-	 * @var list<array{id: string, label: string, description: string}>
+	 * @var list<array{id: string, label: string, description: string}>|null
 	 */
-	private const POLICY_CATALOGUE = [
-		[
-			'id'          => ConflictPolicyNames::CREATE_ONLY,
-			'label'       => 'Create only',
-			'description' => 'Every row creates. A row that matches an existing object is refused.',
-		],
-		[
-			'id'          => ConflictPolicyNames::UPDATE_ONLY,
-			'label'       => 'Update only',
-			'description' => 'Only matched rows are written. A row that matches nothing is skipped.',
-		],
-		[
-			'id'          => ConflictPolicyNames::UPSERT,
-			'label'       => 'Upsert',
-			'description' => 'A matched row updates, an unmatched row creates.',
-		],
-		[
-			'id'          => ConflictPolicyNames::REFUSE_ON_CONFLICT,
-			'label'       => 'Refuse on conflict',
-			'description' => 'A matched row is refused. Unmatched rows create.',
-		],
-	];
+	private static ?array $policyCatalogue = null;
 
 	/**
 	 * Constructor.
@@ -209,7 +189,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse The catalogue.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -220,7 +200,7 @@ class ImportPreviewController extends Controller {
 
 		return new JSONResponse(
 			data: [
-				'results' => self::POLICY_CATALOGUE,
+				'results' => self::policyCatalogue(),
 				'default' => ConflictPolicyNames::DEFAULT_POLICY,
 				'formats' => SourceRowReaderInterface::FORMATS,
 			]
@@ -228,11 +208,27 @@ class ImportPreviewController extends Controller {
 	}//end policies()
 
 	/**
+	 * The conflict policies this instance understands.
+	 *
+	 * @return list<array{id: string, label: string, description: string}>
+	 *
+	 * @spec exclude reader of the policy catalogue moved out of this class, no capability of its own
+	 */
+	private static function policyCatalogue(): array {
+		if (self::$policyCatalogue === null) {
+			$json = (string)file_get_contents(__DIR__ . '/import-conflict-policies.json');
+			self::$policyCatalogue = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['policies'];
+		}
+
+		return self::$policyCatalogue;
+	}//end policyCatalogue()
+
+	/**
 	 * The caller's own previews, newest first.
 	 *
 	 * @return JSONResponse The previews.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -260,7 +256,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse The preview, with its counts.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -333,7 +329,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return Register|JSONResponse The register, or 404 / 403.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function manageableRegister(): Register|JSONResponse {
 		$registerParam = $this->request->getParam('register');
@@ -375,7 +371,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the plan, or 400 / 401 / 403 / 500.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	#[NoAdminRequired]
 	public function proposeBase(): JSONResponse {
@@ -432,7 +428,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse 202 with the job, or 400 / 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	#[NoAdminRequired]
 	public function confirmBase(): JSONResponse {
@@ -496,7 +492,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse|null 401 / 403 / 503, or null.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	private function baseImportRefusal(bool $available): ?JSONResponse {
 		$uid = $this->currentUid();
@@ -724,7 +720,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse The preview.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -745,7 +741,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse The rows.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -823,7 +819,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse The committed preview, or the refusal.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[NoAdminRequired]
 	public function commit(int $id): JSONResponse {

@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -50,9 +50,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
- * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
@@ -119,7 +119,7 @@ class AuditTrailTriggerObjectTest extends TestCase {
 	}
 
 	public function testTheColumnIsOutsideTheSealedFormSoNoHashChanges(): void {
-		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::TYPES);
+		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::types());
 		$this->assertNotContains('triggerObject', AuditTrailFieldTypes::SEALED_FIELDS);
 
 		$row = new AuditTrail();

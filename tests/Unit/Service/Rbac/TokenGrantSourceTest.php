@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +61,26 @@ class TokenGrantSourceTest extends TestCase {
 		$this->assertTrue($source->isBound());
 		$this->assertSame(['read', 'update'], $grant->verbs);
 		$this->assertSame('tok-1', $grant->tokenId);
+	}
+
+	public function testTheConsumerGrantPortBindsTheStoredGrant(): void {
+		$source = new TokenGrantSource();
+		$this->assertInstanceOf(ConsumerTokenGrantBinderInterface::class, $source);
+
+		// No cache factory: the rate limit is skipped, the grant is still bound.
+		$source->bindConsumerGrant(['grant' => ['verbs' => ['read']]], 'tok-1', null, 1000);
+
+		$this->assertTrue($source->isBound());
+		$this->assertSame(['read'], $source->current()?->verbs);
+		$this->assertSame('tok-1', $source->currentTokenId());
+	}
+
+	public function testTheConsumerGrantPortBindsNoneForAConsumerWithoutAGrant(): void {
+		$source = new TokenGrantSource();
+		$source->bindConsumerGrant(null, 'tok-2', null, 1000);
+
+		$this->assertTrue($source->isBound());
+		$this->assertNull($source->current());
 	}
 
 	public function testAConsumerWithoutAStoredGrantBindsNone(): void {

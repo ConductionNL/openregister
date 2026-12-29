@@ -101,7 +101,7 @@ final class DashboardSizesThroughPortsTest extends TestCase {
 	public function testCoreInterfacesExtendAndBindThePorts(): void {
 		$this->assertTrue(is_subclass_of(MagicMapperInterface::class, MagicTableResaveInterface::class));
 		$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, AuditTrailResaveInterface::class));
-		$this->assertSame(MagicMapper::class, DbRegistrar::BINDINGS[MagicTableResaveInterface::class]);
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[AuditTrailResaveInterface::class]);
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[MagicTableResaveInterface::class]);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[AuditTrailResaveInterface::class]);
 	}//end testCoreInterfacesExtendAndBindThePorts()
 }//end class

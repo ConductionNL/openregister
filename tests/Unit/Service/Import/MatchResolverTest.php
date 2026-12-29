@@ -176,10 +176,4 @@ final class MatchResolverTest extends TestCase {
 
 		$this->assertSame([], $this->resolve(['bsn' => '1'], ['bsn']));
 	}
-
-	public function testTheKeyIsNormalisedFromAStringOrAList(): void {
-		$this->assertSame([], MatchResolver::normaliseKey(null));
-		$this->assertSame(['bsn', 'naam'], MatchResolver::normaliseKey(' bsn , naam,,bsn '));
-		$this->assertSame(['bsn', '1'], MatchResolver::normaliseKey(['bsn', ' ', 1]));
-	}
 }

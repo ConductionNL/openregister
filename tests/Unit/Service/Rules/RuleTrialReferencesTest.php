@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\ReferringObject;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
+use OCA\OpenRegister\Service\Rules\ConditionOperandReader;
 use OCA\OpenRegister\Service\Rules\ConditionTracer;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleEffect;
@@ -63,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(CalculationEvaluator::class)]
 #[UsesClass(ConditionDialect::class)]
 #[UsesClass(ConditionTracer::class)]
+#[UsesClass(ConditionOperandReader::class)]
 #[UsesClass(RuleDescriptor::class)]
 #[UsesClass(RuleEffect::class)]
 #[UsesClass(RuleOrigin::class)]
@@ -148,7 +150,7 @@ class RuleTrialReferencesTest extends TestCase {
 		);
 
 		$tables = $this->createMock(MagicMapperInterface::class);
-		$tables->method('findInRegisterSchemaTable')->willReturnCallback(
+		$tables->method('findInTable')->willReturnCallback(
 			static function (): ObjectEntity {
 				$object = new ObjectEntity();
 				$object->setUuid('case-1');
@@ -246,7 +248,7 @@ class RuleTrialReferencesTest extends TestCase {
 	 */
 	private function conditionTrials(ReferenceResolver $references, RuleDescriptor $rule): RuleTrialService {
 		$tables = $this->createMock(MagicMapperInterface::class);
-		$tables->method('findInRegisterSchemaTable')->willReturnCallback(
+		$tables->method('findInTable')->willReturnCallback(
 			static function (): ObjectEntity {
 				$object = new ObjectEntity();
 				$object->setUuid('case-1');

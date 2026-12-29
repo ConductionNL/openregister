@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ExampleSetChanges: an earlier row without an id is its own current state.
+ * ExampleSetChangeTarget: an earlier row without an id is its own current state.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,20 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  */
 class ExampleSetChangesCurrentTest extends TestCase {
 
@@ -50,11 +43,47 @@ class ExampleSetChangesCurrentTest extends TestCase {
 		$store->expects($this->never())->method('readRow');
 		$earlier = ['title' => 'Melding'];
 
-		$changes = new ExampleSetChanges($store, $this->createMock(ExampleSetValues::class));
+		$target = new ExampleSetChangeTarget($store);
 
 		$this->assertSame(
 			$earlier,
-			(new ReflectionMethod(ExampleSetChanges::class, 'current'))->invoke($changes, ['register' => 'zaken', 'schema' => 'melding'], $earlier)
+			(new ReflectionMethod(ExampleSetChangeTarget::class, 'current'))->invoke($target, ['register' => 'zaken', 'schema' => 'melding'], $earlier)
 		);
 	}//end testAnEarlierRowWithoutIdIsNotReadAgain()
+
+	/**
+	 * A change naming an earlier object reads that object, never the instance's matching rows.
+	 *
+	 * @return void
+	 */
+	public function testAChangeNamingAnEarlierObjectFindsOnlyThatObject(): void {
+		$store = $this->createMock(ExampleSetStore::class);
+		$store->method('idOf')->willReturn('');
+		$store->expects($this->never())->method('rowsMatching');
+		$earlier = ['title' => 'Melding'];
+
+		$found = (new ExampleSetChangeTarget($store))->of(
+			['register' => 'zaken', 'schema' => 'melding', 'object' => 'first', 'where' => []],
+			['objects' => ['first' => $earlier]]
+		);
+
+		$this->assertSame([$earlier], $found);
+	}//end testAChangeNamingAnEarlierObjectFindsOnlyThatObject()
+
+	/**
+	 * A change naming an object the fragment has not written finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testAChangeNamingAnUnwrittenObjectFindsNothing(): void {
+		$store = $this->createMock(ExampleSetStore::class);
+		$store->expects($this->never())->method('rowsMatching');
+
+		$found = (new ExampleSetChangeTarget($store))->of(
+			['register' => 'zaken', 'schema' => 'melding', 'object' => 'missing', 'where' => []],
+			['objects' => []]
+		);
+
+		$this->assertSame([], $found);
+	}//end testAChangeNamingAnUnwrittenObjectFindsNothing()
 }//end class

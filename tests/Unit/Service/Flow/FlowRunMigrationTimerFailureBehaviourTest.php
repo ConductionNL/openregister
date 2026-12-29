@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
+use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
@@ -110,7 +111,7 @@ class FlowRunMigrationTimerFailureBehaviourTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$runs,
 			new FlowRunMigrationValidator(versions: $versions),
-			new FlowRunMigrationTimers(timers: $timers, timerService: $timerService),
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $timers, timerService: $timerService), logger: $logger),
 			$logger
 		);
 

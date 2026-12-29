@@ -1,0 +1,586 @@
+{
+    "comments": {
+        "openregister_timeline_entries.comment_id": "The comment that carries the text. Null for an entry written by a source that is not a note, so the record does not depend on one.",
+        "openregister_timeline_entries.siblings": "The sibling entries a multi-object note produced, so each entry can name the others without a second table.",
+        "openregister_timeline_entries.idx_or_tlentry_object": "The timeline read: pinned first, then newest, for one object.",
+        "openregister_timeline_entries.idx_or_tlentry_vis": "The search read: the visibility filter is a query condition, never a filter on a page that was already built (D-1).",
+        "openregister_timeline_kinds.properties": "A JSON Schema `properties` map, validated the way object properties are validated, so a kind is not a second schema language.",
+        "openregister_reference_patterns.target_property": "The property the matched code is looked up on, and the url the link points at (url_template). `{code}` is substituted in both.",
+        "openregister_entry_references.idx_or_entryref_source": "Both ends are read: \"what does this note point at\" and \"which zaken mention this besluit\" are the same table, queried from either side (idx_or_entryref_target)."
+    },
+    "tables": {
+        "openregister_timeline_entries": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "comment_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "kind": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "author": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "visibility": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "internal"
+                    }
+                ],
+                "message": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "fields": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "follow_up": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "closed_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "closed_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "pinned": [
+                    "boolean",
+                    {
+                        "notnull": false,
+                        "default": false
+                    }
+                ],
+                "pinned_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "pinned_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "language": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "raw_source": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "raw_headers": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "siblings": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_tlentry_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_tlentry_comment": [
+                    [
+                        "comment_id"
+                    ],
+                    true
+                ],
+                "idx_or_tlentry_object": [
+                    [
+                        "object_uuid",
+                        "pinned",
+                        "created"
+                    ],
+                    false
+                ],
+                "idx_or_tlentry_vis": [
+                    [
+                        "visibility",
+                        "created"
+                    ],
+                    false
+                ],
+                "idx_or_tlentry_followup": [
+                    [
+                        "kind",
+                        "follow_up"
+                    ],
+                    false
+                ],
+                "idx_or_tlentry_author": [
+                    [
+                        "author"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_timeline_kinds": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "slug": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "properties": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "required": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "follow_up": [
+                    "boolean",
+                    {
+                        "notnull": false,
+                        "default": false
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_tlkind_slug": [
+                    [
+                        "slug"
+                    ],
+                    true
+                ],
+                "idx_or_tlkind_scope": [
+                    [
+                        "register",
+                        "schema"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_reference_patterns": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "slug": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "pattern": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 512
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "target_property": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "url_template": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "enabled": [
+                    "boolean",
+                    {
+                        "notnull": false,
+                        "default": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_refpat_slug": [
+                    [
+                        "slug"
+                    ],
+                    true
+                ],
+                "idx_or_refpat_enabled": [
+                    [
+                        "enabled"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_entry_references": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "entry_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "source_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "target_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "code": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "pattern_slug": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "url": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_entryref_entry": [
+                    [
+                        "entry_uuid"
+                    ],
+                    false
+                ],
+                "idx_or_entryref_source": [
+                    [
+                        "source_uuid"
+                    ],
+                    false
+                ],
+                "idx_or_entryref_target": [
+                    [
+                        "target_uuid"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_text_blocks": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "slug": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "body": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "group_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_textblock_slug": [
+                    [
+                        "slug"
+                    ],
+                    true
+                ],
+                "idx_or_textblock_scope": [
+                    [
+                        "register",
+                        "schema"
+                    ],
+                    false
+                ],
+                "idx_or_textblock_group": [
+                    [
+                        "group_id"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

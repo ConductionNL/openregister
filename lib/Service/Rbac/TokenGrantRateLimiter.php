@@ -81,11 +81,12 @@ class TokenGrantRateLimiter {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
-	public function consume(TokenGrant $grant, int $now): ?array {
-		$limit = $grant->rateLimit;
-		if ($limit === null || $limit < 1 || $grant->tokenId === '' || $this->cache === null) {
+	public function consume(TokenGrant $grant, int $now): array|null {
+		if ($this->isCountable(grant: $grant) === false) {
 			return null;
 		}
+
+		$limit = (int) $grant->rateLimit;
 
 		$windowStart = ($now - ($now % self::WINDOW_SECONDS));
 		$used        = $this->countCall(key: self::CACHE_PREFIX . hash('sha256', $grant->tokenId) . '_' . $windowStart);
@@ -100,6 +101,19 @@ class TokenGrantRateLimiter {
 			'resetAt'   => ($windowStart + self::WINDOW_SECONDS),
 		];
 	}//end consume()
+
+	/**
+	 * Whether a call by this grant can be counted: it carries a positive limit and an id, and the counter has a cache.
+	 *
+	 * @param TokenGrant $grant The grant bound to the call.
+	 *
+	 * @return bool True when the call is counted against the grant's limit.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	private function isCountable(TokenGrant $grant): bool {
+		return $grant->rateLimit !== null && $grant->rateLimit >= 1 && $grant->tokenId !== '' && $this->cache !== null;
+	}//end isCountable()
 
 	/**
 	 * Increment a window's counter, giving it a lifetime on its first call.

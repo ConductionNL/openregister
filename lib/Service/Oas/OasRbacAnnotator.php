@@ -349,14 +349,11 @@ class OasRbacAnnotator {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($required as $name) {
-			if (array_key_exists((string)$name, $described) === true) {
-				$kept[] = (string)$name;
-			}
-		}
+		$names = array_map(static fn ($name): string => (string)$name, $required);
 
-		return $kept;
+		return array_values(
+			array_filter($names, static fn (string $name): bool => array_key_exists($name, $described) === true)
+		);
 	}//end describableRequired()
 
 	/**

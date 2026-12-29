@@ -88,7 +88,7 @@ class MigrateSchemaApplicationCommand extends Command {
 		$from = (string)$input->getArgument('from');
 		$to   = (string)$input->getArgument('to');
 
-		if ($from === '' || $to === '' || $from === $to) {
+		if (self::isMigration(from: $from, to: $to) === false) {
 			$output->writeln('<error>`from` and `to` must both be given and must differ.</error>');
 			return 1;
 		}
@@ -104,6 +104,18 @@ class MigrateSchemaApplicationCommand extends Command {
 		return $this->migrate(input: $input, output: $output);
 
 	}//end execute()
+
+	/**
+	 * Whether `from` and `to` are both given and differ.
+	 *
+	 * @param string $from The application the schemas belong to now.
+	 * @param string $to   The application they move to.
+	 *
+	 * @return bool
+	 */
+	private static function isMigration(string $from, string $to): bool {
+		return $from !== '' && $to !== '' && $from !== $to;
+	}//end isMigration()
 
 
 	/**

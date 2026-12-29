@@ -287,10 +287,9 @@ final class TalkLinkServiceRefreshAndPickerTest extends TestCase {
 
 		return new TalkLinkService(
 			$this->mapper,
-			$container,
+			new \OCA\OpenRegister\Service\TalkLink\TalkGateway($container, new LinkServiceRuntime($appManager, $session, $this->logger)),
 			$l10n,
-			$this->createMock(SchemaMapperInterface::class),
-			new LinkServiceRuntime($appManager, $session, $this->logger)
+			$this->createMock(SchemaMapperInterface::class)
 		);
 	}
 
