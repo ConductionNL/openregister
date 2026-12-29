@@ -72,19 +72,25 @@ class FederatedStoreCatalog {
 	];
 
 	/**
+	 * Builds the install reports.
+	 *
+	 * @var StoreInstallReport
+	 */
+	private readonly StoreInstallReport $reports;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ShareableConfigCatalogueInterface $catalogue Declared types, discovery, fetch, trust and install.
 	 * @param LoggerInterface                   $logger    PSR logger, server-side detail only.
 	 * @param StoreSearchCache                  $searchCache Keeps a search answer for a minute.
-	 * @param StoreInstallReport                $reports     Builds the install reports.
 	 */
 	public function __construct(
 		private readonly ShareableConfigCatalogueInterface $catalogue,
 		private readonly LoggerInterface $logger,
 		private readonly StoreSearchCache $searchCache=new StoreSearchCache(),
-		private readonly StoreInstallReport $reports=new StoreInstallReport(),
 	) {
+		$this->reports = new StoreInstallReport();
 	}//end __construct()
 
 	/**

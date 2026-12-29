@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost\Store;
 /**
  * Builds the `{success, components}` report of a store install: refused, failed or installed.
  *
- * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-an-untrusted-publisher-is-refused
+ * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-configuration-install-must-run-through-its-owning-type
  */
 final class StoreInstallReport {
 	/**
@@ -66,7 +66,7 @@ final class StoreInstallReport {
 	 *
 	 * @return array{success: bool, components: array<int, array<string, string>>}
 	 *
-	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-an-untrusted-publisher-is-refused
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-configuration-install-must-run-through-its-owning-type
 	 */
 	public function failed(string $typeId): array {
 		return $this->failure(
@@ -86,9 +86,26 @@ final class StoreInstallReport {
 	 *
 	 * @return array{success: bool, components: array<int, array<string, string>>}
 	 *
-	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-an-untrusted-publisher-is-refused
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-a-type-that-wrote-nothing-is-not-reported-as-installed
 	 */
 	public function installed(array $result, string $typeId): array {
+		$components = $this->namedComponents(result: $result, typeId: $typeId);
+		if ($components === []) {
+			$components = [$this->unnamedComponent(result: $result, typeId: $typeId)];
+		}
+
+		return ['success' => true, 'components' => $components];
+	}//end installed()
+
+	/**
+	 * One `installed` line per entry the type's install result lists.
+	 *
+	 * @param array  $result The type's install result.
+	 * @param string $typeId The type the bundle was installed through.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function namedComponents(array $result, string $typeId): array {
 		$components = [];
 		foreach ($this->installedEntries(result: $result) as $entry) {
 			$components[] = [
@@ -98,23 +115,32 @@ final class StoreInstallReport {
 			];
 		}
 
-		// A type that lists an empty `installed` wrote nothing: say so rather than
-		// report the type itself as installed (integriq-a5, 10 Dec). A result
-		// without a readable list keeps naming the type, as its shape tells nothing.
-		if ($components === [] && ($result['installed'] ?? null) === []) {
-			$components[] = [
+		return $components;
+	}//end namedComponents()
+
+	/**
+	 * The one line of an install whose result names no component.
+	 *
+	 * A type that lists an empty `installed` wrote nothing: say so rather than
+	 * report the type itself as installed (integriq-a5, 10 Dec). A result
+	 * without a readable list keeps naming the type, as its shape tells nothing.
+	 *
+	 * @param array  $result The type's install result.
+	 * @param string $typeId The type the bundle was installed through.
+	 *
+	 * @return array<string, string>
+	 */
+	private function unnamedComponent(array $result, string $typeId): array {
+		if (($result['installed'] ?? null) === []) {
+			return [
 				'schema' => $typeId,
 				'status' => self::STATUS_NOTHING_INSTALLED,
 				'message' => 'The install ran, but the bundle wrote nothing.',
 			];
 		}
 
-		if ($components === []) {
-			$components[] = ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
-		}
-
-		return ['success' => true, 'components' => $components];
-	}//end installed()
+		return ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
+	}//end unnamedComponent()
 
 	/**
 	 * An install report of one component that did not install.
