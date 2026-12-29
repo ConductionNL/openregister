@@ -278,3 +278,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T03:10:50Z rc-1 run-end 43m reason:other: review queue emptied by siblings, no class left in opencatalogi without a unit test; the stackiq promotion waits on approved PRs the merge round merges stories:ConductionNL/opencatalogi#3895
 2026-12-29T05:29:16Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:12:01Z rc-1 end reviews 13 PRs: 12 APPROVE (humaniq#2014,#2015,#2016; filinq#3404; learniq#4057; openregister#21346,#21349,#21353,#21354,#21366; integriq#5800; launchpad#5105,#5106,#5107), 1 CHANGES (dossiq#10912: postman flow still uses retired inspection schemas)
+- 2026-12-29T06:12:01Z rc-1 run-end 43m reason:other: ran the full 45 minutes on the review queue (ladder step 2); several reviews were lost to sibling claims stories:none
