@@ -1516,3 +1516,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T13:51:43Z rn-7 end ConductionNL/integriq#5811 mapper, case link, schema, store, webhook hook and retention pushed; QUESTION on admin read, claim released
 2026-12-29T13:51:43Z rn-7 end ConductionNL/.github#1351 setup.sh starts dockerd (branch pushed); demo build blocked on proxy CA inside builds, claim kept
 - 2026-12-29T13:51:43Z rn-7 run-end 38m reason:other: time used, last story in progress with claim kept stories:ConductionNL/humaniq#2027,ConductionNL/integriq#5811,ConductionNL/.github#1351
+2026-12-29T13:41:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
