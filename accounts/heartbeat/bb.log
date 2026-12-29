@@ -2071,3 +2071,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T18:48:33Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:51:54Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:34:54Z bb-2 end reviews: learniq#4196 APPROVE, planninq#1994 APPROVE, openregister#20028 CHANGES (superseded by base), stackiq#3636 APPROVE; answered change requests on openregister#21759 and #21758; integriq#5887 review pending the API quota
