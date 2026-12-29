@@ -1528,3 +1528,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T21:54:58Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:01:00Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:20:29Z cc-4 end ConductionNL/learniq#3614 slice governance-four-eyes PR #4235; reviewed openregister#21843, #21806 (approved); closed openregister#21459
+- 2026-12-29T22:20:29Z cc-4 run-end 52m reason:other: budget of the run used, review queue emptied, one slice PR opened stories:ConductionNL/learniq#3614,ConductionNL/openregister#21459
