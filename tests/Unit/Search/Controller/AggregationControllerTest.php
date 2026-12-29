@@ -42,15 +42,17 @@ class AggregationControllerTest extends TestCase {
 
 	private AggregationRunner&MockObject $runner;
 
+	private IRequest&MockObject $request;
+
 	/**
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->runner = $this->createMock(AggregationRunner::class);
 		$validator = $this->createMock(TimeseriesRequestValidator::class);
 		$this->controller = new AggregationController(
-			$request,
+			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices($this->runner, $validator)
 		);
 	}//end setUp()
@@ -110,6 +112,31 @@ class AggregationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertArrayNotHasKey('X-OR-Cache', $response->getHeaders());
 	}//end testNoHeaderOn404()
+
+	/**
+	 * The caller's `period[from]` and `period[to]` reach the runner as the options' period.
+	 *
+	 * @spec openspec/changes/aggregation-period-binding/specs/aggregation-api/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThePeriodTheCallerPicksReachesTheRunner(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default=null): mixed => ($name === 'period') ? ['from' => '2026-01-01', 'to' => '2026-04-01'] : $default
+		);
+		$sent = null;
+		$this->runner->method('run')->willReturnCallback(
+			function ($ref, $options=null) use (&$sent): array {
+				$sent = $options;
+				return ['metric' => 'count', 'value' => 1, 'backend' => 'postgres'];
+			}
+		);
+
+		$response = $this->controller->aggregate('reg', 'sch', 'inPeriod');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['from' => '2026-01-01', 'to' => '2026-04-01'], $sent?->period);
+	}//end testThePeriodTheCallerPicksReachesTheRunner()
 
 	/**
 	 * A period bound the runner refuses is a 400 naming it, not a 404 or a 403.

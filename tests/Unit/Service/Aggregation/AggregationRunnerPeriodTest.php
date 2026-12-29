@@ -1,9 +1,7 @@
 <?php
 
 /**
- * An aggregation never shows the values of an explicit-reveal property: a
- * group-by bucket key is the value, a min or max is the value, a filter is an
- * oracle on it, and none of them records a reveal.
+ * A named aggregation binds the period a caller picks into its declared filter.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Aggregation
@@ -21,6 +19,8 @@
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
@@ -241,7 +241,7 @@ class AggregationRunnerPeriodTest extends TestCase {
 	public function testACallersPeriodNarrowsADeclaredFilter(): void {
 		$this->runWith(['from' => '2026-01-01', 'to' => '2026-04-01']);
 
-$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->cacheKeys[0]['filter']['orderDate'] ?? null);
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->cacheKeys[0]['filter']['orderDate'] ?? null);
 	}//end testACallersPeriodNarrowsADeclaredFilter()
 
 	/**
@@ -305,6 +305,7 @@ $this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->cacheKey
 		$filter = ['status' => 'open', 'orderDate' => ['gte' => '2026-01-01']];
 
 		$this->assertSame($filter, (new AggregationPeriod(bounds: []))->bind(filter: $filter));
-		$this->assertSame(['d' => ['2026-01-01T10:00:00Z']], (new AggregationPeriod(bounds: ['from' => '2026-01-01T10:00:00Z']))->bind(filter: ['d' => ['@period.from']]));
+		$period = new AggregationPeriod(bounds: ['from' => '2026-01-01T10:00:00Z']);
+		$this->assertSame(['d' => ['2026-01-01T10:00:00Z']], $period->bind(filter: ['d' => ['@period.from']]));
 	}//end testAFilterWithoutPlaceholdersIsUnchanged()
 }//end class
