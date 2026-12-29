@@ -87,6 +87,12 @@ class Offer(unittest.TestCase):
         self.assertEqual(slice_tool.pr_slices([{"number": 1, "body": "", "files": files}]), {"FooService": "PR #1"})
         self.assertEqual(slice_tool.pr_files([{"filename": "scripts/component-map.csv"}]), ["scripts/component-map.csv"])
 
+    def test_a_coverage_pr_that_only_adds_a_test_takes_its_class(self):
+        files = ["tests/Unit/Search/Service/Reporting/HtmlReportWriterTest.php", "tests/javascript/store/fooStore.spec.js",
+                 "tests/Unit/bootstrap.php"]
+        taken = slice_tool.pr_slices([{"number": 21617, "body": "Refs #21587", "files": files}])
+        self.assertEqual(taken, {"HtmlReportWriter": "PR #21617", "fooStore": "PR #21617"})
+
     def test_a_taken_class_is_never_offered(self):
         taken = {"Foo": "cx-1", "Bar": "PR #2"}
         candidates = ["lib/Service/Foo.php", "lib/Service/Bar.php", "lib/Service/Baz.php"]
