@@ -36,3 +36,5 @@
 - 2026-12-28T19:18:49Z dd-4 run-end 45m reason:other: 45 minutes used; review queue empty at each check (two reviews lost to siblings), cleanup slices worked until the end stories:ConductionNL/openregister#20360,ConductionNL/openregister#20419
 2026-12-28T19:20:07Z dd-4 note after run-end line: accepted cx-3's FIXED on ConductionNL/openregister#20872 (one anchor with underscores); every other slice PR approved; archive-path form of the tags noted on #20360
 2026-12-29T02:35:31Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:15:08Z dd-4 end ConductionNL/openregister#16986 two map-move slices up (#21259 #21264); coverage slices #21270 #21271 for #17037; APPROVE #21262 #21263; #19121 moved to in-review (waits on #20778)
+- 2026-12-29T03:15:08Z dd-4 run-end 42m reason:other: about 45 minutes used; review queue checked three times (one review lost to a sibling), cleanup slices until the end stories:ConductionNL/openregister#16986,ConductionNL/openregister#17037,ConductionNL/openregister#19121
