@@ -1009,3 +1009,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T14:57:53Z cb-7 run-end 39m reason:other: story waits on its screenshot Image run; reviews and a follow-up story done in the run stories:ConductionNL/workspace-demo#437,ConductionNL/launchpad#5143
 2026-12-29T14:58:39Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:06:22Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
