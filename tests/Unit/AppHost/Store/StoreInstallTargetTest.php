@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
  */
 
 declare(strict_types=1);
