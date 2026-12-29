@@ -226,3 +226,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T05:45:53Z ag-1 run-end 29m reason:time stories:ConductionNL/openregister#16842,ConductionNL/versioniq#1207
 2026-12-29T05:48:27Z ag-7 end ConductionNL/openregister#17163 merged main into the conditions/rows PR, replaced draft #17204 by ready #21335; 6 reviews; pipelinq#5683 closed as done; coverage slice #21354
 - 2026-12-29T05:48:27Z ag-7 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#17163,ConductionNL/pipelinq#5683,ConductionNL/openregister#17037
+2026-12-29T05:57:51Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:04:19Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
