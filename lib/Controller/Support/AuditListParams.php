@@ -26,7 +26,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Support\NameList;
 use OCP\IRequest;
 use Psr\Log\NullLogger;
@@ -59,19 +59,19 @@ final class AuditListParams {
 	/**
 	 * Reads the period bounds.
 	 *
-	 * @var DateTimeNormalizerInterface
+	 * @var DateInputParserInterface
 	 */
-	private readonly DateTimeNormalizerInterface $dates;
+	private readonly DateInputParserInterface $dates;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request The request to read.
-	 * @param DateTimeNormalizerInterface $dates   Reads the period bounds.
+	 * @param DateInputParserInterface $dates   Reads the period bounds.
 	 */
 	public function __construct(
 		IRequest $request,
-		DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 		$this->request = $request;
 		$this->dates   = $dates;

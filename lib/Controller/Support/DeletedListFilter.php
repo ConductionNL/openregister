@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -41,14 +41,14 @@ final class DeletedListFilter {
 	 *
 	 * @param DeletedControllerServices $services The deleted controller services (register and schema mappers).
 	 * @param IRequest $request The current request.
-	 * @param DateTimeNormalizerInterface $dates Reads the `deletedSince` moment.
+	 * @param DateInputParserInterface $dates Reads the `deletedSince` moment.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DeletedControllerServices $services,
 		private readonly IRequest $request,
-		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 

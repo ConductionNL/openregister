@@ -22,12 +22,13 @@ namespace OCA\OpenRegister\Service;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 
 /**
  * Turns user-supplied datetime input into a moment or a database string, with
  * null, empty and whitespace-only input read as absence rather than "now".
  */
-interface DateTimeNormalizerInterface {
+interface DateTimeNormalizerInterface extends DateInputParserInterface {
 
 	/**
 	 * MySQL/MariaDB datetime format.

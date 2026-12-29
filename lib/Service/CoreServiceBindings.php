@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
@@ -499,6 +500,7 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class,
 		ConsentAnnotationValidatorInterface::class => ConsentAnnotationValidator::class,
 		DateTimeNormalizerInterface::class => DateTimeNormalizer::class,
+		DateInputParserInterface::class => DateTimeNormalizer::class,
 		DatabaseIntrospectionServiceInterface::class => DatabaseIntrospectionService::class,
 		DbalConnectionFactoryInterface::class => DbalConnectionFactory::class,
 		DeferredEntryObjectResolverInterface::class => DeferredEntryObjectResolver::class,

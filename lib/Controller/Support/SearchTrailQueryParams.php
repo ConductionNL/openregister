@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCP\IRequest;
 use Psr\Log\NullLogger;
@@ -51,11 +51,11 @@ final class SearchTrailQueryParams {
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request The request the parameters come from.
-	 * @param DateTimeNormalizerInterface $dates   Reads the date parameters.
+	 * @param DateInputParserInterface $dates   Reads the date parameters.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 

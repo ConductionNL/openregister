@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
 use Psr\Log\NullLogger;
 
@@ -46,13 +46,13 @@ final class RuleRequestParams {
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request The request to read.
-	 * @param DateTimeNormalizerInterface $dates   Reads the period bounds.
+	 * @param DateInputParserInterface $dates   Reads the period bounds.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 		$this->request = $request;
 

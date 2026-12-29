@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -53,13 +53,13 @@ final class ExportRunFilters {
 	 * Bundle the request.
 	 *
 	 * @param IRequest                    $request The request.
-	 * @param DateTimeNormalizerInterface $dates   Parses the period bounds.
+	 * @param DateInputParserInterface $dates   Parses the period bounds.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly DateTimeNormalizerInterface $dates,
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 

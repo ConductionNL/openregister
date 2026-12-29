@@ -46,7 +46,7 @@ use OCA\OpenRegister\Controller\Support\ApiCallersControllerServices;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -140,9 +140,9 @@ class ApiCallersController extends Controller {
 	/**
 	 * Parses the period bounds.
 	 *
-	 * @var DateTimeNormalizerInterface
+	 * @var DateInputParserInterface
 	 */
-	private readonly DateTimeNormalizerInterface $dates;
+	private readonly DateInputParserInterface $dates;
 
 	/**
 	 * Constructor.

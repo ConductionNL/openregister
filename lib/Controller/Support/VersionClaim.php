@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
 use Psr\Log\NullLogger;
 
@@ -39,7 +39,7 @@ final class VersionClaim {
 	 * Hold the request.
 	 *
 	 * @param IRequest                    $request The request carrying the claim.
-	 * @param DateTimeNormalizerInterface $dates   Reads an instant from the header.
+	 * @param DateInputParserInterface $dates   Reads an instant from the header.
 	 *
 	 * @return void
 	 *
@@ -47,7 +47,7 @@ final class VersionClaim {
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 

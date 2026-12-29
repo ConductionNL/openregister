@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunViewer;
@@ -57,14 +57,14 @@ class ExportRunsController extends Controller {
 	 * @param ExportRunRecorder $runs         The export runs.
 	 * @param IUserSession      $userSession  Resolves the caller.
 	 * @param ExportRightService $rights      Decides whether the caller sees every run.
-	 * @param DateTimeNormalizerInterface $dates Parses the period bounds.
+	 * @param DateInputParserInterface $dates Parses the period bounds.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
-		private readonly DateTimeNormalizerInterface $dates,
+		private readonly DateInputParserInterface $dates,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()

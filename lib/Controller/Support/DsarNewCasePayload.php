@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 
 /**
@@ -34,12 +34,12 @@ final class DsarNewCasePayload {
 	/**
 	 * Constructor.
 	 *
-	 * @param DateTimeNormalizerInterface $dates Parses the request's received date.
+	 * @param DateInputParserInterface $dates Parses the request's received date.
 	 *
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
 	public function __construct(
-		private readonly DateTimeNormalizerInterface $dates,
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
@@ -44,7 +44,7 @@ final class ConflictTrail {
 	 *
 	 * @param AuditTrailMapperInterface $auditTrail The trail.
 	 * @param LoggerInterface           $logger     The logger.
-	 * @param DateTimeNormalizerInterface $dates    Reads the version the caller read.
+	 * @param DateInputParserInterface $dates    Reads the version the caller read.
 	 *
 	 * @return void
 	 *
@@ -53,7 +53,7 @@ final class ConflictTrail {
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrail,
 		private readonly LoggerInterface $logger,
-		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 

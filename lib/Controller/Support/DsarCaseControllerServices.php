@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IUserSession;
 
 /**
@@ -38,7 +38,7 @@ final class DsarCaseControllerServices {
 	 * @param DsarCaseDisclosure          $disclosure  The disclosure bundle.
 	 * @param DsarCaseRegistries          $registries  The registries bundle.
 	 * @param IUserSession                $userSession The current user's session.
-	 * @param DateTimeNormalizerInterface $dates       Parses the request's received date.
+	 * @param DateInputParserInterface $dates       Parses the request's received date.
 	 *
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
@@ -47,7 +47,7 @@ final class DsarCaseControllerServices {
 		public readonly DsarCaseDisclosure $disclosure,
 		public readonly DsarCaseRegistries $registries,
 		public readonly IUserSession $userSession,
-		public readonly DateTimeNormalizerInterface $dates,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

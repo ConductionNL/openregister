@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
 use Psr\Log\NullLogger;
 
@@ -38,13 +38,13 @@ final class GdprRequestParams {
 	 * Wrap the request.
 	 *
 	 * @param IRequest                    $request The active request.
-	 * @param DateTimeNormalizerInterface $dates   Reads the date parameters.
+	 * @param DateInputParserInterface $dates   Reads the date parameters.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
