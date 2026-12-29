@@ -27,9 +27,9 @@ namespace OCA\OpenRegister\Service\Sparql\Planner;
 use OCA\OpenRegister\Db\MagicMapper\PredicateMap;
 
 /**
- * The triples of a basic graph pattern grouped by subject: one group is one row of one schema.
- * `rdf:type` triples become the group's types; an unbound predicate, a property path and a
- * variable type answer `unsupported_feature` until the unpivot scan (X4) lands.
+ * The triples of a basic graph pattern grouped by subject. `rdf:type` triples become the group's
+ * types; an unbound predicate, a property path and a variable type answer `unsupported_feature`
+ * until the unpivot scan (X4) lands.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Sparql\Planner
@@ -40,12 +40,13 @@ use OCA\OpenRegister\Db\MagicMapper\PredicateMap;
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-F.1
  */
 final class SubjectGroups {
+
 	/**
 	 * The triples grouped by subject, in first-seen order.
 	 *
 	 * @param list<list<array<string,mixed>>> $triples The triples.
 	 *
-	 * @return array<string, array<string,mixed>>
+	 * @return list<SubjectGroup>
 	 *
 	 * @throws SparqlPlanningException For a predicate the engine cannot resolve yet.
 	 *
@@ -54,28 +55,12 @@ final class SubjectGroups {
 	public function of(array $triples): array {
 		$groups = [];
 		foreach ($triples as [$subject, $predicate, $object]) {
-			$key = $this->key(term: $subject);
-			$groups[$key] ??= ['subject' => $subject, 'types' => [], 'triples' => []];
-			if (($predicate['type'] ?? '') !== 'iri') {
-				throw new SparqlPlanningException(
-					errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE,
-					detail: 'an unbound predicate or a property path'
-				);
-			}
-
-			if ($predicate['value'] === PredicateMap::RDF_TYPE) {
-				if (($object['type'] ?? '') !== 'iri') {
-					throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE, detail: 'a variable rdf:type');
-				}
-
-				$groups[$key]['types'][] = (string) $object['value'];
-				continue;
-			}
-
-			$groups[$key]['triples'][] = [$predicate, $object];
+			$key            = $this->key(term: $subject);
+			$groups[$key] ??= new SubjectGroup(subject: $subject, prefix: 'g'.count($groups));
+			$this->place(group: $groups[$key], pair: [$predicate, $object]);
 		}
 
-		return $groups;
+		return array_values($groups);
 	}//end of()
 
 	/**
@@ -94,10 +79,35 @@ final class SubjectGroups {
 			'var' => '?'.$term['value'],
 			'bnode' => '_:'.$term['value'],
 			'iri' => '<'.$term['value'].'>',
-			default => throw new SparqlPlanningException(
-				errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE,
-				detail: 'a literal subject'
-			),
+			default => throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE, detail: 'a literal subject'),
 		};
 	}//end key()
+
+	/**
+	 * Put one predicate and object into its group, as a type or as a triple.
+	 *
+	 * @param SubjectGroup                                        $group The group.
+	 * @param array{0: array<string,mixed>, 1: array<string,mixed>} $pair  The predicate and object.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlPlanningException For an unbound predicate, a path or a variable type.
+	 */
+	private function place(SubjectGroup $group, array $pair): void {
+		[$predicate, $object] = $pair;
+		if (($predicate['type'] ?? '') !== 'iri') {
+			throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE, detail: 'an unbound predicate or a property path');
+		}
+
+		if ($predicate['value'] !== PredicateMap::RDF_TYPE) {
+			$group->triples[] = [$predicate, $object];
+			return;
+		}
+
+		if (($object['type'] ?? '') !== 'iri') {
+			throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE, detail: 'a variable rdf:type');
+		}
+
+		$group->types[] = (string) $object['value'];
+	}//end place()
 }//end class

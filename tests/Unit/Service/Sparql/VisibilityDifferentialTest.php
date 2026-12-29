@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper\PredicateMap;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
 use OCA\OpenRegister\Service\Sparql\Parser\QueryParser;
+use OCA\OpenRegister\Service\Sparql\Planner\PlannerDataset;
 use OCA\OpenRegister\Service\Sparql\Planner\PlannerSchema;
 use OCA\OpenRegister\Service\Sparql\Planner\SparqlPlanner;
 use OCA\OpenRegister\Service\Sparql\SchemaRef;
@@ -116,7 +117,7 @@ final class VisibilityDifferentialTest extends TestCase {
 		$urls->method('linkToRouteAbsolute')->willReturn('https://or.example/api/objects/m/m/m');
 		$planned  = (new SparqlPlanner(iris: new IriResolver(urlGenerator: $urls)))->plan(
 			query: (new QueryParser())->parse(text: 'PREFIX ex: <http://ex/> '.$query),
-			schemas: $schemas
+			dataset: new PlannerDataset(schemas: $schemas)
 		);
 		$composer = new PlanComposer(
 			compileScan: static fn (Scan $scan): ?CompiledScan => new CompiledScan(
@@ -195,21 +196,27 @@ final class VisibilityDifferentialTest extends TestCase {
 	}//end testAJoinOnlyPairsRowsThePrincipalMayRead()
 
 	/**
-	 * A bound predicate without a type runs over every schema that maps it, and a FILTER on its
-	 * variable applies to the union; each side keeps its own row rule.
+	 * A bound predicate without a type runs over every schema that maps it, each to its own column
+	 * (`naam`, `titel`, `label`); the union's output is named after the first schema's column, and a
+	 * FILTER on its variable applies to the whole union. Each side keeps its own row rule.
 	 *
 	 * @return void
 	 */
 	public function testABoundPredicateUnionRunsOverEverySchemaThatMapsIt(): void {
 		$pdo     = new PDO('sqlite::memory:');
 		$schemas = [];
-		foreach (['a_x' => ['1', 'n1', 'jan'], 'b_y' => ['2', 'n2', 'jan'], 'c_z' => ['3', 'n3', 'els']] as $table => $row) {
-			$pdo->exec('CREATE TABLE '.$table.' (_uuid TEXT, naam TEXT, readers TEXT)');
+		$tables  = [
+			'a_x' => ['naam', ['1', 'n1', 'jan']],
+			'b_y' => ['titel', ['2', 'n2', 'jan']],
+			'c_z' => ['label', ['3', 'n3', 'els']],
+		];
+		foreach ($tables as $table => [$column, $row]) {
+			$pdo->exec('CREATE TABLE '.$table.' (_uuid TEXT, '.$column.' TEXT, readers TEXT)');
 			$pdo->prepare('INSERT INTO '.$table.' VALUES (?, ?, ?)')->execute($row);
 			[$register, $schema] = explode('_', $table);
 			$schemas[]           = new PlannerSchema(
 				table: new SchemaRef(register: $register, schema: $schema),
-				predicates: new PredicateMap(typeIri: 'http://ex/'.$schema, columns: ['http://ex/naam' => 'naam'])
+				predicates: new PredicateMap(typeIri: 'http://ex/'.$schema, columns: ['http://ex/naam' => $column])
 			);
 		}
 
@@ -217,8 +224,20 @@ final class VisibilityDifferentialTest extends TestCase {
 		$some = $this->planAndRun(pdo: $pdo, query: 'SELECT ?s ?n WHERE { ?s ex:naam ?n FILTER(?n != "n2") }', principal: 'jan', schemas: $schemas);
 
 		$this->assertSame(['n1', 'n2'], self::sorted(values: array_column($all, 'naam')));
+		$this->assertSame(['1', '2'], self::sorted(values: array_column($all, '_uuid')));
 		$this->assertSame(['n1'], self::sorted(values: array_column($some, 'naam')));
 	}//end testABoundPredicateUnionRunsOverEverySchemaThatMapsIt()
+
+	/**
+	 * A SELECT of only unbound variables returns one solution per matching row.
+	 *
+	 * @return void
+	 */
+	public function testSelectingAnUnboundVariableKeepsOneRowPerSolution(): void {
+		$rows = $this->sparql(pdo: self::database(), query: 'SELECT ?z WHERE { ?s a ex:Pand }', principal: 'jan');
+
+		$this->assertCount(2, $rows);
+	}//end testSelectingAnUnboundVariableKeepsOneRowPerSolution()
 
 	/**
 	 * A FILTER comparison runs as a condition on its column.

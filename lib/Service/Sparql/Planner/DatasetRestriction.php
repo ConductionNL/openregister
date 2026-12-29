@@ -30,7 +30,9 @@ use OCA\OpenRegister\Service\Sparql\IriResolver;
  * Restricts the caller's schemas to the dataset a query names (REQ-SPQ-006): `FROM` register IRIs
  * (and `default-graph-uri`, which the protocol passes the same way) keep only their registers, a
  * register-scoped route keeps only its own, and a `FROM` of another register on that route, or an
- * IRI that names no queryable register, is refused as `unknown_graph`.
+ * IRI that names no queryable register, is refused as `unknown_graph`. `FROM NAMED` only matters
+ * to GRAPH (task F.3), and with it the default graph is empty, so it answers `unsupported_feature`
+ * until GRAPH lands rather than reading every register.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Sparql\Planner
@@ -55,42 +57,63 @@ final class DatasetRestriction {
 	/**
 	 * The schemas of the dataset.
 	 *
-	 * @param list<PlannerSchema>                                     $schemas       The schemas the caller may read.
-	 * @param array{default?: list<string>, named?: list<string>} $dataset       The parsed FROM and FROM NAMED IRIs.
-	 * @param string|null                                             $routeRegister The register of a register-scoped route.
+	 * @param PlannerDataset $dataset The caller's dataset.
+	 * @param array          $from    The parsed FROM (`default`) and FROM NAMED (`named`) IRIs.
 	 *
 	 * @return list<PlannerSchema>
 	 *
-	 * @throws SparqlPlanningException When a FROM IRI names no queryable register or another register than the route.
+	 * @throws SparqlPlanningException For FROM NAMED, or a FROM IRI that names no allowed register.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-F.1
 	 */
-	public function restrict(array $schemas, array $dataset, ?string $routeRegister=null): array {
-		$known    = array_map(static fn (PlannerSchema $schema): string => $schema->table->register, $schemas);
-		$wanted   = [];
-		foreach (($dataset['default'] ?? []) as $iri) {
-			$register = $this->iris->resolveRegister(iri: $iri);
-			if ($register === null || in_array($register, $known, true) === false) {
-				throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNKNOWN_GRAPH, detail: $iri);
-			}
-
-			if ($routeRegister !== null && $register !== $routeRegister) {
-				throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNKNOWN_GRAPH, detail: $iri);
-			}
-
-			$wanted[] = $register;
+	public function restrict(PlannerDataset $dataset, array $from): array {
+		if (($from['named'] ?? []) !== []) {
+			throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE, detail: 'FROM NAMED before GRAPH');
 		}
 
-		if ($wanted === [] && $routeRegister !== null) {
-			$wanted[] = $routeRegister;
-		}
-
+		$wanted = $this->wanted(dataset: $dataset, iris: ($from['default'] ?? []));
 		if ($wanted === []) {
-			return array_values($schemas);
+			return array_values($dataset->schemas);
 		}
 
 		return array_values(
-			array_filter($schemas, static fn (PlannerSchema $schema): bool => in_array($schema->table->register, $wanted, true))
+			array_filter($dataset->schemas, static fn (PlannerSchema $schema): bool => in_array($schema->table->register, $wanted, true))
 		);
 	}//end restrict()
+
+	/**
+	 * The registers the query keeps: its FROM registers, else the route's, else none (all).
+	 *
+	 * @param PlannerDataset $dataset The caller's dataset.
+	 * @param list<string>   $iris    The FROM IRIs.
+	 *
+	 * @return list<string>
+	 */
+	private function wanted(PlannerDataset $dataset, array $iris): array {
+		$wanted = array_map(fn (string $iri): string => $this->registerOf(iri: $iri, dataset: $dataset), $iris);
+		if ($wanted === [] && $dataset->routeRegister !== null) {
+			return [$dataset->routeRegister];
+		}
+
+		return $wanted;
+	}//end wanted()
+
+	/**
+	 * The register a FROM IRI names, refused unless the dataset allows it.
+	 *
+	 * @param string         $iri     The IRI.
+	 * @param PlannerDataset $dataset The caller's dataset.
+	 *
+	 * @return string
+	 *
+	 * @throws SparqlPlanningException When it names no allowed register.
+	 */
+	private function registerOf(string $iri, PlannerDataset $dataset): string {
+		$register = $this->iris->resolveRegister(iri: $iri);
+		if ($register === null || $dataset->allows(register: $register) === false) {
+			throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNKNOWN_GRAPH, detail: $iri);
+		}
+
+		return $register;
+	}//end registerOf()
 }//end class

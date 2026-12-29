@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\MagicMapper\PredicateMap;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
 use OCA\OpenRegister\Service\Sparql\Parser\QueryParser;
 use OCA\OpenRegister\Service\Sparql\Planner\PlannedQuery;
+use OCA\OpenRegister\Service\Sparql\Planner\PlannerDataset;
 use OCA\OpenRegister\Service\Sparql\Planner\PlannerSchema;
 use OCA\OpenRegister\Service\Sparql\Planner\SparqlPlanner;
 use OCA\OpenRegister\Service\Sparql\Planner\SparqlPlanningException;
@@ -47,6 +48,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Sparql\Planner\DatasetRestriction
  * @covers \OCA\OpenRegister\Service\Sparql\Planner\FilterConditions
  * @covers \OCA\OpenRegister\Service\Sparql\Planner\PatternPlan
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\PatternJoins
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\PatternFilters
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\SubjectGroups
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\SubjectGroup
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\ScanCandidate
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\ScanPlanner
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\PlannerDataset
+ * @covers \OCA\OpenRegister\Service\Sparql\Planner\PatternBindings
  * @covers \OCA\OpenRegister\Service\Sparql\Planner\PlannedQuery
  * @covers \OCA\OpenRegister\Service\Sparql\Planner\SparqlPlanningException
  */
@@ -118,7 +127,10 @@ final class SparqlPlannerTest extends TestCase {
 	private function plan(string $query, bool $salaris=false, ?string $route=null): PlannedQuery {
 		$parsed = (new QueryParser())->parse(text: self::PREFIX.$query);
 
-		return (new SparqlPlanner(iris: $this->iris()))->plan(query: $parsed, schemas: self::schemas(salaris: $salaris), routeRegister: $route);
+		return (new SparqlPlanner(iris: $this->iris()))->plan(
+			query: $parsed,
+			dataset: new PlannerDataset(schemas: self::schemas(salaris: $salaris), routeRegister: $route)
+		);
 	}//end plan()
 
 	/**
@@ -306,6 +318,43 @@ final class SparqlPlannerTest extends TestCase {
 		$unbound = $this->plan(query: 'SELECT ?s WHERE { ?s a ex:Pand FILTER(?nergens > 1) }');
 		$this->assertTrue($unbound->isEmpty());
 	}//end testFilterComparisonsMirrorAndUnboundVariablesMatchNothing()
+
+	/**
+	 * FROM NAMED leaves the default graph empty, which only GRAPH can use, so it is refused until GRAPH lands.
+	 *
+	 * @return void
+	 */
+	public function testFromNamedIsUnsupportedUntilGraph(): void {
+		$this->expectException(SparqlPlanningException::class);
+		$this->expectExceptionMessage('unsupported_feature: FROM NAMED');
+		$this->plan(query: 'SELECT ?s FROM NAMED <'.self::BASE.'/api/ld/bag> WHERE { ?s ex:naam ?n }');
+	}//end testFromNamedIsUnsupportedUntilGraph()
+
+	/**
+	 * A SELECT list naming no bound variable keeps the pattern's rows unprojected, with no bindings,
+	 * rather than an empty projection.
+	 *
+	 * @return void
+	 */
+	public function testSelectingOnlyUnboundVariablesKeepsTheRowsWithoutBindings(): void {
+		$planned = $this->plan(query: 'SELECT ?z WHERE { ?s a ex:Pand }');
+
+		$this->assertFalse($planned->isEmpty());
+		$this->assertSame([], $planned->variables);
+		$this->assertInstanceOf(Scan::class, $planned->plan->root);
+	}//end testSelectingOnlyUnboundVariablesKeepsTheRowsWithoutBindings()
+
+	/**
+	 * A SELECT list keeps its own order, whatever order the pattern binds in.
+	 *
+	 * @return void
+	 */
+	public function testTheProjectionFollowsTheSelectOrder(): void {
+		$planned = $this->plan(query: 'SELECT ?b ?s WHERE { ?s a ex:Pand ; ex:bouwjaar ?b }');
+
+		$this->assertSame(['b', 's'], array_keys($planned->variables));
+		$this->assertSame(['g0s0.bouwjaar', 'g0s0._uuid'], array_map(static fn ($ref): string => $ref->name(), $planned->plan->root->columns));
+	}//end testTheProjectionFollowsTheSelectOrder()
 
 	/**
 	 * What the engine cannot run yet is `unsupported_feature`, never a silent wrong answer.

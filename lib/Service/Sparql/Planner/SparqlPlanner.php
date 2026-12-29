@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sparql\Planner;
 
+use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
@@ -65,13 +65,6 @@ final class SparqlPlanner {
 	private readonly BgpPlanner $patterns;
 
 	/**
-	 * Turns FILTER comparisons into conditions.
-	 *
-	 * @var FilterConditions
-	 */
-	private readonly FilterConditions $filters;
-
-	/**
 	 * Create the planner.
 	 *
 	 * @param IriResolver $iris Turns register and thing IRIs into slugs and rows.
@@ -79,15 +72,13 @@ final class SparqlPlanner {
 	public function __construct(IriResolver $iris) {
 		$this->dataset  = new DatasetRestriction(iris: $iris);
 		$this->patterns = new BgpPlanner(iris: $iris);
-		$this->filters  = new FilterConditions();
 	}//end __construct()
 
 	/**
 	 * Plan a parsed query for the caller.
 	 *
-	 * @param array<string,mixed> $query         The parsed query (`form`, `dataset`, `algebra`).
-	 * @param list<PlannerSchema> $schemas       The schemas the caller may read, with the caller's predicate maps.
-	 * @param string|null         $routeRegister The register of a register-scoped route.
+	 * @param array<string,mixed> $query   The parsed query (`form`, `dataset`, `algebra`).
+	 * @param PlannerDataset      $dataset The schemas the caller may read and the route register.
 	 *
 	 * @return PlannedQuery
 	 *
@@ -95,8 +86,8 @@ final class SparqlPlanner {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-F.1
 	 */
-	public function plan(array $query, array $schemas, ?string $routeRegister=null): PlannedQuery {
-		$schemas = $this->dataset->restrict(schemas: $schemas, dataset: ($query['dataset'] ?? []), routeRegister: $routeRegister);
+	public function plan(array $query, PlannerDataset $dataset): PlannedQuery {
+		$schemas = $this->dataset->restrict(dataset: $dataset, from: ($query['dataset'] ?? []));
 
 		return $this->node(algebra: $query['algebra'], schemas: $schemas);
 	}//end plan()
@@ -114,7 +105,7 @@ final class SparqlPlanner {
 	private function node(array $algebra, array $schemas): PlannedQuery {
 		return match ($algebra['op'] ?? '') {
 			'project' => $this->projected(algebra: $algebra, schemas: $schemas),
-			'distinct' => self::wrapped(planned: $this->node(algebra: $algebra['pattern'], schemas: $schemas), distinct: true),
+			'distinct' => self::distinct(planned: $this->node(algebra: $algebra['pattern'], schemas: $schemas)),
 			'reduced' => $this->node(algebra: $algebra['pattern'], schemas: $schemas),
 			'filter', 'bgp' => $this->pattern(algebra: $algebra, schemas: $schemas),
 			default => throw new SparqlPlanningException(
@@ -133,6 +124,30 @@ final class SparqlPlanner {
 	 * @return PlannedQuery
 	 */
 	private function pattern(array $algebra, array $schemas): PlannedQuery {
+		[$filters, $bgp] = self::unwrapped(algebra: $algebra);
+		$planned         = $this->patterns->plan(triples: $bgp['triples'], schemas: $schemas);
+		if ($planned === null) {
+			return new PlannedQuery(plan: null);
+		}
+
+		$root = (new PatternFilters(planned: $planned))->root(filters: $filters);
+		if ($root === null) {
+			return new PlannedQuery(plan: null);
+		}
+
+		return new PlannedQuery(plan: new MagicQueryPlan(root: $root), variables: self::named(variables: $planned->bindings->variables()));
+	}//end pattern()
+
+	/**
+	 * The filters over a basic graph pattern, and the pattern itself.
+	 *
+	 * @param array<string,mixed> $algebra The `bgp` or `filter` node.
+	 *
+	 * @return array{0: list<array<string,mixed>>, 1: array<string,mixed>}
+	 *
+	 * @throws SparqlPlanningException For a filter over anything but a basic graph pattern.
+	 */
+	private static function unwrapped(array $algebra): array {
 		$filters = [];
 		while ($algebra['op'] === 'filter') {
 			$filters[] = $algebra['expr'];
@@ -146,31 +161,15 @@ final class SparqlPlanner {
 			);
 		}
 
-		$planned = $this->patterns->plan(triples: $algebra['triples'], schemas: $schemas);
-		if ($planned === null) {
-			return new PlannedQuery(plan: null);
-		}
-
-		$conditions = $planned->conditions;
-		foreach ($filters as $filter) {
-			$conditions = $this->filters->add(expression: $filter, variables: $planned->variables, conditions: $conditions);
-			if ($conditions === null) {
-				return new PlannedQuery(plan: null);
-			}
-		}
-
-		$root = $planned->root;
-		if ($conditions !== []) {
-			$root = new Filter(input: $root, condition: $conditions);
-		}
-
-		return new PlannedQuery(plan: new MagicQueryPlan(root: $root), variables: self::named(variables: $planned->variables));
-	}//end pattern()
+		return [$filters, $algebra];
+	}//end unwrapped()
 
 	/**
 	 * A projection to the selected variables.
 	 *
-	 * SELECT * (no variable list) keeps every named variable.
+	 * SELECT * (no variable list) keeps every named variable. A list that names no variable the
+	 * pattern binds keeps the rows with no bindings, unprojected: each solution leaves those
+	 * variables unbound, and the number of solutions stays the pattern's.
 	 *
 	 * @param array<string,mixed> $algebra The `project` node.
 	 * @param list<PlannerSchema> $schemas The dataset.
@@ -183,42 +182,56 @@ final class SparqlPlanner {
 			return $planned;
 		}
 
+		$kept = self::kept(variables: $planned->variables, selected: $algebra['vars']);
+		if ($planned->plan === null || $kept === []) {
+			return new PlannedQuery(plan: $planned->plan, variables: $kept);
+		}
+
+		$root = new Project(input: $planned->plan->root, columns: array_values($kept));
+
+		return new PlannedQuery(plan: new MagicQueryPlan(root: $root), variables: $kept);
+	}//end projected()
+
+	/**
+	 * The selected variables the pattern binds, in SELECT order.
+	 *
+	 * @param array<string, ColumnRef> $variables Variable name to column.
+	 * @param list<string>             $selected  The SELECT list.
+	 *
+	 * @return array<string, ColumnRef>
+	 */
+	private static function kept(array $variables, array $selected): array {
 		$kept = [];
-		foreach ($algebra['vars'] as $var) {
-			if (isset($planned->variables[(string) $var]) === true) {
-				$kept[(string) $var] = $planned->variables[(string) $var];
+		foreach ($selected as $name) {
+			if (isset($variables[(string) $name]) === true) {
+				$kept[(string) $name] = $variables[(string) $name];
 			}
 		}
 
-		if ($planned->plan === null) {
-			return new PlannedQuery(plan: null, variables: $kept);
-		}
-
-		return new PlannedQuery(plan: new MagicQueryPlan(root: new Project(input: $planned->plan->root, columns: array_values($kept))), variables: $kept);
-	}//end projected()
+		return $kept;
+	}//end kept()
 
 	/**
 	 * A planned query under DISTINCT.
 	 *
-	 * @param PlannedQuery $planned  The query.
-	 * @param bool         $distinct Whether to wrap it.
+	 * @param PlannedQuery $planned The query.
 	 *
 	 * @return PlannedQuery
 	 */
-	private static function wrapped(PlannedQuery $planned, bool $distinct): PlannedQuery {
-		if ($planned->plan === null || $distinct === false) {
+	private static function distinct(PlannedQuery $planned): PlannedQuery {
+		if ($planned->plan === null) {
 			return $planned;
 		}
 
 		return new PlannedQuery(plan: new MagicQueryPlan(root: new Distinct(input: $planned->plan->root)), variables: $planned->variables);
-	}//end wrapped()
+	}//end distinct()
 
 	/**
 	 * The named variables, without their `?`; blank nodes are not visible in results.
 	 *
-	 * @param array<string, \OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef> $variables Term key to column.
+	 * @param array<string, ColumnRef> $variables Term key to column.
 	 *
-	 * @return array<string, \OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef>
+	 * @return array<string, ColumnRef>
 	 */
 	private static function named(array $variables): array {
 		$named = [];

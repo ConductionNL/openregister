@@ -3,7 +3,7 @@
 /**
  * OpenRegister PatternPlan
  *
- * A planned pattern: its plan node, its variables and its filters.
+ * A planned pattern: its plan node and its bindings.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,13 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sparql\Planner;
 
-use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 
 /**
- * A planned pattern while the planner composes it: the plan node, the column each variable reads
- * (keyed `?name` or `_:label`), and the filter conditions on scan columns (`alias.column` to a
- * value or an operator map, as `Filter` takes them) still to be placed above the joins.
+ * A planned pattern while the planner composes it: the plan node, and the bindings (variables and
+ * the filter conditions still to be placed above the joins).
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Sparql\Planner
@@ -45,14 +43,12 @@ final class PatternPlan {
 	/**
 	 * Create the planned pattern.
 	 *
-	 * @param PlanNode                 $root       The plan node.
-	 * @param array<string, ColumnRef> $variables  Term key to its column.
-	 * @param array<string, mixed>     $conditions Filter conditions on scan columns.
+	 * @param PlanNode        $root     The plan node.
+	 * @param PatternBindings $bindings Its variables and conditions.
 	 */
 	public function __construct(
 		public readonly PlanNode $root,
-		public readonly array $variables=[],
-		public readonly array $conditions=[],
+		public readonly PatternBindings $bindings=new PatternBindings(),
 	) {
 	}//end __construct()
 }//end class
