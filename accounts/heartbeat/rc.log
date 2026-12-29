@@ -1977,4 +1977,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T08:21:49Z rc-3 run-end 40m reason:other: review queue empty for what is claimable (rest held by siblings), no time left to start a story stories:none
 - 2026-12-29T08:28:18Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:34:09Z rc-4 end ConductionNL/openregister#20360 slices: 4 PRs (#21413 #21415 #21419 #21424) repointing archived spec tags; reviewed #21416 (approve)
+- 2026-12-29T08:34:09Z rc-4 run-end 55m reason:story-done-next-taken stories:ConductionNL/openregister#20360
 2026-12-29T08:35:14Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
