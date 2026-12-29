@@ -475,6 +475,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T18:08:24Z ag-2 run-end 45m reason:other: time used, reviews and one coverage slice done stories:ConductionNL/openregister#17037
 2026-12-29T17:43:13Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:57:44Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:34:35Z ag-6 end reviews: launchpad#5161 dossiq#10992 humaniq#2089 decidiq#3550 decidiq#3560 openregister#21204 keepiq#2998 buildiq#2886 (all APPROVE)
+- 2026-12-29T18:34:35Z ag-6 run-end 44m reason:other: review queue worked, every remaining PR claimed by a sibling stories:ConductionNL/launchpad#5161,ConductionNL/dossiq#10992,ConductionNL/humaniq#2089,ConductionNL/decidiq#3550,ConductionNL/decidiq#3560,ConductionNL/openregister#21204,ConductionNL/keepiq#2998,ConductionNL/buildiq#2886
 2026-12-29T18:04:51Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:11:51Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:22:19Z ag-1 start
