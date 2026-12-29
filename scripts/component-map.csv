@@ -353,6 +353,7 @@ Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrat
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/HeldGrantApplier.php,74,Controller,Compliance,Compliance/Controller/Support/HeldGrantApplier.php,0,,Compliance
+Controller/Support/HeldGrantChangeLog.php,,Controller,,,,,Compliance
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
@@ -4407,6 +4408,7 @@ Service/Form/PublicFormDefinition.php,,Service,,,,,Processes
 Service/Gdpr/,,Service,,,,,Compliance
 Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,249,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,0,,Compliance
 Service/Gdpr/Subject/SubjectTextMatch.php,20,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectTextMatch.php,0,,Compliance
+Service/Gdpr/Subject/SubjectReadScope.php,8,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectReadScope.php,0,,Compliance
 Service/Geo/,,Service,,,,,Core
 Service/GraphQL/,,Service,,,,,Core
 Service/Handoff/,,Service,,,,,Integrations
@@ -5951,6 +5953,7 @@ BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/AutoTransitionActorCheck.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowRunRetentionStores.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowRunRetentionServices.php,,BackgroundJob,,,,,Processes

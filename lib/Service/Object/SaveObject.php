@@ -2364,7 +2364,8 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$healed = [];
-		$this->healNestedSaveTable(target: new NestedHealTarget(register: $call->register, schema: $call->schema), healed: $healed);
+		$target = new NestedHealTarget(table: new RegisterSchema(register: $call->register, schema: $call->schema));
+		$this->healNestedSaveTable(target: $target, healed: $healed);
 	}//end healNestedSaveTables()
 
 	/**
