@@ -34,6 +34,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadLog;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -132,7 +133,7 @@ class ReportReadLogTest extends TestCase {
 		$query->method('data')->willReturn(['groups' => []]);
 		$render = $this->createMock(ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
-		return new ReportTemplateGenerator($query, $render, trail: new ReportAuditTrailUse(reads: $log));
+		return new ReportTemplateGenerator(new ReportRowSections($query), $render, trail: new ReportAuditTrailUse(reads: $log));
 	}//end generator()
 
 	public function testReadsAreLoggedPerCountedObjectNamingTheTemplate(): void {
@@ -215,7 +216,7 @@ class ReportReadLogTest extends TestCase {
 		$query->expects($this->never())->method('data');
 		$rows  = $this->createMock(ReportRowReader::class);
 		$rows->expects($this->never())->method('entities');
-		$generator = new ReportTemplateGenerator($query, $this->createMock(ReportRenderService::class), trail: new ReportAuditTrailUse(reads: new ReportReadLog($rows, $this->recorder())));
+		$generator = new ReportTemplateGenerator(new ReportRowSections($query), $this->createMock(ReportRenderService::class), trail: new ReportAuditTrailUse(reads: new ReportReadLog($rows, $this->recorder())));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('`logReads` MUST be true or false');
@@ -237,7 +238,7 @@ class ReportReadLogTest extends TestCase {
 		$render = $this->createMock(ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
 		$generator = new ReportTemplateGenerator(
-			$this->createMock(ReportSectionQuery::class),
+			new ReportRowSections($this->createMock(ReportSectionQuery::class)),
 			$render,
 			trail: new ReportAuditTrailUse(counts: $trail, reads: new ReportReadLog($rows, $this->recorder()))
 		);
