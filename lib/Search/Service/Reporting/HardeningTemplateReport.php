@@ -1,0 +1,68 @@
+<?php
+
+/**
+ * The hardening route's answer, from the stored hardening-report template.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/changes/hardening-report-engine-template/specs/instance-hardening/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
+
+/**
+ * Loads the `hardening-report` template object and answers the route from it.
+ *
+ * @spec openspec/changes/hardening-report-engine-template/specs/instance-hardening/spec.md
+ */
+class HardeningTemplateReport {
+
+	/**
+	 * The slug of the seeded template the route reads.
+	 */
+	public const TEMPLATE_SLUG = 'hardening-report';
+
+	/**
+	 * Bundle the template finder and the answer builder.
+	 *
+	 * @param MagicObjectFinderInterface $objects Finds the template object by its slug.
+	 * @param HardeningReportAnswer      $answer  Builds the route's answer from the template.
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/instance-hardening/spec.md
+	 */
+	public function __construct(
+		private readonly MagicObjectFinderInterface $objects,
+		private readonly HardeningReportAnswer $answer,
+	) {
+	}//end __construct()
+
+	/**
+	 * The route's answer: `{generated, meetsAllFloors, failing, controls, observed}`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws DoesNotExistException When the hardening-report template is not installed.
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/instance-hardening/spec.md
+	 */
+	public function report(): array {
+		$template = $this->objects->find(self::TEMPLATE_SLUG)->getObject();
+
+		return $this->answer->answer(template: $template);
+	}//end report()
+}//end class

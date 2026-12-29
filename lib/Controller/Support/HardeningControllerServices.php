@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
@@ -50,6 +51,7 @@ final class HardeningControllerServices {
 	 * @param HardeningSettingsServiceInterface $settingsService Applies a change, or refuses it.
 	 * @param HardeningFloorsInterface $policy Reads the floors in force.
 	 * @param ElevationServiceInterface $elevation Guards the administration writes with a fresh sign-in.
+	 * @param HardeningTemplateReport $templateReport Answers the report route from the hardening-report template.
 	 *
 	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
@@ -58,6 +60,7 @@ final class HardeningControllerServices {
 		public readonly HardeningSettingsServiceInterface $settingsService,
 		public readonly HardeningFloorsInterface $policy,
 		public readonly ElevationServiceInterface $elevation,
+		public readonly HardeningTemplateReport $templateReport,
 	) {
 		$this->catalogue = new HardeningControlCatalogue();
 	}//end __construct()
