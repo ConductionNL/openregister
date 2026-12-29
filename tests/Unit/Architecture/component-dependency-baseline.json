@@ -278,7 +278,6 @@
   "lib/Search/Service/GraphQL/SchemaGenerator.php -> lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Search/Service/GraphQL/SchemaGenerator/SchemaCaller.php -> lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php -> lib/Service/PropertyRbacHandlerInterface.php",
-  "lib/Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php -> lib/Service/Rbac/RbacRuleChecks.php",
   "lib/Search/Service/Quality/DedupScoringSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Search/Service/Reporting/ReportRenderService.php -> lib/Service/Aggregation/AggregationRunnerInterface.php",
   "lib/Service/ApiCaller/ApiCallRecorder.php -> lib/Db/ApiCallRecordMapperInterface.php",
