@@ -2,7 +2,7 @@
 
 - [x] Write the OpenSpec change for this report (proposal, spec delta with these scenarios, tasks)
 - [x] Engine: a field `@self.<column>.<key>` reads one key in a metadata column
-- [ ] Engine: a section's `field` may be a list; the first field with a value counts (open decision: only objects scored before the quality envelope existed carry a body `qualityScore` alone; if a repair step can fill their envelope, the fallback is not needed)
+- [ ] Engine: a section's `field` may be a list; the first field with a value counts (needed: `QualityScoreOnSaveListener` writes `@self.quality` on every save, but nothing backfills it, so an object not saved since the envelope arrived carries only a body `qualityScore`, which the old code counts. Without the fallback those objects drop out of the statistics; extend the parity fixture with one such object)
 - [x] Engine: a condition operand `$<name>` reads a declared template parameter (classify rules)
 - [x] Engine: `AVG`, `SUM`, `MIN` and `MAX` of `@self.quality.score` (the total is the histogram's sum, since `COUNT` takes a condition, not a field). Grouped and total sections aggregate in SQL over columns (`AggregationQuery`), which cannot read a key inside the `quality` json column; read the values per row as `MEDIAN` and `P<n>` already do, or teach the aggregation a json key of a metadata column
 - [x] Engine: check that the histogram's and classify's row reads ask for the `quality` column when a field names `@self.quality.<key>`, and that the read guard treats it as metadata (checked: the row reader reads whole objects, and `metadataColumn()` marks `@self.quality.score` as metadata, so the property guard skips it)
