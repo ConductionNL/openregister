@@ -92,7 +92,7 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: ActivityFeedService::class, name: 'history'));
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: AuditTrailProvider::class, name: 'history'));
 
-		$this->assertSame(ReadableObjectHistoryInterface::class, BuiltinIntegrationServices::FACTORIES[AuditTrailProvider::class]['history']);
+		$this->assertSame(ReadableObjectHistoryInterface::class, BuiltinIntegrationServices::factories()[AuditTrailProvider::class]['history']);
 	}//end testTheCallersTypeAgainstTheContracts()
 
 	/**

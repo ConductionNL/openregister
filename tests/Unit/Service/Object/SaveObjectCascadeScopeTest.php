@@ -154,7 +154,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Formats\UuidFormat
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\RouteUrlTemplate
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor

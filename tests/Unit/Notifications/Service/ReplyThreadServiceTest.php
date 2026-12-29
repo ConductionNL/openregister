@@ -72,7 +72,7 @@ class ReplyThreadServiceTest extends TestCase {
 			}
 		);
 
-		return new ReplyThreadService(links: $mapper, objects: $objects, resolver: new ReplyThreadResolver());
+		return new ReplyThreadService(links: $mapper, objects: $objects);
 	}//end service()
 
 	public function testAReplyThreadsOntoTheObjectItsParentIsLinkedTo(): void {

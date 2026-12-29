@@ -111,11 +111,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 		}
 
 		$outcome = $this->references->resolveReferences(
-			referrer: new ReferringObject(
-				payload: $data,
-				register: $run->object->getRegister(),
-				organisation: $run->object->getOrganisation()
-			),
+			referrer: self::referrer(data: $data, run: $run),
 			references: $references
 		);
 		$data['@ref'] = $outcome['refs'];
@@ -123,6 +119,22 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 
 		return $data;
 	}//end withReferences()
+
+	/**
+	 * The object being calculated, as the referrer its references resolve from.
+	 *
+	 * @param array<string, mixed> $data The payload so far.
+	 * @param PayloadBuildRun      $run  The build run.
+	 *
+	 * @return ReferringObject The referrer.
+	 */
+	private static function referrer(array $data, PayloadBuildRun $run): ReferringObject {
+		return new ReferringObject(
+			payload: $data,
+			register: $run->object->getRegister(),
+			organisation: $run->object->getOrganisation()
+		);
+	}//end referrer()
 
 	/**
 	 * Add the pre-resolved aggregate references (`@aggregate`).

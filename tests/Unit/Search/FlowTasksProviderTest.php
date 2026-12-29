@@ -15,6 +15,7 @@ use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Search\FlowTaskEntries;
 use OCA\OpenRegister\Search\FlowTaskInboxQuery;
+use OCA\OpenRegister\Search\FlowTaskLinks;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\TaskInboxAnchor
  * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
  * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
+ * @uses   \OCA\OpenRegister\Search\FlowTaskEntries
+ * @uses   \OCA\OpenRegister\Search\FlowTaskLinks
  *
  * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
@@ -77,11 +80,9 @@ class FlowTasksProviderTest extends TestCase {
 
 		return new FlowTasksProvider(
 			new OneServiceContainer(TaskInboxServiceInterface::class, $inbox),
-			$l10n,
-			$urls,
 			new FlowTaskInboxQuery($groups),
 			new FlowTaskEntries($l10n, $dates),
-			$deepLinks
+			new FlowTaskLinks($urls, $deepLinks)
 		);
 	}//end provider()
 
@@ -98,10 +99,9 @@ class FlowTasksProviderTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		$provider = new FlowTasksProvider(
 			$container,
-			$l10n,
-			$this->createMock(IURLGenerator::class),
 			new FlowTaskInboxQuery($this->createMock(IGroupManager::class)),
-			new FlowTaskEntries($l10n, $this->createMock(IDateTimeFormatter::class))
+			new FlowTaskEntries($l10n, $this->createMock(IDateTimeFormatter::class)),
+			new FlowTaskLinks($this->createMock(IURLGenerator::class))
 		);
 
 		$this->assertSame('openregister_flow_tasks', $provider->getId());

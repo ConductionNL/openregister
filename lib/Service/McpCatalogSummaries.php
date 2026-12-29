@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 
 /**
  * Summaries of the registers and schemas in the catalog, built by McpDiscoveryService.
@@ -38,10 +38,10 @@ final class McpCatalogSummaries {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog Live register and schema data.
+	 * @param RegisterSchemaCatalogInterface $catalog Live register and schema data.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()
 

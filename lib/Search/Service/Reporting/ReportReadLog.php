@@ -123,14 +123,14 @@ final class ReportReadLog {
 	 */
 	private function passes(array $template, ReportPeriod $period): array {
 		$counted = [];
+		$sectionPeriods = new ReportSectionPeriods();
 		foreach (array_values((array) ($template['sections'] ?? [])) as $section) {
 			$source = new ReportSectionSource(template: $template, section: $section);
 			if ($source->type !== 'objects') {
 				continue;
 			}
 
-			$besides = $period->besides(section: $section);
-			$periods = array_merge($besides['earlier'], [$period], $besides['compared']);
+			$periods = array_merge($sectionPeriods->earlier(section: $section, period: $period), [$period], $sectionPeriods->compared(section: $section, period: $period));
 			foreach ($periods as $counts) {
 				$counted[] = [$source, $counts];
 			}

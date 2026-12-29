@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
@@ -75,7 +76,7 @@ class MigrationHandlerSlugTest extends TestCase {
 		);
 		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturn([$object]);
-		$mapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$mapper->method('findInTable')->willReturn($object);
 		$written = 'unset';
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $entity) use (&$written): ObjectEntity {

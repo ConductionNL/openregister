@@ -144,21 +144,4 @@ final class ReportPeriodTest extends TestCase {
 		$this->assertSame(['2026-01', '2026-02', '2026-03'], array_column($series, 'key'));
 		$this->assertSame(4, $series[1]['value']);
 	}
-
-	public function testBesidesListsTheEarlierYearsOldestFirstAndTheComparedPeriodsInOrder(): void {
-		$period  = new ReportPeriod('2026-01-01', '2026-03-31');
-		$besides = $period->besides(['years' => 3, 'compareWithPreviousPeriod' => true, 'compareWithPreviousYear' => true]);
-
-		$this->assertSame(['2024-01-01/2024-03-31', '2025-01-01/2025-03-31'], array_map(static fn (ReportPeriod $p): string => $p->label(), $besides['earlier']));
-		$this->assertSame(
-			[$period->previousPeriod()->label(), $period->previousYear()->label()],
-			array_map(static fn (ReportPeriod $p): string => $p->label(), $besides['compared'])
-		);
-	}
-
-	public function testBesidesIsEmptyForASectionThatAsksForNothing(): void {
-		$besides = (new ReportPeriod('2026-01-01', '2026-03-31'))->besides(['years' => '3', 'compareWithPreviousYear' => 'yes']);
-
-		$this->assertSame(['earlier' => [], 'compared' => []], $besides);
-	}
 }

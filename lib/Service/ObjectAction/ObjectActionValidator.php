@@ -134,13 +134,7 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevationRefusals(array $configuration): array {
-		$elevating = [];
-		foreach (ObjectActionDefinition::declarations(configuration: $configuration) as $key => $definition) {
-			if (array_key_exists('elevate', $definition) === true) {
-				$elevating[] = $key;
-			}
-		}
-
+		$elevating = self::elevatingKeys(configuration: $configuration);
 		if ($elevating === []) {
 			return [];
 		}
@@ -155,6 +149,24 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 			$elevating
 		);
 	}//end elevationRefusals()
+
+	/**
+	 * The keys of the declared actions that declare "elevate".
+	 *
+	 * @param array $configuration The schema configuration.
+	 *
+	 * @return list<string>
+	 */
+	private static function elevatingKeys(array $configuration): array {
+		$elevating = [];
+		foreach (ObjectActionDefinition::declarations(configuration: $configuration) as $key => $definition) {
+			if (array_key_exists('elevate', $definition) === true) {
+				$elevating[] = $key;
+			}
+		}
+
+		return $elevating;
+	}//end elevatingKeys()
 
 	/**
 	 * Refusals for a self-assign action whose field the schema does not declare.

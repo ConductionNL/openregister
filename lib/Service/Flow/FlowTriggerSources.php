@@ -27,16 +27,22 @@ namespace OCA\OpenRegister\Service\Flow;
  */
 final class FlowTriggerSources {
 	/**
+	 * Nodes to triggers. Stateless, so this class builds it itself.
+	 *
+	 * @var FlowTriggerDerivation
+	 */
+	public readonly FlowTriggerDerivation $derivation;
+
+	/**
 	 * Bundle the services.
 	 *
-	 * @param FlowTriggerDerivation      $derivation  Nodes to triggers.
 	 * @param FlowTriggerSlugs           $slugs       Normalises a derived triple to the slugs matching runs on.
 	 * @param FlowPublishedGraph|null    $published   Resolves the published graph.
 	 */
 	public function __construct(
-		public readonly FlowTriggerDerivation $derivation,
 		public readonly FlowTriggerSlugs $slugs,
 		public readonly ?FlowPublishedGraph $published=null,
 	) {
+		$this->derivation = new FlowTriggerDerivation();
 	}//end __construct()
 }//end class

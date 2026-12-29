@@ -136,7 +136,9 @@ class ReportRowReader {
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->guard->assertReadable(schema: $schema, fields: $fields);
 		foreach ($this->results(pair: [$register, $schema], filter: $filter) as $rows) {
-			yield from self::rowArrays(rows: $rows);
+			foreach (self::rowArrays(rows: $rows) as $row) {
+				yield $row;
+			}
 		}
 	}//end rows()
 
@@ -179,11 +181,11 @@ class ReportRowReader {
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function results(array $pair, array $filter): Generator {
-		$params = ReportRowFields::searchParams(filter: $filter);
+		$scope = ['register' => $pair[0], 'schema' => $pair[1], 'params' => ReportRowFields::searchParams(filter: $filter)];
 
 		$offset = 0;
 		do {
-			$page  = $this->page(pair: $pair, params: $params + ['_limit' => self::PAGE, '_offset' => $offset, '_order' => ['@self.uuid' => 'ASC']]);
+			$page  = $this->page(scope: $scope, offset: $offset);
 			$total = self::cappedTotal(page: $page);
 			$rows  = ($page['results'] ?? []);
 			yield $rows;
@@ -193,18 +195,21 @@ class ReportRowReader {
 	}//end results()
 
 	/**
-	 * One search page over a register and schema, with the caller's rights.
+	 * One search page of the scope, from an offset, in uuid order.
 	 *
-	 * @param array{0: Register, 1: Schema} $pair   The register and schema.
-	 * @param array<string, mixed>          $params The search parameters, paging included.
+	 * @param array{register: Register, schema: Schema, params: array<string, mixed>} $scope  The register, schema and search parameters.
+	 * @param int                                                                    $offset The first object of the page.
 	 *
-	 * @return array<string, mixed> The search page.
+	 * @return array<string, mixed>
 	 */
-	private function page(array $pair, array $params): array {
-		[$register, $schema] = $pair;
-		$this->objects->setRegister($register);
-		$this->objects->setSchema($schema);
-		$query = $this->objects->buildSearchQuery(requestParams: $params, register: $register->getId(), schema: $schema->getId());
+	private function page(array $scope, int $offset): array {
+		$this->objects->setRegister($scope['register']);
+		$this->objects->setSchema($scope['schema']);
+		$query = $this->objects->buildSearchQuery(
+			requestParams: $scope['params'] + ['_limit' => self::PAGE, '_offset' => $offset, '_order' => ['@self.uuid' => 'ASC']],
+			register: $scope['register']->getId(),
+			schema: $scope['schema']->getId()
+		);
 
 		return $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
 	}//end page()

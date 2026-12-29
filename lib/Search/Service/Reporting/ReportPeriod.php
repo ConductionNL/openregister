@@ -144,59 +144,6 @@ final class ReportPeriod {
 	}//end years()
 
 	/**
-	 * The periods a section shows beside this one: its earlier years (`years: N`), oldest first, and the
-	 * periods it compares with (`compareWithPreviousPeriod`, then `compareWithPreviousYear`).
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return array{earlier: array<int, self>, compared: array<int, self>}
-	 *
-	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
-	 */
-	public function besides(array $section): array {
-		return ['earlier' => $this->earlierYears(section: $section), 'compared' => $this->compared(section: $section)];
-	}//end besides()
-
-	/**
-	 * The earlier years a section with `years: N` shows before this period, oldest first; none without it.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return array<int, self>
-	 *
-	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
-	 */
-	private function earlierYears(array $section): array {
-		if (is_int($section['years'] ?? null) === false) {
-			return [];
-		}
-
-		return array_slice($this->years(years: $section['years']), 0, -1);
-	}//end earlierYears()
-
-	/**
-	 * The periods a section compares this one with: the period just before it, then the year before it, as the section asks.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return array<int, self>
-	 *
-	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
-	 */
-	private function compared(array $section): array {
-		$compared = [];
-		if (($section['compareWithPreviousPeriod'] ?? false) === true) {
-			$compared[] = $this->previousPeriod();
-		}
-
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			$compared[] = $this->previousYear();
-		}
-
-		return $compared;
-	}//end compared()
-
-	/**
 	 * The same calendar day one year earlier; 29 February becomes 28 February.
 	 *
 	 * `modify('-1 year')` would roll 29 February over to 1 March, so the year

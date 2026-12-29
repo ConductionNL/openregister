@@ -51,7 +51,7 @@ final class ReferenceRegister {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public static function of(array $config): ?string {
+	public static function of(array $config): string|null {
 		foreach ([($config['register'] ?? null), ($config['items']['register'] ?? null)] as $register) {
 			if ((is_string($register) === true && trim($register) !== '') || is_int($register) === true) {
 				return trim((string)$register);
