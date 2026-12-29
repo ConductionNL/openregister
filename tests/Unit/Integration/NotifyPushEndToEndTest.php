@@ -37,6 +37,7 @@ use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,9 +48,8 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
  * End-to-end integration test for notify_push delivery.
  *
  * Skipped automatically when notify_push is not installed.
- *
- * @coversNothing This is an integration test, not a unit test
  */
+#[CoversNothing]
 class NotifyPushEndToEndTest extends TestCase {
 	/**
 	 * Test that creating an object results in a queued notify_custom event

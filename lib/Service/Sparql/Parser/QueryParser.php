@@ -116,9 +116,10 @@ final class QueryParser {
 	 */
 	public function parseUpdate(string $text): array {
 		$this->tokens   = new TokenStream(tokens: (new Tokeniser())->tokenise(text: $text));
-		$this->prefixes = [];
-		$this->fresh    = 0;
-		$operations     = $this->updateOperations();
+		$this->prefixes   = [];
+		$this->fresh      = 0;
+		$this->aggregated = false;
+		$operations       = $this->updateOperations();
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: "';' or end of update");
 		}
