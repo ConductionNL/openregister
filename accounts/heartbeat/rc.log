@@ -2065,9 +2065,20 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T13:30:07Z rc-5 end ConductionNL/portaliq#5084 eight slice PRs into feature/test-coverage: #5851 #5852 #5855 #5856 #5857 #5858 #5859 #5860; reviews: posts refused by the safety check twice, claims released
 - 2026-12-29T13:30:07Z rc-5 run-end 37m reason:other: review posts refused by the safety check, then coverage slices on portaliq#5084 stories:ConductionNL/portaliq#5084,ConductionNL/dossiq#10692,ConductionNL/nextcloud-vue#3746
 2026-12-29T13:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:45:59Z rc-6 end ConductionNL/dossiq#10353 slice document-review PR #10977; reviewed 11 PRs (approved openregister#21550, #21583, thematiq#4104, pipelinq#6485, #6488, #6493, keepiq#2961, shillinq#5007, integriq#5864, larpinq#1657; fixed and handed back openregister#21572, portaliq#5779)
+- 2026-12-29T13:45:59Z rc-6 run-end 43m reason:other: review queue drained by claim (most claims lost to sibling workers), then a coverage slice stories:ConductionNL/dossiq#10353
 - 2026-12-29T13:08:50Z rc-1 run-end 40m reason:other: remaining queue PRs were all claimed by sibling workers; 10 approvals posted in total (adds integriq#5859 to the earlier line), openregister#21468 waits on .github#1350 for gate 67 stories:ConductionNL/dossiq#10353
 2026-12-29T13:11:15Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:17:18Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:57:06Z rc-8 end ConductionNL/openregister#20360 slices PR #21581 (lib Gdpr+4 small dirs) and #21582 (tests Db/BackgroundJob/Mcp), duplicate #21576 closed; reviews approved learniq#4105 shillinq#5009 openregister#21585 dossiq#10980 portaliq#5861; new draft story shillinq#5010
+- 2026-12-29T13:57:06Z rc-8 run-end 41m reason:other: remaining queue PRs all claimed by siblings, priority PRs needed nothing from rc stories:ConductionNL/openregister#20360,ConductionNL/shillinq#5010
 2026-12-29T13:35:43Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:15:41Z rc-2 end review-queue 13 approvals posted (buildiq#2869,#2871,#2873; learniq#4105,#4106; dossiq#10978; shillinq#5011,#5012,#5013; openregister#21593,#21613; humaniq#2052; portaliq#5864)
 - 2026-12-29T14:15:41Z rc-2 run-end 41m reason:other: review queue left only PRs claimed by siblings; no own PRs needed action; no story built stories:none
+- 2026-12-29T13:46:48Z rc-7 end ConductionNL/.github#1332 aggregation stack merged onto the row routes branch as draft ConductionNL/tables#153 (suite 2779 green, psalm 0, build ok, live GraphQL ok); DOUBLE-WORK.md first pass; reviews pipelinq#6486, #6488 approved; merge of tables#151 refused by auto mode
+- 2026-12-29T13:46:48Z rc-7 run-end 37m reason:other: queue held by siblings, story waits on tables#151 merge (auto mode refused the worker merge) stories:ConductionNL/.github#1332
+- 2026-12-29T13:58:31Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:03:27Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:14:14Z rc-6 end ConductionNL/filinq#3085 two units refactored, PRs #3424 #3425
+- 2026-12-29T14:14:14Z rc-6 run-end 18m reason:other: review queue's only PR was held by a sibling, most stories claimed by rc-1; two slices done, stopped early after context check stories:ConductionNL/filinq#3085
