@@ -136,6 +136,17 @@ describe('useSchemaImportStore', () => {
 		expect(parseErrorText(error)).toBe("Line 3: expected '.' after <x>")
 	})
 
+	it('shows a parse error without a line as the parser message alone', () => {
+		const error = new SchemaImportError(
+			{
+				error: 'rdf_parse_failed',
+				detail: { message: 'unexpected end of input' },
+			},
+			422,
+		)
+		expect(parseErrorText(error)).toBe('unexpected end of input')
+	})
+
 	it('says an unresolved host could not be looked up, not that it is unsafe', () => {
 		const error = new SchemaImportError(
 			{

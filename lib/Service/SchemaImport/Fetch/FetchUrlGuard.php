@@ -36,6 +36,24 @@ use OCA\OpenRegister\Service\Security\UnresolvedHostException;
 class FetchUrlGuard {
 
 	/**
+	 * The refusal of an address that is not a public http(s) address.
+	 */
+	private const UNSAFE_URL = [
+		'errorCode' => 'unsafe_url',
+		'httpStatus' => 400,
+		'message' => 'This address cannot be fetched: it is not a public http or https address.',
+	];
+
+	/**
+	 * The refusal of an address whose host could not be looked up.
+	 */
+	private const HOST_UNRESOLVED = [
+		'errorCode' => 'host_unresolved',
+		'httpStatus' => 502,
+		'message' => 'This address could not be looked up. Try again in a moment.',
+	];
+
+	/**
 	 * The check: throws InvalidArgumentException for an unsafe URL.
 	 *
 	 * @var Closure(string): void
@@ -69,24 +87,29 @@ class FetchUrlGuard {
 	public function assertSafe(string $url): void {
 		try {
 			($this->check)($url);
-		} catch (UnresolvedHostException $e) {
-			// A lookup that failed is not a security refusal: the fetch is still refused, but says why.
-			throw new SchemaFetchException(record: [
-				'errorCode' => 'host_unresolved',
-				'httpStatus' => 502,
-				'message' => 'This address could not be looked up. Try again in a moment.',
-				'detail' => ['url' => $url],
-				'previous' => $e,
-			]);
 		} catch (InvalidArgumentException $e) {
-			throw new SchemaFetchException(record: [
-				'errorCode' => 'unsafe_url',
-				'httpStatus' => 400,
-				'message' => 'This address cannot be fetched: it is not a public http or https address.',
-				'detail' => ['url' => $url],
-				'previous' => $e,
-			]);
+			throw new SchemaFetchException(record: $this->refusal(url: $url, error: $e));
 		}
 	}//end assertSafe()
+
+	/**
+	 * The error record a refused URL fails with.
+	 *
+	 * @param string                   $url   The URL.
+	 * @param InvalidArgumentException $error Why the check refused it.
+	 *
+	 * @return array{errorCode: string, httpStatus: int, message: string, detail: array{url: string}, previous: InvalidArgumentException}
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	private function refusal(string $url, InvalidArgumentException $error): array {
+		$record = self::UNSAFE_URL;
+		if ($error instanceof UnresolvedHostException) {
+			// A lookup that failed is not a security refusal: the fetch is still refused, but says why.
+			$record = self::HOST_UNRESOLVED;
+		}
+
+		return $record + ['detail' => ['url' => $url], 'previous' => $error];
+	}//end refusal()
 
 }//end class
