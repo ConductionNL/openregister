@@ -28,9 +28,6 @@ namespace OCA\OpenRegister\Service\Shacl\Constraint;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
-use DateTimeImmutable;
-use DateTimeZone;
-use Exception;
 use InvalidArgumentException;
 
 /**
@@ -45,8 +42,6 @@ use InvalidArgumentException;
  */
 final class ValueRangeConstraint implements ConstraintComponent {
 
-	private const XSD = 'http://www.w3.org/2001/XMLSchema#';
-
 	/**
 	 * Each component with the comparison outcomes (-1, 0, 1 of value against bound) that pass.
 	 */
@@ -57,22 +52,17 @@ final class ValueRangeConstraint implements ConstraintComponent {
 		'maxInclusive' => [-1, 0],
 	];
 
-	private const NUMERIC = [
-		'decimal', 'integer', 'double', 'float', 'long', 'int', 'short', 'byte', 'nonNegativeInteger', 'positiveInteger',
-		'nonPositiveInteger', 'negativeInteger', 'unsignedLong', 'unsignedInt', 'unsignedShort', 'unsignedByte',
-	];
-
-	private const ORDERED = ['date', 'dateTime', 'time', 'gYear', 'gYearMonth', 'string'];
-
 	/**
 	 * Constructor.
 	 *
-	 * @param string $parameter One of minExclusive, minInclusive, maxExclusive, maxInclusive.
+	 * @param string       $parameter One of minExclusive, minInclusive, maxExclusive, maxInclusive.
+	 * @param LiteralOrder $order     How a value node compares with the bound.
 	 *
 	 * @throws InvalidArgumentException For any other name.
 	 */
 	public function __construct(
 		private readonly string $parameter,
+		private readonly LiteralOrder $order=new LiteralOrder(),
 	) {
 		if (isset(self::PASSING[$parameter]) === false) {
 			throw new InvalidArgumentException(message: 'Unknown value range parameter "'.$parameter.'".');
@@ -117,107 +107,9 @@ final class ValueRangeConstraint implements ConstraintComponent {
 		return array_values(
 			array_filter(
 				$values,
-				fn (Resource|Literal $value): bool => in_array($this->compare(value: $value, bound: $bound), $passing, true) === false
+				fn (Resource|Literal $value): bool => in_array($this->order->compare(value: $value, bound: $bound), $passing, true) === false
 			)
 		);
 	}//end validate()
 
-	/**
-	 * Compare a value node with the bound: -1, 0, 1, or null when they do not compare.
-	 *
-	 * @param Resource|Literal      $value The value node.
-	 * @param array<string, string> $bound The bound as an RDF/PHP term.
-	 *
-	 * @return int|null
-	 */
-	private function compare(Resource|Literal $value, array $bound): ?int {
-		if ($value instanceof Resource || ($bound['type'] ?? '') !== 'literal') {
-			return null;
-		}
-
-		$term = $value->toRdfPhp();
-		$kind = $this->kindOf(datatype: ($term['datatype'] ?? self::XSD.'string'));
-		if ($kind === null || $kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
-			return null;
-		}
-
-		if ($kind === 'number') {
-			return $this->compareNumbers(value: (string)$term['value'], bound: (string)$bound['value']);
-		}
-
-		if (in_array($kind, ['date', 'dateTime', 'time'], true) === true) {
-			return $this->compareTemporal(value: (string)$term['value'], bound: (string)$bound['value'], kind: $kind);
-		}
-
-		return (strcmp((string)$term['value'], (string)$bound['value']) <=> 0);
-	}//end compare()
-
-	/**
-	 * Compare two numeric lexical forms; a malformed one does not compare.
-	 *
-	 * @param string $value The value's lexical form.
-	 * @param string $bound The bound's lexical form.
-	 *
-	 * @return int|null
-	 */
-	private function compareNumbers(string $value, string $bound): ?int {
-		if (is_numeric(trim($value)) === false || is_numeric(trim($bound)) === false) {
-			return null;
-		}
-
-		return ((float)$value <=> (float)$bound);
-	}//end compareNumbers()
-
-	/**
-	 * Compare two dates, times or dateTimes on the timeline. A value with a
-	 * timezone and one without do not compare (XSD leaves the order open), so
-	 * they give null.
-	 *
-	 * @param string $value The value's lexical form.
-	 * @param string $bound The bound's lexical form.
-	 * @param string $kind  date, dateTime or time.
-	 *
-	 * @return int|null
-	 */
-	private function compareTemporal(string $value, string $bound, string $kind): ?int {
-		$zone = '/(Z|[+-]\d{2}:\d{2})$/';
-		if ((preg_match($zone, $value) === 1) !== (preg_match($zone, $bound) === 1)) {
-			return null;
-		}
-
-		$prefix = '';
-		if ($kind === 'time') {
-			$prefix = '1972-12-31T';
-		}
-
-		try {
-			$utc   = new DateTimeZone('UTC');
-			$left  = new DateTimeImmutable($prefix.$value, $utc);
-			$right = new DateTimeImmutable($prefix.$bound, $utc);
-		} catch (Exception) {
-			return null;
-		}
-
-		return ($left <=> $right);
-	}//end compareTemporal()
-
-	/**
-	 * What a datatype compares as: "number", the ordered type's local name, or null.
-	 *
-	 * @param string $datatype The datatype IRI.
-	 *
-	 * @return string|null
-	 */
-	private function kindOf(string $datatype): ?string {
-		$local = str_replace(self::XSD, '', $datatype);
-		if (in_array($local, self::NUMERIC, true) === true) {
-			return 'number';
-		}
-
-		if (in_array($local, self::ORDERED, true) === true && str_starts_with($datatype, self::XSD) === true) {
-			return $local;
-		}
-
-		return null;
-	}//end kindOf()
 }//end class

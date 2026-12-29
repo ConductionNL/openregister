@@ -175,6 +175,10 @@ TTL;
 				'http://www.w3.org/ns/shacl#PatternConstraintComponent'    => ['http://www.w3.org/ns/shacl#pattern', 'http://www.w3.org/ns/shacl#flags'],
 				'http://www.w3.org/ns/shacl#LanguageInConstraintComponent' => ['http://www.w3.org/ns/shacl#languageIn'],
 				'http://www.w3.org/ns/shacl#UniqueLangConstraintComponent' => ['http://www.w3.org/ns/shacl#uniqueLang'],
+				'http://www.w3.org/ns/shacl#EqualsConstraintComponent' => ['http://www.w3.org/ns/shacl#equals'],
+				'http://www.w3.org/ns/shacl#DisjointConstraintComponent' => ['http://www.w3.org/ns/shacl#disjoint'],
+				'http://www.w3.org/ns/shacl#LessThanConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThan'],
+				'http://www.w3.org/ns/shacl#LessThanOrEqualsConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThanOrEquals'],
 			],
 			$registry->table()
 		);

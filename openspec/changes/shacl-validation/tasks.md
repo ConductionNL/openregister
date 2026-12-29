@@ -32,7 +32,7 @@ Acceptance: every W3C manifest for the components of this lane passes or is on t
 
 Depends on: L2.
 
-- [ ] 3.1 Constraints `Equals`, `Disjoint`, `LessThan`, `LessThanOrEquals`. REQ-SHV-010. 1 pt
+- [x] 3.1 Constraints `Equals`, `Disjoint`, `LessThan`, `LessThanOrEquals`. REQ-SHV-010. 1 pt
 - [ ] 3.2 Constraints `Not`, `And`, `Or`, `Xone` with the depth cap. REQ-SHV-010. 1 pt
 - [ ] 3.3 Constraints `Node`, `Property`, `QualifiedValueShape` (min, max, disjoint). REQ-SHV-010. 2 pt
 - [ ] 3.4 Constraints `Closed` with `sh:ignoredProperties`, `HasValue`, `In`. REQ-SHV-010. 1 pt

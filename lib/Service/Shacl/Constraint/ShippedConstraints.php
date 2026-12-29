@@ -54,6 +54,10 @@ final class ShippedConstraints {
 			new PatternConstraint(),
 			new LanguageInConstraint(),
 			new UniqueLangConstraint(),
+			new PropertyPairConstraint(parameter: 'equals'),
+			new PropertyPairConstraint(parameter: 'disjoint'),
+			new PropertyPairConstraint(parameter: 'lessThan'),
+			new PropertyPairConstraint(parameter: 'lessThanOrEquals'),
 		];
 	}//end all()
 }//end class
