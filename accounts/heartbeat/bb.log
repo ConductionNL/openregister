@@ -1561,3 +1561,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:50:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T01:57:16Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:05:17Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T02:12:11Z bb-3 end ConductionNL/openregister#21235,#21212 approved; #20810 unclaimed (conflict, auto mode blocked a git command in the clone)
+- 2026-12-29T02:12:11Z bb-3 run-end 20m reason:other: auto mode blocked a git command while resolving a conflict stories:ConductionNL/openregister#21235,ConductionNL/openregister#21212
+- 2026-12-29T02:12:20Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:14:11Z bb-8 end reviews: 13 posted (10 APPROVE, 3 FIXED: versioniq#1427 duplicate LocalArchive test removed, stackiq#3526 and versioniq#1430 vacuous assertions strengthened)
+- 2026-12-29T02:14:11Z bb-8 run-end 43m reason:other: time used on reviews stories:ConductionNL/openregister#21214,ConductionNL/portaliq#5786,ConductionNL/versioniq#1427,ConductionNL/versioniq#1426,ConductionNL/planninq#1925,ConductionNL/pipelinq#6443,ConductionNL/thematiq#4048,ConductionNL/stackiq#3526,ConductionNL/keepiq#2886,ConductionNL/openregister#21230,ConductionNL/thematiq#4050,ConductionNL/versioniq#1430,ConductionNL/openregister#21234,ConductionNL/openregister#21239
+2026-12-29T02:19:39Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:20:47Z bb-1 end ConductionNL/nextcloud-vue#3752 built, PR #3753 open; approved 14 PRs (pipelinq#6443, keepiq#2887, stackiq#3525/3526/3527/3529, thematiq#4048/4049/4050/4054, versioniq#1430, learniq#4027/4028/4030/4031)
+- 2026-12-29T02:20:47Z bb-1 run-end 39m reason:other: review queue emptied for bb-1 (rest claimed by siblings or authored by bb workers), coverage by name saturated in keepiq/versioniq/stackiq/humaniq, one story built stories:ConductionNL/nextcloud-vue#3752
