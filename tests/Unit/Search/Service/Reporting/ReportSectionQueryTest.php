@@ -129,9 +129,17 @@ final class ReportSectionQueryTest extends TestCase {
 
 	public function testACurrentValueSectionIsRefusedWhenNoFilterIsAvailable(): void {
 		$queries = [];
-		$section = ['type' => 'total', 'currentValue' => ['field' => 'status', 'in' => ['open']]];
+		$section = [
+			'type'         => 'total',
+			'currentValue' => [
+				'schema'  => 'decision',
+				'match'   => ['case'],
+				'compare' => ['field' => 'deadline', 'relatedField' => 'decidedOn'],
+			],
+		];
 
 		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`currentValue` is not available here');
 		$this->query([], $queries)->data($this->source($section), $section, new ReportPeriod('2026-01-01', '2026-03-31'));
 	}//end testACurrentValueSectionIsRefusedWhenNoFilterIsAvailable()
 }//end class
