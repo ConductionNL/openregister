@@ -1879,3 +1879,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T14:42:12Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:48:17Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:37:02Z bb-14 end ConductionNL/workspace-demo#432 pinned-apps fix pushed (e4657e1), Image run 52550036479 running; launchpad#5144 seed pushed (425895b2); portaliq#5800 finding posted
+- 2026-12-29T15:37:02Z bb-14 run-end 50m reason:other: review queue drained by siblings; 5 approvals, 2 conflict fixes handed back, 3 stories advanced with progress comments stories:ConductionNL/workspace-demo#432,ConductionNL/launchpad#5144,ConductionNL/portaliq#5800
