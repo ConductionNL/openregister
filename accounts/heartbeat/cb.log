@@ -930,3 +930,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T11:26:03Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:28:50Z cb-3 end ConductionNL/shillinq#4224 urencriterium guard reads humaniq by setting (PR 4961); opencatalogi#3895 slice PR 4116; reviewed keepiq#2931 (approve)
 - 2026-12-29T11:28:50Z cb-3 run-end 37m reason:other: queue contention (claims timed out, slices held by siblings), time used on one story, one coverage slice and one review stories:ConductionNL/shillinq#4224,ConductionNL/opencatalogi#3895
+2026-12-29T11:37:06Z cb-6 end ConductionNL/planninq#1741 PRs #1964 (membership sync tests) and #1965 (spec note) into feature/test-coverage
+- 2026-12-29T11:37:06Z cb-6 run-end 38m reason:other: sandbox git/gh calls slow; no free reviews or ready stories done after two slices stories:ConductionNL/planninq#1741
