@@ -51,6 +51,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

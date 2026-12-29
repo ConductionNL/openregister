@@ -107,7 +107,7 @@ class UnreadCountCalculatorEdgesBehaviourTest extends TestCase {
 	public function testAFailingFileLookupCountsNoughtAndIsLogged(): void {
 		$this->files->method('getFilesForObject')->willThrowException(new RuntimeException('no folder'));
 		$this->logger->expects($this->once())->method('debug')
-			->with('[ReadStateService] file count skipped for obj-1: no folder');
+			->with('[UnreadCountCalculator] file count skipped for obj-1: no folder');
 
 		$this->assertSame(['files' => 0, 'notes' => 0], $this->calculator()->countsFor(self::object('not-a-list'), self::seen(null)));
 	}//end testAFailingFileLookupCountsNoughtAndIsLogged()

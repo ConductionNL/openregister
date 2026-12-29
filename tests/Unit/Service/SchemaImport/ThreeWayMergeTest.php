@@ -143,4 +143,26 @@ class ThreeWayMergeTest extends TestCase {
 		$this->assertSame([], $result['changed']);
 		$this->assertContains('p', $result['keptLocal']);
 	}
+
+	/**
+	 * A conflict the caller keeps local lands in keptLocal with the local value; a settled name that is no conflict is reported.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testKeptConflictStaysLocalAndUnknownIsReported(): void {
+		$baseline = ['age' => ['type' => 'integer']];
+		$current = ['age' => ['type' => 'integer', 'minimum' => 0]];
+		$incoming = ['age' => ['type' => 'integer', 'minimum' => 18]];
+		$instruction = (new MergeInstruction($baseline, $current, $incoming, ['ghost']))->withKept(['age']);
+
+		$result = $this->merge->compute($instruction);
+
+		$this->assertSame(['age'], $result['keptLocal']);
+		$this->assertSame([], $result['conflicts']);
+		$this->assertSame(0, $result['merged']['age']['minimum']);
+		$this->assertTrue($result['applied']);
+		$this->assertSame(['ghost'], $this->merge->unknownSettled($instruction));
+	}
 }

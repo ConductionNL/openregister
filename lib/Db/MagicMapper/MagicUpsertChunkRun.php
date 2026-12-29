@@ -41,6 +41,13 @@ final class MagicUpsertChunkRun {
 	public bool $isPostgres = false;
 
 	/**
+	 * Whether the connection is SQLite, which takes `ON CONFLICT` without PostgreSQL's casts and `NOW()`.
+	 *
+	 * @var boolean
+	 */
+	public bool $isSqlite = false;
+
+	/**
 	 * Whether callers read the pre-update rows; false narrows the existence check to the uuid.
 	 *
 	 * @var boolean

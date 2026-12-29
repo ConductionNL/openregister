@@ -1,0 +1,36 @@
+{
+  "change": "flow-resume-crashed-slice",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17276,
+  "feature_branch": "feature/17276/resume-crashed-sliced-run",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 IterationSliceConfig reads replaySafe",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Recovery decision for an abandoned claim",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 reapClaim parks and re-arms, or fails with the crash reason",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "3.1 Unit tests per scenario",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.2 Diff check, touched suites and check:strict",
+      "status": "pending"
+    }
+  ]
+}

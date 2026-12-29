@@ -82,6 +82,12 @@ class FlowRunService implements FlowRunServiceInterface {
 	private const DEFAULT_MAX_RUNTIME_MINUTES = 60;
 
 	/**
+	 * Minutes a running run must go untouched before cancel treats its process as gone;
+	 * the worker's stale reaper reads the same setting.
+	 */
+	private const DEFAULT_STALE_MINUTES = 15;
+
+	/**
 	 * The notification a flow's owner gets when its schedule is switched off;
 	 * equal to FlowSubjectRenderer::SUBJECT_SCHEDULE_DISABLED (pinned by a test).
 	 *
@@ -363,6 +369,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$guard = $this->guardFor(run: $pass->run, flow: $pass->flow);
 		$context = $this->nodeContextFor(run: $pass->run, guard: $guard);
 		$context['resuming'] = $resuming;
+		(new FlowRunEvents())->seed(context: $context, flow: $pass->flow);
 
 		return $this->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
 	}//end contextualStart()
@@ -1013,6 +1020,28 @@ class FlowRunService implements FlowRunServiceInterface {
 
 
 	/**
+	 * Cancel a queued or suspended run, or a running run whose process is gone.
+	 *
+	 * Gone means untouched for the instance's `flow_run_stale_minutes` (15 by default).
+	 *
+	 * @param FlowRun $run         The run.
+	 * @param string  $cancelledBy Who cancels it.
+	 *
+	 * @return FlowRun|null The stopped run, or null when it is still running or finished.
+	 *
+	 * @spec openspec/changes/flow-run-list-and-gone-runs/specs/flow-stale-runs/spec.md
+	 */
+	#[\Override]
+	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun {
+		$goneMinutes = self::DEFAULT_STALE_MINUTES;
+		if ($this->walk->appConfig !== null) {
+			$goneMinutes = (int)$this->walk->appConfig->getValueString('openregister', 'flow_run_stale_minutes', (string)self::DEFAULT_STALE_MINUTES);
+		}
+
+		return (new FlowRunCancellation(mapper: $this->stores->mapper, goneMinutes: $goneMinutes))->cancel(run: $run, actor: $cancelledBy);
+	}//end cancel()
+
+	/**
 	 * Queue a fresh run that repeats a finished one.
 	 *
 	 * Retry NEVER re-executes the old run — that would repeat every side effect
@@ -1471,6 +1500,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$items = FlowItems::fromSubject(subject: $pinned->subject);
 		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
 		$context = $this->nodeContextFor(run: $run, guard: $guard);
+		(new FlowRunEvents())->seed(context: $context, flow: $pinned->flow);
 		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
 		$hop = new FlowNodeHop(nodeId: $this->nodeIdOf(run: $run), stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
 		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));
