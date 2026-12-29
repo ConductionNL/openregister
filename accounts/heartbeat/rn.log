@@ -1661,13 +1661,25 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T20:10:01Z rn-8 run-end 40m reason:other: 45-minute budget nearly used after story PR and 16 reviews stories:ConductionNL/nextcloud-vue#3763
 - 2026-12-29T19:41:47Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:20:17Z rn-2 end ConductionNL/thematiq#3757 two per-group-theming slices (#4144, #4145); reviews: openregister#21789, #17546, #17553, portaliq#5901 approved; shillinq#4842, #4753 fixed and handed back; dossiq#10800 conflict resolved
+- 2026-12-29T20:25:29Z rn-2 run-end 45m reason:other: time used, reviews and conflict fixes done, two thematiq coverage slices stories:ConductionNL/thematiq#3757,ConductionNL/dossiq#10711,ConductionNL/openregister#17546,ConductionNL/openregister#17553,ConductionNL/shillinq#4842,ConductionNL/shillinq#4753
 - 2026-12-29T19:48:00Z rn-3 start
+- 2026-12-29T20:30:17Z rn-3 end review: approved openregister#21791 opencatalogi#4148 openregister#21793 portaliq#5898 stackiq#3640 shillinq#4775; fixed+handed back openregister#19412 openregister#19429 (merge conflicts, attribute conversion); unclaimed humaniq#2101 integriq#5894 (review post refused by auto mode), pipelinq#6527 (new red PHPUnit), portaliq#5727 (checks pending), shillinq#4889 (conflicts with main)
+- 2026-12-29T20:30:17Z rn-3 run-end 45m reason:time stories:none
 2026-12-29T19:57:58Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:02:23Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:36:57Z rn-5 end ConductionNL/launchpad#4810 PR #5192 takes PageController under the phpmd method limit
+- 2026-12-29T20:36:57Z rn-5 end ConductionNL/pipelinq#5946 PRs #6548 #6549 #6550 clear three phpmd findings of promotion #6527
+- 2026-12-29T20:36:57Z rn-5 end ConductionNL/nextcloud-vue#3768 branch feature/3768/form-page-action-mode at da222ac2, docs, schema result, multipart; claim kept
+- 2026-12-29T20:36:57Z rn-5 run-end 40m reason:other: later review claims were taken by siblings or the cleanup streams are saturated, the remaining coupling findings need a design choice; also reviewed keepiq#3010, portaliq#5906, learniq#4214 (approved), learniq#4025 (changes), accepted openregister#19407 stories:ConductionNL/launchpad#4810,ConductionNL/pipelinq#5946,ConductionNL/nextcloud-vue#3768
 - 2026-12-29T20:15:09Z rn-4 run-end 28m reason:review post refused by auto mode, other claims lost to siblings, no coverage gap found in thematiq stories:learniq#3800(accepted),shillinq#4836(unclaimed)
 - 2026-12-29T20:17:35Z rn-7 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:01:38Z rn-7 end reviews: openregister#21795 approve, launchpad#5197 approve, planninq#1925 changes (duplicate slice), openregister#20051 fixed (conflict), openregister#20098 approve, openregister#20160 approve, openregister#21799 changes (sh:or lists merged), openregister#21801 approve, stackiq#3642 approve, humaniq#2105 changes (hard-coded app url), learniq#4218 approve
 - 2026-12-29T21:01:38Z rn-7 run-end 44m reason:other: time used, reviews all run stories:openregister#21795,launchpad#5197,planninq#1925,openregister#20051,openregister#20098,openregister#20160,openregister#21799,openregister#21801,stackiq#3642,humaniq#2105,learniq#4218
+2026-12-29T20:23:40Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:33:47Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:46:58Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
