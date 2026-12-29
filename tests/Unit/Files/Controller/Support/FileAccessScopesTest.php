@@ -31,6 +31,9 @@ use PHPUnit\Framework\TestCase;
  * The scopes come back under their own names, and a domain built without them has none.
  */
 #[CoversClass(FileAccessScopes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\FileChangeScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
 class FileAccessScopesTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins what a HarvestCollision carries.
  */
 #[CoversClass(HarvestCollision::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class HarvestCollisionTest extends TestCase {
 
 	/**

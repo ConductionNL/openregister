@@ -53,6 +53,7 @@ use ReflectionMethod;
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(JobRunStart::class)]
 #[UsesClass(JobRunContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
 class SeedDirectoryJobTest extends TestCase {
 
 	private string $dir;

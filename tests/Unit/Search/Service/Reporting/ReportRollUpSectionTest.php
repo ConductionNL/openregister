@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AggregationQuery::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportRollUpSectionTest extends TestCase {
 
 	/**

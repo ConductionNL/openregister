@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * A connection start reads its claims from the request, and refuses a credential the caller cannot manage.
  */
 #[CoversClass(OAuth2StartClaims::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\OAuth2StartRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class OAuth2StartClaimsTest extends TestCase {
 
 	/**

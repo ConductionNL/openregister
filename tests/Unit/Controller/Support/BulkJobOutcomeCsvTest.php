@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * The outcome file lists every member, quoted, reading the members a page at a time.
  */
 #[CoversClass(BulkJobOutcomeCsv::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
 final class BulkJobOutcomeCsvTest extends TestCase {
 
 	/**

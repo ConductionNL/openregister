@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * Pins what a DocumentRegisterMove carries.
  */
 #[CoversClass(DocumentRegisterMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveOutcome::class)]
 class DocumentRegisterMoveTest extends TestCase {
 
 	/**
