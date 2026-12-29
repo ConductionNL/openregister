@@ -1435,6 +1435,15 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T17:45:50Z cc-8 run-end 46m reason:other: time used after review stories:ConductionNL/openregister#16628
 2026-12-29T17:54:48Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:01:51Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:43:44Z cc-4 end ConductionNL/nextcloud-vue#3775 PR nextcloud-vue#3786 (compare widget); #3783 branch pushed, claim kept; reviewed learniq#4190, learniq#4189, pipelinq#6526 (approved); planninq#1978 wiki half PR #1996, Boards question to Ruben
+- 2026-12-29T18:43:44Z cc-4 run-end 43m reason:other: review queue and ready stories mostly held by sibling workers; budget used on stories stories:ConductionNL/nextcloud-vue#3775,ConductionNL/nextcloud-vue#3783,ConductionNL/planninq#1978
 2026-12-29T18:16:57Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:43:12Z cc-6 end ConductionNL/buildiq#2605 four coverage slices (PRs 2885-2888) into feature/test-coverage; reviewed pipelinq#6525, learniq#4189, openregister#21761 (all approved)
+- 2026-12-29T18:43:12Z cc-6 run-end 36m reason:other: review-queue listing timing out (two 200s timeouts); four slices and three reviews done stories:ConductionNL/buildiq#2605
 2026-12-29T18:22:42Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:30:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:41:34Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:45:39Z cc-6 run-end 38m reason:other: fifth slice (HelperFactory, buildiq) done after the earlier run-end line; review listing was timing out stories:ConductionNL/buildiq#2605
+- 2026-12-29T18:47:04Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
