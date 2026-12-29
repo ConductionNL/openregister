@@ -2023,3 +2023,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:00:01Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:05:51Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:53:07Z bb-4 end ConductionNL/hermiq#2604 two coverage slices opened as hermiq#3015 and #3016; approved openregister#21359; dossiq#10949 review not posted (safety check refused), released; planninq#1979 held by bb-1; GitHub API rate limit hit 18:24-18:52
+- 2026-12-29T18:53:07Z bb-4 run-end 48m reason:other: GitHub API rate limit exhausted from 18:24 to 18:52 stories:ConductionNL/hermiq#2604
