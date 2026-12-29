@@ -1240,6 +1240,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T19:39:15Z jc-1 run-end 42m reason:other: review queue held by siblings, one review and one slice done stories:ConductionNL/launchpad#4810
 2026-12-29T19:32:55Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:11:10Z jc-2 end ConductionNL/keepiq#2977 personal activity page converted on feature/2977/declarative-pages (ebe5e12, 6dbf95d), progress comments posted; reviewed portaliq#5899 #5898 #5904, integriq#5889 #5890, keepiq#3006, openregister#21789, hermiq#3017 #3022, opencatalogi#4147; claimed stackiq#3616 (analysis comment)
+- 2026-12-29T20:11:10Z jc-2 run-end 40m reason:other: queue empty after reviews; auto mode refused one git merge in a token-URL clone (shillinq#4842 conflict, unclaimed) stories:ConductionNL/keepiq#2977,ConductionNL/stackiq#3616
 - 2026-12-29T19:33:55Z jc-5 end ConductionNL/openregister#21785 reviews approved: openregister#21772 #21530 #21785, keepiq#3001, hermiq#2989, decidiq#3562, launchpad#5176, learniq#4197; launchpad#4810 measured PlacementService (cbo 17), progress comment posted
 - 2026-12-29T19:33:55Z jc-5 run-end 39m reason:other: review queue emptied by siblings, one refactor slice measured but too big for the time left stories:ConductionNL/launchpad#4810
 2026-12-29T19:39:12Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1247,4 +1249,18 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T20:08:51Z jc-3 run-end 38m reason:other: no more buildable work found in the time left, review claims lost to siblings stories:ConductionNL/decidiq#3542,ConductionNL/keepiq#2977,ConductionNL/pipelinq#6508,ConductionNL/portaliq#5868
 - 2026-12-29T19:45:53Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:57:24Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:40:25Z jc-5 end ConductionNL/openregister#19412 reviews posted: openregister#19412,#19623 approve; opencatalogi#4149 approve; learniq#4207 approve; launchpad#5193 approve; pipelinq#6548 fixed (conflict); hermiq#2912 fixed (lint); dossiq#10782 fixed (conflict); openregister#21191 changes (duplicate)
+- 2026-12-29T20:40:25Z jc-5 run-end 44m reason:other: auto mode refused three duplicate-test review posts (learniq#4027, versioniq#1431, planninq#1926; unclaimed) stories:none
+- 2026-12-29T20:19:35Z jc-4 end reviews: approved opencatalogi#4143 portaliq#5902 pipelinq#6534 #6541 #6542 #6539 #6545 thematiq#4142 keepiq#3009; auto mode refused review posts on pipelinq#6538/#6540 (phpunit 13, stylelint 18 majors) and dossiq#10800 (1765-file attribute move, equivalence-checked by script), released
+- 2026-12-29T20:19:35Z jc-4 run-end 43m reason:other: ladder steps 1-2 only (reviews); safety check refused two review posts, claims released stories:none
 2026-12-29T20:07:22Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:45:44Z jc-7 end ConductionNL/pipelinq#6527 red PHPUnit fixed by pipelinq#6551 (risky tests); launchpad#5181 red PHPUnit+phpmd fixed by launchpad#5197; approved openregister#19871 promotion and #21800; FIXED pipelinq#6285 (conflict + ownSystem allowlist), openregister#18279 and #17988 (conflicts, interface retype); opened pipelinq#6554 (main erase tests)
+- 2026-12-29T20:45:44Z jc-7 run-end 39m reason:other: time used, review queue claimed by siblings stories:ConductionNL/pipelinq#6554
+2026-12-29T20:14:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:25:34Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:35:56Z jc-1 run-end 18m reason:other: auto mode refused one review post (versioniq#1427 CHANGES, unclaimed); other review claims lost to siblings stories:ConductionNL/keepiq#2884
+2026-12-29T20:32:12Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:39:16Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
