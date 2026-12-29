@@ -71,7 +71,7 @@ class DraftVersionReadTest extends TestCase {
 		)->willReturn($draft);
 		$drafts->method('merged')->with($object, $draft)->willReturn(['title' => 'New title', 'amount' => 10]);
 
-		$read = DraftVersionRead::of(drafts: $drafts, object: $object, schema: new Schema(), key: 'update-1', caller: 'alice');
+		$read = DraftVersionRead::of(drafts: $drafts, access: new DraftAccess(object: $object, schema: new Schema(), caller: 'alice'), key: 'update-1');
 
 		self::assertNotNull($read);
 		self::assertNotSame($object, $read->entity);
@@ -89,7 +89,7 @@ class DraftVersionReadTest extends TestCase {
 		$drafts->method('find')->willReturn(null);
 		$drafts->expects(self::never())->method('merged');
 
-		self::assertNull(DraftVersionRead::of(drafts: $drafts, object: self::object(), schema: new Schema(), key: 'update-1', caller: 'bob'));
+		self::assertNull(DraftVersionRead::of(drafts: $drafts, access: new DraftAccess(object: self::object(), schema: new Schema(), caller: 'bob'), key: 'update-1'));
 	}//end testAnInvisibleDraftReadsAsNothing()
 
 	/**
@@ -102,7 +102,7 @@ class DraftVersionReadTest extends TestCase {
 		$drafts->method('find')->willReturn(self::draft());
 		$drafts->method('merged')->willReturn(['title' => 'New title']);
 
-		$read = DraftVersionRead::of(drafts: $drafts, object: self::object(), schema: new Schema(), key: 'update-1', caller: 'alice');
+		$read = DraftVersionRead::of(drafts: $drafts, access: new DraftAccess(object: self::object(), schema: new Schema(), caller: 'alice'), key: 'update-1');
 
 		self::assertSame(
 			['title' => 'New title', '@self' => ['id' => 'obj-1', '_version' => ['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3']]],

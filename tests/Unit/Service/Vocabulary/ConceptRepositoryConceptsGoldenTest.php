@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * The concept read and the stored-value resolve of the concept repository, pinned.
  *
  * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptRepository
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptResults
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
@@ -36,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval
@@ -53,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape

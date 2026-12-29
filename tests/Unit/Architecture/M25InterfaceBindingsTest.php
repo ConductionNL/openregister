@@ -56,7 +56,7 @@ final class M25InterfaceBindingsTest extends TestCase {
 
 	#[DataProvider('bindings')]
 	public function testTheInterfaceIsBoundToTheClass(string $interface, string $class): void {
-		$this->assertSame($class, (FlowWiring::BINDINGS[$interface] ?? null));
+		$this->assertSame($class, (FlowWiring::bindings()[$interface] ?? null));
 	}
 
 	#[DataProvider('bindings')]

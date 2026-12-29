@@ -1,0 +1,40 @@
+{
+    "fixedValueMessages": {
+        "format": "Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
+        "pattern": "Schema '%s': Property '%s' pattern cannot be changed from '%s' to '%s'"
+    },
+    "boundRelaxations": {
+        "minimum": [
+            "decreased",
+            -1
+        ],
+        "minLength": [
+            "decreased",
+            -1
+        ],
+        "minItems": [
+            "decreased",
+            -1
+        ],
+        "minProperties": [
+            "decreased",
+            -1
+        ],
+        "maximum": [
+            "increased",
+            1
+        ],
+        "maxLength": [
+            "increased",
+            1
+        ],
+        "maxItems": [
+            "increased",
+            1
+        ],
+        "maxProperties": [
+            "increased",
+            1
+        ]
+    }
+}

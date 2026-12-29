@@ -108,10 +108,12 @@ class RegisterFilesShareCommandTest extends TestCase {
 
 		$share = new RegisterFilesShare(
 			folders: $folders,
-			schemas: $schemas,
-			appConfig: $appConfig,
+			refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+				schemas: $schemas,
+				appConfig: $appConfig,
+				groupManager: $groups
+			),
 			shareManager: $manager,
-			groupManager: $groups,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
@@ -156,10 +158,12 @@ class RegisterFilesShareCommandTest extends TestCase {
 			registers: $this->registers,
 			share: new RegisterFilesShare(
 				folders: $this->createMock(FolderManagementHandler::class),
-				schemas: $this->createMock(SchemaMapper::class),
-				appConfig: $this->createMock(IAppConfig::class),
+				refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+					schemas: $this->createMock(SchemaMapper::class),
+					appConfig: $this->createMock(IAppConfig::class),
+					groupManager: $this->createMock(IGroupManager::class)
+				),
 				shareManager: $this->createMock(IShareManager::class),
-				groupManager: $this->createMock(IGroupManager::class),
 				logger: $this->createMock(LoggerInterface::class)
 			)
 		);

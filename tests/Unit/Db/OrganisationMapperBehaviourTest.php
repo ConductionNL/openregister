@@ -645,15 +645,13 @@ class OrganisationMapperBehaviourTest extends TestCase {
 	}
 
 	/**
-	 * A merged_into that names a UUID with no row keeps the last UUID that was actually loaded.
+	 * A merged_into naming an organisation that does not exist resolves to the last verified uuid.
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
-	 *
-	 * @return void
 	 */
-	public function testAnUnresolvableLinkKeepsTheLastVerifiedUuid(): void {
-		$mapper = $this->mapper([[self::org('a', null, 'gone')], []]);
-		$this->assertSame('a', $mapper->resolveMergeTarget('a'));
+	public function testADanglingMergeLinkKeepsTheLastVerifiedUuid(): void {
+		$this->assertSame('a', $this->mapper([[self::org('a', null, 'ghost')], []])->resolveMergeTarget('a'));
+		$this->assertSame('b', $this->mapper([[self::org('a', null, 'b')], [self::org('b', null, 'ghost')], []])->resolveMergeTarget('a'));
 	}
 
 	public function testMergeTargetStopsAtACycleAndWarns(): void {
@@ -671,7 +669,8 @@ class OrganisationMapperBehaviourTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->expects($this->once())->method('warning')->with('Organisation merge chain exceeded the hop limit; stopping resolution');
-		$this->assertSame('n16', $this->mapper($rows)->resolveMergeTarget('n0'));
+		// n16 is named by n15 but never loaded: the walk ends on n15, the last verified uuid.
+		$this->assertSame('n15', $this->mapper($rows)->resolveMergeTarget('n0'));
 	}
 
 	public function testFindByUuidFollowingMergeLoadsTheSuccessor(): void {

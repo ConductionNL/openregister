@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,7 +36,7 @@ final class GetObjectSources {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectSourceRegistry          $objectSourceRegistry Registry of object-source providers (virtual schemas).
+	 * @param ObjectSourceRegistryInterface          $objectSourceRegistry Registry of object-source providers (virtual schemas).
 	 * @param LoggerInterface               $logger               Logger for object-source delegation warnings.
 	 * @param PermissionCheckInterface|null $permissions          Answers whether the caller may read a sourced object;
 	 *                                                            null leaves the read check to the caller.
@@ -45,7 +45,7 @@ final class GetObjectSources {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
 	 */
 	public function __construct(
-		public readonly ObjectSourceRegistry $objectSourceRegistry,
+		public readonly ObjectSourceRegistryInterface $objectSourceRegistry,
 		public readonly LoggerInterface $logger,
 		public readonly ?PermissionCheckInterface $permissions=null,
 	) {

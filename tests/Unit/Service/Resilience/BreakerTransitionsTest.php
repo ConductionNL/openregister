@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
@@ -69,14 +71,12 @@ class BreakerTransitionsTest extends TestCase {
 
 	private function breaker(): CircuitBreaker {
 		return new CircuitBreaker(
-			cache: $this->cache,
+			store: new BreakerStore(cache: $this->cache, shared: true),
 			thresholds: new BreakerThresholds(),
 			clock: $this->clock(),
-			logger: new NullLogger(),
-			shared: true,
-			onChange: function (string $key, bool $open, int $coolDown): void {
+			reporting: new BreakerReporting(logger: new NullLogger(), onChange: function (string $key, bool $open, int $coolDown): void {
 				$this->changes[] = [$key, $open, $coolDown];
-			}
+			})
 		);
 	}
 
@@ -118,14 +118,12 @@ class BreakerTransitionsTest extends TestCase {
 
 	public function testAThrowingListenerDoesNotFailTheCall(): void {
 		$breaker = new CircuitBreaker(
-			cache: $this->cache,
+			store: new BreakerStore(cache: $this->cache, shared: true),
 			thresholds: new BreakerThresholds(),
 			clock: $this->clock(),
-			logger: new NullLogger(),
-			shared: true,
-			onChange: static function (): void {
+			reporting: new BreakerReporting(logger: new NullLogger(), onChange: static function (): void {
 				throw new RuntimeException('listener down');
-			}
+			})
 		);
 		self::fail10($breaker, 'llm');
 

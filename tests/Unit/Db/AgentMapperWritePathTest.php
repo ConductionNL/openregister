@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -31,6 +32,7 @@ use OCA\OpenRegister\Event\AgentCreatedEvent;
 use OCA\OpenRegister\Event\AgentDeletedEvent;
 use OCA\OpenRegister\Event\AgentUpdatedEvent;
 use OCA\OpenRegister\Mcp\Db\Agent;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapperPlatform;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -105,9 +107,7 @@ class AgentMapperWritePathTest extends TestCase {
 
 		return new AgentMapper(
 			new AgentMapperPlatform($db, $events),
-			$this->createMock(OrganisationMapperInterface::class),
-			$session,
-			$groups
+			new MapperTenancy($db, $this->createMock(OrganisationMapperInterface::class), $session, $groups)
 		);
 	}//end mapper()
 
@@ -130,6 +130,28 @@ class AgentMapperWritePathTest extends TestCase {
 			$this->queryLog
 		);
 	}//end testFindLooksUpByIdAndKeepsGlobalAgentsVisible()
+
+	public function testAPositionalLimitInTheFirstSlotPagesTheList(): void {
+		$this->mapper(rows: [[]])->findAll(5, 2, limit: 9);
+
+		$this->assertContains('#1 setMaxResults(5)', $this->queryLog, 'the int in the first slot is the limit and wins over a named one');
+		$this->assertContains('#1 setFirstResult(2)', $this->queryLog);
+	}//end testAPositionalLimitInTheFirstSlotPagesTheList()
+
+	public function testANamedLimitPagesTheListAndNoLimitReadsEveryAgent(): void {
+		$this->mapper(rows: [[]])->findAll(limit: 3);
+		$this->assertContains('#1 setMaxResults(3)', $this->queryLog);
+
+		$this->mapper(rows: [[]])->findAll();
+		$this->assertSame([], preg_grep('/setMaxResults|setFirstResult/', $this->queryLog), 'no limit reads every agent');
+	}//end testANamedLimitPagesTheListAndNoLimitReadsEveryAgent()
+
+	public function testAGivenListQueryIsReadAsIs(): void {
+		$this->mapper(rows: [[]])->findAll(new ListQuery(limit: 4, offset: 1), limit: 9);
+
+		$this->assertContains('#1 setMaxResults(4)', $this->queryLog);
+		$this->assertContains('#1 setFirstResult(1)', $this->queryLog);
+	}//end testAGivenListQueryIsReadAsIs()
 
 	public function testListFiltersBindActiveAsBooleanListsAsInAndSkipNullAndRoute(): void {
 		$mapper = $this->mapper(rows: [[]]);

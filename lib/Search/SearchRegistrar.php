@@ -36,9 +36,13 @@ final class SearchRegistrar {
 	/**
 	 * The interfaces callers outside the component type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = SearchWiring::BINDINGS;
+	public static function bindings(): array {
+		return SearchWiring::bindings();
+	}//end bindings()
 
 	/**
 	 * Register the Search component's services and its unified search providers.

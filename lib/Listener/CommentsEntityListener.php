@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCP\Comments\CommentsEntityEvent;
@@ -107,17 +108,7 @@ class CommentsEntityListener implements IEventListener {
 
 		$event->addEntityCollection(CommentsCollectionCatalog::LEGACY_COLLECTION, $this->objectExists(...));
 
-		try {
-			$names = $this->collections->names();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'CommentsEntityListener: the claiming apps could not be read; only the openregister comments collection is registered',
-				['exception' => $e->getMessage()]
-			);
-			return;
-		}
-
-		foreach ($names as $name) {
+		foreach ($this->claimingApps() as $name) {
 			if ($name === CommentsCollectionCatalog::LEGACY_COLLECTION) {
 				continue;
 			}
@@ -125,6 +116,25 @@ class CommentsEntityListener implements IEventListener {
 			$this->addAppCollection(event: $event, name: $name);
 		}
 	}//end handle()
+
+	/**
+	 * The app ids that claim a comments collection, or none when they could not be read.
+	 *
+	 * Then only the openregister comments collection is registered.
+	 *
+	 * @return array<int, string> The collection names.
+	 */
+	private function claimingApps(): array {
+		try {
+			return $this->collections->names();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'CommentsEntityListener: the claiming apps could not be read; only the openregister comments collection is registered',
+				['exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end claimingApps()
 
 	/**
 	 * Register one app's collection, unless another component already took the name.
@@ -163,13 +173,8 @@ class CommentsEntityListener implements IEventListener {
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.5
 	 */
 	private function claimedObjectExists(string $collection, string $objectUuid): bool {
-		try {
-			$object = $this->objectEntityMapper->find($objectUuid);
-		} catch (\Exception $e) {
-			$this->logger->debug(
-				'Object UUID not found for comments entity: ' . $objectUuid,
-				['collection' => $collection, 'exception' => $e]
-			);
+		$object = $this->foundObject(collection: $collection, objectUuid: $objectUuid);
+		if ($object === null) {
 			return false;
 		}
 
@@ -180,6 +185,26 @@ class CommentsEntityListener implements IEventListener {
 		);
 
 	}//end claimedObjectExists()
+
+	/**
+	 * The object a collection's comments are about, or null when it cannot be found.
+	 *
+	 * @param string $collection The collection name, for the log.
+	 * @param string $objectUuid The object uuid the comments are about.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function foundObject(string $collection, string $objectUuid): ?ObjectEntity {
+		try {
+			return $this->objectEntityMapper->find($objectUuid);
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				'Object UUID not found for comments entity: ' . $objectUuid,
+				['collection' => $collection, 'exception' => $e]
+			);
+			return null;
+		}
+	}//end foundObject()
 
 	/**
 	 * Whether an object with this uuid exists, so comments may be attached to it.

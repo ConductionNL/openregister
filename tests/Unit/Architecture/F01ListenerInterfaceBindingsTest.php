@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Listener\DecisionTableValidationListener;
 use OCA\OpenRegister\Listener\DecisionTableValidationListenerInterface;
-use OCA\OpenRegister\Listener\ListenerBootstrap;
+use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\PresencePushInterface;
@@ -52,7 +52,7 @@ final class F01ListenerInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		DecisionTableValidationListener::class => [DecisionTableValidationListenerInterface::class, ListenerRegistrar::class],
-		NotifyPushListener::class => [PresencePushInterface::class, ListenerBootstrap::class],
+		NotifyPushListener::class => [PresencePushInterface::class, PlatformListenerBindings::class],
 	];
 
 	/**
@@ -103,7 +103,7 @@ final class F01ListenerInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

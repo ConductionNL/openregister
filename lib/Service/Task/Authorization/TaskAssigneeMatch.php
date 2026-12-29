@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task\Authorization;
 
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 
 /**
  * Matches a stored assignee against a caller, fail-closed.
@@ -64,11 +64,11 @@ final class TaskAssigneeMatch {
 	 * Constructor.
 	 *
 	 * @param FailClosedGroups               $groups     The group backend, read fail-closed.
-	 * @param PrincipalResolverRegistry|null $principals Resolves other typed assignees; absent, they match nobody.
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves other typed assignees; absent, they match nobody.
 	 */
 	public function __construct(
 		private readonly FailClosedGroups $groups,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 
 	}//end __construct()
@@ -83,7 +83,7 @@ final class TaskAssigneeMatch {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
-	public function matches(?string $assignee, string $uid): bool {
+	public function matches(string|null $assignee, string $uid): bool {
 		$assignee = trim((string)$assignee);
 		if ($assignee === '' || $uid === '') {
 			return false;
@@ -93,12 +93,27 @@ final class TaskAssigneeMatch {
 			return true;
 		}
 
+		return $this->groupOrResolvedMatches(assignee: $assignee, uid: $uid);
+	}//end matches()
+
+	/**
+	 * Whether a stored assignee that does not name the caller directly still reaches them:
+	 * a `group:<gid>` they are in, or another registered type that resolves to them.
+	 *
+	 * @param string $assignee The trimmed, non-empty stored assignee.
+	 * @param string $uid      The acting identity.
+	 *
+	 * @return boolean True when the group holds the caller or the type resolves to them.
+	 *
+	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 */
+	private function groupOrResolvedMatches(string $assignee, string $uid): bool {
 		if (str_starts_with($assignee, self::GROUP_PREFIX) === true) {
 			return $this->groups->isInGroup(uid: $uid, groupId: trim(substr($assignee, strlen(self::GROUP_PREFIX))));
 		}
 
 		return $this->resolvedMatches(assignee: $assignee, uid: $uid);
-	}//end matches()
+	}//end groupOrResolvedMatches()
 
 	/**
 	 * Whether another registered type (not `agent`) resolves to the caller right now.
@@ -114,10 +129,8 @@ final class TaskAssigneeMatch {
 	 */
 	private function resolvedMatches(string $assignee, string $uid): bool {
 		$parts = explode(':', $assignee, 2);
-		$type = trim($parts[0]);
-		if (count($parts) !== 2 || $type === self::AGENT_TYPE || $this->principals === null
-			|| $this->principals->has(type: $type) === false
-		) {
+		$type  = $this->registeredType(parts: $parts);
+		if ($type === null) {
 			return false;
 		}
 
@@ -128,4 +141,24 @@ final class TaskAssigneeMatch {
 
 		return in_array($uid, $this->principals->resolve(reference: $reference), true);
 	}//end resolvedMatches()
+
+	/**
+	 * The type of a `type:id` assignee when the registry knows it and it is not `agent`.
+	 *
+	 * @param array<int, string> $parts The stored assignee split once on `:`.
+	 *
+	 * @return string|null The trimmed type, or null for a bare uid, `agent`, no registry or an unregistered type.
+	 *
+	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 */
+	private function registeredType(array $parts): string|null {
+		$type = trim($parts[0]);
+		if (count($parts) !== 2 || $type === self::AGENT_TYPE || $this->principals === null
+			|| $this->principals->has(type: $type) === false
+		) {
+			return null;
+		}
+
+		return $type;
+	}//end registeredType()
 }//end class

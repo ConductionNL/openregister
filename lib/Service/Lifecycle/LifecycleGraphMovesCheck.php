@@ -39,6 +39,20 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 final class LifecycleGraphMovesCheck {
 
 	/**
+	 * The code of an error in `sideMoves`.
+	 *
+	 * @var string
+	 */
+	private const SIDE_MOVE_INVALID = 'lifecycle-graph-sidemove-invalid';
+
+	/**
+	 * The code of an error in `reopen`.
+	 *
+	 * @var string
+	 */
+	private const REOPEN_INVALID = 'lifecycle-graph-reopen-invalid';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $properties The schema's declared `properties`.
@@ -197,23 +211,35 @@ final class LifecycleGraphMovesCheck {
 	 */
 	private function oneSideMoveErrors(string $name, array $sideMove): array {
 		$where = sprintf('graph.sideMoves.%s', $name);
-		$field = ($sideMove['field'] ?? null);
-		$hasForm = array_key_exists('form', $sideMove);
-		if ($field === null && $hasForm === false) {
+		if (($sideMove['field'] ?? null) === null && array_key_exists('form', $sideMove) === false) {
 			return [self::sideMoveError(message: sprintf('x-openregister-lifecycle.%s must declare a `field` or a `form`.', $where))];
 		}
 
-		$errors = $this->sideMoveFieldErrors(sideMove: $sideMove, where: $where);
-		if (self::isBadLabel(declaration: $sideMove) === true) {
-			$errors[] = self::sideMoveError(message: sprintf('x-openregister-lifecycle.%s.label must be a non-empty string.', $where));
-		}
+		$labelMessage = sprintf('x-openregister-lifecycle.%s.label must be a non-empty string.', $where);
+		$label        = [$labelMessage => self::isBadLabel(declaration: $sideMove)];
 
-		if ($hasForm === true) {
-			$errors = array_merge($errors, $this->formErrors(form: $sideMove['form'], where: $where . '.form'));
-		}
-
-		return $errors;
+		return array_merge(
+			$this->sideMoveFieldErrors(sideMove: $sideMove, where: $where),
+			self::errorsFor(code: self::SIDE_MOVE_INVALID, failures: $label),
+			$this->formErrorsIn(declaration: $sideMove, where: $where . '.form')
+		);
 	}//end oneSideMoveErrors()
+
+	/**
+	 * The errors of a declaration's `form`, or none when it declares no form.
+	 *
+	 * @param array<string, mixed> $declaration The side move or reopen declaration.
+	 * @param string               $where       Where its form sits, for the message.
+	 *
+	 * @return list<array{code: string, message: string}>
+	 */
+	private function formErrorsIn(array $declaration, string $where): array {
+		if (array_key_exists('form', $declaration) === false) {
+			return [];
+		}
+
+		return $this->formErrors(form: $declaration['form'], where: $where);
+	}//end formErrorsIn()
 
 	/**
 	 * The errors of a side move's `field` and `set`, when it declares a field.
@@ -229,18 +255,15 @@ final class LifecycleGraphMovesCheck {
 			return [];
 		}
 
-		$errors = [];
-		if ($this->namesOtherDeclaredProperty(field: $field) === false) {
-			$errors[] = self::sideMoveError(
-				message: sprintf('x-openregister-lifecycle.%s.field must name a declared property other than the lifecycle field.', $where)
-			);
-		}
+		$fieldMessage = 'x-openregister-lifecycle.%s.field must name a declared property other than the lifecycle field.';
 
-		if (is_bool($sideMove['set'] ?? null) === false) {
-			$errors[] = self::sideMoveError(message: sprintf('x-openregister-lifecycle.%s.set must be true or false.', $where));
-		}
-
-		return $errors;
+		return self::errorsFor(
+			code: self::SIDE_MOVE_INVALID,
+			failures: [
+				sprintf($fieldMessage, $where) => $this->namesOtherDeclaredProperty(field: $field) === false,
+				sprintf('x-openregister-lifecycle.%s.set must be true or false.', $where) => is_bool($sideMove['set'] ?? null) === false,
+			]
+		);
 	}//end sideMoveFieldErrors()
 
 	/**
@@ -283,22 +306,16 @@ final class LifecycleGraphMovesCheck {
 			return [self::reopenError(message: 'x-openregister-lifecycle.graph.reopen must be an object.')];
 		}
 
-		$errors = [];
-		if (self::isReopenTarget(target: ($reopen['to'] ?? 'first')) === false) {
-			$errors[] = self::reopenError(
-				message: 'x-openregister-lifecycle.graph.reopen.to must be "first", a sibling uuid or a {property: value} filter.'
-			);
-		}
+		$toMessage = 'x-openregister-lifecycle.graph.reopen.to must be "first", a sibling uuid or a {property: value} filter.';
+		$failures  = [
+			$toMessage => (self::isReopenTarget(target: ($reopen['to'] ?? 'first')) === false),
+			'x-openregister-lifecycle.graph.reopen.requires must name an action.' => self::isBadRequires(reopen: $reopen),
+		];
 
-		if (self::isBadRequires(reopen: $reopen) === true) {
-			$errors[] = self::reopenError(message: 'x-openregister-lifecycle.graph.reopen.requires must name an action.');
-		}
-
-		if (array_key_exists('form', $reopen) === true) {
-			$errors = array_merge($errors, $this->formErrors(form: $reopen['form'], where: 'graph.reopen.form'));
-		}
-
-		return $errors;
+		return array_merge(
+			self::errorsFor(code: self::REOPEN_INVALID, failures: $failures),
+			$this->formErrorsIn(declaration: $reopen, where: 'graph.reopen.form')
+		);
 	}//end reopenErrors()
 
 	/**
@@ -377,7 +394,7 @@ final class LifecycleGraphMovesCheck {
 	 * @return array{code: string, message: string}
 	 */
 	private static function sideMoveError(string $message): array {
-		return self::error(code: 'lifecycle-graph-sidemove-invalid', message: $message);
+		return self::error(code: self::SIDE_MOVE_INVALID, message: $message);
 	}//end sideMoveError()
 
 	/**
@@ -388,6 +405,23 @@ final class LifecycleGraphMovesCheck {
 	 * @return array{code: string, message: string}
 	 */
 	private static function reopenError(string $message): array {
-		return self::error(code: 'lifecycle-graph-reopen-invalid', message: $message);
+		return self::error(code: self::REOPEN_INVALID, message: $message);
 	}//end reopenError()
+
+	/**
+	 * One error with the given code per message whose check failed, in the order given.
+	 *
+	 * @param string              $code     The error code.
+	 * @param array<string, bool> $failures Whether each message's check failed, by message.
+	 *
+	 * @return list<array{code: string, message: string}>
+	 */
+	private static function errorsFor(string $code, array $failures): array {
+		$errors = [];
+		foreach (array_keys(array_filter($failures)) as $message) {
+			$errors[] = self::error(code: $code, message: $message);
+		}
+
+		return $errors;
+	}//end errorsFor()
 }//end class

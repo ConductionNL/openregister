@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\TableQuery;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -150,13 +151,17 @@ final class ChildCountTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					$db,
-					$this->logger(),
-					$this->createMock(MagicRbacHandler::class),
-					$this->createMock(MagicOrganizationHandler::class),
-					$this->createMock(SchemaTypeConverter::class),
-					$this->createMock(DateTimeNormalizer::class),
-					$this->createMock(RelatedRowQueryApplier::class),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $this->logger(),
+						schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+						dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery'])
@@ -195,7 +200,7 @@ final class ChildCountTest extends TestCase {
 		$register = new Register();
 		$register->setId(2);
 		$step = new ReflectionMethod(MagicSearchHandler::class, 'applyChildCounts');
-		$step->invoke($handler, $objects, $query, new TableSearch(table: new RegisterSchema(register: $register, schema: $schema), tableName: 't'));
+		$step->invoke($handler, $objects, new TableQuery(query: $query, tableSearch: new TableSearch(table: new RegisterSchema(register: $register, schema: $schema), tableName: 't')));
 
 		$counts = [];
 		foreach ($objects as $object) {

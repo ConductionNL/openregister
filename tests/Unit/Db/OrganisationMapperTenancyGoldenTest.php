@@ -247,6 +247,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$this->assertSame(self::A, $missing->resolveMergeTarget(self::A));
 		$missing->organisations[self::B] = $this->organisation(self::B, null, self::D);
 		$missing->organisations[self::D] = new MultipleObjectsReturnedException('x');
+		// B is the last organisation that loaded; D (ambiguous) is never handed back.
 		$this->assertSame(self::B, $missing->resolveMergeTarget(self::B));
 
 		// Any other failure is not swallowed.
@@ -294,10 +295,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 			$mapper->organisations['n' . $i] = $this->organisation('n' . $i, null, 'n' . ($i + 1));
 		}
 
-		$this->assertSame('n16', $mapper->resolveMergeTarget('n0'));
+		// n16 is never loaded, so the walk ends on n15, the last verified uuid.
+		$this->assertSame('n15', $mapper->resolveMergeTarget('n0'));
 		$this->assertCount(16, $mapper->calls);
 		$this->assertSame(['warning Organisation merge chain exceeded the hop limit; stopping resolution'], $this->logLines);
-		$this->assertSame(['organisation' => 'n0', 'at' => 'n16'], $mapper->lastWarningContext);
+		$this->assertSame(['organisation' => 'n0', 'at' => 'n15'], $mapper->lastWarningContext);
 	}//end testResolveMergeTargetStopsAtTheHopLimit()
 
 	/**

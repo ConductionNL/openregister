@@ -80,4 +80,16 @@ final class GitHubApiCall {
 	public static function put(string $path, string $body): self {
 		return new self(method: 'PUT', path: $path, body: $body);
 	}//end put()
+
+	/**
+	 * An update with a JSON body.
+	 *
+	 * @param string $path The GitHub API path.
+	 * @param string $body The JSON body.
+	 *
+	 * @return self
+	 */
+	public static function patch(string $path, string $body): self {
+		return new self(method: 'PATCH', path: $path, body: $body);
+	}//end patch()
 }//end class

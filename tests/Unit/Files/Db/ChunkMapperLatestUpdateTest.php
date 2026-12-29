@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * ChunkMapper::getLatestUpdatedTimestamp().
  *
  * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
+ * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  */
 final class ChunkMapperLatestUpdateTest extends TestCase {
 	use RecordsQueries;

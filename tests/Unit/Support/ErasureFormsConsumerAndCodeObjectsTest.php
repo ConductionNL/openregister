@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\FormsAppRows;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
@@ -40,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\FormsAppRows
  * @covers \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
  * @covers \OCA\OpenRegister\Service\Flow\CodeRun
+ * @covers \OCA\OpenRegister\Service\Flow\CodeRunLimits
  * @uses \OCA\OpenRegister\Db\Consumer
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
@@ -125,7 +127,7 @@ final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 	}//end testConsumerGrantsRows()
 
 	public function testCodeRunRequest(): void {
-		$run = new CodeRun(source: 'return items;', mode: 'all', items: [['a' => 1]], timeoutMs: 500, memoryMb: 64, egress: ['x' => 'api.example.org']);
+		$run = new CodeRun(source: 'return items;', mode: 'all', items: [['a' => 1]], limits: new CodeRunLimits(timeoutMs: 500, memoryMb: 64, egress: ['x' => 'api.example.org']));
 
 		$this->assertSame(
 			[

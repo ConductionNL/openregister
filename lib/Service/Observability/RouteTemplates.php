@@ -104,8 +104,24 @@ class RouteTemplates {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function mapOf(array $routes): array {
+		$map = self::routeMap(routes: ($routes['routes'] ?? []));
+		foreach (self::resourceMap(resources: ($routes['resources'] ?? [])) as $key => $template) {
+			$map[$key] ??= $template;
+		}
+
+		return $map;
+	}//end mapOf()
+
+	/**
+	 * The templates of the named routes, keyed `controller.method` plus any postfix.
+	 *
+	 * @param array<int, array<string, mixed>> $routes The `routes` entries.
+	 *
+	 * @return array<string, string> The templates.
+	 */
+	private static function routeMap(array $routes): array {
 		$map = [];
-		foreach (($routes['routes'] ?? []) as $route) {
+		foreach ($routes as $route) {
 			$name = (string) ($route['name'] ?? '');
 			if (substr_count($name, '#') !== 1) {
 				continue;
@@ -115,7 +131,19 @@ class RouteTemplates {
 			$map += self::labelsOf(key: $key, url: '/'.ltrim((string) ($route['url'] ?? ''), '/'));
 		}
 
-		foreach (($routes['resources'] ?? []) as $resource => $config) {
+		return $map;
+	}//end routeMap()
+
+	/**
+	 * The templates of the resource routes, keyed `resource.action`.
+	 *
+	 * @param array<string, array<string, mixed>> $resources The `resources` entries.
+	 *
+	 * @return array<string, string> The templates.
+	 */
+	private static function resourceMap(array $resources): array {
+		$map = [];
+		foreach ($resources as $resource => $config) {
 			$url = '/'.ltrim((string) ($config['url'] ?? ''), '/');
 			foreach (self::RESOURCE_ACTIONS as [$action, $onCollection]) {
 				$template = $url;
@@ -128,7 +156,7 @@ class RouteTemplates {
 		}
 
 		return $map;
-	}//end mapOf()
+	}//end resourceMap()
 
 	/**
 	 * The key → template labels of one route; a route folded over `/api` and `/api/v1` (ApiPathAliases) labels both.

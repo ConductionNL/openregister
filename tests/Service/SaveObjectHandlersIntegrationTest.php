@@ -717,11 +717,10 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 		$this->assertTrue($result);
 
 		// Object should still exist but be marked as deleted.
-		// Use findAcrossAllSources which searches both blob and magic tables.
+		// Use findAcross which searches both blob and magic tables.
 		try {
-			$context = $this->objectMapper->findAcrossAllSources(
-				identifier: $uuid,
-				includeDeleted: true,
+			$context = $this->objectMapper->findAcross(
+				find: new \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind(identifier: $uuid, includeDeleted: true),
 				_rbac: false,
 				_multitenancy: false
 			);

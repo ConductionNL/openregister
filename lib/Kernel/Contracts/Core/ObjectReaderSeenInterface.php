@@ -48,6 +48,9 @@ interface ObjectReaderSeenInterface {
 	/**
 	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
 	 *
+	 * The caller passes plain values, so an area outside Core records a sighting without building
+	 * Core's read-state entity.
+	 *
 	 * @param string        $userId     The user.
 	 * @param string        $objectUuid The object.
 	 * @param string|null   $register   The object's register, when known.
@@ -58,7 +61,13 @@ interface ObjectReaderSeenInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function markSeen(string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?DateTime $seenAt=null): void;
+	public function markSeen(
+		string $userId,
+		string $objectUuid,
+		?string $register=null,
+		?string $schema=null,
+		?DateTime $seenAt=null
+	): void;
 
 	/**
 	 * Put an object back to unread for a user.

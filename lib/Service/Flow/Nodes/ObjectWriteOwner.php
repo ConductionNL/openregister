@@ -39,12 +39,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCP\IL10N;
-use OCP\IUserManager;
 use RuntimeException;
 
 /**
@@ -64,9 +61,9 @@ final class ObjectWriteOwner {
 	/**
 	 * Tells an account from a name nobody answers to.
 	 *
-	 * @var IUserManager
+	 * @var ObjectWritePlatform
 	 */
-	private readonly IUserManager $userManager;
+	private readonly ObjectWritePlatform $platform;
 
 	/**
 	 * Decides who may assign, and moves an existing object; null where the instance has none.
@@ -76,14 +73,22 @@ final class ObjectWriteOwner {
 	private readonly ?RecordOwnerAssignmentInterface $ownership;
 
 	/**
+	 * Builds what the ownership port is passed.
+	 *
+	 * @var ObjectWriteOwnerPort
+	 */
+	private readonly ObjectWriteOwnerPort $port;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectWritePlatform $platform The user manager and the ownership service.
 	 * @param IL10N               $l10n     Translations.
 	 */
 	public function __construct(ObjectWritePlatform $platform, private readonly IL10N $l10n) {
-		$this->userManager = $platform->userManager;
-		$this->ownership   = $platform->ownership;
+		$this->platform  = $platform;
+		$this->ownership = $platform->checks->ownership;
+		$this->port      = new ObjectWriteOwnerPort();
 	}//end __construct()
 
 	/**
@@ -303,7 +308,7 @@ final class ObjectWriteOwner {
 			return null;
 		}
 
-		return $this->userManager->get($uid)?->getUID();
+		return $this->platform->accountOf(uid: $uid);
 	}//end accountOf()
 
 	/**
@@ -326,7 +331,7 @@ final class ObjectWriteOwner {
 
 		$item->ownerChanged = $this->ownership->assignOwner(
 			target: $target,
-			handoff: new OwnerHandoff(newOwner: $item->owner, quietForCaller: $item->ownerFromRunIdentity)
+			handoff: $this->port->handoff(item: $item)
 		);
 
 		return $target->object;
@@ -343,6 +348,6 @@ final class ObjectWriteOwner {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public function target(ObjectWritePlan $plan, ObjectEntity $object): OwnerTarget {
-		return new OwnerTarget(scope: new RegisterSchema(register: $plan->register, schema: $plan->schema), object: $object);
+		return $this->port->target(plan: $plan, object: $object);
 	}//end target()
 }//end class

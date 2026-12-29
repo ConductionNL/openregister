@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Consent;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 
 /**
  * Evaluates one consent-shaped property write: append-only check, then evidence fill.
