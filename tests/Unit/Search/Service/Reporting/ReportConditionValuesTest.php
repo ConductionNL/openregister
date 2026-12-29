@@ -47,9 +47,9 @@ class ReportConditionValuesTest extends TestCase {
 	}
 
 	public function testComparesDaysWhenEitherSideIsToday(): void {
-		$this->assertTrue($this->values->comparesDays(['left' => ['today' => true], 'right' => 'x']));
-		$this->assertTrue($this->values->comparesDays(['left' => 'x', 'right' => ['today' => true]]));
-		$this->assertFalse($this->values->comparesDays(['left' => ['today' => false], 'right' => 'x']));
+		$this->assertTrue($this->values->comparesDays(['left' => ['today' => true], 'right' => ['field' => 'x']]));
+		$this->assertTrue($this->values->comparesDays(['left' => ['field' => 'x'], 'right' => ['today' => true]]));
+		$this->assertFalse($this->values->comparesDays(['left' => ['today' => false], 'right' => ['field' => 'x']]));
 	}
 
 	public function testEmptyValues(): void {

@@ -36,7 +36,11 @@ final class ReportObjectMetricsTest extends TestCase {
 	public function testADateDiffCallIsAveragedByTheDateReader(): void {
 		$dates = $this->createMock(ReportDateDifference::class);
 		$dates->expects($this->once())->method('average')
-			->with(self::source(), ['status' => 'open'], ['later' => 'closed', 'earlier' => 'opened', 'unit' => 'days'])
+			->with(self::source(), [
+				'metric' => ReportMetricExpression::DATEDIFF,
+				'filter' => ['status' => 'open'],
+				'args'   => ['later' => 'closed', 'earlier' => 'opened', 'unit' => 'days'],
+			])
 			->willReturn(4.5);
 		$products = $this->createMock(ReportFieldProduct::class);
 		$products->expects($this->never())->method('sum');
