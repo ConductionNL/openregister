@@ -37,6 +37,7 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -64,6 +65,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart
  */
 class MetadataMaskTest extends TestCase {
 
@@ -311,7 +314,7 @@ class MetadataMaskTest extends TestCase {
 		if ($mask === null) {
 			$report = $sanitizer->sanitize($path, $path);
 		} else {
-			$report = $sanitizer->sanitizeMasked(sourcePath: $path, destPath: $path, mask: $mask);
+			$report = $sanitizer->sanitizeMasked(paths: SanitizationPaths::inPlace(path: $path), mask: $mask);
 		}
 
 		$zip = new ZipArchive();
