@@ -43,6 +43,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
@@ -222,7 +223,11 @@ class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 		return new AnnotationNotificationDispatcher(
 			channels: new ChannelSet(
-				ncSender: new NcNotificationSender(notificationManager: $notifications, logger: new NullLogger(), userManager: $users),
+				ncSender: new NcNotificationSender(
+					notificationManager: $notifications,
+					logger: new NullLogger(),
+					webPush: new NcWebPushQueue(userManager: $users)
+				),
 				emailSender: new EmailSender(userManager: $users, mailer: $this->createMock(IMailer::class), logger: new NullLogger()),
 				talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: new NullLogger()),
 				activityManager: $this->createMock(IActivityManager::class)
