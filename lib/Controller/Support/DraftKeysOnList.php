@@ -50,19 +50,6 @@ final class DraftKeysOnList {
 	public const PARAM = '_drafts';
 
 	/**
-	 * Whether the request parameters ask for draft keys.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
-	 */
-	public static function asked(array $params): bool {
-		return filter_var(($params[self::PARAM] ?? false), FILTER_VALIDATE_BOOLEAN) === true;
-	}//end asked()
-
-	/**
 	 * Loads a row's live object under the caller's access: fn (string $uuid): ?ObjectEntity.
 	 *
 	 * @var Closure

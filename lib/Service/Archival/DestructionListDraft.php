@@ -104,7 +104,7 @@ final class DestructionListDraft {
 	 *
 	 * @return array<string, mixed> The entry with linkConflicts and linkConflictsTruncated.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function withConflicts(array $entry, array $found): array {
 		$entry['linkConflicts']          = $found['conflicts'];
@@ -119,7 +119,7 @@ final class DestructionListDraft {
 	 *
 	 * @return int The number of conflicts.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function conflictCount(array $entries): int {
 		$count = 0;

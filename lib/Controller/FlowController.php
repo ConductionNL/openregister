@@ -47,6 +47,7 @@ use OCA\OpenRegister\Exception\BpmnSchemaInvalid;
 use OCA\OpenRegister\Exception\FlowRunRefused;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowAdoptionRefusedInterface;
@@ -221,7 +222,7 @@ class FlowController extends Controller {
 		}
 
 		try {
-			$this->nodeRights->assertMayAuthor(user: $user, document: $document, stored: $stored);
+			$this->nodeRights->assertMayAuthor(user: $user, edit: new FlowDocumentEdit(document: $document, stored: $stored));
 		} catch (FlowNodeRightRefused $refused) {
 			return new JSONResponse($refused->body(), Http::STATUS_FORBIDDEN);
 		}

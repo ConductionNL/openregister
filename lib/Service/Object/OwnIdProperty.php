@@ -75,26 +75,34 @@ final class OwnIdProperty {
 	}//end identifierCandidate()
 
 	/**
-	 * Splits `@self` and the identifier out of the data, keeping an owned `id` in the data.
+	 * The split for this schema: it takes `@self` and the identifier out of the data and keeps an owned `id`
+	 * in the data.
 	 *
-	 * @param array    $data   The object data.
-	 * @param mixed    $schema The schema.
-	 * @param callable $split  The split, called with the data that has no owned `id`.
+	 * The returned split takes the data and the inner split, which is called with the data that has no owned
+	 * `id`, and returns the inner split's result with an owned `id` back in the data (index 2).
 	 *
-	 * @return array The split result, with an owned `id` back in the data (index 2).
+	 * @param mixed $schema The schema.
+	 *
+	 * @return \Closure(array, callable): array The split.
+	 *
+	 * @spec openspec/changes/schema-id-property-create/specs/object-create/spec.md
 	 */
-	public static function split(array $data, mixed $schema, callable $split): array {
-		$owned = [];
-		if (self::owns(schema: $schema) === true && array_key_exists('id', $data) === true) {
-			$owned = ['id' => $data['id']];
-			unset($data['id']);
-		}
+	public static function splitFor(mixed $schema): \Closure {
+		$owns = self::owns(schema: $schema);
 
-		$result    = $split($data);
-		$result[2] = array_replace($result[2], $owned);
+		return static function (array $data, callable $split) use ($owns): array {
+			$owned = [];
+			if ($owns === true && array_key_exists('id', $data) === true) {
+				$owned = ['id' => $data['id']];
+				unset($data['id']);
+			}
 
-		return $result;
-	}//end split()
+			$result    = $split($data);
+			$result[2] = array_replace($result[2], $owned);
+
+			return $result;
+		};
+	}//end splitFor()
 
 	/**
 	 * The data without the object's UUID that `ObjectEntity::getObject()` puts under `id`.

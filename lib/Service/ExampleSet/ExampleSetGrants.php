@@ -210,18 +210,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 * @return string
 	 */
 	private function datesRefusal(array $data, array $context): string {
-		foreach (['sharedAt' => null, 'expiresAt' => ($context['today'] ?? null)] as $field => $notBefore) {
-			if (isset($data[$field]) === false) {
-				continue;
-			}
-
-			$why = $this->dateRefusal(field: $field, value: $data[$field], notBefore: $notBefore);
-			if ($why !== '') {
-				return $why;
-			}
-		}
-
-		return '';
+		return $this->firstDateRefusal(data: $data, bounds: ['sharedAt' => null, 'expiresAt' => ($context['today'] ?? null)]);
 	}//end datesRefusal()
 
 	/**

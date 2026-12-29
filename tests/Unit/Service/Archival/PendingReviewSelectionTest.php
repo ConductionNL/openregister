@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Archival\PendingReviewQuery;
+use OCA\OpenRegister\Service\Archival\PendingReviewEntries;
 use OCA\OpenRegister\Service\Archival\PendingReviewSelection;
 use PHPUnit\Framework\TestCase;
 
@@ -69,9 +70,8 @@ class PendingReviewSelectionTest extends TestCase {
 	 */
 	public function testOnlyAssignedUnansweredEntriesArePending(): void {
 		$rows = $this->selection->select(
-			entries: $this->entries(),
-			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: null, waitingSince: null),
-			listStatus: 'in_review'
+			list: new PendingReviewEntries(entries: $this->entries(), status: 'in_review'),
+			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: null, waitingSince: null)
 		);
 
 		$this->assertSame(['e1', 'e4'], array_column($rows, 'uuid'));
@@ -98,9 +98,8 @@ class PendingReviewSelectionTest extends TestCase {
 	 */
 	public function testReviewerSeesOnlyTheirOwnEntries(): void {
 		$rows = $this->selection->select(
-			entries: $this->entries(),
-			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: 'bob', waitingSince: null),
-			listStatus: null
+			list: new PendingReviewEntries(entries: $this->entries(), status: null),
+			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: 'bob', waitingSince: null)
 		);
 
 		$this->assertSame(['e4'], array_column($rows, 'uuid'));
@@ -117,9 +116,8 @@ class PendingReviewSelectionTest extends TestCase {
 		$entries[] = ['uuid' => 'e6', 'reviewer' => 'carol', 'assignedAt' => 'not a date'];
 
 		$rows = $this->selection->select(
-			entries: $entries,
-			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: null, waitingSince: new DateTimeImmutable('2026-12-10T00:00:00+00:00')),
-			listStatus: null
+			list: new PendingReviewEntries(entries: $entries, status: null),
+			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: null, waitingSince: new DateTimeImmutable('2026-12-10T00:00:00+00:00'))
 		);
 
 		$this->assertSame(['e1', 'e5', 'e6'], array_column($rows, 'uuid'));
@@ -132,9 +130,8 @@ class PendingReviewSelectionTest extends TestCase {
 	 */
 	public function testEntryAssignedAtTheCutoffCounts(): void {
 		$rows = $this->selection->select(
-			entries: [['uuid' => 'e1', 'reviewer' => 'alice', 'assignedAt' => '2026-12-10T00:00:00+00:00']],
-			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: null, waitingSince: new DateTimeImmutable('2026-12-10T00:00:00+00:00')),
-			listStatus: null
+			list: new PendingReviewEntries(entries: [['uuid' => 'e1', 'reviewer' => 'alice', 'assignedAt' => '2026-12-10T00:00:00+00:00']], status: null),
+			query: new PendingReviewQuery(listUuid: 'list-1', reviewer: null, waitingSince: new DateTimeImmutable('2026-12-10T00:00:00+00:00'))
 		);
 
 		$this->assertCount(1, $rows);
