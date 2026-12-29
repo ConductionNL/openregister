@@ -60,3 +60,7 @@ Environment: throwaway SQLite Nextcloud 35.0.4 (PHP 8.4), server tests/ from nex
 - Not in proto/base (issue lanes build on these themselves): feat/3093/row-uuid (superseded by #3229), feat/3094/1-technical-names, feat/3094/2-row-routes-by-name, feat/aggregation/3-timeseries, feat/3351/nested-schema-import, feat/3350/1-relation-delete-behaviour.
 
 STATUS: ready
+
+## Robert's stack, step 1: feat/3094/1-technical-names (rc-7, 2026-12-29)
+Branch `proto/base-robert-stack`, draft PR ConductionNL/tables#150 into proto/base. The branch merges feat/3094/1 (fork #61): 15 conflicting files, all resolved. The plan above was written before search-index and tag columns landed, so it no longer matched exactly. ContextService: importContext keeps proto/base's owner and node-id maps and adds the scheme slugs through addNodeToContext; importScheme keeps proto/base's resolve/pages/menu body and runs updateAndLog(..., slugsFromScheme: true). Row2Mapper: upstream's invalid-filter guard (#3533) sits in addFilterToQuery, and findAll has `$search` then `$viewId`. UserDeletedListener: proto/base's version. info.xml 3.0.0-dev.8. Lock file, openapi.json and openapi.ts are regenerated.
+Tests in local mode (no server tests/ tree): the context controller, listener, share and menu tests pass; ContextServiceSlugTest passes 59 of 68, and the other 9 need the server bootstrap. Not run: the DB-backed Row2Mapper and RowServiceFindPage suites, the full suite, psalm and the npm build. Merge #150 once those are green. Next on the same branch: fork #62, then #90 to #92.
