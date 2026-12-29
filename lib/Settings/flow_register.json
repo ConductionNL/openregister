@@ -3,7 +3,7 @@
   "info": {
     "title": "Flows",
     "description": "OpenRegister-native flow definitions. A flow is an object with nodes and edges the flow engine walks (ADR-022, ADR-065). ⚠️ This register is NOT the runtime store — the scheduler and the federation bundler read the `openregister_flows` table, not this. See x-openregister.description.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "x-openregister": {
     "type": "core",
@@ -30,7 +30,7 @@
       "flow": {
         "slug": "flow",
         "title": "Flow",
-        "version": "1.4.0",
+        "version": "1.5.0",
         "published": true,
         "summary": "A flow definition the OpenRegister flow engine walks.",
         "description": "A flow is a graph of nodes and edges. Each edge carries the step to run (its `type` names a registered flow node such as openregister.set-fields, openregister.route or openregister.sub-flow, and `config` its options); the engine walks the graph, threading an item list from step to step. `trigger` (with optional `triggerRegister` / `triggerSchema`) wires the flow to an event so it runs automatically; `enabled` must be true for a trigger to fire it.",
@@ -186,6 +186,100 @@
               "type": "object"
             },
             "title": "Edges"
+          },
+          "app": {
+            "type": "string",
+            "title": "App",
+            "description": "The Nextcloud app id that owns this flow. Each app's flow list shows its own flows; OpenRegister's list shows them all.",
+            "maxLength": 64,
+            "facetable": true
+          },
+          "applicationSlug": {
+            "type": "string",
+            "title": "Application slug",
+            "description": "The OpenBuild virtual app this flow belongs to, when it belongs to one. Empty for most flows."
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug",
+            "description": "The flow's portable name, unique per app within an organisation: lowercase letters, digits and dashes. With app it names the flow on another instance.",
+            "pattern": "^[a-z0-9-]*$"
+          },
+          "configuration": {
+            "type": "string",
+            "title": "Configuration",
+            "description": "The identifier of the configuration or package this flow belongs to. A configuration export picks its flows by this field."
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "The version number of the flow's head, mirrored from its version history so a list needs no join.",
+            "default": 1
+          },
+          "semver": {
+            "type": "string",
+            "title": "Semantic version",
+            "description": "The head version's semantic version, mirrored from its version history."
+          },
+          "semverSource": {
+            "type": "string",
+            "title": "Semantic version source",
+            "description": "Where the semantic version came from: derived from the graph, or numbered by the back-fill.",
+            "enum": [
+              "derived",
+              "backfill"
+            ]
+          },
+          "lifecycleStatus": {
+            "type": "string",
+            "title": "Lifecycle status",
+            "description": "Whether the head version is a draft, published or deprecated. Not the outcome of the last run.",
+            "enum": [
+              "draft",
+              "published",
+              "deprecated"
+            ],
+            "default": "draft",
+            "facetable": true
+          },
+          "annotations": {
+            "type": "array",
+            "title": "Annotations",
+            "description": "Notes the author placed on the canvas, each with an id, a position and text. The engine ignores them.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pins": {
+            "type": "object",
+            "title": "Pins",
+            "description": "The author's pinned step output on the draft, by step id. Only a dry run reads them."
+          },
+          "limits": {
+            "type": "object",
+            "title": "Limits",
+            "description": "Execution bounds of one run: maxNodes and maxIterations."
+          },
+          "retentionDays": {
+            "type": "integer",
+            "title": "Retention days",
+            "description": "How many days this flow's run history is kept. Empty follows the administrator setting.",
+            "minimum": 0
+          },
+          "auditEnabled": {
+            "type": "boolean",
+            "title": "Audit enabled",
+            "description": "Whether each step of a run writes an audit-trail entry. Empty follows the administrator setting."
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "description": "Free-form working notes about the flow. The engine does not read them."
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment",
+            "description": "The authored reasoning behind the flow's design, as a definition file carries it in its top-level $comment. The engine does not read it."
           }
         },
         "x-openregister-authorization-governs": "GOVERNS THE OBJECT STORE ONLY. Flows live in the native openregister_flows table, and MigrateRegisterFlowsToTable drained this register into it because every subsystem reads the table and nothing reads the register. So this block does NOT govern who may read, edit or RUN a flow: a run is decided per flow by FlowRunAuthorization (owner, administrator, or the narrowable flow.update right; an unowned flow is refused to everyone). Kept rather than deleted, because a reader finding no declaration at all would conclude the object store is open. See the change flow-runs-honour-their-declaration."

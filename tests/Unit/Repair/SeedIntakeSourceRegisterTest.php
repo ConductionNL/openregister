@@ -26,17 +26,17 @@ use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\SeedIntakeSourceRegister
- * @uses \OCA\OpenRegister\Repair\AppRegisterDescriptor
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- * @uses \OCA\OpenRegister\Repair\DescriptorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedIntakeSourceRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AppRegisterDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 final class SeedIntakeSourceRegisterTest extends TestCase {
 
 	/** @var AppConfigurationImporterInterface&MockObject */

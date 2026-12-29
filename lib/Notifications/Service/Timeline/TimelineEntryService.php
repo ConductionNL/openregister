@@ -101,7 +101,7 @@ class TimelineEntryService {
 	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException When the object is closed to new entries.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function record(ObjectEntity $object, array $data): TimelineEntry {
 		// Before anything is validated or written: a closed record takes no new entry (REQ-OAS-006).
@@ -161,7 +161,7 @@ class TimelineEntryService {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException When the object is closed to new entries.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function assertAcceptsEntries(ObjectEntity $object): void {
 		$this->guards->closures?->assertOpen(objectUuid: (string)$object->getUuid());
@@ -297,7 +297,7 @@ class TimelineEntryService {
 	 * @throws TimelinePermissionException When the caller may not manage the object.
 	 * @throws TimelineValidationException When no reason is given.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function assertMayWithdraw(ObjectEntity $object, string $reason): string {
 		if ($this->visibility->mayManage(object: $object) === false) {
@@ -329,7 +329,7 @@ class TimelineEntryService {
 	 * @throws TimelinePermissionException When the caller may not manage the object.
 	 * @throws TimelineValidationException When no reason is given.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function withdraw(ObjectEntity $object, TimelineEntry $entry, string $reason): TimelineEntry {
 		$reason = $this->assertMayWithdraw(object: $object, reason: $reason);
@@ -356,7 +356,7 @@ class TimelineEntryService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	private function auditWithdrawal(ObjectEntity $object, TimelineEntry $entry): void {
 		$this->visibility->auditTimelineEvent(
