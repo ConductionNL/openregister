@@ -320,3 +320,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T09:55:34Z ag-8 run-end 44m reason:other: 45 minutes used stories:ConductionNL/.github#1345,ConductionNL/Nextcloud-base#238
 2026-12-29T09:57:43Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:03:44Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:09:42Z ag-6 run-end 12m reason:other: auto mode refused review post on stackiq#3391, unclaimed; no further GitHub writes stories:none
