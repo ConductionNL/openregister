@@ -189,20 +189,22 @@ def main():
         # slices because this said "held by another worker"); try again a few times before giving up.
         ok = claimlock.claim(r, a.worker, HOURS)
         for _ in range(3):
-            if ok or claimlock.holder(r, HOURS):
+            if ok or claimlock.holder(r, HOURS, live=True):
                 break
             time.sleep(random.uniform(2, 6))
             ok = claimlock.claim(r, a.worker, HOURS)
         if ok:
             print(f"slice {a.slice} in {a.target} is yours for {HOURS} hours")
             return 0
-        h = claimlock.holder(r, HOURS)
+        h = claimlock.holder(r, HOURS, live=True)
         if not h:
             print(f"slice {a.slice} in {a.target}: nobody holds it, but every lock push lost the race; run the claim again")
             return 4
         print(f"slice {a.slice} in {a.target} is held by {h[0]}; take another")
         return 3
-    claimlock.release(r, a.worker)
+    if claimlock.release(r, a.worker) is False:
+        print(f"slice {a.slice} in {a.target}: the release push lost every race; run the release again")
+        return 4
     print(f"released slice {a.slice} in {a.target}")
     return 0
 
