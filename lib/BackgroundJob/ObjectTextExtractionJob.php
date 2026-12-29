@@ -70,6 +70,6 @@ class ObjectTextExtractionJob extends AbstractTextExtractionJob {
 	 */
 	#[\Override]
 	protected function extract(int $id): void {
-		$this->textExtractor->extractObject(objectId: $id, forceReExtract: false);
+		$this->textExtractor->extractObject(objectId: $id);
 	}//end extract()
 }//end class

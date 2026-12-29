@@ -20,14 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use Opis\JsonSchema\ValidationResult;
 
 /**
  * What a caller outside Core writes of the stored objects (core.md section 3.2).
+ *
+ * The run-lock release and the schema validation are its two roles,
+ * ObjectRunLocksInterface and ObjectSchemaValidatorInterface: a caller that needs
+ * only one of them types against that role.
  *
  * Implemented by Service/Object/ObjectWrites, a facade that delegates to the
  * mapper, the save path, the validator, the run-lock registry and the master
@@ -35,7 +36,7 @@ use Opis\JsonSchema\ValidationResult;
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
-interface ObjectWriterInterface {
+interface ObjectWriterInterface extends ObjectRunLocksInterface, ObjectSchemaValidatorInterface {
 
 	/**
 	 * Store a changed object in its table.
@@ -84,41 +85,6 @@ interface ObjectWriterInterface {
 	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity;
 
 	/**
-	 * Validate object data against a schema.
-	 *
-	 * @param array<string, mixed>    $object The object data.
-	 * @param Schema|int|string|null $schema The schema, its id, or null for the data's own.
-	 *
-	 * @return ValidationResult
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function validate(array $object, Schema|int|string|null $schema=null): ValidationResult;
-
-	/**
-	 * Release every object lock a run holds.
-	 *
-	 * @param string $runId The run uuid.
-	 *
-	 * @return int The number of locks released.
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function releaseRunLocks(string $runId): int;
-
-	/**
-	 * Release the object locks whose holding run is terminal, gone or expired.
-	 *
-	 * @param DateTime $now   The sweep's clock.
-	 * @param int      $limit The batch ceiling.
-	 *
-	 * @return int The number of locks released.
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int;
-
-	/**
 	 * Recompute a master record from its source records.
 	 *
 	 * @param string $objectUuid The master record's uuid.
@@ -144,15 +110,4 @@ interface ObjectWriterInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed;
-
-	/**
-	 * A readable message for a failed validation result of {@see validate()}.
-	 *
-	 * @param ValidationResult $result The validation result.
-	 *
-	 * @return string The message.
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function generateErrorMessage(ValidationResult $result): string;
 }//end interface

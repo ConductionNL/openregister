@@ -30,18 +30,24 @@ namespace OCA\OpenRegister\Service\File;
 final class DocumentStoreMoveContent {
 
 	/**
+	 * Every column holding a node id. Stateless, so this class builds it itself.
+	 *
+	 * @var DocumentReferenceMap
+	 */
+	public readonly DocumentReferenceMap $map;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DocumentReferenceMap $map      Every column holding a node id.
 	 * @param DocumentVersions     $versions Earlier versions.
 	 * @param DocumentStoreObjects $objects  Rewrites the ids objects hold.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		public readonly DocumentReferenceMap $map,
 		public readonly DocumentVersions $versions,
 		public readonly DocumentStoreObjects $objects,
 	) {
+		$this->map = new DocumentReferenceMap();
 	}//end __construct()
 }//end class

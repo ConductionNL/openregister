@@ -254,11 +254,6 @@ class FileVersioningHandler {
 	 * @return array<string, mixed>
 	 */
 	private function versionEntry(object $version): array {
-		$label = null;
-		if (method_exists($version, 'getLabel') === true) {
-			$label = $version->getLabel();
-		}
-
 		$author = ($this->recordedAuthor(version: $version) ?? $version->getSourceFileName());
 
 		return [
@@ -267,10 +262,25 @@ class FileVersioningHandler {
 			'size' => $version->getSize(),
 			'author' => $author,
 			'authorDisplayName' => $author,
-			'label' => $label,
+			'label' => self::labelOf(version: $version),
 			'isCurrent' => false,
 		];
 	}//end versionEntry()
+
+	/**
+	 * A version's label, null when the versions backend gives versions no label.
+	 *
+	 * @param object $version The version.
+	 *
+	 * @return mixed The label.
+	 */
+	private static function labelOf(object $version): mixed {
+		if (method_exists($version, 'getLabel') === false) {
+			return null;
+		}
+
+		return $version->getLabel();
+	}//end labelOf()
 
 	/**
 	 * The person files_versions recorded as the version's author, or null.
@@ -369,7 +379,7 @@ class FileVersioningHandler {
 	 *
 	 * @return array{manager: object, versions: iterable<object>}|null
 	 */
-	private function backendVersions(File $file): ?array {
+	private function backendVersions(File $file): array|null {
 		// IVersionManager is an interface: class_exists() alone is always false for it.
 		if (interface_exists('OCA\Files_Versions\Versions\IVersionManager') === false
 			&& class_exists('OCA\Files_Versions\Versions\IVersionManager') === false

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\ICache;
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\SecurityService
  * @uses \OCA\OpenRegister\Service\AuthFailureRun
- * @uses \OCA\OpenRegister\Service\FailedAttempt
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt
  * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
  */

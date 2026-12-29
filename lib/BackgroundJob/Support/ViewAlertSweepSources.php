@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
 
 /**
@@ -39,7 +39,7 @@ final readonly class ViewAlertSweepSources {
 	 * @param ViewMapperInterface       $views     Saved views with an alert.
 	 * @param ObjectOperationsInterface $objects   Object counting.
 	 * @param ViewObjectQueryInterface  $viewQuery Turns a view into its object query.
-	 * @param ViewAlertsInterface       $alerts    Reads a view's stored alert declaration (Core port).
+	 * @param ViewAlertsInterface       $alerts    Reads a view's alert declaration (Core).
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */

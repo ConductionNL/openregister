@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Oas;
 
+use OCA\OpenRegister\Support\NameList;
+
 /**
  * Sanitises property definitions for the generated OpenAPI document.
  *
@@ -27,44 +29,9 @@ class OasPropertySanitizer {
 	/**
 	 * OpenAPI schema keywords a property definition keeps, in output order.
 	 *
-	 * @var list<string>
+	 * The names are in oas-property-keywords.json, beside this class, read through NameList.
 	 */
-	private const PROPERTY_KEYWORDS = [
-		'type',
-		'format',
-		'description',
-		'example',
-		'examples',
-		'default',
-		'enum',
-		'const',
-		'multipleOf',
-		'maximum',
-		'exclusiveMaximum',
-		'minimum',
-		'exclusiveMinimum',
-		'maxLength',
-		'minLength',
-		'pattern',
-		'maxItems',
-		'minItems',
-		'uniqueItems',
-		'maxProperties',
-		'minProperties',
-		'required',
-		'properties',
-		'items',
-		'additionalProperties',
-		'allOf',
-		'anyOf',
-		'oneOf',
-		'not',
-		'$ref',
-		'nullable',
-		'readOnly',
-		'writeOnly',
-		'title',
-	];
+	private const PROPERTY_KEYWORDS_FILE = __DIR__ . '/oas-property-keywords.json';
 
 	/**
 	 * The types a definition may declare.
@@ -126,6 +93,21 @@ class OasPropertySanitizer {
 			return $reference;
 		}
 
+		return $this->cleaned(definition: $definition);
+	}//end sanitize()
+
+	/**
+	 * A property definition without its internal and invalid keywords, its nested
+	 * definitions sanitized and its type normalised; a definition that is not a
+	 * reference gets a default type and description.
+	 *
+	 * @param array<string, mixed> $definition The property definition
+	 *
+	 * @return array<string, mixed> The definition
+	 *
+	 * @spec openspec/specs/oas-generation/spec.md
+	 */
+	private function cleaned(array $definition): array {
 		$clean = $this->nested(clean: $this->keywordsOf(definition: $definition));
 		$clean = $this->normaliseType(clean: $this->withoutInvalidKeywords(clean: $clean));
 		if (isset($clean['$ref']) === false) {
@@ -134,7 +116,7 @@ class OasPropertySanitizer {
 		}
 
 		return $clean;
-	}//end sanitize()
+	}//end cleaned()
 
 	/**
 	 * The OpenAPI type of a property definition or shorthand type name.
@@ -166,7 +148,7 @@ class OasPropertySanitizer {
 	 */
 	private function keywordsOf(array $definition): array {
 		$clean = [];
-		foreach (self::PROPERTY_KEYWORDS as $keyword) {
+		foreach (NameList::read(file: self::PROPERTY_KEYWORDS_FILE) as $keyword) {
 			if (($definition[$keyword] ?? null) !== null) {
 				$clean[$keyword] = $definition[$keyword];
 			}

@@ -109,13 +109,14 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 			'logger'          => $this->createMock(LoggerInterface::class),
 			'config'          => $config,
 			'tableHandler'    => $tableHandler,
-			'tableExistsMemo' => $known,
 		];
 		foreach ($values as $name => $value) {
 			$prop = $reflection->getProperty($name);
 			$prop->setAccessible(true);
 			$prop->setValue($mapper, $value);
 		}
+
+		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;
 
 		return $mapper;
 	}//end makeMapper()
@@ -212,7 +213,7 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 		$found = (new ReflectionMethod(MagicMapper::class, 'searchAcrossMultipleTablesWithUnion'))->invoke($mapper, ['_search' => 'zzz'], $this->pairs());
 
 		$this->assertSame([], $found);
-		$this->assertSame(0, (new \ReflectionProperty(MagicMapper::class, 'unionRowTotal'))->getValue($mapper));
+		$this->assertSame(0, (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->unionRowTotal);
 		$this->assertCount(1, $this->prepared, 'only the row probe ran');
 		$this->assertStringStartsWith('SELECT probe_index', $this->prepared[0]);
 	}//end testASearchOverTablesWithoutRowsIsEmptyWithoutAUnion()
