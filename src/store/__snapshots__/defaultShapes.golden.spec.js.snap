@@ -835,22 +835,6 @@ exports[`default shapes golden registers every page as an async component 1`] = 
     ],
   ],
   [
-    "MyAccount",
-    [
-      "kind",
-      "component",
-    ],
-    "page",
-    "object",
-    [
-      "__asyncHydrate",
-      "__asyncLoader",
-      "__asyncResolved",
-      "name",
-      "setup",
-    ],
-  ],
-  [
     "AvgIndex",
     [
       "kind",
@@ -884,22 +868,6 @@ exports[`default shapes golden registers every page as an async component 1`] = 
   ],
   [
     "ReportView",
-    [
-      "kind",
-      "component",
-    ],
-    "page",
-    "object",
-    [
-      "__asyncHydrate",
-      "__asyncLoader",
-      "__asyncResolved",
-      "name",
-      "setup",
-    ],
-  ],
-  [
-    "FeaturesRoadmapIndex",
     [
       "kind",
       "component",
@@ -996,22 +964,6 @@ exports[`default shapes golden registers every page as an async component 1`] = 
   ],
   [
     "OperationsConsoleIndex",
-    [
-      "kind",
-      "component",
-    ],
-    "page",
-    "object",
-    [
-      "__asyncHydrate",
-      "__asyncLoader",
-      "__asyncResolved",
-      "name",
-      "setup",
-    ],
-  ],
-  [
-    "MergeOperationsIndex",
     [
       "kind",
       "component",
