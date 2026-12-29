@@ -7,7 +7,7 @@
  * What a sharing request asks for: the permission bitmask (read unless asked
  * otherwise), the principal, and a link's password and expiry.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
