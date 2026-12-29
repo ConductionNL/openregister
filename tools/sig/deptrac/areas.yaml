@@ -480,6 +480,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/BreakGlassTargets[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkBatchWriter[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkPlatform[.]php$'
