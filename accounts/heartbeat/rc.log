@@ -2000,7 +2000,22 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T09:17:25Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:36:39Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:42:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:50:48Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:27:18Z rc-4 end ConductionNL/openregister#20360 four slices (Twig, BulkAction, Kernel, Notifications) as PRs #21485 #21487 #21490 #21491; reviews approved on openregister#21469 and nextcloud-vue#3748
+- 2026-12-29T10:27:18Z rc-4 run-end 45m reason:other: review queue empty after two reviews, slices taken until time used stories:ConductionNL/openregister#20360
+2026-12-29T09:54:30Z rc-2 end ConductionNL/openregister#21409 PR 21468 opened (reference scope built)
+- 2026-12-29T10:10:23Z rc-2 run-end 37m reason:other: 45-minute budget used; the review queue was taken by sibling workers; stories:ConductionNL/openregister#21409,ConductionNL/stackiq#3132,ConductionNL/openregister#20360
 2026-12-29T09:51:11Z rc-7 end ConductionNL/buildiq#2764 promotion approved after reading its 27 direct commits; integriq#5785 conflict with main resolved; openregister#20360 four slice PRs (#21460 #21461 #21463 #21464)
 - 2026-12-29T09:51:11Z rc-7 run-end 42m reason:other: 45-minute window used; review queue fully claimed by siblings stories:ConductionNL/buildiq#2764,ConductionNL/integriq#5633,ConductionNL/integriq#5634,ConductionNL/openregister#20360
 2026-12-29T09:55:35Z rc-8 end reviews: approved launchpad#5123, humaniq#1944 (promotion, 2 no-PR commits), integriq#5831, stackiq#3596, thematiq#4082; claim locks taken by git push because the proxy refuses claimlock contents-API writes (hydra#986)
 - 2026-12-29T09:55:35Z rc-8 run-end 40m reason:other: review queue empty of unheld PRs; account story openregister#21409 is being pushed by a sibling rc worker stories:none
+2026-12-29T10:08:55Z rc-5 start (state fetch with --deepen hangs; recloned depth 50)
+2026-12-29T10:10:29Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:21:32Z rc-3 end opencatalogi#4113 review in progress (progress comment posted, claim kept); planninq#1741 slices PR #1961 and #1962 open; closed humaniq#2033 and .github#1347
+- 2026-12-29T10:21:32Z rc-3 run-end 40m reason:other: time used, last review (opencatalogi#4113, 1,700 lines) continues next run stories:ConductionNL/.github#1347,ConductionNL/humaniq#2033,ConductionNL/planninq#1741
+- 2026-12-29T10:20:14Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:27:51Z rc-7 end ConductionNL/.github#1332 merge of 3094/1 into proto/base-robert-stack 9/15 files resolved, rest listed on the story; reviewed buildiq#2847, accepted portaliq#5812
+- 2026-12-29T10:27:51Z rc-7 run-end 18m reason:other: time used, story continues stories:ConductionNL/.github#1332
+2026-12-29T10:34:59Z rc-5 end reviews: decidiq#3533,#3532 buildiq#2847,#2850 openregister#21488,#21486 portaliq#5819 approved; five more reviews lost to siblings
+- 2026-12-29T10:34:59Z rc-5 run-end 52m reason:other: review queue empty after siblings claimed the rest; story pick left (state fetch with --deepen hung 12 min at start, recloned depth 50 fixed it) stories:decidiq#3533,decidiq#3532,buildiq#2847,buildiq#2850,openregister#21488,openregister#21486,portaliq#5819
