@@ -279,3 +279,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T01:37:37Z cc-5 run-end 33m reason:other: review queue empty and no free coverage slice found in the time left; ready stories taken as small ones stories:ConductionNL/buildiq#2830,ConductionNL/shillinq#4857
 2026-12-29T01:45:08Z cc-5 end ConductionNL/openregister#21216 approved (ProcessingLogPolicy test slice)
 - 2026-12-29T01:45:08Z cc-5 run-end 34m reason:other: review claims lost to siblings and the queue call timed out; stories ready for small work were taken; corrects the earlier run-end line stories:ConductionNL/buildiq#2830,ConductionNL/shillinq#4857
+2026-12-29T16:09:22Z cc-5 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:15:41Z cc-5 end ConductionNL/portaliq#5865 fixed gates 110/120 and the long methods of 122; boilerplate clones left, commented
+- 2026-12-29T16:15:41Z cc-5 run-end 42m reason:other: review-queue list timed out at 200s; spent the run on my own red PR portaliq#5865 stories:ConductionNL/portaliq#5865
