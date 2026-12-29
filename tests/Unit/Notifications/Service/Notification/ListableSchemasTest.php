@@ -100,8 +100,8 @@ class ListableSchemasTest extends TestCase {
 	public function testActiveOrganisationCopyBeatsNewerMemberCopy(): void {
 		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('findAll')->willReturnCallback(
-			fn (...$args) => ($args['_multitenancy'] ?? true) === false
-				? [$this->schema(1, 'lead', '1.0.0'), $this->schema(9, 'lead', '2.0.0', 'org-b'), $this->schema(8, 'note', '1.0.0', 'org-c')]
+			fn (?int $limit=null, ?int $offset=null, ?array $filters=[], ?array $searchConditions=[], ?array $searchParams=[], ?array $_extend=[], bool $_rbac=true, bool $_multitenancy=true): array => ($_multitenancy === false)
+				? [$this->schema(1, 'lead', '1.0.0'), $this->schema(9, 'lead', '2.0.0', 'org-b'), $this->schema(8, 'note', '1.0.0', 'org-c'), $this->schema(7, 'open', '1.0.0')]
 				: [$this->schema(1, 'lead', '1.0.0')]
 		);
 		$organisations = $this->createMock(ActiveOrganisationReaderInterface::class);
@@ -109,7 +109,8 @@ class ListableSchemasTest extends TestCase {
 
 		$listed = (new ListableSchemas($mapper, $this->createMock(LoggerInterface::class), $organisations))->find();
 
-		$this->assertSame([1], $this->ids($listed));
+		// Schema 1 (active copy) beats the newer 9; 7 has no organisation and is added; 8 belongs to a non-member.
+		$this->assertSame([1, 7], $this->ids($listed));
 	}//end testActiveOrganisationCopyBeatsNewerMemberCopy()
 
 	/**
