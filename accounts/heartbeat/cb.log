@@ -714,3 +714,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T00:13:18Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:20:34Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:24:35Z cb-2 end ConductionNL/integriq#5608 four phpmd slices (PRs 5786, 5787, 5789, 5790); reviewed 4 PRs (learniq#4016, versioniq#1411, keepiq#2872, openregister#21164 approved), partial on openregister#20382
+- 2026-12-29T00:24:35Z cb-2 run-end 41m reason:other: no open stories buildable beyond cleanup slices; waits on unmerged deps for integriq#5744 stories:ConductionNL/integriq#5608
+2026-12-29T00:27:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
