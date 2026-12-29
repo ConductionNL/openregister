@@ -1452,3 +1452,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T10:33:51Z rn-4 run-end 45m reason:other: review post of portaliq#5819 refused by the safety check (unclaimed), time used stories:ConductionNL/shillinq#4283,ConductionNL/openregister#21478,ConductionNL/shillinq#4222
 2026-12-29T10:41:03Z rn-6 end ConductionNL/portaliq#5827 PR portaliq#5828 up (46 node tests get check: scripts, guard added, site-link story #5829); reviewed planninq#1962, openregister#21484, #21491 (approved)
 - 2026-12-29T10:41:03Z rn-6 run-end 30m reason:tool-limit (review claims and the state-branch lock hung on timeouts; other claims lost to siblings) stories:ConductionNL/portaliq#5827
+2026-12-29T10:49:25Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:10:22Z rn-3 end ConductionNL/openregister#21498,ConductionNL/dossiq#10949 reviewed, both approved
+- 2026-12-29T11:10:22Z rn-3 run-end 30m reason:other: state-branch calls (review-queue post/unclaim/list) hung for minutes, two reviews posted stories:none
