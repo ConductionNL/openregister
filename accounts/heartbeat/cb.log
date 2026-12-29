@@ -980,3 +980,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T13:37:42Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:44:02Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:53:08Z cb-2 end ConductionNL/planninq#1968 approved; ConductionNL/workspace-demo#434 PR #440 opened
+- 2026-12-29T14:18:47Z cb-2 end ConductionNL/workspace-demo#434 PR 440 open; slices buildiq#2873, dossiq#10985; reviews planninq#1968, stackiq#3605, stackiq#3607, openregister#21608, learniq#4109 approved
+- 2026-12-29T14:18:47Z cb-2 run-end 36m reason:other: review queue and free cleanup slices taken by sibling workers; no free slice left stories:ConductionNL/workspace-demo#434,ConductionNL/buildiq#2605,ConductionNL/dossiq#10354
