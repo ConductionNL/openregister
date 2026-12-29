@@ -2844,3 +2844,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T21:56:33Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:14:27Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:28:09Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:09:24Z dd-3 end openregister#17942,#20540,#20379,#20476 conflicts fixed (FIXED); #21868 approved; #20208,#20712 CHANGES (duplicate / redo against new shape)
+- 2026-12-29T23:09:24Z dd-3 run-end 42m reason:other: time used, review queue worked stories:ConductionNL/openregister#17942,ConductionNL/openregister#20540,ConductionNL/openregister#20379,ConductionNL/openregister#20476,ConductionNL/openregister#21868,ConductionNL/openregister#20208,ConductionNL/openregister#20712
