@@ -86,12 +86,53 @@ class ReportGroupShaping {
 		}
 
 		$vocabulary = $this->grouped->vocabulary;
-		if ($vocabulary !== null) {
-			return $vocabulary->apply(source: $source, section: $section, data: $data);
+		if ($vocabulary === null) {
+			return $data;
+		}
+
+		$data = $vocabulary->apply(source: $source, section: $section, data: $data);
+		if ($this->labelsVocabulary(section: $section) === true && is_array($data['groups'] ?? null) === true && isset($data['pivot']) === false) {
+			// Counted without its ordering options (countedSection()), so the vocabulary's own rows are ranked too.
+			$data['groups'] = (new ReportSectionRows())->ranked(groups: $data['groups'], section: $section);
 		}
 
 		return $data;
 	}//end shapedGroups()
+
+	/**
+	 * The section as it is to be counted: without its ordering options when its vocabulary rows are added afterwards.
+	 *
+	 * Ranking before the vocabulary rows are in would let them back in as 0 after the cut, so such a
+	 * section is ordered and cut here, after labelling (shapedGroups()).
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<string, mixed> The section to count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function countedSection(array $section): array {
+		if ($this->labelsVocabulary(section: $section) === false) {
+			return $section;
+		}
+
+		return array_diff_key($section, array_flip(ReportGroupRanking::OPTIONS));
+	}//end countedSection()
+
+	/**
+	 * Whether this shaping adds the section's vocabulary rows: a reader is wired, the section names a vocabulary and does not roll up.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() and ReportVocabularyRows::names() are stateless checks of the section.
+	 */
+	private function labelsVocabulary(array $section): bool {
+		return $this->grouped->vocabulary !== null
+			&& ReportRollUpSection::config(section: $section) === null
+			&& ReportVocabularyRows::names(section: $section) === true;
+	}//end labelsVocabulary()
 
 	/**
 	 * A grouped section's groups rolled up along its tree.

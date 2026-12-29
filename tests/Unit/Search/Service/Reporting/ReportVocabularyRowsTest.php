@@ -27,6 +27,8 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupShaping;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -150,6 +152,51 @@ final class ReportVocabularyRowsTest extends TestCase {
 
 		$this->resolve([], $this->vocabulary([], false), ['key' => 'perCategory', 'type' => 'grouped', 'groupBy' => 'category', 'vocabulary' => true]);
 	}//end testAVocabularyThatCannotBeReadIsRefusedNamingTheSection()
+
+	public function testAVocabularySectionIsCutAfterItsRowsAreInSoACutValueDoesNotReturnAsZero(): void {
+		$counted = [
+			['key' => 'c02', 'value' => 4],
+			['key' => 'c05', 'value' => 1],
+			['key' => 'c09', 'value' => 7],
+		];
+		$section = ['key' => 'perCategory', 'type' => 'grouped', 'groupBy' => 'category', 'vocabulary' => true, 'limit' => 2];
+		$shaping = new ReportGroupShaping(new ReportGroupedExtras(vocabulary: $this->vocabulary(self::seventeen())));
+
+		$this->assertSame(
+			['key' => 'perCategory', 'type' => 'grouped', 'groupBy' => 'category', 'vocabulary' => true],
+			$shaping->countedSection($section)
+		);
+		$data = $this->resolveShaped($counted, $shaping, $section);
+
+		$this->assertSame(
+			[
+				['key' => 'c09', 'value' => 7, 'label' => 'Category 9'],
+				['key' => 'c02', 'value' => 4, 'label' => 'Category 2'],
+				['key' => 'other', 'value' => 1, 'other' => true],
+			],
+			$data['groups']
+		);
+	}//end testAVocabularySectionIsCutAfterItsRowsAreInSoACutValueDoesNotReturnAsZero()
+
+	public function testASectionWithoutAVocabularyIsCountedWithItsOrderingOptions(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'category', 'limit' => 2];
+		$shaping = new ReportGroupShaping(new ReportGroupedExtras(vocabulary: $this->vocabulary(self::seventeen())));
+
+		$this->assertSame($section, $shaping->countedSection($section));
+		$this->assertSame($section + ['vocabulary' => 'x'], (new ReportGroupShaping())->countedSection($section + ['vocabulary' => 'x']));
+	}//end testASectionWithoutAVocabularyIsCountedWithItsOrderingOptions()
+
+	/**
+	 * A section's data as the generator resolves it with a shaping: counted without its ordering options, then shaped.
+	 */
+	private function resolveShaped(array $groups, ReportGroupShaping $shaping, array $section): array {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(static fn (string $register, string $schema, AggregationQuery $query): array => ['groups' => $groups]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)));
+		$data = $query->data(self::source(), $shaping->countedSection($section), self::period());
+
+		return $shaping->apply(['source' => self::source(), 'section' => $section, 'data' => $data]);
+	}//end resolveShaped()
 
 	public function testTheHtmlTableShowsTheLabelOfALabelledGroup(): void {
 		$html = (new HtmlReportWriter())->write(

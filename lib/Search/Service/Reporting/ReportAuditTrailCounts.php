@@ -27,6 +27,7 @@ use LengthException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCP\IUserSession;
 
 /**
@@ -191,7 +192,8 @@ class ReportAuditTrailCounts {
 	}//end series()
 
 	/**
-	 * A grouped section's rows: largest first, then by key, with the listed rows kept.
+	 * A grouped section's rows: largest first, then by key, with the listed rows kept,
+	 * then ordered and cut as the section asks.
 	 *
 	 * @param ReportSectionRun       $run    The section.
 	 * @param array<int|string, int> $counts The entries per group.
@@ -210,7 +212,7 @@ class ReportAuditTrailCounts {
 			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
 		);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($run->section['rows'] ?? []));
+		return (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $run->section);
 	}//end ranked()
 
 	/**

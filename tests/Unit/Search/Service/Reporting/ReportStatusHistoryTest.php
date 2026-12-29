@@ -206,6 +206,21 @@ final class ReportStatusHistoryTest extends TestCase {
 	 * @param string               $field   The status field.
 	 * @param array<string, mixed> $filters The template's own filters.
 	 */
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$groups = $this->service()->groups(
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'transition', 'limit' => 1, 'other' => 'Rest']
+		);
+
+		self::assertSame(
+			[
+				['key' => 'nieuw → in_behandeling', 'value' => 3],
+				['key' => 'Rest', 'value' => 2, 'other' => true],
+			],
+			$groups
+		);
+	}
+
 	private static function span(string $field='status', array $filters=[]): ReportSectionSpan {
 		return new ReportSectionSpan(
 			source: new ReportSectionSource(

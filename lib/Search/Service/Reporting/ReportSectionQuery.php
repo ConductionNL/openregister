@@ -266,7 +266,8 @@ class ReportSectionQuery {
 
 		$groups = self::counted(rows: $rows, groupBy: (string)$section['groupBy']);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		// The groups are counts whatever metric the section names, so the rest row sums them.
+		return (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section);
 	}//end currentValueGroups()
 
 	/**
