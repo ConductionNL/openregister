@@ -213,6 +213,7 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 		$expr->method('andX')->willReturnCallback(static fn (...$parts): ICompositeExpression => self::composite(parts: $parts));
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createFunction')->willReturnCallback(static fn (string $sql): string => $sql);
 		$qb->method('createNamedParameter')->willReturnCallback(
