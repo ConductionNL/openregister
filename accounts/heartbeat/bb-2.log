@@ -64,3 +64,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T04:03:14Z bb-2 run-end 25m reason:other: review queue held by siblings; own ticket story held by bb-7; one coverage slice (keepiq PR 2896) stories:ConductionNL/keepiq#2458
 2026-12-29T09:04:25Z bb-2 end ConductionNL/hermiq#2604 two coverage slices: PR 2991 ResearchAuthor, PR 2993 ResearchAsUser
 - 2026-12-29T09:04:25Z bb-2 run-end 55m reason:other: ladder empty (review queue empty, priority promo PRs already merged), two hermiq coverage slices built stories:ConductionNL/hermiq#2604
+- 2026-12-29T09:50:16Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
