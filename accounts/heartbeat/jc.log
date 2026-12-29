@@ -1080,7 +1080,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T12:06:27Z jc-2 end ConductionNL/portaliq#5229 rebuilt the client-organisation fix on main as portaliq#5833; reviews posted: thematiq#3825, openregister#21520, integriq#5845, dossiq#10955
 - 2026-12-29T12:13:19Z jc-2 run-end 41m reason:other: review queue contested (every claim lost to a faster worker), no further item taken; stories:ConductionNL/portaliq#5229,ConductionNL/openregister#17246
 2026-12-29T12:09:35Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:51:05Z jc-7 end reviews: approved integriq#5862 shillinq#4996 shillinq#4997 shillinq#4998 keepiq#2947 buildiq#2862 versioniq#1494; closed keepiq#2607 (no diff left vs base)
+- 2026-12-29T12:51:05Z jc-7 run-end 41m reason:other: 45-minute budget used on reviews; review queue drained to items held by siblings stories:none
 2026-12-29T12:14:34Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:54:49Z jc-8 end ConductionNL/integriq#5773 listeners skip unsynced objects, delete guard and cloud-event gate cached, view cascade early return; branch feature/5773/listener-cost-on-object-writes head 6b9e531d, deferral and measurement next; parked integriq#5343 to draft, accepted openregister#19128, approved versioniq#1497 and openregister#21557, opened integriq#5863
+- 2026-12-29T12:54:49Z jc-8 run-end 42m reason:other: 45-minute run used, story continues next run stories:ConductionNL/integriq#5773,ConductionNL/integriq#5343,ConductionNL/integriq#5863
 - 2026-12-29T12:38:54Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:46:21Z jc-4 start
