@@ -32,3 +32,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T03:04:45Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:13:16Z bb-4 end ConductionNL/versioniq#1443,ConductionNL/opencatalogi#4106 approved; integriq#5792 review not posted (action denied by auto mode)
 - 2026-12-29T03:13:16Z bb-4 run-end 13m reason:other: auto mode blocked posting a review verdict stories:ConductionNL/versioniq#1443,ConductionNL/opencatalogi#4106
+2026-12-29T04:04:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
