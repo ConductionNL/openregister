@@ -100,14 +100,25 @@ final class PathExpansion {
 			return null;
 		}
 
-		$left  = self::fixedSteps(path: $path['args'][0]);
-		$right = self::fixedSteps(path: $path['args'][1]);
+		return self::sequenceSteps(sequence: $path);
+	}//end fixedSteps()
+
+	/**
+	 * The steps of both sides of a `seq` path, or null when either side is not of fixed length.
+	 *
+	 * @param array<string,mixed> $sequence A `seq` path node.
+	 *
+	 * @return list<array{iri: string, inverse: bool}>|null
+	 */
+	private static function sequenceSteps(array $sequence): ?array {
+		$left  = self::fixedSteps(path: $sequence['args'][0]);
+		$right = self::fixedSteps(path: $sequence['args'][1]);
 		if ($left === null || $right === null) {
 			return null;
 		}
 
 		return array_merge($left, $right);
-	}//end fixedSteps()
+	}//end sequenceSteps()
 
 	/**
 	 * An IRI or the inverse of one as a single step, else null.
