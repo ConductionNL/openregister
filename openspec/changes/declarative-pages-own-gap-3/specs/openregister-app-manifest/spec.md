@@ -7,7 +7,7 @@ The `deleted` and `avg` pages SHALL be declared in `src/manifest.json` as shared
 #### Scenario: The deleted page is an index over soft-deleted objects
 - **GIVEN** the page `deleted` on `/deleted`
 - **WHEN** it loads
-- **THEN** the manifest declares it as `index` over the `deletedObjects` source, with the purge date as a column
+- **THEN** the manifest declares it as `index` over the endpoint source on `/api/deleted`, with the purge date as a column
 - **AND** the registry has no `DeletedIndex` page component
 
 #### Scenario: A deleted object is restored or purged from its row
