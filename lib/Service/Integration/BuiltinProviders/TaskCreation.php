@@ -42,6 +42,8 @@ final class TaskCreation {
 	 * Take the task, register, schema and object services.
 	 *
 	 * @param TasksProviderServices $services The task, register, schema and object services.
+	 *
+	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
 	 */
 	public function __construct(
 		private readonly TasksProviderServices $services,
@@ -57,6 +59,8 @@ final class TaskCreation {
 	 * @return array<string,mixed>
 	 *
 	 * @throws RuntimeException When the task service answers nothing.
+	 *
+	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		// The schema is looked up inside the register first: a slug two apps
@@ -90,6 +94,8 @@ final class TaskCreation {
 	 * @param string         $objectId The object uuid.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
 	 */
 	private function objectTitle(RegisterSchema $table, string $objectId): string {
 		$objectEntity = (new WriteCause())->asLookup(fn () => $this->services->objectService->find(
@@ -106,6 +112,8 @@ final class TaskCreation {
 	 * @param array<string,mixed> $payload The caller's task fields.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
 	 */
 	private static function taskData(array $payload): array {
 		$data = [
