@@ -1885,6 +1885,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:48:17Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:51:43Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:11:38Z bb-10 end ConductionNL/openregister#21638 built in PR #21652 (relation-path sums and columnBy); shillinq#4289 blocked on it; 2 reviews approved
+- 2026-12-29T15:11:38Z bb-10 run-end 55m reason:story-done-next-taken stories:ConductionNL/shillinq#4289,ConductionNL/openregister#21638,ConductionNL/openregister#17037
 2026-12-29T14:56:04Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:58:47Z bb-9 end ConductionNL/openregister#16979 three fan-in slices up for review: #21639 TokenGrant 13->9, #21640 FederatedShareReach 14->10, #21650 PartyDefinition 13->11
