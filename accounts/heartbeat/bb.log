@@ -1968,3 +1968,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T16:32:38Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:39:57Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:44:18Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:25:54Z bb-1 end ConductionNL/versioniq#1207 9 coverage slices as PRs #1518 #1522 #1525 #1526 #1527 #1528 #1529 #1530 #1532 into feature/test-coverage; story stays open
+- 2026-12-29T17:25:54Z bb-1 run-end 41m reason:other: the account's GitHub API quota ran out at 17:25 (15000 calls/hour shared by all bb workers), so no more claims, reviews or PRs were possible stories:ConductionNL/versioniq#1207
