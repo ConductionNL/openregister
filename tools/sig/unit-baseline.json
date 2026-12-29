@@ -5476,7 +5476,7 @@
   "lib/Service/BulkJob/BulkJobSetupInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "207b8222539b"},
   "lib/Service/BulkJob/BulkJobStall.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 10, "s": [0, 0, 0], "sha": "46f30d8652df"},
   "lib/Service/BulkJob/BulkJobStore.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "c20b2fcd1cc7"},
-  "lib/Service/BulkJob/BulkSelectionResolver.php": {"c": [19, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 73, "s": [38, 0, 0], "sha": "f906faa961f1"},
+  "lib/Service/BulkJob/BulkSelectionResolver.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 86, "s": [0, 0, 0], "sha": "ded7edac6193"},
   "lib/Service/BulkJob/RehearsedJob.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "a8d841253381"},
   "lib/Service/BulkJob/ResolvedSelection.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 12, "s": [0, 0, 0], "sha": "f0d0e061c712"},
   "lib/Service/BulkJob/ReversalRequest.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "53fba7d0108f"},
