@@ -64,7 +64,7 @@ SIGNED = re.compile(r"^(Reviewed|Accepted) by (\S+) at ([0-9a-f]{7,40})\.?\s*$",
 FOOTER = re.compile(r"Generated (with|by) .*Claude Code", re.I)
 STORY_CLAIM = re.compile(r"^claim (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)/([\w.-]+))?#(\d+)", re.I)
-BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|gm)-?([1-8])(?:-|$)")  # feature/cov-scenarios-cb6-1224
+BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|bb|gm)-?([1-9]|1[0-6])(?:-|$)")  # feature/cov-scenarios-cb6-1224; bb and workers 9-16 since 29 Dec 2026
 CLAIM_HOURS = 1
 SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user still acts as
 
