@@ -2087,3 +2087,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:03:03Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:08:05Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:11:54Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:15:04Z bb-8 end ConductionNL/shillinq#4816 merged main into the PR (register 0.7.11, app beta.23), reviewed in full, FIXED and handed back; buildiq#314 checked and labelled refined
+- 2026-12-29T19:15:04Z bb-8 run-end 42m reason:other: core API limit used up 18:33-18:52 by the account's 16 workers, then every review in the queue was taken by siblings; class coverage in shillinq, portaliq, dossiq and pipelinq is saturated stories:ConductionNL/shillinq#4816,ConductionNL/buildiq#314
