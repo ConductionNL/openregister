@@ -221,6 +221,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			$this->assertCarry(section: $section, index: $index);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -306,6 +307,34 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
 		}
 	}//end assertYears()
+
+	/**
+	 * Refuse a `carry` on a section that does not repeat over periods, or one that does not name the metric that
+	 * opens and the metric that closes a period.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `carry` is misplaced or incomplete.
+	 *
+	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
+	 */
+	private function assertCarry(array $section, int|string $index): void {
+		if (array_key_exists('carry', $section) === false) {
+			return;
+		}
+
+		if (array_key_exists('years', $section) === false) {
+			throw new InvalidArgumentException(sprintf('Section %s: `carry` needs `years`, the periods it carries a figure across', (string) $index));
+		}
+
+		$carry = $section['carry'];
+		if (is_array($carry) === false || is_string($carry['into'] ?? null) === false || is_string($carry['from'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Section %s: `carry` MUST name the metric that opens a period (`into`) and the one that closes it (`from`)', (string) $index));
+		}
+	}//end assertCarry()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.

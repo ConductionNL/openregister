@@ -225,6 +225,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testAYearsValueOutsideOneToTwentyIsRefused()
 
+	/**
+	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
+	 */
+	public function testACarryWithoutYearsIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'reserves', 'type' => 'grouped', 'groupBy' => 'reserve', 'carry' => ['into' => 'opening', 'from' => 'closing']]];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('A carry without years was accepted.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`carry` needs `years`', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testACarryWithoutYearsIsRefusedBeforeAnythingIsRead()
+
+	public function testACarryThatDoesNotNameBothMetricsIsRefused(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'reserves', 'type' => 'grouped', 'groupBy' => 'reserve', 'years' => 5, 'carry' => ['into' => 'opening']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`from`');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testACarryThatDoesNotNameBothMetricsIsRefused()
+
 	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
 		$template = $this->template();
 		$template['fiscalYearStart'] = 13;
