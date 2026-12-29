@@ -147,7 +147,7 @@ class CrossRegisterReportTest extends TestCase {
 			]
 		);
 
-		$sum = $this->report()->totals(metric: 'sum', field: 'bedrag');
+		$sum = $this->report()->totals(query: AggregationQuery::create(metric: 'sum', field: 'bedrag'));
 
 		$this->assertSame(9.5, $sum['total']);
 		$this->assertSame([['register' => 'zaken', 'sum' => 2.5], ['register' => 'klanten', 'sum' => 7]], $sum['byRegister']);
