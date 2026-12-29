@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\BulkJobsControllerFactory;
 use OCA\OpenRegister\Controller\BulkJobsController;
 use OCA\OpenRegister\Db\BulkJob;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
@@ -214,7 +215,8 @@ final class BulkJobsControllerTest extends TestCase {
 	public function testTheListingReturnsTheCallersOwnJobs(): void {
 		$this->signIn('coordinator');
 		$this->jobMapper->expects($this->once())
-			->method('findByActor')
+			->method('findJobsOf')
+			->with('coordinator', $this->callback(static fn (ListQuery $query): bool => $query->limit === 50))
 			->willReturn([$this->job()]);
 		$this->jobMapper->expects($this->never())->method('findJobs');
 
@@ -569,7 +571,7 @@ final class BulkJobsControllerTest extends TestCase {
 
 	public function testAnAnonymousCallerCannotListOrCreate(): void {
 		$this->signIn(null);
-		$this->jobMapper->expects($this->never())->method('findByActor');
+		$this->jobMapper->expects($this->never())->method('findJobsOf');
 		$this->service->expects($this->never())->method('createFromRequest');
 
 		$this->assertSame(401, $this->controller()->index()->getStatus());

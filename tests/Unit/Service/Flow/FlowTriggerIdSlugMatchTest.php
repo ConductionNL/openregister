@@ -54,11 +54,13 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowLocatorStores;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -108,6 +110,9 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 	 */
 	private array $asked = [];
 
+	/** @var list<FlowRunQueueOptions> */
+	private array $options = [];
+
 	/**
 	 * The real listener → trigger service → locator chain over doubles.
 	 *
@@ -115,8 +120,12 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 	 * declaration writes it: `object.created` on `dossiq`/`case`. It honours
 	 * its arguments — asking for `16`/`26` answers nothing, exactly like the
 	 * real indexed lookup — so the pre-fix listener turns this red.
+	 *
+	 * @param string|null $uid The signed-in user's uid; null when nobody is signed in.
+	 *
+	 * @return FlowTriggerListener
 	 */
-	private function listener(): FlowTriggerListener {
+	private function listener(?string $uid = null): FlowTriggerListener {
 		$triggerMapper = $this->createMock(FlowTriggerMapper::class);
 		$triggerMapper->method('flowUuidsSubscribedTo')->willReturnCallback(
 			function (string $event, RegisterSchemaRef $table): array {
@@ -157,8 +166,9 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 
 		$runner = $this->createMock(FlowRunService::class);
 		$runner->method('queueRun')->willReturnCallback(
-			function (string $flowId): FlowRun {
-				$this->queued[] = $flowId;
+			function (string $flowId, FlowRunQueueOptions $options): FlowRun {
+				$this->queued[]  = $flowId;
+				$this->options[] = $options;
 				$run = new FlowRun();
 				$run->setUuid('run-1');
 
@@ -195,7 +205,12 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 		);
 
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn(null);
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+		$session->method('getUser')->willReturn($user);
 
 		return new FlowTriggerListener(
 			new FlowTriggerService(new \OCA\OpenRegister\Service\Flow\FlowExecution($locator, $runner, new NullLogger())),
@@ -221,6 +236,32 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 			[['event' => 'object.created', 'register' => 'dossiq', 'schema' => 'case']],
 			$this->asked,
 			'the indexed lookup must be asked in the slug vocabulary the index stores'
+		);
+	}
+
+	/**
+	 * Scenario "Creating an object queues the flows wired to it": one run, carrying the object's
+	 * uuid, register and schema, attributed to the user who created it.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md#requirement-object-lifecycle-is-a-native-trigger-req-ft-004
+	 *
+	 * @return void
+	 */
+	public function testCreatingAnObjectQueuesOneRunCarryingItAndItsCreator(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('case-3');
+		$object->setRegister('dossiq');
+		$object->setSchema('case');
+
+		$this->listener(uid: 'jamal')->handle(new ObjectCreatedEvent($object));
+
+		$this->assertSame(['flow-imported'], $this->queued);
+		$this->assertCount(1, $this->options);
+		$this->assertSame('object.created', $this->options[0]->trigger);
+		$this->assertSame('jamal', $this->options[0]->user, 'the run is attributed to the user who created the object');
+		$this->assertSame(
+			['uuid' => 'case-3', 'register' => 'dossiq', 'schema' => 'case'],
+			array_intersect_key($this->options[0]->subject, ['uuid' => true, 'register' => true, 'schema' => true])
 		);
 	}
 

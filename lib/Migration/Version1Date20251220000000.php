@@ -42,6 +42,8 @@ use OCP\Migration\SimpleMigrationStep;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/magic-table-columns/spec.md
  */
 
 class Version1Date20251220000000 extends SimpleMigrationStep {
@@ -53,6 +55,8 @@ class Version1Date20251220000000 extends SimpleMigrationStep {
 	 * @param array $options Additional migration options.
 	 *
 	 * @return ISchemaWrapper|null The modified schema or null if no changes.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -61,24 +65,17 @@ class Version1Date20251220000000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-
-		// Add configuration column to openregister_registers table if it exists.
-		if ($schema->hasTable('openregister_registers') === true) {
-			$table = $schema->getTable('openregister_registers');
-
-			// Add configuration column if it doesn't exist.
-			if ($table->hasColumn('configuration') === false) {
-				$table->addColumn(
-					'configuration',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-				$output->info('Added configuration column to openregister_registers table for magic mapping support.');
-			}
+		if ($schema->hasTable('openregister_registers') === false) {
+			return $schema;
 		}
+
+		$table = $schema->getTable('openregister_registers');
+		if ($table->hasColumn('configuration') === true) {
+			return $schema;
+		}
+
+		$table->addColumn('configuration', Types::TEXT, ['notnull' => false, 'default' => null]);
+		$output->info('Added configuration column to openregister_registers table for magic mapping support.');
 
 		return $schema;
 	}//end changeSchema()

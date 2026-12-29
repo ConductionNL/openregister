@@ -1954,6 +1954,7 @@ When a file becomes public, through `FilePublishingHandler::publishFile()` or th
 - **WHEN** an officer publishes it
 - **THEN** the file API returns `published.sha256` equal to the SHA-256 of the bytes, and the audit trail holds a `file.published` row with that digest
 - **AND** `GET /api/audit-trails/verify` reports the chain valid
+- @e2e exclude the digest and its audit row are written inside the publish transaction and checked byte for byte, which a browser cannot see; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PublishedDigestTest::testPublishingRecordsTheDigest (the record and the file's metadata hold the SHA-256 of the bytes, before the share is created) and ::testTheAuditRowCarriesTheDigest (one `file.published` row with the digest and size, inserted unhashed so the seal sweep chains it like every other row)
 
 #### Scenario: no seal, no publication
 @e2e exclude needs a failing audit insert, which cannot be staged from a browser

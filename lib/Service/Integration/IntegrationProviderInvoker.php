@@ -65,7 +65,7 @@ final class IntegrationProviderInvoker {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function list(IntegrationProvider $provider, ObjectRef $ref, array $filters=[]): array {
-		return $this->call(provider: $provider, operation: 'list', ref: $ref, arguments: [$filters]);
+		return $this->call(provider: $provider, operation: 'list', arguments: [$ref, $filters]);
 	}//end list()
 
 	/**
@@ -82,7 +82,7 @@ final class IntegrationProviderInvoker {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function get(IntegrationProvider $provider, ObjectRef $ref, string $entityId): array {
-		return $this->call(provider: $provider, operation: 'get', ref: $ref, arguments: [$entityId]);
+		return $this->call(provider: $provider, operation: 'get', arguments: [$ref, $entityId]);
 	}//end get()
 
 	/**
@@ -99,7 +99,7 @@ final class IntegrationProviderInvoker {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function create(IntegrationProvider $provider, ObjectRef $ref, array $payload): array {
-		return $this->call(provider: $provider, operation: 'create', ref: $ref, arguments: [$payload]);
+		return $this->call(provider: $provider, operation: 'create', arguments: [$ref, $payload]);
 	}//end create()
 
 	/**
@@ -117,7 +117,7 @@ final class IntegrationProviderInvoker {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function update(IntegrationProvider $provider, ObjectRef $ref, string $entityId, array $payload): array {
-		return $this->call(provider: $provider, operation: 'update', ref: $ref, arguments: [$entityId, $payload]);
+		return $this->call(provider: $provider, operation: 'update', arguments: [$ref, $entityId, $payload]);
 	}//end update()
 
 	/**
@@ -134,22 +134,21 @@ final class IntegrationProviderInvoker {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function delete(IntegrationProvider $provider, ObjectRef $ref, string $entityId): void {
-		$this->call(provider: $provider, operation: 'delete', ref: $ref, arguments: [$entityId]);
+		$this->call(provider: $provider, operation: 'delete', arguments: [$ref, $entityId]);
 	}//end delete()
 
 	/**
 	 * Call one operation in the form the provider declares it.
 	 *
-	 * @param IntegrationProvider $provider  The provider.
-	 * @param string              $operation `list`, `get`, `create`, `update` or `delete`.
-	 * @param ObjectRef           $ref       The owning object.
-	 * @param list<mixed>         $arguments The arguments after the owning object.
+	 * @param IntegrationProvider                      $provider  The provider.
+	 * @param string                                   $operation `list`, `get`, `create`, `update` or `delete`.
+	 * @param array{0: ObjectRef, 1: mixed, 2?: mixed} $arguments The owning object, then the operation's own arguments.
 	 *
 	 * @return mixed What the provider returned.
 	 *
 	 * @throws NotImplementedException When the provider does not declare the operation.
 	 */
-	private function call(IntegrationProvider $provider, string $operation, ObjectRef $ref, array $arguments): mixed {
+	private function call(IntegrationProvider $provider, string $operation, array $arguments): mixed {
 		if (method_exists($provider, $operation) === false) {
 			throw new NotImplementedException(
 				message: sprintf('Provider %s does not support %s()', $provider->getId(), $operation)
@@ -159,11 +158,13 @@ final class IntegrationProviderInvoker {
 		$method = [$provider, $operation];
 		if ($provider instanceof RefIntegrationProvider
 			|| ($provider instanceof LegacyIntegrationProvider === false
-			&& $this->form->takesObject(implementer: $provider, method: $operation, parameterClass: ObjectRef::class) === true)
+			&& $this->form->takesObject(target: [$provider, $operation], parameterClass: ObjectRef::class) === true)
 		) {
-			return $method($ref, ...$arguments);
+			return $method(...$arguments);
 		}
 
-		return $method((string)$ref->register, (string)$ref->schema, $ref->id, ...$arguments);
+		$ref = $arguments[0];
+
+		return $method((string)$ref->register, (string)$ref->schema, $ref->id, ...array_slice($arguments, 1));
 	}//end call()
 }//end class

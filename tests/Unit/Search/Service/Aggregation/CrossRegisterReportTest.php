@@ -108,7 +108,7 @@ class CrossRegisterReportTest extends TestCase {
 			]
 		);
 
-		$totals = $this->report()->totals(metric: 'count', field: null);
+		$totals = $this->report()->totals(query: AggregationQuery::create(metric: 'count', field: null));
 
 		$this->assertSame(15000, $totals['total']);
 		$this->assertSame(
@@ -131,7 +131,7 @@ class CrossRegisterReportTest extends TestCase {
 			]
 		);
 
-		$totals = $this->report()->totals(metric: 'count', field: null);
+		$totals = $this->report()->totals(query: AggregationQuery::create(metric: 'count', field: null));
 
 		$this->assertSame(5, $totals['total']);
 		$this->assertSame([['register' => 'zaken', 'count' => 5]], $totals['byRegister']);
@@ -162,7 +162,7 @@ class CrossRegisterReportTest extends TestCase {
 			}
 		);
 
-		$totals = $this->report()->totals(metric: 'count', field: null, registerRefs: ['Klanten', '3']);
+		$totals = $this->report()->totals(query: AggregationQuery::create(metric: 'count', field: null), registerRefs: ['Klanten', '3']);
 
 		$this->assertSame(['2/20', '3/30'], $asked);
 		$this->assertSame(2, $totals['total']);
@@ -171,8 +171,8 @@ class CrossRegisterReportTest extends TestCase {
 	public function testSumAddsUpAndMaxTakesTheLargest(): void {
 		$this->answer(['1/10' => ['value' => 2.5], '1/11' => ['value' => 4], '2/20' => ['value' => 7], '3/30' => ['value' => null]]);
 
-		$sum = $this->report()->totals(metric: 'sum', field: 'bedrag');
-		$max = $this->report()->totals(metric: 'max', field: 'bedrag');
+		$sum = $this->report()->totals(query: AggregationQuery::create(metric: 'sum', field: 'bedrag'));
+		$max = $this->report()->totals(query: AggregationQuery::create(metric: 'max', field: 'bedrag'));
 
 		$this->assertSame(13.5, $sum['total']);
 		$this->assertSame([['register' => 'zaken', 'sum' => 6.5], ['register' => 'klanten', 'sum' => 7]], $sum['byRegister']);
@@ -183,7 +183,7 @@ class CrossRegisterReportTest extends TestCase {
 	public function testMinTakesTheSmallest(): void {
 		$this->answer(['1/10' => ['value' => 2.5], '1/11' => ['value' => 4], '2/20' => ['value' => 7], '3/30' => ['value' => null]]);
 
-		$min = $this->report()->totals(metric: 'min', field: 'bedrag');
+		$min = $this->report()->totals(query: AggregationQuery::create(metric: 'min', field: 'bedrag'));
 
 		$this->assertSame(2.5, $min['total']);
 		$this->assertSame([['register' => 'zaken', 'min' => 2.5], ['register' => 'klanten', 'min' => 7]], $min['byRegister']);
@@ -192,7 +192,7 @@ class CrossRegisterReportTest extends TestCase {
 	public function testNoRegisterWithAFigureTotalsZero(): void {
 		$this->answer(['1/10' => ['value' => null], '1/11' => ['value' => null], '2/20' => ['value' => null], '3/30' => ['value' => null]]);
 
-		$min = $this->report()->totals(metric: 'min', field: 'bedrag');
+		$min = $this->report()->totals(query: AggregationQuery::create(metric: 'min', field: 'bedrag'));
 
 		$this->assertSame(0, $min['total']);
 		$this->assertSame([], $min['byRegister']);
@@ -202,14 +202,14 @@ class CrossRegisterReportTest extends TestCase {
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->report()->totals(metric: 'avg', field: 'bedrag');
+		$this->report()->totals(query: AggregationQuery::create(metric: 'avg', field: 'bedrag'));
 	}//end testAnAverageCannotBeCombinedAcrossRegisters()
 
 	public function testADistinctCountCannotBeCombinedAcrossRegisters(): void {
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->report()->totals(metric: 'count_distinct', field: 'zaaktype');
+		$this->report()->totals(query: AggregationQuery::create(metric: 'count_distinct', field: 'zaaktype'));
 	}//end testADistinctCountCannotBeCombinedAcrossRegisters()
 
 	public function testTheSeriesHasOneLineUpPerRegisterWithEveryMonth(): void {
@@ -262,7 +262,7 @@ class CrossRegisterReportTest extends TestCase {
 			}
 		);
 
-		$totals = $this->report(schemas: $schemas)->totals(metric: 'count', field: null);
+		$totals = $this->report(schemas: $schemas)->totals(query: AggregationQuery::create(metric: 'count', field: null));
 
 		$this->assertSame(['preload:10,11,20,30', '1/10', '1/11', '2/20', '3/30'], $order);
 		$this->assertSame(4, $totals['total']);
@@ -294,7 +294,7 @@ class CrossRegisterReportTest extends TestCase {
 		$this->registers = $registers;
 		$this->runner->method('runAdhocByRef')->willReturn(['value' => 2]);
 
-		$totals = $this->report()->totals(metric: 'count', field: null, registerRefs: ['  ', '', ' ZAKEN ', '2']);
+		$totals = $this->report()->totals(query: AggregationQuery::create(metric: 'count', field: null), registerRefs: ['  ', '', ' ZAKEN ', '2']);
 
 		$this->assertSame(6, $totals['total']);
 		$this->assertSame([['register' => 'zaken', 'count' => 4], ['register' => '2', 'count' => 2]], $totals['byRegister']);

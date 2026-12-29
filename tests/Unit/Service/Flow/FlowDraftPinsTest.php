@@ -53,6 +53,20 @@ class FlowDraftPinsTest extends TestCase {
 		(new FlowDraftPins())->normalise(pins: ['fetch' => [], 'ghost' => []], nodes: self::NODES);
 	}
 
+	public function testAPinWhoseOutputIsNoListOrRecordIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The pinned output of step "tell" must be a list of items or a record.');
+
+		(new FlowDraftPins())->normalise(pins: ['fetch' => [], 'tell' => 'sent', 'ghost' => []], nodes: self::NODES);
+	}
+
+	public function testAnUnknownStepIsRefusedBeforeItsOutputIsRead(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The flow has no step "ghost" to pin.');
+
+		(new FlowDraftPins())->normalise(pins: ['ghost' => 'not items'], nodes: self::NODES);
+	}
+
 	public function testAListInPlaceOfAMapIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 

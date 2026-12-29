@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for BundledManifestFile::decode: a valid object, a missing file,
+ * Tests for BundledManifestFile::decodeFor: a valid object, a missing file,
  * invalid JSON and JSON that is not an object or array.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,6 +46,10 @@ class BundledManifestFileTest extends TestCase {
 		@rmdir($this->appPath);
 	}
 
+	private function lookup(string $appId, string $tag = 'Tag'): ManifestLookup {
+		return new ManifestLookup(appId: $appId, appPath: $this->appPath, tag: $tag);
+	}
+
 	private function write(string $contents): void {
 		file_put_contents($this->appPath.'/src/manifest.json', $contents);
 	}
@@ -57,7 +61,7 @@ class BundledManifestFileTest extends TestCase {
 
 		$this->assertSame(
 			['observability' => ['metrics' => [['name' => 'm']]]],
-			BundledManifestFile::decode($this->appPath, 'myapp', $logger, 'Tag')
+			BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp'), logger: $logger)
 		);
 	}
 
@@ -66,14 +70,14 @@ class BundledManifestFileTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$this->assertSame([], BundledManifestFile::decode($this->appPath, 'myapp', $logger, 'Tag'));
+		$this->assertSame([], BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp'), logger: $logger));
 	}
 
 	public function testAMissingManifestIsNullWithoutWarning(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$this->assertNull(BundledManifestFile::decode($this->appPath, 'myapp', $logger, 'Tag'));
+		$this->assertNull(BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp'), logger: $logger));
 	}
 
 	public function testAManifestThatCannotBeReadIsNullWithoutWarning(): void {
@@ -85,7 +89,7 @@ class BundledManifestFileTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$this->assertNull(BundledManifestFile::decode($this->appPath, 'myapp', $logger, 'Tag'));
+		$this->assertNull(BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp'), logger: $logger));
 	}
 
 	public function testInvalidJsonIsNullAndWarnsWithTagAndAppId(): void {
@@ -96,7 +100,7 @@ class BundledManifestFileTest extends TestCase {
 			$this->callback(static fn (array $context): bool => isset($context['file'], $context['line']) === true)
 		);
 
-		$this->assertNull(BundledManifestFile::decode($this->appPath, 'myapp', $logger, 'AppHost\\Scheduling'));
+		$this->assertNull(BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp', tag: 'AppHost\\Scheduling'), logger: $logger));
 	}
 
 	public function testAScalarJsonDocumentIsNullAndWarns(): void {
@@ -107,7 +111,7 @@ class BundledManifestFileTest extends TestCase {
 			$this->anything()
 		);
 
-		$this->assertNull(BundledManifestFile::decode($this->appPath, 'other', $logger, 'Tag'));
+		$this->assertNull(BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'other'), logger: $logger));
 	}
 
 	public function testDecodeForReadsTheLookup(): void {
@@ -118,9 +122,10 @@ class BundledManifestFileTest extends TestCase {
 			$this->anything()
 		);
 
-		$this->assertNull(BundledManifestFile::decodeFor(new ManifestLookup('myapp', $this->appPath, 'Tag'), $logger));
+		$this->assertNull(BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp'), logger: $logger));
 
 		$this->write('{"a":1}');
-		$this->assertSame(['a' => 1], BundledManifestFile::decodeFor(new ManifestLookup('myapp', $this->appPath, 'Tag'), $this->createMock(LoggerInterface::class)));
+		$manifest = BundledManifestFile::decodeFor(lookup: $this->lookup(appId: 'myapp'), logger: $this->createMock(LoggerInterface::class));
+		$this->assertSame(['a' => 1], $manifest);
 	}
 }//end class

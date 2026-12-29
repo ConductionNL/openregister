@@ -234,18 +234,28 @@ class RequestAlertEvaluator {
 			return null;
 		}
 
-		$average = null;
-		if (is_int($window['averageMs'] ?? null) === true) {
-			$average = $window['averageMs'];
-		}
-
 		return [
 			'minutes' => (int) ($window['minutes'] ?? 0),
 			'requests' => (int) ($window['requests'] ?? 0),
 			'errors' => (int) ($window['errors'] ?? 0),
-			'averageMs' => $average,
+			'averageMs' => $this->averageOf(window: $window),
 		];
 	}//end lastWindow()
+
+	/**
+	 * A stored window's average response time, when it recorded one.
+	 *
+	 * @param array<string, mixed> $window The stored window.
+	 *
+	 * @return int|null The average in milliseconds, or null.
+	 */
+	private function averageOf(array $window): ?int {
+		if (is_int($window['averageMs'] ?? null) === true) {
+			return $window['averageMs'];
+		}
+
+		return null;
+	}//end averageOf()
 
 	/**
 	 * The average duration of a window's requests in whole milliseconds, null without timed requests.

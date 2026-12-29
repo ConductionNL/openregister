@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IUserSession;
 /**
  * POST /api/schemas/{id}/identifier-migrations and GET /api/identifier-migrations/{run}.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 class IdentifierSchemeMigrationsController extends Controller {
 
@@ -62,7 +62,7 @@ class IdentifierSchemeMigrationsController extends Controller {
 	 * @param IdentifierSchemeMigrationService $migrations  The migrations.
 	 * @param IUserSession                     $userSession Who starts a migration.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(
 		IRequest $request,
@@ -84,7 +84,7 @@ class IdentifierSchemeMigrationsController extends Controller {
 	 *                      an unknown schema; 409 naming the run already migrating
 	 *                      the sequence.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function create(int $id): JSONResponse {
@@ -93,8 +93,19 @@ class IdentifierSchemeMigrationsController extends Controller {
 			return $refusal;
 		}
 
+		return $this->started(schemaId: $id);
+	}//end create()
+
+	/**
+	 * Start the migration on one schema and answer 202, or why it did not start.
+	 *
+	 * @param int $schemaId The schema.
+	 *
+	 * @return JSONResponse 202 with the run; 409 while another runs, 404 for no such schema, 400 for a bad request.
+	 */
+	private function started(int $schemaId): JSONResponse {
 		try {
-			$run = $this->migrations->start($this->migrationRequest(schemaId: $id));
+			$run = $this->migrations->start($this->migrationRequest(schemaId: $schemaId));
 		} catch (IdentifierSchemeMigrationRunningException $e) {
 			return new JSONResponse(['error' => $e->getMessage(), 'running' => $e->getRunning()], Http::STATUS_CONFLICT);
 		} catch (DoesNotExistException) {
@@ -104,7 +115,7 @@ class IdentifierSchemeMigrationsController extends Controller {
 		}
 
 		return new JSONResponse($run, Http::STATUS_ACCEPTED);
-	}//end create()
+	}//end started()
 
 	/**
 	 * The migration the request asks for on one schema, started by the current user.
@@ -130,7 +141,7 @@ class IdentifierSchemeMigrationsController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the run, or 404.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function show(int $run): JSONResponse {

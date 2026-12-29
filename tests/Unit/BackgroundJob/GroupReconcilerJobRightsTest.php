@@ -41,7 +41,6 @@ use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\GroupReconciler;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -97,15 +96,13 @@ class GroupReconcilerJobRightsTest extends TestCase {
 		$sources = new GroupDeclarationSources(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), $config);
 		$reconciler = new GroupReconciler(
 			$sources,
-			new RbacGroupCollector(),
 			new GroupProvisioner($groups, new NullLogger()),
 			new NullLogger(),
 			new GroupRightsReconciler(
 				$sources,
 				$rights,
 				$this->createMock(IEventDispatcher::class),
-				new NullLogger(),
-				new RuntimeGroupRights($config, $rights)
+				new NullLogger()
 			)
 		);
 		$job = new GroupReconcilerJob(new JobRuntime($this->createMock(ITimeFactory::class), new NullLogger()), $reconciler);
