@@ -114,15 +114,16 @@ class GroupRightsReconciler {
 	 *
 	 * The live order is kept; restored rules are appended in declared order.
 	 *
-	 * @param list<mixed> $live     The live rules.
-	 * @param list<mixed> $declared The declared rules.
-	 * @param string[]    $managed  The groups the app declares.
+	 * @param list<mixed>                                  $live The live rules.
+	 * @param array{declared: list<mixed>, groups: string[]} $want The declared rules and the groups the app declares.
 	 *
 	 * @return array{rules: list<mixed>, restored: list<mixed>, removed: list<mixed>}
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
-	public function repairRules(array $live, array $declared, array $managed): array {
+	public function repairRules(array $live, array $want): array {
+		$declared = $want['declared'];
+		$managed = $want['groups'];
 		$declaredKeys = array_map($this->rights->ruleKey(...), $declared);
 		$rules = [];
 		$removed = [];
@@ -181,20 +182,23 @@ class GroupRightsReconciler {
 	/**
 	 * Repair one authorization block for the groups an app declares.
 	 *
-	 * @param array<string, mixed>              $live     The live block.
-	 * @param array<string, list<mixed>>        $declared The declared rights, by action.
-	 * @param string[]                          $managed  The groups the app declares.
+	 * @param array<string, mixed>                                       $live The live block.
+	 * @param array{declared: array<string, list<mixed>>, groups: string[]} $want The declared rights, by action, and the groups the app declares.
 	 *
 	 * @return array{block: array<string, mixed>, changes: list<array{group: string, action: string, direction: string}>}
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
-	public function repairBlock(array $live, array $declared, array $managed): array {
+	public function repairBlock(array $live, array $want): array {
+		$declared = $want['declared'];
 		$block = $live;
 		$changes = [];
 		$emptied = [];
 		foreach (self::rightsActions(live: $live, declared: $declared) as $action) {
-			$repair = $this->repairRules(live: array_values($live[$action] ?? []), declared: ($declared[$action] ?? []), managed: $managed);
+			$repair = $this->repairRules(
+				live: array_values($live[$action] ?? []),
+				want: ['declared' => ($declared[$action] ?? []), 'groups' => $want['groups']]
+			);
 			if (self::isUnchanged(repair: $repair) === true) {
 				continue;
 			}
@@ -270,8 +274,8 @@ class GroupRightsReconciler {
 	 */
 	private function describeRepair(array $repair, string $action): array {
 		return array_merge(
-			$this->describe(rules: $repair['restored'], action: $action, direction: self::RESTORED),
-			$this->describe(rules: $repair['removed'], action: $action, direction: self::REMOVED)
+			$this->describe(rules: $repair['restored'], as: ['action' => $action, 'direction' => self::RESTORED]),
+			$this->describe(rules: $repair['removed'], as: ['action' => $action, 'direction' => self::REMOVED])
 		);
 	}//end describeRepair()
 
@@ -303,7 +307,7 @@ class GroupRightsReconciler {
 		$changes = [];
 		foreach ($this->liveOwners(appId: $appId, rights: $declaration['rights']) as $owner) {
 			try {
-				$changes = array_merge($changes, $this->reconcileOwner(appId: $appId, owner: $owner, declaration: $declaration));
+				$changes = array_merge($changes, $this->reconcileOwner(owner: ['app' => $appId] + $owner, declaration: $declaration));
 			} catch (Throwable $e) {
 				$this->logger->error(
 					message: '[GroupRightsReconciler] could not repair ' . $owner['kind'] . ' ' . $owner['slug'] . ': ' . $e->getMessage(),
@@ -318,13 +322,12 @@ class GroupRightsReconciler {
 	/**
 	 * Repair one register or schema, store it when it changed, and audit each change.
 	 *
-	 * @param string                                                         $appId       The app.
-	 * @param array{kind: string, slug: string, entity: Register|Schema}     $owner       The live register or schema.
+	 * @param array{app: string, kind: string, slug: string, entity: Register|Schema} $owner       The app and its live register or schema.
 	 * @param array{groups: string[], rights: array<string, array<string, array<string, list<mixed>>>>} $declaration What the app declares.
 	 *
 	 * @return list<array{app: string, kind: string, slug: string, group: string, action: string, direction: string}>
 	 */
-	private function reconcileOwner(string $appId, array $owner, array $declaration): array {
+	private function reconcileOwner(array $owner, array $declaration): array {
 		$entity = $owner['entity'];
 		$repair = $this->repairOwner(owner: $owner, declaration: $declaration);
 		if ($repair['changes'] === []) {
@@ -335,7 +338,7 @@ class GroupRightsReconciler {
 		$this->mapperFor(kind: $owner['kind'])->update($entity);
 
 		return $this->auditChanges(
-			where: ['app' => $appId, 'kind' => $owner['kind'], 'slug' => $owner['slug']],
+			where: ['app' => $owner['app'], 'kind' => $owner['kind'], 'slug' => $owner['slug']],
 			changes: $repair['changes']
 		);
 	}//end reconcileOwner()
@@ -351,8 +354,7 @@ class GroupRightsReconciler {
 	private function repairOwner(array $owner, array $declaration): array {
 		return $this->repairBlock(
 			live: ($owner['entity']->getAuthorization() ?? []),
-			declared: $declaration['rights'][$owner['kind'] . 's'][$owner['slug']],
-			managed: $declaration['groups']
+			want: ['declared' => $declaration['rights'][$owner['kind'] . 's'][$owner['slug']], 'groups' => $declaration['groups']]
 		);
 	}//end repairOwner()
 
@@ -505,16 +507,15 @@ class GroupRightsReconciler {
 	/**
 	 * One change per rule, naming its group.
 	 *
-	 * @param list<mixed> $rules     The rules.
-	 * @param string      $action    The action.
-	 * @param string      $direction Restored or removed.
+	 * @param list<mixed>                              $rules The rules.
+	 * @param array{action: string, direction: string} $as    The action, and whether the rules were restored or removed.
 	 *
 	 * @return list<array{group: string, action: string, direction: string}>
 	 */
-	private function describe(array $rules, string $action, string $direction): array {
+	private function describe(array $rules, array $as): array {
 		$changes = [];
 		foreach ($rules as $rule) {
-			$changes[] = ['group' => (string)$this->rights->groupOf(rule: $rule), 'action' => $action, 'direction' => $direction];
+			$changes[] = ['group' => (string)$this->rights->groupOf(rule: $rule)] + $as;
 		}
 
 		return $changes;

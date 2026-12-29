@@ -109,11 +109,11 @@ class SharerAccessSweepJob extends TimedJob {
 	}//end sweep()
 
 	/**
-	 * End one view when its sharer no longer has access.
+	 * End one view when its holder may no longer share its object, or its object is gone.
 	 *
 	 * @param IShare $view The view.
 	 *
-	 * @return int The number of views ended: 0 or 1.
+	 * @return int How many views were ended: 0 or 1.
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */

@@ -52,6 +52,7 @@ use Psr\Log\NullLogger;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier::class)]
 final class RegistrySubscriptionFailedReasonTest extends TestCase {
 
 	public function testAFailureWithoutAReasonRecordsTheDefaultOne(): void {
