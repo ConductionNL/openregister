@@ -37,7 +37,7 @@ interface ObjectScopeAdmissionInterface {
 	 *
 	 * @return bool True when the caller is an owner or an administrator.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
+	 * @spec openspec/specs/private-object-scope/spec.md
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool;

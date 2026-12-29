@@ -115,13 +115,7 @@ final class TalkRoomFields {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
 	public function pickerRows(array $rooms, RoomPickerQuery $query): array {
-		$needle = null;
-		if ($query->search !== null) {
-			$needle = mb_strtolower(trim($query->search));
-		}
-
-		$viewer = $query->viewer;
-		$run = new RoomPickerRun(userUid: $viewer->userUid, needle: $needle, participantService: $viewer->participantService);
+		$run = self::runOf(query: $query);
 		$out = [];
 		foreach ($rooms as $room) {
 			$row = $this->pickerRow(run: $run, room: $room);
@@ -132,6 +126,25 @@ final class TalkRoomFields {
 
 		return $out;
 	}//end pickerRows()
+
+	/**
+	 * The run one picker listing shares: the viewer, and the name filter trimmed and lower-cased (null without a search).
+	 *
+	 * @param RoomPickerQuery $query The viewer and the optional name filter.
+	 *
+	 * @return RoomPickerRun The run.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
+	 */
+	private static function runOf(RoomPickerQuery $query): RoomPickerRun {
+		$needle = null;
+		if ($query->search !== null) {
+			$needle = mb_strtolower(trim($query->search));
+		}
+
+		$viewer = $query->viewer;
+		return new RoomPickerRun(userUid: $viewer->userUid, needle: $needle, participantService: $viewer->participantService);
+	}//end runOf()
 
 	/**
 	 * The token of a room, or an empty string when it has none or the getter throws.

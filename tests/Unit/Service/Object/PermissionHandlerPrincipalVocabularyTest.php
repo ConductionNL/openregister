@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -304,7 +304,7 @@ class PermissionHandlerPrincipalVocabularyTest extends TestCase {
 	/**
 	 * Public, authenticated, a group and `user:<uid>` each resolve as they did before `private` existed.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/rbac-scopes/spec.md#scenario-existing-principals-are-unaffected
+	 * @spec openspec/specs/rbac-scopes/spec.md#scenario-existing-principals-are-unaffected
 	 *
 	 * @return void
 	 */
@@ -328,7 +328,7 @@ class PermissionHandlerPrincipalVocabularyTest extends TestCase {
 	/**
 	 * A rule entry that is no known principal and names no group the caller is in admits nobody.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/rbac-scopes/spec.md#scenario-an-unknown-principal-still-fails-closed
+	 * @spec openspec/specs/rbac-scopes/spec.md#scenario-an-unknown-principal-still-fails-closed
 	 *
 	 * @return void
 	 */

@@ -1,0 +1,29 @@
+{
+    "_about": "CalDavVtodoObjectSourceProvider's core object fields: each object field maps to [the VTODO key it reads, the value it takes when that key is absent]. Non-core schema fields round-trip through X-OPENREGISTER-DATA instead.",
+    "fields": {
+        "title": [
+            "summary",
+            ""
+        ],
+        "description": [
+            "description",
+            ""
+        ],
+        "status": [
+            "status",
+            ""
+        ],
+        "dueDate": [
+            "due",
+            null
+        ],
+        "completed": [
+            "completed",
+            null
+        ],
+        "priority": [
+            "priority",
+            null
+        ]
+    }
+}
