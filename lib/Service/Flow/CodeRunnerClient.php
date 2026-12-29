@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use Closure;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
@@ -187,12 +186,12 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 * The caller makes the call itself, so the method, parameters and AppAPI options
 	 * (such as `timeout` in seconds) stay where they are chosen.
 	 *
-	 * @param string  $route The runner route, for the log lines.
-	 * @param Closure $send  Makes the call on AppAPI's public functions and returns what it answered.
+	 * @param string   $route The runner route, for the log lines.
+	 * @param callable $send  Makes the call on AppAPI's public functions and returns what it answered.
 	 *
 	 * @return IResponse|null The response, or null when AppAPI, the runner or the request is not there.
 	 */
-	private function request(string $route, Closure $send): ?IResponse {
+	private function request(string $route, callable $send): ?IResponse {
 		if ($this->appApiPresent() === false) {
 			return null;
 		}
