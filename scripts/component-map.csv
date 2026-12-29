@@ -4532,7 +4532,7 @@ Db/RuleRunMapperInterface.php,,Db,,,,,Processes
 Db/RuleRunSelection.php,,Db,,,,,Processes
 Db/RuleRunSummary/RuleEvaluation.php,,Db,,,,,Processes
 Db/RuleRunSummaryMapperInterface.php,,Db,,,,,Processes
-Db/RunObjectLockMapperInterface.php,,Db,,,,,Core
+Kernel/Contracts/Core/RunObjectLockMapperInterface.php,,Kernel,,,,,Core
 Db/RunScopedRowsTrait.php,,Db,,,,,Processes
 Db/SchemaCatalog.php,,Db,,,,,Core
 Db/SchemaCatalogInterface.php,,Db,,,,,Core

@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
 
 /**
  * Interface => mapper map of the Processes area, behind ProcessesMapperRegistrar.
