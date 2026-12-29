@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -108,7 +109,7 @@ class TokenGrantLapseJob extends TimedJob {
 			}
 
 			foreach (($this->sources->personalGrants?->all() ?? []) as $token) {
-				$warned += $this->warnForPersonal(uid: $token['uid'], tokenId: $token['tokenId'], now: $now);
+				$warned += $this->warnForPersonal(token: $token, now: $now);
 			}
 
 			$this->logger->info('[TokenGrantLapseJob] Warned {count} holders of lapsing tokens', ['count' => $warned]);
@@ -128,7 +129,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function warnFor(array $consumer, DateTimeInterface $now): int {
-		$grant = TokenGrant::fromStored(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
+		$grant = StoredTokenGrant::read(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
 
 		return $this->notifyIfLapsing(
 			warning: ['grant' => $grant, 'holder' => $consumer['holder'], 'name' => $consumer['name']],
@@ -139,16 +140,16 @@ class TokenGrantLapseJob extends TimedJob {
 	/**
 	 * Warn the owner of one personal token when its grant lapses within the window.
 	 *
-	 * @param string            $uid     The token's owner.
-	 * @param string            $tokenId The token id.
-	 * @param DateTimeInterface $now     The sweep's moment.
+	 * @param array{uid: string, tokenId: string} $token The token: its owner and its id, as the personal grant store lists it.
+	 * @param DateTimeInterface                   $now   The sweep's moment.
 	 *
 	 * @return int 1 when the owner was warned, else 0.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
-	public function warnForPersonal(string $uid, string $tokenId, DateTimeInterface $now): int {
-		$grant = $this->sources->personalGrants?->grantFor(uid: $uid, tokenId: $tokenId);
+	public function warnForPersonal(array $token, DateTimeInterface $now): int {
+		$uid   = $token['uid'];
+		$grant = $this->sources->personalGrants?->grantFor(uid: $uid, tokenId: $token['tokenId']);
 		if ($grant === null) {
 			return 0;
 		}

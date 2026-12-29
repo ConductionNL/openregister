@@ -17,11 +17,14 @@ use Exception;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubConfigDetails;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubIssueCreator;
+use OCA\OpenRegister\Service\Configuration\GitHubIssueReader;
 use OCA\OpenRegister\Service\Configuration\GitHubPublisher;
 use OCA\OpenRegister\Service\Configuration\GitHubRepositoryReader;
 use OCA\OpenRegister\Service\Configuration\GitHubTokens;
@@ -196,16 +199,47 @@ class GitHubHandlerPartsTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$handler = (new GitHubHandlerFactory())->build(
-			client: $this->createMock(IClient::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			config: $config,
+		$githubClient = $this->createMock(IClient::class);
+		$githubLogger = $this->createMock(LoggerInterface::class);
+		$handler = (new GitHubHandlerFactory(client: $githubClient, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $githubClient,
+				appConfig: $this->createMock(IAppConfig::class),
+				config: $config,
+				logger: $githubLogger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class)
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		$this->assertInstanceOf(GitHubHandler::class, $handler);
 		$this->assertSame('ghp_alice', $handler->getUserToken(userId: 'alice'));
 	}//end testTheFactoryWiresTheHandlerToItsParts()
+	/**
+	 * The handler hands a user's token to whatever GitHubTokensInterface it was given, and asks it for nothing else.
+	 *
+	 * @return void
+	 */
+	public function testTheHandlerKeepsAUsersTokenThroughTheTokensInterface(): void {
+		$userTokens = $this->createMock(GitHubTokensInterface::class);
+		$userTokens->expects($this->once())->method('getUserToken')->with('alice')->willReturn('ghp_alice');
+		$userTokens->expects($this->once())->method('setUserToken')->with(null, 'alice');
+		$userTokens->expects($this->once())->method('validateToken')->with('alice')->willReturn(false);
+
+		$appTokens = $this->tokens(appToken: '');
+		$client    = $this->createMock(IClient::class);
+		$logger    = $this->createMock(LoggerInterface::class);
+		$handler   = new GitHubHandler(
+			reader: new GitHubRepositoryReader(client: $client, tokens: $appTokens, cacheFactory: $this->createMock(ICacheFactory::class), logger: $logger),
+			publisher: new GitHubPublisher(client: $client, tokens: $appTokens, logger: $logger),
+			tokens: $userTokens,
+			issueReader: $this->createMock(GitHubIssueReader::class),
+			issueCreator: $this->createMock(GitHubIssueCreator::class)
+		);
+
+		$this->assertInstanceOf(GitHubTokensInterface::class, $appTokens);
+		$this->assertSame('ghp_alice', $handler->getUserToken(userId: 'alice'));
+		$handler->setUserToken(token: null, userId: 'alice');
+		$this->assertFalse($handler->validateToken(userId: 'alice'));
+	}//end testTheHandlerKeepsAUsersTokenThroughTheTokensInterface()
 }//end class

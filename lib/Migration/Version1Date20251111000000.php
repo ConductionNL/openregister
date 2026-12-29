@@ -59,6 +59,16 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 	private const DATA_FILE = __DIR__ . '/embedding-model-summary.json';
 
 	/**
+	 * The column options of vectors.embedding_model.
+	 */
+	private const EMBEDDING_MODEL_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'default' => null,
+		'comment' => 'Embedding model used to generate this vector',
+	];
+
+	/**
 	 * Add embedding_model column to vectors table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -78,22 +88,42 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_vectors');
-		$updated = $this->addColumn(table: $table, output: $output);
-		$updated = $this->addIndex(table: $table, output: $output) || $updated;
-
-		if ($updated === false) {
+		if ($this->addColumnAndIndex(table: $schema->getTable('openregister_vectors'), output: $output) === false) {
 			$output->info(message: '');
 			$output->info(message: 'ℹ️  No changes needed - embedding model tracking already configured');
 			return $schema;
 		}
 
-		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
-			$output->info(message: $line);
-		}
+		$this->printSummary(output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the column and then the index; both are attempted whatever the first answers.
+	 *
+	 * @param mixed   $table  The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput $output Migration output
+	 *
+	 * @return bool True when either one changed the table.
+	 */
+	private function addColumnAndIndex($table, IOutput $output): bool {
+		$added = $this->addColumn(table: $table, output: $output);
+		return $this->addIndex(table: $table, output: $output) || $added;
+	}//end addColumnAndIndex()
+
+	/**
+	 * Print the migration's summary lines.
+	 *
+	 * @param IOutput $output Migration output
+	 *
+	 * @return void
+	 */
+	private function printSummary(IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
+			$output->info(message: $line);
+		}
+	}//end printSummary()
 
 	/**
 	 * Add the embedding_model column (the model that generated each vector), or report that it exists.
@@ -110,16 +140,7 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 		}
 
 		$output->info(message: '  📝 Adding vectors.embedding_model column');
-		$table->addColumn(
-			'embedding_model',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-				'default' => null,
-				'comment' => 'Embedding model used to generate this vector',
-			]
-		);
+		$table->addColumn('embedding_model', Types::STRING, self::EMBEDDING_MODEL_OPTIONS);
 		$output->info(message: '    ✅ vectors.embedding_model column added');
 
 		return true;

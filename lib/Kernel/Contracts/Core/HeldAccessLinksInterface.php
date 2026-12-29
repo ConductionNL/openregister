@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * Core binds it; the example-set loader (Configuration) asks it whether a minted link is still there,
  * and removes the link again, without naming the link entity or its mapper.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 interface HeldAccessLinksInterface {
 
@@ -42,7 +42,7 @@ interface HeldAccessLinksInterface {
 	 *
 	 * @return HeldAccessLink|null
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function heldLink(int $id, string $uuid): ?HeldAccessLink;
 
@@ -56,7 +56,7 @@ interface HeldAccessLinksInterface {
 	 *
 	 * @throws \Throwable When the row cannot be read or deleted.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function removeLink(int $id, string $uuid): void;
 }//end interface

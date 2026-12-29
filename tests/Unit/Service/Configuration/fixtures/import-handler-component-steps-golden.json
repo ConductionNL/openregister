@@ -236,13 +236,13 @@
             "register.find [7,[false,false]]",
             "magic.ensure 7/41",
             "register.find [66,[false,false]]",
-            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportHandler.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":\"66\",\"error\":\"register 66 broken\"}",
+            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportedSchemaTables.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":\"66\",\"error\":\"register 66 broken\"}",
             "register.find [8,[false,false]]",
             "magic.ensure 8/41",
-            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportHandler.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":8,\"error\":\"ddl refused\"}",
+            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportedSchemaTables.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":8,\"error\":\"ddl refused\"}",
             "register.idsWithSchema 42",
             "register.idsWithSchema 99",
-            "warning [ImportHandler] Could not resolve registers for imported schema; magic table not reconciled {\"file\":\"ImportHandler.php\",\"schema_id\":99,\"error\":\"ids lookup failed\"}"
+            "warning [ImportHandler] Could not resolve registers for imported schema; magic table not reconciled {\"file\":\"ImportedSchemaTables.php\",\"schema_id\":99,\"error\":\"ids lookup failed\"}"
         ],
         "no magic mapper": []
     }

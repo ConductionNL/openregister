@@ -133,8 +133,8 @@ final class ObjectFolderShares {
 	/**
 	 * A new, unsaved share of one type on a folder, by a sharer.
 	 *
-	 * @param int          $shareType Core share type.
-	 * @param FolderSharer $sharer        The folder, the caller and the account the share is made in the name of.
+	 * @param IShare::TYPE_* $shareType Core share type.
+	 * @param FolderSharer   $sharer    The folder, the caller and the account the share is made in the name of.
 	 *
 	 * @return IShare The unsaved share.
 	 */

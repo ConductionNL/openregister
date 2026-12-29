@@ -36,6 +36,30 @@ use InvalidArgumentException;
  */
 final class ReportMetricLevel {
 	/**
+	 * Parse a metric section's expression and thresholds before anything is read;
+	 * a metric that counts a `condition` has no expression.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the expression or the thresholds are malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public static function assertMetricSection(array $section): void {
+		if (($section['type'] ?? null) !== 'metric') {
+			return;
+		}
+
+		if (is_string($section['condition'] ?? null) === false) {
+			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		}
+
+		self::thresholds(thresholds: ($section['thresholds'] ?? []));
+	}//end assertMetricSection()
+
+	/**
 	 * The thresholds, validated, highest `min` first and the floor last.
 	 *
 	 * @param mixed $thresholds The section's `thresholds`.

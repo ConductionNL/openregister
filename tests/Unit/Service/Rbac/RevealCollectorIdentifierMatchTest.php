@@ -17,11 +17,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
+use OCA\OpenRegister\Service\Rbac\RevealScope;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\RevealCollector
  * @uses \OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal
+ * @uses \OCA\OpenRegister\Service\Rbac\RevealScope
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RevealCollectorIdentifierMatchTest extends TestCase {
@@ -33,7 +35,10 @@ final class RevealCollectorIdentifierMatchTest extends TestCase {
 	 */
 	public function testAMatchIsOneRowNamingTheLookup(): void {
 		$collector = new RevealCollector();
-		$collector->recordIdentifierMatch(new IdentifierMatchReveal('anna', 'pipelinq', 'bsn', 'burgerservicenummer', ['u-1', 'u-2']), 4, 2);
+		$collector->recordIdentifierMatch(
+			new IdentifierMatchReveal('anna', 'pipelinq', 'bsn', 'burgerservicenummer', ['u-1', 'u-2']),
+			new RevealScope(schemaId: 4, registerId: 2)
+		);
 
 		$this->assertSame(
 			[

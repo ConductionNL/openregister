@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\AccessLinkMapper;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
@@ -44,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkMintRequest
  * @uses   \OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes
+ * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator
  */
 class AccessLinkEditMintTest extends TestCase {
 
@@ -63,10 +66,8 @@ class AccessLinkEditMintTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 
 		$this->service = new AccessLinkService(
-			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger()),
-			secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)),
-			urlGenerator: $urls
+			ledger: new AccessLinkLedger(mapper: $this->mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger())),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)), urlGenerator: $urls)
 		);
 	}
 

@@ -26,19 +26,13 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Organisation;
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
 use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
@@ -87,7 +81,7 @@ class PromotionService implements PromotionServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const ACTION_PROMOTED = 'organisation.configuration_promoted';
+	public const ACTION_PROMOTED = PromotionAudit::ACTION_PROMOTED;
 
 	/**
 	 * The refusal message for a promotion against the OTAP order.
@@ -120,17 +114,15 @@ class PromotionService implements PromotionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationMapperInterface     $organisations The organisations.
-	 * @param PromotionTransport              $transport     What the source organisation holds and where it lands.
-	 * @param AuditEntryWriterInterface       $auditEntries  The audit trail.
-	 * @param IUserSession                    $userSession   Who promotes.
-	 * @param LoggerInterface                 $logger        The logger.
+	 * @param OrganisationMapperInterface $organisations The organisations.
+	 * @param PromotionTransport          $transport     What the source organisation holds and where it lands.
+	 * @param PromotionAudit              $audits        Writes the promotion into both audit trails.
+	 * @param LoggerInterface             $logger        The logger.
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
 		private readonly PromotionTransport $transport,
-		private readonly AuditEntryWriterInterface $auditEntries,
-		private readonly IUserSession $userSession,
+		private readonly PromotionAudit $audits,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -165,7 +157,7 @@ class PromotionService implements PromotionServiceInterface {
 			'remapped' => $remapped,
 		];
 
-		$this->audit(source: $source, target: $target, result: $result);
+		$this->audit(result: $result);
 
 		return $result;
 
@@ -416,22 +408,13 @@ class PromotionService implements PromotionServiceInterface {
 	 * promotion that did not happen, so a missing entry is logged at ERROR, as
 	 * the organisation lifecycle auditor does.
 	 *
-	 * @param Organisation         $source The organisation promoted from.
-	 * @param Organisation         $target The organisation promoted to.
 	 * @param array<string, mixed> $result The promotion result.
 	 *
 	 * @return void
 	 */
-	private function audit(Organisation $source, Organisation $target, array $result): void {
-		$changed = self::promotionChange(result: $result);
-
-		$entries = [
-			$this->entryFor(organisation: $source, changed: $changed),
-			$this->entryFor(organisation: $target, changed: $changed),
-		];
-
+	private function audit(array $result): void {
 		try {
-			$this->auditEntries->writeAuditEntries(entries: $entries);
+			$this->audits->record(result: $result);
 		} catch (Throwable $error) {
 			$this->logger->error(
 				message: '[PromotionService] Could not record a promotion in the audit trail; the draft set itself was stored',
@@ -440,49 +423,4 @@ class PromotionService implements PromotionServiceInterface {
 		}
 
 	}//end audit()
-
-	/**
-	 * The audit change of a promotion: what moved from where to where.
-	 *
-	 * @param array<string, mixed> $result The promotion result.
-	 *
-	 * @return array<string, array{old: null, new: array<string, mixed>}> The change.
-	 */
-	private static function promotionChange(array $result): array {
-		return [
-			'promotion' => [
-				'old' => null,
-				'new' => [
-					'source' => $result['source'],
-					'target' => $result['target'],
-					'set' => ($result['set']['uuid'] ?? null),
-					'components' => $result['components'],
-				],
-			],
-		];
-
-	}//end promotionChange()
-
-	/**
-	 * The audit entry of the promotion in one organisation.
-	 *
-	 * @param Organisation         $organisation The organisation.
-	 * @param array<string, mixed> $changed      What the promotion did.
-	 *
-	 * @return AuditEntry The entry.
-	 */
-	private function entryFor(Organisation $organisation, array $changed): AuditEntry {
-		$user = $this->userSession->getUser();
-
-		return new AuditEntry(
-			uuid: Uuid::v4()->toRfc4122(),
-			change: new AuditChange(action: self::ACTION_PROMOTED, changed: $changed, created: new DateTimeImmutable(), objectUuid: $organisation->getUuid()),
-			actor: new AuditActor(
-				user: ($user?->getUID() ?? 'system'),
-				userName: ($user?->getDisplayName() ?? 'System'),
-				organisationId: $organisation->getUuid(),
-			),
-		);
-
-	}//end entryFor()
 }//end class

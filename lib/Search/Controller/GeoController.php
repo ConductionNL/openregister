@@ -147,7 +147,7 @@ class GeoController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @no-admin-idor-exempt Read access is enforced by the delegated object
-	 *   listing (per-object RBAC via scopedGeoRows()); this method only
+	 *   listing (per-object RBAC in the listing geoRows() reads); this method only
 	 *   reshapes the already-scoped rows and accesses no object by id.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
@@ -161,7 +161,9 @@ class GeoController extends Controller {
 		}
 
 		$params = new GeoRequestParams(params: $this->request->getParams());
-		$rows   = $this->scopedGeoRows(register: $register, schema: $schema, objectService: $objectService);
+		$rows   = self::geoRows(
+			listing: $this->listing->renderScopedListing(register: $register, schema: $schema, objectService: $objectService)
+		);
 
 		$collection = $this->geoFeatureBuilder->buildFeatureCollection(rows: $rows, shape: $params->featureShape());
 
@@ -189,7 +191,7 @@ class GeoController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @no-admin-idor-exempt Read access is enforced by the delegated object
-	 *   listing (per-object RBAC via scopedGeoRows()); this method only
+	 *   listing (per-object RBAC in the listing geoRows() reads); this method only
 	 *   reshapes the already-scoped rows and accesses no object by id.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
@@ -203,7 +205,9 @@ class GeoController extends Controller {
 		}
 
 		$params = new GeoRequestParams(params: $this->request->getParams());
-		$rows   = $this->scopedGeoRows(register: $register, schema: $schema, objectService: $objectService);
+		$rows   = self::geoRows(
+			listing: $this->listing->renderScopedListing(register: $register, schema: $schema, objectService: $objectService)
+		);
 
 		$response = $this->geoFeatureBuilder->buildWfsResponse(rows: $rows, request: $params->getFeatureRequest());
 
@@ -287,16 +291,13 @@ class GeoController extends Controller {
 	 * access — then returns just the `results`. Geo endpoints build on
 	 * this so they can never widen access.
 	 *
-	 * @param string                    $register      Register slug or id.
-	 * @param string                    $schema        Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
+	 * @param Response $listing The RBAC-scoped object listing.
 	 *
 	 * @return array The RBAC-scoped result rows.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
-	private function scopedGeoRows(string $register, string $schema, ObjectOperationsInterface $objectService): array {
-		$listing = $this->listing->renderScopedListing(register: $register, schema: $schema, objectService: $objectService);
+	private static function geoRows(Response $listing): array {
 		if (($listing instanceof JSONResponse) === false) {
 			return [];
 		}
@@ -308,5 +309,5 @@ class GeoController extends Controller {
 		}
 
 		return [];
-	}//end scopedGeoRows()
+	}//end geoRows()
 }//end class

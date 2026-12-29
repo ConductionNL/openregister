@@ -29,6 +29,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -209,5 +210,75 @@ final class ReportDateDifferenceTest extends TestCase {
 	 */
 	private static function call(array $args, array $filter=[]): array {
 		return ['filter' => $filter, 'args' => $args];
+	}
+
+	public function testTodayIsTheRunsMomentAndIsNotReadAsAField(): void {
+		$tenDaysAgo = (new \DateTimeImmutable('now'))->modify('-10 days')->format(DATE_ATOM);
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 2,
+			'results' => [self::row(created: $tenDaysAgo, updated: null), self::row(created: 'not a date', updated: null)],
+		]);
+
+		$ages = $this->service()->values(
+			span: new ReportValueSpan(
+				source: self::source(),
+				read: ['value' => ['dates' => ['later' => 'TODAY', 'earlier' => '@self.created', 'unit' => 'days']]]
+			)
+		);
+
+		$this->assertCount(1, $ages, 'an object without a readable date has no age');
+		$this->assertEqualsWithDelta(10.0, $ages[0], 0.01);
+	}
+
+	public function testANumericFieldGivesOneValuePerObjectThatHasOne(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 4,
+			'results' => [['amount' => 3], ['amount' => '4.5'], ['amount' => 'n/a'], ['other' => 1]],
+		]);
+
+		$span = new ReportValueSpan(source: self::source(), read: ['value' => ['field' => 'amount']]);
+		$this->assertSame([3.0, 4.5], $this->service()->values(span: $span));
+	}
+
+	public function testAnUnknownUnitIsRefusedForValuesToo(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->service()->values(
+			span: new ReportValueSpan(source: self::source(), read: ['value' => ['dates' => ['later' => 'a', 'earlier' => 'b', 'unit' => 'fortnights']]])
+		);
+	}
+
+	/**
+	 * TODAY is one moment per read: it is taken once, and every object's age is measured from it.
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testTodayIsOneMomentPerRead(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 2,
+			'results' => [
+				self::row(created: '2026-03-01T10:00:00+00:00', updated: null),
+				self::row(created: '2026-03-07T10:00:00+00:00', updated: null),
+			],
+		]);
+		$service = new class($this->service()) extends ReportDateDifference {
+			public int $asked = 0;
+
+			public function __construct(ReportDateDifference $inner) {
+				parent::__construct(reader: (fn () => $this->reader)->call($inner));
+			}
+
+			protected function now(): \DateTimeInterface {
+				$this->asked++;
+				return new \DateTimeImmutable('2026-03-08T10:00:00+00:00');
+			}
+		};
+
+		$span = new \OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan(
+			source: self::source(),
+			read: ['filter' => [], 'value' => ['dates' => ['later' => 'TODAY', 'earlier' => '@self.created', 'unit' => 'days']]]
+		);
+
+		$this->assertSame([7.0, 1.0], $service->values(span: $span));
+		$this->assertSame(1, $service->asked, 'the moment is taken once for the whole read');
 	}
 }//end class

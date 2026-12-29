@@ -77,25 +77,34 @@ class DestructionListConflictRefresh {
 	 */
 	public function refresh(array $entries): array {
 		$checkedAt = $this->now()->format(DateTimeInterface::ATOM);
-		$uuids     = [];
-		foreach ($entries as $entry) {
-			$uuids[] = (string) ($entry['uuid'] ?? '');
-		}
-
-		$current = $this->current(uuids: $uuids);
-		$count   = 0;
-		$fresh   = [];
+		$current   = $this->current(uuids: array_map(static fn ($entry): string => (string) ($entry['uuid'] ?? ''), $entries));
+		$count     = 0;
+		$fresh     = [];
 		foreach ($entries as $entry) {
 			$found = ($current[(string) ($entry['uuid'] ?? '')] ?? self::partial());
-			$entry['linkConflicts']          = $found['conflicts'];
-			$entry['linkConflictsTruncated'] = $found['truncated'];
+			$entry = $this->withConflicts(entry: $entry, found: $found);
 			$entry['linkConflictsCheckedAt'] = $checkedAt;
-			$count += count($found['conflicts']);
+			$count  += count($found['conflicts']);
 			$fresh[] = $entry;
 		}
 
 		return ['entries' => $fresh, 'checkedAt' => $checkedAt, 'count' => $count];
 	}//end refresh()
+
+	/**
+	 * One entry with its current conflicts and whether they were cut short.
+	 *
+	 * @param array<string, mixed>                                               $entry The entry.
+	 * @param array{conflicts: array<int, array<string, mixed>>, truncated: bool} $found Its record's current conflicts.
+	 *
+	 * @return array<string, mixed> The entry with `linkConflicts` and `linkConflictsTruncated` set.
+	 */
+	private function withConflicts(array $entry, array $found): array {
+		$entry['linkConflicts']          = $found['conflicts'];
+		$entry['linkConflictsTruncated'] = $found['truncated'];
+
+		return $entry;
+	}//end withConflicts()
 
 	/**
 	 * The conflicts of one entry's record as they stand now.

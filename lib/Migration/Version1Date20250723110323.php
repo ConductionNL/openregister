@@ -30,6 +30,15 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration to add is_default column to organisations table
  */
 class Version1Date20250723110323 extends SimpleMigrationStep {
+	/**
+	 * The options of the is_default column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => false,
+	];
 
 	/**
 	 * Pre-schema change operations.
@@ -67,14 +76,7 @@ class Version1Date20250723110323 extends SimpleMigrationStep {
 
 			// Add is_default field (boolean flag for default organisation).
 			if ($table->hasColumn('is_default') === false) {
-				$table->addColumn(
-					'is_default',
-					Types::BOOLEAN,
-					[
-						'notnull' => false,
-						'default' => false,
-					]
-				);
+				$table->addColumn('is_default', Types::BOOLEAN, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added is_default column to organisations table');
 			}
 		}

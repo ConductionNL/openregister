@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * the sharing service can each own one without sharing anything but the
  * rules.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ShareGrantAttributes {
 
@@ -87,7 +87,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return bool True when the share is a marked view from the folder's account.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function isSharerAccess(IShare $share): bool {
 		try {
@@ -124,7 +124,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return bool False only when the grant is explicitly marked as local.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function inheritableOf(IShare $share): bool {
 		$raw = self::verbScopeAttribute(share: $share, key: self::INHERITABLE_ATTRIBUTE_KEY);
@@ -162,7 +162,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return string[] The verbs, empty when it carries none.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function verbsOf(IShare $share): array {
 		$raw = self::verbScopeAttribute(share: $share, key: self::VERB_ATTRIBUTE_KEY);
@@ -192,7 +192,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return string|null The granted object's UUID, or null.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function objectUuidOf(IShare $share): string|null {
 		if ($this->isSharerAccess(share: $share) === true) {
@@ -218,7 +218,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return string|null The folder's name, or null.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private static function sharedFolderName(IShare $share): string|null {
 		try {
@@ -257,7 +257,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return bool True when the cached name is known and is not UUID-shaped.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private static function cachedNameNamesNoObject(IShare $share): bool {
 		try {

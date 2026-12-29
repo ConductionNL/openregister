@@ -35,7 +35,7 @@ interface LifecycleStatesKeeperInterface {
 	 *
 	 * @return mixed What the operation returned.
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	public function keepingStates(callable $operation): mixed;
 }//end interface

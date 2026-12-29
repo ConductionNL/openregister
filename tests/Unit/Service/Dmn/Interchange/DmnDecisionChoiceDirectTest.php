@@ -42,7 +42,7 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 		$report = new DmnMappingReport();
 		$root   = $this->definitions('<decision id="d1" name="Korting"/>');
 
-		$chosen = $this->choice()->choose($root, null, $report);
+		$chosen = $this->choice($report)->choose($root, null);
 
 		$this->assertSame('d1', $chosen?->getAttribute('id'));
 		$this->assertSame([], $report->refusals());
@@ -62,7 +62,7 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 			.'<decision id="d1"/><dmndi:DMNDI xmlns:dmndi="'.DmnDecisionChoice::NS_DMNDI.'"/><knowledgeSource/>'
 		);
 
-		$chosen = $this->choice()->choose($root, '', $report);
+		$chosen = $this->choice($report)->choose($root, '');
 
 		$this->assertSame('d1', $chosen?->getAttribute('id'));
 		$this->assertSame([['element' => 'DMNDI', 'note' => 'The diagram layout is not imported.']], $report->notes());
@@ -85,7 +85,7 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 		$report = new DmnMappingReport();
 		$root   = $this->definitions('<x:decision xmlns:x="'.self::OTHER_NS.'" id="vreemd"/>');
 
-		$this->assertNull($this->choice()->choose($root, null, $report));
+		$this->assertNull($this->choice($report)->choose($root, null));
 		$this->assertSame(
 			[
 				['element' => 'decision#vreemd', 'reason' => 'Only a decision with a decision table is imported.'],
@@ -103,7 +103,7 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 	public function testAFileWithoutADecisionIsRefused(): void {
 		$report = new DmnMappingReport();
 
-		$this->assertNull($this->choice()->choose($this->definitions(''), 'd1', $report));
+		$this->assertNull($this->choice($report)->choose($this->definitions(''), 'd1'));
 		$this->assertSame([['element' => 'definitions', 'reason' => 'The file holds no decision.']], $report->refusals());
 	}
 
@@ -116,7 +116,7 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 		$report = new DmnMappingReport();
 		$root   = $this->definitions('<decision id="d1"/><decision id="d2"/>');
 
-		$this->assertNull($this->choice()->choose($root, '   ', $report));
+		$this->assertNull($this->choice($report)->choose($root, '   '));
 		$this->assertSame(
 			[['element' => 'definitions', 'reason' => 'The file holds 2 decisions (d1, d2); name the one to import.']],
 			$report->refusals()
@@ -134,13 +134,13 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 		$root = $this->definitions('<decision id="d1" name="Korting"/><decision id="d2" name="Toeslag"/><decision id="d3" name="Toeslag"/>');
 
 		$byId = new DmnMappingReport();
-		$this->assertSame('d2', $this->choice()->choose($root, 'd2', $byId)?->getAttribute('id'));
+		$this->assertSame('d2', $this->choice($byId)->choose($root, 'd2')?->getAttribute('id'));
 		$this->assertSame(['decision#d1', 'decision#d3'], array_column($byId->notes(), 'element'));
 		$this->assertSame(['Not imported: another decision was chosen.'], array_values(array_unique(array_column($byId->notes(), 'note'))));
 		$this->assertSame([], $byId->refusals());
 
 		$byName = new DmnMappingReport();
-		$this->assertSame('d2', $this->choice()->choose($root, ' Toeslag ', $byName)?->getAttribute('id'));
+		$this->assertSame('d2', $this->choice($byName)->choose($root, ' Toeslag ')?->getAttribute('id'));
 		$this->assertSame(['decision#d1', 'decision#d3'], array_column($byName->notes(), 'element'));
 	}
 
@@ -153,7 +153,7 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 		$report = new DmnMappingReport();
 		$root   = $this->definitions('<decision id="d1"/><decision name="Toeslag"/>');
 
-		$this->assertNull($this->choice()->choose($root, 'onbekend', $report));
+		$this->assertNull($this->choice($report)->choose($root, 'onbekend'));
 		$this->assertSame([['element' => 'definitions', 'reason' => 'No decision has the id or name "onbekend".']], $report->refusals());
 		$this->assertSame(['decision#d1', 'decision'], array_column($report->notes(), 'element'));
 	}
@@ -178,12 +178,14 @@ final class DmnDecisionChoiceDirectTest extends TestCase {
 	}
 
 	/**
-	 * The chooser over real DOM reads.
+	 * The chooser over real DOM reads, reporting into the given report.
+	 *
+	 * @param DmnMappingReport $report Takes the refusals and notes.
 	 *
 	 * @return DmnDecisionChoice
 	 */
-	private function choice(): DmnDecisionChoice {
-		return new DmnDecisionChoice(new DmnElements());
+	private function choice(DmnMappingReport $report): DmnDecisionChoice {
+		return new DmnDecisionChoice(new DmnElements(), $report);
 	}
 
 	/**

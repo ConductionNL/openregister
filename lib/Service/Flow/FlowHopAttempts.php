@@ -43,7 +43,7 @@ class FlowHopAttempts {
 	 *
 	 * @return FlowResumeState|null The state, or null when none is kept.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowResumeState is a stateless helper over its arguments; there is nothing to inject.
 	 * FlowStepRetry is a stateless helper over its arguments; there is nothing to inject.
@@ -84,7 +84,7 @@ class FlowHopAttempts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepAttempts is a stateless helper over its arguments; there is nothing to inject.
 	 */
