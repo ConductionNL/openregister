@@ -23,7 +23,6 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Support\AggregationFilterRequest;
 use OCA\OpenRegister\Support\FilterParams;
 use OCA\OpenRegister\Support\UnknownFilterKeys;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,7 +30,6 @@ use Psr\Log\LoggerInterface;
  * The two spellings of a property filter, `x=v` and `filter[x]=v`, and the
  * rules that keep a control parameter out of both.
  */
-#[CoversClass(\OCA\OpenRegister\Support\FilterParams::class)]
 class FilterParamsTest extends TestCase {
 
 	/**
