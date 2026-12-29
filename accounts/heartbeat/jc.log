@@ -1253,3 +1253,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T20:19:35Z jc-4 run-end 43m reason:other: ladder steps 1-2 only (reviews); safety check refused two review posts, claims released stories:none
 2026-12-29T20:07:22Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:14:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:25:34Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:35:56Z jc-1 run-end 18m reason:other: auto mode refused one review post (versioniq#1427 CHANGES, unclaimed); other review claims lost to siblings stories:ConductionNL/keepiq#2884
