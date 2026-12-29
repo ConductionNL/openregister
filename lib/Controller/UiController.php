@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 
@@ -615,27 +616,25 @@ class UiController extends Controller {
 	}//end featuresRoadmap()
 
 	/**
-	 * Render My-account UI
+	 * Send the old account page to the user settings dialog
 	 *
-	 * Serves the Single Page Application template for the per-user account page
-	 * (`/mijn-account`). Mounted by the manifest as `myAccount` and reached via
-	 * the settings menu. Without this route the hard-load and deep-link 404
-	 * server-side. See ConductionNL/openregister#1962.
+	 * `/mijn-account` used to be a page of its own holding only the scoped app
+	 * passwords. That section now lives in the user settings dialog (story
+	 * ConductionNL/openregister#21664), which the app opens from the
+	 * `#user-settings` hash, so a bookmark or a link to the old page still
+	 * lands on the section. The relative target resolves against
+	 * `/apps/openregister/mijn-account`, so it holds under any web root.
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @phpstan-return TemplateResponse
+	 * @return RedirectResponse The redirect to the app's user settings dialog
 	 *
-	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
-	 *
-	 * @return TemplateResponse The SPA template response
-	 *
-	 * @spec exclude Trivial SPA-mount route stub: delegates to makeSpaResponse() for client-side routing.
+	 * @spec openspec/changes/declarative-pages/specs/openregister-app-manifest/spec.md#requirement-pages-the-shared-page-types-express-are-declared-not-custom
 	 */
-	public function myAccount(): TemplateResponse {
-		return $this->makeSpaResponse();
+	public function myAccount(): RedirectResponse {
+		return new RedirectResponse(redirectURL: './#user-settings');
 	}//end myAccount()
 
 	/**

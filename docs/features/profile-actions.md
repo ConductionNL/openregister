@@ -43,4 +43,4 @@ The profile update event (`OCA\OpenRegister\Event\UserProfileUpdatedEvent`) is n
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| `TokensSection` | `src/views/account/sections/TokensSection.vue` | The scoped app password editor on the account page |
+| `TokensSection` | `src/components/userSettings/TokensSection.vue` | The scoped app password editor in the user settings dialog |

@@ -42,7 +42,7 @@ jest.mock('@nextcloud/vue', () => {
 	}
 	return { __esModule: true, NcButton: button }
 })
-jest.mock('../../../modals/account/TokenGrantModal.vue', () => {
+jest.mock('../../modals/account/TokenGrantModal.vue', () => {
 	const { h } = require('vue')
 	return {
 		__esModule: true,

@@ -8,6 +8,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\UiController;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -165,8 +166,19 @@ class UiControllerTest extends TestCase {
 		$this->assertSpaShell($this->controller->featuresRoadmap());
 	}
 
-	public function testMyAccountServesSpaShell(): void {
-		$this->assertSpaShell($this->controller->myAccount());
+	/**
+	 * The old account page sends the reader to the user settings dialog.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages/specs/openregister-app-manifest/spec.md#requirement-pages-the-shared-page-types-express-are-declared-not-custom
+	 */
+	public function testMyAccountRedirectsToTheUserSettingsDialog(): void {
+		$response = $this->controller->myAccount();
+
+		$this->assertInstanceOf(RedirectResponse::class, $response);
+		$this->assertSame('./#user-settings', $response->getRedirectURL());
+		$this->assertSame(303, $response->getStatus());
 	}
 
 	public function testApplicationDetailsServesSpaShell(): void {

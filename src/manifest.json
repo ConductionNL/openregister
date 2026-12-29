@@ -453,14 +453,6 @@
       "_note": "Bespoke template editor; not a generic object list."
     },
     {
-      "id": "myAccount",
-      "route": "/mijn-account",
-      "type": "custom",
-      "title": "My account",
-      "component": "MyAccount",
-      "_note": "Bespoke account/profile view bound to the current Nextcloud user."
-    },
-    {
       "id": "avg",
       "route": "/avg",
       "type": "custom",

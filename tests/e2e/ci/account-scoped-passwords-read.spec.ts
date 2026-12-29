@@ -8,7 +8,8 @@
  *
  * @e2e account-self-service::the-section-reads-only-the-granted-app-passwords
  *
- * The section mounts on `/mijn-account`. Every request the page sends to the
+ * The section lives in the user settings dialog; `/mijn-account` redirects
+ * there (`#user-settings`), so the test still opens it by that route. Every request the page sends to the
  * OpenRegister API while it loads is recorded; the only one allowed is
  * `GET .../api/v1/tokens/grants`. A second test makes that one request fail
  * with a 500 and asserts the empty-state paragraph shows and no

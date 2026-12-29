@@ -91,7 +91,7 @@ export const AvgIndex = '/avg'
 /** `src/views/reports/ReportsIndex.vue` — report/dashboard list. */
 export const ReportsIndex = '/reports'
 
-/** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */
+/** Old account page: redirects to the user settings dialog (`#user-settings`), which holds the scoped app passwords. */
 export const MyAccount = '/mijn-account'
 
 /** Manifest `roadmap` page (CnFeaturesAndRoadmapPage) — features roadmap. */

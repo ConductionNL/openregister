@@ -96,7 +96,6 @@ export default {
 	EntitiesIndex: page(() => import('./views/entities/EntitiesIndex.vue')),
 	EntityDetail: page(() => import('./views/entities/EntityDetail.vue')),
 	TemplatesIndex: page(() => import('./views/templates/TemplatesIndex.vue')),
-	MyAccount: page(() => import('./views/account/MyAccount.vue')),
 	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),

@@ -1,7 +1,6 @@
 <template>
 	<div class="section">
 		<div class="tokens-section--scoped">
-			<h2>{{ t('openregister', 'Scoped app passwords') }}</h2>
 			<NcButton data-action="scope" @click="openGrant(null)">
 				{{ t('openregister', 'Scope an app password') }}
 			</NcButton>
@@ -51,9 +50,9 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
-import SectionStatus from '../../../components/shared/SectionStatus.vue'
-import TokenGrantModal from '../../../modals/account/TokenGrantModal.vue'
-import { sectionStatus } from '../../../composables/sectionStatus.js'
+import TokenGrantModal from '../../modals/account/TokenGrantModal.vue'
+import SectionStatus from '../shared/SectionStatus.vue'
+import { sectionStatus } from '../../composables/sectionStatus.js'
 
 export default {
 	name: 'TokensSection',
@@ -133,8 +132,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../../../styles/common.scss' as *;
-@use '../../../styles/views.scss' as *;
+@use '../../styles/common.scss' as *;
+@use '../../styles/views.scss' as *;
 
 @include section;
 

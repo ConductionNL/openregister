@@ -50,3 +50,18 @@ describe('the features and roadmap page', () => {
 		expect(fs.existsSync(path.join(ROOT, 'src', 'views', 'roadmap', 'FeaturesRoadmapIndex.vue'))).toBe(false)
 	})
 })
+
+describe('the scoped app passwords of the old account page', () => {
+	const userSettings = read('src', 'views', 'settings', 'UserSettings.vue')
+
+	it('are a section of the user settings dialog', () => {
+		expect(userSettings).toContain('<NcAppSettingsSection id="scoped-app-passwords" :name="t(\'openregister\', \'Scoped app passwords\')">')
+		expect(userSettings).toContain('<TokensSection />')
+	})
+
+	it('no longer have a page of their own', () => {
+		expect(pageById('myAccount')).toBeUndefined()
+		expect(manifest.pages.some((p) => p.route === '/mijn-account')).toBe(false)
+		expect(registrySource).not.toContain('MyAccount')
+	})
+})
