@@ -64,9 +64,7 @@ class ReportRollUpSection {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
 		}
 
-		if (in_array(($rollUp['sign'] ?? 1), [1, -1], true) === false) {
-			throw new InvalidArgumentException('A `rollUp` `sign` MUST be 1 or -1');
-		}
+		self::assertSign(rollUp: $rollUp);
 
 		if (isset($section['columnBy']) === true || isset($section['minGroupSize']) === true) {
 			// Subtotals would add up a hidden small group, so suppression and a roll-up do not mix.
@@ -75,6 +73,21 @@ class ReportRollUpSection {
 
 		return $rollUp;
 	}//end config()
+
+	/**
+	 * Refuse a `rollUp.sign` that is not 1 or -1.
+	 *
+	 * @param array<string, mixed> $rollUp The `rollUp` block.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the sign is any other value.
+	 */
+	private static function assertSign(array $rollUp): void {
+		if (in_array(($rollUp['sign'] ?? 1), [1, -1], true) === false) {
+			throw new InvalidArgumentException('A `rollUp` `sign` MUST be 1 or -1');
+		}
+	}//end assertSign()
 
 	/**
 	 * Whether a `rollUp` block is an object that names a non-empty node property `key`.
