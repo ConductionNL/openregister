@@ -432,18 +432,21 @@ final class ReportCondition {
 	}//end parseOperand()
 
 	/**
-	 * A bare name as an operand: `TODAY`, `PERIOD_START`, `PERIOD_END`, or a field the condition reads.
+	 * A bare name as an operand: `NOW` with its hour offset, `TODAY`, `PERIOD_START`, `PERIOD_END`, or a field the condition reads.
 	 *
 	 * @param string $name The name as written.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws InvalidArgumentException When the name is a keyword.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportHourOffset is a stateless reader of the tokens.
 	 */
 	private function nameOperand(string $name): array {
 		$upper = strtoupper($name);
 		if ($upper === 'NOW') {
-			return ['now' => $this->hourOffset()];
+			[$hours, $this->position] = ReportHourOffset::read(tokens: $this->tokens, position: $this->position);
+			return ['now' => $hours];
 		}
 
 		if (array_key_exists($upper, self::NAMED_OPERANDS) === true) {
@@ -458,18 +461,4 @@ final class ReportCondition {
 		return ['field' => $name];
 	}//end nameOperand()
 
-	/**
-	 * The hour offset written after `NOW`, such as `- 6h`, or 0 when none follows.
-	 *
-	 * @return integer The offset in hours, negative for the past.
-	 */
-	private function hourOffset(): int {
-		$next = ($this->tokens[$this->position] ?? null);
-		if ($next === null || $next[0] !== 'offset') {
-			return 0;
-		}
-
-		$this->position++;
-		return (int) preg_replace('/[\sh]/', '', $next[1]);
-	}//end hourOffset()
 }//end class

@@ -201,6 +201,8 @@ class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
 	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 *
+	 * @return void
 	 */
 	public function testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut(): void {
 		$template = $this->template();
