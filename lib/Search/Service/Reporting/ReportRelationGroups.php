@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
@@ -57,7 +58,12 @@ class ReportRelationGroups {
 	/**
 	 * Whether a section's `groupBy` is a relation path this class counts.
 	 *
+	 * A dotted field counts as a relation path only when its first segment is a relation
+	 * property of the source schema, one with a `$ref`; a nested object property such as
+	 * `address.city` is grouped by the aggregation runner.
+	 *
 	 * @param string $groupBy The field the section groups by.
+	 * @param Schema $schema  The section's source schema.
 	 *
 	 * @return bool
 	 *
@@ -65,9 +71,42 @@ class ReportRelationGroups {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function groupsBy(string $groupBy): bool {
-		return ReportRelationPaths::split(field: $groupBy) !== null;
+	public static function groupsBy(string $groupBy, Schema $schema): bool {
+		$parts = ReportRelationPaths::split(field: $groupBy);
+		if ($parts === null) {
+			return false;
+		}
+
+		$definition = ($schema->getProperties()[$parts['relation']] ?? null);
+		$ref = null;
+		if (is_array($definition) === true) {
+			$ref = ($definition['$ref'] ?? null);
+		}
+
+		return is_string($ref) === true && trim($ref) !== '';
 	}//end groupsBy()
+
+	/**
+	 * Whether a section's `groupBy` is a relation path of the section's own source schema.
+	 *
+	 * @param ReportSectionSource $source  Where the section counts.
+	 * @param string              $groupBy The field the section groups by.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::split() is a pure parse of the name, without state.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function readsPath(ReportSectionSource $source, string $groupBy): bool {
+		if (ReportRelationPaths::split(field: $groupBy) === null) {
+			return false;
+		}
+
+		[, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+
+		return self::groupsBy(groupBy: $groupBy, schema: $schema);
+	}//end readsPath()
 
 	/**
 	 * The count per value of the section's relation path, as `[{key, value}]`, keys sorted, `unknown` last.

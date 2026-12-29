@@ -380,6 +380,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
 		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(true);
 		$relations->expects($this->once())->method('groups')
 			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['groupBy'] === 'person.department' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
 			->willReturn([['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]);
@@ -393,11 +394,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 	}//end testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows()
 
-	public function testARelationPathGroupingWithoutTheRelationReaderIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Grouping by a relation path is not available here');
-		$this->query([])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'person.department'], self::period());
-	}//end testARelationPathGroupingWithoutTheRelationReaderIsRefused()
+	public function testANestedObjectPropertyGroupingStaysWithTheAggregationRunner(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(false);
+		$relations->expects($this->never())->method('groups');
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->once())->method('runAdhocByRef')->willReturn(['groups' => [['key' => 'Utrecht', 'value' => 3]]]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+
+		$data = $query->data(self::source(), ['type' => 'grouped', 'groupBy' => 'address.city'], self::period());
+
+		$this->assertSame(['groups' => [['key' => 'Utrecht', 'value' => 3]]], $data);
+	}//end testANestedObjectPropertyGroupingStaysWithTheAggregationRunner()
 
 	public function testAMetadataGroupingIsNotARelationPath(): void {
 		$this->query(['groups' => []])->data(self::source(), ['type' => 'grouped', 'groupBy' => '@self.owner'], self::period());
