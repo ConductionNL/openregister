@@ -26,14 +26,14 @@ namespace OCA\OpenRegister\Tests\Unit\Reference;
 
 use OCA\OpenRegister\Reference\TeamResourceQuery;
 use OCA\OpenRegister\Reference\TeamResourceSlice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The cursor a full page carries, and the query one schema's search sends.
- *
- * @covers \OCA\OpenRegister\Reference\TeamResourceSlice
- * @covers \OCA\OpenRegister\Reference\TeamResourceQuery
  */
+#[CoversClass(\OCA\OpenRegister\Reference\TeamResourceSlice::class)]
+#[CoversClass(\OCA\OpenRegister\Reference\TeamResourceQuery::class)]
 final class TeamResourceSliceTest extends TestCase {
 
 	/**

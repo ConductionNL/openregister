@@ -28,25 +28,27 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Stringable;
 
 /**
- * @covers \OCA\OpenRegister\Calendar\RegisterCalendar
- * @uses   \OCA\OpenRegister\Calendar\CalendarDefinition
- * @uses   \OCA\OpenRegister\Calendar\CalendarSearchQuery
- * @uses   \OCA\OpenRegister\Calendar\RegisterCalendarSources
- * @uses   \OCA\OpenRegister\Calendar\VeventComponents
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Calendar\RegisterCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\RegisterCalendarSources::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\VeventComponents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class RegisterCalendarFailedSearchTest extends TestCase {
 
 	/**
