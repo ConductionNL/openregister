@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Kernel\Contracts\BackendStatement::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExAppClient::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
