@@ -9,7 +9,7 @@ EXIF SHALL be extracted on first photo view per file and cached per file id and 
 - **WHEN** a photo is viewed for the first time
 - **THEN** the system MUST extract its EXIF and cache it, keyed on the file id and etag
 - **AND** a second view of the unchanged file MUST be answered from the cache
-- @e2e exclude covered by tests/Unit/Service/Photos/PhotoExifCacheTest.php::testExifIsExtractedOnFirstView and tests/Unit/Service/Photos/PhotoExifCacheTest.php::testASecondViewIsAnsweredFromTheCache, the endpoint by tests/Unit/Controller/PhotoLinksControllerExifTest.php (phpunit); the lightbox that shows it lives in nextcloud-vue
+- @e2e exclude covered by tests/Unit/Service/Photos/PhotoExifCacheTest.php::testExifIsExtractedOnFirstView and tests/Unit/Service/Photos/PhotoExifCacheTest.php::testASecondViewIsAnsweredFromTheCache, the endpoint by tests/Unit/Controller/PhotoExifControllerTest.php (phpunit); the lightbox that shows it lives in nextcloud-vue
 
 ### Requirement: Optional GPS Stripping
 

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Photos;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\Files\File;
 use OCP\IAppConfig;
 
@@ -42,13 +43,11 @@ class PhotoExifCache {
 	/**
 	 * Constructor.
 	 *
-	 * @param PhotoExifStore  $store     The cache rows.
-	 * @param PhotoExifReader $reader    Reads EXIF from a file.
-	 * @param IAppConfig      $appConfig Where the GPS setting is stored.
+	 * @param PhotoExifSources $sources   The cache rows and the reader.
+	 * @param IAppConfig       $appConfig Where the GPS setting is stored.
 	 */
 	public function __construct(
-		private readonly PhotoExifStore $store,
-		private readonly PhotoExifReader $reader,
+		private readonly PhotoExifSources $sources,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
@@ -89,20 +88,18 @@ class PhotoExifCache {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
 	 */
 	private function cachedOrRead(File $file, bool $stripGps): array {
-		$fileId = (int) $file->getId();
-		$etag   = (string) $file->getEtag();
-
-		$cached = $this->store->find(fileId: $fileId);
-		if ($cached !== null && $cached['etag'] === $etag) {
+		$stamp  = new PhotoExifStamp(fileId: (int) $file->getId(), etag: (string) $file->getEtag());
+		$cached = $this->sources->store->find(fileId: $stamp->fileId);
+		if ($cached !== null && $cached['etag'] === $stamp->etag) {
 			return $cached['exif'];
 		}
 
-		$exif = $this->reader->read(file: $file);
+		$exif = $this->sources->reader->read(file: $file);
 		if ($stripGps === true) {
 			$exif = ExifGpsStripper::strip(exif: $exif);
 		}
 
-		$this->store->save(fileId: $fileId, etag: $etag, exif: $exif);
+		$this->sources->store->save(stamp: $stamp, exif: $exif);
 
 		return $exif;
 	}//end cachedOrRead()
@@ -115,6 +112,6 @@ class PhotoExifCache {
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
 	 */
 	public function stripsGps(): bool {
-		return $this->appConfig->getValueBool('openregister', self::STRIP_GPS_KEY, false);
+		return $this->appConfig->getValueBool(AppIdentity::APP_ID, self::STRIP_GPS_KEY, false);
 	}//end stripsGps()
 }//end class

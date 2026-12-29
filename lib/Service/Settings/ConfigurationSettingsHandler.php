@@ -133,7 +133,7 @@ class ConfigurationSettingsHandler {
 	 */
 	public function getSettings(): array {
 		try {
-			return $this->accessSettings() + $this->operationalSettings();
+			return $this->accessSettings() + $this->operationalSettings() + $this->photoSettings();
 		} catch (Exception $e) {
 			throw new RuntimeException('Failed to retrieve settings: ' . $e->getMessage());
 		}
@@ -179,12 +179,19 @@ class ConfigurationSettingsHandler {
 				),
 			],
 			'audit' => $this->auditSection()->read(),
-			// Whether GPS is dropped from a photo's cached EXIF; off by default.
-			'photos' => [
-				'stripGps' => $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false),
-			],
 		];
 	}//end operationalSettings()
+
+	/**
+	 * The photos section: whether GPS is dropped from a photo's cached EXIF, off by default.
+	 *
+	 * @return array{photos: array{stripGps: bool}}
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function photoSettings(): array {
+		return ['photos' => ['stripGps' => $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false)]];
+	}//end photoSettings()
 
 	/**
 	 * The blob migration progress as stored by the migration job.
@@ -397,9 +404,7 @@ class ConfigurationSettingsHandler {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
 		}
 
-		$this->storePartyCap(party: $data['party'] ?? null);
-		$this->storeFlowSettings(flow: $data['flow'] ?? null);
-		$this->storePhotoSettings(photos: $data['photos'] ?? null);
+		$this->storeEngineSections(data: $data);
 		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
 		$audit->storeRetention(period: $retention);
 
@@ -409,6 +414,19 @@ class ConfigurationSettingsHandler {
 			}
 		}
 	}//end storeSubmittedSections()
+
+	/**
+	 * Store the party cap, the flow engine settings and the photo settings a save carries.
+	 *
+	 * @param array<string, mixed> $data The submitted settings.
+	 *
+	 * @return void
+	 */
+	private function storeEngineSections(array $data): void {
+		$this->storePartyCap(party: $data['party'] ?? null);
+		$this->storeFlowSettings(flow: $data['flow'] ?? null);
+		$this->storePhotoSettings(photos: $data['photos'] ?? null);
+	}//end storeEngineSections()
 
 	/**
 	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.

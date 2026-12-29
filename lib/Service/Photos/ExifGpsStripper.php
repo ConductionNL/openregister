@@ -43,22 +43,44 @@ final class ExifGpsStripper {
 	public static function strip(array $exif): array {
 		$kept = [];
 		foreach ($exif as $key => $value) {
-			if (str_starts_with(haystack: (string) $key, needle: 'GPS') === true) {
-				continue;
+			if (str_starts_with(haystack: (string) $key, needle: 'GPS') === false) {
+				$kept[$key] = self::stripped(value: $value);
 			}
-
-			if (is_array($value) === true) {
-				$value = self::strip(exif: $value);
-			}
-
-			$kept[$key] = $value;
 		}
 
-		if (isset($kept['SectionsFound']) === true && is_string($kept['SectionsFound']) === true) {
-			$sections = array_map('trim', explode(',', $kept['SectionsFound']));
-			$kept['SectionsFound'] = implode(', ', array_values(array_filter($sections, static fn (string $section): bool => $section !== 'GPS')));
-		}
-
-		return $kept;
+		return self::withoutGpsSection(exif: $kept);
 	}//end strip()
+
+	/**
+	 * A nested section stripped the same way; any other value as it is.
+	 *
+	 * @param mixed $value An EXIF value.
+	 *
+	 * @return mixed
+	 */
+	private static function stripped(mixed $value): mixed {
+		if (is_array($value) === true) {
+			return self::strip(exif: $value);
+		}
+
+		return $value;
+	}//end stripped()
+
+	/**
+	 * The EXIF with `GPS` taken out of its `SectionsFound` list.
+	 *
+	 * @param array<string, mixed> $exif The EXIF.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withoutGpsSection(array $exif): array {
+		if (is_string($exif['SectionsFound'] ?? null) === false) {
+			return $exif;
+		}
+
+		$sections = array_map('trim', explode(',', $exif['SectionsFound']));
+		$exif['SectionsFound'] = implode(', ', array_values(array_filter($sections, static fn (string $section): bool => $section !== 'GPS')));
+
+		return $exif;
+	}//end withoutGpsSection()
 }//end class

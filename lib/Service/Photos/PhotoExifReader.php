@@ -42,21 +42,49 @@ class PhotoExifReader {
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
 	public function read(File $file): array {
-		if (function_exists('exif_read_data') === false) {
+		$stream = self::open(file: $file);
+		if ($stream === null) {
 			return [];
+		}
+
+		return self::utf8(value: self::exifOf(stream: $stream));
+	}//end read()
+
+	/**
+	 * A read-only stream of the file, or null when EXIF cannot be read from it.
+	 *
+	 * @param File $file The photo.
+	 *
+	 * @return mixed The stream resource, or null.
+	 */
+	private static function open(File $file): mixed {
+		if (function_exists('exif_read_data') === false) {
+			return null;
 		}
 
 		try {
 			$stream = $file->fopen('r');
 		} catch (Throwable) {
-			return [];
+			return null;
 		}
 
 		if (is_resource($stream) === false) {
-			return [];
+			return null;
 		}
 
-		// A damaged EXIF block makes exif_read_data warn; a photo without readable EXIF simply has none.
+		return $stream;
+	}//end open()
+
+	/**
+	 * The EXIF read from a stream, which is closed afterwards; empty when there is none.
+	 *
+	 * A damaged EXIF block makes exif_read_data warn; a photo without readable EXIF simply has none.
+	 *
+	 * @param mixed $stream The open stream resource.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function exifOf(mixed $stream): array {
 		set_error_handler(static fn (): bool => true);
 		try {
 			$exif = exif_read_data($stream);
@@ -69,8 +97,8 @@ class PhotoExifReader {
 			return [];
 		}
 
-		return self::utf8(value: $exif);
-	}//end read()
+		return $exif;
+	}//end exifOf()
 
 	/**
 	 * The value with every string made valid UTF-8, so it can be stored as JSON.

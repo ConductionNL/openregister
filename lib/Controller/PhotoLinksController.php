@@ -116,60 +116,6 @@ class PhotoLinksController extends Controller {
 	}//end indexForObject()
 
 	/**
-	 * The EXIF of one photo in an album linked to an object, read on first view and cached.
-	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema   Schema slug or id.
-	 * @param string $id       Object id.
-	 * @param string $albumId  The linked album.
-	 * @param string $fileId   The photo's file id.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 *
-	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
-	 *
-	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
-	 *   RBAC + multitenancy); AlbumPhotoFile answers only for an album linked to that object that holds the file.
-	 */
-	public function exif(string $register, string $schema, string $id, string $albumId, string $fileId): JSONResponse {
-		return $this->whenPhotosInstalled(
-			answer: fn (): JSONResponse => $this->listLinkedObject(
-				route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id),
-				action: fn (ObjectEntity $object): JSONResponse => $this->exifOf(object: $object, albumId: (int) $albumId, fileId: (int) $fileId)
-			)
-		);
-	}//end exif()
-
-	/**
-	 * exif() for an object the caller can read.
-	 *
-	 * @param ObjectEntity $object  The object.
-	 * @param int          $albumId The linked album.
-	 * @param int          $fileId  The photo's file id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function exifOf(ObjectEntity $object, int $albumId, int $fileId): JSONResponse {
-		$photoFiles = $this->services->photoFiles;
-		$exifCache  = $this->services->exifCache;
-		if ($photoFiles === null || $exifCache === null) {
-			return new JSONResponse(data: ['error' => 'Photo EXIF is not available'], statusCode: 503);
-		}
-
-		$file = $photoFiles->find(objectUuid: (string) $object->getUuid(), albumId: $albumId, fileId: $fileId);
-		if ($file === null) {
-			return new JSONResponse(data: ['error' => 'Photo not found'], statusCode: 404);
-		}
-
-		return new JSONResponse(
-			data: ['fileId' => $fileId, 'exif' => $exifCache->exifOf(file: $file), 'gpsStripped' => $exifCache->stripsGps()]
-		);
-	}//end exifOf()
-
-	/**
 	 * Link an existing Photos album.
 	 *
 	 * Body: `{ albumId: int }`.

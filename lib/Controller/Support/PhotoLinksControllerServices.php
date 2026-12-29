@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
-use OCA\OpenRegister\Service\Photos\AlbumPhotoFile;
-use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 
 /**
  * The services of the photo links API.
@@ -38,16 +36,12 @@ final class PhotoLinksControllerServices {
 	 *
 	 * @param PhotoLinkServiceInterface $photoLinkService Backing service.
 	 * @param ObjectOperationsInterface $objectService    OR object resolver.
-	 * @param AlbumPhotoFile|null       $photoFiles       Finds a photo through a linked album.
-	 * @param PhotoExifCache|null       $exifCache        A photo's cached EXIF.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function __construct(
 		public readonly PhotoLinkServiceInterface $photoLinkService,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly ?AlbumPhotoFile $photoFiles = null,
-		public readonly ?PhotoExifCache $exifCache = null,
 	) {
 	}//end __construct()
 }//end class

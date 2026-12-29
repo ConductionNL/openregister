@@ -67,46 +67,79 @@ class PhotoExifStore {
 			return null;
 		}
 
-		$exif = json_decode((string) ($row['exif_metadata'] ?? ''), true);
-		if (is_array($exif) === false) {
-			$exif = [];
-		}
-
-		return ['etag' => (string) $row['etag'], 'exif' => $exif];
+		return ['etag' => (string) $row['etag'], 'exif' => self::decoded(json: (string) ($row['exif_metadata'] ?? ''))];
 	}//end find()
 
 	/**
 	 * Store a file's EXIF at an etag, replacing an earlier row of the same file.
 	 *
-	 * @param int                  $fileId The file id.
-	 * @param string               $etag   The etag the EXIF was read at.
-	 * @param array<string, mixed> $exif   The EXIF.
+	 * @param PhotoExifStamp       $stamp The file and the etag the EXIF was read at.
+	 * @param array<string, mixed> $exif  The EXIF.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
-	public function save(int $fileId, string $etag, array $exif): void {
-		$json = json_encode($exif, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
-		if ($json === false) {
-			$json = '{}';
-		}
-
+	public function save(PhotoExifStamp $stamp, array $exif): void {
 		$delete = $this->db->getQueryBuilder();
 		$delete->delete(Version1Date20261228220000::TABLE)
-			->where($delete->expr()->eq('file_id', $delete->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
+			->where($delete->expr()->eq('file_id', $delete->createNamedParameter($stamp->fileId, IQueryBuilder::PARAM_INT)))
 			->executeStatement();
 
+		$this->insert(stamp: $stamp, json: self::encoded(exif: $exif));
+	}//end save()
+
+	/**
+	 * Insert a file's row.
+	 *
+	 * @param PhotoExifStamp $stamp The file and the etag.
+	 * @param string         $json  The EXIF as JSON.
+	 *
+	 * @return void
+	 */
+	private function insert(PhotoExifStamp $stamp, string $json): void {
 		$insert = $this->db->getQueryBuilder();
 		$insert->insert(Version1Date20261228220000::TABLE)
 			->values(
 				[
-					'file_id'       => $insert->createNamedParameter($fileId, IQueryBuilder::PARAM_INT),
-					'etag'          => $insert->createNamedParameter($etag),
+					'file_id'       => $insert->createNamedParameter($stamp->fileId, IQueryBuilder::PARAM_INT),
+					'etag'          => $insert->createNamedParameter($stamp->etag),
 					'exif_metadata' => $insert->createNamedParameter($json),
 					'created'       => $insert->createNamedParameter(new DateTimeImmutable(), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
 				]
 			)
 			->executeStatement();
-	}//end save()
+	}//end insert()
+
+	/**
+	 * The stored JSON as EXIF; empty when it does not decode to an object.
+	 *
+	 * @param string $json The stored JSON.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function decoded(string $json): array {
+		$exif = json_decode($json, true);
+		if (is_array($exif) === false) {
+			return [];
+		}
+
+		return $exif;
+	}//end decoded()
+
+	/**
+	 * The EXIF as JSON; invalid text is substituted rather than losing the row.
+	 *
+	 * @param array<string, mixed> $exif The EXIF.
+	 *
+	 * @return string
+	 */
+	private static function encoded(array $exif): string {
+		$json = json_encode($exif, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+		if ($json === false) {
+			return '{}';
+		}
+
+		return $json;
+	}//end encoded()
 }//end class

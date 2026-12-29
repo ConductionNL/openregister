@@ -15,6 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Photos;
 
 use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 use OCA\OpenRegister\Service\Photos\PhotoExifReader;
+use OCA\OpenRegister\Service\Photos\PhotoExifSources;
+use OCA\OpenRegister\Service\Photos\PhotoExifStamp;
 use OCA\OpenRegister\Service\Photos\PhotoExifStore;
 use OCP\Files\File;
 use OCP\IAppConfig;
@@ -27,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PhotoExifCache::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Photos\ExifGpsStripper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(PhotoExifSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(PhotoExifStamp::class)]
 final class PhotoExifCacheTest extends TestCase {
 
 	private const EXIF = ['Make' => 'Canon', 'GPSLatitude' => ['52/1', '5/1', '0/1'], 'GPSLatitudeRef' => 'N'];
@@ -58,7 +62,7 @@ final class PhotoExifCacheTest extends TestCase {
 		$this->gpsSetting(on: false);
 		$this->store->method('find')->with(41)->willReturn(null);
 		$this->reader->expects($this->once())->method('read')->willReturn(self::EXIF);
-		$this->store->expects($this->once())->method('save')->with(41, 'etag-1', self::EXIF);
+		$this->store->expects($this->once())->method('save')->with(new PhotoExifStamp(fileId: 41, etag: 'etag-1'), self::EXIF);
 
 		$this->assertSame(expected: self::EXIF, actual: $this->cache()->exifOf(file: $this->file(id: 41, etag: 'etag-1')));
 	}//end testExifIsExtractedOnFirstView()
@@ -86,7 +90,7 @@ final class PhotoExifCacheTest extends TestCase {
 		$this->gpsSetting(on: false);
 		$this->store->method('find')->willReturn(['etag' => 'etag-old', 'exif' => ['Make' => 'Nikon']]);
 		$this->reader->expects($this->once())->method('read')->willReturn(['Make' => 'Canon']);
-		$this->store->expects($this->once())->method('save')->with(41, 'etag-2', ['Make' => 'Canon']);
+		$this->store->expects($this->once())->method('save')->with(new PhotoExifStamp(fileId: 41, etag: 'etag-2'), ['Make' => 'Canon']);
 
 		$this->assertSame(expected: ['Make' => 'Canon'], actual: $this->cache()->exifOf(file: $this->file(id: 41, etag: 'etag-2')));
 	}//end testAChangedFileIsReadAgain()
@@ -100,7 +104,7 @@ final class PhotoExifCacheTest extends TestCase {
 		$this->gpsSetting(on: true);
 		$this->store->method('find')->willReturn(null);
 		$this->reader->method('read')->willReturn(self::EXIF);
-		$this->store->expects($this->once())->method('save')->with(41, 'etag-1', ['Make' => 'Canon']);
+		$this->store->expects($this->once())->method('save')->with(new PhotoExifStamp(fileId: 41, etag: 'etag-1'), ['Make' => 'Canon']);
 		$file = $this->file(id: 41, etag: 'etag-1');
 		$file->expects($this->never())->method('putContent');
 
@@ -138,7 +142,7 @@ final class PhotoExifCacheTest extends TestCase {
 	 * @return PhotoExifCache
 	 */
 	private function cache(): PhotoExifCache {
-		return new PhotoExifCache(store: $this->store, reader: $this->reader, appConfig: $this->appConfig);
+		return new PhotoExifCache(sources: new PhotoExifSources(store: $this->store, reader: $this->reader), appConfig: $this->appConfig);
 	}//end cache()
 
 	/**

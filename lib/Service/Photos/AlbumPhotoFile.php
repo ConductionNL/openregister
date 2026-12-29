@@ -48,36 +48,81 @@ class AlbumPhotoFile {
 	/**
 	 * Constructor.
 	 *
-	 * @param PhotoLinkMapperInterface $links      The object-album links.
-	 * @param ContainerInterface       $container  Resolves NC Photos' album mapper.
-	 * @param IRootFolder              $rootFolder The file tree.
+	 * @param PhotoLinkMapperInterface $links     The object-album links.
+	 * @param ContainerInterface       $container Resolves NC Photos' album mapper and the file tree.
 	 */
 	public function __construct(
 		private readonly PhotoLinkMapperInterface $links,
 		private readonly ContainerInterface $container,
-		private readonly IRootFolder $rootFolder,
 	) {
 	}//end __construct()
 
 	/**
 	 * The photo, or null when the album is not linked to the object, the file is not in it, or it cannot be read.
 	 *
-	 * @param string $objectUuid The object the album is linked to.
-	 * @param int    $albumId    The album.
-	 * @param int    $fileId     The photo's file id.
+	 * @param string   $objectUuid The object the album is linked to.
+	 * @param PhotoRef $ref        The album and the photo's file id.
 	 *
 	 * @return File|null
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
-	public function find(string $objectUuid, int $albumId, int $fileId): ?File {
-		$owner = (string) ($this->links->findByObjectAndAlbum(objectUuid: $objectUuid, albumId: $albumId)?->getLinkedBy() ?? '');
-		if ($owner === '' || $this->inAlbum(albumId: $albumId, owner: $owner, fileId: $fileId) === false) {
+	public function find(string $objectUuid, PhotoRef $ref): ?File {
+		$owner = (string) ($this->links->findByObjectAndAlbum(objectUuid: $objectUuid, albumId: $ref->albumId)?->getLinkedBy() ?? '');
+		if ($owner === '' || $this->inAlbum(ref: $ref, owner: $owner) === false) {
 			return null;
 		}
 
+		return $this->fileIn(owner: $owner, fileId: $ref->fileId);
+	}//end find()
+
+	/**
+	 * Whether the album holds the file; false when Photos cannot say.
+	 *
+	 * @param PhotoRef $ref   The album and the file id.
+	 * @param string   $owner The album's owner.
+	 *
+	 * @return bool
+	 */
+	private function inAlbum(PhotoRef $ref, string $owner): bool {
 		try {
-			$node = $this->rootFolder->getUserFolder($owner)->getFirstNodeById($fileId);
+			$files = $this->container->get(self::ALBUM_MAPPER)->getForAlbumIdAndUserWithFiles($ref->albumId, $owner, []);
+		} catch (Throwable) {
+			return false;
+		}
+
+		return self::holds(files: $files, fileId: $ref->fileId);
+	}//end inAlbum()
+
+	/**
+	 * Whether one of Photos' album files has this file id.
+	 *
+	 * @param iterable<mixed> $files  Photos' album files.
+	 * @param int             $fileId The file id.
+	 *
+	 * @return bool
+	 */
+	private static function holds(iterable $files, int $fileId): bool {
+		foreach ($files as $file) {
+			if (is_object($file) === true && method_exists($file, 'getFileId') === true && (int) $file->getFileId() === $fileId) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end holds()
+
+	/**
+	 * The file under an id in the owner's folder, or null when it is not a readable file.
+	 *
+	 * @param string $owner  The album's owner.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return File|null
+	 */
+	private function fileIn(string $owner, int $fileId): ?File {
+		try {
+			$node = $this->container->get(IRootFolder::class)->getUserFolder($owner)->getFirstNodeById($fileId);
 		} catch (Throwable) {
 			return null;
 		}
@@ -87,30 +132,5 @@ class AlbumPhotoFile {
 		}
 
 		return null;
-	}//end find()
-
-	/**
-	 * Whether the album holds the file; false when Photos cannot say.
-	 *
-	 * @param int    $albumId The album.
-	 * @param string $owner   The album's owner.
-	 * @param int    $fileId  The file id.
-	 *
-	 * @return bool
-	 */
-	private function inAlbum(int $albumId, string $owner, int $fileId): bool {
-		try {
-			$files = $this->container->get(self::ALBUM_MAPPER)->getForAlbumIdAndUserWithFiles($albumId, $owner, []);
-		} catch (Throwable) {
-			return false;
-		}
-
-		foreach ($files as $file) {
-			if (is_object($file) === true && method_exists($file, 'getFileId') === true && (int) $file->getFileId() === $fileId) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inAlbum()
+	}//end fileIn()
 }//end class
