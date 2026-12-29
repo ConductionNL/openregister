@@ -1942,3 +1942,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T07:11:15Z rc-2 end stackiq#3284 PR 3563 (gate 122 + risky tests), stackiq#3028 eight slices PRs 3565-3574; reviewed versioniq#1478, integriq#5803
 - 2026-12-29T07:11:15Z rc-2 run-end 41m reason:other: ladder worked to the end of the time budget; a posted review of openregister#21384 was refused and unclaimed stories:ConductionNL/stackiq#3284,ConductionNL/stackiq#3028
 2026-12-29T07:11:36Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:15:32Z rc-5 end ConductionNL/stackiq#3284 gate-122 branch pushed, no PR (duplicate of #3496); reviewed openregister#19310, shillinq#4888
+- 2026-12-29T07:15:32Z rc-5 run-end 46m reason:tool-limit stories:ConductionNL/stackiq#3284
+- 2026-12-29T07:13:50Z rc-3 end reviews: openregister#21383 21384 21385 21393, opencatalogi#4107, learniq#4064, larpinq#1648, stackiq#3564 all APPROVED; promotions planninq/keepiq/decidiq/buildiq/shillinq/learniq/opencatalogi red or pending, not approved
+- 2026-12-29T07:13:50Z rc-3 run-end 32m reason:other: review queue empty except red promotions, no free cleanup slice found (every class already named in tests) stories:none
+2026-12-29T07:11:15Z rc-2 end stackiq#3284 PR 3563 (gate 122 + risky tests), stackiq#3028 eight slices PRs 3565-3574; reviewed versioniq#1478, integriq#5803
+- 2026-12-29T07:11:15Z rc-2 run-end 41m reason:other: ladder worked to the end of the time budget; a posted review of openregister#21384 was refused and unclaimed stories:ConductionNL/stackiq#3284,ConductionNL/stackiq#3028
+2026-12-29T07:11:36Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:15:48Z rc-5 note: run-end reason above is other: 45 minutes used
