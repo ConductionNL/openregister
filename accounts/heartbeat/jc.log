@@ -1093,3 +1093,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T13:06:29Z jc-3 run-end 32m reason:other: review queue and cleanup slices all held by sibling workers, nothing claimable left stories:ConductionNL/portaliq#5790
 2026-12-29T13:07:59Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:14:01Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:25:07Z jc-4 end ConductionNL/portaliq#5797 PR 5849 (clientLink several-clients rule); slices of portaliq#5083 PRs 5850, 5853, 5854; pipelinq#5946 duplicate PRs closed; review opencatalogi#4120 approved
+- 2026-12-29T13:25:07Z jc-4 run-end 41m reason:other: 45-minute budget used, review queue taken by siblings stories:ConductionNL/portaliq#5797,ConductionNL/portaliq#5083,ConductionNL/pipelinq#5946
