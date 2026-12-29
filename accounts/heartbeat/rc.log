@@ -2116,3 +2116,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:35:50Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:52:03Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:23:37Z rc-4 end ConductionNL/openregister#19623 conflict with main resolved (cb2845be), review progress comment posted, claim kept for the next run
+- 2026-12-29T23:23:37Z rc-4 run-end 40m reason:other: review queue worked (accepted keepiq#2786; approved buildiq#2900, filinq#3447/3448/3449, dossiq#10868, learniq#4247/4248, openregister#21844; fixed integriq#5747; CHANGES on superseded openregister#20407 and #20807; progress on openregister#19623); no story built stories:ConductionNL/openregister#19623,ConductionNL/integriq#5747
