@@ -175,3 +175,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T07:12:27Z rn-3 end ConductionNL/shillinq#4222 slice BookingType test, PR shillinq#4964; reviewed larpinq#1648 #1649, humaniq#2021, stackiq#3568 (approved)
 - 2026-12-29T07:12:27Z rn-3 run-end 27m reason:other: review queue emptied (remaining PRs held by siblings or red promotions); shillinq coverage finds no more uncovered classes stories:ConductionNL/shillinq#4222
 2026-12-29T08:48:40Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:26:10Z rn-3 end reviews: learniq#4079, integriq#5825, #5824, #5826, hermiq#2992 approved; stackiq#3596 unclaimed after the safety check refused the post
+- 2026-12-29T09:26:10Z rn-3 run-end 40m reason:error: slice.py claim lost every lock push (8 retries) and auto mode refused one review post (stackiq#3596, unclaimed) stories:none
