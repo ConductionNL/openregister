@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportClassifier;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Search\Service\Reporting\ReportDistribution;
+use OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowList;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -100,6 +102,7 @@ final class ReportTemplatesRegisterTest extends TestCase {
 		$this->assertContains('classify', $types);
 		$this->assertContains('rows', $types);
 		$this->assertSame([], array_values(array_diff($types, ReportTemplateGenerator::SECTION_TYPES)));
+		$this->assertSame([], array_values(array_diff(ReportTemplateGenerator::SECTION_TYPES, $types)));
 
 	}//end testAClassifyAndARowsSectionAreAdmitted()
 
@@ -166,6 +169,27 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	}//end testAConditionOnASectionIsDescribed()
 
 	/**
+	 * A histogram section is admitted, and the keys it reads are described in the shape the engine reads.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testAHistogramSectionIsAdmittedAndItsKeysAreDescribed(): void {
+		$properties = $this->sectionProperties();
+
+		$this->assertContains('histogram', $properties['type']['enum']);
+		$this->assertSame('array', $properties['buckets']['type']);
+		$this->assertSame('number', $properties['buckets']['items']['type']);
+		$this->assertSame('object', $properties['dates']['type']);
+		$this->assertSame(['later', 'earlier', 'unit'], array_keys($properties['dates']['properties']));
+		$this->assertSame(['seconds', 'minutes', 'hours', 'days', 'weeks'], $properties['dates']['properties']['unit']['enum']);
+		$this->assertSame(array_keys(ReportMetricExpression::DATEDIFF_UNITS), $properties['dates']['properties']['unit']['enum']);
+		$this->assertSame([7.0, 14.0, 30.0], (new ReportDistribution())->bounds(bounds: [7, 14, 30]));
+
+	}//end testAHistogramSectionIsAdmittedAndItsKeysAreDescribed()
+
+	/**
 	 * The schema carries the version this change bumped it to.
 	 *
 	 * @return void
@@ -173,7 +197,7 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTheSchemaVersionIsBumped(): void {
-		$this->assertSame('1.2.0', $this->schema()['version']);
+		$this->assertSame('1.3.0', $this->schema()['version']);
 
 	}//end testTheSchemaVersionIsBumped()
 
