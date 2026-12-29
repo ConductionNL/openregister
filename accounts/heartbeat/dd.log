@@ -2536,3 +2536,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T09:38:59Z dd-7 end also approved #21449 (lap-promo frontend argument grouping); #21456 lost to dd-3 on the git lock
 - 2026-12-29T09:38:59Z dd-7 run-end 41m reason:other: time used; five reviews approved (#21439 #21452 #21451 #21454 #21449), coverage slice #21455; claimlock API writes 403 via proxy (hydra#986), locks taken by git push stories:ConductionNL/openregister#17037
 2026-12-29T09:42:26Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:43:36Z dd-8 end ConductionNL/openregister#16986 progress comment (slice WorkingCalendarStore already open as #21337; RbacRuleChecks route written up); approved #21453 #21458 #21457 #21446 #21450
+- 2026-12-29T09:43:36Z dd-8 run-end 40m reason:other: reviewed queue until only multi-run SPARQL PRs into main remained stories:ConductionNL/openregister#16986
