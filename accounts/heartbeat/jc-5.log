@@ -345,3 +345,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T11:57:08Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:31:42Z jc-5 end ConductionNL/thematiq#4061 PR #4090 (white form column, device button, eyebrow, label); dossiq#10354 slice tenant-configuration PR #10968; reviews approved: openregister#21525, shillinq#4992, dossiq#10967, shillinq#4613, shillinq#4998; closed own superseded .github#1270
 - 2026-12-29T12:31:42Z jc-5 run-end 36m reason:other: review claims mostly lost to siblings, own story partly built stories:ConductionNL/thematiq#4061,ConductionNL/dossiq#10354
+- 2026-12-29T13:56:30Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:18:29Z jc-5 end ConductionNL/portaliq#5229 progress comment only (render blocked by portal sign-in); a ServerEolWarner test slice duplicated open versioniq PRs and was dropped
+- 2026-12-29T14:18:29Z jc-5 run-end 50m reason:other: review locks held by siblings, no build produced a PR; claim kept on portaliq#5229 stories:ConductionNL/portaliq#5229
