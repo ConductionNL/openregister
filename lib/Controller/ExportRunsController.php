@@ -190,7 +190,8 @@ class ExportRunsController extends Controller {
 	 * @param string $uuid The run uuid.
 	 * @param IUser  $user The signed-in caller.
 	 *
-	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file, or the refusal.
+	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file,
+	 *     or the refusal.
 	 */
 	private function runForDownload(string $uuid, IUser $user): array {
 		return $this->runs->openForDownload(

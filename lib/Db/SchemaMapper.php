@@ -213,7 +213,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @var SchemaRowCache
 	 */
-	private readonly SchemaRowCache $rowCache;
+	private SchemaRowCache $rowCache;
 
 	/**
 	 * Probe answers kept across requests, under the shared catalogue generation.
@@ -227,35 +227,35 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @var ICacheFactory|null
 	 */
-	private readonly ?ICacheFactory $cacheFactory;
+	private ?ICacheFactory $cacheFactory;
 
 	/**
 	 * The encoded parameterless list a signed-in reader gets, across requests.
 	 *
 	 * @var SchemaListAnswerCache
 	 */
-	private readonly SchemaListAnswerCache $listAnswers;
+	private SchemaListAnswerCache $listAnswers;
 
 	/**
 	 * Event dispatcher for schema events.
 	 *
 	 * @var IEventDispatcher
 	 */
-	private readonly IEventDispatcher $eventDispatcher;
+	private IEventDispatcher $eventDispatcher;
 
 	/**
 	 * Validates the configuration a schema write carries, with the calendar date check Processes contributes.
 	 *
 	 * @var ConfigurationCheck
 	 */
-	private readonly ConfigurationCheck $configurationCheck;
+	private ConfigurationCheck $configurationCheck;
 
 	/**
 	 * Schema property validator for validation.
 	 *
 	 * @var PropertyValidatorHandlerInterface
 	 */
-	private readonly PropertyValidatorHandlerInterface $validator;
+	private PropertyValidatorHandlerInterface $validator;
 
 	/**
 	 * Organisation mapper for multi-tenancy.
@@ -283,7 +283,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * Constructor
