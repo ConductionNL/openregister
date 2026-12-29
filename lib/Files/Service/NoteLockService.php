@@ -96,7 +96,7 @@ class NoteLockService {
 
 		$comment = $this->noteOf(noteId: $noteId);
 		if ($this->isLocked(comment: $comment) === false) {
-			$this->lock(comment: $comment, userId: $user->getUID(), mayManage: $mayManage);
+			$this->lock(comment: $comment, caller: ['userId' => $user->getUID(), 'mayManage' => $mayManage]);
 			$this->commentsManager?->save($comment);
 		}
 
@@ -145,9 +145,8 @@ class NoteLockService {
 	 * The caller must be the note's author or a manager of the object, or the
 	 * lock is refused. The comment is mutated but not saved; the caller saves.
 	 *
-	 * @param IComment $comment   The note.
-	 * @param string   $userId    The caller.
-	 * @param boolean  $mayManage Whether the caller manages the object.
+	 * @param IComment                                $comment The note.
+	 * @param array{userId: string, mayManage: bool} $caller  The caller, and whether they manage the object.
 	 *
 	 * @return void
 	 *
@@ -155,7 +154,8 @@ class NoteLockService {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
-	public function lock(IComment $comment, string $userId, bool $mayManage): void {
+	public function lock(IComment $comment, array $caller): void {
+		['userId' => $userId, 'mayManage' => $mayManage] = $caller;
 		if ((new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $mayManage === false) {
 			throw new NoteEditForbiddenException();
 		}

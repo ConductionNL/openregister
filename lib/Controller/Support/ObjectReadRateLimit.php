@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use ReflectionMethod;
  * each batched read is registered under that key with index()'s own
  * `#[UserRateLimit]`, so batching never widens the limit.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class ObjectReadRateLimit {
 
@@ -46,7 +46,7 @@ final class ObjectReadRateLimit {
 	 * @param ILimiter   $limiter Nextcloud's rate limiter.
 	 * @param IUser|null $user    The caller; null counts nothing (no user limit applies).
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
 		private readonly ILimiter $limiter,
@@ -59,7 +59,7 @@ final class ObjectReadRateLimit {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the read may run.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function refusal(): ?JSONResponse {
 		$limit = self::indexUserRateLimit();
@@ -100,7 +100,7 @@ final class ObjectReadRateLimit {
 	 *
 	 * @return UserRateLimit|null The limit.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public static function indexUserRateLimit(): ?UserRateLimit {
 		$attributes = (new ReflectionMethod(ObjectsController::class, 'index'))->getAttributes(UserRateLimit::class);

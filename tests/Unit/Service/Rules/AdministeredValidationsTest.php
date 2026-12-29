@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Service\Rules\ValidationInput;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
+use OCA\OpenRegister\Service\Rules\RuleVocabularyTable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -371,15 +372,15 @@ class AdministeredValidationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheValidationIsAKindTheInventoryKnows(): void {
-		$this->assertArrayHasKey(RuleVocabulary::KIND_ADMINISTERED_VALIDATION, RuleVocabulary::KINDS);
+		$this->assertArrayHasKey(RuleVocabulary::KIND_ADMINISTERED_VALIDATION, RuleVocabularyTable::kinds());
 		$this->assertSame(
 			AdministeredValidations::ANNOTATION,
-			RuleVocabulary::KINDS[RuleVocabulary::KIND_ADMINISTERED_VALIDATION]['source'],
+			RuleVocabularyTable::kinds()[RuleVocabulary::KIND_ADMINISTERED_VALIDATION]['source'],
 			'the inventory must read the checks from where they are actually declared'
 		);
 		$this->assertLessThan(
-			RuleVocabulary::KINDS[RuleVocabulary::KIND_FLOW]['order'],
-			RuleVocabulary::KINDS[RuleVocabulary::KIND_ADMINISTERED_VALIDATION]['order'],
+			RuleVocabularyTable::kinds()[RuleVocabulary::KIND_FLOW]['order'],
+			RuleVocabularyTable::kinds()[RuleVocabulary::KIND_ADMINISTERED_VALIDATION]['order'],
 			'a validation refuses BEFORE the object is stored; a flow runs after it is'
 		);
 	}//end testTheValidationIsAKindTheInventoryKnows()

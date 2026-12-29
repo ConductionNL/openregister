@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 
 declare(strict_types=1);
@@ -95,7 +95,7 @@ class RegistryUpdatesController extends Controller {
 	 *
 	 * @return JSONResponse Which objects were updated, and why any were refused.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	#[NoAdminRequired]
 	public function update(string $registry): JSONResponse {
@@ -156,7 +156,7 @@ class RegistryUpdatesController extends Controller {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private static function subscriptionStateOf(array $data): ?string {
 		$state = (string)($data['subscriptionState'] ?? '');

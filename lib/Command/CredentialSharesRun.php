@@ -31,7 +31,7 @@ use Symfony\Component\Console\Command\Command;
 /**
  * One run of the credential shares to grants command.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
  */
 final class CredentialSharesRun {
 
@@ -80,7 +80,7 @@ final class CredentialSharesRun {
 	 *
 	 * @return list<string> One printable line per outcome.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function record(string $uuid, array $outcomes): array {
 		$this->credentials++;
@@ -101,7 +101,7 @@ final class CredentialSharesRun {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function summaryLine(): string {
 		$prefix = 'DRY RUN: ';
@@ -122,7 +122,7 @@ final class CredentialSharesRun {
 	 *
 	 * @return array{credentials: int, lines: int, failed: int, apply: bool, rollback: bool}
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function logContext(): array {
 		return [
@@ -139,7 +139,7 @@ final class CredentialSharesRun {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function exitCode(): int {
 		if ($this->failed > 0) {

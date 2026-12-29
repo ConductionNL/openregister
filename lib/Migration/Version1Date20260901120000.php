@@ -54,6 +54,23 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 
 	private const RUNS = 'openregister_flow_runs';
 
+	/**
+	 * The back-fill's closing report: in-flight runs given streams, then step rows stamped.
+	 */
+	private const BACK_FILL_SUMMARY = 'flow-parallel-streams back-fill: %d in-flight run(s) given streams, %d step row(s) stamped with the root path. '
+		. 'Pre-upgrade runs carry place-name ordinals, not declaration ordinals, and are not ordinal-comparable with runs started after this upgrade.';
+
+	/**
+	 * Parameter types of the stream columns that are not plain strings.
+	 */
+	private const STREAM_TYPES = [
+		'parent_stream_id' => IQueryBuilder::PARAM_NULL,
+		'resume_at'        => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+		'next_sequence'    => IQueryBuilder::PARAM_INT,
+		'created'          => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+		'updated'          => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+	];
+
 	private const STEPS = 'openregister_flow_steps';
 
 	/**
@@ -168,8 +185,14 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		}
 
 		$runs = $schema->getTable(self::RUNS);
-		self::addColumnIfMissing(table: $runs, name: 'place_items', type: Types::JSON, options: ['notnull' => false, 'default' => null]);
-		self::addColumnIfMissing(table: $runs, name: 'firings', type: Types::INTEGER, options: ['notnull' => true, 'default' => 0]);
+		self::addColumnIfMissing(
+			table: $runs,
+			column: ['name' => 'place_items', 'type' => Types::JSON, 'options' => ['notnull' => false, 'default' => null]]
+		);
+		self::addColumnIfMissing(
+			table: $runs,
+			column: ['name' => 'firings', 'type' => Types::INTEGER, 'options' => ['notnull' => true, 'default' => 0]]
+		);
 	}//end addRunColumns()
 
 	/**
@@ -187,8 +210,8 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		$steps = $schema->getTable(self::STEPS);
 		$stream  = ['notnull' => false, 'length' => 64, 'default' => null];
 		$ordinal = ['notnull' => false, 'length' => 255, 'default' => null];
-		self::addColumnIfMissing(table: $steps, name: 'stream_id', type: Types::STRING, options: $stream);
-		self::addColumnIfMissing(table: $steps, name: 'ordinal_path', type: Types::STRING, options: $ordinal);
+		self::addColumnIfMissing(table: $steps, column: ['name' => 'stream_id', 'type' => Types::STRING, 'options' => $stream]);
+		self::addColumnIfMissing(table: $steps, column: ['name' => 'ordinal_path', 'type' => Types::STRING, 'options' => $ordinal]);
 		if ($steps->hasIndex('or_flowstep_ordinal_idx') === false) {
 			$steps->addIndex(['run_uuid', 'ordinal_path', 'sequence'], 'or_flowstep_ordinal_idx');
 		}
@@ -197,16 +220,16 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	/**
 	 * Add a column when the table does not have it yet.
 	 *
-	 * @param ITable|Table         $table   The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
-	 * @param string               $name    The column.
-	 * @param string               $type    Its type.
-	 * @param array<string, mixed> $options Its options.
+	 * @param ITable|Table         $table  The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param array<string, mixed> $column The column (`name`), its type (`type`) and its options (`options`).
+	 *
+	 * @psalm-param array{name: string, type: string, options: array<string, mixed>} $column
 	 *
 	 * @return void
 	 */
-	private static function addColumnIfMissing($table, string $name, string $type, array $options): void {
-		if ($table->hasColumn($name) === false) {
-			$table->addColumn($name, $type, $options);
+	private static function addColumnIfMissing($table, array $column): void {
+		if ($table->hasColumn($column['name']) === false) {
+			$table->addColumn($column['name'], $column['type'], $column['options']);
 		}
 	}//end addColumnIfMissing()
 
@@ -243,15 +266,7 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		$runsSeeded = 0;
 		$stepsStamped = 0;
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uuid', 'status', 'marking', 'resume_at')
-			->from(self::RUNS)
-			->where($qb->expr()->in('status', $qb->createNamedParameter(FlowRun::ACTIVE, IQueryBuilder::PARAM_STR_ARRAY)));
-		$result = $qb->executeQuery();
-		$runs = $result->fetchAll();
-		$result->closeCursor();
-
-		foreach ($runs as $row) {
+		foreach ($this->activeRuns() as $row) {
 			$stamped = $this->seedRun(row: $row, now: $now);
 			if ($stamped === null) {
 				continue;
@@ -265,15 +280,24 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		// ordering reproduces today's order for every run exactly.
 		$stepsStamped += $this->stampUnstampedSteps();
 
-		$output->info(
-			message: sprintf(
-				'flow-parallel-streams back-fill: %d in-flight run(s) given streams, %d step row(s) stamped with the root path. '
-				. 'Pre-upgrade runs carry place-name ordinals, not declaration ordinals, and are not ordinal-comparable with runs started after this upgrade.',
-				$runsSeeded,
-				$stepsStamped
-			)
-		);
+		$output->info(message: sprintf(self::BACK_FILL_SUMMARY, $runsSeeded, $stepsStamped));
 	}//end postSchemaChange()
+
+	/**
+	 * The uuid, status, marking and resume time of every run in an active status.
+	 *
+	 * @return array<int, array<string, mixed>> The active runs.
+	 */
+	private function activeRuns(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('uuid', 'status', 'marking', 'resume_at')
+			->from(self::RUNS)
+			->where($qb->expr()->in('status', $qb->createNamedParameter(FlowRun::ACTIVE, IQueryBuilder::PARAM_STR_ARRAY)));
+		$result = $qb->executeQuery();
+		$runs   = $result->fetchAll();
+		$result->closeCursor();
+		return $runs;
+	}//end activeRuns()
 
 	/**
 	 * Give one in-flight run a stream per marked place and stamp its steps with the root stream.
@@ -319,39 +343,69 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function insertStreams(string $uuid, array $row, array $places, DateTime $now): string {
-		$nextSequence = ($this->highestSequence(runUuid: $uuid) + 1);
-		$ordinal = 1;
-		$rootId = null;
-		foreach ($places as $place) {
-			$streamId = self::streamIdFor(runUuid: $uuid, ordinal: $ordinal);
-			$rootId ??= $streamId;
-			$path = FlowStream::ROOT_PATH;
-			if ($ordinal > 1) {
-				$path = FlowStream::childPath(parentPath: FlowStream::ROOT_PATH, index: $ordinal);
-			}
+		$base = ['run_uuid' => $uuid, 'next_sequence' => ($this->highestSequence(runUuid: $uuid) + 1)];
+		$base += $this->streamColumns(row: $row, now: $now);
+		foreach (array_values($places) as $index => $place) {
+			$ordinal = ($index + 1);
+			$stream  = ['stream_id' => self::streamIdFor(runUuid: $uuid, ordinal: $ordinal), 'place' => $place];
+			$this->insertStream(stream: $base + $stream + ['ordinal_path' => self::ordinalPath(ordinal: $ordinal)]);
+		}
 
-			$insert = $this->db->getQueryBuilder();
-			$insert->insert(self::STREAMS)
-				->values(
-					[
-						'run_uuid' => $insert->createNamedParameter($uuid),
-						'stream_id' => $insert->createNamedParameter($streamId),
-						'ordinal_path' => $insert->createNamedParameter($path),
-						'parent_stream_id' => $insert->createNamedParameter(null, IQueryBuilder::PARAM_NULL),
-						'place' => $insert->createNamedParameter($place),
-						'status' => $insert->createNamedParameter((string)($row['status'] ?? FlowRun::STATUS_QUEUED)),
-						'resume_at' => $insert->createNamedParameter($this->dateOrNull(value: ($row['resume_at'] ?? null)), IQueryBuilder::PARAM_DATETIME_MUTABLE),
-						'next_sequence' => $insert->createNamedParameter($nextSequence, IQueryBuilder::PARAM_INT),
-						'created' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE),
-						'updated' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE),
-					]
-				);
-			$insert->executeStatement();
-			$ordinal++;
-		}//end foreach
-
-		return (string)$rootId;
+		return self::streamIdFor(runUuid: $uuid, ordinal: 1);
 	}//end insertStreams()
+
+	/**
+	 * The columns every back-filled stream of one run shares, apart from its run and next sequence.
+	 *
+	 * @param array<string, mixed> $row The run's status and resume time.
+	 * @param DateTime             $now The back-fill time.
+	 *
+	 * @return array<string, mixed> The status, resume_at, parent_stream_id, created and updated columns.
+	 */
+	private function streamColumns(array $row, DateTime $now): array {
+		return [
+			'status'           => (string) ($row['status'] ?? FlowRun::STATUS_QUEUED),
+			'resume_at'        => $this->dateOrNull(value: ($row['resume_at'] ?? null)),
+			'parent_stream_id' => null,
+			'created'          => $now,
+			'updated'          => $now,
+		];
+	}//end streamColumns()
+
+	/**
+	 * The ordinal path of the stream at a 1-based position: the root path for the first, a child path after it.
+	 *
+	 * @param int $ordinal The stream's position among the run's marked places.
+	 *
+	 * @return string The ordinal path.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStream::childPath is a pure path helper on a value object.
+	 */
+	private static function ordinalPath(int $ordinal): string {
+		if ($ordinal === 1) {
+			return FlowStream::ROOT_PATH;
+		}
+
+		return FlowStream::childPath(parentPath: FlowStream::ROOT_PATH, index: $ordinal);
+	}//end ordinalPath()
+
+	/**
+	 * Insert one back-filled stream row.
+	 *
+	 * @param array<string, mixed> $stream The row, column by column; STREAM_TYPES names the non-string columns.
+	 *
+	 * @return void
+	 */
+	private function insertStream(array $stream): void {
+		$insert = $this->db->getQueryBuilder();
+		$values = [];
+		foreach ($stream as $column => $value) {
+			$values[$column] = $insert->createNamedParameter($value, (self::STREAM_TYPES[$column] ?? IQueryBuilder::PARAM_STR));
+		}
+
+		$insert->insert(self::STREAMS)->values($values);
+		$insert->executeStatement();
+	}//end insertStream()
 
 	/**
 	 * A deterministic stream id for a back-filled stream.

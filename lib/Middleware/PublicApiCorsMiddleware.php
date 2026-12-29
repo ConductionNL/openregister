@@ -75,7 +75,7 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return bool True when the origin may be reflected.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function allows(string $origin): bool {
 		$allowlist = $this->policy->allowedOrigins();
@@ -111,7 +111,7 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return Response The response, with reflect-Origin CORS headers when allowed
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function withCorsHeaders(DispatchedMethod $method, Response $response): Response {
 		try {
@@ -151,7 +151,7 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return bool True when the Origin may be reflected
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function mayReflect(DispatchedMethod $method, string $origin): bool {
 		$this->reflectMethod(method: $method);
