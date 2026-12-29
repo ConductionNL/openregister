@@ -18,13 +18,13 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanBoot;
 use OCA\OpenRegister\Middleware\Support\LeanServerRoot;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanBoot
- * @uses \OCA\OpenRegister\Middleware\Support\LeanPreflight
- * @covers \OCA\OpenRegister\Middleware\Support\LeanServerRoot
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanBoot::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanPreflight::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanServerRoot::class)]
 class LeanBootTest extends TestCase {
 
 	private const BASE = "<?php\nclass OC {\n\tpublic static function init(): void {\n\t}\n}\n\nOC::init();\n";
