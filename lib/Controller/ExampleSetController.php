@@ -124,7 +124,7 @@ class ExampleSetController extends Controller {
 	 * @return JSONResponse The start outcome.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function install(string $set): JSONResponse {
@@ -140,7 +140,7 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return ExampleSetRunOptions
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
 	 */

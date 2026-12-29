@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval

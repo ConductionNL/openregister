@@ -60,6 +60,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** any test file in `tests/Unit/`
 - **WHEN** the test suite runs via `composer test:unit`
 - **THEN** no test SHALL require Nextcloud's `lib/base.php`, `IDBConnection`, or any live service -- all SHALL be mocked
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testNoUnitTestBootsTheNextcloudServer
 
 #### Scenario: PHPUnit API calls use positional parameters only
 - **GIVEN** a test file that calls PHPUnit assertion or mock methods
@@ -136,6 +137,7 @@ When a method accepts variable input and the test logic is the same but values d
 - **GIVEN** `BsnFormat` validates 9-digit BSN numbers with checksum
 - **WHEN** tests are written
 - **THEN** a DataProvider SHALL supply named cases: `'valid_bsn'`, `'invalid_checksum'`, `'too_short'`, `'too_long'`, `'non_numeric'`, `'empty_string'`, `'null_input'`
+- @e2e exclude covered by tests/Unit/Formats/BsnFormatNamedCasesTest.php::testNamedCase (phpunit; data provider with the seven named cases, only valid_bsn passes)
 
 #### Scenario: Entity field types tested across all entities
 - **GIVEN** multiple entities have similar getter/setter patterns
@@ -220,9 +222,10 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
-- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
+- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UriType`, `UuidType`)
 - **WHEN** GraphQL operations are performed
 - **THEN** tests SHALL cover schema generation from OpenRegister schemas, query resolution with mocked data, mutation handling, subscription lifecycle, scalar type parsing/serialization, complexity analysis thresholds, and error formatting
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeSerializesDateTimeInterface (phpunit; a scalar type serializes its value)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesQueryAndMutationTypes (phpunit; a schema generates query and mutation types)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesConnectionType (phpunit; a schema generates its connection type)
 - @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverListGoldenTest.php::testEdgesCarryFilteredRows (phpunit; a list query resolves its rows)
@@ -303,6 +306,7 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** `LockingHandler` with a locked object
 - **WHEN** an update operation is attempted
 - **THEN** the handler SHALL throw `LockedException` and the lock metadata SHALL be preserved
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectLockedRefusalTest.php::testAnotherUsersUpdateIsRefusedAndTheLockKept and ::testTheHolderAndAnUnlockedObjectPass (phpunit; there is no LockingHandler any more: SaveObject refuses the update before it writes, and the lock lives on ObjectEntity)
 
 ### Requirement: Test All Event Classes via DataProvider Grouping (~39 source files)
 
@@ -367,9 +371,10 @@ Names retired since this requirement was written, and what took their place: `Ca
 Custom exception classes (`ValidationException`, `LockedException`, `NotAuthorizedException`, `DatabaseConstraintException`, `RegisterNotFoundException`, `SchemaNotFoundException`, `CustomValidationException`, `ReferentialIntegrityException`, `AuthenticationException`, `HookStoppedException`) SHALL be tested for construction with message, code, and optional previous exception, correct inheritance hierarchy, and any custom methods (e.g., `getValidationErrors()` on `ValidationException`). Format validators (`BsnFormat`, `SemVerFormat`) SHALL be tested with DataProviders covering all valid and invalid input categories.
 
 #### Scenario: ValidationException carries structured validation errors
-- **GIVEN** a `ValidationException` constructed with a message and validation error array
-- **WHEN** `getValidationErrors()` is called
-- **THEN** it SHALL return the exact error array passed to the constructor
+- **GIVEN** a `ValidationException` constructed with a message and a structured validation error (`Opis\JsonSchema\Errors\ValidationError`)
+- **WHEN** `getErrors()` is called
+- **THEN** it SHALL return the exact error passed to the constructor, and null when none was passed
+- @e2e exclude covered by tests/Unit/Exception/ValidationExceptionTest.php::testCarriesTheStructuredErrors and ::testWithoutErrors (phpunit)
 
 #### Scenario: BSN format validates checksum algorithm correctly
 - **GIVEN** a DataProvider with BSN test cases
@@ -402,7 +407,8 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 #### Scenario: Last member leaves organisation
 - **GIVEN** an organisation with only one member
 - **WHEN** that member calls `leaveOrganisation()`
-- **THEN** the service SHALL handle this edge case according to policy (prevent or allow with warning)
+- **THEN** the service SHALL refuse with "Cannot remove the last member of an organisation" and keep the membership, unless the caller is an administrator, who MAY empty it (decided 27 Dec 2026: an organisation without members is invisible to everyone but administrators)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests: tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testTheLastMemberOfAnOrganisationCannotLeaveIt, ::testANonAdminCannotRemoveTheOnlyMemberOfAnOrganisation and ::testAnAdminMayRemoveTheLastMember (phpunit)
 
 #### Scenario: Active organisation cache expires
 - **GIVEN** a user with a cached active organisation
@@ -502,11 +508,13 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a test for `OrganisationService::joinOrganisation()` error handling
 - **WHEN** the test method is named
 - **THEN** it SHALL be named `testJoinOrganisationWhenAlreadyMember` or similar pattern that describes the method, scenario, and expected behavior
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestMethodNamesDescribeTheCase
 
 #### Scenario: Test file mirrors source file path
 - **GIVEN** source file `lib/Service/Configuration/GitHubHandler.php`
 - **WHEN** the test file is created
 - **THEN** it SHALL be located at `tests/Unit/Service/Configuration/GitHubHandlerTest.php`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestFolderMirrorsTheSourceFolder
 
 #### Scenario: DataProvider methods are named descriptively
 - **GIVEN** a DataProvider for BSN validation test cases

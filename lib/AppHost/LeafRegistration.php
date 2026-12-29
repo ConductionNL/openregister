@@ -225,7 +225,7 @@ final class LeafRegistration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function registerSettingsServices(string $serviceNs): void {
 		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
