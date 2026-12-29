@@ -1300,3 +1300,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:54:08Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:53:27Z rn-7 end ConductionNL/integriq#5784 group B fixed upstream in openregister#21283, group D isolation fix in integriq#5793; slice PR openregister#21276 for #16961; reviews: learniq#4041 APPROVE, openregister#21274 APPROVE, stackiq#3536 FIXED, larpinq#1645 APPROVE
+- 2026-12-29T03:53:27Z rn-7 run-end 40m reason:other: time used, claim on integriq#5784 kept with progress comment stories:ConductionNL/integriq#5784,ConductionNL/openregister#16961
