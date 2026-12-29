@@ -72,19 +72,37 @@ final class ObjectChunksPruneListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
+		$uuid = $this->permanentlyDeletedUuid(event: $event);
+		if ($uuid === null) {
 			return;
 		}
 
 		try {
-			$uuid = (string)($event->getObject()->getUuid() ?? '');
-			if ($uuid !== '') {
-				$this->chunks->deleteByObjectUuid(objectUuid: $uuid);
-			}
+			$this->chunks->deleteByObjectUuid(objectUuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				sprintf('[ObjectChunksPruneListener] prune skipped: %s', $e->getMessage())
+			$this->logger->warning(
+				sprintf('[ObjectChunksPruneListener] chunks of %s not pruned: %s', $uuid, $e->getMessage())
 			);
 		}
 	}//end handle()
+
+	/**
+	 * The uuid of an object that was deleted for good, or null for any other event, a soft delete or a missing uuid.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return string|null The uuid.
+	 */
+	private function permanentlyDeletedUuid(Event $event): ?string {
+		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
+			return null;
+		}
+
+		$uuid = (string)($event->getObject()->getUuid() ?? '');
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end permanentlyDeletedUuid()
 }//end class
