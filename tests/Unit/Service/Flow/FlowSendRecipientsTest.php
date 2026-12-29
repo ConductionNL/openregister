@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowMessagingService;
+use OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy;
 use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCA\OpenRegister\Service\Flow\FlowSendRecipients;
@@ -24,6 +25,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\FlowSend
  * @uses \OCA\OpenRegister\Service\Flow\FlowSendItem
  * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
+ * @uses \OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy
  */
 final class FlowSendRecipientsTest extends TestCase {
 
@@ -49,10 +51,17 @@ final class FlowSendRecipientsTest extends TestCase {
 				'unknown'   => ['group:nobody'],
 			]
 		);
+		// The item's own address is the one its policy allows; the stand-in policy carries it as onItem.
+		$addresses->method('policyFor')->willReturnCallback(
+			static fn (array $json, string $mode): ExternalRecipientPolicy => new ExternalRecipientPolicy(
+				mode: $mode,
+				onItem: [$json['owner'].'@example.org' => true]
+			)
+		);
 		$addresses->method('screenAddresses')->willReturnCallback(
-			static fn (array $found, array $json, string $mode): array => [
-				'allowed' => [$json['owner'].'@example.org' => true],
-				'refused' => ['x@evil.test' => ['address' => 'x@evil.test', 'mode' => $mode]],
+			static fn (array $found, ExternalRecipientPolicy $policy): array => [
+				'allowed' => $policy->onItem,
+				'refused' => ['x@evil.test' => ['address' => 'x@evil.test', 'mode' => $policy->mode]],
 			]
 		);
 		return $addresses;
@@ -93,6 +102,7 @@ final class FlowSendRecipientsTest extends TestCase {
 		$addresses = $this->createMock(FlowRecipientAddresses::class);
 		$addresses->method('externalRecipientMode')->willReturn('allow');
 		$addresses->method('resolveAll')->willReturn(['uids' => ['alice'], 'addresses' => [], 'unknown' => []]);
+		$addresses->method('policyFor')->willReturn(new ExternalRecipientPolicy(mode: 'allow', onItem: []));
 		$addresses->method('screenAddresses')->willReturn(['allowed' => [], 'refused' => []]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('info');

@@ -307,14 +307,31 @@ final class WriteOnlyPathWalker {
 				continue;
 			}
 
-			foreach ($roots as $root) {
-				if ($key === $root || str_starts_with($key, $root . '.') === true) {
-					unset($object[$key]);
-					break;
-				}
+			if (self::isUnderARoot(key: $key, roots: $roots) === true) {
+				unset($object[$key]);
 			}
 		}
 
 		return $object;
 	}//end withoutFlatPathsUnder()
+
+	/**
+	 * Whether a dot-path key is one of the roots or lies beneath one.
+	 *
+	 * @param string             $key   A dot-path key of the data.
+	 * @param array<int, string> $roots Write-only property names and dot-paths.
+	 *
+	 * @return bool True when a root covers the key.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
+	 */
+	private static function isUnderARoot(string $key, array $roots): bool {
+		foreach ($roots as $root) {
+			if ($key === $root || str_starts_with($key, $root . '.') === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isUnderARoot()
 }//end class

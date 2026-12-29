@@ -303,16 +303,7 @@ final class FlowTimerFactory {
 			$scope['person'] = $person;
 		}
 
-		$schema = $this->values->stringOrNull(value: ($config['schema'] ?? null));
-		if ($timer->getCalendarSlug() === null && $schema !== null) {
-			$slug = $this->arithmetic->calendars->recordTypeCalendar(schema: $schema);
-			if ($slug !== null) {
-				$timer->setCalendarSlug($slug);
-				$scope['scope'] = WorkingCalendarScope::SCOPE_RECORD_TYPE;
-				$scope['recordType'] = $schema;
-			}
-		}
-
+		$scope = array_merge($scope, $this->applyRecordTypeCalendar(timer: $timer, config: $config));
 		if ($scope === []) {
 			return;
 		}
@@ -321,6 +312,32 @@ final class FlowTimerFactory {
 		$metadata[WorkingCalendarScope::METADATA_KEY] = $scope;
 		$timer->setMetadata($metadata);
 	}//end applyCalendarScope()
+
+	/**
+	 * Give a timer without a calendar the calendar of its record type, when that has one.
+	 *
+	 * @param FlowTimer $timer  The timer being built.
+	 * @param array     $config The timer node's config.
+	 *
+	 * @return array The scope entries this adds: none, or the record-type scope.
+	 */
+	private function applyRecordTypeCalendar(FlowTimer $timer, array $config): array {
+		$schema = $this->values->stringOrNull(value: ($config['schema'] ?? null));
+		if ($timer->getCalendarSlug() !== null || $schema === null) {
+			return [];
+		}
+
+		$slug = $this->arithmetic->calendars->recordTypeCalendar(schema: $schema);
+		if ($slug === null) {
+			return [];
+		}
+
+		$timer->setCalendarSlug($slug);
+		return [
+			'scope'      => WorkingCalendarScope::SCOPE_RECORD_TYPE,
+			'recordType' => $schema,
+		];
+	}//end applyRecordTypeCalendar()
 
 	/**
 	 * Set the state a new timer starts in.

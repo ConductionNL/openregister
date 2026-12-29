@@ -162,7 +162,7 @@ final class ObjectDetailLinks {
 	 *
 	 * @return string|null The deeplink, or null when ids are missing.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
 	private function objectLink(ObjectEntity $object): string|null {
 		$ids = [(string)($object->getRegister() ?? ''), (string)($object->getSchema() ?? ''), (string)($object->getUuid() ?? '')];

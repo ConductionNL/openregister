@@ -72,6 +72,18 @@ class FlowCalendarPlacementTest extends TestCase {
 	}//end testANewMomentCarriesThePlacement()
 
 	/**
+	 * The moment key names the placement's flow and trigger node, which the moment index looks it up by.
+	 *
+	 * @return void
+	 */
+	public function testTheMomentKeyIsTheFlowAndTheTriggerNode(): void {
+		$key = self::placement([], [])->momentKey();
+
+		$this->assertSame('flow-1', $key->flowUuid);
+		$this->assertSame('reminder', $key->nodeId);
+	}//end testTheMomentKeyIsTheFlowAndTheTriggerNode()
+
+	/**
 	 * No date value is never due, and a plain date with an offset is due that much earlier.
 	 *
 	 * @return void

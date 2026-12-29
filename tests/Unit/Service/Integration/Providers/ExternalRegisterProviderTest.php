@@ -64,9 +64,9 @@ final class ExternalRegisterProviderTest extends TestCase {
 	}
 
 	public function testThePlacementNeedsASchemaAndAKey(): void {
-		$this->assertSame(['schema', 'key'], ExternalRegisterProvider::PLACEMENT_SCHEMA['required']);
-		$this->assertSame(['register', 'schema', 'key', 'display'], array_keys(ExternalRegisterProvider::PLACEMENT_SCHEMA['properties']));
-		$this->assertFalse(ExternalRegisterProvider::PLACEMENT_SCHEMA['additionalProperties']);
+		$this->assertSame(['schema', 'key'], ExternalRegisterProvider::placementSchema()['required']);
+		$this->assertSame(['register', 'schema', 'key', 'display'], array_keys(ExternalRegisterProvider::placementSchema()['properties']));
+		$this->assertFalse(ExternalRegisterProvider::placementSchema()['additionalProperties']);
 	}
 
 	public function testListReadsThePlacementInTheHostsRegister(): void {

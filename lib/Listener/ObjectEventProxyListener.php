@@ -160,17 +160,12 @@ final class ObjectEventProxyListener implements IEventListener {
 	}//end handleAt()
 
 	/**
-	 * Invoke the subscriptions of one slot that want the written object.
-	 *
-	 * Stops at the first listener that stops the event's propagation, the way
-	 * the dispatcher itself does between listeners.
+	 * Invoke the subscriptions of one slot that want the written object, and trace the slot.
 	 *
 	 * @param Event $event The dispatched event.
 	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventFilterRun::targetOf reads the written object off the event.
 	 */
 	private function route(Event $event, array $subscriptions): void {
 		if ($subscriptions === []) {
@@ -178,6 +173,24 @@ final class ObjectEventProxyListener implements IEventListener {
 		}
 
 		$start = $this->tracer->dispatch();
+		$this->tracer->totals(start: $start, listenerNs: $this->invokeWanted(event: $event, subscriptions: $subscriptions));
+
+	}//end route()
+
+	/**
+	 * Invoke the subscriptions that want the written object, in order.
+	 *
+	 * Stops at the first listener that stops the event's propagation, the way
+	 * the dispatcher itself does between listeners.
+	 *
+	 * @param Event $event The dispatched event.
+	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
+	 *
+	 * @return float The nanoseconds the invoked listeners took together.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventFilterRun::targetOf reads the written object off the event.
+	 */
+	private function invokeWanted(Event $event, array $subscriptions): float {
 		$target = ObjectEventFilterRun::targetOf(event: $event);
 
 		$listenerNs = 0.0;
@@ -195,9 +208,8 @@ final class ObjectEventProxyListener implements IEventListener {
 			}
 		}
 
-		$this->tracer->totals(start: $start, listenerNs: $listenerNs);
-
-	}//end route()
+		return $listenerNs;
+	}//end invokeWanted()
 
 	/**
 	 * Invoke one subscription that wants the written object.

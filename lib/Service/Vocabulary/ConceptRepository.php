@@ -97,6 +97,13 @@ class ConceptRepository implements ConceptRepositoryInterface {
 	private bool $resolutionAttempted = false;
 
 	/**
+	 * Shapes the search results into concept arrays.
+	 *
+	 * @var ConceptResults
+	 */
+	private readonly ConceptResults $results;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaCatalogInterface     $catalog Resolves the vocabulary register and its conceptScheme and concept schemas.
@@ -106,7 +113,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly MagicObjectSearchInterface $objects,
 	) {
-
+		$this->results = new ConceptResults();
 	}//end __construct()
 
 	/**
@@ -353,7 +360,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 			query: array_merge($filters, ['@self' => $this->scope(schemaId: $ids[1], metadata: $metadata), '_limit' => 1])
 		);
 
-		return self::entityData(entity: ($results[0] ?? null));
+		return $this->results->entityData(entity: ($results[0] ?? null));
 	}//end firstScheme()
 
 	/**
@@ -423,7 +430,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 			return [];
 		}
 
-		return self::keyedByUri(results: $this->search(query: $this->conceptQuery(scheme: $scheme, conceptSchemaId: $ids[2])));
+		return $this->results->keyedByUri(results: $this->search(query: $this->conceptQuery(scheme: $scheme, conceptSchemaId: $ids[2])));
 	}//end readConcepts()
 
 	/**
@@ -445,59 +452,6 @@ class ConceptRepository implements ConceptRepositoryInterface {
 	}//end conceptQuery()
 
 	/**
-	 * The concepts among the search results, keyed by their trimmed URI.
-	 *
-	 * @param array<int, mixed> $results The search results.
-	 *
-	 * @return array<string, array<string, mixed>> The concepts.
-	 */
-	private static function keyedByUri(array $results): array {
-		$byUri = [];
-		foreach ($results as $entity) {
-			$data = self::conceptData(entity: $entity);
-			if ($data !== null) {
-				$byUri[trim((string)$data['uri'])] = $data;
-			}
-		}
-
-		return $byUri;
-	}//end keyedByUri()
-
-	/**
-	 * A result's concept data with its uuid added, or null when it is not a concept with a URI.
-	 *
-	 * @param mixed $entity One search result.
-	 *
-	 * @return array<string, mixed>|null The concept data.
-	 */
-	private static function conceptData(mixed $entity): ?array {
-		$data = self::entityData(entity: $entity);
-		if ($data === null || trim((string)($data['uri'] ?? '')) === '') {
-			return null;
-		}
-
-		return $data;
-	}//end conceptData()
-
-	/**
-	 * A result's object data with its uuid added, or null when it is not an object with array data.
-	 *
-	 * @param mixed $entity One search result.
-	 *
-	 * @return array<string, mixed>|null The data.
-	 */
-	private static function entityData(mixed $entity): ?array {
-		if ($entity instanceof ObjectEntity === false) {
-			return null;
-		}
-
-		$data = $entity->getObject();
-
-		$data['@uuid'] = (string)$entity->getUuid();
-		return $data;
-	}//end entityData()
-
-	/**
 	 * Resolve a stored value to its concept, in either storage form.
 	 *
 	 * A property storing notations rather than uris is the second half of the
@@ -517,13 +471,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 			return ($concepts[$value] ?? null);
 		}
 
-		foreach ($concepts as $concept) {
-			if ((string)($concept['notation'] ?? '') === $value) {
-				return $concept;
-			}
-		}
-
-		return null;
+		return $this->results->byNotation(concepts: $concepts, notation: $value);
 	}//end resolve()
 
 	/**

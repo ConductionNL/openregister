@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Reads the referring objects through the magic tables' relations index.
@@ -53,11 +55,9 @@ class ReferringObjects implements ReferringObjectsInterface {
 	 */
 	#[\Override]
 	public function referringTo(array $uuids, int $schemaId, int $registerId, string $fieldName): array {
-		return $this->relations->findByRelationBatchInSchema(
-			uuids: $uuids,
-			schemaId: $schemaId,
-			registerId: $registerId,
-			fieldName: $fieldName
+		return $this->relations->findByRelationBatchIn(
+			ref: new RegisterSchemaRef(register: $registerId, schema: $schemaId),
+			lookup: new RelationBatchLookup(uuids: $uuids, fieldName: $fieldName)
 		);
 	}//end referringTo()
 }//end class

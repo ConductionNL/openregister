@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use ArrayObject;
 use DateTime;
 use DateTimeImmutable;
@@ -43,6 +45,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
 use OCA\OpenRegister\Service\Rbac\GrantServices;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -55,7 +58,12 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
+use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
@@ -161,12 +169,14 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->users = $this->createMock(IUserManager::class);
 		$this->users->method('get')->willReturnCallback(fn (string $uid): ?IUser => ($this->accounts->userExists(uid: $uid) === true ? $this->user(uid: $uid) : null));
 
-		$mapper = $this->linkMapper();
+		$mapper      = $this->linkMapper();
+		$linkService = $this->linkService(mapper: $mapper);
 		$this->services = [
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
-			AccessLinkService::class    => $this->linkService(mapper: $mapper),
-			AccessLinkMintGuard::class  => $this->mintGuard(),
+			AccessLinkServiceInterface::class    => $linkService,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $mapper, links: $linkService),
+			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->mintGuard(), links: $linkService),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
@@ -263,7 +273,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testRemoveDeletesExactlyTheHeldLinks(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
-		$outside = $this->services[AccessLinkService::class]->mint(
+		$outside = $this->services[AccessLinkServiceInterface::class]->mint(
 			new LinkMintRequest(
 				minter: 'esra.demir',
 				subjectType: 'object',
@@ -877,10 +887,8 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example.test'.$path);
 
 		return new AccessLinkService(
-			mapper: $mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger()),
-			secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)),
-			urlGenerator: $urls
+			ledger: new AccessLinkLedger(mapper: $mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger())),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)), urlGenerator: $urls)
 		);
 	}//end linkService()
 
@@ -913,8 +921,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
 				sharing: $sharing,
 				grants: $this->createMock(ObjectGrantResolverInterface::class),
-				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
-				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+				rights: new GrantRightsServices(definitionRights: $this->createMock(DefinitionWriteRightsInterface::class), catalogue: $this->createMock(PermissionCatalogueInterface::class))
 			),
 			tokens: $this->createMock(TokenGrantValidator::class),
 			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)

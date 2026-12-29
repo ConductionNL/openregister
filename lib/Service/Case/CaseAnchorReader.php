@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Case;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
@@ -66,12 +67,7 @@ class CaseAnchorReader {
 	 */
 	public function read(CaseAnchor $anchor): array {
 		try {
-			$entity = $this->objects->find(
-				id: $anchor->objectUuid,
-				options: new ObjectFindOptions(register: $anchor->registerId, schema: $anchor->schemaId, render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$entity = $this->find(anchor: $anchor);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[CaseAnchorReader] The anchoring object could not be read; every if-part over it is false: ' . $failure->getMessage(),
@@ -85,10 +81,24 @@ class CaseAnchorReader {
 			return [];
 		}
 
-		$data = $entity->getObject();
-
-		return $data;
+		return $entity->getObject();
 	}//end read()
+
+	/**
+	 * The anchoring object, read without RBAC, multitenancy, rendering or an audit entry.
+	 *
+	 * @param CaseAnchor $anchor The anchor uuid, and its register and schema when known.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function find(CaseAnchor $anchor): ?ObjectEntity {
+		return $this->objects->find(
+			id: $anchor->objectUuid,
+			options: new ObjectFindOptions(register: $anchor->registerId, schema: $anchor->schemaId, render: false, audit: false),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end find()
 
 	/**
 	 * Whether a caller may read the anchor (and therefore its plan).

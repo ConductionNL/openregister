@@ -58,35 +58,12 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 final class AggregationJoinAnnotationValidator {
 
 	/**
-	 * Error code and message format per failure, keyed by a short name.
+	 * Error code and message format per failure, keyed by a short name, read once
+	 * from aggregation-join-failures.json as the `failures` table.
 	 *
-	 * @var array<string, array{0: string, 1: string}>
+	 * @var array<string, array<string, array{0: string, 1: string}>>|null
 	 */
-	private const FAILURES = [
-		'malformed' => ['aggregation-join-malformed', 'Aggregation "%s" join must be an object {through, on, filter?, select}.'],
-		'through-empty' => ['aggregation-join-through-empty', 'Aggregation "%s" join must have a non-empty `through` schema ref.'],
-		'on-field-unknown' => [
-			'aggregation-join-on-field-unknown',
-			'Aggregation "%s" join.on parent field "%s" is not declared in the schema properties.',
-		],
-		'on-malformed' => [
-			'aggregation-join-on-malformed',
-			'Aggregation "%s" join.on must be a "Schema.column" string or a {parentField: joinedField} map.',
-		],
-		'select-empty' => [
-			'aggregation-join-select-empty',
-			'Aggregation "%s" join must declare a non-empty `select` list of joined-schema fields.',
-		],
-		'select-malformed' => [
-			'aggregation-join-select-malformed',
-			'Aggregation "%s" join.select entries must be "Field" strings or {field, metric?} objects.',
-		],
-		'filter-malformed' => ['aggregation-join-filter-malformed', 'Aggregation "%s" join filter/where must be a map.'],
-		'requires-groupby' => [
-			'aggregation-join-requires-groupby',
-			'Aggregation "%s" declares a join but no groupBy — joined values attach per group.',
-		],
-	];
+	private static ?array $failureTables = null;
 
 	/**
 	 * Validate the `join` clause of one aggregation spec.
@@ -283,15 +260,33 @@ final class AggregationJoinAnnotationValidator {
 	}//end validateGroupByPresence()
 
 	/**
-	 * One validation error from the FAILURES table.
+	 * One validation error from the `failures` table.
 	 *
-	 * @param string            $key  The FAILURES key.
+	 * @param string            $key  The `failures` key.
 	 * @param array<int, mixed> $args The sprintf arguments for its message.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function failed(string $key, array $args): array {
-		$failure = self::FAILURES[$key];
+		$failure = self::failureTable(name: 'failures')[$key];
 		return ['code' => $failure[0], 'message' => sprintf($failure[1], ...$args)];
 	}//end failed()
+
+	/**
+	 * One of the tables read from aggregation-join-failures.json.
+	 *
+	 * @param string $name The table: failures.
+	 *
+	 * @return array<string, array{0: string, 1: string}> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function failureTable(string $name): array {
+		if (self::$failureTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/aggregation-join-failures.json');
+			self::$failureTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$failureTables[$name];
+	}//end failureTable()
 }//end class

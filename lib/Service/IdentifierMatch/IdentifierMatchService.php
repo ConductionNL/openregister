@@ -307,9 +307,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 */
 	private function pageOf(array $provider, string $uuid): string {
 		$deepLinks = $this->options->deepLinks;
-		if ($deepLinks === null || $uuid === ''
-			|| is_numeric($provider['register'] ?? null) === false || is_numeric($provider['schema'] ?? null) === false
-		) {
+		if ($deepLinks === null || self::linkable(provider: $provider, uuid: $uuid) === false) {
 			return '';
 		}
 
@@ -324,11 +322,37 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			return '';
 		}
 
-		// A template that asks for a field of the row stays unresolved: no link rather than a broken one.
+		return self::usableUrl(url: $url);
+	}//end pageOf()
+
+	/**
+	 * Whether a row can have a page: it has a uuid and a numeric register and schema.
+	 *
+	 * @param array<string, mixed> $provider The provider row.
+	 * @param string               $uuid     The row's uuid.
+	 *
+	 * @return bool
+	 */
+	private static function linkable(array $provider, string $uuid): bool {
+		return $uuid !== ''
+			&& is_numeric($provider['register'] ?? null) === true
+			&& is_numeric($provider['schema'] ?? null) === true;
+	}//end linkable()
+
+	/**
+	 * A resolved page URL, or '' when it is not one.
+	 *
+	 * A template that asks for a field of the row stays unresolved: no link rather than a broken one.
+	 *
+	 * @param mixed $url What the deep-link registry resolved.
+	 *
+	 * @return string
+	 */
+	private static function usableUrl(mixed $url): string {
 		if (is_string($url) === false || str_contains($url, '{') === true) {
 			return '';
 		}
 
 		return $url;
-	}//end pageOf()
+	}//end usableUrl()
 }//end class
