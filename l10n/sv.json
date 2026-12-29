@@ -371,7 +371,7 @@
         "Relink needed": "Ny länkning behövs",
         "Server address": "Serveradress",
         "Load example data?": "Läsa in exempeldata?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Exempeldata fyller listor, detaljsidor och instrumentpaneler, så att du direkt ser appen fungera. Varje kort har en egen \"Läs in\"-knapp. Välj \"Inga\" vid en produktionsinstallation.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Exempeldata fyller listor, detaljsidor och instrumentpaneler, så att du direkt ser appen fungera. Bocka för de uppsättningar du vill ha och klicka på \"Läs in\". De ikryssade uppsättningarna läses in efter varandra, och förloppet syns på varje korts egen yta. Välj \"Inga\" vid en produktionsinstallation.",
         "None, I will set this up myself": "Inga, jag ställer in det själv",
         "Nothing is imported. You start with an empty app and add your own data.": "Ingenting importeras. Du börjar med en tom app och lägger till dina egna data.",
         "Example data": "Exempeldata",

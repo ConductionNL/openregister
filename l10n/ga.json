@@ -371,7 +371,7 @@
         "Relink needed": "Teastaíonn athnascadh",
         "Server address": "Seoladh an fhreastalaí",
         "Load example data?": "Luchtaigh sonraí samplacha?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Líonann sonraí samplacha na liostaí, na leathanaigh mhionsonraí agus na deais, ionas go bhfeicfidh tú an aip ag obair láithreach. Tá a cnaipe \"Luchtaigh\" féin ag gach cárta. Roghnaigh \"Ceann ar bith\" ar shuiteáil táirgthe.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Líonann sonraí samplacha na liostaí, na leathanaigh mhionsonraí agus na deais, ionas go bhfeicfidh tú an aip ag obair láithreach. Cuir tic leis na tacair is mian leat agus brúigh \"Luchtaigh\". Luchtaítear na tacair thicáilte ceann i ndiaidh a chéile, agus feictear an dul chun cinn ar a gcárta féin. Roghnaigh \"Ceann ar bith\" ar shuiteáil táirgthe.",
         "None, I will set this up myself": "Ceann ar bith, cuirfidh mé féin é seo ar bun",
         "Nothing is imported. You start with an empty app and add your own data.": "Ní iompórtáiltear aon rud. Tosaíonn tú le haip fholamh agus cuireann tú do shonraí féin leis.",
         "Example data": "Sonraí samplacha",

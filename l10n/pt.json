@@ -371,7 +371,7 @@
         "Relink needed": "É preciso voltar a ligar",
         "Server address": "Endereço do servidor",
         "Load example data?": "Carregar dados de exemplo?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Os dados de exemplo preenchem as listas, as páginas de detalhe e os painéis, para ver a aplicação a funcionar de imediato. Cada cartão tem o seu próprio botão \"Carregar\". Escolha \"Nenhum\" numa instalação de produção.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Os dados de exemplo preenchem as listas, as páginas de detalhe e os painéis, para ver a aplicação a funcionar de imediato. Assinale os conjuntos que pretende e clique em \"Carregar\". Os conjuntos assinalados são carregados um a seguir ao outro, com o progresso no respetivo cartão. Escolha \"Nenhum\" numa instalação de produção.",
         "None, I will set this up myself": "Nenhum, eu próprio configuro isto",
         "Nothing is imported. You start with an empty app and add your own data.": "Nada é importado. Começa com uma aplicação vazia e acrescenta os seus próprios dados.",
         "Example data": "Dados de exemplo",

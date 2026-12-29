@@ -371,7 +371,7 @@
         "Relink needed": "Nouvelle liaison requise",
         "Server address": "Adresse du serveur",
         "Load example data?": "Charger des données d’exemple ?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Les données d’exemple remplissent les listes, les pages de détail et les tableaux de bord, pour voir l’application fonctionner tout de suite. Chaque carte a son propre bouton \"Charger\". Choisissez \"Aucune\" sur une installation de production.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Les données d’exemple remplissent les listes, les pages de détail et les tableaux de bord, pour voir l’application fonctionner tout de suite. Cochez les jeux voulus et cliquez sur \"Charger\". Les jeux cochés se chargent l’un après l’autre, la progression s’affichant sur leur propre carte. Choisissez \"Aucune\" sur une installation de production.",
         "None, I will set this up myself": "Aucune, je configure moi-même",
         "Nothing is imported. You start with an empty app and add your own data.": "Rien n’est importé. Vous commencez avec une application vide et ajoutez vos propres données.",
         "Example data": "Données d’exemple",

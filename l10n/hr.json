@@ -371,7 +371,7 @@
         "Relink needed": "Potrebno je ponovno povezivanje",
         "Server address": "Adresa poslužitelja",
         "Load example data?": "Učitati primjere podataka?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Primjeri podataka popunjavaju popise, stranice s detaljima i nadzorne ploče, pa aplikaciju odmah vidite kako radi. Svaka kartica ima vlastiti gumb \"Učitaj\". Odaberite \"Nema\" na produkcijskoj instalaciji.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Primjeri podataka popunjavaju popise, stranice s detaljima i nadzorne ploče, pa aplikaciju odmah vidite kako radi. Označite skupove koje želite i kliknite \"Učitaj\". Označeni skupovi učitavaju se jedan za drugim, a napredak se vidi na njihovoj kartici. Odaberite \"Nema\" na produkcijskoj instalaciji.",
         "None, I will set this up myself": "Nema, sam ću ovo postaviti",
         "Nothing is imported. You start with an empty app and add your own data.": "Ništa se ne uvozi. Počinjete s praznom aplikacijom i dodajete vlastite podatke.",
         "Example data": "Primjeri podataka",
