@@ -1424,4 +1424,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T09:21:53Z rn-2 end ConductionNL/openregister#21441,#21434 approved both
 - 2026-12-29T09:21:53Z rn-2 run-end 41m reason:other: state-branch sync stalled ~25m (shallow clone far behind, claims lost); reviews posted after fresh clone, remaining queue PRs held by other workers stories:openregister#21441,openregister#21434
 2026-12-29T09:23:07Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:38:11Z rn-8 end ConductionNL/filinq#3361 PR #3417 merges main into feature/test-coverage (25 @spec anchor conflicts); larpinq#1616 and planninq#1874 set in-review (promotions green)
+- 2026-12-29T09:38:11Z rn-8 run-end 20m reason:other: review queue fully claimed by siblings, cleanup slices taken; promotion stories handled stories:ConductionNL/filinq#3361,ConductionNL/larpinq#1616,ConductionNL/planninq#1874
 - 2026-12-29T09:29:12Z rn-5 run-end 30m reason:other: review queue fully claimed by siblings, story groundwork needs a stub antivirus stories:ConductionNL/openregister#21438
+2026-12-29T09:34:19Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T09:42:55Z rn-1 run-end 40m reason:other: review post refused by auto mode (keepiq#2908 unclaimed); built part of integriq#5595 stories:ConductionNL/integriq#5595
+2026-12-29T09:40:59Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T09:49:03Z rn-6 end ConductionNL/integriq#5595 notification half built and pushed (feature/5595/dso-status-push-manual-retry, 649b500f); caller wiring, recipients and statusPushFailedAt still to do; claim kept
+- 2026-12-29T09:49:03Z rn-6 end ConductionNL/thematiq#3757 four coverage slices as PRs #4073 #4075 #4078 #4084; reviews approved: buildiq#2844, thematiq#4079 #4077 #4076 #4074 #4072 #4071, portaliq#5823 #5822, learniq#4086 #4085
+- 2026-12-29T09:49:03Z rn-6 run-end 40m reason:other: ladder worked to the end, remaining review (keepiq#2908 promotion, 8 commits without a PR) too large for the time left and returned to the queue; most queued reviews were claimed by siblings stories:ConductionNL/integriq#5595,ConductionNL/thematiq#3757
