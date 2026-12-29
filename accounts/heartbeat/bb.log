@@ -2128,3 +2128,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T19:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:58:55Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:11:31Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:25:12Z bb-9 end ConductionNL/nextcloud-vue#3766 reason option in the api-call confirm and a bulk api-call runner pushed (head f4930c30), claim kept; review queue fully held by siblings
+- 2026-12-29T20:25:12Z bb-9 run-end 52m reason:other: time used (55-minute run), story in progress stories:ConductionNL/nextcloud-vue#3766
