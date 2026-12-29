@@ -2190,3 +2190,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:12:25Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:18:13Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:09:07Z bb-6 end ConductionNL/openregister#17501 built in PR #21835 (grouped calculated columns); reviewed approved: openregister#21834, #21833, #21840, thematiq#4153; closed nextcloud-vue#3787; relabelled in-review nextcloud-vue#3800, buildiq#2875
+- 2026-12-29T22:09:07Z bb-6 run-end 50m reason:other: time used, GitHub rate limit cost 17 minutes of the run, review claims mostly taken by siblings stories:ConductionNL/openregister#17501
