@@ -2553,3 +2553,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T10:24:58Z dd-4 end ConductionNL/openregister#16986 reviews approved #17546 #21463 #21461; #21471 fixes the ratchet red on main; slice PR #21486
 - 2026-12-29T10:24:58Z dd-4 run-end 51m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#21466
 2026-12-29T10:28:25Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:30:51Z dd-6 end ConductionNL/openregister#17037 coverage slices #21484 (BundleObjectStamp) and #21489 (RefUrl) into feature/test-coverage; openregister#18065 Schema ExcessivePublicCount measured (54 of 59 publics are the SchemaInterface contract) and proposed as a reasoned remaining entry; review queue empty, #21468 held by a sibling; #21466 held by dd-5
+- 2026-12-29T10:30:51Z dd-6 run-end 42m reason:other: 45-minute budget used on two coverage slices after an empty review queue stories:ConductionNL/openregister#17037,ConductionNL/openregister#18065
