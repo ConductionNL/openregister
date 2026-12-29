@@ -61,6 +61,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
+	#[\Override]
 	public function holds(array $condition, array $values): bool {
 		if (self::isRemote(condition: $condition) === true) {
 			return false;

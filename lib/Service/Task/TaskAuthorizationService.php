@@ -159,6 +159,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function assertMay(TaskAct $act, Task $task): void {
 		$verb = $act->verb;
 		$attempt = new TaskVerbAttempt(verb: $verb, task: $task, uid: $this->identityOf(verb: $verb, uid: $act->actor));
@@ -199,6 +200,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function mayRead(TaskInterface $task, ?string $uid): bool {
 		if ($uid === null || trim($uid) === '') {
 			return false;
@@ -237,6 +239,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function isAdministrator(?string $uid): bool {
 		return $uid !== null && trim($uid) !== '' && $this->groups->isAdmin(uid: $uid) === true;
 	}//end isAdministrator()
