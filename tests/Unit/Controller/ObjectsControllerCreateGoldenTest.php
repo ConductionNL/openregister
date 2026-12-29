@@ -111,6 +111,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides
  */
 class ObjectsControllerCreateGoldenTest extends TestCase {
 	use AdminFollowsGroups;
