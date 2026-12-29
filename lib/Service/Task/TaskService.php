@@ -648,7 +648,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	#[\Override]
 	public function edit(TaskActorRef $ref, array $changes): Task {
 		$task = $this->openTaskFor(act: new TaskAct(verb: 'edit', actor: $ref->actor), uuid: $ref->uuid);
-		$changed = ($this->services->intake->editor ?? new TaskEdit())->apply(task: $task, changes: $changes);
+		$changed = $this->services->intake->editor->apply(task: $task, changes: $changes);
 
 		return $this->saveEdit(task: $task, act: new TaskAct(verb: 'edit', actor: $ref->actor, reason: $this->editReason(changed: $changed)));
 	}//end edit()
