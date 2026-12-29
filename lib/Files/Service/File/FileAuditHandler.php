@@ -111,7 +111,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	private function bulkDownloadRow(ObjectEntity $object, BulkDownloadArchive $archive): AuditTrail {
 		$auditTrail = $this->newAuditRow(object: $object, action: 'file.bulk_downloaded');
 		$auditTrail->setChanged(
-			$this->attribute(auditTrail: $auditTrail, data: $this->bulkDownloadChanges(archive: $archive), action: 'file.bulk_downloaded')
+			$this->attribute(auditTrail: $auditTrail, data: $this->bulkDownloadChanges(archive: $archive))
 		);
 
 		return $auditTrail;
@@ -168,7 +168,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);
-			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $this->attribute(auditTrail: $auditTrail, data: $data, action: $action)]);
+			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $this->attribute(auditTrail: $auditTrail, data: $data)]);
 
 			return $this->persistRow(auditTrail: $auditTrail, object: $object);
 		} catch (Exception $e) {
@@ -183,22 +183,22 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	}//end logFileAction()
 
 	/**
-	 * Attribute the row to the signed-in user, or else to the caller without a session.
+	 * Attribute the row to the signed-in user, or else to the caller without a session,
+	 * by the action the row carries.
 	 *
 	 * @param AuditTrail           $auditTrail The row to attribute.
 	 * @param array<string, mixed> $data       The action's metadata.
-	 * @param string               $action     The namespaced action (e.g. 'file.downloaded').
 	 *
 	 * @return array<string, mixed> The metadata, with an anonymous caller's address and user-agent added.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
 	 */
-	private function attribute(AuditTrail $auditTrail, array $data, string $action): array {
+	private function attribute(AuditTrail $auditTrail, array $data): array {
 		if ($this->stampSessionUser(auditTrail: $auditTrail) === true) {
 			return $data;
 		}
 
-		if (in_array($action, self::PUBLIC_ACTIONS, true) === false) {
+		if (in_array($auditTrail->getAction(), self::PUBLIC_ACTIONS, true) === false) {
 			$this->stampSystem(auditTrail: $auditTrail);
 
 			return $data;
