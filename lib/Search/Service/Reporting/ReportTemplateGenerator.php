@@ -264,7 +264,7 @@ class ReportTemplateGenerator {
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
-			$this->assertYears(section: $section, index: $index);
+			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
 		}
@@ -328,27 +328,6 @@ class ReportTemplateGenerator {
 
 		$this->sectionQuery->assertGrouped(section: $section, index: $index);
 	}//end assertGroupedSection()
-
-	/**
-	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param int|string $index Its position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `years` is out of range or not a whole number.
-	 */
-	private function assertYears(array $section, int|string $index): void {
-		if (array_key_exists('years', $section) === false) {
-			return;
-		}
-
-		$years = $section['years'];
-		if (is_int($years) === false || $years < 1 || $years > self::MAX_YEARS) {
-			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
-		}
-	}//end assertYears()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
