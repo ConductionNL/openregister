@@ -2757,3 +2757,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T18:49:27Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T18:57:18Z dd-2 end ConductionNL/openregister#21664 PR #21769: features-roadmap, myAccount and mergeOperations are manifest config; gap stories #21762-#21764 for the other three
 - 2026-12-29T18:57:18Z dd-2 run-end 33m reason:other: PR opened with about 10 minutes left; review queue had only claimed or sibling-held items stories:ConductionNL/openregister#21664,ConductionNL/openregister#21762,ConductionNL/openregister#21763,ConductionNL/openregister#21764
+2026-12-29T18:56:20Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
