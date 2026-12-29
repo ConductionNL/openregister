@@ -85,7 +85,6 @@
   "lib/Controller/Support/SettingsControllerServices.php",
   "lib/Controller/Support/TasksPlatform.php",
   "lib/Controller/Support/TmloControllerServices.php",
-  "lib/Controller/Support/TranslationControllerServices.php",
   "lib/Controller/Support/TrimmedRequestParam.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/ChecksObjectUpdateRight.php",

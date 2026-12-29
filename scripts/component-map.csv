@@ -709,7 +709,7 @@ Controller/Support/TransferDueRecords.php,12,Controller,Access,Access/Controller
 Controller/Support/TransferLists.php,11,Controller,Access,Access/Controller/Support/TransferLists.php,0,,Compliance
 Controller/Support/TransferDispatch.php,12,Controller,Access,Access/Controller/Support/TransferDispatch.php,0,,Compliance
 Controller/Support/TransferExecution.php,11,Controller,Access,Access/Controller/Support/TransferExecution.php,0,,Compliance
-Controller/Support/TranslationControllerServices.php,16,Controller,Flows,Flows/Controller/Support/TranslationControllerServices.php,0,,Core
+Controller/Support/TranslationControllerServices.php,16,Controller,Flows,Flows/Controller/Support/TranslationControllerServices.php,0,,Configuration
 Controller/Support/ValidationWindow.php,26,Controller,Service,Service/Controller/Support/ValidationWindow.php,0,,Core
 Controller/Support/WebhookLogQuery.php,9,Controller,Integrations,Integrations/Controller/Support/WebhookLogQuery.php,0,,Integrations
 Controller/Support/WebhooksControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/WebhooksControllerServices.php,0,,Integrations
@@ -6634,6 +6634,7 @@ Controller/Support/RepositoryCallFailure.php,,Controller,,,,,Configuration
 Controller/Support/SearchTrailPageLinks.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailExportFile.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailQueryParams.php,,Controller,,,,,Compliance
+Controller/Support/TranslationMappers.php,,Controller,,,,,Configuration
 Controller/Support/TranslationFilter.php,,Controller,,,,,Configuration
 Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Configuration
 Controller/Support/TranslationSearchRequest.php,,Controller,,,,,Configuration
