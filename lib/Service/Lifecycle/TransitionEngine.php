@@ -45,6 +45,7 @@ use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -1142,7 +1143,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		}
 
 		$data = $object->getObject();
-		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''));
+		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''), schema: $schema);
 
 		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end availableActions()
@@ -1181,12 +1182,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @param array<array-key, mixed> $transitions  The annotation's static `transitions` map.
 	 * @param string                  $currentValue The lifecycle field's current value.
+	 * @param Schema                  $schema       The schema the transitions belong to.
 	 *
 	 * @return list<array<string, mixed>> One published item per available action.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function staticActions(array $transitions, string $currentValue): array {
+	private function staticActions(array $transitions, string $currentValue, Schema $schema): array {
 		$language  = (string)($this->l10nFactory?->findLanguage(appId: 'openregister') ?? '');
 		$available = [];
 		foreach ($transitions as $action => $spec) {
@@ -1199,11 +1201,37 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 				continue;
 			}
 
+			if ($this->callerMayMove(spec: $spec, schema: $schema) === false) {
+				continue;
+			}
+
 			$available[] = ['action' => (string)$action] + $this->staticActionItem(spec: $spec, language: $language);
 		}
 
 		return $available;
 	}//end staticActions()
+
+	/**
+	 * Whether the caller satisfies the move's `authorization` list, so the list never offers a move the save would refuse.
+	 *
+	 * @param array<array-key, mixed> $spec   The static transition's declaration.
+	 * @param Schema                  $schema The schema the transition belongs to.
+	 *
+	 * @return bool True when the move declares no list or the caller satisfies it.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
+	 */
+	private function callerMayMove(array $spec, Schema $schema): bool {
+		$authorizationList = ($spec['authorization'] ?? null);
+		if (is_array($authorizationList) === false || $authorizationList === []) {
+			return true;
+		}
+
+		return $this->permissionHandler->isTransitionAuthorized(
+			gate: new TransitionGate(authorizationList: $authorizationList, schema: $schema),
+			userId: $this->userSession->getUser()?->getUID()
+		);
+	}//end callerMayMove()
 
 	/**
 	 * Whether the session user may read the object (RBAC), and so enumerate its actions.
