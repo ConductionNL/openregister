@@ -10,7 +10,6 @@
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Db/Schema.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/File/DocumentProcessingHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Files/Service/File/ManualEntityService.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Config/FederatedConfigService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/Configuration/ImportHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Credential/CredentialBrokerService.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Service/FileService.php"/>
