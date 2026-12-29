@@ -1359,3 +1359,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T14:22:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:30:37Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:49:28Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:33:33Z cc-2 end reviews: dossiq#10782, openregister#19266 #16492 #19400, portaliq#5403 #5424 approved; openregister#19259 #18279 #17988 fixed and handed back; #19602 #19614 #19604 changes (superseded by base)
+- 2026-12-29T15:33:33Z cc-2 run-end 45m reason:other: review queue and conflicts worked for the full run, no story built stories:none
