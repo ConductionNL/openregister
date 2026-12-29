@@ -1,0 +1,10 @@
+{
+  "change": "triage-agent-seed-lives-in-hermiq",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17889,
+  "feature_branch": "feature/17889/triage-agent-seed-in-hermiq",
+  "created": "2026-12-28",
+  "tasks": [{"id": 1, "title": "Point the requirement at hermiq and link the scenario", "status": "done"}]
+}

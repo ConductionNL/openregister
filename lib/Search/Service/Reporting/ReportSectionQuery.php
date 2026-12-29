@@ -149,22 +149,6 @@ class ReportSectionQuery {
 	}//end statusHistoryGroups()
 
 	/**
-	 * Refuse a calculated metric whose expression or thresholds do not parse, before anything is read.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the expression or the thresholds are malformed.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
-	 */
-	public function assertMetric(array $section): void {
-		new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-	}//end assertMetric()
-
-	/**
 	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
