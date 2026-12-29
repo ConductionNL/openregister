@@ -311,5 +311,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T09:33:19Z ag-7 end ConductionNL/thematiq#3742,ConductionNL/thematiq#3757 opened thematiq#4070 (detail header card move); pushed widget-list-rule with main merged in; ten coverage slices #4071 #4072 #4074 #4076 #4077 #4079 #4080 #4081 #4082 #4083; every review and slice claim refused by the proxy (contents API 403, hydra#986)
 - 2026-12-29T09:33:19Z ag-7 run-end 31m reason:other: claimlock writes refused by the cloud proxy so no review could be claimed; worked thematiq#3742 and ten coverage slices stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#3757
 - 2026-12-29T09:26:27Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:29:33Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:38:01Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:57:43Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
