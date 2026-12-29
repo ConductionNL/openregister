@@ -69,11 +69,7 @@ class PrometheusRenderer {
 	 * @return string[]
 	 */
 	private function familyLines(string $metricName, MetricSample $sample): array {
-		$metricType = 'gauge';
-		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
-			$metricType = $sample->type;
-		}
-
+		$metricType = self::metricTypeOf(sample: $sample);
 		$lines   = [];
 		$lines[] = '# HELP ' . $metricName . ' ' . $this->escapeHelp(text: $sample->help);
 		$lines[] = '# TYPE ' . $metricName . ' ' . $metricType;
@@ -88,6 +84,21 @@ class PrometheusRenderer {
 		$lines[] = '';
 		return $lines;
 	}//end familyLines()
+
+	/**
+	 * The Prometheus type of a sample: counter and histogram as declared, anything else a gauge.
+	 *
+	 * @param MetricSample $sample The sample.
+	 *
+	 * @return string
+	 */
+	private static function metricTypeOf(MetricSample $sample): string {
+		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
+			return $sample->type;
+		}
+
+		return 'gauge';
+	}//end metricTypeOf()
 
 	/**
 	 * The series suffix of one point of a family.

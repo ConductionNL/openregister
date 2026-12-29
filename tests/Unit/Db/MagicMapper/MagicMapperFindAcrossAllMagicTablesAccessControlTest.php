@@ -10,7 +10,7 @@
  * lookup misses) — accepted `_rbac`/`_multitenancy` parameters but never
  * applied them. A non-admin authenticated caller could therefore read ANY
  * object by UUID across ANY organisation, bypassing the multitenancy
- * boundary the scoped lookup (`findInRegisterSchemaTable`) already enforces
+ * boundary the scoped lookup (`findInTable`) already enforces
  * via `MagicSearchHandler::applyAccessControlToQuery()`.
  *
  * The fix re-runs that SAME access-control check against the one candidate
@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;

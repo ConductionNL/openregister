@@ -66,9 +66,7 @@ final class DsarCaseControllerFactory {
 					identityRegistry: $identityRegistry,
 					regulatorRegistry: $regulatorRegistry,
 				),
-				platform: new \OCA\OpenRegister\Controller\Support\DsarCasePlatform(
-					userSession: $userSession,
-				),
+				userSession: $userSession,
 			),
 		];
 	}

@@ -29,18 +29,17 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar;
 use OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\Rbac\PrincipalReach;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @covers \OCA\OpenRegister\Service\Rbac\PrincipalReach
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
- * @covers \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PrincipalReach::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority::class)]
 final class VocabularyPredicatesTest extends TestCase {
 
 	public function testAuditCategoryAcceptsOnlyItsTwoNamesExactly(): void {

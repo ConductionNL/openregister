@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  */
 class MagicUnionPageStepsTest extends TestCase {
 

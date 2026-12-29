@@ -84,6 +84,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition
  * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler
+ * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowValues
  * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps
@@ -392,8 +393,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		$this->assertSame(
 			(preg_grep('/^other-/', $expected) !== []),
-			$search->organisationBoundaryWaivedByRbac(schema: $schema)
-				|| $search->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
+			$search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema)
+				|| $search->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
 		);
 
 	}//end testBoundaryDecisionMatchesTheRows()
@@ -733,13 +734,17 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$this->rbac,
-			($organisation ?? $this->organisationHandler()),
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbac,
+				organizationHandler: ($organisation ?? $this->organisationHandler()),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 	}//end searchHandler()

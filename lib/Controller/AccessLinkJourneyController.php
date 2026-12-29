@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * GET and POST /api/public/links/{anchor}/journey.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 class AccessLinkJourneyController extends Controller {
 
@@ -97,14 +97,26 @@ class AccessLinkJourneyController extends Controller {
 			return $this->refused(refused: $refused);
 		}
 
-		$this->gate->record(
-			act: $act,
-			action: AccessLinkServiceInterface::ACT_READ,
-			context: ['journey' => $run['journey'], 'ipAddress' => $this->request->getRemoteAddress()]
-		);
+		$this->recordRead(act: $act, journey: $run['journey']);
 
 		return new JSONResponse(['link' => $act->link->publicDescriptor(), 'run' => $run]);
 	}//end show()
+
+	/**
+	 * Record that a link holder opened its journey, with the journey and the caller's address.
+	 *
+	 * @param LinkAct $act     The admitted act on the link.
+	 * @param mixed   $journey The journey the run started on.
+	 *
+	 * @return void
+	 */
+	private function recordRead(LinkAct $act, mixed $journey): void {
+		$this->gate->record(
+			act: $act,
+			action: AccessLinkServiceInterface::ACT_READ,
+			context: ['journey' => $journey, 'ipAddress' => $this->request->getRemoteAddress()]
+		);
+	}//end recordRead()
 
 	/**
 	 * POST /api/public/links/{anchor}/journey
@@ -134,6 +146,22 @@ class AccessLinkJourneyController extends Controller {
 			return new JSONResponse(['message' => 'The answers must be an object of field values.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->applied(act: $act, answers: $answers);
+	}//end submit()
+
+	/**
+	 * Apply the answers to the record the link admits, record the use, and
+	 * answer the outcome without the saved object; a refused submission is a
+	 * 403/422 with findings, any other failure a logged 400.
+	 *
+	 * @param LinkAct              $act     The admitted link and its record.
+	 * @param array<string, mixed> $answers The field values to set.
+	 *
+	 * @return JSONResponse 200 with `{journey, object, changed, answers}`, or the refusal.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 */
+	private function applied(LinkAct $act, array $answers): JSONResponse {
 		try {
 			$outcome = $this->runs->submit(link: $act->link, object: $act->object, answers: $answers);
 		} catch (FormSubmitRefusedException $refused) {
@@ -144,15 +172,30 @@ class AccessLinkJourneyController extends Controller {
 			return new JSONResponse(['message' => 'The change could not be saved.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		$this->recordChange(act: $act, outcome: $outcome);
+		unset($outcome['saved']);
+
+		return new JSONResponse($outcome);
+	}//end applied()
+
+	/**
+	 * Record the link's change on the saved record's audit trail, with the
+	 * link as the actor and the journey and changed properties named.
+	 *
+	 * @param LinkAct              $act     The admitted link.
+	 * @param array<string, mixed> $outcome The submission's outcome, with the saved record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 */
+	private function recordChange(LinkAct $act, array $outcome): void {
 		$this->gate->record(
 			act: new LinkAct(link: $act->link, object: $outcome['saved']),
 			action: AccessLinkServiceInterface::ACT_EDIT,
 			context: ['journey' => $outcome['journey'], 'changed' => $outcome['changed'], 'ipAddress' => $this->request->getRemoteAddress()]
 		);
-		unset($outcome['saved']);
-
-		return new JSONResponse($outcome);
-	}//end submit()
+	}//end recordChange()
 
 	/**
 	 * A refusal of the run: the one counted 404 for a journey that does not fit, else its status, message and findings.

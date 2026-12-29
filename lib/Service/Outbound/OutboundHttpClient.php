@@ -450,7 +450,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @return string|null The dependency, or null when the URI names no host.
 	 */
-	private static function dependencyOf(string $uri, array $options): ?string {
+	private static function dependencyOf(string $uri, array $options): string|null {
 		$named = $options[self::DEPENDENCY_OPTION] ?? null;
 		if (is_string($named) === true && trim($named) !== '') {
 			return $named;
