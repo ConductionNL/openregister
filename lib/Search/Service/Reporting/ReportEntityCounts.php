@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ConfigurationMapper;
-use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Db\WebhookLogMapperInterface;
+use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Search\ConfigurationCountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -45,22 +45,22 @@ class ReportEntityCounts {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapper     $registers     Lists the registers the reader may read.
-	 * @param SchemaMapper       $schemas       Lists the schemas the reader may read.
-	 * @param SourceMapperInterface $sources       Lists the sources the reader may read.
-	 * @param ConfigurationMapper $configurations Lists the configurations the reader may read.
-	 * @param OrganisationMapper $organisations Lists the organisations the reader may read.
-	 * @param WebhookLogMapperInterface $webhookLogs   Counts the webhook logs, for administrators only.
-	 * @param IUserSession       $userSession   Names the reader.
-	 * @param IGroupManager      $groups        Tells whether the reader is an administrator.
+	 * @param RegisterMapperInterface       $registers      Lists the registers the reader may read.
+	 * @param SchemaMapperInterface         $schemas        Lists the schemas the reader may read.
+	 * @param ConnectedSourcesInterface     $sources        Lists the sources the reader may read.
+	 * @param ConfigurationCountInterface   $configurations Counts the configurations the reader may read.
+	 * @param OrganisationMapperInterface   $organisations  Lists the organisations the reader may read.
+	 * @param WebhookLogStatisticsInterface $webhookLogs    Counts the webhook logs, for administrators only.
+	 * @param IUserSession                  $userSession    Names the reader.
+	 * @param IGroupManager                 $groups         Tells whether the reader is an administrator.
 	 */
 	public function __construct(
-		private readonly RegisterMapper $registers,
-		private readonly SchemaMapper $schemas,
-		private readonly SourceMapperInterface $sources,
-		private readonly ConfigurationMapper $configurations,
-		private readonly OrganisationMapper $organisations,
-		private readonly WebhookLogMapperInterface $webhookLogs,
+		private readonly RegisterMapperInterface $registers,
+		private readonly SchemaMapperInterface $schemas,
+		private readonly ConnectedSourcesInterface $sources,
+		private readonly ConfigurationCountInterface $configurations,
+		private readonly OrganisationMapperInterface $organisations,
+		private readonly WebhookLogStatisticsInterface $webhookLogs,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groups,
 	) {
@@ -98,8 +98,8 @@ class ReportEntityCounts {
 		return match ($entity) {
 			'register' => count($this->registers->findAll()),
 			'schema' => count($this->schemas->findAll()),
-			'source' => count($this->sources->findList(query: new ListQuery(limit: ListQuery::UNBOUNDED))),
-			'configuration' => count($this->configurations->findAll()),
+			'source' => count($this->sources->connectedSources(query: new ListQuery(limit: ListQuery::UNBOUNDED))),
+			'configuration' => $this->configurations->countReadable(),
 			'organisation' => count($this->organisations->findByUserId($this->userId())),
 			'webhookLog' => $this->adminOnlyWebhookLogs(),
 			default => throw new InvalidArgumentException(sprintf('Unknown entity kind: %s', $entity)),
@@ -128,6 +128,6 @@ class ReportEntityCounts {
 			throw new NotAuthorizedException(message: 'Only an administrator may count webhook logs.');
 		}
 
-		return $this->webhookLogs->countAll();
+		return $this->webhookLogs->getStatistics(webhookId: 0)['total'];
 	}//end adminOnlyWebhookLogs()
 }//end class

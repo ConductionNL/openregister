@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ConfigurationMapper;
-use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Db\WebhookLogMapperInterface;
+use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\ConfigurationCountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportEntityCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -48,18 +48,18 @@ use PHPUnit\Framework\TestCase;
 class ReportEntityCountsTest extends TestCase {
 
 	private function counts(bool $admin = true, string $uid = 'ann'): ReportEntityCounts {
-		$registers = $this->createMock(RegisterMapper::class);
+		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('findAll')->willReturn([1, 2, 3]);
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('findAll')->willReturn([1, 2, 3, 4, 5]);
-		$sources = $this->createMock(SourceMapperInterface::class);
-		$sources->method('findList')->willReturn([1, 2]);
-		$configurations = $this->createMock(ConfigurationMapper::class);
-		$configurations->method('findAll')->willReturn([1]);
-		$organisations = $this->createMock(OrganisationMapper::class);
+		$sources = $this->createMock(ConnectedSourcesInterface::class);
+		$sources->method('connectedSources')->willReturn([1, 2]);
+		$configurations = $this->createMock(ConfigurationCountInterface::class);
+		$configurations->method('countReadable')->willReturn(1);
+		$organisations = $this->createMock(OrganisationMapperInterface::class);
 		$organisations->method('findByUserId')->willReturnCallback(static fn (string $user): array => ($user === 'ann' ? [1, 2, 3, 4] : [1]));
-		$logs = $this->createMock(WebhookLogMapperInterface::class);
-		$logs->method('countAll')->willReturn(42);
+		$logs = $this->createMock(WebhookLogStatisticsInterface::class);
+		$logs->method('getStatistics')->with(0)->willReturn(['total' => 42, 'successful' => 40, 'failed' => 2]);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);

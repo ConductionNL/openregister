@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\ConfigurationCountInterface;
 
 /**
  * Interface => mapper map of the Configuration area, behind ConfigurationMapperRegistrar.
@@ -45,6 +46,7 @@ final class ConfigurationMapperBindings {
 		ApplicationMapperInterface::class                 => ApplicationMapper::class,
 		ApplicationRecordsInterface::class                => ApplicationMapper::class,
 		ConfigurationBindingMapperInterface::class        => ConfigurationBindingMapper::class,
+		ConfigurationCountInterface::class                => ConfigurationMapper::class,
 		ConfigurationDeploymentMapperInterface::class     => ConfigurationDeploymentMapper::class,
 		ConfigurationDraftMapperInterface::class          => ConfigurationDraftMapper::class,
 		ConfigurationDraftSetMapperInterface::class       => ConfigurationDraftSetMapper::class,

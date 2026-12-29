@@ -71,4 +71,9 @@ final class ConfigurationMapperFindTailTest extends TestCase {
 		$this->assertSame([], $this->mapper()->findListing(new ListQuery(limit: 5, filters: ['app' => 'dossiq'])));
 		$this->assertStringContainsString('andWhere(1 = 0)', $this->sql());
 	}
+
+	public function testTheReadableCountIsOrganisationFilteredLikeTheList(): void {
+		$this->assertSame(0, $this->mapper()->countReadable());
+		$this->assertStringContainsString('andWhere(1 = 0)', $this->sql());
+	}
 }
