@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T20:24:56Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/humaniq#2103	570db18b4166bc68dfb5d69fb15cd868b52a0691	-	2026-12-29	feature/test-coverage<-feature/1748/pre-save-events-test-bb16	test(listener): PreSaveEvents has a unit test (slice of #1748)	review
-ConductionNL/keepiq#3012	a77311d79c3eafc1ddf9b9f743c775b34453a0c5	-	2026-12-29	feature/test-coverage<-feature/2458/secret-deletion-test	test(service): SecretDeletion has unit tests (slice of #2458)	review
-ConductionNL/openregister#21796	34e200c8634becd4d7265a3e21049be6a5566df0	-	2026-12-29	feature/test-coverage<-feature/17037/scan-target-advance-tests	test(coverage): MarkerScan, DeletionTarget and PositionAdvance have unit tests (	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T20:55:06Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/learniq#4217	cc14240c77100ef773e69b8b188ee8225382ffcb	-	2026-12-29	feature/test-coverage<-feature/3614/today-parts-test-cb8	test(today): TodayParts has its own unit test (slice of #3614)	review
+ConductionNL/learniq#4218	43ace5166addfd1acee01592264d41212d496e9b	-	2026-12-29	feature/test-coverage<-feature/3614/quiet-hours-scenario-links-cc7	docs(spec): four quiet-hours scenarios name the tests that prove them (slice of 	review
+ConductionNL/portaliq#5915	5491bce6e81e60079b3b7ac31f6f5ac54b489e2d	-	2026-12-29	feature/test-coverage<-feature/5083/cov-ag1-k	test(auth): SessionSigningKey has a unit test (slice of #5083)	review
