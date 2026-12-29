@@ -296,3 +296,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T19:38:41Z ag-1 end ConductionNL/portaliq#4985 reviewed, APPROVE
 - 2026-12-29T19:38:41Z ag-1 run-end 40m reason:other: review queue and stories mostly held by siblings; reviewed portaliq#4985, pushed portaliq#5898 slice stories:ConductionNL/portaliq#5790
 2026-12-29T21:22:26Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:39:35Z ag-1 end ConductionNL/opencatalogi#3895 slice walkthroughSignals PR #4156; reviewed portaliq#5608 (approve)
+- 2026-12-29T21:39:35Z ag-1 run-end ~26m reason:other: review queue claimed by siblings; one review and one coverage slice done, session blocked repeatedly by the safety check stories:ConductionNL/opencatalogi#3895
+2026-12-29T22:02:36Z ag-1 end ConductionNL/opencatalogi#3895 seven slices (PRs 4156-4162); approved portaliq#5608 and keepiq#3022
+- 2026-12-29T22:02:36Z ag-1 run-end 41m reason:other: review claims kept being lost to sibling workers; two reviews and seven coverage slices done stories:ConductionNL/opencatalogi#3895
