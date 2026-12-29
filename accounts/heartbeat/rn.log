@@ -1597,3 +1597,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T17:06:04Z rn-8 run-end 43m reason:other: 45 minutes used stories:ConductionNL/decidiq#3238
 2026-12-29T17:08:58Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:44:02Z rn-6 end ConductionNL/openregister#21587,#17037 8 test PRs into feature/test-coverage (#21711 #21714 #21720 #21722 #21726 #21729 #21731 #21735); pipelinq#5895 approved; the portaliq#5021 review post was refused by the safety check and unclaimed
+- 2026-12-29T17:47:40Z rn-6 run-end 38m reason:other: no class with real logic left that no sibling holds; the rest are plain value objects, delegators or interfaces stories:ConductionNL/openregister#21587,ConductionNL/openregister#17037
