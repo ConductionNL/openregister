@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReservedValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -91,10 +92,10 @@ final class GeneratedIdentifierReservedValuesTest extends TestCase {
 	 * @param mixed  $reserved The reserved value.
 	 * @param string $fragment A fragment of the refusal.
 	 *
-	 * @dataProvider malformedLists
 	 *
 	 * @return void
 	 */
+	#[DataProvider('malformedLists')]
 	public function testRefusesMalformedLists(mixed $reserved, string $fragment): void {
 		try {
 			GeneratedIdentifierReservedValues::of(raw: ['reserved' => $reserved], path: 'caseNumber');

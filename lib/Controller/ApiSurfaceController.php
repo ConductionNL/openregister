@@ -48,7 +48,6 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiContractServiceInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -239,7 +238,7 @@ class ApiSurfaceController extends Controller {
 	/**
 	 * The contract document of a served version, or 500 when it cannot be generated.
 	 *
-	 * @param ApiVersion $declared The served version.
+	 * @param \OCA\OpenRegister\Service\ApiVersion\ApiVersion $declared The served version.
 	 *
 	 * @return JSONResponse
 	 */

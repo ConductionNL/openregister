@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,10 +68,10 @@ final class JsonLdPropertyTermTest extends TestCase {
 	 * @param array<string, mixed> $definition The property definition.
 	 * @param string               $coercion   The expected @type.
 	 *
-	 * @dataProvider coercions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('coercions')]
 	public function testCoercedPropertyIsAnExpandedTerm(array $definition, string $coercion): void {
 		$this->assertSame(
 			['@id' => 'ctx#p', '@type' => $coercion],
