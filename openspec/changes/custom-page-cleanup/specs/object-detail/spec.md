@@ -1,6 +1,6 @@
 # Object detail page (delta)
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: A deep link to one object opens the declarative detail page
 
@@ -10,8 +10,10 @@ The page `objectDetail` on `/objects/:register/:schema/:id` SHALL be a manifest 
 - **GIVEN** an object in register `r` and schema `s`
 - **WHEN** a user opens `/objects/r/s/<id>`
 - **THEN** the detail page renders that object with its sidebar tabs, under the same rights check as the API
+- @e2e exclude the shared CnDetailPage renders it and is tested in nextcloud-vue; the page declaration is asserted by jest:src/manifest.objectDetail.spec.js
 
 #### Scenario: The objects list is unchanged
 - **GIVEN** the route `/objects`
 - **WHEN** a user opens it
 - **THEN** `ObjectsIndex` renders the list and the object details panel as before
+- @e2e exclude no new screen; asserted by jest:src/views/object/objectsListPages.methods.spec.js and src/views/object/ObjectsIndex.spec.js
