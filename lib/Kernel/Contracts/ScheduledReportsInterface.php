@@ -21,7 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
- * Creates, reads, updates and deletes scheduled reports, and guards them by owner. Runs them through ScheduledReportRunnerInterface. Implemented by ScheduledReportService.
+ * Creates, reads, updates and deletes scheduled reports, and guards them by owner.
+ * Runs them through ScheduledReportRunnerInterface. Implemented by ScheduledReportService.
  */
 interface ScheduledReportsInterface extends ScheduledReportRunnerInterface {
 

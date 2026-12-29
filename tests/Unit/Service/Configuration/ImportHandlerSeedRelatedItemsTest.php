@@ -291,6 +291,38 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 		$this->assertSame(1, $result['relatedFiles']);
 	}
 
+	public function testSpecsThatAreNotObjectsCreateNothing(): void {
+		// A file, note or task spec that is a scalar or null is skipped
+		// before it reaches a service; the objects next to it still run.
+		$fileService = $this->createMock(FileService::class);
+		$noteService = $this->createMock(NoteService::class);
+		$taskService = $this->createMock(ObjectCalendarTasksInterface::class);
+
+		$fileService->expects($this->once())->method('addFile')->willReturn($this->createMock(\OCP\Files\File::class));
+		$noteService->expects($this->once())->method('createNote')->willReturn(['id' => 1]);
+		$taskService->expects($this->once())->method('createObjectTask')->willReturn(['id' => 1]);
+
+		$handler = $this->makeHandler();
+		$handler->setFileService($fileService);
+		$handler->setNoteService($noteService);
+		$handler->setTaskService($taskService);
+		$handler->setUserSession($this->loggedInUserSession('alice'));
+
+		$object = $this->object('uuid-7');
+		$items  = [
+			'files' => ['doc.txt', null, ['name' => 'doc.txt', 'content' => 'x']],
+			'notes' => [42, ['message' => 'm'], 'just text'],
+			'tasks' => [true, ['summary' => 't']],
+		];
+
+		$result = ['relatedFiles' => 0, 'relatedNotes' => 0, 'relatedTasks' => 0];
+		$this->invokeProcess($handler, $object, $items, 1, 1, 'X', true, $result);
+
+		$this->assertSame(1, $result['relatedFiles']);
+		$this->assertSame(1, $result['relatedNotes']);
+		$this->assertSame(1, $result['relatedTasks']);
+	}
+
 	/**
 	 * Build an ImportHandler with all required constructor deps mocked
 	 * so we can exercise the related-items logic in isolation.

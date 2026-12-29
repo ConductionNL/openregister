@@ -40,6 +40,7 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
 use OCP\Files\File;
@@ -221,7 +222,7 @@ class OfficeDocumentSanitizer {
 	private function runGuarded(SanitizerInterface $strategy, string $tempPath, MetadataMask|null $mask): SanitizationReport {
 		try {
 			if ($mask !== null && $strategy instanceof MetadataMaskingSanitizerInterface) {
-				return $strategy->sanitizeMasked(sourcePath: $tempPath, destPath: $tempPath, mask: $mask);
+				return $strategy->sanitizeMasked(paths: SanitizationPaths::inPlace(path: $tempPath), mask: $mask);
 			}
 
 			return $strategy->sanitize($tempPath, $tempPath);

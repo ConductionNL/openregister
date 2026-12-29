@@ -39,7 +39,7 @@ use OCP\IGroupManager;
  * policy match, or whose rule is gone from the always list, is not guarded.
  * There is no setting that lets the never list or a reviewer win.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 
@@ -69,7 +69,7 @@ class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	#[\Override]
 	public function refusal(AlwaysMatchRelease $release, string $actorId, ReviewPolicyInterface $policy): ?array {

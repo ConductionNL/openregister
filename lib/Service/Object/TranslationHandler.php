@@ -120,6 +120,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resolveTranslationsForRender(array $objectData, TranslationScope $scope): array {
 		$translatableProps = $this->propertiesToResolve(schema: $scope->schema);
 		if (empty($translatableProps) === true) {
@@ -155,6 +156,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function translatedName(array $stored, array $resolved, Schema $schema, ?string $name): ?string {
 		if ((string) $name === '') {
 			return null;
@@ -284,6 +286,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function normalizeTranslationsForSave(array $objectData, TranslationScope $scope, array $stored=[]): array {
 		$translatableProps = $this->getTranslatableProperties(schema: $scope->schema);
 		if (empty($translatableProps) === true) {

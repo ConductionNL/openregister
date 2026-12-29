@@ -657,7 +657,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failedWrite(string $action, \Exception $e, array $context = []): JSONResponse {
 		if ($this->exceptionStatus(e: $e) !== null) {
@@ -683,7 +683,7 @@ class ArchivalController extends Controller {
 	 * @return ApprovalChoice
 	 */
 	private function approvalChoiceOf(array $params): ApprovalChoice {
-		return $this->destructionService->approvalChoice(
+		return new ApprovalChoice(
 			action: ($params['action'] ?? 'approve_all'),
 			excludedIds: ($params['excluded'] ?? []),
 			exclusionReasons: ($params['exclusionReasons'] ?? [])

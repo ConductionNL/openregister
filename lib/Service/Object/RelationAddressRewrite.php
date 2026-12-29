@@ -51,23 +51,20 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 	/**
 	 * Rewrite the register and schema every relation row stores for an object.
 	 *
-	 * @param string $uuid     The object's uuid.
-	 * @param int    $register The register it now lives in.
-	 * @param int    $schema   The schema it now lives in.
+	 * @param MovedObject $moved The object's uuid and the register and schema it now lives in.
 	 *
 	 * @return int The number of rows rewritten.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	#[\Override]
-	public function rewrite(string $uuid, int $register, int $schema): int {
-		if ($uuid === '') {
+	public function rewrite(MovedObject $moved): int {
+		if ($moved->uuid === '') {
 			return 0;
 		}
 
-		$moved     = new MovedObject(uuid: $uuid, to: new ObjectAddress(register: $register, schema: $schema));
 		$rewritten = 0;
-		foreach ($this->relations->findTouching(uuids: [$uuid]) as $row) {
+		foreach ($this->relations->findTouching(uuids: [$moved->uuid]) as $row) {
 			if ($this->readdress(row: $row, moved: $moved) === true) {
 				$this->relations->save(relation: $row);
 				$rewritten++;

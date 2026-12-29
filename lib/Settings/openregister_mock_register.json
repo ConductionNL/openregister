@@ -369,6 +369,25 @@
           }
         },
         "x-openregister-calculations": {
+          "closedAt": {
+            "type": "string",
+            "materialise": true,
+            "title": "Closed At",
+            "description": "Write-once close stamp: the instant the case first reached a final state (fulfilled, refused or closed). Declared before retainUntil, which reads it in the same evaluation. While the status is final the value coalesces to its existing stamp or the evaluation clock on the first arrival; otherwise the stored value is kept, so a case that is not yet closed stays empty.",
+            "expression": {
+              "if": [
+                {
+                  "or": [
+                    { "eq": [{ "prop": "status" }, "fulfilled"] },
+                    { "eq": [{ "prop": "status" }, "refused"] },
+                    { "eq": [{ "prop": "status" }, "closed"] }
+                  ]
+                },
+                { "coalesce": [{ "prop": "closedAt" }, { "formatDate": [{ "now": [] }, "c"] }] },
+                { "prop": "closedAt" }
+              ]
+            }
+          },
           "daysRemaining": {
             "type": "number",
             "materialise": true,
@@ -1268,6 +1287,21 @@
                 "citation": "GDPR Art 12(5)"
               },
               {
+                "key": "excessive-request",
+                "label": "Excessive request, in particular because it is repetitive",
+                "citation": "GDPR Art 12(5)"
+              },
+              {
+                "key": "identity-unverified",
+                "label": "The identity of the requester could not be verified",
+                "citation": "GDPR Art 12(2) and 12(6)"
+              },
+              {
+                "key": "legal-exemption",
+                "label": "A restriction laid down in Union or Member State law applies",
+                "citation": "GDPR Art 23(1)"
+              },
+              {
                 "key": "third-party-rights",
                 "label": "Would adversely affect the rights of third parties",
                 "citation": "GDPR Art 15(4)"
@@ -1276,6 +1310,21 @@
                 "key": "overriding-legitimate-grounds",
                 "label": "Compelling legitimate grounds override the objection",
                 "citation": "GDPR Art 21(1)"
+              },
+              {
+                "key": "legal-claims",
+                "label": "Needed for the establishment, exercise or defence of legal claims",
+                "citation": "GDPR Art 17(3)(e)"
+              },
+              {
+                "key": "public-interest",
+                "label": "Needed for a task in the public interest or in the exercise of official authority",
+                "citation": "GDPR Art 17(3)(b)"
+              },
+              {
+                "key": "professional-secrecy",
+                "label": "The data must stay confidential under an obligation of professional secrecy",
+                "citation": "GDPR Art 14(5)(d)"
               }
             ],
             "retentionWindows": [
@@ -1340,6 +1389,46 @@
                 "key": "manifestly-unfounded",
                 "label": "Kennelijk ongegrond of buitensporig verzoek",
                 "citation": "AVG art. 12 lid 5 (illustratief)"
+              },
+              {
+                "key": "excessive-request",
+                "label": "Buitensporig verzoek, met name omdat het steeds wordt herhaald",
+                "citation": "AVG art. 12 lid 5 (illustratief)"
+              },
+              {
+                "key": "identity-unverified",
+                "label": "De identiteit van de verzoeker kon niet worden vastgesteld",
+                "citation": "AVG art. 12 lid 2 en 6 (illustratief)"
+              },
+              {
+                "key": "legal-exemption",
+                "label": "Een wettelijke beperking is van toepassing",
+                "citation": "UAVG art. 41 (illustratief)"
+              },
+              {
+                "key": "third-party-rights",
+                "label": "Zou afbreuk doen aan de rechten en vrijheden van anderen",
+                "citation": "AVG art. 15 lid 4 (illustratief)"
+              },
+              {
+                "key": "overriding-legitimate-grounds",
+                "label": "Dwingende gerechtvaardigde gronden wegen zwaarder dan het bezwaar",
+                "citation": "AVG art. 21 lid 1 (illustratief)"
+              },
+              {
+                "key": "legal-claims",
+                "label": "Nodig voor de instelling, uitoefening of onderbouwing van een rechtsvordering",
+                "citation": "AVG art. 17 lid 3 sub e (illustratief)"
+              },
+              {
+                "key": "public-interest",
+                "label": "Nodig voor een taak van algemeen belang of de uitoefening van openbaar gezag",
+                "citation": "AVG art. 17 lid 3 sub b (illustratief)"
+              },
+              {
+                "key": "professional-secrecy",
+                "label": "De gegevens vallen onder een beroepsgeheim",
+                "citation": "AVG art. 14 lid 5 sub d (illustratief)"
               }
             ],
             "retentionWindows": [
@@ -4008,6 +4097,135 @@
           {}
         ],
         "certificateUuid": "Voorbeeld Certificateuuid 3"
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "report-templates-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "sections": [
+          {
+            "key": "Voorbeeld Key 1",
+            "type": "total",
+            "title": "Voorbeeld Title 1",
+            "register": "Voorbeeld Register 1",
+            "schema": "Voorbeeld Schema 1",
+            "filters": {},
+            "dateField": "Voorbeeld Datefield 1",
+            "groupBy": "Voorbeeld Groupby 1"
+          }
+        ],
+        "slug": "Voorbeeld Slug 1",
+        "description": "Voorbeeld Description 1",
+        "app": "Voorbeeld App 1",
+        "dataSource": {
+          "register": "Voorbeeld Register 1",
+          "schema": "Voorbeeld Schema 1",
+          "filters": {}
+        },
+        "dateField": "Voorbeeld Datefield 1",
+        "parameters": [
+          {
+            "name": "Voorbeeld Name 1",
+            "type": "string",
+            "required": true,
+            "default": "Voorbeeld Default 1"
+          }
+        ],
+        "formats": [
+          "pdf"
+        ],
+        "branding": {
+          "organisation": "Voorbeeld Organisation 1"
+        }
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "report-templates-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "sections": [
+          {
+            "key": "Voorbeeld Key 2",
+            "type": "grouped",
+            "title": "Voorbeeld Title 2",
+            "register": "Voorbeeld Register 2",
+            "schema": "Voorbeeld Schema 2",
+            "filters": {},
+            "dateField": "Voorbeeld Datefield 2",
+            "groupBy": "Voorbeeld Groupby 2"
+          }
+        ],
+        "slug": "Voorbeeld Slug 2",
+        "description": "Voorbeeld Description 2",
+        "app": "Voorbeeld App 2",
+        "dataSource": {
+          "register": "Voorbeeld Register 2",
+          "schema": "Voorbeeld Schema 2",
+          "filters": {}
+        },
+        "dateField": "Voorbeeld Datefield 2",
+        "parameters": [
+          {
+            "name": "Voorbeeld Name 2",
+            "type": "integer",
+            "required": false,
+            "default": "Voorbeeld Default 2"
+          }
+        ],
+        "formats": [
+          "ods"
+        ],
+        "branding": {
+          "organisation": "Voorbeeld Organisation 2"
+        }
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "report-templates-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "sections": [
+          {
+            "key": "Voorbeeld Key 3",
+            "type": "series",
+            "title": "Voorbeeld Title 3",
+            "register": "Voorbeeld Register 3",
+            "schema": "Voorbeeld Schema 3",
+            "filters": {},
+            "dateField": "Voorbeeld Datefield 3",
+            "groupBy": "Voorbeeld Groupby 3"
+          }
+        ],
+        "slug": "Voorbeeld Slug 3",
+        "description": "Voorbeeld Description 3",
+        "app": "Voorbeeld App 3",
+        "dataSource": {
+          "register": "Voorbeeld Register 3",
+          "schema": "Voorbeeld Schema 3",
+          "filters": {}
+        },
+        "dateField": "Voorbeeld Datefield 3",
+        "parameters": [
+          {
+            "name": "Voorbeeld Name 3",
+            "type": "number",
+            "required": true,
+            "default": "Voorbeeld Default 3"
+          }
+        ],
+        "formats": [
+          "xlsx"
+        ],
+        "branding": {
+          "organisation": "Voorbeeld Organisation 3"
+        }
       }
     ]
   }

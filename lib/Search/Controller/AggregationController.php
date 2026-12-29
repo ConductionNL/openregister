@@ -87,6 +87,10 @@ use RuntimeException;
  * `compare()` share `resolveFilter()`, the metric parsing and the runner
  * refusals with their siblings, and a second controller would have to copy
  * that private request grammar rather than read the same one.
+ *
+ * @SuppressWarnings(PHPMD.TooManyMethods) Already 33 methods before the period
+ * binding (aggregation-period-binding) touched `runNamed()`; the actions share
+ * one request grammar, so splitting the class would copy it.
  */
 class AggregationController extends Controller {
 	/**
@@ -272,12 +276,12 @@ class AggregationController extends Controller {
 			//
 			// Both spellings narrow: `filter[administrationId]=X` and a bare
 			// `administrationId=X` reach the runner as the same constraint.
-			$extraFilter = $this->resolveFilter(run: $run, action: 'aggregate');
-
 			$result = $this->services->runner->run(
 				ref: new NamedAggregationRef(register: $run->register, schema: $run->schema, name: $name),
-				options: new NamedAggregationOptions(bypassRbac: false, extraFilter: $extraFilter)
+				options: $this->namedOptions(run: $run)
 			);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (NotAuthorizedException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (RuntimeException $e) {
@@ -286,6 +290,23 @@ class AggregationController extends Controller {
 
 		return $this->withCacheHeader(result: $result);
 	}//end runNamed()
+
+	/**
+	 * The options of a named run: the caller's narrowing filter and the period bounds they picked.
+	 *
+	 * @param AggregationRun $run The register and schema references.
+	 *
+	 * @return NamedAggregationOptions
+	 *
+	 * @throws RuntimeException When the schema cannot be resolved.
+	 */
+	private function namedOptions(AggregationRun $run): NamedAggregationOptions {
+		return new NamedAggregationOptions(
+			bypassRbac: false,
+			extraFilter: $this->resolveFilter(run: $run, action: 'aggregate'),
+			period: (array)$this->request->getParam('period', [])
+		);
+	}//end namedOptions()
 
 	/**
 	 * Ad-hoc single-value aggregation entry point.
@@ -1024,7 +1045,7 @@ class AggregationController extends Controller {
 	 */
 	private function withChange(array $out): array {
 		$entries = $this->requestParams()->reportEntries(metrics: null);
-		$column  = self::primaryColumn(entries: $entries);
+		$column  = AggregateReportEnvelope::primaryMetricName(metrics: $entries);
 
 		$out['change'] = AggregateReportPeriods::change(current: $out['period1'][$column], previous: $out['period2'][$column]);
 		$out['metric'] = $entries[0]['metric'];
@@ -1032,21 +1053,6 @@ class AggregationController extends Controller {
 
 		return $out;
 	}//end withChange()
-
-	/**
-	 * The column name of the first metric entry.
-	 *
-	 * @param array<int, array{metric: string, field: mixed}> $entries The metric entries.
-	 *
-	 * @return string
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private static function primaryColumn(array $entries): string {
-		$names = AggregateReportEnvelope::metricNames(metrics: $entries);
-
-		return (string)reset($names);
-	}//end primaryColumn()
 
 	/**
 	 * Each period with its label, range and the one metric's value, or the first refusal.
@@ -1060,7 +1066,7 @@ class AggregationController extends Controller {
 	 */
 	private function periodValues(AggregationRun $run, array $periods): array|JSONResponse {
 		$entries = $this->requestParams()->reportEntries(metrics: null);
-		$column  = self::primaryColumn(entries: $entries);
+		$column  = AggregateReportEnvelope::primaryMetricName(metrics: $entries);
 		$out     = [];
 		foreach ($periods as $name => $period) {
 			$result = $this->reportQuery()->periodResult(run: $run, metric: $entries[0] + $period);

@@ -40,11 +40,11 @@ use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 class FlowRecipientAddresses {
 
 	/**
-	 * Splits the external addresses out of a role field's value.
+	 * Separates the external addresses in a field's value from its user entries.
 	 *
-	 * @var RecipientFieldAddresses
+	 * @var FlowRecipientEntries
 	 */
-	private readonly RecipientFieldAddresses $fieldAddresses;
+	private readonly FlowRecipientEntries $entries;
 
 	/**
 	 * Constructor.
@@ -54,7 +54,7 @@ class FlowRecipientAddresses {
 	public function __construct(
 		private readonly MessageAudienceInterface $recipientResolver,
 	) {
-		$this->fieldAddresses = new RecipientFieldAddresses(recipientResolver: $recipientResolver);
+		$this->entries = new FlowRecipientEntries(recipientResolver: $this->recipientResolver);
 	}//end __construct()
 
 	/**
@@ -136,7 +136,7 @@ class FlowRecipientAddresses {
 		$value = $this->normaliseRoleValue(value: ($lookup->json[$field] ?? null));
 		$split = ['rest' => $value, 'addresses' => []];
 		if ($lookup->acceptAddresses === true) {
-			$split = $this->fieldAddresses->splitAddresses(value: $value);
+			$split = $this->entries->split(value: $value);
 		}
 
 		$resolved = $this->relationUids(field: $field, value: $split['rest']);
