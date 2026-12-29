@@ -181,6 +181,21 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->importer()->import(new SourceReference($this->don(), 'don/api.json#/$defs/Nope'), ImportOptions::fromArray([]));
 	}
 
+	public function testAFolderReferenceIsRefusedBeforeAnythingIsFetched(): void {
+		$importer = $this->importer();
+		$this->bodies = [];
+
+		try {
+			$importer->import(new SourceReference($this->don(), 'adr'), ImportOptions::fromArray([]));
+			$this->fail('A folder reference must be refused.');
+		} catch (SchemaFetchException $e) {
+			$this->assertSame('not_a_schema', $e->errorCode);
+			$this->assertSame(400, $e->httpStatus);
+			$this->assertSame('This is a folder. Pick a schema inside it.', $e->getMessage());
+			$this->assertSame(['reference' => 'adr'], $e->detail);
+		}
+	}
+
 	public function testAUrlProviderOnlyAnswersItsOwnDocument(): void {
 		$provider = SchemaProvider::fromArray(['id' => 'doc', 'kind' => 'json-schema-url', 'title' => 'Doc', 'config' => ['url' => self::STATIC . 'don/api.json']]);
 

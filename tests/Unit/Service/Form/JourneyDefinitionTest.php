@@ -16,14 +16,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
 use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Steps, field scope, next rules and access of a stored journey.
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class JourneyDefinitionTest extends TestCase {
 
 	/**
@@ -105,11 +106,11 @@ class JourneyDefinitionTest extends TestCase {
 		$journey    = $this->journey();
 		$conditions = new LocalConditionEvaluator();
 
-		$this->assertSame('three', $journey->nextAfter(stepId: 'one', answers: ['a' => 'skip'], conditions: $conditions));
-		$this->assertSame('two', $journey->nextAfter(stepId: 'one', answers: ['a' => 'ghost'], conditions: $conditions));
-		$this->assertSame('one', $journey->nextAfter(stepId: 'three', answers: [], conditions: $conditions));
-		$this->assertNull($journey->nextAfter(stepId: 'four', answers: [], conditions: $conditions));
-		$this->assertNull($journey->nextAfter(stepId: 'five', answers: [], conditions: $conditions));
+		$this->assertSame('three', $journey->nextAfter(stepId: 'one', holds: self::holds(conditions: $conditions, answers: ['a' => 'skip'])));
+		$this->assertSame('two', $journey->nextAfter(stepId: 'one', holds: self::holds(conditions: $conditions, answers: ['a' => 'ghost'])));
+		$this->assertSame('one', $journey->nextAfter(stepId: 'three', holds: self::holds(conditions: $conditions, answers: [])));
+		$this->assertNull($journey->nextAfter(stepId: 'four', holds: self::holds(conditions: $conditions, answers: [])));
+		$this->assertNull($journey->nextAfter(stepId: 'five', holds: self::holds(conditions: $conditions, answers: [])));
 	}//end testNextFollowsTheFirstHoldingRule()
 
 	/**
@@ -162,7 +163,7 @@ class JourneyDefinitionTest extends TestCase {
 		]);
 
 		$this->assertSame(['aanvrager', 'bundel'], $journey->fieldsOf(stepId: 'products'));
-		$this->assertSame('done', $journey->nextAfter(stepId: 'products', answers: [], conditions: new LocalConditionEvaluator()));
+		$this->assertSame('done', $journey->nextAfter(stepId: 'products', holds: self::holds(conditions: new LocalConditionEvaluator(), answers: [])));
 	}//end testItemFieldsNamelessEntriesAndNonMapRulesAreSkipped()
 
 	/**
@@ -208,10 +209,10 @@ class JourneyDefinitionTest extends TestCase {
 		$this->assertNull($journey->fieldDeclarationInScope(stepId: 'one', name: ''));
 		$this->assertNull($journey->fieldDeclarationInScope(stepId: 'nope', name: 'producten'));
 		$this->assertSame(['producten'], $journey->fieldsOf(stepId: 'one'));
-		$this->assertSame('two', $journey->nextAfter(stepId: 'one', answers: ['x' => 'z'], conditions: new LocalConditionEvaluator()));
-		$this->assertSame('three', $journey->nextAfter(stepId: 'one', answers: ['x' => 'y'], conditions: new LocalConditionEvaluator()));
-		$this->assertNull($journey->nextAfter(stepId: 'three', answers: [], conditions: new LocalConditionEvaluator()));
-		$this->assertNull($journey->nextAfter(stepId: 'nope', answers: [], conditions: new LocalConditionEvaluator()));
+		$this->assertSame('two', $journey->nextAfter(stepId: 'one', holds: self::holds(conditions: new LocalConditionEvaluator(), answers: ['x' => 'z'])));
+		$this->assertSame('three', $journey->nextAfter(stepId: 'one', holds: self::holds(conditions: new LocalConditionEvaluator(), answers: ['x' => 'y'])));
+		$this->assertNull($journey->nextAfter(stepId: 'three', holds: self::holds(conditions: new LocalConditionEvaluator(), answers: [])));
+		$this->assertNull($journey->nextAfter(stepId: 'nope', holds: self::holds(conditions: new LocalConditionEvaluator(), answers: [])));
 	}//end testFieldDeclarationsEmptyIdsAndNonMapConditions()
 
 	/**
@@ -240,7 +241,19 @@ class JourneyDefinitionTest extends TestCase {
 		};
 
 		$this->assertInstanceOf(ConditionHoldsInterface::class, new LocalConditionEvaluator());
-		$this->assertSame('three', $journey->nextAfter(stepId: 'one', answers: [], conditions: $always));
-		$this->assertSame('two', $journey->nextAfter(stepId: 'one', answers: ['x' => 'y'], conditions: $never));
+		$this->assertSame('three', $journey->nextAfter(stepId: 'one', holds: self::holds(conditions: $always, answers: [])));
+		$this->assertSame('two', $journey->nextAfter(stepId: 'one', holds: self::holds(conditions: $never, answers: ['x' => 'y'])));
 	}//end testNextAfterAsksTheConditionPort()
+
+	/**
+	 * Whether a `when` holds for the answers, as the run service asks it.
+	 *
+	 * @param ConditionHoldsInterface $conditions The condition port.
+	 * @param array<string, mixed>    $answers    The answers so far.
+	 *
+	 * @return callable(array<mixed>): bool
+	 */
+	private static function holds(ConditionHoldsInterface $conditions, array $answers): callable {
+		return static fn (array $when): bool => $conditions->holds(condition: $when, values: $answers);
+	}//end holds()
 }//end class
