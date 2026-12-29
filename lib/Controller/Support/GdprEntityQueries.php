@@ -225,14 +225,26 @@ final class GdprEntityQueries {
 		$relQb->select($relQb->func()->count('*', 'total'))
 			->from('openregister_entity_relations', 'r');
 		if ($orgUuids !== null) {
-			$relQb->innerJoin('r', 'openregister_entities', 'e', $relQb->expr()->eq('r.entity_id', 'e.id'))
-				->andWhere(
-					$relQb->expr()->in('e.organisation', $relQb->createNamedParameter($orgUuids, IQueryBuilder::PARAM_STR_ARRAY))
-				);
+			$this->narrowRelationsToOrganisations(qb: $relQb, orgUuids: $orgUuids);
 		}
 
 		return $this->fetchCount(qb: $relQb);
 	}//end countRelations()
+
+	/**
+	 * Narrow a relations query to the relations whose entity belongs to one of the given organisations.
+	 *
+	 * @param IQueryBuilder $qb       The relations query, aliased `r`.
+	 * @param array         $orgUuids The organisation UUIDs the caller may see.
+	 *
+	 * @return void
+	 */
+	private function narrowRelationsToOrganisations(IQueryBuilder $qb, array $orgUuids): void {
+		$qb->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
+			->andWhere(
+				$qb->expr()->in('e.organisation', $qb->createNamedParameter($orgUuids, IQueryBuilder::PARAM_STR_ARRAY))
+			);
+	}//end narrowRelationsToOrganisations()
 
 	/**
 	 * Run a single-value count query.
