@@ -1322,6 +1322,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T04:24:58Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:33:49Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:43:26Z rn-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5733,ConductionNL/openregister#17037
 2026-12-29T04:41:07Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:43:26Z rn-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5733,ConductionNL/openregister#17037
 - 2026-12-29T04:55:02Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1343,3 +1344,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T05:19:10Z rn-6 run-end 17m reason:other: reviewed planninq#1937 and keepiq#2904 (approved); other queue items claimed by siblings, build ladder not started stories:none
 2026-12-29T05:26:46Z rn-7 end ConductionNL/openregister#21186 modularity fix pushed (d4283fe3), ConductionNL/hermiq#2978 approved
 - 2026-12-29T05:26:46Z rn-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#21186,ConductionNL/hermiq#2978
+- 2026-12-29T05:29:54Z rn-6 end ConductionNL/openregister#19571 reviewed
+- 2026-12-29T05:29:54Z rn-6 run-end 30m reason:other: queue emptied for me, siblings took the rest; approved planninq#1937 keepiq#2904 hermiq#2978 openregister#19571 learniq#4055; build ladder not started stories:none
+2026-12-29T05:32:08Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:34:50Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:33:44Z rn-4 run-end 44m reason:other: review queue worked (28 approvals, 1 changes requested), no build story reached; list command timed out so candidates were found by search stories:none
