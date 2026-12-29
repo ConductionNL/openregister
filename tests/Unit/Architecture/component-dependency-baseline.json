@@ -246,7 +246,7 @@
   "lib/Listener/Registrar/AccessListenerRegistrar.php -> lib/Listener/CoreListenerRegistrar.php",
   "lib/Listener/Registrar/FlowsListenerRegistrar.php -> lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
   "lib/Listener/StateFieldRuleListener.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
-  "lib/Listener/Support/AssigneeFollowServices.php -> lib/Service/Schemas/SemanticRoleHandlerInterface.php",
+  "lib/Listener/Support/AssigneeFollowServices.php -> lib/Kernel/Contracts/Core/SemanticRoleHandlerInterface.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Listener/Support/StateFieldRequired.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Listener/WorkingCalendarDeleteGuardListener.php -> lib/Listener/Support/ConflictVeto.php",
