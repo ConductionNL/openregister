@@ -3,6 +3,9 @@
 /**
  * A geo-fence fires only the event types it declares.
  *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Geo
  *

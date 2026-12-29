@@ -3,6 +3,9 @@
 /**
  * The payload a webhook or flow reads when an object is created inside a geo-fence.
  *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Event
  *

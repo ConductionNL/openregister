@@ -162,6 +162,10 @@ class GeoFenceCreateListener implements IEventListener {
 		try {
 			return $this->schemaMapper->find($schemaRef)->getConfiguration();
 		} catch (\Throwable $e) {
+			$this->logger->debug(
+				'OpenRegister: geo-fences skipped, schema {schema} could not be read: {message}',
+				['schema' => $schemaRef, 'message' => $e->getMessage()]
+			);
 			return null;
 		}
 	}//end schemaConfiguration()

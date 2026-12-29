@@ -141,7 +141,7 @@ Declare them under `geoFences` in the schema's configuration:
 
 - `name` is required and unique on the schema.
 - `property` names the geo property the geo-fence watches. Its value must be GeoJSON.
-- `polygon` is a GeoJSON Polygon in WGS84 (longitude, latitude). Every ring must be closed, and the area must be larger than 100 m². Holes are subtracted.
+- `polygon` is a GeoJSON Polygon in WGS84 (longitude, latitude). Every ring must be closed, and the area must be larger than 100 m². Holes are subtracted. The area is measured on a flat plane around the polygon's mean latitude, which is accurate for areas the size of a city but not for a polygon that crosses the 180° meridian or lies near a pole.
 - `events` lists `create`, `enter` and `exit`. Only `create` fires today. Entering and leaving on update follow in a later change.
 - `boundaryId` is optional and defaults to the name.
 
