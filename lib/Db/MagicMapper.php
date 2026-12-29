@@ -302,7 +302,12 @@ use OCA\OpenRegister\Service\SystemOperationContext;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface, ObjectRowStoreInterface, LinkedObjectRowsInterface {
+class MagicMapper extends AbstractObjectMapper implements
+	MagicMapperInterface,
+	ObjectReaderInterface,
+	ObjectRowStoreInterface,
+	LinkedObjectRowsInterface
+{
 	use MagicColumnNameTrait;
 
 	/**
@@ -17082,7 +17087,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $request The search request: queries and flags
 	 * @param array $scope   The search scope
 	 *
-	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither
+	 *     a relation nor a term.
 	 */
 	private function unscopedAnswer(array $request, array $scope): ?array {
 		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {
