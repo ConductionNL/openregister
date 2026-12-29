@@ -1649,3 +1649,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T05:35:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T05:43:23Z bb-4 end ConductionNL/learniq#3614 two coverage slices (PRs #4055, #4056); 9 PR reviews approved (versioniq#1463,#1464, learniq#4053, openregister#21335,#21337,#21339,#21343, filinq#3405, stackiq#3545)
 - 2026-12-29T05:43:23Z bb-4 run-end 41m reason:other: review queue empty, remaining slices held by siblings; one review post refused by auto mode (openregister#21334 unclaimed, back in queue) stories:ConductionNL/learniq#3614
+- 2026-12-29T05:45:09Z bb-5 run-end 33m reason:other: four coverage slices opened as PRs, slice claims got slow near the end stories:ConductionNL/versioniq#1207
