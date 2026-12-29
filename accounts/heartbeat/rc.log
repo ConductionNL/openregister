@@ -2035,3 +2035,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T19:11:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:18:15Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:28:53Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:42:44Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:13:49Z rc-3 end ConductionNL/keepiq#2962 merged main into PR 2999 (l10n conflicts), board still to draw
+- 2026-12-29T20:20:28Z rc-3 run-end 40m reason:other: reviews and conflicts took the whole run; the board for keepiq#2962 and the promotion's PHPUnit failure are left stories:ConductionNL/keepiq#2962,ConductionNL/openregister#19405,ConductionNL/openregister#19423,ConductionNL/launchpad#5192,ConductionNL/pipelinq#6553
