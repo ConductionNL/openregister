@@ -48,10 +48,12 @@ class ReportDateDifference {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
+	 * @param ReportRowReader          $reader Reads the section's objects with the caller's rights.
+	 * @param ReportRelationPaths|null $paths  Fills a date read through a relation (`<relation>.<field>`); without it such a date is refused.
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
+		private readonly ?ReportRelationPaths $paths = null,
 	) {
 	}//end __construct()
 
@@ -95,10 +97,10 @@ class ReportDateDifference {
 	 */
 	public function values(ReportValueSpan $span): array {
 		$divisor = self::divisor(span: $span);
-		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
+		$objects = new ReportRelationSource(...$this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema));
 
 		$values = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->filter, fields: $span->readFields()) as $row) {
+		foreach ($this->rows(source: $objects, read: ['filter' => $span->filter, 'fields' => $span->readFields()]) as $row) {
 			$value = self::valueOf(span: $span, row: $row);
 			if ($value !== null) {
 				$values[] = ($value / $divisor);
@@ -203,6 +205,34 @@ class ReportDateDifference {
 
 		return null;
 	}//end valueOf()
+
+	/**
+	 * The section's objects, with a date read through a relation filled in.
+	 *
+	 * @param ReportRelationSource                                      $source The register and schema.
+	 * @param array{filter: array<string, mixed>, fields: list<string>} $read   The section filter, narrowed to the
+	 *                                                                         period, and the date fields.
+	 *
+	 * @return iterable<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When a date is read through a relation and no relation reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function rows(ReportRelationSource $source, array $read): iterable {
+		$reading = $source->reading(fields: $read['fields']);
+		if ($reading->paths() === []) {
+			return $this->reader->rows(register: $reading->register, schema: $reading->schema, filter: $read['filter'], fields: $read['fields']);
+		}
+
+		if ($this->paths === null) {
+			throw new InvalidArgumentException('DATEDIFF over a relation is not available here');
+		}
+
+		$fields = $this->paths->sourceFields(fields: $read['fields']);
+		$rows = $this->reader->rows(register: $reading->register, schema: $reading->schema, filter: $read['filter'], fields: $fields);
+		return $this->paths->fill(source: $reading, rows: iterator_to_array($rows, false));
+	}//end rows()
 
 	/**
 	 * Seconds from `earlier` to `later` on one object, or null when either is missing or unreadable.
