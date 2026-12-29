@@ -771,3 +771,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T03:27:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:32:53Z cb-5 end ConductionNL/dossiq#10899 deleteConsultation cancels a task-only consultation's task (2f3c7196); reviewed learniq#4037, learniq#4040, openregister#21270, openregister#21275 (approved)
 - 2026-12-29T03:32:53Z cb-5 run-end 34m reason:other: review queue empty after 4 reviews, one story slice pushed; time left too short for another slice stories:ConductionNL/dossiq#10899
+2026-12-29T03:39:21Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
