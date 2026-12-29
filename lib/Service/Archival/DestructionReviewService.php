@@ -244,7 +244,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @throws InvalidArgumentException When the answer, the entry, the reviewer or the reason is wrong.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
 	public function recordAnswer(
@@ -281,7 +281,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @throws LinkConflictsNotAcknowledgedException When the entry has conflicts and they were not acknowledged.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
 	public function assertConflictsAcknowledged(string $entryUuid, array $asked): array {
