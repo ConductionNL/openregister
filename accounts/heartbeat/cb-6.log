@@ -313,3 +313,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T03:32:01Z cb-6 run-end 25m reason:other: session wound down early after review queue empty and two refactor slices stories:ConductionNL/filinq#3085
 2026-12-29T03:33:36Z cb-6 end ConductionNL/filinq#3085 third slice: PR #3403 (KeepsRowsPerFile)
 - 2026-12-29T03:33:36Z cb-6 run-end 21m reason:other: stopped early, the run did not use the full 45 minutes; review queue empty, three refactor slices pushed stories:ConductionNL/filinq#3085
+2026-12-29T13:12:39Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
