@@ -228,3 +228,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T05:48:27Z ag-7 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#17163,ConductionNL/pipelinq#5683,ConductionNL/openregister#17037
 2026-12-29T05:57:51Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T06:04:19Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:08:01Z ag-2 end reviews 8 posted (dossiq#10556 10572 10506 10530 approved, dossiq#10557 fixed, keepiq#2625 2629 2632 and humaniq#1850 empty PRs sent back); pipelinq#6320 duplicate of #6373 dropped
+- 2026-12-29T06:08:01Z ag-2 run-end 41m reason:context-full-or-tool-slow other: queue commands timed out often, ladder worked through reviews stories:ConductionNL/pipelinq#6320
