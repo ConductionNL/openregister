@@ -825,3 +825,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T06:13:07Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T06:20:08Z cb-1 end ConductionNL/dossiq#10914 PR #10915 opened; 6 reviews approved (hermiq#2981, hermiq#2982, openregister#21348, versioniq#1471)
 - 2026-12-29T06:20:08Z cb-1 run-end 45m reason:other: story done, review queue claimed by siblings, coverage slice locks contended stories:ConductionNL/dossiq#10914
+- 2026-12-29T06:19:53Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
