@@ -360,6 +360,19 @@ def searched(repos, seed=""):
             items += res.get("items", [])
             if len(res.get("items", [])) < 100:
                 break
+    # Approved PRs that conflict with their base: the merge worker never touches a conflicting PR and leaves it to this
+    # queue, and the review:none search above never finds an approved one, so they sat forever (29 Dec 2026: 2,977 open
+    # PRs approved, most of them into main conflicting after the refactoring promotions). Offered as kind conflict.
+    approved = []
+    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance"):
+        try:
+            res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:approved+base:{base}"
+                     f"&sort=created&order=asc&per_page=100")
+        except RuntimeError:
+            continue
+        approved += res.get("items", [])
+    conflict_numbers = {(i["repository_url"].rsplit("/", 1)[-1], i["number"]) for i in approved}
+    items += approved
     rows = []
     for i in items:
         r = i["repository_url"].rsplit("/", 1)[-1]
@@ -378,6 +391,10 @@ def searched(repos, seed=""):
             continue
         b, h = pr["base"]["ref"], pr["head"]["ref"]
         live = "development" if r == "nextcloud-vue" else "main"
+        if (r, n) in conflict_numbers:
+            if pr.get("mergeable_state") != "dirty":
+                continue  # approved and mergeable: the merge worker's; "unknown" is computed by this read for the next one
+            pr["_kind"] = "conflict"
         if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
             yield r, pr
 
