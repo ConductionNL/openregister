@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 
@@ -97,10 +96,9 @@ class ReportDateDifference {
 	 */
 	public function values(ReportValueSpan $span): array {
 		$divisor = self::divisor(span: $span);
-		$objects = new ReportRelationSource(...$this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema));
 
 		$values = [];
-		foreach ($this->rows(source: $objects, read: ['filter' => $span->filter, 'fields' => $span->readFields()]) as $row) {
+		foreach ($this->rows(source: $span->source, read: ['filter' => $span->filter, 'fields' => $span->readFields()]) as $row) {
 			$value = self::valueOf(span: $span, row: $row);
 			if ($value !== null) {
 				$values[] = ($value / $divisor);
@@ -209,7 +207,7 @@ class ReportDateDifference {
 	/**
 	 * The section's objects, with a date read through a relation filled in.
 	 *
-	 * @param ReportRelationSource                                      $source The register and schema.
+	 * @param ReportSectionSource                                       $source Where the section counts.
 	 * @param array{filter: array<string, mixed>, fields: list<string>} $read   The section filter, narrowed to the
 	 *                                                                         period, and the date fields.
 	 *
@@ -219,19 +217,17 @@ class ReportDateDifference {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function rows(ReportRelationSource $source, array $read): iterable {
-		$reading = $source->reading(fields: $read['fields']);
-		if ($reading->paths() === []) {
-			return $this->reader->rows(register: $reading->register, schema: $reading->schema, filter: $read['filter'], fields: $read['fields']);
+	private function rows(ReportSectionSource $source, array $read): iterable {
+		if ($this->paths !== null) {
+			return $this->paths->rows(source: $source, read: $read);
 		}
 
-		if ($this->paths === null) {
+		if ((new ReportRelationPaths(reader: $this->reader))->sourceFields(fields: $read['fields']) !== array_values(array_unique($read['fields']))) {
 			throw new InvalidArgumentException('DATEDIFF over a relation is not available here');
 		}
 
-		$fields = $this->paths->sourceFields(fields: $read['fields']);
-		$rows = $this->reader->rows(register: $reading->register, schema: $reading->schema, filter: $read['filter'], fields: $fields);
-		return $this->paths->fill(source: $reading, rows: iterator_to_array($rows, false));
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		return $this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $read['fields']);
 	}//end rows()
 
 	/**
@@ -246,30 +242,30 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function difference(array $row, string $later, string $earlier): ?float {
-		$to = self::dateOf(row: $row, field: $later);
-		$from = self::dateOf(row: $row, field: $earlier);
+		$to = self::secondsOf(row: $row, field: $later);
+		$from = self::secondsOf(row: $row, field: $earlier);
 		if ($to === null || $from === null) {
 			return null;
 		}
 
-		return (float)($to->getTimestamp() - $from->getTimestamp());
+		return (float)($to - $from);
 	}//end difference()
 
 	/**
-	 * The moment a date field holds on one object; `TODAY` is now.
+	 * The Unix time a date field holds on one object, or null; `TODAY` is now.
 	 *
 	 * @param array<string, mixed> $row   The rendered object.
 	 * @param string               $field The date field, or `TODAY`.
 	 *
-	 * @return DateTimeInterface|null
+	 * @return int|null
 	 */
-	private static function dateOf(array $row, string $field): ?DateTimeInterface {
+	private static function secondsOf(array $row, string $field): ?int {
 		if ($field === self::TODAY) {
-			return new DateTimeImmutable('now');
+			return time();
 		}
 
-		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));
-	}//end dateOf()
+		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field))?->getTimestamp();
+	}//end secondsOf()
 
 	/**
 	 * A date value as a moment, or null.

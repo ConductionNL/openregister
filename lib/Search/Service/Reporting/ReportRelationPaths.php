@@ -111,6 +111,32 @@ class ReportRelationPaths {
 	}//end sourceFields()
 
 	/**
+	 * A section's objects with the caller's rights, with every relation path among the fields filled in.
+	 *
+	 * Without a path among the fields the objects are streamed as the row reader gives them.
+	 *
+	 * @param ReportSectionSource                                       $source Where the section counts.
+	 * @param array{filter: array<string, mixed>, fields: list<string>} $read   The section filter and the fields it reads.
+	 *
+	 * @return iterable<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When a path's first segment is not a relation of the schema.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function rows(ReportSectionSource $source, array $read): iterable {
+		$pair = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$reading = (new ReportRelationSource(...$pair))->reading(fields: $read['fields']);
+		$fields = $this->sourceFields(fields: $read['fields']);
+		$rows = $this->reader->rows(register: $reading->register, schema: $reading->schema, filter: $read['filter'], fields: $fields);
+		if ($reading->paths() === []) {
+			return $rows;
+		}
+
+		return $this->fill(source: $reading, rows: iterator_to_array($rows, false));
+	}//end rows()
+
+	/**
 	 * The rows with every relation path the source reads set, keyed by the path.
 	 *
 	 * @param ReportRelationSource       $source The source, with the fields it reads (ReportRelationSource::reading()).
