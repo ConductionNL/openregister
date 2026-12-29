@@ -51,7 +51,7 @@ class PhotoLinksControllerExifTest extends LinkedSourceGoldenTestCase {
 	public function testAPhotoOfALinkedAlbumAnswersItsExif(): void {
 		$this->givenObject();
 		$file = $this->createMock(File::class);
-		$this->photoFiles->expects($this->once())->method('find')->with(new AlbumPhotoRef(objectUuid: 'abc-123', albumId: 7, fileId: 42))->willReturn($file);
+		$this->photoFiles->expects($this->once())->method('find')->with('abc-123', new AlbumPhotoRef(albumId: 7, fileId: 42))->willReturn($file);
 		$this->exifCache->method('exifOf')->with($file)->willReturn(['Make' => 'Canon']);
 		$this->exifCache->method('stripsGps')->willReturn(true);
 

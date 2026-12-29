@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Photos;
 
+use OCA\OpenRegister\Service\Photos\PhotoExifRow;
 use OCA\OpenRegister\Service\Photos\PhotoExifStore;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -70,7 +71,7 @@ final class PhotoExifStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveReplacesTheFilesRow(): void {
-		(new PhotoExifStore(db: $this->db(row: false)))->save(fileId: 41, etag: 'etag-2', exif: ['Make' => 'Canon']);
+		(new PhotoExifStore(db: $this->db(row: false)))->save(fileId: 41, row: new PhotoExifRow(etag: 'etag-2', exif: ['Make' => 'Canon']));
 
 		$this->assertSame(expected: ['delete', 'insert'], actual: $this->statements);
 		$this->assertSame(expected: [41, 41, 'etag-2', '{"Make":"Canon"}'], actual: array_slice($this->bound, 0, 4));

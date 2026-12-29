@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Which photo is asked for: a file in an album linked to an object.
+ * Which photo is asked for: a file in an album.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Photos
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Photos;
 
 /**
- * The object, the album linked to it, and the photo's file id.
+ * The album and the photo's file id in it.
  *
  * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
  */
@@ -32,14 +32,12 @@ final readonly class AlbumPhotoRef {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $objectUuid The object the album is linked to.
-	 * @param int    $albumId    The album.
-	 * @param int    $fileId     The photo's file id.
+	 * @param int $albumId The album.
+	 * @param int $fileId  The photo's file id.
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
 	public function __construct(
-		public string $objectUuid,
 		public int $albumId,
 		public int $fileId,
 	) {

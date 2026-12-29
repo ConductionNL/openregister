@@ -42,13 +42,11 @@ class PhotoExifCache {
 	/**
 	 * Constructor.
 	 *
-	 * @param PhotoExifStore  $store     The cache rows.
-	 * @param PhotoExifReader $reader    Reads EXIF from a file.
-	 * @param IAppConfig      $appConfig Where the GPS setting is stored.
+	 * @param PhotoExifSources $sources   The cache rows and the file reader.
+	 * @param IAppConfig       $appConfig Where the GPS setting is stored.
 	 */
 	public function __construct(
-		private readonly PhotoExifStore $store,
-		private readonly PhotoExifReader $reader,
+		private readonly PhotoExifSources $sources,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
@@ -92,17 +90,17 @@ class PhotoExifCache {
 		$fileId = (int) $file->getId();
 		$etag   = (string) $file->getEtag();
 
-		$cached = $this->store->find(fileId: $fileId);
+		$cached = $this->sources->store->find(fileId: $fileId);
 		if ($cached !== null && $cached['etag'] === $etag) {
 			return $cached['exif'];
 		}
 
-		$exif = $this->reader->read(file: $file);
+		$exif = $this->sources->reader->read(file: $file);
 		if ($stripGps === true) {
 			$exif = ExifGpsStripper::strip(exif: $exif);
 		}
 
-		$this->store->save(fileId: $fileId, etag: $etag, exif: $exif);
+		$this->sources->store->save(fileId: $fileId, row: new PhotoExifRow(etag: $etag, exif: $exif));
 
 		return $exif;
 	}//end cachedOrRead()

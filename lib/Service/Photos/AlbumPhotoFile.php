@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Photos;
 
+use OCA\OpenRegister\Db\PhotoLinkMapperInterface;
 use OCP\Files\File;
 use Throwable;
 
@@ -45,9 +46,11 @@ class AlbumPhotoFile {
 	/**
 	 * Constructor.
 	 *
-	 * @param AlbumPhotoFileServices $services The links, the album mapper's container and the file tree.
+	 * @param PhotoLinkMapperInterface $links    The object-album links.
+	 * @param AlbumPhotoFileServices   $services The album mapper's container and the file tree.
 	 */
 	public function __construct(
+		private readonly PhotoLinkMapperInterface $links,
 		private readonly AlbumPhotoFileServices $services,
 	) {
 	}//end __construct()
@@ -55,14 +58,15 @@ class AlbumPhotoFile {
 	/**
 	 * The photo, or null when the album is not linked to the object, the file is not in it, or it cannot be read.
 	 *
-	 * @param AlbumPhotoRef $ref The object, album and file id.
+	 * @param string        $objectUuid The object the album is linked to.
+	 * @param AlbumPhotoRef $ref        The album and the photo's file id.
 	 *
 	 * @return File|null
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
-	public function find(AlbumPhotoRef $ref): ?File {
-		$owner = $this->linkOwner(ref: $ref);
+	public function find(string $objectUuid, AlbumPhotoRef $ref): ?File {
+		$owner = $this->linkOwner(objectUuid: $objectUuid, albumId: $ref->albumId);
 		if ($owner === '' || $this->inAlbum(ref: $ref, owner: $owner) === false) {
 			return null;
 		}
@@ -73,12 +77,13 @@ class AlbumPhotoFile {
 	/**
 	 * The user who linked the album to the object; empty when it is not linked.
 	 *
-	 * @param AlbumPhotoRef $ref The object, album and file id.
+	 * @param string $objectUuid The object.
+	 * @param int    $albumId    The album.
 	 *
 	 * @return string
 	 */
-	private function linkOwner(AlbumPhotoRef $ref): string {
-		$link = $this->services->links->findByObjectAndAlbum(objectUuid: $ref->objectUuid, albumId: $ref->albumId);
+	private function linkOwner(string $objectUuid, int $albumId): string {
+		$link = $this->links->findByObjectAndAlbum(objectUuid: $objectUuid, albumId: $albumId);
 		return (string) ($link?->getLinkedBy() ?? '');
 	}//end linkOwner()
 
@@ -107,7 +112,7 @@ class AlbumPhotoFile {
 	/**
 	 * Whether the album holds the file; false when Photos cannot say.
 	 *
-	 * @param AlbumPhotoRef $ref   The object, album and file id.
+	 * @param AlbumPhotoRef $ref   The album and the photo's file id.
 	 * @param string        $owner The album's owner.
 	 *
 	 * @return bool

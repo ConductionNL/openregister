@@ -160,7 +160,7 @@ class PhotoLinksController extends Controller {
 			return new JSONResponse(data: ['error' => 'Photo EXIF is not available'], statusCode: 503);
 		}
 
-		$file = $photoFiles->find(ref: new AlbumPhotoRef(objectUuid: (string) $object->getUuid(), albumId: $albumId, fileId: $fileId));
+		$file = $photoFiles->find(objectUuid: (string) $object->getUuid(), ref: new AlbumPhotoRef(albumId: $albumId, fileId: $fileId));
 		if ($file === null) {
 			return new JSONResponse(data: ['error' => 'Photo not found'], statusCode: 404);
 		}

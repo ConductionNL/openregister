@@ -94,22 +94,21 @@ class PhotoExifStore {
 	/**
 	 * Store a file's EXIF at an etag, replacing an earlier row of the same file.
 	 *
-	 * @param int                  $fileId The file id.
-	 * @param string               $etag   The etag the EXIF was read at.
-	 * @param array<string, mixed> $exif   The EXIF.
+	 * @param int          $fileId The file id.
+	 * @param PhotoExifRow $row    The etag the EXIF was read at, and the EXIF.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
-	public function save(int $fileId, string $etag, array $exif): void {
-		$json = json_encode($exif, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+	public function save(int $fileId, PhotoExifRow $row): void {
+		$json = json_encode($row->exif, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
 		if ($json === false) {
 			$json = '{}';
 		}
 
 		$this->deleteRow(fileId: $fileId);
-		$this->insertRow(fileId: $fileId, columns: ['etag' => $etag, 'exif_metadata' => $json]);
+		$this->insertRow(fileId: $fileId, columns: ['etag' => $row->etag, 'exif_metadata' => $json]);
 	}//end save()
 
 	/**

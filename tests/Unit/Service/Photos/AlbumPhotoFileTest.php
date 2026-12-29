@@ -39,7 +39,7 @@ final class AlbumPhotoFileTest extends TestCase {
 	 */
 	public function testAFileInALinkedAlbumIsFound(): void {
 		$photo = $this->createMock(File::class);
-		$this->assertSame(expected: $photo, actual: $this->subject(linked: true, albumFiles: [41, 42], node: $photo, owner: 'anna')->find(ref: new AlbumPhotoRef(objectUuid: 'obj-1', albumId: 7, fileId: 42)));
+		$this->assertSame(expected: $photo, actual: $this->subject(linked: true, albumFiles: [41, 42], node: $photo, owner: 'anna')->find(objectUuid: 'obj-1', ref: new AlbumPhotoRef(albumId: 7, fileId: 42)));
 	}//end testAFileInALinkedAlbumIsFound()
 
 	/**
@@ -48,7 +48,7 @@ final class AlbumPhotoFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnlinkedAlbumGivesNothing(): void {
-		$this->assertNull($this->subject(linked: false, albumFiles: [42], node: $this->createMock(File::class))->find(ref: new AlbumPhotoRef(objectUuid: 'obj-1', albumId: 7, fileId: 42)));
+		$this->assertNull($this->subject(linked: false, albumFiles: [42], node: $this->createMock(File::class))->find(objectUuid: 'obj-1', ref: new AlbumPhotoRef(albumId: 7, fileId: 42)));
 	}//end testAnUnlinkedAlbumGivesNothing()
 
 	/**
@@ -57,7 +57,7 @@ final class AlbumPhotoFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileOutsideTheAlbumGivesNothing(): void {
-		$this->assertNull($this->subject(linked: true, albumFiles: [41], node: $this->createMock(File::class))->find(ref: new AlbumPhotoRef(objectUuid: 'obj-1', albumId: 7, fileId: 42)));
+		$this->assertNull($this->subject(linked: true, albumFiles: [41], node: $this->createMock(File::class))->find(objectUuid: 'obj-1', ref: new AlbumPhotoRef(albumId: 7, fileId: 42)));
 	}//end testAFileOutsideTheAlbumGivesNothing()
 
 	/**
@@ -66,8 +66,8 @@ final class AlbumPhotoFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testANodeThatIsNotAFileGivesNothing(): void {
-		$this->assertNull($this->subject(linked: true, albumFiles: [42], node: $this->createMock(Folder::class))->find(ref: new AlbumPhotoRef(objectUuid: 'obj-1', albumId: 7, fileId: 42)));
-		$this->assertNull($this->subject(linked: true, albumFiles: [42], node: null)->find(ref: new AlbumPhotoRef(objectUuid: 'obj-1', albumId: 7, fileId: 42)));
+		$this->assertNull($this->subject(linked: true, albumFiles: [42], node: $this->createMock(Folder::class))->find(objectUuid: 'obj-1', ref: new AlbumPhotoRef(albumId: 7, fileId: 42)));
+		$this->assertNull($this->subject(linked: true, albumFiles: [42], node: null)->find(objectUuid: 'obj-1', ref: new AlbumPhotoRef(albumId: 7, fileId: 42)));
 	}//end testANodeThatIsNotAFileGivesNothing()
 
 	/**
@@ -81,7 +81,7 @@ final class AlbumPhotoFileTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no Photos'));
 
-		$this->assertNull((new AlbumPhotoFile(services: new AlbumPhotoFileServices(links: $links, container: $container, rootFolder: $this->createMock(IRootFolder::class))))->find(ref: new AlbumPhotoRef(objectUuid: 'obj-1', albumId: 7, fileId: 42)));
+		$this->assertNull((new AlbumPhotoFile(links: $links, services: new AlbumPhotoFileServices(container: $container, rootFolder: $this->createMock(IRootFolder::class))))->find(objectUuid: 'obj-1', ref: new AlbumPhotoRef(albumId: 7, fileId: 42)));
 	}//end testWithoutPhotosNothingIsFound()
 
 	/**
@@ -124,7 +124,7 @@ final class AlbumPhotoFileTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with($owner)->willReturn($folder);
 
-		return new AlbumPhotoFile(services: new AlbumPhotoFileServices(links: $links, container: $container, rootFolder: $root));
+		return new AlbumPhotoFile(links: $links, services: new AlbumPhotoFileServices(container: $container, rootFolder: $root));
 	}//end subject()
 
 	/**

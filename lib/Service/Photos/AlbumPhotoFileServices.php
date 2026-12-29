@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The collaborators AlbumPhotoFile reads a photo through.
+ * The collaborators AlbumPhotoFile reads an album's files through.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Photos
@@ -22,12 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Photos;
 
-use OCA\OpenRegister\Db\PhotoLinkMapperInterface;
 use OCP\Files\IRootFolder;
 use Psr\Container\ContainerInterface;
 
 /**
- * The object-album links, the container that resolves NC Photos' album mapper, and the file tree.
+ * The container that resolves NC Photos' album mapper, and the file tree.
  *
  * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
  */
@@ -36,14 +35,12 @@ final readonly class AlbumPhotoFileServices {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param PhotoLinkMapperInterface $links      The object-album links.
-	 * @param ContainerInterface       $container  Resolves NC Photos' album mapper.
-	 * @param IRootFolder              $rootFolder The file tree.
+	 * @param ContainerInterface $container  Resolves NC Photos' album mapper.
+	 * @param IRootFolder        $rootFolder The file tree.
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
 	public function __construct(
-		public PhotoLinkMapperInterface $links,
 		public ContainerInterface $container,
 		public IRootFolder $rootFolder,
 	) {
