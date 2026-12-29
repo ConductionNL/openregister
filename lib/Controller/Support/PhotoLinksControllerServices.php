@@ -24,8 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
-use OCA\OpenRegister\Service\Photos\AlbumPhotoFile;
-use OCA\OpenRegister\Service\Photos\PhotoExifCache;
+use OCA\OpenRegister\Service\Photos\PhotoExifServices;
 
 /**
  * The services of the photo links API.
@@ -33,21 +32,34 @@ use OCA\OpenRegister\Service\Photos\PhotoExifCache;
  * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
  */
 final class PhotoLinksControllerServices {
+
+	/**
+	 * Backing service.
+	 *
+	 * @var PhotoLinkServiceInterface
+	 */
+	public readonly PhotoLinkServiceInterface $photoLinkService;
+
+	/**
+	 * OR object resolver.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	public readonly ObjectOperationsInterface $objectService;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PhotoLinkServiceInterface $photoLinkService Backing service.
-	 * @param ObjectOperationsInterface $objectService    OR object resolver.
-	 * @param AlbumPhotoFile|null       $photoFiles       Finds a photo through a linked album.
-	 * @param PhotoExifCache|null       $exifCache        A photo's cached EXIF.
+	 * @param PhotoLinkBackends      $backends The link service and the object resolver.
+	 * @param PhotoExifServices|null $exif     Finds a photo through a linked album and serves its EXIF; null without it.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function __construct(
-		public readonly PhotoLinkServiceInterface $photoLinkService,
-		public readonly ObjectOperationsInterface $objectService,
-		public readonly ?AlbumPhotoFile $photoFiles = null,
-		public readonly ?PhotoExifCache $exifCache = null,
+		PhotoLinkBackends $backends,
+		public readonly ?PhotoExifServices $exif = null,
 	) {
+		$this->photoLinkService = $backends->photoLinkService;
+		$this->objectService    = $backends->objectService;
 	}//end __construct()
 }//end class

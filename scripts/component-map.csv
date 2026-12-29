@@ -405,6 +405,7 @@ Controller/PermissionsAuditController.php,215,Controller,Access,Access/Controlle
 Controller/PermissionsController.php,29,Controller,Access,Access/Controller/PermissionsController.php,0,,Core
 Controller/PersonLookupController.php,33,Controller,Work,Work/Controller/PersonLookupController.php,0,,Integrations
 Controller/PhotoLinksController.php,90,Controller,Integrations,Integrations/Controller/PhotoLinksController.php,0,,Integrations
+Controller/Support/PhotoLinkBackends.php,,Controller,,,,,Integrations
 Controller/Support/PhotoLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/PollLinksController.php,136,Controller,Integrations,Integrations/Controller/PollLinksController.php,0,,Integrations
 Controller/PortalTaskController.php,208,Controller,Work,Work/Controller/PortalTaskController.php,0,,Processes
@@ -5052,6 +5053,7 @@ Service/Photos/ExifGpsStripper.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifCache.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifReader.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifRow.php,,Service,,,,,Integrations
+Service/Photos/PhotoExifServices.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifSources.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifStore.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations

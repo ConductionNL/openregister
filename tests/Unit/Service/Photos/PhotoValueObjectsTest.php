@@ -14,10 +14,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Photos;
 
 use Error;
+use OCA\OpenRegister\Controller\Support\PhotoLinkBackends;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
 use OCA\OpenRegister\Service\Photos\AlbumPhotoFileServices;
 use OCA\OpenRegister\Service\Photos\AlbumPhotoRef;
+use OCA\OpenRegister\Service\Photos\AlbumPhotoFile;
+use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 use OCA\OpenRegister\Service\Photos\PhotoExifReader;
 use OCA\OpenRegister\Service\Photos\PhotoExifRow;
+use OCA\OpenRegister\Service\Photos\PhotoExifServices;
 use OCA\OpenRegister\Service\Photos\PhotoExifSources;
 use OCA\OpenRegister\Service\Photos\PhotoExifStore;
 use OCP\Files\IRootFolder;
@@ -32,6 +38,8 @@ use Psr\Container\ContainerInterface;
 #[CoversClass(AlbumPhotoFileServices::class)]
 #[CoversClass(PhotoExifRow::class)]
 #[CoversClass(PhotoExifSources::class)]
+#[CoversClass(PhotoExifServices::class)]
+#[CoversClass(PhotoLinkBackends::class)]
 final class PhotoValueObjectsTest extends TestCase {
 
 	/**
@@ -88,5 +96,17 @@ final class PhotoValueObjectsTest extends TestCase {
 		$sources = new PhotoExifSources(store: $store, reader: $reader);
 		$this->assertSame(expected: $store, actual: $sources->store);
 		$this->assertSame(expected: $reader, actual: $sources->reader);
+
+		$photoFiles = $this->createMock(AlbumPhotoFile::class);
+		$exifCache  = $this->createMock(PhotoExifCache::class);
+		$exif       = new PhotoExifServices(photoFiles: $photoFiles, exifCache: $exifCache);
+		$this->assertSame(expected: $photoFiles, actual: $exif->photoFiles);
+		$this->assertSame(expected: $exifCache, actual: $exif->exifCache);
+
+		$links    = $this->createMock(PhotoLinkServiceInterface::class);
+		$objects  = $this->createMock(ObjectOperationsInterface::class);
+		$backends = new PhotoLinkBackends(photoLinkService: $links, objectService: $objects);
+		$this->assertSame(expected: $links, actual: $backends->photoLinkService);
+		$this->assertSame(expected: $objects, actual: $backends->objectService);
 	}//end testBundlesKeepTheirCollaborators()
 }//end class

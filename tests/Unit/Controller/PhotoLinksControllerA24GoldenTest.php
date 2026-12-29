@@ -55,8 +55,7 @@ class PhotoLinksControllerA24GoldenTest extends LinkedSourceGoldenTestCase {
 		$this->controller = new PhotoLinksController(
 			$this->request,
 			new \OCA\OpenRegister\Controller\Support\PhotoLinksControllerServices(
-				$this->service,
-				$this->objectService,
+				new \OCA\OpenRegister\Controller\Support\PhotoLinkBackends($this->service, $this->objectService),
 			)
 		);
 	}

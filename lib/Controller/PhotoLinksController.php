@@ -138,7 +138,10 @@ class PhotoLinksController extends Controller {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->listLinkedObject(
 				route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id),
-				action: fn (ObjectEntity $object): JSONResponse => $this->exifOf(object: $object, albumId: (int) $albumId, fileId: (int) $fileId)
+				action: fn (ObjectEntity $object): JSONResponse => $this->exifOf(
+					object: $object,
+					ref: new AlbumPhotoRef(albumId: (int) $albumId, fileId: (int) $fileId)
+				)
 			)
 		);
 	}//end exif()
@@ -146,26 +149,24 @@ class PhotoLinksController extends Controller {
 	/**
 	 * exif() for an object the caller can read.
 	 *
-	 * @param ObjectEntity $object  The object.
-	 * @param int          $albumId The linked album.
-	 * @param int          $fileId  The photo's file id.
+	 * @param ObjectEntity  $object The object.
+	 * @param AlbumPhotoRef $ref    The linked album and the photo's file id.
 	 *
 	 * @return JSONResponse
 	 */
-	private function exifOf(ObjectEntity $object, int $albumId, int $fileId): JSONResponse {
-		$photoFiles = $this->services->photoFiles;
-		$exifCache  = $this->services->exifCache;
-		if ($photoFiles === null || $exifCache === null) {
+	private function exifOf(ObjectEntity $object, AlbumPhotoRef $ref): JSONResponse {
+		$exif = $this->services->exif;
+		if ($exif === null) {
 			return new JSONResponse(data: ['error' => 'Photo EXIF is not available'], statusCode: 503);
 		}
 
-		$file = $photoFiles->find(objectUuid: (string) $object->getUuid(), ref: new AlbumPhotoRef(albumId: $albumId, fileId: $fileId));
+		$file = $exif->photoFiles->find(objectUuid: (string) $object->getUuid(), ref: $ref);
 		if ($file === null) {
 			return new JSONResponse(data: ['error' => 'Photo not found'], statusCode: 404);
 		}
 
 		return new JSONResponse(
-			data: ['fileId' => $fileId, 'exif' => $exifCache->exifOf(file: $file), 'gpsStripped' => $exifCache->stripsGps()]
+			data: ['fileId' => $ref->fileId, 'exif' => $exif->exifCache->exifOf(file: $file), 'gpsStripped' => $exif->exifCache->stripsGps()]
 		);
 	}//end exifOf()
 

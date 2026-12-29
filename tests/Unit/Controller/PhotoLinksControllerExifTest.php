@@ -17,10 +17,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\PhotoLinksController;
+use OCA\OpenRegister\Controller\Support\PhotoLinkBackends;
 use OCA\OpenRegister\Controller\Support\PhotoLinksControllerServices;
 use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
 use OCA\OpenRegister\Service\Photos\AlbumPhotoFile;
 use OCA\OpenRegister\Service\Photos\AlbumPhotoRef;
+use OCA\OpenRegister\Service\Photos\PhotoExifServices;
 use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,7 +46,7 @@ class PhotoLinksControllerExifTest extends LinkedSourceGoldenTestCase {
 		$this->exifCache  = $this->createMock(PhotoExifCache::class);
 		$this->controller = new PhotoLinksController(
 			$this->request,
-			new PhotoLinksControllerServices($service, $this->objectService, $this->photoFiles, $this->exifCache)
+			new PhotoLinksControllerServices(new PhotoLinkBackends($service, $this->objectService), new PhotoExifServices($this->photoFiles, $this->exifCache))
 		);
 	}
 
