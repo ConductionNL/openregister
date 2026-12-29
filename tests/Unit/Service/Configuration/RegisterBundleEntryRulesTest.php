@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules;
+use OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,7 +56,7 @@ class RegisterBundleEntryRulesTest extends TestCase {
 		$note = new Schema();
 		$note->setSlug('note');
 
-		return new RegisterBundleEntryRules(register: $register, own: ['case' => $case, 'note' => $note]);
+		return new RegisterBundleEntryRules(register: $register, own: ['case' => $case, 'note' => $note], rules: new SchemaAuthorizationRules());
 	}//end rules()
 
 	public function testTheRegisterItselfWithItsOwnSchemasIsAllowed(): void {

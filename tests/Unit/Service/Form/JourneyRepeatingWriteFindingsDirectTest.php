@@ -104,6 +104,35 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 		$this->assertSame('afval can be chosen for product, but the write has no target for it.', $findings[1]['message']);
 	}
 
+	public function testANumberLikeValueMatchesItsTargetAndEveryMissingValueIsNamedInListOrder(): void {
+		$journey = new JourneyDefinition('aanvraag', [
+			'steps' => [
+				[
+					'id' => 'kies',
+					'type' => 'form',
+					'fields' => [
+						['key' => 'regels', 'type' => 'product-list', 'columns' => [['key' => 'code', 'options' => ['10', 'b', '20', 'a']]]],
+					],
+				],
+				['id' => 'indienen', 'type' => 'review'],
+			],
+		]);
+		$writes  = [
+			[
+				'forEach' => 'regels',
+				'targetBy' => 'code',
+				'targets' => ['10' => ['register' => 'r', 'schema' => 's'], 'a' => ['register' => 'r', 'schema' => 't']],
+			],
+		];
+
+		$findings = $this->check()->findings($writes, 'indienen', $journey);
+
+		// The key '10' is stored as the integer 10 and still matches the value '10'.
+		$this->assertSame([JourneyRepeatingWriteCheck::TARGET_MISSING, JourneyRepeatingWriteCheck::TARGET_MISSING], $this->codes($findings));
+		$this->assertSame(['b', '20'], array_column($findings, 'product'));
+		$this->assertSame([0, 1], array_keys($findings));
+	}
+
 	public function testAWriteThatRepeatsOverNoListOrNothing(): void {
 		$check = $this->check();
 

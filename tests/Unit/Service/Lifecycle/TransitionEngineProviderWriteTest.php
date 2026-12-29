@@ -447,6 +447,23 @@ class TransitionEngineProviderWriteTest extends TestCase {
 	}//end testASchemaWithoutAProviderIsUnaffected()
 
 	/**
+	 * A declared static transition is refused from a state it does not leave,
+	 * naming the action and the current state, and nothing is saved.
+	 */
+	public function testAStaticTransitionIsRefusedFromAStateItDoesNotLeave(): void {
+		$annotation = ['field' => 'status', 'transitions' => [
+			'goedkeuren' => ['from' => ['nieuw'], 'to' => 'afgehandeld'],
+		]];
+		$this->wire($this->caseObject(), $annotation);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Transition "goedkeuren" is not allowed from current state "in-behandeling".');
+
+		$this->engine->transition(self::CASE, 'goedkeuren');
+	}//end testAStaticTransitionIsRefusedFromAStateItDoesNotLeave()
+
+	/**
 	 * An EMPTY `provider` string declares no provider, so it must not be
 	 * resolved and must not swallow the graph mode behind it. Pins the
 	 * `trim()` the branch guards on, which is the same guard the read path

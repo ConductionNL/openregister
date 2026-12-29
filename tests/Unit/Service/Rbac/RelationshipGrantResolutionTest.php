@@ -123,6 +123,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RelationshipTerms::class)]
 class RelationshipGrantResolutionTest extends TestCase {
 
 	/**

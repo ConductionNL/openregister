@@ -114,19 +114,28 @@ class ErasurePreviewController extends Controller {
 			);
 		}
 
-		$preview = $this->previewService->preview(
-			subject: new SubjectQuery(subjectId: $subject, type: $this->optionalType()),
-			eraseMode: (string)($this->request->getParam(key: 'eraseMode')
-				?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE)
-		);
-
 		$record = $this->store->record(
-			preview: $preview,
+			preview: $this->previewOf(subject: $subject),
 			requestId: $this->optionalRequestId()
 		);
 
 		return new JSONResponse(data: $record->jsonSerialize());
 	}//end create()
+
+	/**
+	 * The erasure preview for the subject, in the erase mode the caller asked for (pseudonymise by default).
+	 *
+	 * @param string $subject The subject id.
+	 *
+	 * @return array<string, mixed> The preview.
+	 */
+	private function previewOf(string $subject): array {
+		return $this->previewService->preview(
+			subject: new SubjectQuery(subjectId: $subject, type: $this->optionalType()),
+			eraseMode: (string)($this->request->getParam(key: 'eraseMode')
+				?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE)
+		);
+	}//end previewOf()
 
 	/**
 	 * GET /api/gdpr/erasure-previews/{id} — read a recorded preview back.

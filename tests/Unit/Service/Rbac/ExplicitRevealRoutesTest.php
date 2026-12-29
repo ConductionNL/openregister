@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
-use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkProjector;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
@@ -96,6 +96,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RowRedaction::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkProjector::class)]
 class ExplicitRevealRoutesTest extends TestCase {
 
 	private const BSN = '123457609';
@@ -179,7 +180,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 	public function testAnExportWritesItMasked(): void {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('canReadProperty')->willReturn(true);
-		$export = $this->bare(ExportService::class, ['propertyRbacHandler' => $rbac]);
+		$export = $this->bare(ExportService::class, ['propertyRbacHandler' => $rbac, 'reveal' => (new ReflectionClass(ExplicitReveal::class))->newInstanceWithoutConstructor()]);
 		$object = new ObjectEntity();
 		$object->setObject(['displayName' => 'Sanne', 'citizenServiceNumber' => self::BSN]);
 
@@ -203,7 +204,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$sources = new AccessLinkReaderSources(objects: $objects, subjects: new AccessLinkSubject());
-		$reader = $this->bare(AccessLinkReader::class, ['sources' => $sources, 'filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class), 'masks' => new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()]);
+		$reader = new AccessLinkProjector(sources: $sources, filters: $filters, logger: $this->createMock(LoggerInterface::class), masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks());
 		$object = new ObjectEntity();
 		$object->setSchema('7');
 		$object->setObject(['citizenServiceNumber' => self::BSN]);

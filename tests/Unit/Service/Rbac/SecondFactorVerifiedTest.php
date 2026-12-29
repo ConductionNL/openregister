@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
@@ -94,7 +95,7 @@ final class SecondFactorVerifiedTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$gate = new SecondFactorReadGate($registry, $users, $this->session(null), $this->createMock(RegisterMapperInterface::class), $logger);
+		$gate = new SecondFactorReadGate(new SecondFactorProviders(registry: $registry, users: $users), $this->session(null), $this->createMock(RegisterMapperInterface::class), $logger);
 
 		$this->assertFalse($gate->hasVerifiedSecondFactor('ghost'));
 	}
@@ -111,7 +112,7 @@ final class SecondFactorVerifiedTest extends TestCase {
 		$logger->expects($this->once())->method('warning')
 			->with($this->stringContains('could not be read'), $this->equalTo(['user' => 'alice', 'error' => 'db weg']));
 
-		$gate = new SecondFactorReadGate($registry, $this->users(), $this->session(null), $this->createMock(RegisterMapperInterface::class), $logger);
+		$gate = new SecondFactorReadGate(new SecondFactorProviders(registry: $registry, users: $this->users()), $this->session(null), $this->createMock(RegisterMapperInterface::class), $logger);
 
 		$this->assertFalse($gate->hasVerifiedSecondFactor('alice'));
 	}
@@ -127,8 +128,7 @@ final class SecondFactorVerifiedTest extends TestCase {
 	 */
 	private function gate(IRegistry $registry, IUserManager $users, ISession $session): SecondFactorReadGate {
 		return new SecondFactorReadGate(
-			$registry,
-			$users,
+			new SecondFactorProviders(registry: $registry, users: $users),
 			$session,
 			$this->createMock(RegisterMapperInterface::class),
 			$this->createMock(LoggerInterface::class)

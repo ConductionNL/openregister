@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
@@ -56,7 +56,6 @@ use OCA\OpenRegister\Service\EntityLink;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\EntityLink
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
@@ -143,7 +142,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 */
 	private function service(): LinkedEntityService {
 		return new LinkedEntityService(
-			new LinkedEntityMappers(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->organisationMapper),
+			new LinkedEntityMappers($this->magicMapper, $this->schemaMapper, $this->registerMapper, $this->organisationMapper),
 			new LinkedEntityIntegrations($this->registry, $this->permissionHandler, $this->deepLinks),
 			$this->logger
 		);

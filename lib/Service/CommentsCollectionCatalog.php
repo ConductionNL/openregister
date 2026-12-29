@@ -155,16 +155,7 @@ class CommentsCollectionCatalog {
 			return self::LEGACY_DISPLAY_NAME;
 		}
 
-		try {
-			$name = trim((string)($this->appManager->getAppInfo($appId)['name'] ?? ''));
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'CommentsCollectionCatalog: no app info for comments collection',
-				['app' => $appId, 'exception' => $e->getMessage()]
-			);
-			$name = '';
-		}
-
+		$name = $this->appInfoName(appId: $appId);
 		if ($name === '') {
 			return $appId;
 		}
@@ -172,6 +163,25 @@ class CommentsCollectionCatalog {
 		return $name;
 
 	}//end displayName()
+
+	/**
+	 * The name an app's info gives, or empty when there is none or it cannot be read.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string The trimmed name, or empty.
+	 */
+	private function appInfoName(string $appId): string {
+		try {
+			return trim((string)($this->appManager->getAppInfo($appId)['name'] ?? ''));
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				'CommentsCollectionCatalog: no app info for comments collection',
+				['app' => $appId, 'exception' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end appInfoName()
 
 	/**
 	 * The URL of an app's icon, or an empty string when the app ships none.

@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowValues::class)]
 final class DepartmentMatrixCompilerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/department-matrix-compiler-golden.json';

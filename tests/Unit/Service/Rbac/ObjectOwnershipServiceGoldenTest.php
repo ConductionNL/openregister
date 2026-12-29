@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use InvalidArgumentException;
@@ -279,8 +280,9 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 		$service = $this->service();
 		$this->signIn('root', ['admin']);
 
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) {
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				return match ($identifier) {
 					'gone' => throw new RuntimeException('Object not found'),
 					'no-register' => ['object' => $this->record('no-register', 'alice'), 'register' => null, 'schema' => new Schema()],
@@ -344,8 +346,9 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) {
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				return match ($identifier) {
 					'unowned' => ['object' => $this->record('unowned', null), 'register' => new Register(), 'schema' => new Schema()],
 					'empty-owner' => ['object' => $this->record('empty-owner', ''), 'register' => new Register(), 'schema' => new Schema()],
@@ -387,7 +390,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 	public function testCascadeChildReadFailureLeavesNoChildren(): void {
 		$service = $this->service();
 		$this->signIn('root', ['admin']);
-		$this->magicMapper->method('findAcrossAllSources')->willReturn(
+		$this->magicMapper->method('findAcross')->willReturn(
 			['object' => $this->record('parent', 'alice'), 'register' => new Register(), 'schema' => new Schema()]
 		);
 		$this->magicMapper->expects($this->once())->method('findByRelationUsingRelationsColumn')

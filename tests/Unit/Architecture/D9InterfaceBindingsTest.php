@@ -210,7 +210,7 @@ final class D9InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hiddenClasses')]
 	public function testRegistrarBindsTheInterface(string $class, array $spec): void {
-		$bindings = constant($spec[1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($spec[1]);
 		$this->assertSame($class, ($bindings[$spec[0]] ?? null), $spec[1] . '::BINDINGS binds ' . $spec[0]);
 	}//end testRegistrarBindsTheInterface()
 

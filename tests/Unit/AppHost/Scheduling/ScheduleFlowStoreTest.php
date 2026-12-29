@@ -26,22 +26,23 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use InvalidArgumentException;
 
 /**
  * A compiled flow passes the trigger validator before anything is written.
- *
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 class ScheduleFlowStoreTest extends TestCase {
 	private FlowMapper&MockObject $mapper;
 

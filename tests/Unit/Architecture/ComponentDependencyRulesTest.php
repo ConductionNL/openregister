@@ -174,7 +174,8 @@ class ComponentDependencyRulesTest extends TestCase {
 		}
 
 		$out    = (string)shell_exec(escapeshellarg($python) . ' ' . escapeshellarg(self::ROOT . '/scripts/component-deps.py')
-			. ' --app ' . escapeshellarg(self::ROOT) . ' --edges-json - 2>/dev/null');
+			. ' --app ' . escapeshellarg(self::ROOT) . ' --components ' . escapeshellarg($this->componentsFile())
+			. ' --edges-json - 2>/dev/null');
 		$script = json_decode($out, true);
 		$this->assertIsArray($script, 'scripts/component-deps.py --edges-json gave no JSON');
 
@@ -186,16 +187,28 @@ class ComponentDependencyRulesTest extends TestCase {
 	}//end testPhpReaderAgreesWithTheScript()
 
 	/**
+	 * The components block to read: the generator's output for the csv now (the committed copy
+	 * may lag it, openregister#20275), else the committed copy, else the fixture.
+	 *
+	 * @return string
+	 */
+	private function componentsFile(): string {
+		$components = GeneratedComponents::path(root: self::ROOT, name: 'sigrid.components.yaml');
+		if (is_file($components) === true) {
+			return $components;
+		}
+
+		return __DIR__ . '/fixtures/components.yaml';
+	}//end componentsFile()
+
+	/**
 	 * The graph of this tree.
 	 *
 	 * @return ComponentGraphReader
 	 */
 	private function tree(): ComponentGraphReader {
 		if (self::$tree === null) {
-			$components = __DIR__ . '/fixtures/components.yaml';
-			if (is_file(self::ROOT . '/sigrid.components.yaml') === true) {
-				$components = self::ROOT . '/sigrid.components.yaml';
-			}
+			$components = $this->componentsFile();
 
 			self::$tree = new ComponentGraphReader(self::ROOT, $components, $this->scopeExcludes(root: self::ROOT));
 		}

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowFindings::class)]
 final class DepartmentMatrixValidatorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/department-matrix-validator-golden.json';

@@ -116,7 +116,7 @@ final class SchemaRefInRegister {
 	 * @return Schema|null The scoped match; null for an id, a uuid, no register or a slug the register lacks.
 	 */
 	private function inRegister(int|string $schemaRef, mixed $register, array $flags): ?Schema {
-		if (is_string($schemaRef) === false || $schemaRef === '' || is_numeric($schemaRef) === true) {
+		if (self::isSlug(schemaRef: $schemaRef) === false) {
 			return null;
 		}
 
@@ -150,14 +150,58 @@ final class SchemaRefInRegister {
 			return $register;
 		}
 
-		if ((is_int($register) === false && is_string($register) === false) || $register === '' || $this->registers === null) {
+		if (self::isRegisterReference(register: $register) === false) {
+			return null;
+		}
+
+		return $this->findRegister(reference: $register, flags: $flags);
+	}//end registerOf()
+
+	/**
+	 * Whether a register in context is a reference to read: an id or a non-empty string.
+	 *
+	 * @param mixed $register The register in context.
+	 *
+	 * @return bool True for an int or a non-empty string.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
+	 */
+	private static function isRegisterReference(mixed $register): bool {
+		return is_int($register) === true || (is_string($register) === true && $register !== '');
+	}//end isRegisterReference()
+
+	/**
+	 * Whether a schema reference is a slug: a non-empty, non-numeric string.
+	 *
+	 * @param int|string $schemaRef The schema reference.
+	 *
+	 * @return bool True for a slug; false for an id or an empty reference.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
+	 */
+	private static function isSlug(int|string $schemaRef): bool {
+		return is_string($schemaRef) === true && $schemaRef !== '' && is_numeric($schemaRef) === false;
+	}//end isSlug()
+
+	/**
+	 * The register a reference names, or null without a register mapper or when it cannot be read.
+	 *
+	 * @param int|string $reference The register id, uuid or slug.
+	 * @param bool[]     $flags     The caller's rbac and multitenancy flags.
+	 *
+	 * @return Register|null The entity, or null.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
+	 */
+	private function findRegister(int|string $reference, array $flags): ?Register {
+		if ($this->registers === null) {
 			return null;
 		}
 
 		try {
-			return $this->registers->find($register, _rbac: $flags[0], _multitenancy: $flags[1]);
+			return $this->registers->find($reference, _rbac: $flags[0], _multitenancy: $flags[1]);
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end registerOf()
+	}//end findRegister()
 }//end class

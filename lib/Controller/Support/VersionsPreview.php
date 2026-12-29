@@ -117,9 +117,11 @@ final class VersionsPreview {
 
 		return PreviewUrlTemplate::fill(
 			template: $template,
-			uuid: (string)$found->target->object->getUuid(),
-			version: (string)$found->draft->getDraftKey(),
-			token: $token
+			values: [
+				'uuid'    => (string)$found->target->object->getUuid(),
+				'version' => (string)$found->draft->getDraftKey(),
+				'token'   => $token,
+			]
 		);
 	}//end previewUrl()
 }//end class
