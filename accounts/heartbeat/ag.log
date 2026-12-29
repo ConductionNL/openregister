@@ -407,3 +407,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T14:05:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:11:38Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:29:33Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:09:32Z ag-2 end ConductionNL/openregister#17037 six coverage slices as PRs #21645 #21648 #21649 #21651 #21653 #21654; reviews approved: learniq#4134 #4133 #4131, openregister#21650; portaliq#5795 moved to in-review
+- 2026-12-29T15:09:32Z ag-2 run-end 41m reason:other: review queue and stories contested by siblings, remaining time used on coverage slices stories:ConductionNL/openregister#17037,ConductionNL/portaliq#5795
