@@ -2192,6 +2192,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T21:06:31Z bb-10 run-end 48m reason:other: 55-minute window used (core API rate limit hit 20:30-20:52, worked local slices meanwhile) stories:ConductionNL/larpinq#1453,ConductionNL/larpinq#1672,ConductionNL/portaliq#5607,ConductionNL/openregister#21803
 2026-12-29T21:03:12Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:23:16Z bb-8 end ConductionNL/versioniq#1207 PR versioniq#1535 (UntrustedSourceException test); hermiq#2604 PRs #3024 and #3025; accepted keepiq#2884; progress on portaliq#5245
+- 2026-12-29T21:23:16Z bb-8 run-end 49m reason:other: run time used, the first 19 minutes waited on the account API rate limit stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604,ConductionNL/portaliq#5245,ConductionNL/keepiq#2884
 2026-12-29T21:11:11Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:12:25Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:18:13Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
