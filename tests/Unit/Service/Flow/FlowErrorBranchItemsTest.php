@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,8 @@ class FlowErrorBranchItemsTest extends TestCase {
 
 	public function testTheCounterLivesInItsOwnSlotAndSurvivesARoundTrip(): void {
 		$state = new FlowResumeState();
-		FlowStepAttempts::record(state: $state, step: 'call', failed: 2);
+		FlowStepAttempts::recordFailure(state: $state, step: 'call');
+		self::assertSame(2, FlowStepAttempts::recordFailure(state: $state, step: 'call'), 'each failure adds one');
 
 		self::assertSame([], $state->read(nodeId: 'call'), 'the node\'s own slot is untouched');
 		$stored = FlowResumeState::fromArray(json_decode((string)json_encode($state->all()), true));

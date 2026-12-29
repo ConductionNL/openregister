@@ -1,0 +1,135 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "webhook_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "event_class": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "payload": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": true,
+                "length": 1024
+            }
+        ],
+        "method": [
+            "string",
+            {
+                "notnull": true,
+                "length": 10,
+                "default": "POST"
+            }
+        ],
+        "success": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        "status_code": [
+            "integer",
+            {
+                "notnull": false
+            }
+        ],
+        "request_body": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "response_body": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "error_message": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "attempt": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 1
+            }
+        ],
+        "next_retry_at": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "openregister_webhook_logs_webhook_id": [
+            [
+                "webhook_id"
+            ],
+            false
+        ],
+        "openregister_webhook_logs_success": [
+            [
+                "success"
+            ],
+            false
+        ],
+        "openregister_webhook_logs_next_retry": [
+            [
+                "next_retry_at"
+            ],
+            false
+        ],
+        "openregister_webhook_logs_created": [
+            [
+                "created"
+            ],
+            false
+        ]
+    },
+    "foreignKey": {
+        "table": "openregister_webhooks",
+        "local": [
+            "webhook_id"
+        ],
+        "foreign": [
+            "id"
+        ],
+        "options": {
+            "onDelete": "CASCADE"
+        }
+    }
+}

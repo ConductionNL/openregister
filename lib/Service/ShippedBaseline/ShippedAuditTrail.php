@@ -140,7 +140,7 @@ class ShippedAuditTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function recordAppliedAuthorization(SchemaUpgradeRun $run, array $result): void {
 		$recorded = array_merge($result['replacedLocal'], $run->options->decisions);
@@ -203,7 +203,7 @@ class ShippedAuditTrail {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$this->audit->insertAuditTrails(entries: [ShippedAuditRow::of(action: $action, changed: $changed, user: $this->session->getUser())]);
+			$this->audit->insertAuditTrails(entries: [(new ShippedAuditRow(user: $this->session->getUser()))->of(action: $action, changed: $changed)]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ShippedConfigurationGuard] the act happened but was not recorded: '.$e->getMessage()

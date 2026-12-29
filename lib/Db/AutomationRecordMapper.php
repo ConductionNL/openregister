@@ -61,7 +61,7 @@ class AutomationRecordMapper extends QBMapper {
 	 *
 	 * @return array<int, AutomationRecord> The records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function findFiltered(AutomationRecordFilter $filter): array {
 		$qb = $this->db->getQueryBuilder();

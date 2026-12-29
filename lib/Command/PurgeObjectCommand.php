@@ -141,7 +141,7 @@ class PurgeObjectCommand extends Command {
 			output: $output
 		);
 
-		return $this->purgeAll(run: $run, uuids: $uuids, fromJob: $fromJob);
+		return $this->purgeAll(run: $run, targets: ['named' => $uuids, 'fromJob' => $fromJob]);
 	}//end execute()
 
 	/**
@@ -150,15 +150,17 @@ class PurgeObjectCommand extends Command {
 	 * In job mode a missing object was removed already, so a re-run after a
 	 * partial purge reports it rather than failing on it.
 	 *
-	 * @param PurgeRun          $run     The run being reported.
-	 * @param array<int,string> $uuids   The objects named on the command line.
-	 * @param array|null        $fromJob The objects of the import job, or null without one.
+	 * @param PurgeRun             $run     The run being reported.
+	 * @param array<string, mixed> $targets The objects named on the command line (`named`), and those of
+	 *                                      the import job (`fromJob`, null without one).
+	 *
+	 * @psalm-param array{named: array<int, string>, fromJob: ?array<int, string>} $targets
 	 *
 	 * @return int The command exit code.
 	 */
-	private function purgeAll(PurgeRun $run, array $uuids, ?array $fromJob): int {
-		$failures  = $this->purgeEachNamed(run: $run, uuids: $uuids);
-		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($fromJob ?? []), $uuids));
+	private function purgeAll(PurgeRun $run, array $targets): int {
+		$failures  = $this->purgeEachNamed(run: $run, uuids: $targets['named']);
+		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($targets['fromJob'] ?? []), $targets['named']));
 
 		self::noteDryRun(run: $run);
 

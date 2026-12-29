@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Aggregation;
 
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCP\ICache;
@@ -202,49 +201,6 @@ class AggregationCache implements AggregationCacheInterface {
 			);
 		}
 	}//end write()
-
-	/**
-	 * Look up a cached ad-hoc aggregation result.
-	 *
-	 * Mirrors {@see get()} but derives the name slot from the query value
-	 * object. The literal `adhoc:` prefix keeps ad-hoc entries visually
-	 * distinct from named-aggregation entries in cache dumps.
-	 *
-	 * @param string $registerSlug Register slug component of the cache key.
-	 * @param string $schemaSlug Schema slug component of the cache key.
-	 * @param AggregationQuery $query Query value object hashed into the cache key.
-	 *
-	 * @return array<string, mixed>|null Cached envelope or null on miss.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
-	 */
-	#[\Override]
-	public function getAdhoc(string $registerSlug, string $schemaSlug, AggregationQuery $query): ?array {
-		$table = new RegisterSchemaRef(register: $registerSlug, schema: $schemaSlug);
-		return $this->read(slot: AggregationSlot::fromAdhocQuery(table: $table, query: $query));
-	}//end getAdhoc()
-
-	/**
-	 * Store an ad-hoc aggregation result.
-	 *
-	 * Mirrors {@see set()} for the ad-hoc path. The stored envelope is
-	 * rewritten on read (`cached: true`) by callers — see
-	 * {@see \OCA\OpenRegister\Service\Aggregation\AggregationRunner::runAdhoc()}.
-	 *
-	 * @param string $registerSlug Register slug component of the cache key.
-	 * @param string $schemaSlug Schema slug component of the cache key.
-	 * @param AggregationQuery $query Query value object hashed into the cache key.
-	 * @param array<string, mixed> $result Result envelope to store.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregations-backend-native/spec.md
-	 */
-	#[\Override]
-	public function setAdhoc(string $registerSlug, string $schemaSlug, AggregationQuery $query, array $result): void {
-		$table = new RegisterSchemaRef(register: $registerSlug, schema: $schemaSlug);
-		$this->write(slot: AggregationSlot::fromAdhocQuery(table: $table, query: $query), result: $result);
-	}//end setAdhoc()
 
 	/**
 	 * Evict every cached aggregation for a (register, schema). Called by

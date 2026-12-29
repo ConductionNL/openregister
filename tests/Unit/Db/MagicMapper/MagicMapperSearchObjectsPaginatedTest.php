@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/unified-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -403,7 +403,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			function (...$args) use ($mapper, $case, $stored): array {
 				if (array_key_exists('unionTotal', $case) === true) {
 					// The single-statement UNION path records the total it counted.
-					(new \ReflectionProperty(MagicMapper::class, 'unionRowTotal'))->setValue($mapper, $case['unionTotal']);
+					(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->unionRowTotal = ($case['unionTotal']);
 				}
 
 				$rows = $this->acrossRows(pairs: $args[1], stored: $stored);

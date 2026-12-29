@@ -77,7 +77,7 @@ class ConceptDeleteGuardRefusalTest extends TestCase {
 	private function guard(): ConceptDeleteGuard {
 		return new ConceptDeleteGuard(
 			lifecycle: new ConceptLifecycle(),
-			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $this->schemas, declarations: new CodedPropertyDeclarationFactory(), objects: $this->objects)
+			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $this->schemas, objects: $this->objects)
 		);
 	}//end guard()
 

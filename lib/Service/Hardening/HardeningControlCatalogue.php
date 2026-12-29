@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Hardening;
  * @category Service
  * @package  OCA\OpenRegister\Service\Hardening
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 final class HardeningControlCatalogue {
 
@@ -45,7 +45,7 @@ final class HardeningControlCatalogue {
 	 *
 	 * @return int The baseline, or 0 for a control with no declaration.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function baseline(string $control): int {
 		if (isset(HardeningPolicy::CONTROLS[$control]) === true) {
@@ -67,7 +67,7 @@ final class HardeningControlCatalogue {
 	 *
 	 * @return string `atLeast` or `atMost`.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function comparator(string $control): string {
 		if (isset(HardeningPolicy::CONTROLS[$control]) === true) {
@@ -92,7 +92,7 @@ final class HardeningControlCatalogue {
 	 *
 	 * @return bool True when the control is declared.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function isKnown(string $control): bool {
 		return (isset(HardeningPolicy::CONTROLS[$control]) === true || isset(HardeningPolicy::REPORTED_CONTROLS[$control]) === true);

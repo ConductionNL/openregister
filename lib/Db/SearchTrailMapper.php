@@ -314,9 +314,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * Get most popular search terms
 	 *
-	 * @param int $limit Maximum number of terms to return
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param int          $limit Maximum number of terms to return
+	 * @param CreatedRange $range The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of popular search terms with counts
 	 *
@@ -324,16 +323,15 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results: float, avg_response_time: float}>
 	 */
 	#[\Override]
-	public function getPopularSearchTerms(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->popularTerms(limit: $limit, range: new CreatedRange(from: $from, to: $to));
+	public function getPopularSearchTerms(int $limit = 10, CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->popularTerms(limit: $limit, range: $range);
 	}//end getPopularSearchTerms()
 
 	/**
 	 * Get search activity by time period
 	 *
-	 * @param string $interval Time interval ('hour', 'day', 'week', 'month')
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param string       $interval Time interval ('hour', 'day', 'week', 'month')
+	 * @param CreatedRange $range    The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of search activity by time period
 	 *
@@ -341,8 +339,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results: float, avg_response_time: float}>
 	 */
 	#[\Override]
-	public function getSearchActivityByTime(string $interval = 'day', ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->activityByTime(interval: $interval, range: new CreatedRange(from: $from, to: $to));
+	public function getSearchActivityByTime(string $interval = 'day', CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->activityByTime(interval: $interval, range: $range);
 	}//end getSearchActivityByTime()
 
 	/**
@@ -365,9 +363,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * Get user agent statistics
 	 *
-	 * @param int $limit Maximum number of user agents to return
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param int          $limit Maximum number of user agents to return
+	 * @param CreatedRange $range The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of user agent statistics
 	 *
@@ -375,8 +372,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results: float, avg_response_time: float}>
 	 */
 	#[\Override]
-	public function getUserAgentStatistics(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->userAgents(limit: $limit, range: new CreatedRange(from: $from, to: $to));
+	public function getUserAgentStatistics(int $limit = 10, CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->userAgents(limit: $limit, range: $range);
 	}//end getUserAgentStatistics()
 
 	/**

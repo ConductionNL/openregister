@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  *
  * The constants are literals equal to TimelineVisibilityServiceInterface's (pinned by a unit test).
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 interface ObjectTimelineInterface {
 
@@ -48,7 +48,7 @@ interface ObjectTimelineInterface {
 	 *
 	 * @return string Either `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function normalise(?string $value): string;
 
@@ -59,7 +59,7 @@ interface ObjectTimelineInterface {
 	 *
 	 * @return boolean True when the caller holds `update` on the object.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayManage(?ObjectEntity $object): bool;
 
@@ -71,7 +71,7 @@ interface ObjectTimelineInterface {
 	 *
 	 * @return string|null `public`, `internal`, or null for the unfiltered view.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string;
 
@@ -83,7 +83,7 @@ interface ObjectTimelineInterface {
 	 *
 	 * @return array<int,mixed> The admitted rows, re-indexed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function filterRows(array $rows, ?string $filter): array;
 
@@ -94,7 +94,7 @@ interface ObjectTimelineInterface {
 	 *
 	 * @return boolean True when the leaf's rows carry a timeline visibility.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function isTimelineIntegration(string $integrationId): bool;
 

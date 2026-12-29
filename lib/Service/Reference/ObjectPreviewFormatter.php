@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * Builds and recognises OpenRegister object references for the Smart Picker.
  *
  * Owns the single source of truth for OpenRegister's canonical object
- * reference URL shapes (see {@see self::PATTERNS}) and the rich-preview
+ * reference URL shapes (see {@see self::shapes()}) and the rich-preview
  * shape resolved from an object. `parseReference()` (recognising) and
  * `buildCanonicalUrls()` (building, for cache invalidation) both iterate
  * the same pattern list, so they cannot drift out of sync — see
@@ -68,41 +68,15 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	private const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 	/**
-	 * Single source of truth for OpenRegister's canonical object-reference
-	 * URL shapes. `parseReference()` and `buildCanonicalUrls()` both iterate
-	 * this array — there is no second, independently maintained pattern
-	 * list. `pathTemplate` builds a URL (via `strtr()`); `pathPattern` is a
-	 * `sprintf()` template for the equivalent recognising regex, with `%s`
-	 * standing in for the UUID sub-pattern. PHP class constants cannot hold
-	 * closures, so both directions are expressed as data (templates)
-	 * consumed by `parseReference()`/`buildCanonicalUrls()` rather than as
-	 * callables — the guarantee (one list, both directions) is the same.
+	 * The canonical object-reference URL shapes, read once from object-url-shapes.json
+	 * beside this class: the single source of truth `parseReference()` and
+	 * `buildCanonicalUrls()` both iterate. `pathTemplate` builds a URL (via `strtr()`);
+	 * `pathPattern` is a `sprintf()` template for the recognising regex, with `%s`
+	 * standing in for the UUID sub-pattern.
 	 *
-	 * @var array<int, array{name: string, pathTemplate: string, pathPattern: string}>
+	 * @var array<int, array{name: string, pathTemplate: string, pathPattern: string}>|null
 	 */
-	private const PATTERNS = [
-		[
-			'name' => 'hash-routed',
-			'pathTemplate' => '/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/#\/registers\/(\d+)\/schemas\/(\d+)\/objects\/(%s)',
-		],
-		[
-			'name' => 'api',
-			'pathTemplate' => '/apps/openregister/api/objects/{registerId}/{schemaId}/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/api\/objects\/(\d+)\/(\d+)\/(%s)',
-		],
-		[
-			// The versioned API path OpenRegister links to since the unversioned paths were deprecated.
-			'name' => 'api-v1',
-			'pathTemplate' => '/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/api\/v1\/objects\/(\d+)\/(\d+)\/(%s)',
-		],
-		[
-			'name' => 'direct-route',
-			'pathTemplate' => '/apps/openregister/objects/{registerId}/{schemaId}/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/objects\/(\d+)\/(\d+)\/(%s)',
-		],
-	];
+	private static ?array $shapes = null;
 
 	/**
 	 * Constructor for ObjectPreviewFormatter.
@@ -127,7 +101,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	/**
 	 * Parse a reference URL into its component parts.
 	 *
-	 * Iterates {@see self::PATTERNS} — the single source of truth for the
+	 * Iterates {@see self::shapes()} — the single source of truth for the
 	 * three URL shapes OpenRegister recognises as an object reference.
 	 *
 	 * @param string $referenceText The URL to parse
@@ -139,7 +113,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	#[\Override]
 	public function parseReference(string $referenceText): ?array {
 		$escapedBase = preg_quote($this->baseUrl(), '/');
-		foreach (self::PATTERNS as $pattern) {
+		foreach (self::shapes() as $pattern) {
 			$regex  = sprintf('/^%s(?:\/index\.php)?%s$/i', $escapedBase, sprintf($pattern['pathPattern'], self::UUID_PATTERN));
 			$parsed = self::matchReference(regex: $regex, referenceText: $referenceText);
 			if ($parsed !== null) {
@@ -173,7 +147,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	/**
 	 * Forward-build every canonical URL for one object.
 	 *
-	 * Iterates the same {@see self::PATTERNS} array `parseReference()` uses,
+	 * Iterates the same {@see self::shapes()} array `parseReference()` uses,
 	 * so a pattern this class can recognise is always a pattern it can also
 	 * build — there is no separately maintained "build" list to drift out of
 	 * sync. Used by the cache-invalidation hook (design.md D4) to invalidate
@@ -203,7 +177,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$baseUrl = $this->baseUrl();
 
 		$urls = [];
-		foreach (self::PATTERNS as $pattern) {
+		foreach (self::shapes() as $pattern) {
 			$urls[] = $baseUrl . strtr($pattern['pathTemplate'], $placeholders);
 		}
 
@@ -353,7 +327,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$image    = $card?->image(objectData: $objectData);
 
 		$rich = array_merge(
-			$this->headline(card: $card, objectData: $objectData, parsed: $parsed),
+			$this->headline(card: $card, object: new PreviewedObject(parsed: $parsed, objectData: $objectData)),
 			$this->location(parsed: $parsed, selfData: $selfData),
 			[
 				'properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(
@@ -375,18 +349,18 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	/**
 	 * The id, title and description of the rich object.
 	 *
-	 * @param ReferenceCardDeclaration|null                       $card       The declaration, or null.
-	 * @param array<string, mixed>                                $objectData The serialised object.
-	 * @param array{registerId: int, schemaId: int, uuid: string} $parsed     The parsed reference.
+	 * @param ReferenceCardDeclaration|null $card   The declaration, or null.
+	 * @param PreviewedObject               $object The parsed reference and the serialised object.
 	 *
 	 * @return array{id: string, title: string, description: string}
 	 */
-	private function headline(?ReferenceCardDeclaration $card, array $objectData, array $parsed): array {
+	private function headline(?ReferenceCardDeclaration $card, PreviewedObject $object): array {
+		$objectData = $object->objectData;
 		return [
-			'id' => $parsed['uuid'],
+			'id' => $object->parsed['uuid'],
 			'title' => ($card?->title(objectData: $objectData)
 				?? (new ObjectPreviewText(l10n: $this->l10n))->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
-			'description' => $this->cardDescription(card: $card, objectData: $objectData, parsed: $parsed),
+			'description' => $this->cardDescription(card: $card, object: $object),
 		];
 	}//end headline()
 
@@ -440,15 +414,15 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * schema's name, which is what the card of an undeclared schema shows
 	 * beside its title through `schema.title` of the rich object.
 	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
-	 * @param array<string, mixed>          $parsed     The parsed reference.
+	 * @param ReferenceCardDeclaration|null $card   The declaration, or null.
+	 * @param PreviewedObject               $object The parsed reference and the rendered object.
 	 *
 	 * @return string The description.
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
+	private function cardDescription(?ReferenceCardDeclaration $card, PreviewedObject $object): string {
+		$objectData = $object->objectData;
 		$summary = (new ObjectPreviewText(l10n: $this->l10n))->summaryText(rows: ($card?->summaryRows(objectData: $objectData) ?? []));
 		if ($summary !== '') {
 			return $summary;
@@ -459,7 +433,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			return $described;
 		}
 
-		return $this->resolveSchemaName(schemaId: $parsed['schemaId']);
+		return $this->resolveSchemaName(schemaId: $object->parsed['schemaId']);
 	}//end cardDescription()
 
 	/**
@@ -671,4 +645,20 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	private function baseUrl(): string {
 		return rtrim($this->urlGenerator->getAbsoluteURL('/'), '/');
 	}//end baseUrl()
+
+	/**
+	 * The canonical object-reference URL shapes.
+	 *
+	 * @return array<int, array{name: string, pathTemplate: string, pathPattern: string}>
+	 *
+	 * @spec exclude reader of the URL shapes moved out of this class, no capability of its own
+	 */
+	private static function shapes(): array {
+		if (self::$shapes === null) {
+			$json = (string)file_get_contents(__DIR__ . '/object-url-shapes.json');
+			self::$shapes = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['shapes'];
+		}
+
+		return self::$shapes;
+	}//end shapes()
 }//end class

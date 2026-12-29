@@ -184,8 +184,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 
 		return $this->admits(
 			question: new FileRestrictionAdmitEvent(fileId: $fileId, userId: $check->userId, restriction: $restriction),
-			groups: $check->groups,
-			administrator: $check->administrator
+			check: $check
 		);
 	}//end verdictFor()
 
@@ -275,19 +274,18 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 * else only when an app's listener admits them on the same question.
 	 *
 	 * @param FileRestrictionAdmitEvent $question The file, the caller and the stored restriction.
-	 * @param list<string>              $groups        The caller's groups.
-	 * @param bool                      $administrator Nextcloud's administrator verdict for the caller.
+	 * @param FileReadCheck             $check    The read check, with the caller's groups and administrator verdict.
 	 *
 	 * @return bool True when admitted.
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
-	private function admits(FileRestrictionAdmitEvent $question, array $groups, bool $administrator): bool {
+	private function admits(FileRestrictionAdmitEvent $question, FileReadCheck $check): bool {
 		$userId = $question->getUserId();
 		$restriction = $question->getRestriction();
-		if ($administrator === true
+		if ($check->administrator === true
 			|| in_array($userId, (array)($restriction['users'] ?? []), true) === true
-			|| array_intersect($groups, (array)($restriction['groups'] ?? [])) !== []
+			|| array_intersect($check->groups, (array)($restriction['groups'] ?? [])) !== []
 		) {
 			return true;
 		}
