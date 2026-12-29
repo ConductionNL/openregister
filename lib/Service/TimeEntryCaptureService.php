@@ -110,13 +110,27 @@ class TimeEntryCaptureService {
 	 * @throws Exception 409 when the object has no task and no client.
 	 */
 	private function book(TimeCapture $capture): TimeTrackerLink {
-		$time   = $capture->time;
 		$linked = $this->links->findByObjectUuid($capture->target->objectUuid);
 
 		$taskUuid = $this->linkedTask(linked: $linked, uid: $capture->uid()) ?? $this->newTask(capture: $capture, linked: $linked);
 
 		$timeUuid = $this->insertTime(capture: $capture, taskUuid: $taskUuid);
 
+		return $this->links->insert($this->timeLink(capture: $capture, timeUuid: $timeUuid));
+	}//end book()
+
+	/**
+	 * The link of a new time entry, named after its note or else its task.
+	 *
+	 * @param TimeCapture $capture  The object, the work, the caller and the commit.
+	 * @param string      $timeUuid The time row's uuid.
+	 *
+	 * @return TimeTrackerLink The link, not yet stored.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	private function timeLink(TimeCapture $capture, string $timeUuid): TimeTrackerLink {
+		$time = $capture->time;
 		$name = $time->note;
 		if ($name === '') {
 			$name = $time->taskName;
@@ -128,8 +142,8 @@ class TimeEntryCaptureService {
 		$link->setDuration($time->durationMinutes);
 		$link->setStartedAt(new DateTime('@' . $time->start->getTimestamp()));
 
-		return $this->links->insert($link);
-	}//end book()
+		return $link;
+	}//end timeLink()
 
 	/**
 	 * The TimeManager time row of one capture, booked on the given task.
@@ -189,24 +203,35 @@ class TimeEntryCaptureService {
 	 * @throws Exception 409 when no client the caller owns is linked to the object.
 	 */
 	private function newTask(TimeCapture $capture, array $linked): string {
-		$taskName   = $capture->time->taskName;
 		$clientUuid = $this->linkedClient(linked: $linked, uid: $capture->uid())
 			?? throw new Exception('Link a TimeManager client or task to this object before booking time on it', 409);
 
-		$projectUuid = $this->projectFor(capture: $capture, clientUuid: $clientUuid);
+		$taskUuid = $this->insertTask(capture: $capture, projectUuid: $this->projectFor(capture: $capture, clientUuid: $clientUuid));
 
-		$taskUuid = $this->rows->insert(
-			table: TimeManagerRows::TASKS,
-			values: ['name' => $taskName, 'project_uuid' => $projectUuid, 'billable' => true],
-			owner: $capture->owner
-		);
-
-		$link = $capture->newLink(type: 'task', name: $taskName);
+		$link = $capture->newLink(type: 'task', name: $capture->time->taskName);
 		$link->setTaskId($taskUuid);
 		$this->links->insert($link);
 
 		return $taskUuid;
 	}//end newTask()
+
+	/**
+	 * The TimeManager task row named after the capture's task name, under the given project.
+	 *
+	 * @param TimeCapture $capture     The work with the task name, the caller and the commit.
+	 * @param string      $projectUuid The project the task goes under.
+	 *
+	 * @return string The task's uuid.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	private function insertTask(TimeCapture $capture, string $projectUuid): string {
+		return $this->rows->insert(
+			table: TimeManagerRows::TASKS,
+			values: ['name' => $capture->time->taskName, 'project_uuid' => $projectUuid, 'billable' => true],
+			owner: $capture->owner
+		);
+	}//end insertTask()
 
 	/**
 	 * The caller's project of the capture's project name under the client, created when it is not there yet.

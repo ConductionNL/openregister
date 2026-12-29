@@ -58,6 +58,7 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectAssertionInterface;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryServiceInterface;
 use OCA\OpenRegister\Service\Portal\PortalTaskServiceInterface;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -158,6 +159,7 @@ class PortalTaskController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function index(int $limit = 25, int $offset = 0): JSONResponse {
 		return $this->asSubject(
@@ -178,6 +180,7 @@ class PortalTaskController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function show(string $uuid): JSONResponse {
 		return $this->asSubject(
@@ -384,13 +387,15 @@ class PortalTaskController extends Controller {
 	 */
 	private function completeAs(PortalSubject $subject, array $completion): JSONResponse {
 		$task = $this->portal->complete(
-			subject: $subject,
-			uuid: $completion['uuid'],
-			completion: new PortalCompletion(
-				answers: $this->answers(),
-				comment: $completion['comment'],
-				files: $this->uploads(),
-				outcome: $completion['outcome']
+			command: new TaskCompletionCommand(
+				subject: $subject,
+				uuid: $completion['uuid'],
+				completion: new PortalCompletion(
+					answers: $this->answers(),
+					comment: $completion['comment'],
+					files: $this->uploads(),
+					outcome: $completion['outcome']
+				)
 			)
 		);
 
