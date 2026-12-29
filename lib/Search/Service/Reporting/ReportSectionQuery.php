@@ -228,15 +228,17 @@ class ReportSectionQuery {
 	 *
 	 * @throws InvalidArgumentException When the section groups by a relation path and no relation reader is wired.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::split() is a pure parse of the field name.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function groupedBy(ReportSectionSource $source, array $call): array {
 		$groupBy = (string)$call['section']['groupBy'];
-		if (ReportRelationGroups::groupsBy(groupBy: $groupBy) === true) {
+		if (ReportRelationPaths::split(field: $groupBy) !== null) {
 			$related = ($this->related ?? new ReportRelatedReaders());
-			return $related->groups()->groups(source: $source, call: ['section' => $call['section'], 'filter' => $call['filter']]);
+			if ($related->groups()->handles(source: $source, groupBy: $groupBy) === true) {
+				return $related->groups()->groups(source: $source, call: ['section' => $call['section'], 'filter' => $call['filter']]);
+			}
 		}
 
 		$query = $this->query(metric: $call['metric'], field: $call['field'], filter: $call['filter'], groupBy: ['field' => $groupBy]);

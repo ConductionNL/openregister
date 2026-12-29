@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
@@ -57,7 +58,11 @@ class ReportRelationGroups {
 	/**
 	 * Whether a section's `groupBy` is a relation path this class counts.
 	 *
+	 * A dotted field is a relation path only when its first segment is a relation property of the
+	 * source schema (it carries a `$ref`). A dotted field on a nested object property is not.
+	 *
 	 * @param string $groupBy The field the section groups by.
+	 * @param Schema $schema  The source schema of the section.
 	 *
 	 * @return bool
 	 *
@@ -65,9 +70,37 @@ class ReportRelationGroups {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function groupsBy(string $groupBy): bool {
-		return ReportRelationPaths::split(field: $groupBy) !== null;
+	public static function groupsBy(string $groupBy, Schema $schema): bool {
+		$path = ReportRelationPaths::split(field: $groupBy);
+		if ($path === null) {
+			return false;
+		}
+
+		$definition = ($schema->getProperties()[$path['relation']] ?? null);
+		if (is_array($definition) === false) {
+			return false;
+		}
+
+		$ref = ($definition['$ref'] ?? null);
+
+		return is_string($ref) === true && trim($ref) !== '';
 	}//end groupsBy()
+
+	/**
+	 * Whether a section's `groupBy` is a relation path of the schema its source names.
+	 *
+	 * @param ReportSectionSource $source  Where the section counts.
+	 * @param string              $groupBy The field the section groups by.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function handles(ReportSectionSource $source, string $groupBy): bool {
+		[, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+
+		return self::groupsBy(groupBy: $groupBy, schema: $schema);
+	}//end handles()
 
 	/**
 	 * The count per value of the section's relation path, as `[{key, value}]`, keys sorted, `unknown` last.
