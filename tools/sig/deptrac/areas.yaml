@@ -4236,8 +4236,6 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Scheduling/ScheduleFlowSync[.]php$'
         - type: directory
-          value: 'lib/AppHost/Scheduling/ScheduleRefusalReportInterface[.]php$'
-        - type: directory
           value: 'lib/AppHost/Scheduling/ScheduleRefusals[.]php$'
         - type: directory
           value: 'lib/AppHost/Scheduling/ScheduleRelease[.]php$'

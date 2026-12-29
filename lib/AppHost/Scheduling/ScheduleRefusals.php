@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\AppHost\Scheduling;
 use OCA\OpenRegister\Exception\DatabaseErrorChain;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalReportInterface;
 
 /**
  * Logs a refused schedule and keeps it for the publish response.

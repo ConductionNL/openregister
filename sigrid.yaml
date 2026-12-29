@@ -2135,7 +2135,6 @@ components:
       - ".*/lib/AppHost/Scheduling/ScheduleFlowStore[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleFlowStoreInterface[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleFlowSync[.]php"
-      - ".*/lib/AppHost/Scheduling/ScheduleRefusalReportInterface[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleRefusals[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleRelease[.]php"
       - ".*/lib/AppHost/Scheduling/ScheduleReleaseReader[.]php"

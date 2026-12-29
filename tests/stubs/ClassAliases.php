@@ -21,6 +21,11 @@
 
 declare(strict_types=1);
 
+namespace OCA\OpenRegister\AppHost\Scheduling {
+	interface ScheduleRefusalReportInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalReportInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Db {
 	interface EntityRelationMapperInterface extends \OCA\OpenRegister\Files\Db\EntityRelationMapperInterface {
 	}

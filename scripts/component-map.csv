@@ -5635,7 +5635,7 @@ AppHost/Scheduling/ScheduleFlowStore.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowStoreInterface.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowSync.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ApplicationRegister.php,,AppHost,,,,,Processes
-AppHost/Scheduling/ScheduleRefusalReportInterface.php,,AppHost,,,,,Processes
+Kernel/Contracts/Processes/ScheduleRefusalReportInterface.php,,Kernel,,,,,Processes
 AppHost/Scheduling/ScheduleRefusals.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleRelease.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleReleaseReader.php,,AppHost,,,,,Processes
