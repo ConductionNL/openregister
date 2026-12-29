@@ -20,16 +20,21 @@ every platform report onto the engine; this change does it for the quality stati
   The stats route reads the thresholds from the schema's `x-openregister-quality` annotation
   (falling back to 0.8 and 0.5, as `QualityScorer::status()` does) and passes them in, so the
   buckets keep honouring each schema's own thresholds.
-- Three small engine additions the template needs, each usable by any template:
+- Two small engine additions the template needs, each usable by any template:
   1. A field `@self.<column>.<key>` reads one key inside a metadata column. The on-save listener
      writes the score to `@self.quality.score`; a template must be able to read it there.
-     A field may name a fallback with `coalesce: ["@self.quality.score", "qualityScore"]`,
-     so a schema that still declares a `qualityScore` property is read as today.
-  2. A `{"$param": "<name>"}` value is bound inside a `classify` rule's condition, as it already
-     is in data source and section filters.
-  3. A `histogram` section may set `edges: "lower"`, which makes every bucket `[min, max)` and the
-     last one closed, instead of the default inclusive upper bounds. That keeps the old
-     histogram's bucket edges exactly (a score of exactly 0.1 counts in the second bucket).
+     A section's `field` may also be a list, `["@self.quality.score", "qualityScore"]`, and then
+     the first field with a value counts, so a schema that still declares a `qualityScore`
+     property and has objects scored before the envelope existed is read as today.
+  2. A condition operand `$<name>` reads a declared template parameter. A classify rule's
+     condition is text, and a value must never be spliced into text, so the parameter is not
+     bound as a `{"$param": ...}` filter marker: `ReportParameters::bind()` hands the typed
+     values to the section, and `ReportCondition` resolves `$goodThreshold` from them when it
+     compares. An undeclared `$name` is refused before anything is read.
+- The histogram needs no engine change: the engine's buckets already hold their lower bound and
+  not their upper bound (`under 0.1`, `0.1 to under 0.2`, ..., `0.9+`), which are the old
+  `[min, max)` buckets with the last one closed, because a score is never above 1. The route
+  maps each engine bucket back to `{min, max, count}`.
 - `GET /api/objects/quality/{register}/{schema}/stats` keeps its URL and response shape
   (`average`, `total`, `buckets`, `histogram`) and answers from the engine's json render of the
   template; a `format` query parameter returns the engine's other writers. The data quality page
@@ -54,7 +59,7 @@ section, as today.
 
 - `lib/Settings/report_templates_register.json`: the new template.
 - `lib/Search/Service/Reporting/ReportRowFields.php`, `ReportParameters.php`,
-  `ReportClassifier.php`, `ReportDistribution.php`: the three engine additions, with tests.
+  `ReportCondition.php`, `ReportClassifier.php`: the two engine additions, with tests.
 - `lib/Controller/QualityController.php`: `stats()` renders the template.
 - `lib/Service/Quality/QualityStatisticsService.php`, `QualityStatisticsRun.php`,
   `lib/Kernel/Contracts/Core/QualityStatisticsServiceInterface.php`: the statistics half removed.
