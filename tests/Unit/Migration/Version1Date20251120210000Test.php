@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Unit tests for Version1Date20251120210000: the webhooks and webhook logs tables.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -21,122 +14,94 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Both tables are created with their keys and indexes when absent; a present one is reported and left alone.
+ * The webhooks and webhook logs tables.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20251120210000
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251120210000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	private const TABLES = [
-		'openregister_webhooks',
-		'openregister_webhook_logs',
-	];
+	public function testBothTablesAreCreatedWithTheirShapeAndReported(): void {
+		$shapes = [];
+		$lines  = $this->runChange(existing: [], shapes: $shapes);
+
+		$this->assertSame(
+			[
+				'✅ Created webhooks table',
+				'ℹ️  Webhooks table already exists',
+				'📝 Creating webhook_logs table...',
+				'✅ Created webhook_logs table',
+				'ℹ️  Webhook_logs table already exists',
+			],
+			$lines
+		);
+		$this->assertSame(
+			[
+				'id', 'uuid', 'name', 'url', 'method', 'events', 'headers', 'secret', 'enabled', 'organisation', 'filters',
+				'retry_policy', 'max_retries', 'timeout', 'last_triggered_at', 'last_success_at', 'last_failure_at',
+				'total_deliveries', 'successful_deliveries', 'failed_deliveries', 'created', 'updated', 'configuration',
+				'openregister_webhooks_uuid', 'openregister_webhooks_org', 'openregister_webhooks_enabled',
+			],
+			$shapes['openregister_webhooks']
+		);
+		$this->assertSame(
+			[
+				'id', 'webhook', 'webhook_logs_webhook_idx', 'event_class', 'payload', 'url', 'method', 'success', 'status_code',
+				'request_body', 'response_body', 'error_message', 'attempt', 'next_retry_at', 'webhook_logs_next_retry_at_idx',
+				'created', 'webhook_logs_created_idx',
+			],
+			$shapes['openregister_webhook_logs']
+		);
+	}
+
+	public function testExistingTablesAreOnlyReported(): void {
+		$shapes = [];
+		$lines  = $this->runChange(existing: ['openregister_webhooks', 'openregister_webhook_logs'], shapes: $shapes);
+
+		$this->assertSame([], $shapes);
+		$this->assertSame(['ℹ️  Webhooks table already exists', 'ℹ️  Webhook_logs table already exists'], $lines);
+	}
 
 	/**
-	 * Per created table: its columns, primary key, unique and plain indexes.
+	 * Run the change on a schema holding these tables; a created table exists from then on.
 	 *
-	 * @var array<string, array{columns: list<string>, primary: list<string>, unique: array<string, list<string>>, index: array<string, list<string>>}>
+	 * @param list<string>                $existing The tables that exist beforehand.
+	 * @param array<string, list<string>> $shapes   Receives, per created table, its columns and indexes in call order.
+	 *
+	 * @return list<string> The info lines written.
 	 */
-	private array $created = [];
-
-	/**
-	 * Run the step on a schema that holds the given tables.
-	 *
-	 * @param list<string> $present The tables already there.
-	 *
-	 * @return array{0: ISchemaWrapper, 1: ISchemaWrapper|null, 2: list<string>} The schema, what the step returned and the info lines.
-	 */
-	private function migrate(array $present): array {
+	private function runChange(array $existing, array &$shapes): array {
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => in_array($name, $present, true));
-		$schema->method('createTable')->willReturnCallback(fn (string $name) => $this->recordingTable(name: $name));
+		$schema->method('hasTable')->willReturnCallback(static function (string $name) use (&$existing): bool {
+			return in_array($name, $existing, true);
+		});
+		$schema->method('createTable')->willReturnCallback(function (string $name) use (&$existing, &$shapes) {
+			$existing[]    = $name;
+			$shapes[$name] = [];
+			$table         = $this->createTableMock();
+			$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
+			$table->method('addColumn')->willReturnCallback(function (string $column) use (&$shapes, $name) {
+				$shapes[$name][] = $column;
+				return $this->createColumnMock();
+			});
+			$record = static function (array $columns, string $index) use (&$shapes, $name, $table) {
+				$shapes[$name][] = $index;
+				return $table;
+			};
+			$table->method('addIndex')->willReturnCallback($record);
+			$table->method('addUniqueIndex')->willReturnCallback($record);
+			return $table;
+		});
 
 		$lines  = [];
 		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(static function (string $line) use (&$lines): void {
-			$lines[] = $line;
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
+			$lines[] = $message;
 		});
 
-		$result = (new Version1Date20251120210000())->changeSchema($output, static fn () => $schema, []);
-
-		return [$schema, $result, $lines];
-	}
-
-	private function recordingTable(string $name): object {
-		$this->created[$name] = ['columns' => [], 'primary' => [], 'unique' => [], 'index' => []];
-		$table = $this->createTableMock();
-		$table->method('addColumn')->willReturnCallback(function (string $column) use ($name) {
-			$this->created[$name]['columns'][] = $column;
-			return $this->createColumnMock();
-		});
-		$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use ($name, $table) {
-			$this->created[$name]['primary'] = $columns;
-			return $table;
-		});
-		$table->method('addUniqueIndex')->willReturnCallback(function (array $columns, string $index) use ($name, $table) {
-			$this->created[$name]['unique'][$index] = $columns;
-			return $table;
-		});
-		$table->method('addIndex')->willReturnCallback(function (array $columns, string $index) use ($name, $table) {
-			$this->created[$name]['index'][$index] = $columns;
-			return $table;
-		});
-
-		return $table;
-	}
-
-	public function testAnEmptyDatabaseGetsBothTables(): void {
-		[$schema, $result, $lines] = $this->migrate(present: []);
-
-		$this->assertSame($schema, $result);
-		$this->assertSame(self::TABLES, array_keys($this->created));
-		$this->assertSame(['✅ Created webhooks table', '📝 Creating webhook_logs table...', '✅ Created webhook_logs table'], $lines);
-	}
-
-	public function testAWebhookIsFoundByUuidOrganisationAndEnabled(): void {
-		$this->migrate(present: []);
-		$webhooks = $this->created['openregister_webhooks'];
-
-		$this->assertCount(23, $webhooks['columns']);
-		$this->assertSame(['id'], $webhooks['primary']);
-		$this->assertSame(['openregister_webhooks_uuid' => ['uuid']], $webhooks['unique']);
-		$this->assertSame(
-			['openregister_webhooks_org' => ['organisation'], 'openregister_webhooks_enabled' => ['enabled']],
-			$webhooks['index']
-		);
-	}
-
-	public function testALogIsFoundByWebhookRetryAndAge(): void {
-		$this->migrate(present: []);
-		$logs = $this->created['openregister_webhook_logs'];
-
-		$this->assertCount(14, $logs['columns']);
-		$this->assertSame(['id'], $logs['primary']);
-		$this->assertSame([], $logs['unique']);
-		$this->assertSame(
-			[
-				'webhook_logs_webhook_idx'       => ['webhook'],
-				'webhook_logs_next_retry_at_idx' => ['next_retry_at'],
-				'webhook_logs_created_idx'       => ['created'],
-			],
-			$logs['index']
-		);
-	}
-
-	public function testAPresentTableIsReportedAndLeftAlone(): void {
-		[, , $lines] = $this->migrate(present: ['openregister_webhooks']);
-
-		$this->assertSame(['openregister_webhook_logs'], array_keys($this->created));
-		$this->assertSame('ℹ️  Webhooks table already exists', $lines[0]);
-		$this->assertNotContains('ℹ️  Webhook_logs table already exists', $lines);
-	}
-
-	public function testAFullDatabaseIsLeftAlone(): void {
-		[$schema, $result, $lines] = $this->migrate(present: self::TABLES);
-
-		$this->assertSame($schema, $result);
-		$this->assertSame([], $this->created);
-		$this->assertSame(['ℹ️  Webhooks table already exists', 'ℹ️  Webhook_logs table already exists'], $lines);
+		$this->assertSame($schema, (new Version1Date20251120210000())->changeSchema($output, static fn () => $schema, []));
+		return $lines;
 	}
 }

@@ -105,8 +105,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 
 		$resultFormatter = new ObjectSearchResultFormatter(
-			$this->urlGenerator,
-			$this->deepLinkRegistry,
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()),
 			$formatter
 		);
 
@@ -126,7 +125,7 @@ class ObjectsProviderTest extends TestCase {
 			$this->createMock(\OCA\OpenRegister\Db\SchemaCatalogInterface::class),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput(
 				$this->l10n,
-				new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)),
+				new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)),
 				$this->logger
 			)
 		);
@@ -1198,7 +1197,7 @@ class ObjectsProviderTest extends TestCase {
 		$provider = fn (?SearchResultDeclarations $with): ObjectsProvider => new ObjectsProvider(
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $with), $this->logger, $with)
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview, $with), $this->logger, $with)
 		);
 
 		$user = $this->createMock(IUser::class);
@@ -1274,7 +1273,7 @@ class ObjectsProviderTest extends TestCase {
 		$provider = new ObjectsProvider(
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $declarations), $this->logger, $declarations)
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview, $declarations), $this->logger, $declarations)
 		);
 
 		$this->assertSame(

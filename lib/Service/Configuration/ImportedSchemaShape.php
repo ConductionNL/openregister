@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\Oas\OasRequestValidator;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
@@ -65,11 +65,11 @@ final class ImportedSchemaShape
 	/**
 	 * Constructor.
 	 *
-	 * @param OasRequestValidator|null $validator The shape validator; null stands the shape check down.
+	 * @param OasRequestValidatorInterface|null $validator The shape validator; null stands the shape check down.
 	 * @param LoggerInterface          $logger    The logger.
 	 */
 	public function __construct(
-		private readonly ?OasRequestValidator $validator,
+		private readonly ?OasRequestValidatorInterface $validator,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

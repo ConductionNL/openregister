@@ -162,14 +162,16 @@ class ReferencedCalculationRefresherTest extends TestCase {
 			}
 		);
 
+		$types     = new \OCA\OpenRegister\Service\Object\SchemaTypeConverter();
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($service);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($id === \OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface::class ? $types : $service)
+		);
 
 		return new ReferencedCalculationRefresher(
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $rows),
 			$container,
-			new NullLogger(),
-			types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
+			new NullLogger()
 		);
 	}//end refresher()
 

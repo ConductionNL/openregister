@@ -1,0 +1,93 @@
+{
+    "nc-user": {
+        "id": {
+            "type": "string",
+            "title": "User ID",
+            "description": "The Nextcloud user id (uid)."
+        },
+        "displayName": {
+            "type": "string",
+            "title": "Display name",
+            "description": "The user display name."
+        },
+        "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "The user email address."
+        }
+    },
+    "nc-group": {
+        "id": {
+            "type": "string",
+            "title": "Group ID",
+            "description": "The Nextcloud group id (gid)."
+        },
+        "displayName": {
+            "type": "string",
+            "title": "Display name",
+            "description": "The group display name."
+        }
+    },
+    "nc-organisation": {
+        "id": {
+            "type": "string",
+            "title": "Organisation ID",
+            "description": "The organisation uuid."
+        },
+        "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The organisation name."
+        },
+        "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "A description of the organisation."
+        },
+        "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "A short summary."
+        },
+        "oin": {
+            "type": "string",
+            "title": "OIN",
+            "description": "Organisatie-identificatienummer."
+        },
+        "tooi": {
+            "type": "string",
+            "title": "TOOI",
+            "description": "TOOI register identifier."
+        },
+        "rsin": {
+            "type": "string",
+            "title": "RSIN",
+            "description": "Rechtspersonen en Samenwerkingsverbanden Informatienummer."
+        },
+        "kvk": {
+            "type": "string",
+            "title": "KVK",
+            "description": "Chamber of Commerce number."
+        },
+        "pki": {
+            "type": "string",
+            "title": "PKI",
+            "description": "PKIoverheid certificate identifier."
+        },
+        "image": {
+            "type": "string",
+            "title": "Image",
+            "description": "A logo or image URL."
+        },
+        "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "What kind of organisation this row describes."
+        },
+        "registrationStatus": {
+            "type": "string",
+            "title": "Registration status",
+            "description": "Registration lifecycle state."
+        }
+    }
+}

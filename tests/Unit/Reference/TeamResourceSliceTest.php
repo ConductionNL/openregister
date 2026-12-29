@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Reference;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Reference\TeamResourceFound;
+use OCA\OpenRegister\Reference\TeamResourcePosition;
 use OCA\OpenRegister\Reference\TeamResourceQuery;
 use OCA\OpenRegister\Reference\TeamResourceSlice;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Reference\TeamResourceSlice::class)]
 #[CoversClass(\OCA\OpenRegister\Reference\TeamResourceQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Reference\TeamResourcePosition::class)]
+#[CoversClass(\OCA\OpenRegister\Reference\TeamResourceFound::class)]
 final class TeamResourceSliceTest extends TestCase {
 
 	/**
@@ -42,7 +46,7 @@ final class TeamResourceSliceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsLeftInTheSchemaContinueThere(): void {
-		$slice = new TeamResourceSlice(schemaId: 3, rows: [[], []], reached: 2, total: 5);
+		$slice = $this->slice(schemaId: 3, offset: 0, rows: [[], []], total: 5);
 
 		$this->assertSame('3:2', $slice->nextCursor(nextSchemaId: 9));
 		$this->assertSame('3:2', $slice->nextCursor(nextSchemaId: null));
@@ -54,7 +58,7 @@ final class TeamResourceSliceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExhaustedSchemaPointsToTheNextSchema(): void {
-		$slice = new TeamResourceSlice(schemaId: 3, rows: [[]], reached: 5, total: 5);
+		$slice = $this->slice(schemaId: 3, offset: 4, rows: [[]], total: 5);
 
 		$this->assertSame('9:0', $slice->nextCursor(nextSchemaId: 9));
 	}//end testAnExhaustedSchemaPointsToTheNextSchema()
@@ -65,7 +69,7 @@ final class TeamResourceSliceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLastExhaustedSchemaEndsTheListing(): void {
-		$slice = new TeamResourceSlice(schemaId: 9, rows: [], reached: 0, total: 0);
+		$slice = $this->slice(schemaId: 9, offset: 0, rows: [], total: 0);
 
 		$this->assertNull($slice->nextCursor(nextSchemaId: null));
 	}//end testTheLastExhaustedSchemaEndsTheListing()
@@ -88,4 +92,35 @@ final class TeamResourceSliceTest extends TestCase {
 			$query->toSearchQuery(limit: 10, offset: 20)
 		);
 	}//end testTheQueryNamesSchemaTeamAndWindow()
+	/**
+	 * The slice keeps the schema, rows and total, and ends where the start offset plus its rows reach.
+	 *
+	 * @return void
+	 */
+	public function testTheSliceEndsAfterItsRows(): void {
+		$slice = $this->slice(schemaId: 7, offset: 20, rows: [['a'], ['b'], ['c']], total: 40);
+
+		$this->assertSame(7, $slice->schemaId);
+		$this->assertSame([['a'], ['b'], ['c']], $slice->rows);
+		$this->assertSame(23, $slice->reached);
+		$this->assertSame(40, $slice->total);
+		$this->assertSame('7:23', $slice->nextCursor(nextSchemaId: 8));
+	}//end testTheSliceEndsAfterItsRows()
+
+	/**
+	 * A slice of one schema's search, started at an offset.
+	 *
+	 * @param int         $schemaId The schema searched.
+	 * @param int         $offset   Where the search started.
+	 * @param list<mixed> $rows     The rows returned.
+	 * @param int         $total    The schema's total for the team.
+	 *
+	 * @return TeamResourceSlice The slice.
+	 */
+	private function slice(int $schemaId, int $offset, array $rows, int $total): TeamResourceSlice {
+		return new TeamResourceSlice(
+			start: new TeamResourcePosition(schemaId: $schemaId, offset: $offset),
+			found: new TeamResourceFound(rows: $rows, total: $total)
+		);
+	}//end slice()
 }//end class

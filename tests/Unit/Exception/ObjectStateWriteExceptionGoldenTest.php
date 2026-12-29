@@ -134,4 +134,34 @@ class ObjectStateWriteExceptionGoldenTest extends TestCase {
 		$this->assertNull($refusal->getState());
 		$this->assertNull($refusal->getActor());
 	}//end testThePlainConstructorKeepsItsDefaults()
+
+	/**
+	 * The templates the exception publishes are the sentences its refusals fill in.
+	 *
+	 * The error-message middleware lists these constants for translation, so
+	 * each must match the message a refusal actually carries.
+	 *
+	 * @return void
+	 */
+	public function testThePublishedTemplatesAreTheRefusalSentences(): void {
+		$object = new ObjectEntity();
+		$object->setArchived(['by' => 'anna', 'at' => '2026-01-02']);
+		$object->setFrozen(['by' => 'bob', 'at' => '2026-02-03', 'state' => 'closed']);
+
+		$this->assertSame(
+			sprintf(ObjectStateWriteException::ARCHIVED_TEMPLATE, 'anna', '2026-01-02'),
+			ObjectStateWriteException::archived($object)->getMessage()
+		);
+		$this->assertSame(
+			sprintf(ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE, 'bob', '2026-02-03', 'closed'),
+			ObjectStateWriteException::frozen($object)->getMessage()
+		);
+
+		$plain = new ObjectEntity();
+		$plain->setFrozen(['by' => 'bob', 'at' => '2026-02-03']);
+		$this->assertSame(
+			sprintf(ObjectStateWriteException::FROZEN_TEMPLATE, 'bob', '2026-02-03'),
+			ObjectStateWriteException::frozen($plain)->getMessage()
+		);
+	}//end testThePublishedTemplatesAreTheRefusalSentences()
 }//end class

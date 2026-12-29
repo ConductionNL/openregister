@@ -84,6 +84,7 @@ use ReflectionMethod;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 final class NearDuplicatesContractTest extends TestCase {
 
 	public function testTheRouteIsFixed(): void {
@@ -171,11 +172,10 @@ final class NearDuplicatesContractTest extends TestCase {
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates, new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger()),
-				new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))
+				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}//end controller()

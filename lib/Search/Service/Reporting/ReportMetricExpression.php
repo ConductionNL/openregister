@@ -14,6 +14,7 @@
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *             | SUMPRODUCT "(" field "," field ")"
  *             | SUMEXPR "(" object-expression ")"
+ *             | (MEDIAN | P<n>) "(" field | DATEDIFF(...) ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
@@ -27,7 +28,11 @@
  * `DATEDIFF(@self.updated, @self.created, 'days')` is the average, over the
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
- * time. An object missing either date does not count.
+ * time. An object missing either date does not count. `TODAY` as a date
+ * field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
+ *
+ * `MEDIAN(x)` and `P90(x)` (any `P1` to `P99`) are percentiles of a numeric
+ * field or of a DATEDIFF over the source's objects, interpolated linearly.
  *
  * `SUMPRODUCT(position, impressions)` is the sum, over the source's objects,
  * of the first field times the second. Divided by `SUM(impressions)` it is the
@@ -96,6 +101,11 @@ final class ReportMetricExpression {
 	public const SUMEXPR = 'sumexpr';
 
 	/**
+	 * The metric name of a MEDIAN or P<n> call; its rank is the fifth argument of the aggregator.
+	 */
+	public const PERCENTILE = 'percentile';
+
+	/**
 	 * The metric name of a WITHIN call: the size of a named section's key set.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
@@ -160,10 +170,11 @@ final class ReportMetricExpression {
 	/**
 	 * The value, with every aggregation answered by `$aggregate`.
 	 *
-	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
+	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates, ?int $rank): int|float|null`,
 	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
-	 *                            DATEDIFF, `{factors: [field, field]}` for SUMPRODUCT,
-	 *                            `{expression: ReportObjectExpression}` for SUMEXPR and empty otherwise.
+	 *                            DATEDIFF (and a percentile of one), `{factors: [field, field]}` for SUMPRODUCT,
+	 *                            `{expression: ReportObjectExpression}` for SUMEXPR and empty otherwise; `$rank` is a
+	 *                            percentile's rank.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
@@ -298,14 +309,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When none of those follows.
 	 */
 	private function parseFactor(): array {
-		if ($this->accept(operator: '(') === true) {
-			$node = $this->parseExpression();
-			$this->expect(operator: ')');
+		$node = $this->parsePrefixed();
+		if ($node !== null) {
 			return $node;
-		}
-
-		if ($this->accept(operator: '-') === true) {
-			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
 		}
 
 		$number = $this->acceptKind(kinds: ['number']);
@@ -317,6 +323,27 @@ final class ReportMetricExpression {
 
 		return $this->parseCall(name: $name);
 	}//end parseFactor()
+
+	/**
+	 * Parse a bracketed expression or a negation, or null when neither follows.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws InvalidArgumentException When the bracketed expression does not parse.
+	 */
+	private function parsePrefixed(): ?array {
+		if ($this->accept(operator: '(') === true) {
+			$node = $this->parseExpression();
+			$this->expect(operator: ')');
+			return $node;
+		}
+
+		if ($this->accept(operator: '-') === true) {
+			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
+		}
+
+		return null;
+	}//end parsePrefixed()
 
 	/**
 	 * Parse the arguments of an aggregate call.
@@ -332,7 +359,7 @@ final class ReportMetricExpression {
 	}//end parseCall()
 
 	/**
-	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN or GROUPS.
+	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN, GROUPS, MEDIAN or P<n>.
 	 *
 	 * @param string $name The function name.
 	 *
@@ -346,7 +373,7 @@ final class ReportMetricExpression {
 			'SUMPRODUCT' => $this->parseSumProduct(),
 			'SUMEXPR' => $this->parseSumExpression(),
 			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
-			default => null,
+			default => $this->parsePercentile(name: $name),
 		};
 	}//end parseNamedCall()
 
@@ -384,7 +411,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, MEDIAN, P<n>, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -515,6 +542,33 @@ final class ReportMetricExpression {
 
 		return $unit;
 	}//end parseDateDiffUnit()
+
+	/**
+	 * The argument of MEDIAN or P<n>: a field, or a DATEDIFF; null for any other name.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>|null Null when the name is not MEDIAN or P<n>.
+	 *
+	 * @throws InvalidArgumentException When neither follows.
+	 */
+	private function parsePercentile(string $name): ?array {
+		$rank = (new ReportDistribution())->rankOf(name: $name);
+		if ($rank === null) {
+			return null;
+		}
+
+		$this->expect(operator: '(');
+		$argument = $this->take(kinds: ['name'], message: 'A percentile needs a field or a DATEDIFF');
+		$node = ['metric' => self::PERCENTILE, 'field' => $argument, 'filter' => [], 'dates' => [], 'rank' => $rank];
+		if (strtoupper($argument) === 'DATEDIFF') {
+			$node = ['field' => null, 'dates' => $this->parseDateDiff()['dates']] + $node;
+		}
+
+		$this->expect(operator: ')');
+
+		return $node;
+	}//end parsePercentile()
 
 	/**
 	 * Parse the `= 'value'` or `!= 'value'` of a COUNT condition and its closing bracket.

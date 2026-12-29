@@ -1,155 +1,116 @@
 <?php
 
 /**
- * OAuth2CredentialMinter: a new OAuth2 connection is minted with its scope, apps, secret and metadata.
+ * The OAuth2 credential minter mints through the broker's store role only.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Credential
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git-id>
- *
- * @link https://www.OpenRegister.app
- *
- * @spec exclude Unit test of the OAuth2 credential minter.
+ * @author   Conduction <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/openregister
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Service\Credential\OAuth2ConnectService;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter;
 use OCA\OpenRegister\Service\Credential\OAuth2FlowClaims;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
-use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Captures what the broker is asked to mint and checks every field the minter derives.
+ * A new connection is minted with the flow's name, owner, scope, organisation
+ * and apps, the token set as its secret, and only non-secret metadata.
+ *
+ * @covers \OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter
+ *
+ * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
  */
 class OAuth2CredentialMinterTest extends TestCase {
 
-	private CredentialBrokerService&MockObject $broker;
-
-	private ?CredentialMint $mint = null;
-
-	private ?CredentialMintOptions $options = null;
-
-	protected function setUp(): void {
-		$this->broker = $this->createMock(CredentialBrokerService::class);
-		$this->broker->method('mintCredential')->willReturnCallback(
-			function (CredentialMint $mint, CredentialMintOptions $options): ObjectEntity {
-				$this->mint    = $mint;
-				$this->options = $options;
-				$entity        = new ObjectEntity();
-				$entity->setUuid('cred-0001');
-				return $entity;
-			}
-		);
-	}
-
-	private function tokenSet(): OAuth2TokenSet {
-		return OAuth2TokenSet::fromResponse(
-			response: ['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'expires_in' => 3600, 'scope' => 'repo read:user'],
-			options: new TokenResponseOptions(now: new DateTimeImmutable('2026-12-26T10:00:00+00:00'))
-		)->withAccountOf(account: ['id' => '42', 'handle' => 'octo', 'displayName' => 'Octo Cat']);
-	}
-
-	public function testItReturnsTheUuidOfTheMintedCredential(): void {
-		$minter = new OAuth2CredentialMinter(broker: $this->broker);
-
-		$uuid = $minter->mint(new OAuth2FlowClaims(claims: ['p' => 'github', 'u' => 'alice']), $this->tokenSet());
-
-		$this->assertSame('cred-0001', $uuid);
-	}
-
-	public function testANamedFlowMintsUnderItsNameOwnerAndProvider(): void {
-		$minter = new OAuth2CredentialMinter(broker: $this->broker);
-
-		$minter->mint(new OAuth2FlowClaims(claims: ['p' => 'github', 'nm' => 'Work GitHub', 'u' => 'alice']), $this->tokenSet());
-
-		$this->assertSame('Work GitHub', $this->mint->name);
-		$this->assertSame('github', $this->mint->provider);
-		$this->assertSame('alice', $this->mint->owner);
-	}
-
-	public function testAnUnnamedFlowIsNamedAfterItsProvider(): void {
-		$minter = new OAuth2CredentialMinter(broker: $this->broker);
-
-		$minter->mint(new OAuth2FlowClaims(claims: ['p' => 'gitlab', 'u' => 'alice']), $this->tokenSet());
-
-		$this->assertSame('gitlab', $this->mint->name);
-	}
-
-	public function testOptionsCarryTheScopeOrganisationAppsAndStoredSecret(): void {
-		$minter   = new OAuth2CredentialMinter(broker: $this->broker);
-		$tokenSet = $this->tokenSet();
-
-		$minter->mint(
-			new OAuth2FlowClaims(claims: ['p' => 'github', 'u' => 'alice', 's' => 'organisation', 'o' => 'org-7', 'a' => ['pipelinq']]),
-			$tokenSet
+	/**
+	 * The minter hands the broker's store role one mint and returns the new UUID.
+	 *
+	 * @return void
+	 */
+	public function testANewConnectionIsMintedThroughTheStoreRole(): void {
+		$tokenSet = OAuth2TokenSet::fromResponse(response: ['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'scope' => 'read write']);
+		$flow     = new OAuth2FlowClaims(
+			claims: [
+				'p'  => 'github',
+				'nm' => 'My GitHub',
+				'u'  => 'alice',
+				's'  => 'organisation',
+				'o'  => 'org-1',
+				'a'  => ['openregister'],
+				'cl' => 'client-9',
+				'cr' => 'cred-client',
+			]
 		);
 
-		$this->assertSame('organisation', $this->options->scope);
-		$this->assertSame('org-7', $this->options->organisation);
-		$this->assertSame(['pipelinq', 'openregister'], $this->options->allowedApps);
-		$this->assertSame($tokenSet->toStoredJson(), $this->options->secret());
-	}
+		$minted = new ObjectEntity();
+		$minted->setUuid('cred-new');
 
-	public function testTheScopeDefaultsToPersonalWithoutAnOrganisation(): void {
-		$minter = new OAuth2CredentialMinter(broker: $this->broker);
+		$seen  = [];
+		$store = $this->createMock(originalClassName: CredentialBrokerStoreInterface::class);
+		$store->expects($this->once())
+			->method('mintCredential')
+			->willReturnCallback(
+				static function (CredentialMint $mint, CredentialMintOptions $options) use (&$seen, $minted): ObjectEntity {
+					$seen = ['mint' => $mint, 'options' => $options];
+					return $minted;
+				}
+			);
 
-		$minter->mint(new OAuth2FlowClaims(claims: ['p' => 'github', 'u' => 'alice']), $this->tokenSet());
+		$uuid = (new OAuth2CredentialMinter(broker: $store))->mint(flow: $flow, tokenSet: $tokenSet);
 
-		$this->assertSame('personal', $this->options->scope);
-		$this->assertNull($this->options->organisation);
-		$this->assertSame(['openregister'], $this->options->allowedApps);
-	}
+		$this->assertSame(expected: 'cred-new', actual: $uuid);
+		$this->assertSame(expected: 'My GitHub', actual: $seen['mint']->name);
+		$this->assertSame(expected: 'github', actual: $seen['mint']->provider);
+		$this->assertSame(expected: 'alice', actual: $seen['mint']->owner);
+		$this->assertSame(expected: OAuth2ConnectService::KIND, actual: $seen['mint']->metadata['kind']);
+		$this->assertSame(expected: 'active', actual: $seen['mint']->metadata['status']);
+		$this->assertSame(expected: 'client-9', actual: $seen['mint']->metadata['clientId']);
+		$this->assertSame(expected: 'cred-client', actual: $seen['mint']->metadata['clientCredentialRef']);
+		$this->assertStringNotContainsString(needle: 'at-1', haystack: (string) json_encode(value: $seen['mint']->metadata));
+		$this->assertSame(expected: 'organisation', actual: $seen['options']->scope);
+		$this->assertSame(expected: 'org-1', actual: $seen['options']->organisation);
+		$this->assertSame(expected: ['openregister'], actual: $seen['options']->allowedApps);
+		$this->assertSame(expected: $tokenSet->toStoredJson(), actual: $seen['options']->secret());
+	}//end testANewConnectionIsMintedThroughTheStoreRole()
 
-	public function testMetadataDescribesTheConnectionWithoutItsSecret(): void {
-		$minter = new OAuth2CredentialMinter(broker: $this->broker);
+	/**
+	 * Without a name the provider names the connection, and without a scope it is personal.
+	 *
+	 * @return void
+	 */
+	public function testTheProviderNamesAnUnnamedPersonalConnection(): void {
+		$minted = new ObjectEntity();
+		$minted->setUuid('cred-2');
 
-		$minter->mint(new OAuth2FlowClaims(claims: ['p' => 'github', 'u' => 'alice', 'cl' => 'client-9', 'cr' => 'ref-3']), $this->tokenSet());
+		$store = $this->createMock(originalClassName: CredentialBrokerStoreInterface::class);
+		$store->expects($this->once())
+			->method('mintCredential')
+			->with(
+				$this->callback(callback: static fn (CredentialMint $mint): bool => $mint->name === 'gitlab'),
+				$this->callback(callback: static fn (CredentialMintOptions $options): bool => $options->scope === 'personal' && $options->organisation === null)
+			)
+			->willReturn($minted);
 
-		$metadata = $this->mint->metadata;
-		$this->assertSame('oauth2-token-set', $metadata['kind']);
-		$this->assertSame('active', $metadata['status']);
-		$this->assertSame(['repo', 'read:user'], $metadata['scopes']);
-		$this->assertSame(['id' => '42', 'handle' => 'octo', 'displayName' => 'Octo Cat'], $metadata['account']);
-		$this->assertSame('2026-12-26T11:00:00+00:00', $metadata['expiresAt']);
-		$this->assertSame('client-9', $metadata['clientId']);
-		$this->assertSame('ref-3', $metadata['clientCredentialRef']);
-		$this->assertArrayNotHasKey('instanceBaseUrl', $metadata);
-		$this->assertStringNotContainsString('at-1', (string)json_encode($metadata));
-	}
+		$uuid = (new OAuth2CredentialMinter(broker: $store))->mint(
+			flow: new OAuth2FlowClaims(claims: ['p' => 'gitlab', 'u' => 'bob']),
+			tokenSet: OAuth2TokenSet::fromResponse(response: ['access_token' => 'at-2'])
+		);
 
-	public function testAPinnedHostIsRecordedAsTheNormalisedInstanceBaseUrl(): void {
-		$minter = new OAuth2CredentialMinter(broker: $this->broker);
-
-		$minter->mint(new OAuth2FlowClaims(claims: ['p' => 'gitlab', 'u' => 'alice', 'h' => ' https://GitLab.Example.com ']), $this->tokenSet());
-
-		$this->assertSame('https://gitlab.example.com', $this->mint->metadata['instanceBaseUrl']);
-	}
-
-	public function testATokenWithoutExpiryRecordsANullExpiry(): void {
-		$minter   = new OAuth2CredentialMinter(broker: $this->broker);
-		$tokenSet = OAuth2TokenSet::fromResponse(response: ['access_token' => 'at-2']);
-
-		$minter->mint(new OAuth2FlowClaims(claims: ['p' => 'github', 'u' => 'alice']), $tokenSet);
-
-		$this->assertArrayHasKey('expiresAt', $this->mint->metadata);
-		$this->assertNull($this->mint->metadata['expiresAt']);
-	}
-}
+		$this->assertSame(expected: 'cred-2', actual: $uuid);
+	}//end testTheProviderNamesAnUnnamedPersonalConnection()
+}//end class

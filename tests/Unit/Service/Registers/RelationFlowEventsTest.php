@@ -1,20 +1,8 @@
 <?php
 
 /**
- * Unit tests for RelationFlowEvents: the typed events a relation decision and a flow run ending dispatch.
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Registers
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git-id>
- *
- * @link https://OpenRegister.app
- *
- * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -23,83 +11,105 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Registers;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Service\Registers\RelationFlowEvents;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Each dispatch carries its input over; a relation that is not an EntityRelation is refused before dispatch.
+ * The relation-decision and terminal flow-run events RelationFlowEvents dispatches.
+ *
+ * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
-class RelationFlowEventsTest extends TestCase {
+final class RelationFlowEventsTest extends TestCase {
 
 	/**
-	 * A relation decision dispatches one EntityRelationDecisionUpdatedEvent with the relation, fields and user.
+	 * The events dispatched so far.
+	 *
+	 * @var list<Event>
+	 */
+	private array $dispatched = [];
+
+	/**
+	 * The service under test, dispatching into $dispatched.
+	 *
+	 * @return RelationFlowEvents
+	 */
+	private function events(): RelationFlowEvents {
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			callback: function (Event $event): void {
+				$this->dispatched[] = $event;
+			}
+		);
+
+		return new RelationFlowEvents(dispatcher: $dispatcher);
+	}//end events()
+
+	/**
+	 * A decision update dispatches the relation, the changed fields and the acting user.
 	 *
 	 * @return void
 	 */
-	public function testRelationDecisionDispatchesItsEvent(): void {
+	public function testADecisionUpdateCarriesTheRelationItsChangesAndTheActor(): void {
 		$relation = new EntityRelation();
-		$user     = $this->createMock(originalClassName: IUser::class);
-		$captured = null;
+		$actor    = $this->createMock(originalClassName: IUser::class);
+		$changes  = ['skipAnonymization' => ['previous' => false, 'new' => true]];
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
-			static function (object $event) use (&$captured): void {
-				$captured = $event;
-			}
+		$this->events()->entityRelationDecisionUpdated(
+			update: new RelationDecisionUpdate(relation: $relation, changedFields: $changes, actingUser: $actor)
 		);
 
-		$update = new RelationDecisionUpdate(relation: $relation, changedFields: ['decision'], actingUser: $user);
-		(new RelationFlowEvents(dispatcher: $dispatcher))->entityRelationDecisionUpdated(update: $update);
-
-		$this->assertInstanceOf(expected: EntityRelationDecisionUpdatedEvent::class, actual: $captured);
-		$this->assertSame(expected: $relation, actual: $captured->getRelation());
-		$this->assertSame(expected: ['decision'], actual: $captured->getChangedFields());
-		$this->assertSame(expected: $user, actual: $captured->getActingUser());
-	}//end testRelationDecisionDispatchesItsEvent()
+		$this->assertCount(expectedCount: 1, haystack: $this->dispatched);
+		$event = $this->dispatched[0];
+		$this->assertInstanceOf(expected: EntityRelationDecisionUpdatedEvent::class, actual: $event);
+		$this->assertSame(expected: $relation, actual: $event->getRelation());
+		$this->assertSame(expected: $changes, actual: $event->getChangedFields());
+		$this->assertSame(expected: $actor, actual: $event->getActingUser());
+		$this->assertTrue(condition: $event->isSkipAnonymizationActivated());
+	}//end testADecisionUpdateCarriesTheRelationItsChangesAndTheActor()
 
 	/**
-	 * Another entity in place of the relation is refused and nothing is dispatched.
+	 * An entity that is not a relation is refused and nothing is dispatched.
 	 *
 	 * @return void
 	 */
-	public function testOtherEntityIsRefusedBeforeDispatch(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$dispatcher->expects($this->never())->method('dispatchTyped');
+	public function testAnEntityThatIsNotARelationIsRefused(): void {
+		$events = $this->events();
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		try {
+			$events->entityRelationDecisionUpdated(
+				update: new RelationDecisionUpdate(relation: new Register(), changedFields: [], actingUser: null)
+			);
+			$this->fail(message: 'A register was accepted as an entity relation.');
+		} catch (InvalidArgumentException $error) {
+			$this->assertStringContainsString(needle: 'EntityRelationInterface', haystack: $error->getMessage());
+		}
 
-		$update = new RelationDecisionUpdate(relation: new Schema(), changedFields: [], actingUser: null);
-		(new RelationFlowEvents(dispatcher: $dispatcher))->entityRelationDecisionUpdated(update: $update);
-	}//end testOtherEntityIsRefusedBeforeDispatch()
+		$this->assertSame(expected: [], actual: $this->dispatched);
+	}//end testAnEntityThatIsNotARelationIsRefused()
 
 	/**
-	 * A flow run ending dispatches one FlowRunTerminalEvent with its uuid, status and failed-write count.
+	 * A terminal run dispatches its uuid, status and failed-write count.
 	 *
 	 * @return void
 	 */
-	public function testFlowRunEndingDispatchesItsEvent(): void {
-		$captured   = null;
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
-			static function (object $event) use (&$captured): void {
-				$captured = $event;
-			}
+	public function testATerminalRunCarriesItsStatusAndFailedWrites(): void {
+		$this->events()->flowRunTerminal(
+			ending: (new FlowRunEnding(runUuid: 'run-1', status: 'failed'))->withFailedWrites(count: 3)
 		);
 
-		$ending = (new FlowRunEnding(runUuid: 'run-1', status: 'failed'))->withFailedWrites(count: 3);
-		(new RelationFlowEvents(dispatcher: $dispatcher))->flowRunTerminal(ending: $ending);
-
-		$this->assertInstanceOf(expected: FlowRunTerminalEvent::class, actual: $captured);
-		$this->assertSame(expected: 'run-1', actual: $captured->getRunUuid());
-		$this->assertSame(expected: 'failed', actual: $captured->getStatus());
-		$this->assertSame(expected: 3, actual: $captured->getFailedWrites());
-	}//end testFlowRunEndingDispatchesItsEvent()
-
+		$this->assertCount(expectedCount: 1, haystack: $this->dispatched);
+		$event = $this->dispatched[0];
+		$this->assertInstanceOf(expected: FlowRunTerminalEvent::class, actual: $event);
+		$this->assertSame(expected: 'run-1', actual: $event->getRunUuid());
+		$this->assertSame(expected: 'failed', actual: $event->getStatus());
+		$this->assertSame(expected: 3, actual: $event->getFailedWrites());
+	}//end testATerminalRunCarriesItsStatusAndFailedWrites()
 }//end class

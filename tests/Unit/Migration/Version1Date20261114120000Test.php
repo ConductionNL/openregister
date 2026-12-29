@@ -1,10 +1,5 @@
 <?php
 
-/**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -17,95 +12,156 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Gives import previews their run lineage (indexed) and prune mark, and preview rows their submitted source and outcome, each column only when missing, and reports only when something was added.
+ * Version1Date20261114120000 adds the run lineage and prune mark to the import previews table
+ * and the submitted row and its outcome to the preview rows table, each only when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114120000
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-final class Version1Date20261114120000Test extends TestCase {
+#[CoversClass(Version1Date20261114120000::class)]
+class Version1Date20261114120000Test extends TestCase {
 	use SchemaTableMockTrait;
 
+	private const PREVIEWS = 'openregister_import_previews';
+
+	private const ROWS = 'openregister_import_preview_rows';
+
 	/**
-	 * Changes made, in order, as "table: change".
+	 * Columns added, per table, as name => [type, options].
+	 *
+	 * @var array<string, array<string, array{0: string, 1: array<string, mixed>}>>
+	 */
+	private array $columns = [];
+
+	/**
+	 * Indexes added, as table => [index names].
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private array $indexes = [];
+
+	/**
+	 * Output lines, in call order.
 	 *
 	 * @var array<int, string>
 	 */
-	private array $changes = [];
+	private array $messages = [];
 
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
+	/**
+	 * A table double that records what is added to it.
+	 *
+	 * @param string             $name     The table name.
+	 * @param array<int, string> $existing Columns it already has.
+	 *
+	 * @return MockObject The table double.
+	 */
+	private function table(string $name, array $existing): MockObject {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(
+			fn (string $column): bool => in_array($column, $existing, true) || isset($this->columns[$name][$column])
+		);
+		$table->method('addColumn')->willReturnCallback(
+			function (string $column, string $type, array $options = []) use ($name) {
+				$this->columns[$name][$column] = [$type, $options];
+				return $this->createColumnMock();
+			}
+		);
+		$table->method('addIndex')->willReturnCallback(
+			function (array $cols, ?string $index = null) use ($name, &$table) {
+				$this->indexes[$name][] = (string) $index;
+				return $table;
+			}
+		);
 
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
+		return $table;
+	}
+
+	/**
+	 * Run the step on a schema holding the given tables.
+	 *
+	 * @param array<string, MockObject> $tables Existing tables by name.
+	 *
+	 * @return ISchemaWrapper|null What the step returned.
+	 */
+	private function runStep(array $tables): ?ISchemaWrapper {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => isset($tables[$name]));
+		$schema->method('getTable')->willReturnCallback(static fn (string $name) => $tables[$name]);
+
 		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
+		$output->method('info')->willReturnCallback(
+			function (string $message): void {
+				$this->messages[] = $message;
+			}
+		);
 
 		return (new Version1Date20261114120000())->changeSchema($output, static fn () => $schema, []);
 	}
 
-	/**
-	 * @param array<string, array<int, string>> $tables The tables present, each with the columns it already has.
-	 */
-	private function schema(array $tables): ISchemaWrapper {
-		$mocks = [];
-		foreach ($tables as $name => $present) {
-			$table = $this->createTableMock();
-			$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-			$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options=[]) use ($name) {
-				$this->changes[] = $name . ': add ' . $column . ' ' . $type . ' ' . json_encode($options);
-				return $this->createColumnMock();
-			});
-			$table->method('addIndex')->willReturnCallback(function (array $columns, ?string $index=null) use ($name, $table) {
-				$this->changes[] = $name . ': index ' . $index . ' ' . implode(',', $columns);
-				return $table;
-			});
-			$mocks[$name] = $table;
-		}
-
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => isset($mocks[$t]));
-		$schema->method('getTable')->willReturnCallback(static fn (string $t) => $mocks[$t]);
-		return $schema;
-	}
-
-	public function testWithoutEitherTableNothingChangesOrIsReported(): void {
-		$schema = $this->schema(tables: []);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
-	}
-
-	public function testBothTablesGetTheirColumnsAndTheLineageIndex(): void {
-		$this->migrate($this->schema(tables: ['openregister_import_previews' => [], 'openregister_import_preview_rows' => []]));
+	public function testBareTablesGetEveryColumnAndTheLineageIndex(): void {
+		$this->runStep([self::PREVIEWS => $this->table(self::PREVIEWS, []), self::ROWS => $this->table(self::ROWS, [])]);
 
 		$this->assertSame(
 			[
-				'openregister_import_previews: add cause_run ' . Types::STRING . ' {"notnull":false,"length":36}',
-				'openregister_import_previews: index idx_or_imprev_cause cause_run',
-				'openregister_import_previews: add rows_pruned_at ' . Types::DATETIME . ' {"notnull":false}',
-				'openregister_import_preview_rows: add source ' . Types::TEXT . ' {"notnull":false}',
-				'openregister_import_preview_rows: add outcome ' . Types::STRING . ' {"notnull":false,"length":16}',
+				'cause_run'      => [Types::STRING, ['notnull' => false, 'length' => 36]],
+				'rows_pruned_at' => [Types::DATETIME, ['notnull' => false]],
 			],
-			$this->changes
+			$this->columns[self::PREVIEWS]
 		);
-		$this->assertSame(['Added the import run lineage, prune mark, submitted row and row outcome columns'], $this->lines);
+		$this->assertSame(
+			[
+				'source'  => [Types::TEXT, ['notnull' => false]],
+				'outcome' => [Types::STRING, ['notnull' => false, 'length' => 16]],
+			],
+			$this->columns[self::ROWS]
+		);
+		$this->assertSame([self::PREVIEWS => ['idx_or_imprev_cause']], $this->indexes);
+		$this->assertSame(['Added the import run lineage, prune mark, submitted row and row outcome columns'], $this->messages);
 	}
 
-	public function testAnExistingLineageColumnGetsNoSecondIndex(): void {
-		$this->migrate($this->schema(tables: ['openregister_import_previews' => ['cause_run']]));
+	public function testAnUpToDateSchemaIsLeftQuietly(): void {
+		$schema = $this->runStep(
+			[
+				self::PREVIEWS => $this->table(self::PREVIEWS, ['cause_run', 'rows_pruned_at']),
+				self::ROWS     => $this->table(self::ROWS, ['source', 'outcome']),
+			]
+		);
 
-		$this->assertSame(['openregister_import_previews: add rows_pruned_at ' . Types::DATETIME . ' {"notnull":false}'], $this->changes);
-		$this->assertCount(1, $this->lines);
+		$this->assertInstanceOf(ISchemaWrapper::class, $schema);
+		$this->assertSame([], $this->columns);
+		$this->assertSame([], $this->indexes);
+		$this->assertSame([], $this->messages);
 	}
 
-	public function testAFullyMigratedSchemaIsLeftQuietly(): void {
-		$this->migrate($this->schema(tables: ['openregister_import_previews' => ['cause_run', 'rows_pruned_at'], 'openregister_import_preview_rows' => ['source', 'outcome']]));
+	public function testOnlyTheRowsTableMissingAColumnStillReports(): void {
+		$this->runStep(
+			[
+				self::PREVIEWS => $this->table(self::PREVIEWS, ['cause_run', 'rows_pruned_at']),
+				self::ROWS     => $this->table(self::ROWS, ['source']),
+			]
+		);
 
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
+		$this->assertSame(['outcome'], array_keys($this->columns[self::ROWS]));
+		$this->assertArrayNotHasKey(self::PREVIEWS, $this->columns);
+		$this->assertCount(1, $this->messages);
 	}
-}
+
+	public function testAnExistingLineageColumnKeepsItsIndexUntouched(): void {
+		$this->runStep([self::PREVIEWS => $this->table(self::PREVIEWS, ['cause_run'])]);
+
+		$this->assertSame(['rows_pruned_at'], array_keys($this->columns[self::PREVIEWS]));
+		$this->assertSame([], $this->indexes);
+		$this->assertCount(1, $this->messages);
+	}
+
+	public function testMissingTablesAreLeftAlone(): void {
+		$this->runStep([]);
+
+		$this->assertSame([], $this->columns);
+		$this->assertSame([], $this->messages);
+	}
+}//end class

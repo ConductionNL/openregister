@@ -75,17 +75,23 @@ class FormBodyValidationListener implements IEventListener {
 		.' its schema or register could not be read.';
 
 	/**
+	 * Judges the config. Stateless, so this class builds it itself.
+	 *
+	 * @var FormBodyValidator
+	 */
+	private readonly FormBodyValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface   $schemas   Reads the written object's schema.
 	 * @param RegisterMapperInterface $registers Reads the written object's register.
-	 * @param FormBodyValidator       $validator Judges the config.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
-		private readonly FormBodyValidator $validator,
 	) {
+		$this->validator = new FormBodyValidator();
 	}//end __construct()
 
 	/**
@@ -129,7 +135,7 @@ class FormBodyValidationListener implements IEventListener {
 		}
 
 		if ($isForm === null) {
-			$this->refuse(event: $event, message: self::UNREADABLE_MESSAGE, findings: []);
+			$this->refuse(event: $event, refusal: ['message' => self::UNREADABLE_MESSAGE, 'findings' => []]);
 			return;
 		}
 
@@ -146,7 +152,7 @@ class FormBodyValidationListener implements IEventListener {
 	 *
 	 * @return boolean|null True for a form, false for another object, null when the schema or register could not be read.
 	 */
-	private function isForm(ObjectEntity $object): ?bool {
+	private function isForm(ObjectEntity $object): bool|null {
 		$schema = $this->schemaSlug(object: $object);
 		if (self::isOther(slug: $schema, expected: self::SCHEMA) === true) {
 			return false;
@@ -220,8 +226,7 @@ class FormBodyValidationListener implements IEventListener {
 
 		$this->refuse(
 			event: $event,
-			message: 'The form cannot be saved: ' . implode('; ', array_column($findings, 'message')),
-			findings: $findings
+			refusal: ['message' => 'The form cannot be saved: ' . implode('; ', array_column($findings, 'message')), 'findings' => $findings]
 		);
 	}//end refuseInvalidConfig()
 
@@ -277,14 +282,13 @@ class FormBodyValidationListener implements IEventListener {
 	/**
 	 * Stop the save with the reason and the findings.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                       $event    The event.
-	 * @param string                                                        $message  The reason.
-	 * @param list<array{path: string, keyword: string, message: string}> $findings The findings.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                                                          $event   The event.
+	 * @param array{message: string, findings: list<array{path: string, keyword: string, message: string}>} $refusal The reason and its findings.
 	 *
 	 * @return void
 	 */
-	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $message, array $findings): void {
-		$event->setErrors(['code' => self::ERROR_CODE, 'message' => $message, 'findings' => $findings]);
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $refusal): void {
+		$event->setErrors(['code' => self::ERROR_CODE, 'message' => $refusal['message'], 'findings' => $refusal['findings']]);
 		$event->stopPropagation();
 	}//end refuse()
 

@@ -88,10 +88,7 @@ final class SemanticReferenceDeclaration {
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function assert(array $property, string $path = ''): void {
-		if (array_key_exists(self::APP_HINT, $property) === true
-			&& $property[self::APP_HINT] !== null
-			&& is_string($property[self::APP_HINT]) === false
-		) {
+		if (self::hasBadAppHint(property: $property) === true) {
 			throw self::refusal(message: sprintf(self::MSG_BAD_APP, self::APP_HINT, $path), key: self::APP_HINT, path: $path);
 		}
 
@@ -99,7 +96,20 @@ final class SemanticReferenceDeclaration {
 			return;
 		}
 
-		$type = $property[self::ANNOTATION];
+		self::assertIri(type: $property[self::ANNOTATION], path: $path);
+	}//end assert()
+
+	/**
+	 * Refuse a semantic type that is not a non-empty absolute IRI.
+	 *
+	 * @param mixed  $type The declared type.
+	 * @param string $path The property path, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws SemanticReferenceException When the type is not an absolute IRI.
+	 */
+	private static function assertIri(mixed $type, string $path): void {
 		if (is_string($type) === false || $type === '') {
 			throw self::refusal(message: sprintf(self::MSG_NOT_A_STRING, self::ANNOTATION, $path), key: self::ANNOTATION, path: $path);
 		}
@@ -107,7 +117,20 @@ final class SemanticReferenceDeclaration {
 		if (AbsoluteIri::matches(value: $type) === false) {
 			throw self::refusal(message: sprintf(self::MSG_NOT_AN_IRI, self::ANNOTATION, $path, $type), key: self::ANNOTATION, path: $path);
 		}
-	}//end assert()
+	}//end assertIri()
+
+	/**
+	 * Whether the app hint is declared as something other than a string or null.
+	 *
+	 * @param array $property The property declaration.
+	 *
+	 * @return bool True when the hint is malformed.
+	 */
+	private static function hasBadAppHint(array $property): bool {
+		return array_key_exists(self::APP_HINT, $property) === true
+			&& $property[self::APP_HINT] !== null
+			&& is_string($property[self::APP_HINT]) === false;
+	}//end hasBadAppHint()
 
 	/**
 	 * The refusal, carrying one error a client can point at.

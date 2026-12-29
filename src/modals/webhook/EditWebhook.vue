@@ -483,12 +483,21 @@ export const OWNED_WEBHOOK_EVENTS = [
  */
 export function ownedScopeComplete(webhookItem) {
 	const filters = webhookItem?.filters || {}
-	const schemas = Array.isArray(filters.schema) ? filters.schema : []
 	return (
 		(webhookItem?.events || []).length > 0
 		&& Boolean(filters.register)
-		&& schemas.length > 0
+		&& schemaListOf(filters).length > 0
 	)
+}
+
+/**
+ * The schemas a webhook's filters name.
+ *
+ * @param {object} filters The webhook's filters
+ * @return {Array} The schemas, or none when the filter is not a list
+ */
+function schemaListOf(filters) {
+	return Array.isArray(filters.schema) ? filters.schema : []
 }
 
 /**
@@ -499,6 +508,126 @@ export function ownedScopeComplete(webhookItem) {
  */
 function scopeId(item) {
 	return String(item && typeof item === 'object' ? item.id : item)
+}
+
+/**
+ * Make sure the form has a webhook to write into.
+ *
+ * @param {object} vm The modal
+ * @return {void}
+ */
+function ensureWebhookItem(vm) {
+	if (!vm.webhookItem) {
+		vm.webhookItem = {}
+	}
+}
+
+/**
+ * The event class a select option stands for.
+ *
+ * @param {object|string|null} value The chosen option or class
+ * @return {string|null} The class, or null when nothing is chosen
+ */
+function eventClassOf(value) {
+	return value ? value.value || value : null
+}
+
+/**
+ * Reset the event property when the event changes.
+ *
+ * @param {object} vm The modal
+ * @return {void}
+ */
+function resetEventProperty(vm) {
+	vm.selectedEventProperty = null
+	if (!vm.webhookItem.configuration) {
+		vm.webhookItem.configuration = {}
+	}
+	vm.webhookItem.configuration.eventProperty = null
+}
+
+/**
+ * The register id of a select option.
+ *
+ * @param {object|string|null} option The chosen register option
+ * @return {string|null} The id, or null when none is chosen
+ */
+function registerIdOf(option) {
+	return option ? String(option.value ?? option) : null
+}
+
+/**
+ * The webhook's filters scoped to a register; the schemas are chosen again
+ * when the register changes.
+ *
+ * @param {object} webhookItem The webhook being edited
+ * @param {string|null} registerId The chosen register id
+ * @return {object} The new filters
+ */
+function scopedFilters(webhookItem, registerId) {
+	const filters = { ...(webhookItem.filters || {}) }
+	if (registerId === null) {
+		delete filters.register
+	} else {
+		filters.register = registerId
+	}
+	if (registerChanged(webhookItem, registerId)) {
+		filters.schema = []
+	}
+	return filters
+}
+
+/**
+ * Whether a register id differs from the one the webhook is scoped to.
+ *
+ * @param {object} webhookItem The webhook being edited
+ * @param {string|null} registerId The chosen register id
+ * @return {boolean} True when the register changes
+ */
+function registerChanged(webhookItem, registerId) {
+	return String(webhookItem.filters?.register ?? '') !== String(registerId ?? '')
+}
+
+/**
+ * The events a webhook may subscribe to: an owner's webhook only to object events.
+ *
+ * @param {Array<object>} events Every event
+ * @param {boolean} ownerView Whether an owner edits the webhook
+ * @return {Array<object>} The events to offer
+ */
+function subscribableEvents(events, ownerView) {
+	return ownerView
+		? events.filter((event) => OWNED_WEBHOOK_EVENTS.includes(event.class))
+		: events
+}
+
+/**
+ * Fetch the events a webhook can subscribe to.
+ *
+ * @return {Promise<Array<object>|undefined>} The events
+ */
+async function fetchWebhookEvents() {
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/v1/webhooks/events'),
+	)
+	return response.data.events
+}
+
+/**
+ * The select option of a subscribable event.
+ *
+ * @param {object} event The event
+ * @return {object} The option
+ */
+function eventOption(event) {
+	return {
+		value: event.class,
+		label: `${event.name} (${event.category})`,
+		description: event.description,
+		category: event.category,
+		type: event.type,
+		properties: event.properties,
+	}
 }
 
 export default {
@@ -799,23 +928,12 @@ export default {
 		 * @spec exclude Form-field binding — sets the subscribed event and resets event property.
 		 */
 		updateEvent(value) {
-			if (!this.webhookItem) {
-				this.webhookItem = {}
-			}
+			ensureWebhookItem(this)
 			// Store as array with single event for backend compatibility.
-			const eventClass = value ? value.value || value : null
+			const eventClass = eventClassOf(value)
 			this.webhookItem.events = eventClass ? [eventClass] : []
 			this.selectedEvent = eventClass
-			// Reset event property when event changes.
-			if (eventClass) {
-				this.selectedEventProperty = null
-				if (!this.webhookItem.configuration) {
-					this.webhookItem.configuration = {}
-				}
-				this.webhookItem.configuration.eventProperty = null
-			} else {
-				this.selectedEvent = null
-			}
+			if (eventClass) resetEventProperty(this)
 		},
 
 		/**
@@ -1051,23 +1169,11 @@ export default {
 		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 */
 		updateScopeRegister(option) {
-			if (!this.webhookItem) {
-				this.webhookItem = {}
-			}
-			const filters = { ...(this.webhookItem.filters || {}) }
-			const registerId = option ? String(option.value ?? option) : null
-			if (registerId === null) {
-				delete filters.register
-			} else {
-				filters.register = registerId
-			}
-			if (
-				String(this.webhookItem.filters?.register ?? '')
-				!== String(registerId ?? '')
-			) {
-				filters.schema = []
-			}
-			this.webhookItem.filters = filters
+			ensureWebhookItem(this)
+			this.webhookItem.filters = scopedFilters(
+				this.webhookItem,
+				registerIdOf(option),
+			)
 		},
 
 		/**
@@ -1094,25 +1200,10 @@ export default {
 		async loadAvailableEvents() {
 			this.loadingEvents = true
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/webhooks/events'),
-				)
-
-				if (response.data.events) {
-					const events = this.ownerView
-						? response.data.events.filter((event) =>
-								OWNED_WEBHOOK_EVENTS.includes(event.class),
-							)
-						: response.data.events
-					this.availableEvents = events
-					this.eventOptions = events.map((event) => ({
-						value: event.class,
-						label: `${event.name} (${event.category})`,
-						description: event.description,
-						category: event.category,
-						type: event.type,
-						properties: event.properties,
-					}))
+				const all = await fetchWebhookEvents()
+				if (all) {
+					this.availableEvents = subscribableEvents(all, this.ownerView)
+					this.eventOptions = this.availableEvents.map(eventOption)
 				}
 			} catch (error) {
 				console.error('Failed to load available events:', error)

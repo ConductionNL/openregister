@@ -41,6 +41,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UsedAccessLink;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -120,50 +121,6 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 * @var array<int, string>
 	 */
 	public const SUBJECT_TYPES = [self::SUBJECT_OBJECT, self::SUBJECT_VIEW, self::SUBJECT_FILE];
-
-	/**
-	 * Read the subject.
-	 *
-	 * @var string
-	 */
-	public const CAP_READ = 'read';
-
-	/**
-	 * Leave a comment on the subject.
-	 *
-	 * @var string
-	 */
-	public const CAP_COMMENT = 'comment';
-
-	/**
-	 * Add a file to the subject.
-	 *
-	 * @var string
-	 */
-	public const CAP_UPLOAD = 'upload';
-
-	/**
-	 * Change the subject object through one journey whose mode is `update`.
-	 *
-	 * Only ever declared together with that journey's id: a link that carries
-	 * no journey does not declare it, whatever its stored set says.
-	 *
-	 * @var string
-	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
-	 */
-	public const CAP_EDIT = 'edit';
-
-	/**
-	 * Every capability a link may declare.
-	 *
-	 * A capability this list does not name cannot be declared, and a capability
-	 * a link did not declare is refused. Adding a member here therefore widens
-	 * nothing that already exists: an old link keeps the set it was minted with.
-	 *
-	 * @var array<int, string>
-	 */
-	public const CAPABILITIES = [self::CAP_READ, self::CAP_COMMENT, self::CAP_UPLOAD, self::CAP_EDIT];
 
 	/**
 	 * The prefix that marks a link principal in the audit trail.
@@ -281,7 +238,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 * Constructor: declare the field types Nextcloud's Entity hydrates.
 	 */
 	public function __construct() {
-		foreach (AccessLinkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (AccessLinkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -379,7 +336,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return string|null The journey object's uuid.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
 	 */
 	public function journeyId(): ?string {
 		$journey = trim((string)$this->journey);
@@ -462,6 +419,24 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 
 		return $label;
 	}//end principalName()
+
+	/**
+	 * The parts of this link that a use of it is recorded under.
+	 *
+	 * @return UsedAccessLink
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 */
+	public function usedAs(): UsedAccessLink {
+		return new UsedAccessLink(
+			uuid: (string)$this->uuid,
+			principalId: $this->principalId(),
+			principalName: $this->principalName(),
+			capabilities: $this->declaredCapabilities(),
+			subjectType: $this->subjectType,
+			subjectId: $this->subjectId
+		);
+	}//end usedAs()
 
 	/**
 	 * Serialise the link for its owner.

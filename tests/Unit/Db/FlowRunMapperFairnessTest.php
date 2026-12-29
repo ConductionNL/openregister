@@ -32,7 +32,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
+use OCA\OpenRegister\Db\FlowRun\FlowRunTableParts;
+use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
+use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -51,6 +55,12 @@ class FlowRunMapperFairnessTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['flowsWithQueuedRuns', 'queuedForFlow'])
 			->getMock();
+
+		// The constructor is skipped, so give the mapper the parts it builds the fair-share rule from.
+		(new \ReflectionProperty(FlowRunMapper::class, 'table'))->setValue(
+			$mapper,
+			new FlowRunTableParts(db: $this->createMock(IDBConnection::class), table: 'runs_table')
+		);
 
 		$flowIds = array_keys($depths);
 
@@ -207,15 +217,11 @@ class FlowRunMapperFairnessTest extends TestCase {
 		// A worker pass claimed it after the expiry query read it.
 		$raced->setStatus(FlowRun::STATUS_RUNNING);
 
-		$mapper = $this->getMockBuilder(FlowRunMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['queuedBefore', 'update'])
-			->getMock();
-
+		$mapper = $this->createMock(FlowRunMapperInterface::class);
 		$mapper->method('queuedBefore')->willReturn([$stale, $raced]);
 		$mapper->method('update')->willReturnArgument(0);
 
-		$expired = $mapper->expireQueuedBefore(
+		$expired = (new FlowRunQueueExpirer(runs: $mapper))->expire(
 			expiry: new FlowRunQueueExpiry(before: new DateTime('-1 day'), reason: 'Expired: waited too long.', limit: 500)
 		);
 

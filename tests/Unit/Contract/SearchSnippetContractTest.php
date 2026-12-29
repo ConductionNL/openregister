@@ -29,6 +29,7 @@ use OCA\OpenRegister\Capabilities\SearchCapability;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
+use OCA\OpenRegister\Service\Search\SnippetCopyState;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
@@ -83,7 +84,7 @@ final class SearchSnippetContractTest extends TestCase {
 	public function testAContentSnippetIsSourceFileIdText(): void {
 		$snippet = (new SnippetBuilder())->forContent(
 			search: 'besluit',
-			source: new ContentSnippetSource(fileId: 12, text: 'Het besluit', anonymisedCopy: true, verdict: 'clean', published: true, readableByCaller: true)
+			source: new ContentSnippetSource(fileId: 12, text: 'Het besluit', copy: new SnippetCopyState(anonymisedCopy: true, verdict: 'clean', published: true), readableByCaller: true)
 		);
 
 		$this->assertSame(['source' => 'content', 'fileId' => 12, 'text' => 'Het <mark>besluit</mark>'], $snippet);

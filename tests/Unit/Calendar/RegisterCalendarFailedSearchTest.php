@@ -49,6 +49,8 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchPage::class)]
 class RegisterCalendarFailedSearchTest extends TestCase {
 
 	/**

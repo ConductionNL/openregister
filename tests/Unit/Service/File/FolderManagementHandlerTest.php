@@ -23,6 +23,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -112,15 +116,17 @@ class FolderManagementHandlerTest extends TestCase {
 
 		$this->handler = new FolderManagementHandler(
 			new FolderManagementHandlerServices(
-				$this->rootFolder,
-				$this->objectEntityMapper,
-				$this->registerMapper,
-				$this->userSession,
-				$this->groupManager,
-				$this->logger,
-				new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-				$this->mountCache,
-				$this->folderRecorder
+				new FolderTree($this->rootFolder, $this->mountCache),
+				new FolderRecordMappers(
+					$this->objectEntityMapper,
+					$this->registerMapper,
+					$this->folderRecorder
+				),
+				new FolderCaller($this->userSession, $this->groupManager),
+				new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger)
+				)
 			)
 		);
 
@@ -156,15 +162,17 @@ class FolderManagementHandlerTest extends TestCase {
 
 		$handler = new FolderManagementHandler(
 			new FolderManagementHandlerServices(
-				$root,
-				$this->objectEntityMapper,
-				$this->registerMapper,
-				$session,
-				$this->groupManager,
-				$this->logger,
-				new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-				$this->mountCache,
-				$this->folderRecorder
+				new FolderTree($root, $this->mountCache),
+				new FolderRecordMappers(
+					$this->objectEntityMapper,
+					$this->registerMapper,
+					$this->folderRecorder
+				),
+				new FolderCaller($session, $this->groupManager),
+				new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger)
+				)
 			)
 		);
 		$fileService = $this->createMock(FileService::class);
@@ -293,15 +301,17 @@ class FolderManagementHandlerTest extends TestCase {
 
 		$handler = new FolderManagementHandler(
 			new FolderManagementHandlerServices(
-				$this->rootFolder,
-				$this->objectEntityMapper,
-				$this->registerMapper,
-				$userSession,
-				$this->groupManager,
-				$this->logger,
-				new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-				$this->mountCache,
-				$this->folderRecorder
+				new FolderTree($this->rootFolder, $this->mountCache),
+				new FolderRecordMappers(
+					$this->objectEntityMapper,
+					$this->registerMapper,
+					$this->folderRecorder
+				),
+				new FolderCaller($userSession, $this->groupManager),
+				new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger)
+				)
 			)
 		);
 

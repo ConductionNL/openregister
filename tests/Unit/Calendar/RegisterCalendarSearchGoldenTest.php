@@ -61,6 +61,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\VeventComponents::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchPage::class)]
 class RegisterCalendarSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/register-calendar-search-golden.json';
 

@@ -72,7 +72,7 @@ final class MailThreadContractTest extends TestCase {
 			[MailHeader::fromHeaders(fileId: 7, headers: ['messageId' => 'a2@x', 'inReplyTo' => 'a1@x', 'date' => 'Mon, 02 Mar 2026 10:00:00 +0000'])]
 		);
 
-		$answer = (new MailThreadService(headers: $headers, rootFolder: $root, assembler: new MailThreadAssembler()))
+		$answer = (new MailThreadService(headers: $headers, rootFolder: $root))
 			->threadOf(fileId: 7, mayRead: static fn (int $id): bool => true);
 
 		$this->assertSame(['thread', 'position'], array_keys($answer));

@@ -2,9 +2,9 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ReciprocalRankFusion;
 
@@ -27,12 +27,10 @@ class VectorEmbeddingServiceTest extends TestCase {
 	}
 
 	/**
-	 * Invoke a private/protected method on the handler.
+	 * The cosine similarity of two vectors, from the handler's PHP fallback ranker.
 	 */
-	private function invokeMethod(string $methodName, array $args = []): mixed {
-		$method = new ReflectionMethod($this->handler, $methodName);
-		$method->setAccessible(true);
-		return $method->invokeArgs($this->handler, $args);
+	private function cosineSimilarity(array $vector1, array $vector2): float {
+		return (new CosineVectorRanker($this->createMock(\Psr\Log\LoggerInterface::class)))->cosineSimilarity($vector1, $vector2);
 	}
 
 	/**
@@ -64,22 +62,22 @@ class VectorEmbeddingServiceTest extends TestCase {
 	}
 
 	public function testCosineSimilarityIdentical() {
-		$similarity = $this->invokeMethod('cosineSimilarity', [[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]]);
+		$similarity = $this->cosineSimilarity([1.0, 0.0, 0.0], [1.0, 0.0, 0.0]);
 		$this->assertEqualsWithDelta(1.0, $similarity, 0.001);
 	}
 
 	public function testCosineSimilarityOrthogonal() {
-		$similarity = $this->invokeMethod('cosineSimilarity', [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]);
+		$similarity = $this->cosineSimilarity([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]);
 		$this->assertEqualsWithDelta(0.0, $similarity, 0.001);
 	}
 
 	public function testCosineSimilarityOpposite() {
-		$similarity = $this->invokeMethod('cosineSimilarity', [[1.0, 0.0], [-1.0, 0.0]]);
+		$similarity = $this->cosineSimilarity([1.0, 0.0], [-1.0, 0.0]);
 		$this->assertEqualsWithDelta(-1.0, $similarity, 0.001);
 	}
 
 	public function testCosineSimilarityPartial() {
-		$similarity = $this->invokeMethod('cosineSimilarity', [[1.0, 1.0, 0.0], [1.0, 0.0, 0.0]]);
+		$similarity = $this->cosineSimilarity([1.0, 1.0, 0.0], [1.0, 0.0, 0.0]);
 		// cos(45) = 0.707.
 		$this->assertGreaterThan(0.7, $similarity);
 		$this->assertLessThan(0.8, $similarity);
@@ -87,12 +85,12 @@ class VectorEmbeddingServiceTest extends TestCase {
 
 	public function testCosineSimilarityHighDimensional() {
 		$v = array_fill(0, 1536, 1.0);
-		$similarity = $this->invokeMethod('cosineSimilarity', [$v, $v]);
+		$similarity = $this->cosineSimilarity($v, $v);
 		$this->assertEqualsWithDelta(1.0, $similarity, 0.001);
 	}
 
 	public function testCosineSimilarityNormalization() {
-		$similarity = $this->invokeMethod('cosineSimilarity', [[2.0, 2.0], [1.0, 1.0]]);
+		$similarity = $this->cosineSimilarity([2.0, 2.0], [1.0, 1.0]);
 		$this->assertEqualsWithDelta(1.0, $similarity, 0.001);
 	}
 

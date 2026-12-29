@@ -247,24 +247,12 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 */
 	#[\Override]
 	public function write(ExampleSetRow $row): array {
-		$app = $row->app;
-		$key = $row->key;
-		$data = $row->data;
-		$uuid = ExampleSetViewIds::uuidFor(app: $app, key: $key);
+		$uuid = ExampleSetViewIds::uuidFor(app: $row->app, key: $row->key);
 		if ($this->stored(uuid: $uuid) !== null) {
 			return $this->update(entry: ['uuid' => $uuid], row: $row);
 		}
 
-		try {
-			$this->owner()->run(
-				owner: (string) $data['owner'],
-				operation: fn () => $this->seeding()->seed(uuid: $uuid, data: $data)
-			);
-		} catch (Throwable $e) {
-			return ['error' => $e->getMessage(), 'entry' => null];
-		}
-
-		return ['error' => '', 'entry' => ['uuid' => $uuid]];
+		return $this->guarded(uuid: $uuid, operation: fn (): ?array => $this->seeded(uuid: $uuid, row: $row));
 	}//end write()
 
 	/**
@@ -291,32 +279,87 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 */
 	#[\Override]
 	public function update(array $entry, ExampleSetRow $row): array {
-		$data   = $row->data;
 		$uuid   = (string) ($entry['uuid'] ?? '');
 		$stored = $this->stored(uuid: $uuid);
 		if ($stored === null) {
 			return $this->write(row: $row);
 		}
 
-		$owner = (string) $data['owner'];
-		try {
-			if ($this->owner()->holds(view: $stored, owner: $owner) === false) {
-				// An earlier install wrote it in the installing context's organisation: write it again as its owner,
-				// under the same uuid, so the owner finds it and every link and menu entry naming it holds.
-				$this->seeding()->remove(uuid: $uuid);
-				return $this->write(row: $row);
+		return $this->guarded(uuid: $uuid, operation: function () use ($uuid, $stored, $row): ?array {
+			if ($this->owner()->holds(view: $stored, owner: (string) $row->data['owner']) === false) {
+				return $this->rewritten(uuid: $uuid, row: $row);
 			}
 
-			$this->owner()->run(
-				owner: $owner,
-				operation: fn () => $this->seeding()->reseed(uuid: $uuid, data: $data)
-			);
+			return $this->reseeded(uuid: $uuid, row: $row);
+		});
+	}//end update()
+
+	/**
+	 * Seed the view under the uuid, as the owner the row names.
+	 *
+	 * @param string        $uuid The view's uuid.
+	 * @param ExampleSetRow $row  The row: its filled fields, owner included.
+	 *
+	 * @return null The entry is the uuid itself.
+	 */
+	private function seeded(string $uuid, ExampleSetRow $row): null {
+		$this->owner()->run(
+			owner: (string) $row->data['owner'],
+			operation: fn () => $this->seeding()->seed(uuid: $uuid, data: $row->data)
+		);
+		return null;
+	}//end seeded()
+
+	/**
+	 * Reseed the stored view under the uuid to its declaration, as the owner the row names.
+	 *
+	 * @param string        $uuid The view's uuid.
+	 * @param ExampleSetRow $row  The row: its filled fields, owner included.
+	 *
+	 * @return null The entry is the uuid itself.
+	 */
+	private function reseeded(string $uuid, ExampleSetRow $row): null {
+		$this->owner()->run(
+			owner: (string) $row->data['owner'],
+			operation: fn () => $this->seeding()->reseed(uuid: $uuid, data: $row->data)
+		);
+		return null;
+	}//end reseeded()
+
+	/**
+	 * Remove the stored view and write it again under the same uuid.
+	 *
+	 * An earlier install wrote it in the installing context's organisation: written again as its owner, under the
+	 * same uuid, the owner finds it and every link and menu entry naming it holds.
+	 *
+	 * @param string        $uuid The view's uuid.
+	 * @param ExampleSetRow $row  The row.
+	 *
+	 * @return array{error: string, entry: array{uuid: string}|null} The record entry, or why the write failed.
+	 */
+	private function rewritten(string $uuid, ExampleSetRow $row): array {
+		$this->seeding()->remove(uuid: $uuid);
+		return $this->write(row: $row);
+	}//end rewritten()
+
+	/**
+	 * Run a write of the view under the given uuid; a throw becomes the reason it failed.
+	 *
+	 * @param string   $uuid      The view's uuid.
+	 * @param callable $operation The write: returns the record entry it settled on, or null for the uuid itself.
+	 *
+	 * @return array{error: string, entry: array{uuid: string}|null} The record entry, or why the write failed.
+	 */
+	private function guarded(string $uuid, callable $operation): array {
+		try {
+			$entry = $operation();
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
-		return ['error' => '', 'entry' => ['uuid' => $uuid]];
-	}//end update()
+		return $entry ?? ['error' => '', 'entry' => ['uuid' => $uuid]];
+	}//end guarded()
+
 
 	/**
 	 * The stored view with this uuid, whatever organisation holds it, or null.

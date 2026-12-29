@@ -20,7 +20,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use DateTime;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
-use OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider;
 use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\IResult;
@@ -169,7 +168,6 @@ final class OpenRegisterHealthChecksTest extends TestCase {
 		return new OpenRegisterHealthChecks(
 			db: $db,
 			logs: $logs,
-			database: new DatabaseHealthMetricsProvider(db: $db, time: $time, logger: $logger),
 			time: $time,
 			logger: $logger
 		);

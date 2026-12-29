@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -160,7 +161,7 @@ class DestructionReviewServiceTest extends TestCase {
 			listData: $this->list(),
 			entryUuid: 'obj-1',
 			given: new ReviewerAnswer(answer: DestructionReviewService::ANSWER_TRANSFER, reason: 'Blijvend bewaren, naar het e-depot', reviewer: 'els'),
-			transferRef: 'transfer-list-7'
+			outcome: new AnswerOutcome(transferRef: 'transfer-list-7')
 		);
 
 		$this->assertSame('transfer-list-7', $listData['decisions'][0]['transferListUuid']);

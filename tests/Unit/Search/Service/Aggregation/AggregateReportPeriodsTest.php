@@ -237,4 +237,30 @@ class AggregateReportPeriodsTest extends TestCase {
 		$this->assertSame('2026-13-45/2026-12-31', AggregateReportPeriods::periodLabel(from: '2026-13-45', to: '2026-12-31'));
 		$this->assertSame('2026-01-01/2026-02-15', AggregateReportPeriods::periodLabel(from: '2026-01-01', to: '2026-02-15'));
 	}//end testAPeriodOfUnreadableDatesIsLabelledAsTheInterval()
+
+	/**
+	 * The default range steps one bucket per gap: twelve buckets back, and `to` one bucket on.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function gapSteps(): array {
+		return [
+			'minute'  => ['minute', '2026-05-14T10:19:00Z', '2026-05-14T10:31:00Z'],
+			'hour'    => ['hour', '2026-05-13T23:00:00Z', '2026-05-14T11:00:00Z'],
+			'day'     => ['day', '2026-05-03T00:00:00Z', '2026-05-15T00:00:00Z'],
+			'week'    => ['week', '2026-02-23T00:00:00Z', '2026-05-18T00:00:00Z'],
+			'month'   => ['month', '2025-06-01T00:00:00Z', '2026-06-01T00:00:00Z'],
+			'quarter' => ['quarter', '2023-07-01T00:00:00Z', '2026-07-01T00:00:00Z'],
+			'year'    => ['year', '2015-01-01T00:00:00Z', '2027-01-01T00:00:00Z'],
+		];
+	}//end gapSteps()
+
+	/**
+	 * @dataProvider gapSteps
+	 */
+	public function testTheDefaultRangeStepsOneBucketPerGap(string $gap, string $from, string $to): void {
+		$range = AggregateReportPeriods::defaultRange(gap: $gap, now: new DateTimeImmutable('2026-05-14T10:30:15Z'));
+
+		$this->assertSame(['from' => $from, 'to' => $to], $range);
+	}//end testTheDefaultRangeStepsOneBucketPerGap()
 }//end class

@@ -86,6 +86,16 @@ class CalendarRangeValueTest extends TestCase {
 				null,
 				"Property 'period': calendar-range is missing 'start'",
 			],
+			'both members missing names start first' => [
+				['note' => 'no dates'],
+				null,
+				"Property 'period': calendar-range is missing 'start'",
+			],
+			'a bad start before a missing end names the start' => [
+				['start' => 'soon'],
+				null,
+				"Property 'period' declared format 'date-time'; 'start' must be an ISO 8601 date-time",
+			],
 			'a string' => [
 				'2026-05-01/2026-05-03',
 				null,

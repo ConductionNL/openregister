@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
+use OCA\OpenRegister\Service\SemanticProviderViewer;
 use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCP\App\IAppManager;
 use OCP\ICache;
@@ -48,6 +49,7 @@ use RuntimeException;
  * The provider list: its rows, its availability reasons and its per-user cache.
  */
 #[CoversClass(SemanticProviderCatalogue::class)]
+#[CoversClass(SemanticProviderViewer::class)]
 #[UsesClass(SemanticTypeResolver::class)]
 #[UsesClass(JsonLdContextService::class)]
 #[UsesClass(SchemaCatalog::class)]
@@ -135,9 +137,7 @@ class SemanticProviderCatalogueTest extends TestCase {
 		return new SemanticProviderCatalogue(
 			catalog: $catalog,
 			resolver: $resolver,
-			appManager: $appManager,
-			userSession: $session,
-			cacheFactory: $factory,
+			viewer: new SemanticProviderViewer(appManager: $appManager, userSession: $session, cacheFactory: $factory),
 			logger: new NullLogger()
 		);
 	}//end catalogue()

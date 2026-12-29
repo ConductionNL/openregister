@@ -45,8 +45,8 @@ class IntegrationsSourcesPortsTest extends TestCase {
 
 	public function testTheSourcesDomainTypesAgainstTheKernelPorts(): void {
 		$types = [];
-		foreach ((new ReflectionClass(SourcesDomain::class))->getConstructor()->getParameters() as $parameter) {
-			$types[$parameter->getName()] = (string)$parameter->getType();
+		foreach ((new ReflectionClass(SourcesDomain::class))->getProperties() as $property) {
+			$types[$property->getName()] = (string)$property->getType();
 		}
 
 		$this->assertSame(DbalConnectionsInterface::class, $types['connectionFactory']);
