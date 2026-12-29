@@ -36,7 +36,6 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval;
 use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -463,7 +462,7 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	private function floorOf(DateTimeInterface $createdAt): DateTimeImmutable {
 		$from  = DateTimeImmutable::createFromInterface($createdAt);
 		$floor = $from->add(new DateInterval(self::MINIMUM_LIFETIME));
-		$wide  = $from->add(AdministrativeRetentionInterval::of(period: $this->domainFloor->period()));
+		$wide  = $from->add($this->domainFloor->interval());
 		if ($wide > $floor) {
 			return $wide;
 		}

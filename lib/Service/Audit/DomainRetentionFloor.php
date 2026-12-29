@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use DateInterval;
+use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -95,6 +97,17 @@ final class DomainRetentionFloor {
 	}//end period()
 
 	/**
+	 * The configured floor as an interval.
+	 *
+	 * @return DateInterval
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function interval(): DateInterval {
+		return AdministrativeRetentionInterval::of(period: $this->period());
+	}//end interval()
+
+	/**
 	 * Store a floor; one shorter than the default needs a reason, which is stored with it.
 	 *
 	 * @param string $period The floor, e.g. `P10Y`.
@@ -112,19 +125,15 @@ final class DomainRetentionFloor {
 		$interval = AdministrativeRetentionInterval::of(period: $period);
 		$default  = AdministrativeRetentionInterval::of(period: self::DEFAULT_PERIOD);
 
-		$base = new \DateTimeImmutable('2000-01-01T00:00:00+00:00');
-		if ($base->add($interval) < $base->add($default)) {
-			if ($reason === '') {
-				throw new InvalidArgumentException('A retention floor below ' . self::DEFAULT_PERIOD . ' needs a reason');
-			}
-
-			$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, $reason);
-		} else {
-			$reason = '';
-			$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, '');
+		$base = new DateTimeImmutable('2000-01-01T00:00:00+00:00');
+		$lowered = $base->add($interval) < $base->add($default);
+		if ($lowered === true && $reason === '') {
+			throw new InvalidArgumentException('A retention floor below ' . self::DEFAULT_PERIOD . ' needs a reason');
 		}
 
+		// The period goes first, so a failed second write cannot leave a reason for a floor that was not stored.
 		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::CONFIG_KEY, $period);
+		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, ($lowered === true) ? $reason : '');
 
 		return $period;
 	}//end store()
