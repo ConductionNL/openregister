@@ -995,7 +995,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T14:33:59Z cb-4 run-end 40m reason:other: every open review held by siblings, no further untested scenario that integriq can prove; stories:ConductionNL/integriq#5159,ConductionNL/workspace-demo#434,ConductionNL/planninq#1741
 2026-12-29T14:06:04Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:36:00Z cb-5 end ConductionNL/openregister#21587 SpreadsheetReportWriter test slice, PR openregister#21626; approved learniq#4109
+- 2026-12-29T14:36:00Z cb-5 run-end 31m reason:other: every review claim, report/aggregation slice and ready coverage story was held by a sibling worker (lost claims on larpinq#1660, portaliq#5864, versioniq#1501, keepiq#2963, openregister#21628/#21614/#21633, learniq#4126/#4130/#4132/#4135) stories:ConductionNL/openregister#21587
 - 2026-12-29T14:13:51Z cb-1 end ConductionNL/launchpad#4672 two coverage slices as PRs launchpad#5138 and #5139; reviews posted: openregister#21581, filinq#3418, hermiq#3004
 - 2026-12-29T14:13:51Z cb-1 run-end 37m reason:other: review queue emptied by siblings, second coverage slice pair done, pcov unusable stories:ConductionNL/launchpad#4672
 2026-12-29T14:20:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:30:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

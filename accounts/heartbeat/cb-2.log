@@ -289,3 +289,4 @@
 2026-12-29T09:44:30Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT verdict=NO-GRAPHQL
 2026-12-29T10:02:25Z cb-2 end ConductionNL/openregister#21470 PR #21473 up; reviewed openregister#21461 (approved)
 - 2026-12-29T10:22:38Z cb-2 run-end 41m reason:other: review queue drained by siblings after each claim, red-main story built stories:ConductionNL/openregister#21470 (reviews: openregister#21461,#21474,#21472,#21480,#21481 approved)
+2026-12-29T14:43:38Z cb-2 start pat-check cb as=clydebarcode-conduction pat=present source=PAT verdict=NO-GRAPHQL
