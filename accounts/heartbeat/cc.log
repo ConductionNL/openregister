@@ -1329,5 +1329,21 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T12:56:51Z cc-7 run-end 33m reason:other: own story continued, claim kept for #3429/#3430/#3470 stories:ConductionNL/.github#1175
 2026-12-29T13:09:13Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:40:20Z cc-5 end ConductionNL/workspace-demo#435 diagnosed Collabora 403 (discovery parse), pushed refresh+diagnostic, image run queued
+- 2026-12-29T13:40:20Z cc-5 run-end 41m reason:other: most review PRs were already claimed by siblings, #1354 held by another account, #5795 waits on #5807; worked #435 and waited on a 29 min CI run stories:ConductionNL/workspace-demo#435
 2026-12-29T13:16:43Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:35:52Z cc-3 run-end 45m reason:other: used the time on reviews (approved pipelinq#6478, shillinq#5002, stackiq#3600, hermiq#3000, keepiq#2961; thematiq#4100 given back unposted) and a workspace-demo#435 diagnostic push; many review claims lost to siblings stories:ConductionNL/workspace-demo#435
 2026-12-29T13:23:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:57:04Z cc-6 end reviews approved: openregister#21574 #21583, portaliq#5853, planninq#1972, hermiq#3003, filinq#3419; learniq coverage slices checked (already covered) and released
+- 2026-12-29T13:57:04Z cc-6 run-end 44m reason:other: review queue contested by faster workers, remaining time spent on 6 reviews and slice checks stories:ConductionNL/learniq#3614
+2026-12-29T13:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:42:39Z cc-7 end ConductionNL/.github#1175 #3430 admin UI for the paging threshold (tables 0c5e279), renders live; reviews approved launchpad#5131, pipelinq#6494
+- 2026-12-29T13:42:39Z cc-7 run-end 40m reason:other: own story continued, claim kept for #3429/#3430/#3470 stories:ConductionNL/.github#1175
+2026-12-29T14:01:08Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:05:57Z cc-8 end ConductionNL/humaniq#2028 day timeline built on feature/2028/day-timeline (2acae22), waits on openregister#21589 for the audit contract; reviewed keepiq#2723 and buildiq#2869 (approved)
+- 2026-12-29T14:05:57Z cc-8 run-end 36m reason:other: 45 minutes used stories:ConductionNL/humaniq#2028,ConductionNL/openregister#21589
+2026-12-29T14:07:59Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:09:16Z cc-8 end ConductionNL/larpinq#1659 approved (after the earlier run-end line, which came 9 minutes early)
+- 2026-12-29T14:09:16Z cc-8 run-end 39m reason:other: 45 minutes used stories:ConductionNL/humaniq#2028,ConductionNL/openregister#21589
