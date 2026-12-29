@@ -2823,3 +2823,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T21:10:16Z dd-3 end ConductionNL/openregister#21802 built: NOW hour offset in report conditions and missingFromPeriod grouped sections, PR openregister#21804
 - 2026-12-29T21:10:16Z dd-3 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#21802,ConductionNL/openregister#17189,ConductionNL/openregister#20135,ConductionNL/openregister#20166
 2026-12-29T21:21:32Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:26:46Z dd-6 note ConductionNL/openregister#21813 ratchet red (Search->Compliance area order), fix plan posted on the PR and #17190
+2026-12-29T21:28:26Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
