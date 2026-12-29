@@ -1759,3 +1759,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T10:56:58Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:26:26Z bb-3 end ConductionNL/keepiq#2458 coverage slices: keepiq#2923 #2924 #2926 #2927 (EmergencyDesignation, SecretVersionAccessGuard, ExpireHandoversJob, SecretDeleteCascade); shillinq#4284 released, waits on openregister#21469/#21482/#21507
 - 2026-12-29T11:26:26Z bb-3 run-end 25m reason:other: state branch pushes and claims hung (git fetch --deepen timeouts), stopped after four coverage slices stories:ConductionNL/keepiq#2458,ConductionNL/shillinq#4284
+2026-12-29T11:12:01Z bb-7 end ConductionNL/learniq#3615 learniq#4095 (ObjectRowValues trait, 2 clones removed); readable-object slice on branch 45f4a18 (PR next run); re-reviewed openregister#21475 (APPROVE after my CHANGES), approved openregister#21476
+- 2026-12-29T11:12:01Z bb-7 run-end 48m reason:other: time used stories:ConductionNL/learniq#3615,ConductionNL/openregister#21475,ConductionNL/openregister#21476
