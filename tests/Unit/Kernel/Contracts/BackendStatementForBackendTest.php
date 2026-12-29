@@ -15,12 +15,11 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\BackendStatement
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\BackendStatement::class)]
 final class BackendStatementForBackendTest extends TestCase {
 
 	/**
