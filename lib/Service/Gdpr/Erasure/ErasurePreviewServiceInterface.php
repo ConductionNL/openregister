@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 
 /**
@@ -51,6 +51,6 @@ interface ErasurePreviewServiceInterface {
 	 */
 	public function preview(
 		SubjectQuery $subject,
-		string $eraseMode = DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE,
+		string $eraseMode = DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE,
 	): array;
 }//end interface

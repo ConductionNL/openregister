@@ -56,6 +56,24 @@ class FlowSubjectRenderer extends SubjectRenderer {
 			return null;
 		}
 
+		$this->withParsedTexts(notification: $notification, l: $l);
+		$this->withAppIcon(notification: $notification);
+		$this->withOpenFlowAction(notification: $notification, l: $l);
+
+		return $notification;
+	}//end render()
+
+	/**
+	 * Set the parsed subject and message: which flow's schedule was switched off, and why.
+	 *
+	 * The flow is named by its `flow` parameter, else by its `flowId`.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator for the reader's language.
+	 *
+	 * @return void
+	 */
+	private function withParsedTexts(INotification $notification, IL10N $l): void {
 		$parameters = $notification->getSubjectParameters();
 		$flow = (string) ($parameters['flow'] ?? '');
 		if ($flow === '') {
@@ -69,16 +87,26 @@ class FlowSubjectRenderer extends SubjectRenderer {
 				[$flow, (string) ($parameters['reason'] ?? '')]
 			)
 		);
-		$this->withAppIcon(notification: $notification);
+	}//end withParsedTexts()
 
-		$flowId = (string) ($parameters['flowId'] ?? '');
-		if ($flowId !== '') {
-			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/flows/' . rawurlencode($flowId);
-			$notification->addParsedAction(
-				$this->primaryAction(notification: $notification, label: $l->t('Open flow'))->setLink(link: $url, requestType: IAction::TYPE_WEB)
-			);
+	/**
+	 * Add an "Open flow" action linking to the flow, when the notification names its id.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator for the reader's language.
+	 *
+	 * @return void
+	 */
+	private function withOpenFlowAction(INotification $notification, IL10N $l): void {
+		$flowId = (string) ($notification->getSubjectParameters()['flowId'] ?? '');
+		if ($flowId === '') {
+			return;
 		}
 
-		return $notification;
-	}//end render()
+		$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/flows/' . rawurlencode($flowId);
+		$notification->addParsedAction(
+			$this->primaryAction(notification: $notification, label: $l->t('Open flow'))->setLink(link: $url, requestType: IAction::TYPE_WEB)
+		);
+	}//end withOpenFlowAction()
+
 }//end class

@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
@@ -65,7 +65,7 @@ final class DeferredFileAccessRegistrar {
 		return new ObjectStorageServices(
 			fileService: new DeferredFileAccess(container: $container),
 			cacheHandler: $container->get(CacheHandlerInterface::class),
-			objectSourceRegistry: $container->get(ObjectSourceRegistry::class)
+			objectSourceRegistry: $container->get(ObjectSourceRegistryInterface::class)
 		);
 	}//end storage()
 

@@ -61,8 +61,8 @@ final class FlowServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(15, $declared);
+		$this->assertCount(18, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(15, (new ReflectionClass(FlowServiceInterface::class))->getMethods());
+		$this->assertCount(18, (new ReflectionClass(FlowServiceInterface::class))->getMethods());
 	}
 }

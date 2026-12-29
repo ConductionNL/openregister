@@ -123,18 +123,32 @@ class DestructionListConflictRefresh {
 			return [];
 		}
 
-		try {
-			$records = $this->objects->findMultiple($uuids);
-		} catch (Throwable $failure) {
-			$this->logger->error(
-				'[DestructionListConflictRefresh] the entries\' records could not be read; their conflicts are reported partial: ' . $failure->getMessage(),
-				['exception' => $failure]
-			);
+		$records = $this->records(uuids: $uuids);
+		if ($records === null) {
 			return [];
 		}
 
 		return $this->linkConflicts->forEntries(entries: array_values($records));
 	}//end current()
+
+	/**
+	 * The entries' records, or null (logged) when they cannot be read.
+	 *
+	 * @param array<int, string> $uuids The entries' uuids.
+	 *
+	 * @return array<array-key, mixed>|null The records.
+	 */
+	private function records(array $uuids): ?array {
+		try {
+			return $this->objects->findMultiple($uuids);
+		} catch (Throwable $failure) {
+			$this->logger->error(
+				'[DestructionListConflictRefresh] the entries\' records could not be read; their conflicts are reported partial: ' . $failure->getMessage(),
+				['exception' => $failure]
+			);
+			return null;
+		}
+	}//end records()
 
 	/**
 	 * The result for an entry whose conflicts could not be established.

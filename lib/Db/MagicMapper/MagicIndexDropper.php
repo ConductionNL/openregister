@@ -144,7 +144,7 @@ class MagicIndexDropper
 			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
 			$candidates  = array_merge($candidates, self::droppableNames(run: $run));
 			$kept        = array_merge($kept, $this->askedFor(run: $run, propertyConfig: $propertyConfig));
-			if ($this->declarations->wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+			if ($this->declarations->wantsEqualityIndex(schema: $schema, property: [(string)$propertyName, $propertyConfig]) === true) {
 				$kept[] = $run->columnIndexName(suffix: MagicTableIndexer::EQUALITY_SUFFIX);
 			}
 		}

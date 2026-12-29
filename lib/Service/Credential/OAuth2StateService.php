@@ -225,7 +225,7 @@ class OAuth2StateService implements OAuth2StateServiceInterface {
 	 *
 	 * @return string|null The verifier, or null when there is no readable pending record.
 	 */
-	private function takePendingVerifier(string $nonce): ?string {
+	private function takePendingVerifier(string $nonce): string|null {
 		$pending = $this->vault->retrieve(self::SYSTEM_IDENTITY, self::PENDING_PREFIX . $nonce);
 		if (is_string($pending) === false || $pending === '') {
 			return null;
@@ -257,7 +257,7 @@ class OAuth2StateService implements OAuth2StateServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-state-value-is-signed-single-use-and-short-lived
 	 */
-	private function verifiedClaims(string $state): ?array {
+	private function verifiedClaims(string $state): array|null {
 		$parts = explode('.', $state);
 		if (count($parts) !== 2) {
 			return null;

@@ -272,7 +272,7 @@ class Chunk extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (ChunkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ChunkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
@@ -66,7 +66,6 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Translation\TranslationProviderInterface',
 				'OCA\OpenRegister\Service\Settings\ValidationOperationsHandler',
 				'OCA\OpenRegister\Service\SettingsService',
-				'OCA\OpenRegister\Service\TenantKeyService',
 				'OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore',
 				'OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision',
 				'OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard',
@@ -145,7 +144,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => ReferenceCardDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => ReferenceCardDeclarationCheckListener::class],
 				[
 					'event' => 'OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent',
 					'listener' => 'OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener',
@@ -171,7 +170,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		$factories = ConfigurationServiceFactories::all();
 
 		$this->assertSame(expected: array_column(array: $factories, column_key: 0), actual: $context->services);
-		$this->assertCount(expectedCount: 21, haystack: $factories);
+		$this->assertCount(expectedCount: 20, haystack: $factories);
 		$this->assertSame(expected: $factories[2][1], actual: $factories[3][1]);
 	}//end testRegistersTheFactoryListUnchanged()
 }//end class

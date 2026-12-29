@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\MacroActionResolver;
 
 /**
@@ -36,12 +36,12 @@ final class ObjectActionFlowEngines {
 	 * Constructor.
 	 *
 	 * @param ObjectActionStepsFlow $steps  The stored flow inline steps run as.
-	 * @param FlowService           $flows  Runs a flow or steps body.
+	 * @param FlowServiceInterface  $flows  Runs a flow or steps body.
 	 * @param MacroActionResolver   $macros Resolves a flow by name, its `next` and its changes.
 	 */
 	public function __construct(
 		public readonly ObjectActionStepsFlow $steps,
-		public readonly FlowService $flows,
+		public readonly FlowServiceInterface $flows,
 		public readonly MacroActionResolver $macros,
 	) {
 	}//end __construct()

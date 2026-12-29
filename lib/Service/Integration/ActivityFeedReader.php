@@ -39,21 +39,27 @@ use OCP\AppFramework\Db\DoesNotExistException;
 class ActivityFeedReader {
 
 	/**
+	 * Reads the query into merge options. It holds no state, so the reader builds it.
+	 *
+	 * @var ActivityFeedCriteria
+	 */
+	private readonly ActivityFeedCriteria $criteria;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ActivityFeedService                $feed          Builds the merged page.
 	 * @param ActivityFeedExport                 $export        Writes rows as CSV.
-	 * @param ActivityFeedCriteria               $criteria      Reads the query into merge options.
 	 * @param ObjectOperationsInterface          $objectService Reads the object with the caller's rights.
 	 * @param ObjectTimelineInterface            $visibility    Decides which rows this caller may see.
 	 */
 	public function __construct(
 		private readonly ActivityFeedService $feed,
 		private readonly ActivityFeedExport $export,
-		private readonly ActivityFeedCriteria $criteria,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly ObjectTimelineInterface $visibility,
 	) {
+		$this->criteria = new ActivityFeedCriteria();
 	}//end __construct()
 
 	/**
@@ -72,27 +78,51 @@ class ActivityFeedReader {
 			return null;
 		}
 
-		$requested = trim((string)($query['visibility'] ?? ''));
-		if ($requested === '') {
-			$requested = null;
-		}
-
-		$filter = $this->visibility->effectiveFilter(object: $object, requested: $requested);
-		$page = $this->feed->page(
+		$filter = $this->visibility->effectiveFilter(object: $object, requested: self::requestedVisibility(query: $query));
+		$page   = $this->feed->page(
 			object: new ActivityFeedObject(register: $address->register, schema: $address->schema, id: (string)$object->getUuid()),
 			options: $this->criteria->fromQuery(query: $query, visibility: $filter)
 		);
 
+		return self::pageAnswer(
+			page: $page,
+			visibility: ['visibility' => $filter, 'canSetVisibility' => $this->visibility->mayManage(object: $object)]
+		);
+	}//end page()
+
+	/**
+	 * The visibility the `visibility` parameter asks for, or null when it asks none.
+	 *
+	 * @param array<string,mixed> $query The query parameters.
+	 *
+	 * @return string|null
+	 */
+	private static function requestedVisibility(array $query): ?string {
+		$requested = trim((string)($query['visibility'] ?? ''));
+		if ($requested === '') {
+			return null;
+		}
+
+		return $requested;
+	}//end requestedVisibility()
+
+	/**
+	 * One page of the feed as the caller gets it: the rows, the cursors, the counts and the visibility.
+	 *
+	 * @param array<string,mixed> $page       The merged page: rows, nextCursor, counts, degraded.
+	 * @param array<string,mixed> $visibility The effective `visibility` filter and `canSetVisibility`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function pageAnswer(array $page, array $visibility): array {
 		return [
 			'results' => $page['rows'],
 			'nextCursor' => $page['nextCursor'],
 			'cursor' => $page['nextCursor'],
 			'counts' => $page['counts'],
 			'degraded' => $page['degraded'],
-			'visibility' => $filter,
-			'canSetVisibility' => $this->visibility->mayManage(object: $object),
-		];
-	}//end page()
+		] + $visibility;
+	}//end pageAnswer()
 
 	/**
 	 * The given rows as CSV, or null when the caller may not read the object.

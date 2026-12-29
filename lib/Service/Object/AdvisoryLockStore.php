@@ -119,10 +119,10 @@ class AdvisoryLockStore {
 
 		if ($this->db !== null) {
 			// Atomic: decide on the row as stored, then write only while it is unchanged.
-			$stored = $this->storedRaw(key: $this->key(identifier: $request->identifier));
-			if ($this->isLive(lock: self::decoded(raw: $stored), now: $now) === true
-				|| $this->swap(key: $this->key(identifier: $request->identifier), previous: $stored, next: json_encode($lock)) === false
-			) {
+			$key    = $this->key(identifier: $request->identifier);
+			$stored = $this->storedRaw(key: $key);
+			$write  = new AdvisoryLockWrite(key: $key, previous: $stored, next: json_encode($lock));
+			if ($this->isLive(lock: self::decoded(raw: $stored), now: $now) === true || $this->swap(write: $write) === false) {
 				throw new LockedException(message: "Advisory lock '{$request->identifier}' is already held");
 			}
 		}
@@ -160,7 +160,7 @@ class AdvisoryLockStore {
 		}
 
 		$lock = $this->payload(request: $request, now: $now, ownerId: $ownerId);
-		if ($this->persist(key: $key, previous: $stored, next: json_encode($lock)) === false) {
+		if ($this->persist(write: new AdvisoryLockWrite(key: $key, previous: $stored, next: json_encode($lock))) === false) {
 			return false;
 		}
 
@@ -199,19 +199,17 @@ class AdvisoryLockStore {
 	/**
 	 * Writes the new lock: to app config without a connection, else by swapping the row seen before.
 	 *
-	 * @param string      $key      The lock key.
-	 * @param string|null $previous The raw lock read before, or null.
-	 * @param string      $next     The new raw lock.
+	 * @param AdvisoryLockWrite $write The lock key, the raw lock read before and the new raw lock.
 	 *
 	 * @return bool True when the lock was written.
 	 */
-	private function persist(string $key, ?string $previous, string $next): bool {
+	private function persist(AdvisoryLockWrite $write): bool {
 		if ($this->db === null) {
-			$this->appConfig->setValueString('openregister', $key, $next);
+			$this->appConfig->setValueString('openregister', $write->key, $write->next);
 			return true;
 		}
 
-		return $this->swap(key: $key, previous: $previous, next: $next);
+		return $this->swap(write: $write);
 	}//end persist()
 
 	/**
@@ -258,20 +256,18 @@ class AdvisoryLockStore {
 	/**
 	 * Store the new lock only while the row still holds the previous value.
 	 *
-	 * @param string      $key      The app-config key.
-	 * @param string|null $previous The value read; null when no row existed.
-	 * @param string      $next     The lock to store.
+	 * @param AdvisoryLockWrite $write The lock key, the value read (null when no row existed) and the lock to store.
 	 *
 	 * @return bool True when exactly this write took the lock.
 	 */
-	private function swap(string $key, ?string $previous, string $next): bool {
-		$changed = match ($previous) {
+	private function swap(AdvisoryLockWrite $write): bool {
+		$changed = match ($write->previous) {
 			null => $this->db->insertIfNotExist(
 				'*PREFIX*appconfig',
-				['appid' => 'openregister', 'configkey' => $key, 'configvalue' => $next],
+				['appid' => 'openregister', 'configkey' => $write->key, 'configvalue' => $write->next],
 				['appid', 'configkey']
 			),
-			default => $this->updateIfUnchanged(key: $key, previous: $previous, next: $next),
+			default => $this->updateIfUnchanged(write: $write),
 		};
 
 		if ($changed !== 1) {
@@ -287,19 +283,17 @@ class AdvisoryLockStore {
 	/**
 	 * Overwrite the stored lock row only while it still holds the value read before.
 	 *
-	 * @param string $key      The app config key.
-	 * @param string $previous The value as read.
-	 * @param string $next     The value to write.
+	 * @param AdvisoryLockWrite $write The lock key, the value as read and the value to write.
 	 *
 	 * @return int The number of rows written (1 on success).
 	 */
-	private function updateIfUnchanged(string $key, string $previous, string $next): int {
+	private function updateIfUnchanged(AdvisoryLockWrite $write): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update('appconfig')
-			->set('configvalue', $qb->createNamedParameter($next, IQueryBuilder::PARAM_STR))
+			->set('configvalue', $qb->createNamedParameter($write->next, IQueryBuilder::PARAM_STR))
 			->where($qb->expr()->eq('appid', $qb->createNamedParameter('openregister', IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter($key, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('configvalue', $qb->createNamedParameter($previous, IQueryBuilder::PARAM_STR)));
+			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter($write->key, IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->eq('configvalue', $qb->createNamedParameter($write->previous, IQueryBuilder::PARAM_STR)));
 
 		return $qb->executeStatement();
 	}//end updateIfUnchanged()

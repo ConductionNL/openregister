@@ -230,29 +230,52 @@ final class TaskInboxCriteria {
 		?TaskInboxSelection $selection = null,
 	) {
 		$selection = ($selection ?? new TaskInboxSelection());
-		$order = $selection->order;
 		$this->uid = $audience->uid;
 		$this->groupIds = $audience->groupIds;
 		$this->isAdmin = $audience->isAdmin;
 		$this->scope = $audience->scope;
+		$this->copyFilterAndWindow(selection: $selection);
+		$this->copyAnchorAndOrder(selection: $selection);
+
+	}//end __construct()
+
+	/**
+	 * Copy the selection's filters and due window onto this criteria.
+	 *
+	 * @param TaskInboxSelection $selection The filters, due window, anchor and sort.
+	 *
+	 * @return void
+	 */
+	private function copyFilterAndWindow(TaskInboxSelection $selection): void {
 		$this->states = $selection->filter->states;
 		$this->isTerminal = $selection->filter->isTerminal;
 		$this->priority = $selection->filter->priority;
-		$this->objectUuid = $selection->anchor->objectUuid;
-		$this->runUuid = $selection->anchor->runUuid;
+		$this->kind = $selection->filter->kind;
+		$this->term = $selection->filter->term;
 		$this->overdueAt = $selection->window->overdueAt;
 		$this->dueAfter = $selection->window->dueAfter;
 		$this->dueBefore = $selection->window->dueBefore;
-		$this->sort = $order->sort;
-		$this->sortDescending = $order->sortDescending;
-		$this->kind = $selection->filter->kind;
-		$this->term = $selection->filter->term;
+
+	}//end copyFilterAndWindow()
+
+	/**
+	 * Copy the selection's anchor and sort order onto this criteria.
+	 *
+	 * @param TaskInboxSelection $selection The filters, due window, anchor and sort.
+	 *
+	 * @return void
+	 */
+	private function copyAnchorAndOrder(TaskInboxSelection $selection): void {
+		$this->objectUuid = $selection->anchor->objectUuid;
+		$this->runUuid = $selection->anchor->runUuid;
 		$this->includeBlocked = $selection->anchor->includeBlocked;
 		$this->flowId = $selection->anchor->flowId;
 		$this->nodeId = $selection->anchor->nodeId;
-		$this->openFirst = $order->openFirst;
+		$this->sort = $selection->order->sort;
+		$this->sortDescending = $selection->order->sortDescending;
+		$this->openFirst = $selection->order->openFirst;
 
-	}//end __construct()
+	}//end copyAnchorAndOrder()
 
 	/**
 	 * Every stored `assignee` value that means "this caller".
@@ -274,7 +297,7 @@ final class TaskInboxCriteria {
 	 *
 	 * @return array<int, string> The names, without duplicates.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assigneeNames(): array {
 		$names = [$this->uid, 'user:' . $this->uid];
