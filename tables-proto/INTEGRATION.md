@@ -1,6 +1,6 @@
 # proto/integration
 
-Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head 11de6ee5.
+Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head 36bef520.
 
 ## Merged
 
@@ -43,6 +43,7 @@ Every prototype whose insight note says `STATE: done` (on the state branch, tabl
 - `proto/3458-application-zip`
 - `proto/3459-buildiq-manifest`
 - `proto/3461-application-app-zip`
+- `proto/3470-data-adapter-utilities` (AddWidget ported to useWidgetForm, keeping groups, source columns and the row guard)
 - `proto/3473-stages`
 
 ## Not merged yet
@@ -51,7 +52,6 @@ Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with
 
 - `proto/3465-rename-context-to-application`: the rename touches the Application entity, mapper and service, ContextController, ShareService, the user migrator and fourteen unit tests; it needs a real merge with page groups, detail pages and forms, not a union
 - `proto/3466-application-routes` (on 3465): the same files plus appinfo/routes.php, ContextPageController and src/store/store.js
-- `proto/3470-data-adapter-utilities`: not a union. It moves AddWidget's state into `useWidgetForm` (`form.settings`) and gives the data widget a `settings` prop for `titleField`, while the merged AddWidget keeps groups, the source columns of the stages picker and the row widget guard, and the merged data widget takes `pageSize` and pages through the server. The new `field` setting type and `titleField` themselves are a union. Merging it means porting the groups, source columns and row guard into `useWidgetForm`, and adding `titleField` next to `pageSize`; tried and aborted at c93edadf.
 - `proto/3470-save-schema`: the same plus lib/Db/ColumnMapper.php lib/Service/ColumnService.php and two more unit tests
 - `proto/3479-widget-form-helpers`: not a union. It defines the `column` and `filter` setting types differently from what is merged: its `filter` is the rows listing's filter groups (`[[{columnId, operator, value}]]`), the stat widgets' `filter` is a flat list of `{field, operator, value}`, and its `column` picker asks the server for the source's columns while the stages widget lists them from AddWidget. It also adds widget styles next to the widget groups (Widget, WidgetService, GridPage, AddWidget). Merging it means choosing one filter shape for every widget that filters (stat widgets and 3479's), then one column picker; tried and aborted at 339108e3.
 - `proto/3473-week-strip`: left out on purpose. Its insight covers the stages part only; the week strip declares a server type and has no widget to show it.
