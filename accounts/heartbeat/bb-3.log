@@ -48,3 +48,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T22:06:18Z bb-3 run-end 25m reason:other: review queue empty for my login, one story continued (promotion conflict); review-queue calls timing out stories:ConductionNL/filinq#3388
 2026-12-28T23:57:25Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:14:51Z bb-3 end ConductionNL/launchpad#4673 slice PR #5086 (FeedTokenTableBuilder::create)
+- 2026-12-29T00:14:51Z bb-3 run-end 17m reason:other: one slice PR built; priority PRs, own PRs and review queue had nothing for this account stories:ConductionNL/launchpad#4673
