@@ -2652,3 +2652,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T14:15:53Z dd-4 run-end 41m reason:other: 45-minute run nearly used; review queue empty or claimed, phpmd and psalm baselines held, two coverage slices done stories:ConductionNL/openregister#17037,ConductionNL/openregister#21610
 2026-12-29T14:21:15Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:28:18Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
