@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
-
-use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * The request-language state the language middleware writes and the Db layer reads on LanguageService.

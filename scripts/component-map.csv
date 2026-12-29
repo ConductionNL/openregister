@@ -4791,7 +4791,7 @@ Service/FormsAppRows.php,,Service,,,,,Integrations
 Service/HoldOrder.php,,Service,,,,,Compliance
 Service/InboundAuthRateLimitInterface.php,,Service,,,,,Core
 Service/LanguageGapScan.php,,Service,,,,,Core
-Service/LanguageServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/LanguageServiceInterface.php,,Kernel,,,,,Core
 Service/LinkPageWindow.php,,Service,,,,,Integrations
 Service/LinkServiceRuntime.php,,Service,,,,,Integrations
 Service/LinkSessionRuntime.php,,Service,,,,,Kernel

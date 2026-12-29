@@ -805,7 +805,7 @@
   "lib/Middleware/ApiVersionMiddleware.php -> lib/Service/ApiVersion/ApiVersionNegotiationInterface.php",
   "lib/Middleware/Exception/ApiVersionRefusedException.php -> lib/Service/ApiVersion/ApiVersionInterface.php",
   "lib/Middleware/LanguageMiddleware.php -> lib/Db/TranslationMapperInterface.php",
-  "lib/Middleware/LanguageMiddleware.php -> lib/Service/LanguageServiceInterface.php",
+  "lib/Middleware/LanguageMiddleware.php -> lib/Kernel/Contracts/Core/LanguageServiceInterface.php",
   "lib/Middleware/LoadSheddingMiddleware.php -> lib/Service/Oas/ProblemDescription.php",
   "lib/Middleware/LoadSheddingMiddleware.php -> lib/Service/Oas/ProblemStatement.php",
   "lib/Middleware/MaintenanceModeMiddleware.php -> lib/Service/Operations/MaintenanceModeHoldInterface.php",
