@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The text of an organisation's usage panel: its quota lines, its lifecycle
- * line and the labels and messages of its lifecycle actions. Moved out of
- * OrganisationsIndex so the panel can live on the organisation detail page
- * once the index is manifest config.
+ * line and the labels and messages of its lifecycle actions, which the
+ * organisation detail page's usage panel shows.
  *
  * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md
  */

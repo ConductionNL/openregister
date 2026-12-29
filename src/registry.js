@@ -70,9 +70,6 @@ export default {
 	MigrationPackDetail: page(
 		() => import('./views/migrationPack/MigrationPackDetail.vue'),
 	),
-	OrganisationsIndex: page(
-		() => import('./views/organisation/OrganisationsIndex.vue'),
-	),
 	ApplicationsIndex: page(
 		() => import('./views/application/ApplicationsIndex.vue'),
 	),

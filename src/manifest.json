@@ -129,7 +129,7 @@
       "route": "/organisation",
       "type": "index",
       "title": "Organisations",
-      "_note": "Index over the organisations entity source (story #21665), no longer the hand-written OrganisationsIndex. Status is the source's own enum column drawn as a badge, quota is OpenRegister's organisationQuota cell widget (src/cellWidgets.js), and the active-organisation banner with its switch fills below-header. Row actions are named handlers in src/organisationRowActions.js: Set as active hides on the active row (isActive, nextcloud-vue#3801), Edit opens the form for an admin or the owner. Delete is left out until #21798 gives it a route. The lifecycle actions and the usage panel move to the organisation detail page (tasks.md 1.5).",
+      "_note": "Index over the organisations entity source (story #21665), which replaced the hand-written OrganisationsIndex view. Status is the source's own enum column drawn as a badge, quota is OpenRegister's organisationQuota cell widget (src/cellWidgets.js), and the active-organisation banner with its switch fills below-header. Row actions are named handlers in src/organisationRowActions.js: Set as active hides on the active row (isActive, nextcloud-vue#3801), Edit opens the form for an admin or the owner. Delete is left out until #21798 gives it a route. A row opens organisationDetail, which carries the lifecycle actions and the usage panel.",
       "slots": {
         "below-header": "ActiveOrganisationBanner"
       },
@@ -224,6 +224,7 @@
           "label": "Organisations",
           "route": "organisation"
         },
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/",
         "notFoundRoute": "/organisation",
         "notFoundRouteLabel": "Organisations",
         "layout": [

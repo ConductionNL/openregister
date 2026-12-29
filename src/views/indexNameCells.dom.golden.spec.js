@@ -8,7 +8,6 @@ import { flushPromises, mount } from '@vue/test-utils'
  * @copyright 2026 Conduction B.V.
  */
 import ApplicationsIndex from './application/ApplicationsIndex.vue'
-import OrganisationsIndex from './organisation/OrganisationsIndex.vue'
 import RegistersIndex from './register/RegistersIndex.vue'
 import SchemasIndex from './schema/SchemasIndex.vue'
 import SourcesIndex from './source/SourcesIndex.vue'
@@ -215,7 +214,6 @@ describe('index name cells', () => {
 
 	it.each([
 		['ApplicationsIndex', ApplicationsIndex],
-		['OrganisationsIndex', OrganisationsIndex],
 		['RegistersIndex', RegistersIndex],
 		['SchemasIndex', SchemasIndex],
 		['SourcesIndex', SourcesIndex],

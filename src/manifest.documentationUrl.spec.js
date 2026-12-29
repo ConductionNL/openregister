@@ -16,7 +16,6 @@ const PAGES = {
 	registerDetail: 'views/register/RegisterDetail.vue',
 	schemas: 'views/schema/SchemasIndex.vue',
 	sources: 'views/source/SourcesIndex.vue',
-	organisation: 'views/organisation/OrganisationsIndex.vue',
 	applications: 'views/application/ApplicationsIndex.vue',
 	tables: 'views/search/SearchIndex.vue',
 	'audit-trails': 'views/logs/AuditTrailIndex.vue',
@@ -42,7 +41,7 @@ describe('page documentation links (#1922)', () => {
 		},
 	)
 
-	it.each(['flows', 'flow-task-inbox', 'connections'])(
+	it.each(['flows', 'flow-task-inbox', 'connections', 'organisation', 'organisationDetail'])(
 		'index page %s names a docs page',
 		(id) => {
 			const page = manifest.pages.find((p) => p.id === id)
