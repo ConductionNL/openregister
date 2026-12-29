@@ -54,12 +54,17 @@ class RuleMessageRendererReferenceTest extends TestCase {
 			subjectKey: 'subject'
 		);
 
-		$logger   = $this->createMock(LoggerInterface::class);
-		$renderer = new RuleMessageRenderer(new NotificationTemplating($logger), ['en'], null, $logger);
+		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$renderer = new RuleMessageRenderer(
+			templating: new NotificationTemplating(logger: $logger),
+			languages: ['en'],
+			appManager: null,
+			logger: $logger
+		);
 
 		self::assertSame(
-			'Terugbelverzoek: 3F2A9C1E (3f2a9c1e-7b4d-4e21-9a0c-5d6e7f809a1b)',
-			$renderer->subject(new MessageTarget(firing: $firing, locale: 'nl'))
+			expected: 'Terugbelverzoek: 3F2A9C1E (3f2a9c1e-7b4d-4e21-9a0c-5d6e7f809a1b)',
+			actual: $renderer->subject(target: new MessageTarget(firing: $firing, locale: 'nl'))
 		);
 	}//end testSubjectNamesTheFiringObjectsReference()
 }//end class
