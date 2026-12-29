@@ -39,13 +39,22 @@ use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2TokenRotation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenRotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpstreamException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 final class OAuth2TokenRotationTest extends TestCase {
 
 	/**
