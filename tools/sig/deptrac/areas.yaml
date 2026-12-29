@@ -6526,6 +6526,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ContentReportServiceInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/DomainRetentionFloor[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/EntityAuditRows[.]php$'
         - type: directory
           value: 'lib/Service/Audit/EntityEditAuditor[.]php$'
