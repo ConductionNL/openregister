@@ -179,24 +179,44 @@ class DataSubjectRequestController extends Controller {
 			return $this->missingSubject();
 		}
 
-		$erasure = new ErasureRequest(
+		$erasure = $this->erasureRequest(subject: $subject);
+		$summary = $this->service->erase(request: $erasure);
+		$this->announce(erasure: $erasure, summary: $summary);
+
+		return new JSONResponse(data: $summary);
+	}//end erase()
+
+	/**
+	 * The erasure the request body asks for.
+	 *
+	 * @param string $subject The trimmed, non-empty subject.
+	 *
+	 * @return ErasureRequest The subject, type filter, erase mode and dry-run switch.
+	 */
+	private function erasureRequest(string $subject): ErasureRequest {
+		return new ErasureRequest(
 			subjectId: $subject,
 			type: $this->optionalType(),
 			eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
 			dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
 		);
-		$summary = $this->service->erase(request: $erasure);
+	}//end erasureRequest()
 
-		if ($erasure->dryRun === false) {
-			// The service pseudonymises on an unknown mode; announce the mode it carried out.
-			$eraseMode = (string)($summary['eraseMode'] ?? $erasure->eraseMode);
-			$this->dispatcher->dispatchTyped(
-				new DataSubjectErasedEvent(subjectId: $subject, type: $erasure->type, eraseMode: $eraseMode, summary: $summary)
-			);
+	/**
+	 * Announce a real erasure to the apps; a dry run announces nothing.
+	 *
+	 * @param ErasureRequest       $erasure The erasure as requested.
+	 * @param array<string, mixed> $summary What the service carried out.
+	 *
+	 * @return void
+	 */
+	private function announce(ErasureRequest $erasure, array $summary): void {
+		if ($erasure->dryRun === true) {
+			return;
 		}
 
-		return new JSONResponse(data: $summary);
-	}//end erase()
+		$this->dispatcher->dispatchTyped(new DataSubjectErasedEvent(request: $erasure, summary: $summary));
+	}//end announce()
 
 	/**
 	 * POST /api/gdpr/restrict — set/clear processing restriction (art-18).

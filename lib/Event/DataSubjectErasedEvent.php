@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -32,15 +33,11 @@ class DataSubjectErasedEvent extends Event {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $subjectId The subject value that was erased (trimmed).
-	 * @param string|null          $type      The entity type filter of the request, if any.
-	 * @param string               $eraseMode The erase mode of the request.
-	 * @param array<string, mixed> $summary   The erasure summary (erased, held, withheld, failed).
+	 * @param ErasureRequest       $request The erasure as requested: trimmed subject, type filter and mode.
+	 * @param array<string, mixed> $summary The erasure summary (erased, held, withheld, failed).
 	 */
 	public function __construct(
-		private readonly string $subjectId,
-		private readonly ?string $type,
-		private readonly string $eraseMode,
+		private readonly ErasureRequest $request,
 		private readonly array $summary,
 	) {
 		parent::__construct();
@@ -52,10 +49,10 @@ class DataSubjectErasedEvent extends Event {
 	 *
 	 * @return string The subject.
 	 *
-	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function getSubjectId(): string {
-		return $this->subjectId;
+		return $this->request->subjectId;
 	}//end getSubjectId()
 
 	/**
@@ -63,21 +60,21 @@ class DataSubjectErasedEvent extends Event {
 	 *
 	 * @return string|null The type, or null when the request had none.
 	 *
-	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function getType(): ?string {
-		return $this->type;
+		return $this->request->type;
 	}//end getType()
 
 	/**
-	 * The erase mode of the request.
+	 * The erase mode the service carried out; it pseudonymises when the requested mode is unknown.
 	 *
 	 * @return string The mode.
 	 *
-	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function getEraseMode(): string {
-		return $this->eraseMode;
+		return (string)($this->summary['eraseMode'] ?? $this->request->eraseMode);
 	}//end getEraseMode()
 
 	/**
@@ -85,7 +82,7 @@ class DataSubjectErasedEvent extends Event {
 	 *
 	 * @return array<string, mixed> The summary buckets.
 	 *
-	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function getSummary(): array {
 		return $this->summary;

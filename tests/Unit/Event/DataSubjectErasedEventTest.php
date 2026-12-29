@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Event\DataSubjectErasedEvent;
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,7 +35,7 @@ class DataSubjectErasedEventTest extends TestCase {
 	 */
 	public function testItCarriesTheSubjectTypeModeAndSummary(): void {
 		$summary = ['eraseMode' => 'whole-object', 'erased' => [['id' => 'o-1']], 'complete' => true];
-		$event = new DataSubjectErasedEvent(subjectId: 'bsn:123', type: 'person', eraseMode: 'whole-object', summary: $summary);
+		$event = new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: 'bsn:123', type: 'person', eraseMode: 'whole-object'), summary: $summary);
 
 		$this->assertSame('bsn:123', $event->getSubjectId());
 		$this->assertSame('person', $event->getType());
@@ -48,10 +49,10 @@ class DataSubjectErasedEventTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestWithoutTypeHasANullType(): void {
-		$event = new DataSubjectErasedEvent(subjectId: 'bsn:123', type: null, eraseMode: 'pseudonymise', summary: []);
+		$event = new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: 'bsn:123', type: null, eraseMode: 'shred'), summary: ['eraseMode' => 'pseudonymise']);
 
 		$this->assertNull($event->getType());
 		$this->assertSame('pseudonymise', $event->getEraseMode());
-		$this->assertSame([], $event->getSummary());
+		$this->assertSame(['eraseMode' => 'pseudonymise'], $event->getSummary());
 	}//end testARequestWithoutTypeHasANullType()
 }//end class
