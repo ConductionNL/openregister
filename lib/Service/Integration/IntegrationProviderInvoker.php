@@ -158,7 +158,7 @@ final class IntegrationProviderInvoker {
 		$method = [$provider, $operation];
 		if ($provider instanceof RefIntegrationProvider
 			|| ($provider instanceof LegacyIntegrationProvider === false
-			&& $this->form->takesObject(implementer: $provider, method: $operation, parameterClass: ObjectRef::class) === true)
+			&& $this->form->takesObject(target: [$provider, $operation], parameterClass: ObjectRef::class) === true)
 		) {
 			return $method(...$arguments);
 		}

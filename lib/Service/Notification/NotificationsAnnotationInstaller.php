@@ -105,20 +105,19 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 		$schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
 
 		foreach ($notifications as $name => $spec) {
-			$this->installNotification(schemaSlug: $schemaSlug, name: (string)$name, spec: $spec);
+			$this->installNotification(webhookName: sprintf('or-notif-%s-%s', $schemaSlug, (string)$name), spec: $spec);
 		}
 	}//end installSchema()
 
 	/**
 	 * Upsert the Webhook of one declared notification, when it declares a persistent one and this save may write it.
 	 *
-	 * @param string $schemaSlug The schema's slug, or its id.
-	 * @param string $name       The notification's name.
-	 * @param mixed  $spec       The declared notification.
+	 * @param string $webhookName The Webhook's name: `or-notif-<schema slug or id>-<notification name>`.
+	 * @param mixed  $spec        The declared notification.
 	 *
 	 * @return void
 	 */
-	private function installNotification(string $schemaSlug, string $name, mixed $spec): void {
+	private function installNotification(string $webhookName, mixed $spec): void {
 		$hook = self::persistentHook(spec: $spec);
 		if ($hook === null) {
 			return;
@@ -126,12 +125,12 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 
 		if ($this->mayWriteWebhooks() === false) {
 			$this->logger->warning(
-				sprintf('[NotificationsAnnotationInstaller] skipped Webhook for "%s": only an administrator installs webhooks', $name)
+				sprintf('[NotificationsAnnotationInstaller] skipped Webhook "%s": only an administrator installs webhooks', $webhookName)
 			);
 			return;
 		}
 
-		$this->upsertWebhook(webhookName: sprintf('or-notif-%s-%s', $schemaSlug, $name), hookSpec: $hook);
+		$this->upsertWebhook(webhookName: $webhookName, hookSpec: $hook);
 	}//end installNotification()
 
 	/**

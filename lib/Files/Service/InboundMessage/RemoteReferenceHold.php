@@ -33,7 +33,7 @@ use DOMXPath;
  * `background`, `poster` and `data` attribute and every CSS `url()` that points outside the
  * message (anything but `data:` and `cid:`), so a tracking pixel does not fire on opening.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class RemoteReferenceHold {
 
@@ -47,12 +47,16 @@ final class RemoteReferenceHold {
 		'form', 'base', 'link', 'meta', 'noscript', 'template',
 	];
 
+
 	/**
-	 * Attributes that fetch what they name.
+	 * Build the hold.
 	 *
-	 * @var list<string>
+	 * @param RemoteReferenceRules $rules Decides which references are remote, fetching or script.
 	 */
-	private const FETCHING = ['src', 'srcset', 'background', 'poster', 'data', 'dynsrc', 'lowsrc', 'xlink:href'];
+	public function __construct(
+		private readonly RemoteReferenceRules $rules = new RemoteReferenceRules()
+	) {
+	}//end __construct()
 
 	/**
 	 * Clean the HTML; hold its remote references unless `$allowRemote`.
@@ -62,7 +66,7 @@ final class RemoteReferenceHold {
 	 *
 	 * @return array{html: string, held: int} The cleaned body markup and the number of references held.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function apply(string $html, bool $allowRemote): array {
 		if (trim($html) === '') {
@@ -120,15 +124,10 @@ final class RemoteReferenceHold {
 	 *
 	 * @return bool True for anything but an empty value, a fragment, `data:` and `cid:`.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public static function isRemote(string $value): bool {
-		$value = strtolower(trim($value, " \t\n\r\0\x0B'\""));
-		if ($value === '' || str_starts_with($value, '#') === true) {
-			return false;
-		}
-
-		return str_starts_with($value, 'data:') === false && str_starts_with($value, 'cid:') === false;
+		return (new RemoteReferenceRules())->isRemote(value: $value);
 	}//end isRemote()
 
 	/**
@@ -208,7 +207,7 @@ final class RemoteReferenceHold {
 	 * @return int The urls held.
 	 */
 	private function holdStyleElement(DOMElement $element): int {
-		[$css, $count] = $this->holdCssUrls(css: (string) $element->textContent);
+		[$css, $count] = $this->rules->holdCssUrls(css: (string) $element->textContent);
 		$element->textContent = (preg_replace('/@import[^;]*;?/i', '', $css) ?? '');
 
 		return $count;
@@ -226,7 +225,7 @@ final class RemoteReferenceHold {
 	private function cleanAttribute(DOMElement $element, DOMAttr $attribute, bool $allowRemote): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
-		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true) {
+		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->rules->isScriptLink(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 0;
 		}
@@ -249,7 +248,7 @@ final class RemoteReferenceHold {
 	private function holdRemote(DOMElement $element, DOMAttr $attribute): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
-		if ($this->isFetching(element: $element, name: $name) === true && $this->fetchesRemote(name: $name, value: $value) === true) {
+		if ($this->rules->isFetching(element: $element, name: $name) === true && $this->rules->fetchesRemote(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 1;
 		}
@@ -258,92 +257,10 @@ final class RemoteReferenceHold {
 			return 0;
 		}
 
-		[$style, $count] = $this->holdCssUrls(css: $value);
+		[$style, $count] = $this->rules->holdCssUrls(css: $value);
 		$element->setAttribute('style', $style);
 		return $count;
 	}//end holdRemote()
-
-	/**
-	 * Whether an attribute makes the element fetch what it names.
-	 *
-	 * @param DOMElement $element The element.
-	 * @param string     $name    The attribute name, lower case.
-	 *
-	 * @return bool
-	 */
-	private function isFetching(DOMElement $element, string $name): bool {
-		if (in_array($name, self::FETCHING, true) === true) {
-			return true;
-		}
-
-		// SVG's image, use and feImage fetch their href.
-		return $name === 'href' && in_array(strtolower($element->nodeName), ['image', 'use', 'feimage'], true) === true;
-	}//end isFetching()
-
-	/**
-	 * Whether a link-like attribute runs script.
-	 *
-	 * @param string $name  The attribute name, lower case.
-	 * @param string $value Its value.
-	 *
-	 * @return bool
-	 */
-	private function isScriptLink(string $name, string $value): bool {
-		if (in_array($name, ['href', 'src', 'action', 'formaction', 'xlink:href'], true) === false) {
-			return false;
-		}
-
-		$compact = strtolower(preg_replace('/[\s\x00-\x1F]+/', '', $value) ?? '');
-		return str_starts_with($compact, 'javascript:') === true || str_starts_with($compact, 'vbscript:') === true;
-	}//end isScriptLink()
-
-	/**
-	 * Whether a fetching attribute names a remote resource.
-	 *
-	 * @param string $name  The attribute name, lower case.
-	 * @param string $value Its value.
-	 *
-	 * @return bool
-	 */
-	private function fetchesRemote(string $name, string $value): bool {
-		if ($name !== 'srcset') {
-			return self::isRemote(value: $value);
-		}
-
-		foreach (explode(',', $value) as $candidate) {
-			$url = preg_split('/\s+/', trim($candidate))[0] ?? '';
-			if (self::isRemote(value: $url) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end fetchesRemote()
-
-	/**
-	 * Replace every remote CSS `url()` with an empty one.
-	 *
-	 * @param string $css The CSS.
-	 *
-	 * @return array{0: string, 1: int} The CSS and the number of urls held.
-	 */
-	private function holdCssUrls(string $css): array {
-		$count  = 0;
-		$result = preg_replace_callback(
-			'/url\(\s*([^)]*)\)/i',
-			static function (array $match) use (&$count): string {
-				if (self::isRemote(value: $match[1]) === false) {
-					return $match[0];
-				}
-
-				$count++;
-				return 'url()';
-			},
-			$css
-		);
-
-		return [$result ?? '', $count];
-	}//end holdCssUrls()
 
 	/**
 	 * The markup inside `<body>`, the `<style>` elements of `<head>` first.

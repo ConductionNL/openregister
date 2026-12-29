@@ -31,7 +31,7 @@ use Throwable;
  * area's own; Kernel\Contracts\Core\ServiceUnavailableExceptionInterface
  * extends it, so its implementors keep answering 503.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  */
 interface UnavailableServiceExceptionInterface extends Throwable {
 }//end interface

@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller;
@@ -132,7 +131,7 @@ class LifecycleEdgesModeTest extends TestCase {
 		return new LifecycleEditReader(
 			new SchemaReading($this->schemaMapper, $this->logger),
 			new LifecycleTransitionResolver(new LifecycleActionContext()),
-			new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->logger)
+			new LifecycleEdgeResolver(container: $container, logger: $this->logger)
 		);
 	}
 

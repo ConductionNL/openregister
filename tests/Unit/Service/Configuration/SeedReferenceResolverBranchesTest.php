@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\SeedReferenceResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +73,7 @@ final class SeedReferenceResolverBranchesTest extends TestCase {
 			'members2' => 'anna',
 		];
 
-		$out = $this->resolver()->resolve($data, $properties, 'board');
+		$out = $this->resolver()->resolve($data, $this->schema($properties, 'board'));
 
 		$this->assertSame(
 			[
@@ -100,7 +101,7 @@ final class SeedReferenceResolverBranchesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyLookupAnswerIsUnresolved(): void {
-		$out = $this->resolver()->resolve(['chair' => 'empty'], ['chair' => ['$ref' => 'person']], 'board');
+		$out = $this->resolver()->resolve(['chair' => 'empty'], $this->schema(['chair' => ['$ref' => 'person']], 'board'));
 
 		$this->assertSame(['chair' => 'empty'], $out);
 		$this->assertCount(1, $this->warnings);
@@ -130,4 +131,20 @@ final class SeedReferenceResolverBranchesTest extends TestCase {
 			logger: $logger
 		);
 	}//end resolver()
+
+	/**
+	 * A schema with these properties, as the importer hands it to the resolver.
+	 *
+	 * @param array<string, mixed> $properties The schema's properties.
+	 * @param string               $slug       The schema's slug.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schema(array $properties, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$schema->setSlug($slug);
+
+		return $schema;
+	}//end schema()
 }//end class

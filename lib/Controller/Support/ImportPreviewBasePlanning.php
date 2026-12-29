@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Import\NocoDbConnection;
 /**
  * How a whole-base import is planned and read: the planner and the NocoDB connection.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewBasePlanning {
 	/**
@@ -37,7 +37,7 @@ final class ImportPreviewBasePlanning {
 	 * @param BaseImportPlanner|null $basePlanner    Plans the import of a whole base export.
 	 * @param NocoDbConnection|null  $baseConnection Reads a running NocoDB base with a personal token.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ?BaseImportPlanner $basePlanner = null,

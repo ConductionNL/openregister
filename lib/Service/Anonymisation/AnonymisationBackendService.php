@@ -27,7 +27,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Single source of truth for anonymisation backend selection and availability.
@@ -147,14 +146,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$this->fileSettingsHandler = $collaborators->fileSettingsHandler;
 		$this->logger              = $collaborators->logger;
 
-		$cache = null;
-		try {
-			$cache = $platform->cacheFactory->createDistributed('openregister_anon_probe');
-		} catch (Throwable $e) {
-			$this->logger->warning('[AnonymisationBackendService] cache backend unavailable: ' . $e->getMessage());
-		}
-
-		$this->probeCache = new ProbeResultCache(cache: $cache, appConfig: $this->appConfig);
+		$this->probeCache = $platform->probeCache(logger: $this->logger);
 		$this->detectorVersions = new DetectorVersionReader(appManager: $this->appManager, patterns: $collaborators->patterns);
 		$this->detectorHistory  = new DetectorVersionHistory(appConfig: $this->appConfig);
 		$this->exApp            = new OpenAnonymiserExApp(appManager: $this->appManager, logger: $this->logger);
@@ -256,27 +248,11 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$this->probeCache->write(method: $method, result: $result);
 
 		if ($method === BackendState::METHOD_OPENANONYMISER) {
-			$this->reportOpenAnonymiser(result: $result);
+			$this->openAnonymiserReport->report(result: $result);
 		}
 
 		return $result;
 	}//end testConnection()
-
-	/**
-	 * Tell integriq what an OpenAnonymiser connection test found.
-	 *
-	 * Only the explicit test reports. The cached probe behind getState() runs on
-	 * page loads, and a report there would write integriq's row on every one.
-	 *
-	 * @param ProbeResult $result The fresh probe result.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/app-connections/spec.md
-	 */
-	private function reportOpenAnonymiser(ProbeResult $result): void {
-		$this->openAnonymiserReport->report(result: $result);
-	}//end reportOpenAnonymiser()
 
 	/**
 	 * Probe a method, consuming the cache when a fresh-enough entry exists.
@@ -354,6 +330,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * Returns null when AppAPI is absent or no variant is enabled.
 	 *
 	 * @return string|null The ExApp app id, or null.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function resolveActiveExAppId(): ?string {
 		return $this->exApp->activeAppId();
@@ -434,7 +412,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return BackendInfo The availability/configuration record.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	private function buildBackendInfo(string $method, ProbeResult $probe): BackendInfo {
 		$detector = $this->detectorFor(method: $method, probe: $probe);
@@ -459,8 +437,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return DetectorVersion
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	private function detectorFor(string $method, ProbeResult $probe): DetectorVersion {
 		$exAppId = null;
@@ -485,7 +463,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return BackendStatement
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BackendStatement is a stateless helper over its arguments; there is nothing to inject.
 	 */

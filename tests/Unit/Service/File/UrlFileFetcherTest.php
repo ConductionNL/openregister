@@ -157,7 +157,7 @@ class UrlFileFetcherTest extends TestCase {
 	public function testNotStrictReturnsAnEmptyBody(): void {
 		$this->serve(200, '');
 
-		$this->assertSame('', (new UrlFileFetcher($this->opener))->fetch(self::PUBLIC_URL, 1000, false));
+		$this->assertSame('', (new UrlFileFetcher($this->opener))->fetchLenient(self::PUBLIC_URL, 1000));
 	}
 
 	public function testNotStrictReadsAnAnswerBelow400AndOneWithoutAStatusLine(): void {
@@ -165,7 +165,7 @@ class UrlFileFetcherTest extends TestCase {
 			$this->opener = $this->createMock(UrlStreamOpener::class);
 			$this->serve($status, $body);
 
-			$this->assertSame($body, (new UrlFileFetcher($this->opener))->fetch(self::PUBLIC_URL, 1000, false));
+			$this->assertSame($body, (new UrlFileFetcher($this->opener))->fetchLenient(self::PUBLIC_URL, 1000));
 		}
 	}
 
@@ -173,7 +173,7 @@ class UrlFileFetcherTest extends TestCase {
 		$this->serve(404, 'not here');
 
 		try {
-			(new UrlFileFetcher($this->opener))->fetch(self::PUBLIC_URL, 1000, false);
+			(new UrlFileFetcher($this->opener))->fetchLenient(self::PUBLIC_URL, 1000);
 			$this->fail('a 404 should have been refused');
 		} catch (UrlFetchRefused $refusal) {
 			$this->assertSame(UrlFetchRefused::STATUS, $refusal->reason);
@@ -184,7 +184,7 @@ class UrlFileFetcherTest extends TestCase {
 		$this->opener->expects($this->never())->method('open');
 
 		try {
-			(new UrlFileFetcher($this->opener))->fetch('http://127.0.0.1/x', 1000, false);
+			(new UrlFileFetcher($this->opener))->fetchLenient('http://127.0.0.1/x', 1000);
 			$this->fail('a loopback address should have been refused');
 		} catch (UrlFetchRefused $refusal) {
 			$this->assertSame(UrlFetchRefused::REFUSED_ADDRESS, $refusal->reason);

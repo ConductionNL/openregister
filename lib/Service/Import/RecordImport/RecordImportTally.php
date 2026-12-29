@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import\RecordImport;
 
-use OCA\OpenRegister\Service\Object\BatchOperationStatus;
+use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 
 /**
  * The bookkeeping of one import run.
@@ -94,7 +94,7 @@ final class RecordImportTally {
 	/**
 	 * The import report from the save's status.
 	 *
-	 * @param BatchOperationStatus $status What the streaming save did.
+	 * @param BatchOperationStatusInterface $status What the streaming save did.
 	 *
 	 * @return array{dryRun: bool, statement: string, createdCount: int, updatedCount: int, unchangedCount: int,
 	 *     failedCount: int, created: list<string>, updated: list<string>, unchanged: list<string>,
@@ -103,7 +103,7 @@ final class RecordImportTally {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public function report(BatchOperationStatus $status): array {
+	public function report(BatchOperationStatusInterface $status): array {
 		$failures = $this->failures(status: $status);
 
 		return $this->counts(status: $status, failed: count($failures)) + [
@@ -120,12 +120,12 @@ final class RecordImportTally {
 	/**
 	 * The head of the report: the mode, the statement and the counts.
 	 *
-	 * @param BatchOperationStatus $status What the streaming save did.
+	 * @param BatchOperationStatusInterface $status What the streaming save did.
 	 * @param int                  $failed How many rows failed, refused ones included.
 	 *
 	 * @return array{dryRun: bool, statement: string, createdCount: int, updatedCount: int, unchangedCount: int, failedCount: int}
 	 */
-	private function counts(BatchOperationStatus $status, int $failed): array {
+	private function counts(BatchOperationStatusInterface $status, int $failed): array {
 		return [
 			'dryRun'         => $this->dryRun,
 			'statement'      => $this->statement,
@@ -139,11 +139,11 @@ final class RecordImportTally {
 	/**
 	 * The created uuids; none on a dry run, where an object that was not created has no identifier yet.
 	 *
-	 * @param BatchOperationStatus $status What the streaming save did.
+	 * @param BatchOperationStatusInterface $status What the streaming save did.
 	 *
 	 * @return list<string> The uuids.
 	 */
-	private function created(BatchOperationStatus $status): array {
+	private function created(BatchOperationStatusInterface $status): array {
 		if ($this->dryRun === true) {
 			return [];
 		}
@@ -154,11 +154,11 @@ final class RecordImportTally {
 	/**
 	 * Every failed row, refused or failed in the save, by file line; one without a line last.
 	 *
-	 * @param BatchOperationStatus $status What the streaming save did.
+	 * @param BatchOperationStatusInterface $status What the streaming save did.
 	 *
 	 * @return list<array{line: int|null, reason: string}> The failures.
 	 */
-	private function failures(BatchOperationStatus $status): array {
+	private function failures(BatchOperationStatusInterface $status): array {
 		$failures = $this->refused;
 		foreach ($status->getFailed() as $failure) {
 			$failures[] = ['line' => ($this->lines[$failure['index'] ?? -1] ?? null), 'reason' => $failure['message']];

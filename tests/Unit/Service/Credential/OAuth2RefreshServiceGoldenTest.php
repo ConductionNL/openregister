@@ -44,8 +44,10 @@ use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\Credential\OAuth2RefreshStores;
-use OCA\OpenRegister\Service\Credential\OAuth2RefreshSteps;
+use OCA\OpenRegister\Service\Credential\CredentialMetadataMirror;
+use OCA\OpenRegister\Service\Credential\CredentialRelinkMarker;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenRotation;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
@@ -593,17 +595,14 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 		IClientService $http,
 		CredentialRelinkNotifier $notifier,
 	): OAuth2RefreshService {
+		$mirror = new CredentialMetadataMirror(objectService: $objects, logger: $this->createMock(LoggerInterface::class));
 		return new OAuth2RefreshService(
-			stores: new OAuth2RefreshStores(
-				credentialStore: $store,
-				objectService: $objects,
+			rotation: new OAuth2TokenRotation(
+				custody: new OAuth2TokenSetCustody(credentialStore: $store, mirror: $mirror),
+				relink: new CredentialRelinkMarker(mirror: $mirror, notifier: $notifier),
+				exchange: new OAuth2RefreshExchange(clients: $clients, clientService: $http),
 			),
 			lock: $lock,
-			steps: new OAuth2RefreshSteps(
-				exchange: new OAuth2RefreshExchange(clients: $clients, clientService: $http),
-				relinkNotifier: $notifier,
-			),
-			logger: $this->createMock(LoggerInterface::class),
 		);
 	}
 }

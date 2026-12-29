@@ -79,7 +79,7 @@ final class SubjectDeclarationRefusals {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+	 * @spec openspec/specs/registry-subscriptions/spec.md
 	 */
 	public function checkRegistry(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-registry');

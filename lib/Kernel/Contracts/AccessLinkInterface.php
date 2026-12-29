@@ -86,7 +86,7 @@ interface AccessLinkInterface {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
 	 */
 	public const CAP_EDIT = 'edit';
 

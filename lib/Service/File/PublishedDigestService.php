@@ -284,16 +284,16 @@ class PublishedDigestService {
 	/**
 	 * Write the audit row of a published file whose bytes changed.
 	 *
-	 * @param ObjectEntity $object  The object the file belongs to.
-	 * @param FileDigest   $record  The open record.
-	 * @param string       $current The digest the file has now, '' when it is gone.
+	 * @param ObjectEntity                               $object   The object the file belongs to.
+	 * @param array{record: FileDigest, current: string} $mismatch The open record, and the digest the file has now
+	 *                                                             ('' when it is gone).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
-	public function recordMismatch(ObjectEntity $object, FileDigest $record, string $current): void {
-		$this->trail->recordMismatch(object: $object, record: $record, current: $current);
+	public function recordMismatch(ObjectEntity $object, array $mismatch): void {
+		$this->trail->recordMismatch(object: $object, record: $mismatch['record'], current: $mismatch['current']);
 	}//end recordMismatch()
 
 	/**

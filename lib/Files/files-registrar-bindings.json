@@ -36,6 +36,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Notes\\NoteReaderInterface": "OCA\\OpenRegister\\Files\\Service\\NoteService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Notes\\NoteWriterInterface": "OCA\\OpenRegister\\Files\\Service\\NoteService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectFileCopierInterface": "OCA\\OpenRegister\\Service\\Object\\CopyFiles",
+    "OCA\\OpenRegister\\Files\\Service\\File\\ObjectFileAccessInterface": "OCA\\OpenRegister\\Files\\Service\\File\\ObjectFileAccess",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectFileRightsInterface": "OCA\\OpenRegister\\Files\\Service\\File\\ObjectFileAccess",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectFileRecordsInterface": "OCA\\OpenRegister\\Files\\Db\\FileMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Files\\ObjectFilesArchiveInterface": "OCA\\OpenRegister\\Service\\File\\ObjectFilesArchive",
@@ -54,6 +55,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\StoredFileWriterInterface": "OCA\\OpenRegister\\Service\\FileServiceInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\TaggingHandlerInterface": "OCA\\OpenRegister\\Files\\Service\\File\\TaggingHandler",
     "OCA\\OpenRegister\\Kernel\\Contracts\\TextExtractionServiceInterface": "OCA\\OpenRegister\\Files\\Service\\TextExtractionService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectTextReextractorInterface": "OCA\\OpenRegister\\Files\\Service\\TextExtraction\\ObjectTextReextractor",
     "OCA\\OpenRegister\\Kernel\\Contracts\\UploadServiceInterface": "OCA\\OpenRegister\\Files\\Service\\UploadService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\UrlFileFetchInterface": "OCA\\OpenRegister\\Service\\File\\UrlFileFetcher"
 }

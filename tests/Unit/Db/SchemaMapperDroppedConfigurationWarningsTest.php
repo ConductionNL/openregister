@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -63,7 +63,9 @@ class SchemaMapperDroppedConfigurationWarningsTest extends TestCase {
 
 		$mapper = (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor();
 		(new ReflectionProperty(SchemaMapper::class, 'logger'))->setValue($mapper, new NullLogger());
-		(new ReflectionProperty(SchemaMapper::class, 'discarded'))->setValue($mapper, new DiscardedAnnotations());
+		$state  = new SchemaSaveCheckState();
+		$state->startSave();
+		(new ReflectionProperty(SchemaMapper::class, 'saveChecks'))->setValue($mapper, $state);
 		(new ReflectionMethod(SchemaMapper::class, 'logDroppedAnnotationKeys'))->invoke($mapper, $schema);
 
 		return $mapper->discardedAnnotations();

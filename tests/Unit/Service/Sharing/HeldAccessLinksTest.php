@@ -9,7 +9,7 @@
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 
 declare(strict_types=1);
@@ -33,10 +33,11 @@ use RuntimeException;
 /**
  * The port reads a link only under the id and uuid it was minted with, and deletes only that link.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 #[CoversClass(HeldAccessLinks::class)]
 #[UsesClass(HeldAccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
 class HeldAccessLinksTest extends TestCase {
 
 	/**

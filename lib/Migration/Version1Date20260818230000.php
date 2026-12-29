@@ -40,6 +40,32 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260818230000 extends SimpleMigrationStep {
 
 	/**
+	 * The 13 English-named columns: type and options. Type/length mirror each old column's definition
+	 * (Version1Date20260430160000).
+	 */
+	private const NEW_COLUMN_TYPES = [
+		'name' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'description' => [Types::TEXT, ['notnull' => false]],
+		'purpose' => [Types::TEXT, ['notnull' => false]],
+		'legal_basis' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'data_subject_categories' => [Types::JSON, ['notnull' => false]],
+		'personal_data_categories' => [Types::JSON, ['notnull' => false]],
+		'retention_period' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'recipients' => [Types::JSON, ['notnull' => false]],
+		'international_transfers' => [Types::JSON, ['notnull' => false]],
+		'technical_measures' => [Types::TEXT, ['notnull' => false]],
+		'organisational_measures' => [Types::TEXT, ['notnull' => false]],
+		'controller' => [Types::JSON, ['notnull' => false]],
+		'dpo_contact_details' => [Types::JSON, ['notnull' => false]],
+	];
+
+	/**
+	 * The warning when legacy legal-basis values fall outside the known six; %d is the row count.
+	 */
+	private const UNMAPPED_WARNING = '%d row(s) had a rechtsgrond value outside the known 6 legal-basis values. '
+		. 'Copying it across unchanged into legal_basis rather than dropping it.';
+
+	/**
 	 * The JSON file beside this migration that holds the Dutch-to-English column renames and the legal-basis value renames.
 	 */
 	private const DATA_FILE = __DIR__ . '/processing-activity-renames.json';
@@ -73,24 +99,8 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
 
-		// Type/length must mirror each old column's definition (Version1Date20260430160000).
-		$newColumnTypes = [
-			'name' => [Types::STRING, ['notnull' => false, 'length' => 255]],
-			'description' => [Types::TEXT, ['notnull' => false]],
-			'purpose' => [Types::TEXT, ['notnull' => false]],
-			'legal_basis' => [Types::STRING, ['notnull' => false, 'length' => 64]],
-			'data_subject_categories' => [Types::JSON, ['notnull' => false]],
-			'personal_data_categories' => [Types::JSON, ['notnull' => false]],
-			'retention_period' => [Types::STRING, ['notnull' => false, 'length' => 64]],
-			'recipients' => [Types::JSON, ['notnull' => false]],
-			'international_transfers' => [Types::JSON, ['notnull' => false]],
-			'technical_measures' => [Types::TEXT, ['notnull' => false]],
-			'organisational_measures' => [Types::TEXT, ['notnull' => false]],
-			'controller' => [Types::JSON, ['notnull' => false]],
-			'dpo_contact_details' => [Types::JSON, ['notnull' => false]],
-		];
 
-		foreach ($newColumnTypes as $columnName => [$typeName, $columnOptions]) {
+		foreach (self::NEW_COLUMN_TYPES as $columnName => [$typeName, $columnOptions]) {
 			if ($table->hasColumn($columnName) === false) {
 				$table->addColumn($columnName, $typeName, $columnOptions);
 			}
@@ -146,13 +156,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 				continue;
 			}
 
-			$this->connection->executeStatement(
-				sprintf(
-					'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `%s` = `%s`',
-					$newColumn,
-					$oldColumn
-				)
-			);
+			$this->connection->executeStatement(sprintf('UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `%s` = `%s`', $newColumn, $oldColumn));
 		}//end foreach
 	}//end copyIntoEnglishColumns()
 
@@ -200,26 +204,30 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 			);
 		}
 
-		$unmappedCount = $this->connection->executeQuery(
+		$this->copyUnmappedLegalBasis(output: $output);
+	}//end remapLegalBasis()
+
+	/**
+	 * Copy a `rechtsgrond` value outside the known six across unchanged, with a warning naming how many rows.
+	 *
+	 * @param IOutput $output Migration output sink.
+	 *
+	 * @return void
+	 */
+	private function copyUnmappedLegalBasis(IOutput $output): void {
+		$unmappedCount = (int) $this->connection->executeQuery(
 			'SELECT COUNT(*) AS c FROM `*PREFIX*openregister_verwerkingsactiviteiten` '
 			. 'WHERE `legal_basis` IS NULL AND `rechtsgrond` IS NOT NULL'
 		)->fetchOne();
-
-		if ((int)$unmappedCount === 0) {
+		if ($unmappedCount === 0) {
 			return;
 		}
 
-		$output->warning(
-			sprintf(
-				'%d row(s) had a rechtsgrond value outside the known 6 legal-basis values. '
-				. 'Copying it across unchanged into legal_basis rather than dropping it.',
-				(int)$unmappedCount
-			)
-		);
+		$output->warning(sprintf(self::UNMAPPED_WARNING, $unmappedCount));
 		$this->connection->executeStatement(
 			'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` '
 			. 'SET `legal_basis` = `rechtsgrond` '
 			. 'WHERE `legal_basis` IS NULL AND `rechtsgrond` IS NOT NULL'
 		);
-	}//end remapLegalBasis()
+	}//end copyUnmappedLegalBasis()
 }//end class

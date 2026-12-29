@@ -129,7 +129,10 @@ class ExportRunRecorder {
 		ExportRunFile $file=new ExportRunFile(),
 		?int $retentionSeconds=self::DEFAULT_RETENTION_SECONDS,
 	): ExportRun {
-		return $this->parts->writer->record(origin: $origin, content: $content, file: $file, retentionSeconds: $retentionSeconds);
+		return $this->parts->writer->record(
+			origin: $origin,
+			output: ['content' => $content, 'file' => $file, 'retentionSeconds' => $retentionSeconds]
+		);
 	}//end record()
 
 	/**
@@ -159,7 +162,10 @@ class ExportRunRecorder {
 		ExportRunFile $file,
 		?int $retentionSeconds,
 	): ExportRun {
-		return $this->parts->writer->recordAppended(origin: $origin, format: $format, file: $file, retentionSeconds: $retentionSeconds);
+		return $this->parts->writer->recordAppended(
+			origin: $origin,
+			output: ['format' => $format, 'file' => $file, 'retentionSeconds' => $retentionSeconds]
+		);
 	}//end recordAppended()
 
 	/**

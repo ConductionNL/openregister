@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunViewer;
@@ -63,7 +63,7 @@ class ExportRunsController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -190,7 +190,8 @@ class ExportRunsController extends Controller {
 	 * @param string $uuid The run uuid.
 	 * @param IUser  $user The signed-in caller.
 	 *
-	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file, or the refusal.
+	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file,
+	 *     or the refusal.
 	 */
 	private function runForDownload(string $uuid, IUser $user): array {
 		return $this->runs->openForDownload(
