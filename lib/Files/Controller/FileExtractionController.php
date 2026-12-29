@@ -84,35 +84,35 @@ class FileExtractionController extends Controller {
 	 *
 	 * @var TextExtractionService
 	 */
-	private readonly TextExtractionService $textExtractor;
+	private TextExtractionService $textExtractor;
 
 	/**
 	 * Unified vectorization service
 	 *
 	 * @var VectorIndexInterface
 	 */
-	private readonly VectorIndexInterface $vectorizationService;
+	private VectorIndexInterface $vectorizationService;
 
 	/**
 	 * Chunk mapper for text chunks
 	 *
 	 * @var ChunkIndexOverviewInterface
 	 */
-	private readonly ChunkIndexOverviewInterface $chunkMapper;
+	private ChunkIndexOverviewInterface $chunkMapper;
 
 	/**
 	 * Entity relation mapper
 	 *
 	 * @var EntityRelationMapperInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private EntityRelationMapperInterface $entityRelationMapper;
 
 	/**
 	 * Risk level computation service
 	 *
 	 * @var RiskLevelService
 	 */
-	private readonly RiskLevelService $riskLevelService;
+	private RiskLevelService $riskLevelService;
 
 	/**
 	 * Active user session for caller identity
