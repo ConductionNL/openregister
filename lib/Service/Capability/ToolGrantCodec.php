@@ -175,18 +175,28 @@ final class ToolGrantCodec {
 			return $id;
 		}
 
-		$pairs = [];
-		foreach ($args as $key => $value) {
-			$pairs[] = self::constraintPair(key: $key, value: $value);
-		}
+		$pairs = array_map(static fn (string|int $key, mixed $value): string => self::constraintPair(key: $key, value: $value), array_keys($args), $args);
 
-		$waiver = '';
-		if (($entry['waived'] ?? false) === true) {
-			$waiver = self::WAIVER_FRAGMENT;
-		}
-
-		return $id . '?' . implode('&', $pairs) . $waiver;
+		// The waiver fragment once for a waived entry, not at all otherwise.
+		return $id . '?' . implode('&', $pairs) . str_repeat(self::WAIVER_FRAGMENT, count(self::waivedFlagOf(entry: $entry)));
 	}//end grantStringFor()
+
+	/**
+	 * The `waived` flag of a constrained entry, as the part of the entry that carries it.
+	 *
+	 * @param array<string, mixed> $entry A structured entry.
+	 *
+	 * @return array{waived?: true} `['waived' => true]` for a waived entry, else empty.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	private static function waivedFlagOf(array $entry): array {
+		if (($entry['waived'] ?? false) === true) {
+			return ['waived' => true];
+		}
+
+		return [];
+	}//end waivedFlagOf()
 
 	/**
 	 * One constraint of a grant string: `key=value`, or `key=in:a,b` for a closed value set.
@@ -522,10 +532,6 @@ final class ToolGrantCodec {
 			return $id;
 		}
 
-		if (($entry['waived'] ?? false) === true) {
-			return ['id' => $id, 'args' => $args, 'waived' => true];
-		}
-
-		return ['id' => $id, 'args' => $args];
+		return ['id' => $id, 'args' => $args] + self::waivedFlagOf(entry: $entry);
 	}//end sanitisedObjectEntry()
 }//end class
