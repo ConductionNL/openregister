@@ -1869,3 +1869,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T14:34:51Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:42:12Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:16:45Z bb-13 end ConductionNL/thematiq#3738 merged main into the branch (merge pushed, head 1ab2ebc3), review post FIXED refused by the safety check, claim released
+- 2026-12-29T15:16:45Z bb-13 run-end 42m reason:other: review post refused by auto mode after a rate-limit wait of 8m; conflict on thematiq#3738 resolved and pushed but not handed back stories:ConductionNL/thematiq#3738,ConductionNL/openregister#16889
