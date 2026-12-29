@@ -413,3 +413,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T14:29:42Z ag-5 run-end 41m reason:other: review queue emptied for what ag-5 could claim (rest held by siblings); one coverage slice PR opened stories:ConductionNL/openregister#17037
 - 2026-12-29T14:29:33Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:43:48Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:16:04Z ag-4 end reviews: pipelinq#6007, portaliq#5588, opencatalogi#4009, openregister#19266, #19400, #16603, portaliq#5430 (conflicts resolved and handed back, or CHANGES); #19602 claim released after a refused post
+- 2026-12-29T15:16:04Z ag-4 run-end 39m reason:other: review queue worked (7 posted); no story built stories:none
