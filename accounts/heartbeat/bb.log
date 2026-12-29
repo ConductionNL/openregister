@@ -1878,6 +1878,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T15:07:57Z bb-6 end ConductionNL/larpinq#1453 PaymentFollowUp slice up as larpinq#1661; reviewed learniq#4124, #4128, #4134 and openregister#21584 (all approved)
 - 2026-12-29T15:07:57Z bb-6 run-end 50m reason:other: review queue and slices heavily contended by sibling workers, rate limit hit for 8 min stories:ConductionNL/larpinq#1453
 2026-12-29T14:27:17Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:18:19Z bb-7 end ConductionNL/learniq#3615 slices learniq#4139 (RepairRowSave for five back-fill steps) and learniq#4140 (SystemRowRead for three services); reviews approved openregister#21641, stackiq#3614, thematiq#4108, learniq#4144, learniq#4142, thematiq#4110; CHANGES decidiq#3485 (promotion: five stream tests red against main)
+- 2026-12-29T15:18:19Z bb-7 run-end 51m reason:other: time used; rest of the review queue claimed by siblings stories:ConductionNL/learniq#3615
 - 2026-12-29T14:31:52Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:32:18Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:34:51Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
