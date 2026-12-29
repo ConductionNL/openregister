@@ -1697,6 +1697,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T21:57:53Z rn-6 run-end 48m reason:other: review queue worked down (7 approvals, 2 conflicts fixed); remaining queue items held by sibling workers; the openregister#19453 post was refused by auto mode stories:none
 2026-12-29T21:15:45Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:23:28Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:04:15Z rn-8 end ConductionNL/nextcloud-vue#3770 built and up for review as nextcloud-vue#3814; reviewed integriq#5902 and thematiq#4151 (approve); resolved the conflict on openregister#19555, review in progress
+- 2026-12-29T22:04:15Z rn-8 run-end 42m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3770,ConductionNL/integriq#5902,ConductionNL/thematiq#4151,ConductionNL/openregister#19555
 2026-12-29T21:34:20Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:56:47Z rn-1 end ConductionNL/thematiq#3757 slice hide-slogan: PR #4153 (six scenarios named); reviewed openregister#21818 (approved)
 - 2026-12-29T21:56:47Z rn-1 run-end 27m reason:other: review queue and cleanup slices all claimed by siblings; two slice PRs done stories:ConductionNL/thematiq#3757,ConductionNL/openregister#21818
