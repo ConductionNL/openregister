@@ -2444,6 +2444,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T05:42:21Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:49:10Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:56:30Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:02:30Z dd-2 end ConductionNL/openregister#17246 review CHANGES (nine page strings missing from the catalogue); priority PRs all closed or approved; #17831 already approved on its head (released), #17462 carries another account's change request; coverage slice claims on #17037 refused (held by siblings, 5 min per claim)
+- 2026-12-29T06:02:30Z dd-2 run-end 42m reason:other: run time used after one full review; coverage slice claims slow and held by siblings stories:ConductionNL/openregister#17246,ConductionNL/openregister#17037
 2026-12-29T06:03:27Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:38:58Z dd-7 end ConductionNL/openregister#17555 SPARQL pattern resolution built (SparqlPlanner, F.1) in PR #21338; coverage slice FlowTimerExtension in PR #21342 for #17037; review queue had only #19329, held by another worker
 - 2026-12-29T05:38:58Z dd-7 run-end 47m reason:other: run time used stories:ConductionNL/openregister#17555,ConductionNL/openregister#17037
