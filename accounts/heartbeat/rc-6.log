@@ -210,3 +210,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T17:39:01Z rc-6 end ConductionNL/shillinq#4908 fixed phpstan red (appConfig read), awaiting re-review; approved openregister#20781, integriq#5728, learniq#3989, launchpad#5073, shillinq#4912, pipelinq#6376, versioniq#1331
 - 2026-12-28T17:39:01Z rc-6 run-end 34m reason:other: review queue kept being claimed by siblings (many 'lost' claims), remaining open PRs too large for the time left stories:ConductionNL/shillinq#4908
 2026-12-29T00:03:06Z rc-6 start
+2026-12-29T00:10:27Z rc-6 end ConductionNL/portaliq#5779 review not posted (auto mode refused the post), claim released
+- 2026-12-29T00:10:27Z rc-6 run-end 8m reason:other: auto mode refused posting a review; claim released stories:ConductionNL/portaliq#5779
