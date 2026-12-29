@@ -4748,7 +4748,7 @@ Service/DeclaredRow.php,,Service,,,,,Core
 Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Core
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Service/DeepLinkResolverInterface.php,,Service,,,,,Core
-Service/DemoDataServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/DemoDataServiceInterface.php,,Kernel,,,,,Core
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
 Service/ShippedDescriptorFiles.php,,Service,,,,,Configuration

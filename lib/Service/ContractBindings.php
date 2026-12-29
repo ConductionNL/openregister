@@ -128,6 +128,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 
 /**
  * Registers each contract as an alias of the service that implements it.

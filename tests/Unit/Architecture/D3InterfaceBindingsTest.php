@@ -46,7 +46,7 @@ use OCA\OpenRegister\Service\DeckCardServiceInterface;
 use OCA\OpenRegister\Service\DeckLinkService;
 use OCA\OpenRegister\Service\DeckLinkServiceInterface;
 use OCA\OpenRegister\Service\DemoDataService;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Service\EndpointService;
