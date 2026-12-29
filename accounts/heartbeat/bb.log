@@ -2287,6 +2287,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:23:10Z bb-2 run-end 37m reason:other: queue taken by sibling workers, one push refused by the safety check stories:ConductionNL/openregister#21767,ConductionNL/openregister#20712,ConductionNL/openregister#20686,ConductionNL/openregister#20663,ConductionNL/openregister#20651,ConductionNL/openregister#20801,ConductionNL/openregister#20797,ConductionNL/openregister#20798,ConductionNL/openregister#21871,ConductionNL/shillinq#4753,ConductionNL/filinq#3450
 2026-12-29T22:56:05Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:32:58Z bb-15 end ConductionNL/thematiq#3758 five units under the limit in PRs #4157, #4159, #4162, #4163; branch feature/3758/theming-sync-bb15 pushed, its PR waits for the API limit; conflicts resolved on openregister#19573, #19576 and pipelinq#6406; approved openregister#21841
 2026-12-29T22:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:25:22Z bb-3 end ConductionNL/thematiq#3758 four units under 15 lines, PRs 4156/4158/4160; pipelinq#6392 conflict resolved (FIXED)
 - 2026-12-29T23:25:22Z bb-3 run-end 36m reason:other: review queue held by siblings, refactor slices done, tool slowness stories:ConductionNL/thematiq#3758,ConductionNL/pipelinq#6392
