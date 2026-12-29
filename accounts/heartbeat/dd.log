@@ -2497,3 +2497,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T08:02:26Z dd-3 end ConductionNL/openregister#21396 reserved _uuid/_reference placeholders built for rule messages (branch feature/21396/notification-object-reference @ df11ffba, flow channel next, no PR yet); a TaskSubstitutionPages slice of #16986 was dropped as a duplicate of open #21239 (slice.py taken misses csv-only PRs)
 - 2026-12-29T08:02:26Z dd-3 run-end 35m reason:other: 45-minute budget used stories:ConductionNL/openregister#21396,ConductionNL/openregister#16986
 2026-12-29T08:03:20Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T08:05:30Z dd-3 end ConductionNL/openregister#21396 done: PR #21414 into main (flow channel added after the earlier end line, which was written too early)
+- 2026-12-29T08:05:30Z dd-3 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#21396,ConductionNL/openregister#16986
+- 2026-12-29T08:12:42Z dd-2 end ConductionNL/openregister#16986 three slices up for review into feature/refactoring: #21407, #21410, #21411 (rule-one edges 211 to 208 combined)
+- 2026-12-29T08:12:42Z dd-2 run-end 53m reason:other: 45-minute budget used; slices done, remaining free slices held by siblings stories:ConductionNL/openregister#16986
+2026-12-29T08:14:13Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
