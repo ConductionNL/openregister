@@ -2315,3 +2315,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:21:09Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T00:28:15Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:27:44Z dd-6 end ConductionNL/openregister#17037 reviews: approved #21153 #20666 #20803 #21161; #17321 (priority) conflict resolved, ReportValueSpanTest added, FIXED; coverage slices #21169 #21173 #21176 into feature/test-coverage
+- 2026-12-29T00:27:44Z dd-6 run-end 38m reason:other: review queue and remaining reviews claimed by siblings; three coverage slices done, next slice would not finish before 45m stories:ConductionNL/openregister#17037,ConductionNL/openregister#17321
