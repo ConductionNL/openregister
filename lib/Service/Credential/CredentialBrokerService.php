@@ -607,6 +607,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end writes()
 
 	/**
+	 * The allowed-app, provider and provider-kind guards (Guards 2 to 4).
+	 *
+	 * @return CredentialProviderGuard
+	 */
+	private function providerGuard(): CredentialProviderGuard {
+		return new CredentialProviderGuard(sources: $this->sources, logger: $this->outbound->logger);
+	}//end providerGuard()
+
+	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
 	 *
 	 * This is the deliberate counterpart to {@see request()} for arbitrary / self-hosted
@@ -1371,7 +1380,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function isInjectOnly(array $provider): bool {
-		return ($provider['inject_only'] ?? false) === true;
+		return $this->providerGuard()->isInjectOnly(provider: $provider);
 	}//end isInjectOnly()
 
 
@@ -1428,10 +1437,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function assertAppAllowed(array $data, string $appId, string $credentialId): void {
-		$allowedApps = ($data['allowedApps'] ?? []);
-		if (is_array($allowedApps) === false || in_array($appId, $allowedApps, true) === false) {
-			$this->deny(reason: 'app "' . $appId . '" not in allowedApps', credentialId: $credentialId);
-		}
+		$this->providerGuard()->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
 	}//end assertAppAllowed()
 
 	/**
@@ -1451,56 +1457,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function resolveProvider(array $data, string $credentialId): array {
-		$providerId = (string)($data['provider'] ?? '');
-		$provider = $this->sources->catalogue->get($providerId);
-		if ($provider !== null) {
-			return $provider;
-		}
-
-		$declared = $this->sources->declared;
-		if ($declared === null || $declared->isDeclaredIdentifier(identifier: $providerId) === false) {
-			$this->deny(reason: 'unknown provider "' . $providerId . '"', credentialId: $credentialId);
-		}
-
-		return $this->admittedDeclaredProvider(declared: $declared, data: $data, credentialId: $credentialId);
+		return $this->providerGuard()->resolveProvider(data: $data, credentialId: $credentialId);
 	}//end resolveProvider()
 
-	/**
-	 * The entry of an admitted declared provider, for a credential scoped to the declaring app only.
-	 *
-	 * The credential must allow exactly the declaring app. Guard 2 has already checked the
-	 * calling app is in `allowedApps`, so together they keep a declared provider usable by
-	 * the app that declared it and nobody else, whatever path minted the credential.
-	 *
-	 * @param DeclaredProviderResolver $declared     The declaration admission.
-	 * @param array<string, mixed>     $data         The credential's serialised data.
-	 * @param string                   $credentialId The credential UUID (for logging).
-	 *
-	 * @return array<string, mixed> The admitted entry.
-	 *
-	 * @throws CredentialAccessDeniedException When the declaration is not admitted or the credential is shared wider.
-	 *
-	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
-	 */
-	private function admittedDeclaredProvider(DeclaredProviderResolver $declared, array $data, string $credentialId): array {
-		$providerId = (string)($data['provider'] ?? '');
-		$state = $declared->resolve(identifier: $providerId);
-		if ($state['entry'] === null) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is not admitted (' . $state['status'] . ')',
-				credentialId: $credentialId
-			);
-		}
-
-		if (($data['allowedApps'] ?? null) !== [$state['origin']]) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is usable only by its declaring app',
-				credentialId: $credentialId
-			);
-		}
-
-		return $state['entry'];
-	}//end admittedDeclaredProvider()
 
 	/**
 	 * Resolve the value the provider's auth template is substituted with.
@@ -1583,25 +1542,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-credential-kind-is-declared-by-the-provider-catalogue-never-by-the-credential-object
 	 */
 	private function kindOf(array $provider): string {
-		$kind = trim((string)($provider['kind'] ?? ''));
-
-		if ($kind === self::KIND_OAUTH2_SET) {
-			return self::KIND_OAUTH2_SET;
-		}
-
-		if ($kind === self::KIND_OUTSIDE_VAULT) {
-			return self::KIND_OUTSIDE_VAULT;
-		}
-
-		if ($kind === self::KIND_GITHUB_APP) {
-			return self::KIND_GITHUB_APP;
-		}
-
-		if ($kind === self::KIND_CLIENT_CREDENTIALS) {
-			return self::KIND_CLIENT_CREDENTIALS;
-		}
-
-		return self::KIND_SECRET;
+		return $this->providerGuard()->kindOf(provider: $provider);
 	}//end kindOf()
 
 	/**
@@ -1615,7 +1556,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
 	 */
 	private function secretStaysInside(string $kind): bool {
-		return $kind === self::KIND_OAUTH2_SET || $kind === self::KIND_CLIENT_CREDENTIALS;
+		return $this->providerGuard()->secretStaysInside(kind: $kind);
 	}//end secretStaysInside()
 
 
@@ -1643,10 +1584,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function deny(string $reason, string $credentialId): never {
-		$this->outbound->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
-			['credential' => $credentialId]
-		);
-		throw new CredentialAccessDeniedException(message: 'Request not permitted');
+		$this->providerGuard()->deny(reason: $reason, credentialId: $credentialId);
 	}//end deny()
 }//end class
