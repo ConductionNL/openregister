@@ -2696,3 +2696,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T15:49:13Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:56:25Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:14:11Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:51:28Z dd-1 end ConductionNL/openregister#17037 reviewed #21684 (approve), #18722 (changes, superseded by base), #16595 (approve after its main merge); coverage PRs #21692 and #21693
+- 2026-12-29T16:51:28Z dd-1 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#17037
