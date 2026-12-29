@@ -1574,3 +1574,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T02:26:05Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T02:26:54Z bb-6 end ConductionNL/openregister#21212 reviewed, approved
 - 2026-12-29T02:33:20Z bb-6 run-end 15m reason:other: review queue empty after 2 approvals (openregister#21212, versioniq#1436); coverage slices found no uncovered class in versioniq/keepiq within the time stories:ConductionNL/openregister#21212,ConductionNL/versioniq#1436
+- 2026-12-29T02:30:50Z bb-5 end ConductionNL/pipelinq#6320 duplicate of #6373, released; approved openregister#21249, #21248, learniq#4032, versioniq#1434
+- 2026-12-29T02:30:50Z bb-5 run-end 40m reason:other: review queue emptied, story already built on open PR stories:ConductionNL/pipelinq#6320
+2026-12-29T02:32:47Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
