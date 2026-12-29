@@ -128,13 +128,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	public const MAX_RECIPIENTS = 20;
 
 	/**
-	 * The fields an update may set to null explicitly; any other field keeps its stored value on null.
-	 *
-	 * @var list<string>
-	 */
-	private const NULLABLE_UPDATE_FIELDS = ['schemaId', 'scheduleDayOfWeek', 'scheduleDayOfMonth'];
-
-	/**
 	 * Maximum export size, in bytes, that is attached directly to the
 	 * delivery email. Larger exports fall back to Files delivery plus a
 	 * link in the email body — SMTP servers/relays commonly cap message
@@ -143,17 +136,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @var int
 	 */
 	public const MAX_EMAIL_ATTACHMENT_BYTES = 10485760;
-
-	/**
-	 * Elapsed-period thresholds in seconds, keyed by schedule type.
-	 *
-	 * @var array<string,int>
-	 */
-	private const PERIOD_SECONDS = [
-		'daily' => 86400,
-		'weekly' => 604800,
-		'monthly' => 2592000,
-	];
 
 	/**
 	 * Collaborator, assigned from its bundle in the constructor.
@@ -521,7 +503,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		);
 		foreach (array_keys($merged) as $key) {
 			$sent = array_key_exists($key, $data);
-			if ($sent === true && ($data[$key] !== null || in_array($key, self::NULLABLE_UPDATE_FIELDS, true) === true)) {
+			if ($sent === true && ($data[$key] !== null || in_array($key, self::tables()['nullableUpdateFields'], true) === true)) {
 				$merged[$key] = $data[$key];
 			}
 		}
@@ -1143,7 +1125,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return true;
 		}
 
-		$periodSeconds = (self::PERIOD_SECONDS[$report->getScheduleType()] ?? self::PERIOD_SECONDS['daily']);
+		$periods       = self::tables()['periodSeconds'];
+		$periodSeconds = ($periods[$report->getScheduleType()] ?? $periods['daily']);
 		$elapsed = ($now->getTimestamp() - $lastRunAt->getTimestamp());
 
 		return $elapsed >= $periodSeconds;
@@ -2210,12 +2193,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function buildEmailBodyLines(ScheduledReportInterface&Entity $report, int $rowCount, ?IL10N $l10n = null): array {
 		$lines = [];
-		$lines[] = self::renderedCount(
-			l10n: $l10n,
-			forms: ['Your scheduled report "%s" ran and delivered %n row.', 'Your scheduled report "%s" ran and delivered %n rows.'],
-			count: $rowCount,
-			parameters: [(string)$report->getName()]
-		);
+		$lines[] = self::deliveredLine(l10n: $l10n, rowCount: $rowCount, reportName: (string)$report->getName());
 
 		$lines[] = $this->sourceLine(report: $report, l10n: $l10n);
 		$lines[] = self::rendered(l10n: $l10n, text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
@@ -2325,29 +2303,34 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	}//end rendered()
 
 	/**
-	 * A counted mail string in the translator's language, or the English source without one.
+	 * The mail's line saying how many rows the report delivered, in the translator's language,
+	 * or the English source without one.
 	 *
-	 * @param IL10N|null           $l10n       The translator.
-	 * @param array{0: string, 1: string} $forms The English singular and plural, `%n` for the count.
-	 * @param int                  $count      The count.
-	 * @param array<int, string>   $parameters The other values.
+	 * @param IL10N|null $l10n       The translator.
+	 * @param int        $rowCount   The exported row count.
+	 * @param string     $reportName The report's name.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
-	private static function renderedCount(?IL10N $l10n, array $forms, int $count, array $parameters): string {
+	private static function deliveredLine(?IL10N $l10n, int $rowCount, string $reportName): string {
 		if ($l10n !== null) {
-			return (string)$l10n->n($forms[0], $forms[1], $count, $parameters);
+			return (string)$l10n->n(
+				'Your scheduled report "%s" ran and delivered %n row.',
+				'Your scheduled report "%s" ran and delivered %n rows.',
+				$rowCount,
+				[$reportName]
+			);
 		}
 
-		$form = $forms[1];
-		if ($count === 1) {
-			$form = $forms[0];
+		$form = 'Your scheduled report "%s" ran and delivered %n rows.';
+		if ($rowCount === 1) {
+			$form = 'Your scheduled report "%s" ran and delivered %n row.';
 		}
 
-		return vsprintf(str_replace('%n', (string)$count, $form), $parameters);
-	}//end renderedCount()
+		return sprintf(str_replace('%n', (string)$rowCount, $form), $reportName);
+	}//end deliveredLine()
 
 	/**
 	 * Resolve the instance's default outgoing mail sender, mirroring
@@ -2568,4 +2551,22 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		$this->ownerServices->notificationManager->notify($notification);
 	}//end sendNotice()
+
+	/**
+	 * The fixed tables, read once per process from scheduled-report-tables.json beside this class.
+	 *
+	 * `nullableUpdateFields` are the fields an update may set to null explicitly (any other field
+	 * keeps its stored value on null); `periodSeconds` the elapsed-period threshold in seconds per
+	 * schedule type, `daily` being the fallback.
+	 *
+	 * @return array<string, array<mixed>> The tables, keyed `nullableUpdateFields` and `periodSeconds`.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/scheduled-report-tables.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
 }//end class

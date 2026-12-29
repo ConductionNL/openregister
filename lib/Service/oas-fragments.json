@@ -1,0 +1,210 @@
+{
+    "CORE_PROPERTIES": {
+        "_self": {
+            "$ref": "#/components/schemas/_self",
+            "readOnly": true,
+            "description": "Object metadata including timestamps, ownership, and system information"
+        },
+        "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "description": "The unique identifier for the object."
+        }
+    },
+    "UPSERT_ERRORS": {
+        "401": "Upsert: the caller is not signed in.",
+        "409": "Upsert: more than one record holds the key (the matches are listed), or a record you cannot change holds it.",
+        "503": "Upsert: the key could not be looked up or locked; nothing was written. Retry after the Retry-After seconds."
+    },
+    "ITEM_OPERATIONS": {
+        "get": [
+            "Get a %s object by ID",
+            "get",
+            "Retrieve a specific %s object by its unique identifier",
+            " object"
+        ],
+        "update": [
+            "Update a %s object",
+            "update",
+            "Update an existing %s object with the provided data",
+            " object to update"
+        ],
+        "delete": [
+            "Delete a %s object",
+            "delete",
+            "Delete a specific %s object by its unique identifier",
+            " object to delete"
+        ],
+        "logs": [
+            "Get audit logs for a %s object",
+            "getLogs",
+            "Retrieve the audit trail for a specific %s object",
+            " object"
+        ],
+        "getFiles": [
+            "Get files for a %s object",
+            "getFiles",
+            "Retrieve all files associated with a specific %s object",
+            " object"
+        ],
+        "uploadFile": [
+            "Upload a file for a %s object",
+            "uploadFile",
+            "Upload a new file and associate it with a specific %s object",
+            " object"
+        ],
+        "lock": [
+            "Lock a %s object",
+            "lock",
+            "Lock a specific %s object to prevent concurrent modifications",
+            " object to lock"
+        ],
+        "unlock": [
+            "Unlock a %s object",
+            "unlock",
+            "Remove the lock from a specific %s object",
+            " object to unlock"
+        ]
+    },
+    "FILE_UPLOAD_CONTENT": {
+        "multipart/form-data": {
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary",
+                        "description": "The file to upload"
+                    }
+                }
+            }
+        }
+    },
+    "MERGE_PATCH_BODY": {
+        "required": true,
+        "content": {
+            "application/merge-patch+json": {
+                "schema": {
+                    "type": "object"
+                }
+            },
+            "application/json": {
+                "schema": {
+                    "type": "object"
+                }
+            }
+        }
+    },
+    "ERROR_CONTENT": {
+        "application/json": {
+            "schema": {
+                "$ref": "#/components/schemas/Error"
+            }
+        }
+    },
+    "CONTEXT_DOCUMENT_RESPONSE": {
+        "description": "JSON-LD context document of the form `{\"@context\": {…}}`.",
+        "content": {
+            "application/ld+json": {
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "@context": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "JSON_LD_COLLECTION_SCHEMA": {
+        "type": "object",
+        "description": "JSON-LD @graph serialization of the collection.",
+        "properties": {
+            "@context": {
+                "type": "string",
+                "format": "uri"
+            },
+            "@graph": {
+                "type": "array",
+                "items": {
+                    "type": "object"
+                }
+            },
+            "or:total": {
+                "type": "integer"
+            }
+        }
+    },
+    "JSON_LD_OBJECT_SCHEMA": {
+        "type": "object",
+        "description": "JSON-LD serialization of the object.",
+        "properties": {
+            "@context": {
+                "type": "string",
+                "format": "uri"
+            },
+            "@id": {
+                "type": "string",
+                "format": "uri"
+            },
+            "@type": {
+                "type": "string"
+            }
+        }
+    },
+    "COMMON_QUERY_PARAMETERS": [
+        {
+            "name": "_extend",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of properties to extend.",
+            "schema": {
+                "type": "string"
+            },
+            "example": "property1,property2,property3"
+        },
+        {
+            "name": "_filter",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of properties to include in the response. ",
+            "schema": {
+                "type": "string"
+            },
+            "example": "id,name,description"
+        },
+        {
+            "name": "_unset",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of properties to remove from the response.",
+            "schema": {
+                "type": "string"
+            },
+            "example": "internalField1,internalField2"
+        }
+    ],
+    "SEARCH_QUERY_PARAMETER": {
+        "name": "_search",
+        "in": "query",
+        "required": false,
+        "description": "Full-text search query to filter objects in the collection.",
+        "schema": {
+            "type": "string"
+        },
+        "example": "search term"
+    },
+    "WHERE_QUERY_PARAMETER": {
+        "name": "_where",
+        "in": "query",
+        "required": false,
+        "description": "A condition tree as JSON: a group {\"type\": \"AND\"|\"OR\", \"children\": [...]} whose children are groups or leaves {\"field\", \"operator\", \"value\"}. A leaf takes the operators of a flat filter (eq, ne, gt, gte, lt, lte, in, notIn, isnull, like, inOrEmpty). At most 5 groups deep and 200 leaves. A malformed tree, or a leaf on an undeclared or encrypted property, is refused with 400 and the JSON path of the node.",
+        "schema": {
+            "type": "string"
+        },
+        "example": "{\"type\":\"OR\",\"children\":[{\"field\":\"place\",\"operator\":\"eq\",\"value\":\"Zuiddrecht\"},{\"field\":\"industry\",\"operator\":\"isnull\",\"value\":true}]}"
+    }
+}

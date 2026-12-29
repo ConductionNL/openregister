@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * whose object they may update, and a resolution of an object the caller may
  * not update is refused with 403 and leaves the record a conflict.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SyncRecordsController extends Controller {
 
@@ -78,7 +78,7 @@ class SyncRecordsController extends Controller {
 	 *   caller's organisation and 404s on a foreign id; each record is shown to a non-admin only when they
 	 *   may update its object.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -109,7 +109,7 @@ class SyncRecordsController extends Controller {
 	 * @no-admin-idor-exempt Organisation-scoped source lookup, the record must belong to that source, and
 	 *   SyncRecordResolver::resolve() checks the caller's update right on the object before any write.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[NoAdminRequired]
 	public function resolve(int $id, int $recordId): JSONResponse {
@@ -118,7 +118,8 @@ class SyncRecordsController extends Controller {
 			return $source;
 		}
 
-		$outcome = $this->resolveOne(source: $source, recordId: $recordId, request: $this->request->getParams(), scope: ResolutionScope::Single);
+		$ask     = $this->resolutionAsk(request: $this->request->getParams(), scope: ResolutionScope::Single);
+		$outcome = $this->resolveOne(conflict: $this->conflictOf(source: $source, recordId: $recordId), ask: $ask);
 		if (isset($outcome['error']) === true) {
 			return new JSONResponse(data: ['error' => $outcome['error']], statusCode: $outcome['status']);
 		}
@@ -137,7 +138,7 @@ class SyncRecordsController extends Controller {
 	 *
 	 * @no-admin-idor-exempt As resolve(): the update right is checked per item before its write.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[NoAdminRequired]
 	public function resolveBulk(int $id): JSONResponse {
@@ -167,7 +168,10 @@ class SyncRecordsController extends Controller {
 		foreach (array_values($items) as $item) {
 			$item     = (array)$item;
 			$recordId = (int)($item['recordId'] ?? 0);
-			$outcome  = $this->resolveOne(source: $source, recordId: $recordId, request: $item, scope: ResolutionScope::BulkItem);
+			$outcome  = $this->resolveOne(
+				conflict: $this->conflictOf(source: $source, recordId: $recordId),
+				ask: $this->resolutionAsk(request: $item, scope: ResolutionScope::BulkItem)
+			);
 			$results[] = ['recordId' => $recordId] + $outcome;
 		}
 
@@ -175,28 +179,41 @@ class SyncRecordsController extends Controller {
 	}//end bulkResults()
 
 	/**
+	 * The conflict of one record of a source: the source and the record.
+	 *
+	 * @param Source $source   The source.
+	 * @param int    $recordId The record id.
+	 *
+	 * @return ConflictCase|null The conflict, null when the source has no such record.
+	 */
+	private function conflictOf(Source $source, int $recordId): ?ConflictCase {
+		$record = $this->services->records->findOfSource(sourceId: (int)$source->getId(), recordId: $recordId);
+		if ($record === null) {
+			return null;
+		}
+
+		return new ConflictCase(source: $source, record: $record);
+	}//end conflictOf()
+
+	/**
 	 * Resolve one record and report its outcome instead of throwing.
 	 *
-	 * @param Source               $source   The source.
-	 * @param int                  $recordId The record id.
-	 * @param array<string, mixed> $request  The action and fields.
-	 * @param ResolutionScope      $scope    On its own, or part of a bulk resolution.
+	 * @param ConflictCase|null $conflict The record and its source, null when the source has no such record.
+	 * @param ResolutionAsk     $ask      The current user's ask: the action, the fields and the scope.
 	 *
 	 * @return array{status: int, record?: array<string, mixed>, error?: string}
 	 */
-	private function resolveOne(Source $source, int $recordId, array $request, ResolutionScope $scope): array {
-		$record = $this->services->records->findOfSource(sourceId: (int)$source->getId(), recordId: $recordId);
-		if ($record === null) {
+	private function resolveOne(?ConflictCase $conflict, ResolutionAsk $ask): array {
+		if ($conflict === null) {
 			return ['status' => 404, 'error' => 'This source has no such record'];
 		}
 
-		$ask = $this->resolutionAsk(request: $request, scope: $scope);
 		try {
-			$settled = $this->services->resolver->resolve(conflict: new ConflictCase(source: $source, record: $record), ask: $ask);
+			$settled = $this->services->resolver->resolve(conflict: $conflict, ask: $ask);
 		} catch (ResolutionRefused $refused) {
 			return ['status' => $refused->status, 'error' => $refused->getMessage()];
 		} catch (Throwable $e) {
-			return $this->failedResolution(recordId: $recordId, failure: $e);
+			return $this->failedResolution(recordId: (int)$conflict->record->getId(), failure: $e);
 		}
 
 		return ['status' => 200, 'record' => $settled->jsonSerialize()];

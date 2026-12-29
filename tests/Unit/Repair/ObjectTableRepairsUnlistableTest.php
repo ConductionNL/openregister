@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
 use OCA\OpenRegister\Repair\AdoptOrganisationlessRows;
+use OCA\OpenRegister\Repair\Support\OrganisationlessRowTargets;
+use OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
 use OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption;
 use OCP\Migration\IOutput;
@@ -57,7 +59,10 @@ final class ObjectTableRepairsUnlistableTest extends TestCase {
 		$output->expects(self::never())->method('info');
 
 		/** @var IRepairStep $step */
-		$step = new $class($selection, $worker, $this->createMock(LoggerInterface::class));
+		$pair = $class === AddUniqueUuidIndex::class
+			? new UniqueUuidIndexTargets($selection, $worker)
+			: new OrganisationlessRowTargets($selection, $worker);
+		$step = new $class($pair, $this->createMock(LoggerInterface::class));
 		$step->run($output);
 	}
 }

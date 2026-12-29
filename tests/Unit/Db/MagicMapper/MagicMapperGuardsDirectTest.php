@@ -215,7 +215,7 @@ class MagicMapperGuardsDirectTest extends TestCase {
 			// The refusal is expected; what matters is the flag afterwards.
 		}
 
-		$pending = (new \ReflectionProperty(MagicMapper::class, 'deferNextAnnouncement'))->getValue($mapper);
+		$pending = (new \ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'deferNextAnnouncement'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper));
 		$this->assertFalse($pending, 'the deferral must not survive the refused insert');
 	}//end testARefusedInsertDoesNotLeaveItsDeferralForTheNextInsert()
 

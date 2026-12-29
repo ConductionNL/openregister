@@ -72,7 +72,7 @@ class ChangeGatePendingStore {
 			function () use ($pending, $draft, $submitter): void {
 				$this->drafts->createDraftVersion(object: $pending['base'], new: $draft);
 				if ($pending['template'] !== null) {
-					$this->startDecision(template: $pending['template'], base: $pending['base'], submitter: $submitter);
+					$this->startDecision(pending: $pending, submitter: $submitter);
 				}
 			}
 		);
@@ -86,15 +86,14 @@ class ChangeGatePendingStore {
 	 * the separation-of-duties reason). The sequence is anchored on the record
 	 * (the reserved uuid of a held create), where the pending change waits.
 	 *
-	 * @param array<string, mixed> $template  The compiled chain.
-	 * @param ObjectEntity         $base      The record the change waits beside.
-	 * @param string               $submitter The user whose change is held.
+	 * @param array{base: ObjectEntity, template: array<string, mixed>} $pending   The pending change: the record it waits beside and the compiled chain.
+	 * @param string                                                    $submitter The user whose change is held.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
 	 */
-	private function startDecision(array $template, ObjectEntity $base, string $submitter): void {
+	private function startDecision(array $pending, string $submitter): void {
 		if ($this->sequences === null) {
 			return;
 		}
@@ -104,9 +103,10 @@ class ChangeGatePendingStore {
 			$requester = $submitter;
 		}
 
+		$base    = $pending['base'];
 		$service = $this->sequences->sequenceService;
 		$service->provision(
-			chain: $service->chain(template: $template),
+			chain: $service->chain(template: $pending['template']),
 			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: $this->registerIdOf(object: $base))
 		);
 	}//end startDecision()

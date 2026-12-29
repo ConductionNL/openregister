@@ -30,7 +30,7 @@ use OCP\Share\IManager;
 /**
  * The services of the object share link API.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+ * @spec openspec/specs/share-links-and-email-invites/spec.md
  */
 final class ObjectShareLinkControllerServices {
 	/**
@@ -41,7 +41,7 @@ final class ObjectShareLinkControllerServices {
 	 * @param AccessLinkReaderInterface $reader        Projects the object onto what an anonymous caller may read.
 	 * @param IThrottler       $throttler     Brute-force throttler for rejected tokens.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+	 * @spec openspec/specs/share-links-and-email-invites/spec.md
 	 */
 	public function __construct(
 		public readonly IManager $shareManager,

@@ -26,13 +26,9 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
  */
 enum CallerNotice {
-	/**
-	 * The previous owner hears of the handover, also when that is the caller.
-	 */
+	// The previous owner hears of the handover, also when that is the caller.
 	case Send;
 
-	/**
-	 * A caller who was the previous owner gets no notice; any other previous owner still does.
-	 */
+	// A caller who was the previous owner gets no notice; any other previous owner still does.
 	case Skip;
 }//end enum

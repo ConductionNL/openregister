@@ -210,13 +210,7 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function decideSequence(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
-		if ($event instanceof TaskSequenceCompletedEvent) {
-			$this->approval->decide(sequence: $event->getSequence(), approved: true, decider: $event->getDecider());
-			return;
-		}
-
-		$this->approval->decide(sequence: $event->getSequence(), approved: false, decider: null);
-
+		$this->approval->decide(event: $event);
 	}//end decideSequence()
 
 	/**
@@ -385,15 +379,15 @@ class ChangeGateListener implements IEventListener {
 			return;
 		}
 
-		$key = $this->pending->nextKey(objectUuid: (string)$base->getUuid());
+		$pending = ['base' => $base, 'key' => $this->pending->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->pending->queue(
 			change: $change,
-			pending: ['base' => $base, 'key' => $key, 'template' => $template],
+			pending: $pending,
 			submitter: (string)$this->userSession->getUser()?->getUID()
 		);
 
 		$event = $change->write->event;
-		$event->setErrors(self::pendingAnswer(key: $key, objectUuid: (string)$base->getUuid(), chainKey: $change->chainKey));
+		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
 		$event->stopPropagation();
 
 	}//end hold()
@@ -453,19 +447,18 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * The answer of a held write (202): the pending change it became, the record and the chain.
 	 *
-	 * @param string $key        The pending change's draft key.
-	 * @param string $objectUuid The record the change waits beside.
-	 * @param string $chainKey   The chain.
+	 * @param array{base: ObjectEntity, key: string} $pending  The pending change: the record it waits beside and its draft key.
+	 * @param string                                 $chainKey The chain.
 	 *
 	 * @return array<string, mixed> The refusal the controller answers with 202.
 	 */
-	private static function pendingAnswer(string $key, string $objectUuid, string $chainKey): array {
+	private static function pendingAnswer(array $pending, string $chainKey): array {
 		return [
 			'code' => self::CODE_PENDING,
 			'status' => 202,
 			'message' => sprintf('This change waits for approval through chain "%s".', $chainKey),
-			'pendingChange' => $key,
-			'object' => $objectUuid,
+			'pendingChange' => $pending['key'],
+			'object' => (string)$pending['base']->getUuid(),
 			'chain' => $chainKey,
 		];
 

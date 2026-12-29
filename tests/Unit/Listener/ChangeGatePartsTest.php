@@ -27,7 +27,9 @@ use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskSequence;
+use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Listener\ChangeGateApproval;
 use OCA\OpenRegister\Listener\ChangeGateFieldDiff;
@@ -225,12 +227,12 @@ class ChangeGatePartsTest extends TestCase {
 
 		$unanchored = new TaskSequence();
 		$unanchored->setChainKey('iban');
-		$approval->decide(sequence: $unanchored, approved: false, decider: null);
+		$approval->decide(event: new TaskSequenceRejectedEvent(sequence: $unanchored, task: new Task()));
 
 		$sequence = new TaskSequence();
 		$sequence->setAnchorObjectUuid('rec-1');
 		$sequence->setChainKey('iban');
 		$sequence->setSchemaId(4);
-		$approval->decide(sequence: $sequence, approved: false, decider: null);
+		$approval->decide(event: new TaskSequenceRejectedEvent(sequence: $sequence, task: new Task()));
 	}//end testARejectionDiscardsThePendingChangeAndAnUnanchoredSequenceDoesNothing()
 }//end class

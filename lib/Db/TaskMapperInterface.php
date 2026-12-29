@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 
@@ -233,6 +234,18 @@ interface TaskMapperInterface {
 	public function findOpenByRunUuid(string $runUuid): array;
 
 	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return; floored at one.
+	 *
+	 * @return array<int, Task> The open tasks, ascending by id.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function findOpenByKind(string $kind, int $limit): array;
+
+	/**
 	 * One page of a person's open tasks, in id order after a watermark.
 	 *
 	 * Reads the `(assignee, is_terminal, due_at)` index; the substitution job
@@ -367,16 +380,14 @@ interface TaskMapperInterface {
 	 *
 	 * Reads two timestamps per finished task of the window, no content.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's tasks.
-	 * @param DateTime $from         Tasks completed from this moment.
-	 * @param DateTime $to           Tasks completed up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's tasks completed in this window.
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function finishedByNodeInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
+	public function finishedByNodeInWindow(string $flowId, FlowRunWindow $window): array;
 
 	/**
 	 * How many OPEN tasks are overdue, instance-wide.

@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -165,7 +165,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array{attemptsPerIdentity: int, attemptsPerAddress: int, windowSeconds: int, lockoutSeconds: int} The ceiling.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function authRateLimit(): array {
@@ -189,7 +189,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<int, string> The allowlisted origins, lowercased, in declaration order.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function allowedOrigins(): array {
@@ -216,7 +216,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<int, string> The entries, lowercased, in stored order; empty for an unknown surface.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function addressAllowlist(string $surface): array {
 		$key = (self::ADDRESS_KEYS[$surface] ?? null);
@@ -241,7 +241,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return bool True when the request may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	#[\Override]
 	public function allowsAddress(string $surface, string $address): bool {
@@ -257,7 +257,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<int, string> The entries, trimmed, lowercased and de-duplicated.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private static function parseOrigins(string $raw): array {
 		$entries = [];
@@ -279,7 +279,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return int The administered value, or the baseline when nothing is stored.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function administered(string $control): int {
 		if (isset(self::CONTROLS[$control]) === false) {
@@ -313,7 +313,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return int The declared floor, or the baseline when none was declared.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function floor(string $control): int {
 		$declared = $this->declaredFloors();
@@ -334,7 +334,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<string, int> Control identifier to declared floor.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function declaredFloors(): array {
@@ -380,7 +380,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<string, int> Control identifier to floor.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function floors(): array {

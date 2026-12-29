@@ -139,7 +139,7 @@ class SlotOccupantAuditListener implements IEventListener {
 	private function recordSafely(AbstractPersonLinkEvent $event, ContactLinkInterface&Entity $link): void {
 		$objectUuid = (string)$link->getObjectUuid();
 		try {
-			$this->record(event: $event, link: $link, objectUuid: $objectUuid);
+			$this->record(change: new SlotOccupantChange(event: $event, link: $link), objectUuid: $objectUuid);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[SlotOccupantAuditListener] Could not record a slot occupant change',
@@ -164,14 +164,12 @@ class SlotOccupantAuditListener implements IEventListener {
 	/**
 	 * Write the entry, unless the object is readable and names no slot.
 	 *
-	 * @param AbstractPersonLinkEvent $event      The link event.
-	 * @param ContactLinkInterface&Entity $link     The link as stored (or as it was, on removal).
-	 * @param string                  $objectUuid The object the link is on.
+	 * @param SlotOccupantChange $change     The link event and the link as stored (or as it was, on removal).
+	 * @param string             $objectUuid The object the link is on.
 	 *
 	 * @return void
 	 */
-	private function record(AbstractPersonLinkEvent $event, ContactLinkInterface&Entity $link, string $objectUuid): void {
-		$change = new SlotOccupantChange(event: $event, link: $link);
+	private function record(SlotOccupantChange $change, string $objectUuid): void {
 		$object = $this->readObject(objectUuid: $objectUuid);
 		$slots  = self::slotsOf(change: $change, object: $object);
 		if ($slots === null) {

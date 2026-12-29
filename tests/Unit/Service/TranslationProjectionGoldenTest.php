@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
+use OCA\OpenRegister\Service\TranslationRows;
+use OCA\OpenRegister\Service\TranslationTargets;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +34,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\TranslationProjectionService
+ * @covers \OCA\OpenRegister\Service\TranslationRows
+ * @covers \OCA\OpenRegister\Service\TranslationTargets
  * @uses \OCA\OpenRegister\Service\Object\PropertySourceLanguage
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
@@ -169,10 +173,9 @@ class TranslationProjectionGoldenTest extends TestCase {
 		$object->setObject($case['data'] ?? []);
 
 		$service = new TranslationProjectionService(
-			$translationMapper,
+			new TranslationRows($translationMapper, $session, $logger),
 			$handler,
-			$lookup,
-			$session,
+			new TranslationTargets($lookup),
 			$logger
 		);
 		$service->project($object);

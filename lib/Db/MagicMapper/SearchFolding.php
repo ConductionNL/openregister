@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * around `unaccent` on PostgreSQL, and through the `utf8mb4_unicode_ci` collation on
  * MariaDB and MySQL. A platform without a folding answer keeps the exact comparison.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchFolding {
 
@@ -92,7 +92,7 @@ final class SearchFolding {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function isFolded(): bool {
 		return $this->folded;
@@ -107,7 +107,7 @@ final class SearchFolding {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function requestsExact(mixed $value): bool {
 		return $value === self::EXACT_REQUEST;
@@ -121,7 +121,7 @@ final class SearchFolding {
 	 *
 	 * @return string The column expression.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function column(string $quotedColumn, bool $nullSafe): string {
 		if ($this->platform === self::PLATFORM_POSTGRES) {
@@ -168,7 +168,7 @@ final class SearchFolding {
 	 *
 	 * @return string The pattern expression.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function pattern(string $quotedPattern): string {
 		if ($this->platform === self::PLATFORM_POSTGRES) {
@@ -194,7 +194,7 @@ final class SearchFolding {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function matchOperator(): string {
 		if ($this->platform === self::PLATFORM_POSTGRES && $this->folded === false) {
@@ -213,7 +213,7 @@ final class SearchFolding {
 	 *
 	 * @return string The SQL condition.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function match(string $quotedColumn, string $quotedPattern, bool $nullSafe): string {
 		return $this->column(quotedColumn: $quotedColumn, nullSafe: $nullSafe)
@@ -231,7 +231,7 @@ final class SearchFolding {
 	 *
 	 * @return string The SQL condition.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function similarity(string $textExpression, string $quotedLiteral, float $threshold=0.1): string {
 		$left  = $textExpression;
@@ -254,7 +254,7 @@ final class SearchFolding {
 	 *
 	 * @return string The `similarity(...)` expression.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function score(string $textExpression, string $quotedLiteral): string {
 		if ($this->platform === self::PLATFORM_POSTGRES && $this->folded === true) {

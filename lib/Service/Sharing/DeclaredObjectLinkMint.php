@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Sharing;
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 
 /**
  * Mints an object link for a declared account, behind the mint guard.
@@ -66,23 +67,22 @@ final class DeclaredObjectLinkMint implements DeclaredObjectLinkMintInterface {
 	/**
 	 * Mint a link over the object, recorded as minted by $minter.
 	 *
-	 * @param string            $minter       The declared account that mints the link.
-	 * @param string            $objectUuid   The object the link opens.
-	 * @param array<int,string> $capabilities The capabilities the link grants.
-	 * @param string            $expiresAt    The expiry, as the link service accepts it.
-	 * @param string|null       $label        The label, or null for none.
+	 * @param string          $minter     The declared account that mints the link.
+	 * @param string          $objectUuid The object the link opens.
+	 * @param AccessLinkTerms $terms      The capabilities the link grants, its expiry and its label.
+	 *                                    The terms reach the link service as given.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	public function mintObjectLink(string $minter, string $objectUuid, array $capabilities, string $expiresAt, ?string $label): array {
+	public function mintObjectLink(string $minter, string $objectUuid, AccessLinkTerms $terms): array {
 		return $this->links->mint(
 			new LinkMintRequest(
 				minter: $minter,
 				subjectType: AccessLink::SUBJECT_OBJECT,
 				subjectId: $objectUuid,
-				terms: new AccessLinkTerms(capabilities: $capabilities, expiresAt: $expiresAt, label: $label)
+				terms: $terms
 			)
 		);
 	}//end mintObjectLink()

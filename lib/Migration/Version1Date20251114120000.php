@@ -71,10 +71,22 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		foreach (self::COLUMNS as $column => $comment) {
-			$this->addColumn(schema: $schema, output: $output, column: $column, comment: $comment);
+		foreach (array_keys(self::COLUMNS) as $column) {
+			$this->addColumn(schema: $schema, output: $output, column: (string)$column);
 		}
 
+		$this->printFeatures(output: $output);
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Print the closing lines: what the composition columns enable.
+	 *
+	 * @param IOutput $output Output interface.
+	 *
+	 * @return void
+	 */
+	private function printFeatures(IOutput $output): void {
 		$output->info(message: '✅ JSON Schema composition support added successfully');
 		$output->info('🎯 Features enabled:');
 		$output->info('   • allOf: Multiple inheritance/composition (validate against ALL)');
@@ -83,8 +95,7 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 		$output->info(message: '   • Liskov Substitution Principle enforcement');
 		$output->info(message: '   • Metadata override support (title, description, order)');
 		$output->info('📚 See: https://json-schema.org/understanding-json-schema/reference/combining');
-		return $schema;
-	}//end changeSchema()
+	}//end printFeatures()
 
 	/**
 	 * Add one composition column to the schemas table when it is missing, and say what happened.
@@ -92,17 +103,16 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 	 * The two checks stay separate, as they always were: a column added here is then
 	 * also reported as present.
 	 *
-	 * @param ISchemaWrapper $schema  The schema.
-	 * @param IOutput        $output  Migration output.
-	 * @param string         $column  The column.
-	 * @param string         $comment The column comment.
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Migration output.
+	 * @param string         $column The column, a key of COLUMNS that holds its comment.
 	 *
 	 * @return void
 	 */
-	private function addColumn(ISchemaWrapper $schema, IOutput $output, string $column, string $comment): void {
+	private function addColumn(ISchemaWrapper $schema, IOutput $output, string $column): void {
 		$table = $schema->getTable('openregister_schemas');
 		if ($table->hasColumn($column) === false) {
-			$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => $comment]);
+			$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => self::COLUMNS[$column]]);
 			$output->info(message: '   ✓ Added ' . $column . ' column to schemas table');
 		}
 

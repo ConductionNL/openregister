@@ -38,14 +38,10 @@ namespace OCA\OpenRegister\Service\Integration;
 use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Support\FleetAppId;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Routes external integrations' CRUD calls through OpenConnector.
@@ -63,13 +59,6 @@ use RuntimeException;
 class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	use ConnectorRequestTrait;
 
-
-	/**
-	 * The schema slug the connector stores its sources under.
-	 *
-	 * @var string
-	 */
-	private const SOURCE_SCHEMA = 'source';
 
 	/**
 	 * The probe descriptor of a provider that is reachable (or not external).
@@ -99,6 +88,13 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	private readonly ConnectorResponseReader $responses;
 
 	/**
+	 * Finds the connector's source object in whichever register holds it.
+	 *
+	 * @var ConnectorSourceLookup
+	 */
+	private readonly ConnectorSourceLookup $sources;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager $appManager NC app manager — used to
@@ -118,6 +114,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		private LoggerInterface $logger,
 	) {
 		$this->responses = new ConnectorResponseReader();
+		$this->sources   = new ConnectorSourceLookup(container: $container);
 	}//end __construct()
 
 	/**
@@ -466,7 +463,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 */
 	private function loadSource(IntegrationProvider $provider): ObjectEntity {
 		try {
-			$source = $this->findSource(sourceId: (string)$provider->getOpenConnectorSource());
+			$source = $this->sources->find(sourceId: (string)$provider->getOpenConnectorSource());
 		} catch (\Throwable $e) {
 			throw $this->sourceMissing(provider: $provider, previous: $e);
 		}
@@ -477,92 +474,6 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 
 		return $source;
 	}//end loadSource()
-
-	/**
-	 * Look the source up in each register slug the connector may use.
-	 *
-	 * This seam replaces `OCA\OpenConnector\Db\SourceMapper`, which ac47457f
-	 * deleted in the chain-C OpenRegister cutover (openregister#3562,
-	 * openregister#3706). The connector stores a source as an object in its own
-	 * register, schema `source`, and reads it with
-	 * `ObjectService::find(id, register, schema, _rbac: false, _multitenancy: false)`.
-	 * The router does the same.
-	 *
-	 * The register slug moved with the app id: integriq's `MigrateRegisterSlug`
-	 * repair step renames `openconnector` to `integriq`. An instance that has
-	 * not run that step still carries the old slug, so the lookup tries every
-	 * spelling {@see FleetAppId::candidates()} knows, newest first.
-	 *
-	 * `find()` matches an object's id, uuid, slug or uri, so a provider may
-	 * declare either the source uuid or its slug. This is a server-side routing
-	 * read, not a user read: RBAC, multitenancy and the read audit trail are off.
-	 *
-	 * @param string $sourceId Source uuid or slug.
-	 *
-	 * @return ObjectEntity|null The source, or null when no register holds it.
-	 *
-	 * @throws \Throwable When ObjectOperationsInterface cannot be resolved or fails for a
-	 *                    reason other than a missing register or object.
-	 *
-	 * @spec openspec/specs/integration-registry/spec.md#requirement-external-strategy-providers-must-route-through-openconnector
-	 */
-	private function findSource(string $sourceId): ?ObjectEntity {
-		if ($sourceId === '') {
-			return null;
-		}
-
-		$objectService = $this->objectService();
-		foreach (FleetAppId::candidates(canonical: 'integriq') as $register) {
-			$source = $this->absentAsNull(
-				read: static fn () => $objectService->find(
-					id: $sourceId,
-					options: new ObjectFindOptions(register: $register, schema: self::SOURCE_SCHEMA, audit: false),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
-
-			if ($source !== null) {
-				return $source;
-			}
-		}
-
-		return null;
-	}//end findSource()
-
-	/**
-	 * One register's answer to the source lookup, null when it holds none.
-	 *
-	 * A missing register slug or a missing source both surface as
-	 * DoesNotExistException; either way the next spelling may still answer.
-	 *
-	 * @param callable(): ?ObjectEntity $read The lookup in one register.
-	 *
-	 * @return ObjectEntity|null The source, or null when absent here.
-	 */
-	private function absentAsNull(callable $read): ?ObjectEntity {
-		try {
-			return $read();
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end absentAsNull()
-
-	/**
-	 * The object operations the source lookup reads through.
-	 *
-	 * @return ObjectOperationsInterface The object service, through its Kernel contract.
-	 *
-	 * @throws RuntimeException When the container hands back anything else.
-	 */
-	private function objectService(): ObjectOperationsInterface {
-		$objectService = $this->container->get(ObjectOperationsInterface::class);
-		if ($objectService instanceof ObjectOperationsInterface === false) {
-			throw new RuntimeException('The container did not return an ObjectService.');
-		}
-
-		return $objectService;
-	}//end objectService()
 
 	/**
 	 * Build the `openconnector-source-missing` failure.

@@ -20,117 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
-use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
-use OCA\OpenRegister\Kernel\Contracts\McpCatalogueInterface;
-use OCA\OpenRegister\Kernel\Contracts\NotificationTemplatesInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledReportRunnerInterface;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
-use OCA\OpenRegister\Kernel\Contracts\SchemaExplorationInterface;
-use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
-use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
-use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
-use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineRowsInterface;
-use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewRowsInterface;
-use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
-use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
-use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
-use OCA\OpenRegister\Service\Config\FederatedConfigService;
-use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
-use OCA\OpenRegister\Service\Config\SchemaShareableConfigScanner;
-use OCA\OpenRegister\Service\Config\SchemaShareableConfigScannerInterface;
-use OCA\OpenRegister\Service\Config\ShareableConfigCatalogue;
-use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
-use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistryInterface;
-use OCA\OpenRegister\Service\Config\Types\ConfigSetShareableConfigType;
-use OCA\OpenRegister\Service\Config\Types\ConfigSetShareableConfigTypeInterface;
-use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType;
-use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigTypeInterface;
-use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigType;
-use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigTypeInterface;
-use OCA\OpenRegister\Service\Configuration\GitHubHandler;
-use OCA\OpenRegister\Service\Configuration\GitLabFileReaderInterface;
-use OCA\OpenRegister\Service\Configuration\GitLabHandler;
-use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
-use OCA\OpenRegister\Service\Configuration\RegisterBundleBinding;
-use OCA\OpenRegister\Service\Configuration\RegisterBundleBindingInterface;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftsInterface;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistryInterface;
-use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewService;
-use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewServiceInterface;
-use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
-use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentServiceInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
-use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
-use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
-use OCA\OpenRegister\Service\Export\ExportGate;
-use OCA\OpenRegister\Service\Export\ExportGateInterface;
-use OCA\OpenRegister\Service\Export\ExportProfileService;
-use OCA\OpenRegister\Service\Export\ExportProfileServiceInterface;
-use OCA\OpenRegister\Service\Export\ExportProfileWriter;
-use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
-use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
-use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
-use OCA\OpenRegister\Service\Import\ImportPreviewService;
-use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
-use OCA\OpenRegister\Service\Import\SourceRowReader;
-use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
-use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller;
-use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstallerInterface;
-use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
-use OCA\OpenRegister\Service\Operations\ConsistencyCheckService;
-use OCA\OpenRegister\Service\Operations\ConsistencyCheckServiceInterface;
-use OCA\OpenRegister\Service\Operations\ConsistencyRepairService;
-use OCA\OpenRegister\Service\Operations\ConsistencyRepairServiceInterface;
-use OCA\OpenRegister\Service\Operations\JobAlertService;
-use OCA\OpenRegister\Service\Operations\JobAlertServiceInterface;
-use OCA\OpenRegister\Service\Operations\JobRunRecorder;
-use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
-use OCA\OpenRegister\Service\Operations\JobScheduleService;
-use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
-use OCA\OpenRegister\Service\Operations\MaintenanceModeService;
-use OCA\OpenRegister\Service\Operations\MaintenanceModeServiceInterface;
-use OCA\OpenRegister\Service\Operations\MovedJobState;
-use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
-use OCA\OpenRegister\Service\Operations\OperationsJobsService;
-use OCA\OpenRegister\Service\Operations\OperationsJobsServiceInterface;
-use OCA\OpenRegister\Service\Operations\SupportBundleService;
-use OCA\OpenRegister\Service\Operations\SupportBundleServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface;
-use OCA\OpenRegister\Kernel\Contracts\Search\HtmlPdfConverterInterface;
-use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\DeclaredWebhookInstallerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\WholeSetExportActionInterface;
-use OCA\OpenRegister\BulkAction\ExportWholeSetAction;
-use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
-use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
-use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
-use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
-use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
-use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
-use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
-use OCA\OpenRegister\Service\Settings\RetentionSettingsReaderInterface;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetService;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetServiceInterface;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictServiceInterface;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
  * Registers each contract as an alias of the service that implements it.
@@ -138,147 +29,27 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  * An alias resolves to the service's own shared instance, so a class that
  * injects the contract and one that injects the service by its class name
  * get the same object. Other apps keep resolving the services by class name.
+ * The pairs are in contract-bindings.json beside this class.
+ *
+ * @spec exclude Container wiring; no behaviour of its own.
  */
 final class ContractBindings {
 
 	/**
+	 * The file of contract => the service that implements it.
+	 */
+	public const MAP_FILE = __DIR__ . '/contract-bindings.json';
+
+	/**
 	 * Contract => the service that implements it.
 	 *
-	 * @var array<class-string, class-string>
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = [
-		AppConfigurationImporterInterface::class => ConfigurationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class => AppConfigurationImporterInterface::class,
-		ApplicationServiceInterface::class => ApplicationService::class,
-		AppRegisterImportRunnerInterface::class => AppRegisterImportRunner::class,
-		MovedJobStateInterface::class => MovedJobState::class,
-		OdtWriterInterface::class => OdtWriter::class,
-		HtmlPdfConverterInterface::class => OfficeHtmlPdfConverter::class,
-		ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
-		ObjectWriteValidatorInterface::class => \OCA\OpenRegister\Listener\DetectionPatternValidationListener::class,
-		DeclaredWebhookInstallerInterface::class => NotificationsAnnotationInstaller::class,
-		WholeSetExportActionInterface::class => ExportWholeSetAction::class,
-		\OCA\OpenRegister\BulkAction\SelectionExportActionInterface::class => \OCA\OpenRegister\BulkAction\ExportSelectionAction::class,
-		AppSettingsInterface::class => SettingsService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface::class => \OCA\OpenRegister\Service\Exchange\ExportKeySealers::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\Files\PersonDetectionSourcesInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntryScriptChunksInterface::class => \OCA\OpenRegister\Service\EntryScripts::class,
-		TranslationBindingInterface::class => TranslationBindingDescription::class,
-		\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
-		ConfigurationDraftsInterface::class => ConfigurationDraftService::class,
-		ConfigurationKeyRegistryInterface::class => ConfigurationKeyRegistry::class,
-		DeploymentPreviewServiceInterface::class => DeploymentPreviewService::class,
-		DeploymentServiceInterface::class => DeploymentService::class,
-		\OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface::class => \OCA\OpenRegister\Service\ConfigurationDeployment\PromotionLanding::class,
-		\OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface::class
-			=> \OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter::class,
-		ShippedBaselineResetServiceInterface::class => ShippedBaselineResetService::class,
-		ShippedConflictServiceInterface::class => ShippedConflictService::class,
-		MaintenanceModeServiceInterface::class => MaintenanceModeService::class,
-		\OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface::class => MaintenanceModeService::class,
-		RecordTemplateStoreInterface::class => RecordTemplateService::class,
-		BulkTranslationServiceInterface::class => BulkTranslationService::class,
-		ConsistencyCheckServiceInterface::class => ConsistencyCheckService::class,
-		ConsistencyRepairServiceInterface::class => ConsistencyRepairService::class,
-		DemoDataServiceInterface::class => DemoDataService::class,
-		ExampleSetInstallerInterface::class => ExampleSetInstaller::class,
-		ExampleSetRecordInterface::class => ExampleSetRecord::class,
-		ExampleSetRemoverInterface::class => ExampleSetRemover::class,
-		ExportAuditRecorderInterface::class => ExportAuditRecorder::class,
-		ExportGateInterface::class => ExportGate::class,
-		ExportGuardInterface::class => ExportGate::class,
-		ExportProfileServiceInterface::class => ExportProfileService::class,
-		ExportProfileWriterInterface::class => ExportProfileWriter::class,
-		FederatedConfigServiceInterface::class => FederatedConfigService::class,
-		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
-		RegisterBundleBindingInterface::class => RegisterBundleBinding::class,
-		GitHubClientInterface::class => GitHubHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface::class => GitHubHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubIssuesInterface::class => GitHubHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubRepositoriesInterface::class => GitHubHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface::class => GitHubHandler::class,
-		\OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface::class
-			=> \OCA\OpenRegister\Service\Configuration\GitHubGuards::class,
-		\OCA\OpenRegister\Service\Configuration\GitHubRequestValidatorInterface::class
-			=> \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class,
-		\OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface::class
-			=> \OCA\OpenRegister\Service\Configuration\RateLimiterService::class,
-		GitLabFileReaderInterface::class => GitLabHandler::class,
-		GitLabHandlerInterface::class => GitLabHandler::class,
-		ImportPreviewServiceInterface::class => ImportPreviewService::class,
-		JobAlertServiceInterface::class => JobAlertService::class,
-		JobRunRecorderInterface::class => JobRunRecorder::class,
-		JobRunRecordingInterface::class => JobRunRecorder::class,
-		JobScheduleServiceInterface::class => JobScheduleService::class,
-		ManifestServiceInterface::class => ManifestService::class,
-		McpCatalogueInterface::class => McpDiscoveryService::class,
-		\OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponderInterface::class
-			=> \OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder::class,
-		\OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReaderInterface::class
-			=> \OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader::class,
-		MigrationPackServiceInterface::class => MigrationPackService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Configuration\BuiltinMigrationPacksInterface::class => MigrationPackService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\MigrationPackDefinitionsInterface::class
-			=> \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions::class,
-		MigrationServiceInterface::class => MigrationService::class,
-		NotificationServiceInterface::class => NotificationService::class,
-		NotificationTemplatesInterface::class => NotificationTemplateRegistry::class,
-		ObjectExporterInterface::class => ExportService::class,
-		\OCA\OpenRegister\Kernel\Contracts\ExportTemplateBuilderInterface::class => ExportService::class,
-		\OCA\OpenRegister\Kernel\Contracts\SpreadsheetExporterInterface::class => ExportService::class,
-		ObjectImporterInterface::class => ImportService::class,
-		OperationsConsoleServiceInterface::class => OperationsConsoleService::class,
-		OperationsJobsServiceInterface::class => OperationsJobsService::class,
-		RegisterDescriptorServiceInterface::class => RegisterDescriptorService::class,
-		RetentionSettingsReaderInterface::class => ObjectRetentionHandler::class,
-		RetentionSettingsInterface::class => ObjectRetentionHandler::class,
-		ScheduledReportRunnerInterface::class => ScheduledReportService::class,
-		ScheduledReportsInterface::class => ScheduledReportService::class,
-		SchemaApplicationMigratorInterface::class => SchemaApplicationMigrator::class,
-		SchemaExplorationInterface::class => SchemaService::class,
-		SchemaShareableConfigScannerInterface::class => SchemaShareableConfigScanner::class,
-		ShareableConfigCatalogueInterface::class => ShareableConfigCatalogue::class,
-		ShareableConfigTypeRegistryInterface::class => ShareableConfigTypeRegistry::class,
-		SharedSchemaDedupeServiceInterface::class => SharedSchemaDedupeService::class,
-		SourceRowReaderInterface::class => SourceRowReader::class,
-		SupportBundleServiceInterface::class => SupportBundleService::class,
-		TablePdfRendererInterface::class => ExportService::class,
-		VocabularyImporterInterface::class => VocabularyImportService::class,
-		SettingsServiceInterface::class => SettingsService::class,
-		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
-		\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class,
-		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
-		\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
-		\OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
-		ExampleSetTimelineRowsInterface::class => ExampleSetTimelineEntries::class,
-		ExampleSetViewRowsInterface::class => ExampleSetViews::class,
-		ConfigurationServiceInterface::class => ConfigurationService::class,
-		ConfigurationTransferInterface::class => ConfigurationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterBundlesInterface::class
-			=> \OCA\OpenRegister\Service\Configuration\RegisterBundles::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface::class
-			=> \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder::class,
-		ConfigSetShareableConfigTypeInterface::class => ConfigSetShareableConfigType::class,
-		FlowShareableConfigTypeInterface::class => FlowShareableConfigType::class,
-		RegisterSchemaShareableConfigTypeInterface::class => RegisterSchemaShareableConfigType::class,
-		NotificationsAnnotationInstallerInterface::class => NotificationsAnnotationInstaller::class,
-		\OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
-		DetectionPatternSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
-		\OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy::class,
-		\OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride::class,
-		RedactionPolicy\RedactionProfileSourceInterface::class => RedactionPolicy\ObjectTermRuleSource::class,
-		\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class,
-		\OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface::class => \OCA\OpenRegister\Service\SystemOperationContext::class,
-		\OCA\OpenRegister\Kernel\Contracts\AnonymousEvaluationContextInterface::class => \OCA\OpenRegister\Service\AnonymousEvaluationContext::class,
-	];
+	public static function bindings(): array {
+		return BindingMap::read(file: self::MAP_FILE);
+	}//end bindings()
 
 	/**
 	 * Register every binding with the app container.
@@ -290,6 +61,6 @@ final class ContractBindings {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::bindings());
 	}//end register()
 }//end class

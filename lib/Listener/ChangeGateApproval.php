@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\TaskSequence;
+use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
+use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -98,23 +100,21 @@ class ChangeGateApproval {
 	 * record with an open pending change of that chain, is acted on. A rejection
 	 * discards the pending change; the rejecting decision and its comment stay on
 	 * the task's own audit trail. An approval applies it when the chain declares
-	 * `onApprove: applyChange`.
+	 * `onApprove: applyChange`, on behalf of the sequence's final decider.
 	 *
-	 * @param TaskSequence $sequence The closed sequence.
-	 * @param bool                  $approved Whether it completed approvingly.
-	 * @param string|null           $decider  Who took the final decision.
+	 * @param TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event The closed sequence's event.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	public function decide(TaskSequence $sequence, bool $approved, ?string $decider): void {
-		$held = $this->heldChangeOf(sequence: $sequence);
+	public function decide(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
+		$held = $this->heldChangeOf(sequence: $event->getSequence());
 		if ($held === null) {
 			return;
 		}
 
-		if ($approved === false) {
+		if ($event instanceof TaskSequenceRejectedEvent) {
 			$this->discardRejected(held: $held);
 			return;
 		}
@@ -123,7 +123,7 @@ class ChangeGateApproval {
 			return;
 		}
 
-		$this->applyChange(held: $held, decider: $decider);
+		$this->applyChange(held: $held, decider: $event->getDecider());
 	}//end decide()
 
 	/**

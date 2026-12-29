@@ -39,8 +39,6 @@ use OCA\OpenRegister\Service\Rbac\ClassificationReadGate;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
-use OCA\OpenRegister\Service\Rbac\ObjectClassification;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -297,6 +295,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// reason. It never resolves default-open: AccessReviewGate only asks
 		// when the cascaded block writes it.
 		'readGrants',
+		// Filing a note under another account, canonical on this path for the same reason.
+		'noteAs',
 	];
 
 	/**
@@ -1120,14 +1120,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		$userId = $this->callerId(userId: $ask->userId);
-		$logger = $this->data->logger;
-		$gate   = new ClassificationReadGate(
-			classification: new ObjectClassification(logger: $logger),
-			clearances: new ClearanceResolver(logger: $logger),
-			logger: $logger
-		);
 
-		return $gate->refusal(
+		return ClassificationReadGate::withLogger(logger: $this->data->logger)->refusal(
 			schema: $ask->schema,
 			object: $ask->object,
 			caller: new ClassificationCaller(
@@ -1154,7 +1148,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return string|null The refusal, naming the requirement and its scope.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorRefusal(PermissionAsk $ask): ?string {
 		if ($ask->action !== 'read') {
@@ -1463,7 +1457,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		$evaluator = $this->ruleEvaluator();
 		if ($evaluator->refusesAnonymousWrite(authorization: $check->authorization, action: $check->action) === true) {
-			$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: true);
+			$this->recordAnonymousRefusal(check: $check, failClosedWrite: true);
 			return false;
 		}
 
@@ -1471,7 +1465,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return true;
 		}
 
-		$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: false);
+		$this->recordAnonymousRefusal(check: $check, failClosedWrite: false);
 		return false;
 	}//end anonymousVerdict()
 
@@ -1564,17 +1558,18 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * can tell "no authorization block names this verb" (`no-rule`) from "a rule names
 	 * the verb and does not admit `public`" (`rule-refused`). `failClosedWrite` says the
 	 * anonymous write default (#1955) decided it rather than the read rules. A list that
-	 * refuses many rows records one line, keyed through the shared evaluator.
+	 * refuses many rows records one line: the evaluator keeps the per-request memory in
+	 * static state, so the fresh instance this method takes remembers every earlier refusal.
 	 *
-	 * @param AuthorizationRuleEvaluator $evaluator       The evaluator holding the per-request memory.
-	 * @param PermissionCheck            $check           The refused check.
-	 * @param bool                       $failClosedWrite Whether the anonymous write default refused it.
+	 * @param PermissionCheck $check           The refused check.
+	 * @param bool            $failClosedWrite Whether the anonymous write default refused it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
-	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
+	private function recordAnonymousRefusal(PermissionCheck $check, bool $failClosedWrite): void {
+		$evaluator     = $this->ruleEvaluator();
 		$authorization = $check->authorization;
 		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $authorization, userId: null) === true) {
 			$this->recordDefaultRefusal(evaluator: $evaluator, check: $check);
@@ -2609,31 +2604,58 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	#[\Override]
 	public function remoteRecipientDenial(SchemaInterface $schema, ObjectEntityInterface $object, array $principals, string $action): ?array {
-		$unresolvable = [
+		if ($schema instanceof Schema === false || $object instanceof ObjectEntity === false) {
+			return $this->unresolvableRemoteDenial(principals: $principals, action: $action);
+		}
+
+		try {
+			$authorization = $this->resolveAuthorization(schema: $schema, object: $object);
+		} catch (\Throwable $e) {
+			return $this->unresolvableRemoteDenial(principals: $principals, action: $action);
+		}
+
+		return $this->remoteDenial(
+			question: (new DenialQuestion(authorization: $authorization, action: $action))->about(principals: array_values($principals), object: $object),
+			staging: $this->remoteStaging(schema: $schema, principals: $principals)
+		);
+	}//end remoteRecipientDenial()
+
+	/**
+	 * The fail-closed denial for a federated recipient whose cascade cannot be resolved.
+	 *
+	 * @param array<int, string> $principals The recipient's principal names.
+	 * @param string             $action     The verb.
+	 *
+	 * @return array The denial, marked unresolvable.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function unresolvableRemoteDenial(array $principals, string $action): array {
+		return [
 			'rule' => null,
 			'principal' => (string)($principals[0] ?? ''),
 			'action' => $action,
 			'conditional' => false,
 			'unresolvable' => true,
 		];
-		if ($schema instanceof Schema === false || $object instanceof ObjectEntity === false) {
-			return $unresolvable;
-		}
+	}//end unresolvableRemoteDenial()
 
-		try {
-			$authorization = $this->resolveAuthorization(schema: $schema, object: $object);
-		} catch (\Throwable $e) {
-			return $unresolvable;
-		}
-
-		return $this->remoteDenial(
-			question: (new DenialQuestion(authorization: $authorization, action: $action))->about(principals: array_values($principals), object: $object),
-			staging: [
-				'userId' => (string)($principals[count($principals) - 1] ?? ''),
-				'context' => ['schemaId' => $schema->getId(), 'path' => 'federation'],
-			]
-		);
-	}//end remoteRecipientDenial()
+	/**
+	 * The `userId` and `context` a staged denial of a federated recipient is recorded with.
+	 *
+	 * @param Schema             $schema     The object's schema.
+	 * @param array<int, string> $principals The recipient's principal names; the last is the most specific.
+	 *
+	 * @return array<string, mixed> The staging record.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function remoteStaging(Schema $schema, array $principals): array {
+		return [
+			'userId' => (string)($principals[count($principals) - 1] ?? ''),
+			'context' => ['schemaId' => $schema->getId(), 'path' => 'federation'],
+		];
+	}//end remoteStaging()
 
 	/**
 	 * The denial of a remote recipient's question under the deny enforcement switch.
@@ -2833,7 +2855,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller holds a read grant on the check's object.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmits(PermissionCheck $check): bool {
 		$object = $check->object;
@@ -4805,34 +4827,43 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return $this->inheritPublicCache[$schemaId];
 		}
 
-		// Resolve defensively: any unexpected failure falls back to the
-		// tenant-wide default rather than propagating. This keeps the fail-mode
-		// symmetric with MagicRbacHandler::authenticatedInheritsPublic() — both
-		// callers degrade to the configured tenant posture (not a hard-coded
-		// grant), so a cluster-wide lock-down is not silently softened by an
-		// exception on one of the two RBAC code paths.
-		try {
-			$resolved = $this->cascadeInheritFromPublic(schema: $schema, schemaId: $schemaId);
-		} catch (\Throwable $e) {
-			$resolved = $this->inheritFromPublicTenantDefault();
-			$this->data->logger->error(
-				message: '[PermissionHandler] inheritFromPublic resolution failed; falling back to tenant default',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $schemaId,
-					'default' => $resolved,
-					'error' => $e->getMessage(),
-				]
-			);
-		}//end try
-
+		$resolved = $this->guardedInheritFromPublic(schema: $schema, schemaId: $schemaId);
 		if ($schemaId !== null) {
 			$this->inheritPublicCache[$schemaId] = $resolved;
 		}
 
 		return $resolved;
 	}//end resolveInheritFromPublic()
+
+	/**
+	 * The inheritFromPublic cascade, falling back to the tenant default when it fails.
+	 *
+	 * Resolve defensively: any unexpected failure falls back to the tenant-wide
+	 * default rather than propagating. This keeps the fail-mode symmetric with
+	 * MagicRbacHandler::authenticatedInheritsPublic(): both callers degrade to the
+	 * configured tenant posture (not a hard-coded grant), so a cluster-wide
+	 * lock-down is not silently softened by an exception on one of the two RBAC
+	 * code paths.
+	 *
+	 * @param Schema   $schema   The schema being evaluated.
+	 * @param int|null $schemaId The schema's id, for the log line.
+	 *
+	 * @return bool True when authenticated users inherit `public` rights.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function guardedInheritFromPublic(Schema $schema, ?int $schemaId): bool {
+		try {
+			return $this->cascadeInheritFromPublic(schema: $schema, schemaId: $schemaId);
+		} catch (\Throwable $e) {
+			$resolved = $this->inheritFromPublicTenantDefault();
+			$this->data->logger->error(
+				message: '[PermissionHandler] inheritFromPublic resolution failed; falling back to tenant default',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'default' => $resolved, 'error' => $e->getMessage()]
+			);
+			return $resolved;
+		}
+	}//end guardedInheritFromPublic()
 
 	/**
 	 * The inheritFromPublic cascade: schema, then registers, then the tenant default.
@@ -5079,22 +5110,32 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			// not make it safe. A genuine "no register" answer still returns null
 			// above (getFirstRegisterWithSchema() === null); only the ERROR path
 			// throws.
-			$this->data->logger->error(
-				message: '[PermissionHandler] Failed to get register for schema; denying access (fail-closed)',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $schema->getId(),
-					'error' => $e->getMessage(),
-				]
-			);
-			throw new AuthorizationUnresolvableException(
-				message: 'Unable to resolve register for schema ' . $schema->getId(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->schemaRegisterUnresolvable(schema: $schema, error: $e);
 		}//end try
 	}//end getRegisterForSchema()
+
+	/**
+	 * Log a failed schema-to-register lookup and build the fail-closed exception.
+	 *
+	 * @param Schema     $schema The schema whose register could not be resolved.
+	 * @param \Throwable $error  The failure from the lookup.
+	 *
+	 * @return AuthorizationUnresolvableException The exception to throw (access is denied).
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-scope-model-hierarchy-register-schema-object-property
+	 */
+	private function schemaRegisterUnresolvable(Schema $schema, \Throwable $error): AuthorizationUnresolvableException {
+		$this->data->logger->error(
+			message: '[PermissionHandler] Failed to get register for schema; denying access (fail-closed)',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schema->getId(), 'error' => $error->getMessage()]
+		);
+
+		return new AuthorizationUnresolvableException(
+			message: 'Unable to resolve register for schema ' . $schema->getId(),
+			code: 0,
+			previous: $error
+		);
+	}//end schemaRegisterUnresolvable()
 
 	/**
 	 * Get register authorization with per-request caching.

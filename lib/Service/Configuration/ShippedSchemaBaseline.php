@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations;
 use Psr\Log\LoggerInterface;
@@ -71,11 +71,11 @@ final class ShippedSchemaBaseline
 	/**
 	 * Build the baseline step.
 	 *
-	 * @param ShippedConfigurationGuard|null $guard  The guard, null when none is wired.
+	 * @param ShippedConfigurationGuardInterface|null $guard  The guard, null when none is wired.
 	 * @param LoggerInterface                $logger The logger.
 	 */
 	public function __construct(
-		private readonly ?ShippedConfigurationGuard $guard,
+		private readonly ?ShippedConfigurationGuardInterface $guard,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->annotations = new GuardedAnnotations();
