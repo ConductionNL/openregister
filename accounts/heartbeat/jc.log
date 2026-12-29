@@ -1061,3 +1061,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T11:13:51Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:32:58Z jc-2 start
 - pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:39:24Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:21:46Z jc-3 end ConductionNL/dossiq#10796 built, PR dossiq#10961; portaliq#5083 slice sanne-cases PR portaliq#5836; 8 reviews approved (planninq#1966, dossiq#10955, thematiq#4088, openregister#21524, learniq#4099, integriq#5844, opencatalogi#4117, integriq#5861, integriq#5862)
+- 2026-12-29T12:21:46Z jc-3 run-end 44m reason:time-used stories:ConductionNL/dossiq#10796,ConductionNL/portaliq#5083
