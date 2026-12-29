@@ -214,6 +214,7 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column, string $alias = ''): string => $column);
 		$qb->method('createFunction')->willReturnCallback(static fn (string $sql): string => $sql);
 		$qb->method('createNamedParameter')->willReturnCallback(
 			static function ($value, $type = null) use (&$params): string {

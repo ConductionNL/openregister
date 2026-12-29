@@ -136,6 +136,7 @@ class MagicSearchHandlerConditionGroupScopeTest extends TestCase {
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column, string $alias = ''): string => $column);
 		$qb->method('from')->willReturnSelf();
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':' . json_encode($value));
 		$qb->method('createFunction')->willReturnCallback(static fn ($sql): string => (string)$sql);
