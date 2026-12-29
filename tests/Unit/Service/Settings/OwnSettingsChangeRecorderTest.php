@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
+use OCA\OpenRegister\Service\Settings\RetentionSaveHooks;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
 use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
@@ -232,7 +233,7 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 	public function testRetentionDoorRecordsTheChangedKey(): void {
 		$this->store['retention'] = json_encode(['auditTrailsEnabled' => true]);
 
-		$handler = new ObjectRetentionHandler($this->appConfig, $this->recorder());
+		$handler = new ObjectRetentionHandler($this->appConfig, new RetentionSaveHooks(changeRecorder: $this->recorder()));
 		$handler->updateRetentionSettingsOnly(['auditTrailsEnabled' => false]);
 
 		$this->assertSame([true, false], $this->lastChange('retention.auditTrailsEnabled'));
@@ -244,7 +245,7 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testObjectAndArchivalDoorsRecord(): void {
-		$handler = new ObjectRetentionHandler($this->appConfig, $this->recorder());
+		$handler = new ObjectRetentionHandler($this->appConfig, new RetentionSaveHooks(changeRecorder: $this->recorder()));
 
 		$handler->updateObjectSettingsOnly(['batchSize' => 50]);
 		$this->assertSame([null, 50], $this->lastChange('objectManagement.batchSize'));

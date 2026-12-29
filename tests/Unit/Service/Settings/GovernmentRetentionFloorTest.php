@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Settings\GovernmentRetentionFloor;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
+use OCA\OpenRegister\Service\Settings\RetentionSaveHooks;
 use OCA\OpenRegister\Service\Settings\RetentionBelowGovernmentFloorException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -68,7 +69,7 @@ class GovernmentRetentionFloorTest extends TestCase {
 	public function testTheHandlerStoresNothingWhenRefused(): void {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->expects(matcher: $this->never())->method(constraint: 'setValueString');
-		$handler = new ObjectRetentionHandler(appConfig: $appConfig, governmentFloor: $this->floor(archival: true));
+		$handler = new ObjectRetentionHandler(appConfig: $appConfig, hooks: new RetentionSaveHooks(governmentFloor: $this->floor(archival: true)));
 
 		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
 		$handler->updateRetentionSettingsOnly(retentionData: ['objectDeleteRetention' => self::NINE_YEARS]);

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureTraces;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
@@ -75,7 +76,7 @@ class DataSubjectRequestLogRedactionTest extends TestCase {
 			)), new SubjectRetentionGate(
 				$this->createMock(RetentionService::class),
 				new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->createMock(SchemaMapper::class), $this->createMock(LoggerInterface::class)))
-			), new DataSubjectDeadline(), $this->createMock(LoggerInterface::class));
+			), new DataSubjectDeadline(), new ErasureTraces(logger: $this->createMock(LoggerInterface::class)));
 
 		$result = $service->findSubjectObjects(new SubjectQuery($subject));
 

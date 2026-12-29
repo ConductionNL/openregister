@@ -30,6 +30,9 @@ use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\Erasure\AuditTrailPseudonymiser;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasedObjectTrail;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureTraces;
+use OCA\OpenRegister\Service\Gdpr\Erasure\TrailErasure;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
@@ -426,7 +429,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 			)), retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,
 				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
-			), deadline: new DataSubjectDeadline(), logger: $this->createMock(LoggerInterface::class));
+			), deadline: new DataSubjectDeadline(), traces: new ErasureTraces(logger: $this->createMock(LoggerInterface::class)));
 	}//end rebuildServiceWithSchemaMapper()
 
 	/**
@@ -547,15 +550,21 @@ class DataSubjectRequestServiceTest extends TestCase {
 	 * @return DataSubjectRequestService
 	 */
 	private function buildService(?AuditTrailPseudonymiser $trail = null): DataSubjectRequestService {
-		return new DataSubjectRequestService(records: new SubjectRecords(index: new SubjectEntityIndex(db: $this->db, logger: $this->createMock(LoggerInterface::class)), loader: new SubjectObjectLoader(objectMapper: $this->objectMapper, logger: $this->createMock(LoggerInterface::class)), writer: new SubjectObjectWriter(
+		$records = new SubjectRecords(index: new SubjectEntityIndex(db: $this->db, logger: $this->createMock(LoggerInterface::class)), loader: new SubjectObjectLoader(objectMapper: $this->objectMapper, logger: $this->createMock(LoggerInterface::class)), writer: new SubjectObjectWriter(
 				objectService: $this->objectService,
 				dsarService: $this->dsarService,
 				userSession: $this->userSession,
 				logger: $this->createMock(LoggerInterface::class)
-			)), retentionGate: new SubjectRetentionGate(
+			));
+		$traces  = new ErasureTraces(
+			logger: $this->createMock(LoggerInterface::class),
+			trail: ($trail === null) ? null : new ErasedObjectTrail(pseudonymiser: $trail, records: $records)
+		);
+
+		return new DataSubjectRequestService(records: $records, retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,
 				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
-			), deadline: new DataSubjectDeadline(), logger: $this->createMock(LoggerInterface::class), trail: $trail);
+			), deadline: new DataSubjectDeadline(), traces: $traces);
 	}//end buildService()
 
 	/**
@@ -576,7 +585,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 
 		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
 		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
-			->with('obj', ['burger-123', 'jane@example.org'], $this->anything())
+			->with($this->callback(static fn (TrailErasure $e): bool => $e->objectUuid === 'obj' && $e->subject->values === ['burger-123', 'jane@example.org']))
 			->willReturn([7]);
 
 		$summary = $this->buildService(trail: $trail)->erase(
@@ -611,7 +620,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 
 		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
 		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
-			->with('gone', ['jane@example.org'], $this->anything())
+			->with($this->callback(static fn (TrailErasure $e): bool => $e->objectUuid === 'gone' && $e->subject->values === ['jane@example.org']))
 			->willReturn([3]);
 
 		$summary = $this->buildService(trail: $trail)->erase(new ErasureRequest(subjectId: 'jane@example.org'));

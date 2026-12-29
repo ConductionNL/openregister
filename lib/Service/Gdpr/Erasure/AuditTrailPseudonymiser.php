@@ -73,20 +73,38 @@ class AuditTrailPseudonymiser {
 	/**
 	 * Pseudonymise the subject's values in one object's audit diffs.
 	 *
-	 * @param string             $objectUuid The object, live or deleted.
-	 * @param array<int, string> $values     The subject's identifier and matched values.
-	 * @param string             $actorId    Who carries out the erasure.
+	 * @param TrailErasure $erasure The object, the subject's values and who carries out the erasure.
 	 *
 	 * @return array<int, int> The ids of the rewritten entries; empty when the trail held none of the values.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
 	 */
-	public function pseudonymise(string $objectUuid, array $values, string $actorId): array {
-		$needles = array_values(array_unique(array_filter(array_map(static fn (string $v): string => strtolower(trim($v)), $values))));
+	public function pseudonymise(TrailErasure $erasure): array {
+		$needles = $erasure->subject->needles();
 		if ($needles === []) {
 			return [];
 		}
 
+		$rewritten = $this->rewriteDiffs(objectUuid: $erasure->objectUuid, needles: $needles);
+		if ($rewritten === []) {
+			return [];
+		}
+
+		$this->store->recordAct(entry: $this->actEntry(erasure: $erasure, entries: $rewritten));
+		$this->chain->resealFrom(fromId: min($rewritten));
+
+		return $rewritten;
+	}//end pseudonymise()
+
+	/**
+	 * Rewrite every stored diff of the object that holds one of the needles.
+	 *
+	 * @param string             $objectUuid The object.
+	 * @param array<int, string> $needles    The lower-cased values.
+	 *
+	 * @return array<int, int> The ids of the rewritten entries.
+	 */
+	private function rewriteDiffs(string $objectUuid, array $needles): array {
 		$rewritten = [];
 		foreach ($this->store->diffsOfObject(objectUuid: $objectUuid) as $id => $changed) {
 			$scrubbed = $this->scrub(data: $changed, needles: $needles);
@@ -96,15 +114,8 @@ class AuditTrailPseudonymiser {
 			}
 		}
 
-		if ($rewritten === []) {
-			return [];
-		}
-
-		$this->store->recordAct(entry: $this->actEntry(objectUuid: $objectUuid, entries: $rewritten, actorId: $actorId));
-		$this->chain->resealFrom(fromId: min($rewritten));
-
 		return $rewritten;
-	}//end pseudonymise()
+	}//end rewriteDiffs()
 
 	/**
 	 * Replace every string value that equals a needle, at any depth.
@@ -132,18 +143,17 @@ class AuditTrailPseudonymiser {
 	/**
 	 * The entry that records the act: which entries were rewritten, by whom; no subject value.
 	 *
-	 * @param string          $objectUuid The object.
-	 * @param array<int, int> $entries    The rewritten entry ids.
-	 * @param string          $actorId    Who carries out the erasure.
+	 * @param TrailErasure    $erasure The object and who carries out the erasure.
+	 * @param array<int, int> $entries The rewritten entry ids.
 	 *
 	 * @return AuditTrail
 	 */
-	private function actEntry(string $objectUuid, array $entries, string $actorId): AuditTrail {
+	private function actEntry(TrailErasure $erasure, array $entries): AuditTrail {
 		$entry = new AuditTrail();
 		$entry->setUuid((string) new UuidV4());
 		$entry->setAction(self::ACTION);
-		$entry->setObjectUuid($objectUuid);
-		$entry->setUser($actorId);
+		$entry->setObjectUuid($erasure->objectUuid);
+		$entry->setUser($erasure->subject->actorId);
 		$entry->setChanged(['pseudonymized' => ['entries' => $entries]]);
 		$entry->setCreated(new DateTime());
 

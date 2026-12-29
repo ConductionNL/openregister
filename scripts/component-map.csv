@@ -7251,3 +7251,7 @@ Service/Sparql/,,Service,,,,,Core
 Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/TokenStream.php,0,,Core
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Service/Deletion/PurgeRecords.php,,Service,,,,,Core
+Service/Deletion/PurgeTargets.php,,Service,,,,,Core
+Service/Deletion/PurgeSweep.php,,Service,,,,,Core
+Service/Deletion/PurgeJobRuntime.php,,Service,,,,,Core

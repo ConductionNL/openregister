@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
+use OCA\OpenRegister\Service\Settings\RetentionSaveHooks;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -142,7 +143,7 @@ class ObjectRetentionHandlerGoldenTest extends TestCase {
 			}
 		);
 
-		$handler = new ObjectRetentionHandler($appConfig, $recorder);
+		$handler = new ObjectRetentionHandler($appConfig, new RetentionSaveHooks(changeRecorder: $recorder));
 
 		try {
 			if ($argument === null) {

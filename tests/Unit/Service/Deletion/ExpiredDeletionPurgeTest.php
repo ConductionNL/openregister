@@ -28,8 +28,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\ExpiredDeletionPurge;
+use OCA\OpenRegister\Service\Deletion\PurgeRecords;
+use OCA\OpenRegister\Service\Deletion\PurgeTargets;
 use OCA\OpenRegister\Service\Deletion\RecordDestructionCommand;
 use PHPUnit\Framework\TestCase;
 
@@ -71,8 +74,8 @@ class ExpiredDeletionPurgeTest extends TestCase {
 			}
 		);
 
-		$outcome = (new ExpiredDeletionPurge(destruction: $destruction, auditTrail: $audit, objects: $objects))
-			->purge(object: $object, schema: null, now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+		$outcome = self::purgeOver(destruction: $destruction, audit: $audit, objects: $objects)
+			->purge(object: $object, now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
 
 		$this->assertSame(expected: 'purged', actual: $outcome);
 		$this->assertSame(expected: ['record:retention-purge', 'audit', 'delete'], actual: $order);
@@ -88,15 +91,15 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$destruction->expects($this->never())->method('destructionRefusal');
 		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
-		$purge = new ExpiredDeletionPurge(
+		$purge = self::purgeOver(
 			destruction: $destruction,
-			auditTrail: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
+			audit: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
 			objects: $objects
 		);
 		$now   = new DateTimeImmutable('2026-12-27T00:00:00+00:00');
 
 		$ahead = self::deleted(purgeDate: '2027-01-15T00:00:00+00:00');
-		$this->assertSame(expected: 'not-due', actual: $purge->purge(object: $ahead, schema: null, now: $now));
+		$this->assertSame(expected: 'not-due', actual: $purge->purge(object: $ahead, now: $now));
 		$this->assertFalse(condition: $purge->isDue(object: self::deleted(purgeDate: 'not a date'), now: $now));
 		$this->assertFalse(condition: $purge->isDue(object: new ObjectEntity(), now: $now));
 	}//end testARowNotYetDueIsLeftAlone()
@@ -115,8 +118,8 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
 
-		$outcome = (new ExpiredDeletionPurge(destruction: $destruction, auditTrail: $audit, objects: $objects))
-			->purge(object: self::deleted(purgeDate: '2026-12-01T00:00:00+00:00'), schema: null, now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+		$outcome = self::purgeOver(destruction: $destruction, audit: $audit, objects: $objects)
+			->purge(object: self::deleted(purgeDate: '2026-12-01T00:00:00+00:00'), now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
 
 		$this->assertStringStartsWith(prefix: 'refused: ', string: $outcome);
 		$this->assertStringContainsString(needle: 'under legal hold', haystack: $outcome);
@@ -133,7 +136,10 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$held    = self::deleted(purgeDate: '2026-12-02T00:00:00+00:00', uuid: 'held');
 		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
-			->with(200, 0, false, false)
+			->with(
+				$this->callback(callback: static fn (ListQuery $page): bool => $page->limit === 200 && $page->offset === 0),
+				['rbac' => false, 'multitenancy' => false]
+			)
 			->willReturn(['objects' => [$due, $ahead, $held], 'total' => 3]);
 		$objects->expects($this->once())->method('delete')->with($due)->willReturn($due);
 
@@ -143,16 +149,37 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$destruction->method('destroyScope')->willReturn([]);
 		$destruction->method('recordDestruction')->willReturn([]);
 
-		$report = (new ExpiredDeletionPurge(
+		$report = self::purgeOver(
 			destruction: $destruction,
-			auditTrail: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
+			audit: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
 			objects: $objects
-		))->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+		)
+			->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
 
 		$this->assertSame(expected: 1, actual: $report['purged']);
 		$this->assertSame(expected: ['held'], actual: array_keys($report['refused']));
 		$this->assertStringContainsString(needle: 'under legal hold', haystack: $report['refused']['held']);
 	}//end testTheSweepPurgesTheDueRowsAndReportsTheRefusedOnes()
+
+	/**
+	 * A purge over the given collaborators.
+	 *
+	 * @param ObjectDestructionInterface   $destruction The refusals, the scope and the record.
+	 * @param ObjectAuditRecorderInterface $audit       The audit trail.
+	 * @param MagicMapperInterface         $objects     The object tables.
+	 *
+	 * @return ExpiredDeletionPurge
+	 */
+	private static function purgeOver(
+		ObjectDestructionInterface $destruction,
+		ObjectAuditRecorderInterface $audit,
+		MagicMapperInterface $objects
+	): ExpiredDeletionPurge {
+		return new ExpiredDeletionPurge(
+			records: new PurgeRecords(destruction: $destruction, auditTrail: $audit),
+			targets: new PurgeTargets(objects: $objects)
+		);
+	}//end purgeOver()
 
 	/**
 	 * A soft-deleted row with the given purge date.

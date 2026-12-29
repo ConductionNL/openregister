@@ -2048,6 +2048,14 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deletion/ExpiredDeletionPurge[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/PurgeJobRuntime[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/PurgeRecords[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/PurgeSweep[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/PurgeTargets[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/RetentionClockService[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/ScopeMember[.]php$'

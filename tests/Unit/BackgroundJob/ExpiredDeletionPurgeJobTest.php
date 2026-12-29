@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\ExpiredDeletionPurgeJob;
 use OCA\OpenRegister\Service\Deletion\ExpiredDeletionPurge;
+use OCA\OpenRegister\Service\Deletion\PurgeJobRuntime;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,7 +53,7 @@ class ExpiredDeletionPurgeJobTest extends TestCase {
 			['purged' => 4, 'kept' => 1, 'refused' => ['held' => 'under legal hold']]
 		);
 
-		$job = new ExpiredDeletionPurgeJob(time: $time, purge: $purge, logger: $logger);
+		$job = new ExpiredDeletionPurgeJob(time: $time, runtime: new PurgeJobRuntime(purge: $purge, logger: $logger));
 		(new ReflectionMethod(objectOrMethod: $job, method: 'run'))->invoke($job, null);
 	}//end testARunSweepsAtTheClocksMomentAndLogsTheCounts()
 }//end class

@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Gdpr\Erasure\AuditTrailPseudonymiser;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasedValues;
+use OCA\OpenRegister\Service\Gdpr\Erasure\TrailErasure;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,7 +65,7 @@ class AuditTrailPseudonymiserTest extends TestCase {
 		$chain->expects($this->once())->method('resealFrom')->with(7)->willReturn([]);
 
 		$rewritten = (new AuditTrailPseudonymiser(store: $store, chain: $chain))
-			->pseudonymise(objectUuid: 'obj-1', values: ['123456782', 'burger 123'], actorId: 'medewerker-1');
+			->pseudonymise(erasure: self::erasure(values: ['123456782', 'burger 123']));
 
 		$this->assertSame(expected: [7], actual: $rewritten);
 		$this->assertSame(expected: 'gdpr.pseudonymized', actual: $act->getAction());
@@ -88,7 +90,18 @@ class AuditTrailPseudonymiserTest extends TestCase {
 
 		$purger = new AuditTrailPseudonymiser(store: $store, chain: $chain);
 
-		$this->assertSame(expected: [], actual: $purger->pseudonymise(objectUuid: 'obj-1', values: ['burger-123'], actorId: 'medewerker-1'));
-		$this->assertSame(expected: [], actual: $purger->pseudonymise(objectUuid: 'obj-1', values: ['  '], actorId: 'medewerker-1'));
+		$this->assertSame(expected: [], actual: $purger->pseudonymise(erasure: self::erasure(values: ['burger-123'])));
+		$this->assertSame(expected: [], actual: $purger->pseudonymise(erasure: self::erasure(values: ['  '])));
 	}//end testATrailWithoutTheSubjectIsLeftAlone()
+
+	/**
+	 * Erasing the given values from obj-1's trail, by medewerker-1.
+	 *
+	 * @param array<int, string> $values The subject's values.
+	 *
+	 * @return TrailErasure
+	 */
+	private static function erasure(array $values): TrailErasure {
+		return new TrailErasure(objectUuid: 'obj-1', subject: new ErasedValues(values: $values, actorId: 'medewerker-1'));
+	}//end erasure()
 }//end class

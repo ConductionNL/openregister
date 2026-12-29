@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureTraces;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
@@ -226,7 +227,7 @@ class DataSubjectRequestServiceGoldenTest extends TestCase {
 			)), retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,
 				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $logger))
-			), deadline: new DataSubjectDeadline(), logger: $logger);
+			), deadline: new DataSubjectDeadline(), traces: new ErasureTraces(logger: $logger));
 
 	}//end buildService()
 

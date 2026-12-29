@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\Deletion\ExpiredDeletionPurge;
+use OCA\OpenRegister\Service\Deletion\PurgeJobRuntime;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
-use Psr\Log\LoggerInterface;
 
 /**
  * Runs the purge once a day and logs how many rows went and which stayed.
@@ -40,14 +39,12 @@ class ExpiredDeletionPurgeJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory         $time   The clock.
-	 * @param ExpiredDeletionPurge $purge  The purge.
-	 * @param LoggerInterface      $logger Where the run's outcome goes.
+	 * @param ITimeFactory    $time    The clock.
+	 * @param PurgeJobRuntime $runtime The purge and the logger it reports to.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly ExpiredDeletionPurge $purge,
-		private readonly LoggerInterface $logger,
+		private readonly PurgeJobRuntime $runtime,
 	) {
 		parent::__construct(time: $time);
 
@@ -69,8 +66,8 @@ class ExpiredDeletionPurgeJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$report = $this->purge->sweep(now: new DateTimeImmutable('@' . $this->time->getTime()));
-		$this->logger->info(
+		$report = $this->runtime->purge->sweep(now: new DateTimeImmutable('@' . $this->time->getTime()));
+		$this->runtime->logger->info(
 			'[ExpiredDeletionPurgeJob] purged {purged} expired soft-deleted object(s), kept {kept} refused',
 			['purged' => $report['purged'], 'kept' => count($report['refused']), 'refused' => $report['refused']]
 		);
