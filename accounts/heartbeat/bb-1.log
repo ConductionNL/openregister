@@ -45,3 +45,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T09:03:24Z bb-1 run-end 57m reason:story-done-next-taken stories:ConductionNL/pipelinq#6465
 2026-12-29T13:43:53Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:32:34Z bb-1 end reviews: portaliq#5861 openregister#21590 #21588 #21600 #21597 #21617 dossiq#10982 #10985 launchpad#5139 #5140 decidiq#3538 #3540 portaliq#5864 stackiq#3608 humaniq#2054 learniq#4111 #4119 #4124 (all APPROVE)
+- 2026-12-29T14:32:34Z bb-1 run-end 53m reason:other: review queue emptied for the time left (remaining items claimed by siblings) stories:none
