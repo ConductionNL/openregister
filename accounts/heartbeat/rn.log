@@ -1628,3 +1628,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T18:34:18Z rn-8 run-end 43m reason:other: 45-minute budget used, story continues next run stories:ConductionNL/nextcloud-vue#3768
 - 2026-12-29T18:35:05Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:41:55Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:57:06Z rn-2 end ConductionNL/openregister#21587 slice IndexReconciliationReport PR 21772; reviews approved launchpad#5180, #5179, opencatalogi#4138
+- 2026-12-29T18:57:06Z rn-2 run-end 37m reason:other: time used, 3 reviews and 1 slice done stories:ConductionNL/openregister#21587
