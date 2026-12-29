@@ -64,4 +64,35 @@ final class AnonymisationCandidatesTailTest extends TestCase {
 		$this->assertFalse($candidate['hasLegalHold']);
 		$this->assertSame('', $candidate['holdReason']);
 	}//end testScalarHoldAndMarkerReadAsNone()
+
+	/**
+	 * An active legal hold reads as held with its reason, and an earlier act's marker is passed on as stored.
+	 *
+	 * @return void
+	 */
+	public function testAnActiveHoldAndAMarkerArePassedOn(): void {
+		$schema = new Schema();
+		$schema->setSlug('zaak');
+		$schema->setConfiguration(
+			['x-openregister-archival' => [AnonymisationProfile::ANNOTATION_KEY => ['naam' => ['treatment' => AnonymisationProfile::REMOVE]]]]
+		);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setObject(['naam' => 'X']);
+		$object->setRetention(
+			[
+				'archiefnominatie'  => 'anonymiseren',
+				'archiefactiedatum' => '2026-11-01',
+				'legalHold'         => ['active' => true, 'reason' => 'bezwaarprocedure'],
+				AnonymisationCandidates::MARKER_KEY => ['at' => '2026-11-02'],
+			]
+		);
+
+		$candidate = (new AnonymisationCandidates())->candidateOf(object: $object, schema: $schema, today: '2026-11-14');
+
+		$this->assertNotNull($candidate);
+		$this->assertSame(['at' => '2026-11-02'], $candidate['marker']);
+		$this->assertTrue($candidate['hasLegalHold']);
+		$this->assertSame('bezwaarprocedure', $candidate['holdReason']);
+	}//end testAnActiveHoldAndAMarkerArePassedOn()
 }//end class

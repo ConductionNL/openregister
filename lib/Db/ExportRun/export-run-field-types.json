@@ -1,0 +1,20 @@
+{
+    "uuid": "string",
+    "source": "string",
+    "profile": "string",
+    "actor": "string",
+    "registerName": "string",
+    "schemaName": "string",
+    "format": "string",
+    "filename": "string",
+    "rowCount": "integer",
+    "fileId": "integer",
+    "filePath": "string",
+    "downloadCount": "integer",
+    "retentionSeconds": "integer",
+    "status": "string",
+    "producedAt": "datetime",
+    "expiresAt": "datetime",
+    "created": "datetime",
+    "updated": "datetime"
+}

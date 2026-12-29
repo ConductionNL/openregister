@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use GdImage;
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 
 /**
  * Decodes with GD (or {@see TiffCodec} for TIFF), paints each region as an opaque fill into the pixel data
@@ -76,26 +76,53 @@ class ImageBurner implements ImageBurnerInterface {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s images cannot be burned on this instance.', $mimeType));
 		}
 
+		$source = ['bytes' => $bytes, 'regions' => $regions, 'fileName' => $fileName];
 		if ($format === 'tiff') {
-			return $this->burnTiff(bytes: $bytes, regions: $regions, fileName: $fileName);
+			return $this->burnTiff(source: $source);
 		}
 
-		$image = $this->decode(bytes: $bytes, fileName: $fileName);
-		$width = imagesx($image);
-		$height = imagesy($image);
+		return $this->burnRaster(source: $source, format: $format);
+	}//end burn()
+
+	/**
+	 * Burn the regions into a single-page image GD decodes, and re-encode it in its own format.
+	 *
+	 * @param array{bytes: string, regions: list<ImageRegion>, fileName: string} $source The image, the decided regions, and the file name for messages.
+	 * @param string                                                         $format The GD format.
+	 *
+	 * @return string The burned image.
+	 *
+	 * @throws ImageRegionNotBurnableException When the image does not decode or a region names another page.
+	 */
+	private function burnRaster(array $source, string $format): string {
+		$image  = $this->decode(bytes: $source['bytes'], fileName: $source['fileName']);
+		$canvas = ['width' => imagesx($image), 'height' => imagesy($image), 'format' => $format];
 		imagealphablending($image, false);
 		$fill = imagecolorallocatealpha($image, 0, 0, 0, 0);
-		foreach ($regions as $region) {
-			if ($region->page !== null && $region->page !== 1) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'a standalone image has no such page.', region: $region);
-			}
-
-			$rect = $this->pixels(box: $region->box, width: $width, height: $height, format: $format);
+		foreach ($source['regions'] as $region) {
+			self::assertFirstPage(region: $region, fileName: $source['fileName']);
+			$rect = $this->pixels(box: $region->box, canvas: $canvas);
 			imagefilledrectangle($image, $rect[0], $rect[1], $rect[2], $rect[3], $fill);
 		}
 
 		return $this->encode(image: $image, format: $format);
-	}//end burn()
+	}//end burnRaster()
+
+	/**
+	 * Refuse a region that addresses a page other than the first of a standalone image.
+	 *
+	 * @param ImageRegion $region   The region.
+	 * @param string      $fileName The file, for messages.
+	 *
+	 * @return void
+	 *
+	 * @throws ImageRegionNotBurnableException When the region names another page.
+	 */
+	private static function assertFirstPage(ImageRegion $region, string $fileName): void {
+		if ($region->page !== null && $region->page !== 1) {
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'a standalone image has no such page.', region: $region);
+		}
+	}//end assertFirstPage()
 
 	/**
 	 * Burn the regions into the page images of a PDF.
@@ -125,9 +152,7 @@ class ImageBurner implements ImageBurnerInterface {
 	 * first). Re-encoding writes the pixels and resolution only, so EXIF, XMP,
 	 * IPTC and thumbnails are dropped.
 	 *
-	 * @param string            $bytes    The TIFF.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param array{bytes: string, regions: list<ImageRegion>, fileName: string} $source The TIFF, the decided regions, and the file name for messages.
 	 *
 	 * @return string The burned TIFF.
 	 *
@@ -135,17 +160,17 @@ class ImageBurner implements ImageBurnerInterface {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	private function burnTiff(string $bytes, array $regions, string $fileName): string {
+	private function burnTiff(array $source): string {
 		$codec = new TiffCodec();
-		$pages = $codec->decode(bytes: $bytes, fileName: $fileName);
-		foreach ($regions as $region) {
+		$pages = $codec->decode(bytes: $source['bytes'], fileName: $source['fileName']);
+		foreach ($source['regions'] as $region) {
 			$index = (($region->page ?? 1) - 1);
 			if (isset($pages[$index]) === false) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the TIFF has no such page.', region: $region);
+				throw new ImageRegionNotBurnableException(fileName: $source['fileName'], reason: 'the TIFF has no such page.', region: $region);
 			}
 
 			$page = $pages[$index];
-			$rect = $this->pixels(box: $region->box, width: $page['width'], height: $page['height'], format: 'tiff');
+			$rect = $this->pixels(box: $region->box, canvas: ['width' => $page['width'], 'height' => $page['height'], 'format' => 'tiff']);
 			$channels = $page['channels'];
 			$fill = str_repeat("\x00", $channels);
 			if (($channels % 2) === 0) {
@@ -194,14 +219,15 @@ class ImageBurner implements ImageBurnerInterface {
 	/**
 	 * The pixel rectangle of a box: x0, y0, x1, y1, inclusive.
 	 *
-	 * @param array{x: float, y: float, w: float, h: float} $box    The box.
-	 * @param int                                           $width  The image width.
-	 * @param int                                           $height The image height.
-	 * @param string                                        $format The encoding.
+	 * @param array{x: float, y: float, w: float, h: float}       $box    The box.
+	 * @param array{width: int, height: int, format: string} $canvas The image width and height, and its encoding.
 	 *
 	 * @return array{0: int, 1: int, 2: int, 3: int} The rectangle.
 	 */
-	private function pixels(array $box, int $width, int $height, string $format): array {
+	private function pixels(array $box, array $canvas): array {
+		$width  = $canvas['width'];
+		$height = $canvas['height'];
+		$format = $canvas['format'];
 		$left = (int)floor($box['x'] * (float) $width);
 		$top = (int)floor($box['y'] * (float) $height);
 		$right = (int)ceil(($box['x'] + $box['w']) * (float) $width);

@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Where hardening settings are stored and their changes written down.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 final class HardeningSettingsStore {
 	/**

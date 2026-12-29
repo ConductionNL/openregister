@@ -632,7 +632,7 @@ final class ODataQueryTranslator {
 	 */
 	private static function tokenAt(string $filter, int $pos): array {
 		$char = $filter[$pos];
-		if ($char === '(' || $char === ')' || $char === ',') {
+		if (in_array($char, ['(', ')', ','], true) === true) {
 			return [[$char, $char], ($pos + 1)];
 		}
 
@@ -678,20 +678,15 @@ final class ODataQueryTranslator {
 	private static function quoted(string $filter, int $start): array {
 		$text = '';
 		$pos = ($start + 1);
-		$length = strlen($filter);
-		while ($pos < $length) {
-			if ($filter[$pos] === "'") {
-				if (($filter[($pos + 1)] ?? '') === "'") {
-					$text .= "'";
-					$pos += 2;
-					continue;
-				}
-
-				return [$text, ($pos + 1)];
+		while (($quote = strpos($filter, "'", $pos)) !== false) {
+			$text .= substr($filter, $pos, ($quote - $pos));
+			if (($filter[($quote + 1)] ?? '') !== "'") {
+				return [$text, ($quote + 1)];
 			}
 
-			$text .= $filter[$pos];
-			$pos++;
+			// Two quotes in a row are one literal quote.
+			$text .= "'";
+			$pos = ($quote + 2);
 		}
 
 		throw new InvalidArgumentException('$filter: a quoted value is not closed');

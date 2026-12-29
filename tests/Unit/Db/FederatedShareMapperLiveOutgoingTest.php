@@ -67,7 +67,7 @@ class FederatedShareMapperLiveOutgoingTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$tenancy = new RecordingMapperTenancy();
-		$mapper  = new FederatedShareMapper($db, $tenancy, $this->createMock(IAppConfig::class));
+		$mapper  = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, $tenancy), $this->createMock(IAppConfig::class));
 
 		$this->assertSame([], $mapper->findLiveOutgoingAcrossOrganisations());
 		$this->assertSame([], $tenancy->calls());

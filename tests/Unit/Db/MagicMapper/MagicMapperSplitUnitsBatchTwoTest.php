@@ -44,6 +44,11 @@ class MagicMapperSplitUnitsBatchTwoTest extends TestCase {
 	private function mapper(array $properties): MagicMapper {
 		$mapper = (new \ReflectionClass(MagicMapper::class))->newInstanceWithoutConstructor();
 		foreach ($properties as $name => $value) {
+			if (property_exists(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, $name) === true) {
+				(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, $name))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $value);
+				continue;
+			}
+
 			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
 		}
 

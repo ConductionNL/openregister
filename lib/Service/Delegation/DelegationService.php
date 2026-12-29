@@ -66,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/delegation-grants/spec.md
  */
-class DelegationService {
+class DelegationService implements \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface {
 
 	/**
 	 * Constructor.
@@ -260,6 +260,7 @@ class DelegationService {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function verdictFor(DelegationRequest $request): DelegationVerdict {
 		return $this->resolver->resolve(request: $request);
 	}//end verdictFor()

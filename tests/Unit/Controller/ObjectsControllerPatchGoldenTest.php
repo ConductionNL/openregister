@@ -126,6 +126,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectLocking
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides
  */
 class ObjectsControllerPatchGoldenTest extends TestCase {
 	use AdminFollowsGroups;

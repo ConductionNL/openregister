@@ -211,25 +211,38 @@ class TableMetricSource implements MetricSourceInterface {
 
 		try {
 			return $this->counts->samples(descriptor: $descriptor, groupBy: $groupBy);
-		} catch (DbException $e) {
-			if ($e->getReason() === DbException::REASON_DATABASE_OBJECT_NOT_FOUND) {
-				// Dropped since a recent request saw it: the same zero emission as a missing table.
-				$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
-				return [];
+		} catch (Throwable $e) {
+			if ($this->forgetDroppedTable(failure: $e, descriptor: $descriptor) === false) {
+				$this->logger->warning(
+					message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
+					context: ['file' => __FILE__, 'line' => __LINE__]
+				);
 			}
 
-			$this->logger->warning(
-				message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
 			return [];
 		}
 	}//end countedSamples()
+
+	/**
+	 * Whether the count failed because its table was dropped since a recent request saw it; if so,
+	 * the table is forgotten, so the next scrape emits the same zero as for a missing table.
+	 *
+	 * @param Throwable        $failure    The count's failure.
+	 * @param MetricDescriptor $descriptor The metric.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
+	 */
+	private function forgetDroppedTable(Throwable $failure, MetricDescriptor $descriptor): bool {
+		if (($failure instanceof DbException) === false
+			|| $failure->getReason() !== DbException::REASON_DATABASE_OBJECT_NOT_FOUND
+		) {
+			return false;
+		}
+
+		$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
+		return true;
+	}//end forgetDroppedTable()
 
 }//end class

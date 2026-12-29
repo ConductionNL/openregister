@@ -113,7 +113,6 @@ final class SettingsStraightThroughTest extends TestCase {
 		return new SettingsDraftGate(
 			$drafts,
 			$this->createMock(ConfigurationValueStore::class),
-			new SettingsDomainMap(),
 			$appConfig,
 			'openregister'
 		);
@@ -216,15 +215,14 @@ final class SettingsStraightThroughTest extends TestCase {
 		$drafts->method('draftValue')->willReturn(new \OCA\OpenRegister\Db\ConfigurationDraft());
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $ref, string $key): ConfigurationSnapshot
-				=> ConfigurationSnapshot::absent(address: new ConfigurationAddress(layer: $layer, layerRef: $ref, configKey: $key))
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot
+				=> ConfigurationSnapshot::absent(address: $address)
 		);
 
 		return new SettingsDraftGate(
 			$drafts,
 			$store,
-			new SettingsDomainMap(),
 			$appConfig,
 			'openregister'
 		);

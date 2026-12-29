@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for MagicMapper::findByRelationBatchInSchema(), findByRelationUsingRelationsColumn(),
+ * Golden test for MagicMapper::findByRelationBatchIn(), findByRelationUsingRelationsColumn(),
  * findByRelation() and findByLinkedEntity().
  *
  * Records the statements the batch inverse-relation lookup prepares and binds,
@@ -37,6 +37,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper
@@ -111,7 +113,10 @@ class MagicMapperRelationBatchGoldenTest extends TestCase {
 			} elseif ($method === 'relation') {
 				$found = $mapper->findByRelation(...$args);
 			} else {
-				$found = $mapper->findByRelationBatchInSchema(...$args);
+				$found = $mapper->findByRelationBatchIn(
+					ref: new RegisterSchemaRef(register: $args[2], schema: $args[1]),
+					lookup: new RelationBatchLookup(uuids: $args[0], fieldName: $args[3], additionalFieldNames: ($args[4] ?? []))
+				);
 			}
 			$actual[$name] = [
 				'events' => $this->events,

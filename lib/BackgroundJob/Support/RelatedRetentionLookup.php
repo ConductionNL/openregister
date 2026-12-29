@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionRecordRowsInterface;
 
 /**
  * The mappers that find the records whose retention follows a changed source record.
@@ -36,9 +36,9 @@ final class RelatedRetentionLookup {
 	/**
 	 * Reads and writes the records.
 	 *
-	 * @var MagicMapperInterface
+	 * @var RetentionRecordRowsInterface
 	 */
-	public readonly MagicMapperInterface $objectMapper;
+	public readonly RetentionRecordRowsInterface $objectMapper;
 
 	/**
 	 * Resolves the source record's schema.

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\PreviewDimensionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\PreviewDimensionsInterface;
 
 /**
  * The width and height, in pixels, a file preview is asked for.

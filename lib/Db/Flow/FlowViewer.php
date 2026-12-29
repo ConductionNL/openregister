@@ -73,7 +73,7 @@ final readonly class FlowViewer {
 			return true;
 		}
 
-		return FlowShares::grants(entries: $flow->getSharedWith(), uid: $this->uid, groupIds: $this->groupIds, permission: FlowShares::PERMISSION_READ);
+		return FlowShares::grants(entries: $flow->getSharedWith(), ask: $this->ask(permission: FlowShares::PERMISSION_READ));
 	}//end sees()
 
 	/**
@@ -126,6 +126,17 @@ final readonly class FlowViewer {
 			return true;
 		}
 
-		return FlowShares::grants(entries: $flow->getSharedWith(), uid: $this->uid, groupIds: $this->groupIds, permission: FlowShares::PERMISSION_RUN);
+		return FlowShares::grants(entries: $flow->getSharedWith(), ask: $this->ask(permission: FlowShares::PERMISSION_RUN));
 	}//end mayRun()
+
+	/**
+	 * This viewer asking a share list for one permission.
+	 *
+	 * @param string $permission FlowShares::PERMISSION_READ or FlowShares::PERMISSION_RUN.
+	 *
+	 * @return array{uid: string, groupIds: array<int, string>, permission: string}
+	 */
+	private function ask(string $permission): array {
+		return ['uid' => $this->uid, 'groupIds' => $this->groupIds, 'permission' => $permission];
+	}//end ask()
 }//end class

@@ -279,10 +279,10 @@ class AppHostSettingsServiceTest extends TestCase {
 	 * runs on the very service it ran on before.
 	 */
 	public function testTheImportContractResolvesToTheConfigurationService(): void {
-		$this->assertArrayHasKey(AppConfigurationImporterInterface::class, ContractBindings::BINDINGS);
+		$this->assertArrayHasKey(AppConfigurationImporterInterface::class, ContractBindings::bindings());
 		$this->assertSame(
-			ContractBindings::BINDINGS[ConfigurationServiceInterface::class],
-			ContractBindings::BINDINGS[AppConfigurationImporterInterface::class]
+			ContractBindings::bindings()[ConfigurationServiceInterface::class],
+			ContractBindings::bindings()[AppConfigurationImporterInterface::class]
 		);
 	}//end testTheImportContractResolvesToTheConfigurationService()
 }//end class

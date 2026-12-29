@@ -242,6 +242,18 @@ class LinkUpdateRun {
 			$properties[$field] = $field;
 		}
 
+		return $this->withMappedProperties(properties: $properties, journey: $journey);
+	}//end fieldProperties()
+
+	/**
+	 * The field-to-property map with the journey's field mappings applied to the fields it declares.
+	 *
+	 * @param array<string, string> $properties The declared fields, each mapped to itself.
+	 * @param JourneyDefinition     $journey    The journey.
+	 *
+	 * @return array<string, string>
+	 */
+	private function withMappedProperties(array $properties, JourneyDefinition $journey): array {
 		foreach ($this->fieldMappings(journey: $journey) as $mapped) {
 			$name     = (string)($mapped['field'] ?? '');
 			$property = (string)($mapped['property'] ?? '');
@@ -251,7 +263,7 @@ class LinkUpdateRun {
 		}
 
 		return $properties;
-	}//end fieldProperties()
+	}//end withMappedProperties()
 
 	/**
 	 * Every field mapping of every write of every step, in step and write order.

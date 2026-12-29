@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Credential\DeclaredProviderLoader;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
 use OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider;
+use OCA\OpenRegister\Service\Translation\TranslationGuidance;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -120,11 +121,13 @@ class DeclaredProviderLoaderAndPromptDirectTest extends TestCase
         $prompt = TaskProcessingTranslationProvider::prompt(
             'De zaak is open.',
             new LanguagePair('Dutch', 'English'),
-            [
-                ['term' => 'zaak', 'translation' => 'case', 'doNotTranslate' => false],
-                ['term' => 'Woo', 'translation' => '', 'doNotTranslate' => true],
-            ],
-            ['formality' => 'informal', 'instructions' => '']
+            new TranslationGuidance(
+                entries: [
+                    ['term' => 'zaak', 'translation' => 'case', 'doNotTranslate' => false],
+                    ['term' => 'Woo', 'translation' => '', 'doNotTranslate' => true],
+                ],
+                style: ['formality' => 'informal', 'instructions' => '']
+            )
         );
 
         $this->assertSame(
@@ -142,7 +145,7 @@ class DeclaredProviderLoaderAndPromptDirectTest extends TestCase
             $prompt
         );
 
-        $bare = TaskProcessingTranslationProvider::prompt('Hoi', new LanguagePair('Dutch', 'German'), [], null);
+        $bare = TaskProcessingTranslationProvider::prompt('Hoi', new LanguagePair('Dutch', 'German'), new TranslationGuidance(entries: [], style: null));
         $this->assertSame(3, substr_count($bare, "\n") + 1);
     }
 }

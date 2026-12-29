@@ -47,8 +47,6 @@ use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
-use OCP\Files\File as NcFile;
-use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
@@ -127,12 +125,6 @@ class ManualEntityService {
 	 */
 	private readonly AuditRowInsertInterface $auditTrailMapper;
 
-	/**
-	 * Nextcloud root folder (for file-write access check).
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $rootFolder;
 
 	/**
 	 * Connection for explicit transaction control.
@@ -140,13 +132,6 @@ class ManualEntityService {
 	 * @var IDBConnection
 	 */
 	private readonly IDBConnection $db;
-
-	/**
-	 * The object an object's file belongs to, and that object's file rules.
-	 *
-	 * @var ManualEntityRecording
-	 */
-	private readonly ManualEntityRecording $recording;
 
 	/**
 	 * Structured log sink for write-access failures and forensic context on rollback paths.
@@ -170,6 +155,13 @@ class ManualEntityService {
 	private readonly ?PersonCapacity $personCapacity;
 
 	/**
+	 * The check that the acting user may write the target file.
+	 *
+	 * @var ManualEntityFileAccess
+	 */
+	private readonly ManualEntityFileAccess $fileAccess;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ManualEntityCatalogue $catalogue The entity catalogue, relation and chunk mappers and the chunk text matcher
@@ -181,18 +173,28 @@ class ManualEntityService {
 		ManualEntityRecording $recording,
 		ManualEntityContext $context,
 	) {
+		$this->assignCatalogue(catalogue: $catalogue);
+		$this->auditTrailMapper = $recording->auditTrailMapper;
+		$this->db = $recording->db;
+		$this->logger = $context->logger;
+		$this->entityOrganisation = $context->entityOrganisation;
+		$this->personCapacity = $context->personCapacity;
+		$this->fileAccess = new ManualEntityFileAccess(recording: $recording, logger: $context->logger);
+	}//end __construct()
+
+	/**
+	 * Take the entity, relation and chunk mappers and the matcher from the catalogue.
+	 *
+	 * @param ManualEntityCatalogue $catalogue The mappers and matcher.
+	 *
+	 * @return void
+	 */
+	private function assignCatalogue(ManualEntityCatalogue $catalogue): void {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
 		$this->chunkMapper = $catalogue->chunkMapper;
 		$this->matcher = $catalogue->matcher;
-		$this->auditTrailMapper = $recording->auditTrailMapper;
-		$this->rootFolder = $recording->rootFolder;
-		$this->db = $recording->db;
-		$this->recording = $recording;
-		$this->logger = $context->logger;
-		$this->entityOrganisation = $context->entityOrganisation;
-		$this->personCapacity = $context->personCapacity;
-	}//end __construct()
+	}//end assignCatalogue()
 
 	/**
 	 * Add an operator-supplied manual entity to a file.
@@ -221,13 +223,11 @@ class ManualEntityService {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function addManualEntity(ManualEntityRequest $request): ManualEntityResult {
-		$this->assertFileWriteAccess(request: $request);
+		$this->fileAccess->assertWritable(request: $request);
 
 		// Run the matcher BEFORE opening the transaction: a regex compile
 		// failure aborts the operation without any DB writes to roll back.
-		[$matches, $organisation] = $this->matchFileChunks(request: $request);
-
-		return $this->persistMatches(request: $request, matches: $matches, organisation: $organisation);
+		return $this->persistMatches(request: $request, found: $this->matchFileChunks(request: $request));
 
 	}//end addManualEntity()
 
@@ -236,15 +236,17 @@ class ManualEntityService {
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
 	 *
-	 * @return array{0: array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}>, 1: string|null}
-	 *     The matches, and the organisation of the file's chunks.
+	 * @return FileChunkMatches The matches, and the organisation of the file's chunks.
 	 *
 	 * @throws ManualEntityException When the file has no chunks or the needle cannot be compiled.
 	 */
-	private function matchFileChunks(ManualEntityRequest $request): array {
+	private function matchFileChunks(ManualEntityRequest $request): FileChunkMatches {
 		$chunks = $this->extractedChunks(request: $request);
 
-		return [$this->searchChunks(request: $request, chunks: $chunks), $this->chunkOrganisation(chunks: $chunks)];
+		return new FileChunkMatches(
+			matches: $this->searchChunks(request: $request, chunks: $chunks),
+			organisation: $this->chunkOrganisation(chunks: $chunks)
+		);
 
 	}//end matchFileChunks()
 
@@ -330,17 +332,16 @@ class ManualEntityService {
 	 * Write the catalogue entry, the relation rows and the audit rows in one transaction.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches The matcher output.
-	 * @param string|null         $organisation The organisation of the file's chunks.
+	 * @param FileChunkMatches    $found   The matcher output and the organisation of the file's chunks.
 	 *
 	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
 	 *
 	 * @throws ManualEntityException When any write fails; the transaction is rolled back.
 	 */
-	private function persistMatches(ManualEntityRequest $request, array $matches, ?string $organisation=null): ManualEntityResult {
+	private function persistMatches(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
 		$this->db->beginTransaction();
 		try {
-			$result = $this->writeEntityAndRelations(request: $request, matches: $matches, organisation: $organisation);
+			$result = $this->writeEntityAndRelations(request: $request, found: $found);
 			$this->writeAuditTrails(request: $request, result: $result);
 
 			$this->db->commit();
@@ -361,15 +362,14 @@ class ManualEntityService {
 	 * Look up or create the catalogue entry and insert a relation row per new match position.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches The matcher output.
-	 * @param string|null         $organisation The organisation of the file's chunks.
+	 * @param FileChunkMatches    $found   The matcher output and the organisation of the file's chunks.
 	 *
 	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
 	 */
-	private function writeEntityAndRelations(ManualEntityRequest $request, array $matches, ?string $organisation): ManualEntityResult {
-		[$entity, $entityWasNew] = $this->lookupOrCreateEntity(request: $request, organisation: $organisation);
+	private function writeEntityAndRelations(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
+		[$entity, $entityWasNew] = $this->lookupOrCreateEntity(request: $request, organisation: $found->organisation);
 		$placement = new EntityPlacement(fileId: $request->fileId, entity: $entity);
-		[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(placement: $placement, matches: $matches);
+		[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(placement: $placement, matches: $found->matches);
 
 		return new ManualEntityResult(
 			entity: $entity,
@@ -426,212 +426,6 @@ class ManualEntityService {
 	}//end errorFields()
 
 	/**
-	 * Whether the file belongs to an object the actor may read and update.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return bool True when the object's rules let the actor change it.
-	 *
-	 * @throws ManualEntityException When the object may be read but not updated.
-	 */
-	private function objectFileWritable(ManualEntityRequest $request): bool {
-		$object = $this->readableOwningObject(request: $request);
-		if ($object === null) {
-			return false;
-		}
-
-		if ($this->recording->objectFileAccess->mayUpdate(object: $object) === false) {
-			throw $this->writeDenied(request: $request, node: null);
-		}
-
-		return true;
-	}//end objectFileWritable()
-
-	/**
-	 * The object the file belongs to, when the actor may read it.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return object|null The owning object; null when there is none, the actor may not read it,
-	 *                     or the owner lookup is not wired.
-	 *
-	 * @throws ManualEntityException When the owner lookup fails.
-	 */
-	private function readableOwningObject(ManualEntityRequest $request): ?object {
-		$object = $this->owningObject(request: $request);
-		if ($object === null || $this->recording->objectFileAccess->mayRead(object: $object) === false) {
-			return null;
-		}
-
-		return $object;
-	}//end readableOwningObject()
-
-	/**
-	 * The object the file belongs to.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return object|null The owning object; null when there is none or the owner lookup or
-	 *                     the object's access rule is not wired.
-	 *
-	 * @throws ManualEntityException When the owner lookup fails.
-	 */
-	private function owningObject(ManualEntityRequest $request): ?object {
-		$owners = $this->recording->fileOwners;
-		if ($owners === null || $this->recording->objectFileAccess === null) {
-			return null;
-		}
-
-		try {
-			return $owners->objectOwningFile(fileId: $request->fileId);
-		} catch (Throwable $e) {
-			throw $this->lookupFailure(request: $request, error: $e);
-		}
-	}//end owningObject()
-
-	/**
-	 * Verify the acting user can write the target file.
-	 *
-	 * Mirrors `EntityRelationsController::canWriteFile`: the file MUST
-	 * be reachable in the actor's user-folder and `isUpdateable()`
-	 * MUST return true, or belong to an object the actor may update.
-	 * Denial is reported as a 403 by the controller.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input: the Nextcloud file id and the acting user.
-	 *
-	 * @return void
-	 *
-	 * @throws ManualEntityException When the file does not exist for the actor or is read-only.
-	 */
-	private function assertFileWriteAccess(ManualEntityRequest $request): void {
-		$nodes = $this->actorNodes(request: $request);
-
-		// An object's file sits in the openregister account's home, never in
-		// the actor's tree: the object's read and update rules decide it.
-		if (empty($nodes) === true && $this->objectFileWritable(request: $request) === true) {
-			return;
-		}
-
-		if (empty($nodes) === true) {
-			// No node visible to the actor. Per the spec a write-blocked
-			// actor and a missing file are indistinguishable from the
-			// operator's perspective (no oracle); the FILE_NOT_EXTRACTED
-			// reason is the closest semantic match because either way
-			// there's nothing the operator can do without write access
-			// / re-extraction.
-			throw $this->notVisible(request: $request);
-		}
-
-		$node = $nodes[0];
-		if (($node instanceof NcFile) === false || $node->isUpdateable() === false) {
-			// Read-only access. REASON_FORBIDDEN is the type-checked signal
-			// the controller maps to HTTP 403 (vs the default 500 for
-			// REASON_INTERNAL_ERROR).
-			throw $this->writeDenied(request: $request, node: $node);
-		}
-
-	}//end assertFileWriteAccess()
-
-	/**
-	 * The nodes with the file's id in the actor's user folder.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return array The nodes found; empty when the actor cannot see the file.
-	 *
-	 * @throws ManualEntityException When the lookup itself fails.
-	 */
-	private function actorNodes(ManualEntityRequest $request): array {
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($request->actor->getUID());
-			return $userFolder->getById($request->fileId);
-		} catch (Throwable $e) {
-			throw $this->lookupFailure(request: $request, error: $e);
-		}
-
-	}//end actorNodes()
-
-	/**
-	 * Log a failed file lookup and wrap it as an internal error.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param Throwable           $error   The lookup failure.
-	 *
-	 * @return ManualEntityException The exception to throw.
-	 */
-	private function lookupFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
-		$this->logger->warning(
-			'[ManualEntityService] File lookup raised exception',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + ['error' => $error->getMessage()]
-		);
-		return new ManualEntityException(
-			reason: ManualEntityException::REASON_INTERNAL_ERROR,
-			message: 'File lookup failed: ' . $error->getMessage(),
-			previous: $error
-		);
-
-	}//end lookupFailure()
-
-	/**
-	 * Log a file the actor cannot see and refuse it as not extracted.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return ManualEntityException The exception to throw.
-	 */
-	private function notVisible(ManualEntityRequest $request): ManualEntityException {
-		$this->logger->info(
-			'[ManualEntityService] File not visible to actor',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request)
-		);
-		return new ManualEntityException(
-			reason: ManualEntityException::REASON_FILE_NOT_EXTRACTED,
-			message: sprintf('File %d is not accessible to the acting user.', $request->fileId)
-		);
-
-	}//end notVisible()
-
-	/**
-	 * Log a node the actor may not write and refuse it as forbidden.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param mixed               $node    The first node found: not a file, or a read-only file.
-	 *
-	 * @return ManualEntityException The exception to throw.
-	 */
-	private function writeDenied(ManualEntityRequest $request, mixed $node): ManualEntityException {
-		$this->logger->info(
-			'[ManualEntityService] Write-access denied on target file',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + [
-				'isFile' => ($node instanceof NcFile),
-				'isUpdateable' => self::isUpdateableFile(node: $node),
-			]
-		);
-		return new ManualEntityException(
-			reason: ManualEntityException::REASON_FORBIDDEN,
-			message: 'write access to file required'
-		);
-
-	}//end writeDenied()
-
-	/**
-	 * Whether the node is a file the actor may update.
-	 *
-	 * @param mixed $node The node.
-	 *
-	 * @return bool
-	 */
-	private static function isUpdateableFile(mixed $node): bool {
-		$isUpdateable = false;
-		if ($node instanceof NcFile) {
-			$isUpdateable = $node->isUpdateable();
-		}
-
-		return $isUpdateable;
-
-	}//end isUpdateableFile()
-
-	/**
 	 * The file id and acting user the access log lines carry.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
@@ -664,14 +458,16 @@ class ManualEntityService {
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
 	 */
 	private function lookupOrCreateEntity(ManualEntityRequest $request, ?string $organisation=null): array {
-		$value = $request->value;
-		$type = $request->type;
-		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
+		$existing = $this->gdprEntityMapper->findOneInOrganisation(
+			value: $request->value,
+			type: $request->type,
+			organisation: $organisation
+		);
 		if ($existing !== null) {
 			return [$existing, false];
 		}
 
-		$entity = $this->gdprEntityMapper->insert(self::newEntity(value: $value, type: $type, organisation: $organisation));
+		$entity = $this->gdprEntityMapper->insert(self::newEntity(request: $request, organisation: $organisation));
 		return [$entity, true];
 	}//end lookupOrCreateEntity()
 
@@ -683,22 +479,21 @@ class ManualEntityService {
 	 * `category`, `detected_at`, and `updated_at` columns are all
 	 * NOT NULL without defaults; every insert path must set them.
 	 *
-	 * @param string      $value        Entity value.
-	 * @param string      $type         Entity type tag.
-	 * @param string|null $organisation The organisation the entity is stamped with.
+	 * @param ManualEntityRequest $request      The manual-entity input: the entity value and type tag.
+	 * @param string|null         $organisation The organisation the entity is stamped with.
 	 *
 	 * @return GdprEntity The new row.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private static function newEntity(string $value, string $type, ?string $organisation): GdprEntity {
+	private static function newEntity(ManualEntityRequest $request, ?string $organisation): GdprEntity {
 		$now = new DateTime();
 		$entity = new GdprEntity();
 		$entity->setUuid(Uuid::v4()->toRfc4122());
 		$entity->setOrganisation($organisation);
-		$entity->setValue($value);
-		$entity->setType($type);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $type));
+		$entity->setValue($request->value);
+		$entity->setType($request->type);
+		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $request->type));
 		$entity->setDetectedAt($now);
 		$entity->setUpdatedAt($now);
 
@@ -718,42 +513,60 @@ class ManualEntityService {
 	 */
 	private function createRelationsForMatches(EntityPlacement $placement, array $matches): array {
 		$rowsToInsert = [];
-		$suggest = $this->capacitySuggester(entity: $placement->entity);
-
 		foreach ($matches as $match) {
-			$row = $this->newRelationRow(placement: $placement, match: $match, suggest: $suggest);
+			$row = $this->newRelationRow(placement: $placement, match: $match);
 			if ($row !== null) {
 				$rowsToInsert[] = $row;
 			}
 		}
 
-		$inserted = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
+		$rowsToInsert = $this->withCapacitySuggestions(placement: $placement, rows: $rowsToInsert);
+		$inserted     = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
 		return [$inserted, count($matches) - count($rowsToInsert)];
 	}//end createRelationsForMatches()
 
 	/**
+	 * The rows with the capacity suggested for a marked person added, each from its own context.
+	 *
+	 * Rows for any other entity type come back unchanged.
+	 *
+	 * @param EntityPlacement            $placement The file and the catalogue entry the rows point to.
+	 * @param array<int, array<string, mixed>> $rows      The relation rows to insert, each with its `context`.
+	 *
+	 * @return array<int, array<string, mixed>> The rows to insert.
+	 */
+	private function withCapacitySuggestions(EntityPlacement $placement, array $rows): array {
+		$suggest = $this->capacitySuggester(entity: $placement->entity);
+		if ($suggest === null) {
+			return $rows;
+		}
+
+		$value = (string) $placement->entity->getValue();
+		return array_map(
+			static fn (array $row): array => $row + $suggest($value, (string) $row['context']),
+			$rows
+		);
+	}//end withCapacitySuggestions()
+
+	/**
 	 * The relation row for one match, or null when a relation already exists at that position.
+	 *
+	 * The caller adds the capacity suggestion for a marked person.
 	 *
 	 * @param EntityPlacement $placement Target file and the catalogue entry the relation points to.
 	 * @param array{chunkId: int, positionStart: int, positionEnd: int, context: string} $match One matcher result.
-	 * @param callable|null   $suggest   The capacity suggester for a marked person, or null.
 	 *
 	 * @return array<string, mixed>|null The row to insert, or null to skip the match.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function newRelationRow(EntityPlacement $placement, array $match, callable|null $suggest): array|null {
+	private function newRelationRow(EntityPlacement $placement, array $match): array|null {
 		$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
 		if ($this->entityRelationMapper->existsForFileAtPosition(fileId: $placement->fileId, mention: $mention) === true) {
 			return null;
 		}
 
-		$row = self::manualRelationRow(placement: $placement, match: $match);
-		if ($suggest !== null) {
-			$row += $suggest((string) $placement->entity->getValue(), (string) $match['context']);
-		}
-
-		return $row;
+		return self::manualRelationRow(placement: $placement, match: $match);
 	}//end newRelationRow()
 
 	/**

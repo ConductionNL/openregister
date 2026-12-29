@@ -81,17 +81,27 @@ class ChunkedUploadService {
 	private ?IAppData $appData = null;
 
 	/**
+	 * Checks what an upload declares about its file.
+	 *
+	 * @var UploadDeclarationReader
+	 */
+	private readonly UploadDeclarationReader $declarations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ChunkedUploadStorage $storage The sessions table, the app data store, the part size and lifetime, and the clock.
 	 * @param ChunkedUploadOutput  $output  The malware check and the file writer the assembled file goes through.
 	 * @param LoggerInterface      $logger  Logger.
+	 * @param UploadDeclarationReader|null $declarations Checks the declared name, size and SHA-256.
 	 */
 	public function __construct(
 		private readonly ChunkedUploadStorage $storage,
 		private readonly ChunkedUploadOutput $output,
 		private readonly LoggerInterface $logger,
+		?UploadDeclarationReader $declarations = null,
 	) {
+		$this->declarations = ($declarations ?? new UploadDeclarationReader());
 	}//end __construct()
 
 	/**
@@ -107,7 +117,7 @@ class ChunkedUploadService {
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function open(UploadCaller $caller, array $declared): array {
-		$session = $this->newSession(caller: $caller, declaration: $this->declaration(declared: $declared));
+		$session = $this->newSession(caller: $caller, declaration: $this->declarations->check(declared: $declared));
 		$this->storage->sessions->insert($session);
 
 		return $this->plan(session: $session);
@@ -436,51 +446,6 @@ class ChunkedUploadService {
 			);
 		}
 	}//end assertPartFits()
-
-	/**
-	 * The declared name, size and SHA-256, checked.
-	 *
-	 * @param array $declared The request body: name, size, sha256.
-	 *
-	 * @return array{name: string, size: int, sha256: string}
-	 *
-	 * @throws FileActionRefusal With 400 for a missing name, a size that is not positive or a SHA-256 that is not 64 hex digits.
-	 */
-	private function declaration(array $declared): array {
-		$name   = trim((string) ($declared['name'] ?? ''));
-		if ($name === '' || str_contains($name, '/') === true) {
-			throw new FileActionRefusal(message: 'A file name without a slash is required', code: 400);
-		}
-
-		$size   = self::declaredSize(size: ($declared['size'] ?? null));
-		$sha256 = strtolower((string) ($declared['sha256'] ?? ''));
-		if (preg_match('/^[0-9a-f]{64}$/D', $sha256) !== 1) {
-			throw new FileActionRefusal(message: 'sha256 must be the 64 hex digit SHA-256 of the file', code: 400);
-		}
-
-		return ['name' => $name, 'size' => $size, 'sha256' => $sha256];
-	}//end declaration()
-
-	/**
-	 * The declared size as a positive whole number of bytes; a string of digits counts.
-	 *
-	 * @param mixed $size The declared size.
-	 *
-	 * @return int
-	 *
-	 * @throws FileActionRefusal With 400 when it is not a positive whole number.
-	 */
-	private static function declaredSize(mixed $size): int {
-		if (is_string($size) === true && ctype_digit($size) === true) {
-			$size = (int) $size;
-		}
-
-		if (is_int($size) === false || $size < 1) {
-			throw new FileActionRefusal(message: 'size must be a positive whole number of bytes', code: 400);
-		}
-
-		return $size;
-	}//end declaredSize()
 
 	/**
 	 * A new session for a checked declaration, not yet stored.

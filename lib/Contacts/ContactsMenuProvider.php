@@ -160,21 +160,27 @@ class ContactsMenuProvider implements IProvider {
 			return;
 		}
 
-		$run = new ContactMenuRun(
-			entry: $entry,
-			matches: $matches,
-			primaryEmail: $contact->email,
-			fullName: (string) $contact->name
+		$this->injectActions(
+			run: new ContactMenuRun(entry: $entry, found: new ContactMatches(contact: $contact, matches: $matches))
 		);
+	}//end doProcess()
 
+	/**
+	 * Add the count badge, then one action per matched entity, to the contact's menu.
+	 *
+	 * @param ContactMenuRun $run The entry, its matches and the contact's email and name.
+	 *
+	 * @return void
+	 */
+	private function injectActions(ContactMenuRun $run): void {
 		// Inject count badge (above the entity links, so it renders first).
 		$this->injectCountBadge(run: $run);
 
 		// Inject individual entity actions.
-		foreach ($matches as $match) {
+		foreach ($run->matches as $match) {
 			$this->injectEntityAction(run: $run, match: $match);
 		}
-	}//end doProcess()
+	}//end injectActions()
 
 	/**
 	 * The contact metadata to match on: the first email address, the full name and a textual ORG.

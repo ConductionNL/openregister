@@ -35,7 +35,6 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -95,6 +94,13 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	private bool $tableSeen = false;
 
 	/**
+	 * Seals the signing secret before a write and opens it on a read.
+	 *
+	 * @var WebhookSecretSeal
+	 */
+	private WebhookSecretSeal $secretSeal;
+
+	/**
 	 * How long, in seconds, a read of the enabled webhooks is reused.
 	 */
 	private const ENABLED_HELD_SECONDS = 5;
@@ -105,8 +111,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * Initializes mapper with database connection and multi-tenancy/RBAC dependencies.
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
-	 * @param IDBConnection                          $db                Database connection
-	 * @param MapperTenancyInterface                 $tenancy           Multi-tenancy and RBAC checks (Core's port)
+	 * @param TenantedTable                          $table             Database connection and the tenancy port (Core's port)
 	 * @param IAppConfig                             $appConfig         App configuration for the multitenancy settings, handed to the port
 	 * @param WebhookInterceptionCacheInterface|null $interceptionCache Interception-flag cache invalidated on webhook CRUD;
 	 *                                                                  null skips invalidation (no cache backend)
@@ -115,15 +120,15 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return void
 	 */
 	public function __construct(
-		IDBConnection $db,
-		MapperTenancyInterface $tenancy,
+		TenantedTable $table,
 		IAppConfig $appConfig,
 		private readonly ?WebhookInterceptionCacheInterface $interceptionCache = null,
-		private readonly ?SecretAtRest $secrets = null,
+		?SecretAtRest $secrets = null,
 	) {
-		parent::__construct(db: $db, tableName: 'openregister_webhooks', entityClass: Webhook::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_webhooks', entityClass: Webhook::class);
+		$this->secretSeal = new WebhookSecretSeal(secrets: $secrets);
 		// No logger: this mapper never handed the trait one, so the port gets none either.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_webhooks', appConfig: $appConfig);
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_webhooks', appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -166,7 +171,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $filters);
 
 		// Users only see webhooks from their organisation.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $qb;
 	}//end listQuery()
@@ -201,7 +206,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access webhooks from their organisation.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		// Step 4: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
@@ -250,7 +255,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
 
 		// Apply organisation filter.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $qb;
 	}//end enabledQuery()
@@ -303,7 +308,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	#[\Override]
 	public function findOwnedBy(string $uid): array {
@@ -317,7 +322,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)))
 			->orderBy('id', 'ASC');
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findOwnedBy()
@@ -333,7 +338,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return int How many webhooks were disabled.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	#[\Override]
 	public function disableOwnedBy(string $uid): int {
@@ -429,11 +434,11 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		// Auto-set organisation from active session.
 		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
-		$this->sealSecret(entity: $entity);
+		$this->secretSeal->seal(entity: $entity);
 		try {
 			$inserted = parent::insert(entity: $entity);
 		} finally {
-			$this->openSecret(entity: $entity);
+			$this->secretSeal->open(entity: $entity);
 		}
 
 		// A new webhook can introduce interception for any event type.
@@ -488,11 +493,11 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			$entity->setUpdated(new DateTime());
 		}
 
-		$this->sealSecret(entity: $entity);
+		$this->secretSeal->seal(entity: $entity);
 		try {
 			$updated = parent::update(entity: $entity);
 		} finally {
-			$this->openSecret(entity: $entity);
+			$this->secretSeal->open(entity: $entity);
 		}
 
 		// Enabled/events/configuration may have changed interception applicability.
@@ -500,36 +505,6 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		return $updated;
 	}//end update()
-
-	/**
-	 * Seal a webhook's secret before it is written.
-	 *
-	 * @param Entity $entity The webhook.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function sealSecret(Entity $entity): void {
-		if ($this->secrets !== null && $entity instanceof Webhook) {
-			$entity->setSecret($this->secrets->seal(value: $entity->getSecret()));
-		}
-	}//end sealSecret()
-
-	/**
-	 * Open a webhook's secret again after it was written, so the caller keeps using it.
-	 *
-	 * @param Entity $entity The webhook.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function openSecret(Entity $entity): void {
-		if ($this->secrets !== null && $entity instanceof Webhook && $entity->getSecret() !== null) {
-			$entity->setSecret($this->secrets->open(value: $entity->getSecret()) ?? SecretAtRest::UNREADABLE);
-		}
-	}//end openSecret()
 
 	/**
 	 * A stored row as a webhook, with its secret opened.
@@ -540,11 +515,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {
-		if ($this->secrets !== null && isset($row['secret']) === true) {
-			$row['secret'] = ($this->secrets->open(value: (string)$row['secret']) ?? SecretAtRest::UNREADABLE);
-		}
-
-		return parent::mapRowToEntity(row: $row);
+		return parent::mapRowToEntity(row: $this->secretSeal->openRow(row: $row));
 	}//end mapRowToEntity()
 
 	/**
@@ -593,9 +564,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	#[\Override]
 	public function updateStatistics(Webhook $webhook, bool $success): Webhook {
-		$webhook->setTotalDeliveries($webhook->getTotalDeliveries() + 1);
-		$webhook->setLastTriggeredAt(new DateTime());
-		self::countOutcome(webhook: $webhook, success: $success);
+		(new WebhookDeliveryOutcome(success: $success))->count(webhook: $webhook);
 
 		$this->writeCounters(webhook: $webhook, success: $success);
 		$webhook->resetUpdatedFields();
@@ -603,27 +572,6 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		return $webhook;
 	}//end updateStatistics()
-
-	/**
-	 * Count one successful or failed delivery on the entity and stamp its moment.
-	 *
-	 * @param Webhook $webhook The webhook.
-	 * @param bool    $success Whether the delivery succeeded.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
-	 */
-	private static function countOutcome(Webhook $webhook, bool $success): void {
-		if ($success === true) {
-			$webhook->setSuccessfulDeliveries($webhook->getSuccessfulDeliveries() + 1);
-			$webhook->setLastSuccessAt(new DateTime());
-			return;
-		}
-
-		$webhook->setFailedDeliveries($webhook->getFailedDeliveries() + 1);
-		$webhook->setLastFailureAt(new DateTime());
-	}//end countOutcome()
 
 	/**
 	 * Write one delivery's counters to the webhook's row.
@@ -636,7 +584,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
 	 */
 	protected function writeCounters(Webhook $webhook, bool $success): void {
-		[$outcome, $moment, $at] = self::outcomeColumns(webhook: $webhook, success: $success);
+		[$outcome, $moment, $at] = (new WebhookDeliveryOutcome(success: $success))->columns(webhook: $webhook);
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
@@ -647,24 +595,6 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($webhook->getId(), IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
 	}//end writeCounters()
-
-	/**
-	 * The counter column, the moment column and the moment of one delivery's outcome.
-	 *
-	 * @param Webhook $webhook The webhook, its timestamps already set.
-	 * @param bool    $success Whether the delivery succeeded.
-	 *
-	 * @return array{0: string, 1: string, 2: \DateTime|null} The columns and the moment.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
-	 */
-	private static function outcomeColumns(Webhook $webhook, bool $success): array {
-		if ($success === true) {
-			return ['successful_deliveries', 'last_success_at', $webhook->getLastSuccessAt()];
-		}
-
-		return ['failed_deliveries', 'last_failure_at', $webhook->getLastFailureAt()];
-	}//end outcomeColumns()
 
 	/**
 	 * Create webhook from array
@@ -692,7 +622,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return Webhook
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	#[\Override]
 	public function createOwnedFromArray(array $data, string $owner): Webhook {

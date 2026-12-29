@@ -92,7 +92,7 @@ class MdtoContainment {
 		$wholes = [];
 		foreach ($this->referencing(uuid: $uuid) as $candidate) {
 			$candidateUuid = (string) $candidate->getUuid();
-			if ($candidateUuid === '' || $candidateUuid === $uuid || isset($wholes[$candidateUuid]) === true) {
+			if (in_array($candidateUuid, ['', $uuid], true) === true || isset($wholes[$candidateUuid]) === true) {
 				continue;
 			}
 

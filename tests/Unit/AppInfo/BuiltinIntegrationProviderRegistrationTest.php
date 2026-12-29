@@ -3,7 +3,7 @@
 /**
  * Every built-in integration provider factory builds its service from the right container entries.
  *
- * `IntegrationWiring::registerBuiltinIntegrationProviders()` builds these services by
+ * `IntegrationRegistryFactories::registerBuiltinIntegrationProviders()` builds these services by
  * hand, so autowiring does not cover them. This runs each registered factory
  * against a container double and pins which container entries it reads, in
  * which order, and which class it returns.
@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
-use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -184,11 +184,12 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IUserSession',
 			'OCA\OpenRegister\Db\TalkLinkMapperInterface',
 		],
+		// The Talk gateway is the second constructor argument and is built from the runtime, so the runtime is read before IL10N.
 		'OCA\OpenRegister\Service\TalkLinkService' => [
 			'OCA\OpenRegister\Db\TalkLinkMapperInterface',
+			'OCA\OpenRegister\Service\LinkServiceRuntime',
 			'OCP\IL10N',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\PollsProvider' => [
 			'OCP\IDBConnection',
@@ -277,28 +278,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IDBConnection',
 			'OCA\OpenRegister\Service\LinkServiceRuntime',
 		],
-		'OCA\OpenRegister\Service\Schema\SchemaDiffService' => [
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner' => [
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaVersioningService' => [
-			'OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface',
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaRevalidationService' => [
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\Object\ValidateObject',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaMigrationService' => [
-			'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-		],
 		'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider' => [
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface',
 			'OCA\OpenRegister\Db\MappingMapperInterface',
@@ -321,7 +300,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			}
 		);
 
-		(new ReflectionMethod(IntegrationWiring::class, 'registerBuiltinIntegrationProviders'))->invoke(null, $context);
+		(new ReflectionMethod(IntegrationRegistryFactories::class, 'registerBuiltinIntegrationProviders'))->invoke(new IntegrationRegistryFactories(), $context);
 
 		return $factories;
 	}//end registeredFactories()

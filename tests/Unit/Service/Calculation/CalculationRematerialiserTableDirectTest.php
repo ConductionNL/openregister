@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\Register;
@@ -123,8 +124,10 @@ final class CalculationRematerialiserTableDirectTest extends TestCase {
 		);
 		$evaluation = new RematerialiseEvaluation(
 			$this->getMockBuilder(CalculationEvaluator::class)->disableOriginalConstructor()->getMock(),
-			$this->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
-			$this->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+			new RematerialisePreResolvers(
+				$this->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
+				$this->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+			)
 		);
 
 		return new CalculationRematerialiser(

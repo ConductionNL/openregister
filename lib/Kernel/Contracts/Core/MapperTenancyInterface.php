@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -51,23 +52,13 @@ interface MapperTenancyInterface {
 	/**
 	 * Limit a query to the rows the current user's active organisation may see.
 	 *
-	 * @param IQueryBuilder $qb                  The query to limit.
-	 * @param string        $columnName          The organisation column.
-	 * @param bool          $allowNullOrg        Whether rows without an organisation are visible.
-	 * @param string        $tableAlias          The table alias in the query, or ''.
-	 * @param bool          $multiTenancyEnabled Whether multi-tenancy applies to this query.
+	 * @param IQueryBuilder             $qb      The query to limit.
+	 * @param OrganisationFilterOptions $options The organisation column, whether rows without an organisation
+	 *                                           are visible, the table alias and whether multi-tenancy applies.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same signature as MultiTenancyTrait::applyOrganisationFilter().
 	 */
-	public function applyOrganisationFilter(
-		IQueryBuilder $qb,
-		string $columnName = 'organisation',
-		bool $allowNullOrg = false,
-		string $tableAlias = '',
-		bool $multiTenancyEnabled = true,
-	): void;
+	public function applyOrganisationScope(IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void;
 
 	/**
 	 * Stamp a new entity with the active (or default) organisation when it has none.
