@@ -1,6 +1,6 @@
 # proto/integration
 
-Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head 339108e3.
+Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head c93edadf.
 
 ## Merged
 
@@ -18,6 +18,8 @@ Every prototype whose insight note says `STATE: done` (on the state branch, tabl
 - `proto/3429-table-view-on-store`
 - `proto/3430-table-view-server-paging`
 - `proto/3431-stat-widgets`
+- `proto/3432-chart-widgets` (partial; through 3433, which was built on it)
+- `proto/3433-page-filter`
 - `proto/3434-detail-form-design`
 - `proto/3435-detail-page`
 - `proto/3438-public-form`
@@ -45,9 +47,8 @@ Every prototype whose insight note says `STATE: done` (on the state branch, tabl
 
 ## Not merged yet
 
-Conflict lists taken at fork head 339108e3 with `git merge-tree`.
+Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with `git merge-tree`.
 
-- `proto/3433-page-filter`: lib/Controller/ContextPageController.php lib/Service/ContextService.php lib/Service/PageService.php src/modules/grid/widgetRegistry.js, the generated openapi files and eight unit tests
 - `proto/3465-rename-context-to-application`: the rename touches the Application entity, mapper and service, ContextController, ShareService, the user migrator and fourteen unit tests; it needs a real merge with page groups, detail pages and forms, not a union
 - `proto/3466-application-routes` (on 3465): the same files plus appinfo/routes.php, ContextPageController and src/store/store.js
 - `proto/3470-data-adapter-utilities`: lib/ResponseDefinitions.php lib/Service/GridWidgetTypes.php src/modules/grid/GridWidget.vue src/modules/grid/SchemaForm.vue src/modules/grid/widgets/DataWidget.vue src/modules/modals/AddWidget.vue cypress/component/DataWidget.cy.js and three unit tests
@@ -57,13 +58,15 @@ Conflict lists taken at fork head 339108e3 with `git merge-tree`.
 
 ## Tests
 
-Run with tables-proto/tools/unit-bootstrap.php (state branch) pointed at the checkout, adding `OCA\Tables\Tests\Unit\ => tests/unit/` to its prefixes. At 339108e3 these pass: GridWidgetTypesTest, ContextPageControllerTest, PageServiceTest, AggregateServiceTest, RowLockServiceTest, RowAuditServiceTest, CellChangesTest, PageSidebarServiceTest, PageSidebarTest, PublicFormServiceTest, FormConfigTest, FormPageShareControllerTest, PublicRowOCSControllerPageShareTest, FileBusinessTest, MapTileServiceTest, RelationCellServiceTest, ManifestControllerTest, ApplicationArchiveServiceTest, ApplicationArchiveLayoutTest, ColumnServiceAuditLogTest and ColumnServiceCreatePermissionTest. RowOCSControllerTest passes apart from its ten tests that need `\OC`. Tests that extend Nextcloud's `Test\TestCase` or need `\OC` (ContextServiceTest, ContextPagesRoundTripTest, ContextMapperTest, PageTest, the repair-step tests) need a server checkout and are not run in this sandbox; ColumnServiceJsonSchemaTest and ApplicationTemplateServiceTest need the scoped vendor build (php-scoper). `npm run build` passes at every merge commit from db45b41e on.
+Run with tables-proto/tools/unit-bootstrap.php (state branch) pointed at the checkout, adding `OCA\Tables\Tests\Unit\ => tests/unit/` to its prefixes. At c93edadf these pass: PageFilterServiceTest, and at 339108e3 and since: GridWidgetTypesTest, ContextPageControllerTest, PageServiceTest, AggregateServiceTest, RowLockServiceTest, RowAuditServiceTest, CellChangesTest, PageSidebarServiceTest, PageSidebarTest, PublicFormServiceTest, FormConfigTest, FormPageShareControllerTest, PublicRowOCSControllerPageShareTest, FileBusinessTest, MapTileServiceTest, RelationCellServiceTest, ManifestControllerTest, ApplicationArchiveServiceTest, ApplicationArchiveLayoutTest, ColumnServiceAuditLogTest and ColumnServiceCreatePermissionTest. RowOCSControllerTest passes apart from its ten tests that need `\OC`. Tests that extend Nextcloud's `Test\TestCase` or need `\OC` (ContextServiceTest, ContextPagesRoundTripTest, ContextMapperTest, PageTest, the repair-step tests) need a server checkout and are not run in this sandbox; ColumnServiceJsonSchemaTest and ApplicationTemplateServiceTest need the scoped vendor build (php-scoper). `npm run build` passes at every merge commit from db45b41e on.
 
 openapi.json and src/types/openapi are regenerated with the openapi extractor from 48680e9b on (`cd vendor-bin/openapi-extractor && composer install`, then `vendor-bin/openapi-extractor/vendor/bin/generate-spec` and `npm run typescript:generate`), which replaced the earlier hand-merged unions.
 
 ## Migrations
 
 Two pairs of prototypes created a migration with the same class name. The first one merged keeps the name; the later one moved: the detail page's `node_rel_id` to Version3000Date20261229100000 and the file cell table to Version3000Date20261229110000. Both keep their idempotent checks. The app version is 3.0.0-dev.19.
+
+From c93edadf the aggregate service takes the column service, a row query resolver and the user manager (from 3432), and the stat and chart widgets share AGGREGATE_WIDGET_TYPES in the registry.
 
 ## Known gap
 
