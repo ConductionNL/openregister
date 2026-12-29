@@ -44,8 +44,8 @@ class AuditHistoryPortTest extends TestCase {
 	}//end testTheMapperInterfaceExtendsTheHistoryPort()
 
 	public function testCoresMapBindsBothAuditPortsAndComplianceBindsTheMapper(): void {
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[AuditHistoryInterface::class] ?? null);
-		$this->assertSame(AuditTrailRecorder::class, DbRegistrar::BINDINGS[AuditRecorderInterface::class] ?? null);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[AuditHistoryInterface::class] ?? null);
+		$this->assertSame(AuditTrailRecorder::class, DbRegistrar::bindings()[AuditRecorderInterface::class] ?? null);
 		$this->assertSame(AuditTrailMapper::class, ComplianceMapperBindings::BINDINGS[AuditTrailMapperInterface::class] ?? null);
 	}//end testCoresMapBindsBothAuditPortsAndComplianceBindsTheMapper()
 

@@ -94,6 +94,20 @@ class ImportFilinqPolicyCommand extends Command {
 			return self::SUCCESS;
 		}
 
+		self::reportImported(output: $output, result: $result);
+
+		return self::SUCCESS;
+	}//end execute()
+
+	/**
+	 * Report the counts of an import that ran, then each filinq object it skipped.
+	 *
+	 * @param OutputInterface                                                                         $output Console output.
+	 * @param array{filinq: bool, created: int, updated: int, unchanged: int, skipped: array<int, string>} $result The import result.
+	 *
+	 * @return void
+	 */
+	private static function reportImported(OutputInterface $output, array $result): void {
 		$output->writeln(
 			sprintf(
 				'Imported filinq\'s lists: %d created, %d updated, %d unchanged, %d skipped.',
@@ -106,7 +120,5 @@ class ImportFilinqPolicyCommand extends Command {
 		foreach ($result['skipped'] as $uuid) {
 			$output->writeln('Skipped ' . $uuid . ': it has no match rule and no name to match on.');
 		}
-
-		return self::SUCCESS;
-	}//end execute()
+	}//end reportImported()
 }//end class

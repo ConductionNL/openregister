@@ -59,15 +59,13 @@ final class CalendarSearchQuery {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $pattern The summary text pattern.
-	 * @param array<string, mixed> $options The search options.
-	 * @param int|null             $limit   The page size.
-	 * @param int|null             $offset  The page offset.
+	 * @param CalendarSearchCriteria $criteria The summary text pattern and the search options.
+	 * @param CalendarSearchPage     $page     The page size and offset.
 	 */
-	public function __construct(string $pattern, array $options, ?int $limit, ?int $offset) {
-		$this->pattern = $pattern;
-		$this->options = $options;
-		$this->limit = $limit;
-		$this->offset = $offset;
+	public function __construct(CalendarSearchCriteria $criteria=new CalendarSearchCriteria(), CalendarSearchPage $page=new CalendarSearchPage()) {
+		$this->pattern = $criteria->pattern;
+		$this->options = $criteria->options;
+		$this->limit   = $page->limit;
+		$this->offset  = $page->offset;
 	}//end __construct()
 }//end class

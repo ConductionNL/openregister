@@ -104,12 +104,36 @@ class ExportProfileValidator {
 			throw new InvalidArgumentException('An export profile needs at least one field.');
 		}
 
-		foreach ($data['fields'] as $field) {
-			if (is_string($field) === false || trim($field) === '') {
+		self::assertFieldNames(fields: $data['fields']);
+	}//end validateFields()
+
+	/**
+	 * Refuse a field list with an entry that is not a non-blank name.
+	 *
+	 * @param array $fields The fields.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a field is not a name.
+	 */
+	private static function assertFieldNames(array $fields): void {
+		foreach ($fields as $field) {
+			if (self::isFieldName(field: $field) === false) {
 				throw new InvalidArgumentException('Every field in an export profile is a non-empty name.');
 			}
 		}
-	}//end validateFields()
+	}//end assertFieldNames()
+
+	/**
+	 * Whether a field is a non-blank name.
+	 *
+	 * @param mixed $field The field.
+	 *
+	 * @return bool True for a usable field name.
+	 */
+	private static function isFieldName(mixed $field): bool {
+		return is_string($field) === true && trim($field) !== '';
+	}//end isFieldName()
 
 	/**
 	 * The value mode, the format and the shape of the filter.

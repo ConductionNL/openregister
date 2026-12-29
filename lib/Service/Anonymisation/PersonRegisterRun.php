@@ -126,14 +126,11 @@ final class PersonRegisterRun {
 			return $detected;
 		}
 
-		if ($this->register !== null) {
-			$this->lookups++;
-			if (isset($this->personNames[$name]) === true) {
-				$confidence = (float) ($detected['confidence'] ?? 0.0) + $this->boost;
-				$detected['confidence'] = round(min(PersonRegisterSource::MAX_CONFIDENCE, $confidence), 4);
-				$detected['personMatch'] = ['source' => $this->register];
-				return $detected;
-			}
+		if ($this->registerHolds(name: $name) === true) {
+			$confidence = (float) ($detected['confidence'] ?? 0.0) + $this->boost;
+			$detected['confidence'] = round(min(PersonRegisterSource::MAX_CONFIDENCE, $confidence), 4);
+			$detected['personMatch'] = ['source' => $this->register];
+			return $detected;
 		}
 
 		if ($this->inPlaceName(name: $name) === true) {
@@ -142,6 +139,22 @@ final class PersonRegisterRun {
 
 		return $detected;
 	}//end apply()
+
+	/**
+	 * Whether the persons register holds the name; each question to a configured register counts as a lookup.
+	 *
+	 * @param string $name The normalised name.
+	 *
+	 * @return bool False when no register is configured.
+	 */
+	private function registerHolds(string $name): bool {
+		if ($this->register === null) {
+			return false;
+		}
+
+		$this->lookups++;
+		return isset($this->personNames[$name]) === true;
+	}//end registerHolds()
 
 	/**
 	 * What the run records: the persons register or not-configured, its purpose and the number of lookups.

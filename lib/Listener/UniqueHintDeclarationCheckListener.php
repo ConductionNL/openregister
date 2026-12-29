@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Exception\UniqueHintException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Search\Service\SearchAnnotationValidators;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -32,7 +31,7 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Adds the `x-openregister-unique-hint` check, in the slot it held in the mapper.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-nominated-property-warns-when-its-value-already-exists-req-dmd-004
  */
@@ -49,7 +48,7 @@ final class UniqueHintDeclarationCheckListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
@@ -57,7 +56,7 @@ final class UniqueHintDeclarationCheckListener implements IEventListener {
 			SchemaDeclarationOrder::UNIQUE_HINT => fn (Schema $schema) => $this->checkUniqueHint(schema: $schema),
 		];
 		foreach ($checks as $position => $check) {
-			$event->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+			$event->addAt(position: $position, check: $check);
 		}
 	}//end handle()
 
