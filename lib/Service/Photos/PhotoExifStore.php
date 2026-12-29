@@ -57,12 +57,10 @@ class PhotoExifStore {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('etag', 'exif_metadata')
 			->from(Version1Date20261228220000::TABLE)
-			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
-			->setMaxResults(1);
-		$result = $qb->executeQuery();
-		$row    = $result->fetch();
-		$result->closeCursor();
+			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
+		// One row at most: file_id is unique, so reading them all closes the cursor too.
+		$row = ($qb->executeQuery()->fetchAll()[0] ?? null);
 		if (is_array($row) === false) {
 			return null;
 		}

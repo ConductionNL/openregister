@@ -117,7 +117,7 @@ final class PhotoExifStoreTest extends TestCase {
 					}
 				);
 				$result = $this->createMock(IResult::class);
-				$result->method('fetch')->willReturn($row);
+				$result->method('fetchAll')->willReturn(($row === false) ? [] : [$row]);
 				$qb->method('executeQuery')->willReturn($result);
 				$qb->method('executeStatement')->willReturn(1);
 
