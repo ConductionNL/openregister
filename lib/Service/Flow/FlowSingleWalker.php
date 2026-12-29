@@ -94,7 +94,7 @@ class FlowSingleWalker {
 		}
 
 		$pass->fired++;
-		if ($pass->fired > FlowEngine::MAX_TRANSITIONS) {
+		if ($this->parts->guards->walkLimit(pass: $pass)->exceededBy(executions: $pass->fired) === true) {
 			return $pass->result(status: FlowEngine::STATUS_FAILED) + ['error' => $this->parts->guards->ceilingReached(pass: $pass)];
 		}
 

@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "x-openregister": {
     "type": "core",
@@ -30,7 +30,7 @@
       "report-templates": {
         "slug": "report-templates",
         "title": "Report template",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What a generated report counts, per section, over a period.",
         "description": "A report template. dataSource names the register, schema and filters every section counts in unless the section names its own. dateField is the date property a period narrows (default _created). Each section is one aggregation in the period: total (one number), grouped (a metric per value of groupBy, with every key in rows present, 0 included) or series (a count per interval bucket of the date property). compareWithPreviousYear adds the same section one year earlier.",
@@ -118,12 +118,13 @@
                 "type": {
                   "type": "string",
                   "title": "Type",
-                  "description": "total, grouped, series or metric.",
+                  "description": "total, grouped, series, metric or audit-chain (verifies the audit-trail hash chain of the section's objects).",
                   "enum": [
                     "total",
                     "grouped",
                     "series",
-                    "metric"
+                    "metric",
+                    "audit-chain"
                   ]
                 },
                 "register": {
@@ -222,7 +223,8 @@
                     "properties": {
                       "min": {
                         "type": "number",
-                        "title": "Minimum"
+                        "title": "Minimum",
+                        "description": "The lowest value that reaches this level. An entry without a minimum is the floor."
                       },
                       "level": {
                         "type": "string",
@@ -231,6 +233,37 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "parameters": {
+            "type": "array",
+            "title": "Parameters",
+            "description": "Run-time parameters of the template. A filter names one as {\"$param\": \"<name>\"}; a render supplies the values.",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name",
+                  "description": "The name a filter's marker and a render's values use."
+                },
+                "type": {
+                  "type": "string",
+                  "title": "Type",
+                  "description": "string, integer, number, boolean or date; string when empty.",
+                  "enum": ["string", "integer", "number", "boolean", "date"]
+                },
+                "required": {
+                  "type": "boolean",
+                  "title": "Required",
+                  "description": "Whether a render must supply a value when there is no default."
+                },
+                "default": {
+                  "title": "Default",
+                  "description": "The value used when a render supplies none."
                 }
               }
             }
@@ -257,7 +290,8 @@
             "properties": {
               "organisation": {
                 "type": "string",
-                "title": "Organisation"
+                "title": "Organisation",
+                "description": "The organisation name shown in the report header."
               }
             }
           }

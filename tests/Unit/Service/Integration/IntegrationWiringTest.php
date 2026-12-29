@@ -65,6 +65,7 @@ use RuntimeException;
  * IntegrationWiring.
  *
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
