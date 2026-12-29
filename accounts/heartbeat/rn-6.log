@@ -175,3 +175,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T08:42:10Z rn-6 end ConductionNL/humaniq#1944 approved promotion
 - 2026-12-29T08:45:02Z rn-6 run-end 35m reason:other: review claims mostly lost to siblings; 3 slices + 1 promotion review done stories:humaniq#2033,thematiq#3757,humaniq#1944
 2026-12-29T12:09:48Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:49:26Z rn-6 end ConductionNL/thematiq#3757 slice environment-marker as PR #4092; reviews posted: versioniq#1487 (changes), openregister#21538, #21540, #21550, portaliq#5837, #5846, #5847, dossiq#10965, #10972, versioniq#1493, #1496, buildiq#2864, #2865 (approve); follow-up story openregister#21553
+- 2026-12-29T12:49:26Z rn-6 run-end 41m reason:other: review queue emptied by siblings, one coverage slice built (the rest of the thematiq specs already link their tests), budget of the run used stories:ConductionNL/thematiq#3757,ConductionNL/openregister#21553
