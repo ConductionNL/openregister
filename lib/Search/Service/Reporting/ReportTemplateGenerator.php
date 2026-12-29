@@ -62,11 +62,6 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 class ReportTemplateGenerator {
 
 	/**
-	 * The comparisons a section's `flags` may make between two figures.
-	 */
-	private const FLAG_OPS = ['<', '<=', '>', '>=', '=', '!='];
-
-	/**
 	 * The section types a template may declare.
 	 *
 	 * @var array<int, string>
@@ -227,8 +222,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
-			$this->assertCarry(section: $section, index: $index);
-			$this->assertFlags(section: $section, index: $index);
+			(new ReportCarriedFigures(section: (array) $section))->assertValid(index: $index);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -314,73 +308,6 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
 		}
 	}//end assertYears()
-
-	/**
-	 * Refuse a `carry` on a section that does not repeat over periods, or one that does not name the metric that
-	 * opens and the metric that closes a period.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param int|string           $index   Its position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `carry` is misplaced or incomplete.
-	 *
-	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
-	 */
-	private function assertCarry(array $section, int|string $index): void {
-		if (array_key_exists('carry', $section) === false) {
-			return;
-		}
-
-		if (array_key_exists('years', $section) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `carry` needs `years`, the periods it carries a figure across', (string) $index));
-		}
-
-		$carry = $section['carry'];
-		if (is_array($carry) === false || is_string($carry['into'] ?? null) === false || is_string($carry['from'] ?? null) === false) {
-			throw new InvalidArgumentException(
-				sprintf('Section %s: `carry` MUST name the metric that opens a period (`into`) and the one that closes it (`from`)', (string) $index)
-			);
-		}
-	}//end assertCarry()
-
-	/**
-	 * Refuse `flags` that are not a list of `{name, left, op, right}` with a known comparison.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param int|string           $index   Its position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When a flag is malformed or its `op` is unknown.
-	 *
-	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
-	 */
-	private function assertFlags(array $section, int|string $index): void {
-		if (array_key_exists('flags', $section) === false) {
-			return;
-		}
-
-		$flags = $section['flags'];
-		if (is_array($flags) === false || array_is_list($flags) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `flags` MUST be a list', (string) $index));
-		}
-
-		foreach ($flags as $flag) {
-			$named = (is_array($flag) === true && is_string($flag['name'] ?? null) === true);
-			$sides = ($named === true && is_string($flag['left'] ?? null) === true && is_string($flag['right'] ?? null) === true);
-			if ($sides === false || in_array($flag['op'] ?? null, self::FLAG_OPS, true) === false) {
-				throw new InvalidArgumentException(
-					sprintf(
-						'Section %s: each of `flags` MUST have a name, a left and a right figure and an `op` of %s',
-						(string) $index,
-						implode(' ', self::FLAG_OPS)
-					)
-				);
-			}
-		}
-	}//end assertFlags()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
@@ -476,7 +403,8 @@ class ReportTemplateGenerator {
 	}//end objectData()
 
 	/**
-	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
+	 * A section's blocks in order: the earlier years, the requested period, then the compared periods; a `carry` feeds
+	 * each of the first ones into the next, and `flags` add their columns to every block.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section The section.
@@ -493,11 +421,12 @@ class ReportTemplateGenerator {
 		}
 
 		$blocks[] = $current;
+		$chained  = count($blocks);
 		foreach ($periods->compared(section: $section, period: $period) as $compared) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
-		return $blocks;
+		return (new ReportCarriedFigures(section: $section))->apply(blocks: $blocks, chained: $chained);
 	}//end periodBlocks()
 
 	/**

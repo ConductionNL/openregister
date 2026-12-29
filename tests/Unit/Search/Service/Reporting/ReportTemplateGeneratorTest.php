@@ -36,6 +36,7 @@ use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportCarriedFigures;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows;
@@ -51,6 +52,8 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportPeriod::class)]
+#[UsesClass(ReportCarriedFigures::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFigureComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear::class)]
 #[CoversClass(ReportSectionRows::class)]
 #[CoversClass(ReportSectionQuery::class)]
@@ -250,6 +253,29 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectExceptionMessage('`from`');
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testACarryThatDoesNotNameBothMetricsIsRefused()
+
+	public function testACarryNamingAMetricTheSectionDoesNotCountIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key'     => 'reserves',
+				'type'    => 'grouped',
+				'groupBy' => 'reserve',
+				'years'   => 3,
+				'metrics' => [['metric' => 'sum', 'field' => 'closing', 'as' => 'closing']],
+				'carry'   => ['into' => 'opening', 'from' => 'closing'],
+			],
+		];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('A carry into an uncounted metric was accepted.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`carry.into` names `opening`', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testACarryNamingAMetricTheSectionDoesNotCountIsRefusedBeforeAnythingIsRead()
 
 	public function testAFlagWithAnUnknownComparisonIsRefused(): void {
 		$template = $this->template();
