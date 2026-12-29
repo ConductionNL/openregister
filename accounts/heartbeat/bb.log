@@ -1545,7 +1545,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:50:00Z bb-5 end ConductionNL/portaliq#5380 tab count PR opened
 - 2026-12-29T01:50:00Z bb-5 run-end 37m reason:other: tool refusals slowed the run, next slice of #5380 continues stories:ConductionNL/portaliq#5380
-2026-12-29T01:19:40Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:25:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:30:00Z bb-2 end ConductionNL/hermiq#2604 eight coverage slices (PRs 2962-2970), portaliq#5380 progress comment; reviews: learniq#4025 approved, portaliq#5784 approved, pipelinq#6439 approved, buildiq#2831 fixed and handed back
 - 2026-12-29T01:30:00Z bb-2 run-end 40m reason:other: review queue empty after three more reviews, time nearly used stories:ConductionNL/hermiq#2604,ConductionNL/portaliq#5380
