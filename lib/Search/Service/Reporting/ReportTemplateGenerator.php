@@ -440,12 +440,12 @@ class ReportTemplateGenerator {
 	 */
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
 		$blocks = [];
-		foreach ((new ReportSectionPeriods())->earlier(section: $section, period: $period) as $earlier) {
+		foreach ((new ReportSectionPeriods(mostYears: self::MAX_YEARS))->earlier(section: $section, period: $period) as $earlier) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}
 
 		$blocks[] = $current;
-		foreach ((new ReportSectionPeriods())->compared(section: $section, period: $period) as $compared) {
+		foreach ((new ReportSectionPeriods(mostYears: self::MAX_YEARS))->compared(section: $section, period: $period) as $compared) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
