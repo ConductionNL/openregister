@@ -69,3 +69,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T10:35:26Z bb-2 workspace-demo#432: progress comment posted; the one-line seed fix (cron.php memory_limit) is not on the branch, the safety check refused every command in that clone
 - 2026-12-29T10:35:26Z bb-2 run-end 55m reason:other: review queue emptied (remaining items held by siblings or too large: dossiq#10949 second slice) stories:ConductionNL/workspace-demo#432
 - 2026-12-29T15:50:35Z bb-2 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
+2026-12-29T21:51:14Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:22:16Z bb-2 end ConductionNL/buildiq#2782 format fix in PR buildiq#2899, PHPUnit failures listed on the story; reviewed openregister#19453 and launchpad#5214 (approved)
+- 2026-12-29T22:22:16Z bb-2 run-end 53m reason:tool-limit (GitHub core rate limit hit at start; review queue mostly held by siblings) stories:ConductionNL/buildiq#2782
