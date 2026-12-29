@@ -130,6 +130,29 @@ final class MessageAudience implements MessageAudienceInterface {
 	}//end preferencesFor()
 
 	/**
+	 * A user's effective preference for one topic, with the given default and no group lookup.
+	 *
+	 * @param string               $userId          The user.
+	 * @param string               $schemaSlug      The topic's schema slug.
+	 * @param string               $notificationKey The topic's notification key.
+	 * @param array<string, mixed> $schemaDefault   The default when no layer overrides it.
+	 *
+	 * @return array{enabled: bool, channels: array<int, string>|null, source: string, scope: string, layers: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
+	 */
+	#[\Override]
+	public function topicPreferenceFor(string $userId, string $schemaSlug, string $notificationKey, array $schemaDefault): array {
+		return $this->preferencesFor(
+			resolution: new PreferenceResolution(
+				schemaDefault: $schemaDefault,
+				userId: $userId,
+				topic: new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey)
+			)
+		);
+	}//end topicPreferenceFor()
+
+	/**
 	 * Take one dispatch from a rule's rate limit for a recipient.
 	 *
 	 * @param string                    $ruleId          Stable rule identifier.

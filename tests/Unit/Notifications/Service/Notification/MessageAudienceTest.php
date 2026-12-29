@@ -109,6 +109,19 @@ final class MessageAudienceTest extends TestCase {
 		self::assertSame($answer, $this->audience->preferencesFor(resolution: $resolution));
 	}//end testPreferencesForAsksThePreferenceService()
 
+	public function testTopicPreferenceForResolvesTheTopicWithTheGivenDefault(): void {
+		$answer = ['enabled' => false, 'channels' => null, 'source' => 'user', 'scope' => 'flow', 'layers' => []];
+		$this->preferences->expects(self::once())->method('resolve')->with(self::callback(
+			static fn (PreferenceResolution $resolution): bool => $resolution->userId === 'alice'
+				&& $resolution->schemaDefault === ['enabled' => true, 'channels' => ['email']]
+				&& $resolution->groupIds === null
+				&& $resolution->topic->schemaSlug === 'flow'
+				&& $resolution->topic->notificationKey === 'send'
+				&& $resolution->topic->scopes === []
+		))->willReturn($answer);
+		self::assertSame($answer, $this->audience->topicPreferenceFor(userId: 'alice', schemaSlug: 'flow', notificationKey: 'send', schemaDefault: ['enabled' => true, 'channels' => ['email']]));
+	}//end testTopicPreferenceForResolvesTheTopicWithTheGivenDefault()
+
 	public function testTryConsumeAsksTheRateLimiter(): void {
 		$override = ['max' => 1];
 		$this->rateLimiter->expects(self::once())->method('tryConsume')->with('rule-1', 'alice', $override)->willReturn(false);
