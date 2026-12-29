@@ -43,8 +43,8 @@ use DateInterval;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Service\RetentionClock;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -313,19 +313,17 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	/**
 	 * Calculate archiefactiedatum based on the schema's afleidingswijze.
 	 *
-	 * @param ObjectEntity $object The object to calculate for
-	 * @param Schema $schema The schema with afleidingswijze config
-	 * @param string $retentionPeriod ISO 8601 duration (e.g., P5Y, P20Y)
+	 * @param RetentionClock $clock The object, its schema (with the afleidingswijze config) and the ISO 8601 retention period (e.g. P5Y, P20Y)
 	 *
 	 * @return string|null ISO 8601 date string or null if calculation not possible
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-calculate-archiefactiedatum-using-configurable-afleidingswijzen
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function calculate(ObjectEntity $object, Schema $schema, string $retentionPeriod): ?string {
-		$archive = $schema->getArchive();
-		$dating = new RecordDating(object: $object, archive: $archive, afleidingswijze: ($archive['afleidingswijze'] ?? 'afgehandeld'));
-		return $this->dated(dating: $dating, retentionPeriod: $retentionPeriod);
+	public function calculate(RetentionClock $clock): ?string {
+		$archive = $clock->schema->getArchive();
+		$dating = new RecordDating(object: $clock->object, archive: $archive, afleidingswijze: ($archive['afleidingswijze'] ?? 'afgehandeld'));
+		return $this->dated(dating: $dating, retentionPeriod: $clock->retentionPeriod);
 	}//end calculate()
 
 	/**

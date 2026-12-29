@@ -139,7 +139,7 @@ final class NotificationsWiring {
 	 *
 	 * @return RuleReachRecorder
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	private static function buildRuleReachRecorder(ContainerInterface $container): RuleReachRecorder {
 		return new RuleReachRecorder(

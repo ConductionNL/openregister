@@ -8,16 +8,16 @@ name: Component files
 # before it reads them (modularity.yml, ComponentDefinitionTest), and this job brings the
 # committed copies up to date once per merge:
 #
-# - on a workstream branch (feature/refactoring, feature/test-coverage, feature/performance) it
-#   commits them straight onto the branch;
-# - on main, which takes changes only through a pull request, it pushes them to
-#   hotfix/regenerate-component-files and opens a pull request when none is open.
+# it runs on the workstream branches only (feature/refactoring, feature/test-coverage,
+# feature/performance) and commits them straight onto the branch, never with a force push. main
+# is left alone: it receives the regenerated files through the promotion pull requests from those
+# branches, so no pull request into main is opened that would get no CI.
 #
 # The external maintainability scan reads sigrid.yaml from the branch, so it stays tracked.
 
 on:
   push:
-    branches: [main, feature/refactoring, feature/test-coverage, feature/performance]
+    branches: [feature/refactoring, feature/test-coverage, feature/performance]
     paths:
       - 'lib/**'
       - 'appinfo/**'
@@ -44,7 +44,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,9 +52,7 @@ jobs:
 
       - name: Regenerate and commit when they changed
         env:
-          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
-          REPO: ${{ github.repository }}
           FILES: sigrid.yaml sigrid.components.yaml tools/sig/deptrac/areas.yaml
         run: |
           set -euo pipefail
@@ -73,23 +70,7 @@ jobs:
           git add -- $FILES
           git commit -q -m 'chore(sig): regenerate the component files from component-map.csv'
 
-          if [ "$BRANCH" = main ]; then
-            TARGET=hotfix/regenerate-component-files
-            # This job alone writes the branch, so each run replaces it with one commit on main.
-            git push --force origin "HEAD:refs/heads/$TARGET"
-            OPEN="$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$TARGET&base=main" --jq 'length')"
-            if [ "$OPEN" = 0 ]; then
-              gh api -X POST "repos/$REPO/pulls" -f head="$TARGET" -f base=main \
-                -f title='chore(sig): regenerate the component files from component-map.csv' \
-                -f body='The generated component files (sigrid.yaml block, sigrid.components.yaml, tools/sig/deptrac/areas.yaml) lag component-map.csv on main. This pull request is opened by .github/workflows/component-files.yml and only regenerates them (openregister#20275).' >/dev/null
-              echo "Opened a pull request from $TARGET into main."
-            else
-              echo "Updated the open pull request from $TARGET."
-            fi
-            exit 0
-          fi
-
-          # A workstream branch: push, and on a race with another merge take the new head and
+          # Push, and on a race with another merge take the new head and
           # regenerate from it (a merge, never a rebase).
           for try in 1 2 3 4 5; do
             if git push origin "HEAD:refs/heads/$BRANCH"; then

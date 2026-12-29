@@ -16,7 +16,9 @@ reader: every PHP file under lib/ that Sigrid measures matches exactly one compo
 component is the one the tool assigns. A file the definition test and the tool would place
 differently, or that the tool leaves in Remainder, fails here.
 """
+import atexit
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -119,6 +121,7 @@ def generated_block():
         script = os.path.join(APP, "scripts", "component-patterns.py")
         if os.path.isfile(script):
             out = tempfile.mkdtemp(prefix="or-components-")
+            atexit.register(shutil.rmtree, out, ignore_errors=True)
             result = subprocess.run([sys.executable, script, "--out-dir", out], capture_output=True, text=True, cwd=APP)
             path = os.path.join(out, "sigrid.components.yaml")
             if result.returncode == 0 and os.path.isfile(path):

@@ -63,7 +63,7 @@ class TaskBuilder {
 	 *                                            nobody can check is not one
 	 *                                            to store.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	public function __construct(
 		private readonly ?MandateEvidenceInterface $catalogue = null,
@@ -256,7 +256,7 @@ class TaskBuilder {
 	 *
 	 * @throws TaskValidationException When the verb is not grantable here.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	private function validRequiredMandate(mixed $value): ?string {
 		$verb = $this->stringOrNull(value: $value);
@@ -445,4 +445,23 @@ class TaskBuilder {
 
 		return (int)$value;
 	}//end intOrNull()
+
+	/**
+	 * Normalise an array field: an array as is, anything else null.
+	 *
+	 * Called by name from carryFields() for the `array` fields of task-builder-fields.json.
+	 *
+	 * @param mixed $value The raw value.
+	 *
+	 * @return array<mixed>|null The array, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from carryFields().
+	 */
+	private function arrayOrNull(mixed $value): ?array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end arrayOrNull()
 }//end class

@@ -44,19 +44,25 @@ use Throwable;
 class RecipientKindAnswer {
 
 	/**
+	 * The administrator's layer above the preference merge. It holds no state, so the answer builds it itself.
+	 *
+	 * @var ForcedChannelPolicy
+	 */
+	private readonly ForcedChannelPolicy $policy;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface                  $schemaMapper The schemas that declare notifications.
 	 * @param NotificationPreferenceServiceInterface $preferences  The preference merge.
-	 * @param ForcedChannelPolicy                    $policy       The administrator's layer above it.
 	 * @param LoggerInterface                        $logger       The logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly NotificationPreferenceServiceInterface $preferences,
-		private readonly ForcedChannelPolicy $policy,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->policy = new ForcedChannelPolicy();
 	}//end __construct()
 
 	/**
