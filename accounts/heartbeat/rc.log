@@ -2095,9 +2095,22 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T22:01:46Z rc-8 end ConductionNL/integriq#5783 merged main into #5803 (dropped duplicate cache, reach check after invalidation) and #5832, both FIXED; approved openregister#21814 #21829 #21830 #21828, opencatalogi#4157, launchpad#5213; keepiq#3017 review post refused, unclaimed
 - 2026-12-29T22:01:46Z rc-8 run-end 45m reason:other: time used stories:ConductionNL/integriq#5783
 2026-12-29T21:43:20Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:28:03Z rc-3 end reviews 15 PRs posted (14 APPROVE, 1 CHANGES: pipelinq#6339 duplicates the trait from #6209)
+- 2026-12-29T22:28:03Z rc-3 run-end 45m reason:other: review queue worked down, siblings claimed the rest stories:none
 - 2026-12-29T21:51:06Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:32:04Z rc-4 end ConductionNL/dossiq#10715 fixed stub drift (c78111a9, 492d8e56), CI pending; reviewed humaniq#2110 #2109, openregister#21844 #21804 #21849 (approved), openregister#19565 (conflict fixed, handed back)
+- 2026-12-29T22:32:04Z rc-4 run-end 42m reason:other: review queue emptied of claimable PRs (siblings hold the rest); own red PR fixed, CI pending stories:ConductionNL/dossiq#10711
 - 2026-12-29T21:56:45Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:34:06Z rc-5 end ConductionNL/planninq#1741 six test slices opened (PRs 1999, 2000, 2001, 2002, 2003, 2005); approved learniq#4232
+- 2026-12-29T22:34:06Z rc-5 run-end 38m reason:other: review queue claimed by siblings, coverage slices done stories:ConductionNL/planninq#1741
 2026-12-29T22:03:23Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:40:49Z rc-6 end ConductionNL/humaniq#2087 claimed, findings posted as progress comment; reviews: versioniq#1540, humaniq#2105, learniq#4236, learniq#4239, learniq#4235, launchpad#5219, hermiq#3027 approved; versioniq#1443 handed back as superseded
+- 2026-12-29T22:40:49Z rc-6 run-end 37m reason:other: review queue emptied (remaining PRs held by siblings or too large for the time left; openregister#19918 review refused by the safety check and unclaimed) stories:ConductionNL/humaniq#2087
 - 2026-12-29T22:11:08Z rc-1 run-end 44m reason:other: review queue worked (14 approved, 1 changes), no story built stories:ConductionNL/keepiq#2962
 2026-12-29T22:11:14Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:17:32Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:30:25Z rc-1 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:35:50Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
