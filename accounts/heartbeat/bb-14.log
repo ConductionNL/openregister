@@ -1,0 +1,4 @@
+2026-12-29T21:48:20Z bb-14 start
+pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
+2026-12-29T22:04:16Z bb-14 end ConductionNL/openregister#20758 PR #21844 opened
+2026-12-29T22:25:17Z bb-14 note: GitHub core rate limit of the account PAT is spent until 22:53Z; hermiq#2604 slices (IntakeConclusion, ResearchReport, SeedCustodyService) pushed on branch feature/2604/intake-conclusion-test-bb14 in hermiq, PR to follow
