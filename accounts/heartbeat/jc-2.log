@@ -375,3 +375,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T21:31:24Z jc-2 start
 2026-12-27T21:31:24Z jc-2 budget-stop n/a/99
 - 2026-12-27T21:31:24Z jc-2 run-end 1m reason:budget-stop week 99% stories:none
+2026-12-29T12:32:41Z jc-2 start
+pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-29T13:10:12Z jc-2 end ConductionNL/pipelinq#5946 slice result posted: baseline entries are trait-read artefacts, no code change; 8 reviews approved (keepiq#2946, keepiq#2942, portaliq#5839, dossiq#10967, openregister#21558, versioniq#1497, versioniq#1499, thematiq#4098, thematiq#4103, pipelinq#6483, dossiq#10974, openregister#21562)
+- 2026-12-29T13:10:12Z jc-2 run-end 38m reason:other: review queue emptied by siblings and remaining coverage/refactor slices had no real work (pipelinq phpstan baseline entries are trait-read artefacts) stories:ConductionNL/pipelinq#5946,ConductionNL/portaliq#5229
