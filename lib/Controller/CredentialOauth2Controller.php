@@ -202,14 +202,7 @@ class CredentialOauth2Controller extends Controller {
 		OAuth2InstanceHostInterface $instanceHost,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->connect = $services->domain->connect;
-		$this->states = $services->domain->states;
-		$this->relay = $services->domain->relay;
-		$this->connections = $services->mappers->connections;
-		$this->endpoints = $services->domain->endpoints;
-		$this->userSession = $services->platform->userSession;
-		$this->throttler = $services->platform->throttler;
-		$this->logger = $services->platform->logger;
+		$this->adoptServices(services: $services);
 		$this->startClaims = new OAuth2StartClaims(
 			request: $request,
 			connections: $this->connections,
@@ -217,6 +210,25 @@ class CredentialOauth2Controller extends Controller {
 			instanceHost: $instanceHost
 		);
 	}//end __construct()
+
+	/**
+	 * Take the OAuth2 domain services, the connection mapper and the platform services this
+	 * controller works with.
+	 *
+	 * @param CredentialOauth2ControllerServices $services The OAuth2 controller services.
+	 *
+	 * @return void
+	 */
+	private function adoptServices(CredentialOauth2ControllerServices $services): void {
+		$this->connect     = $services->domain->connect;
+		$this->states      = $services->domain->states;
+		$this->relay       = $services->domain->relay;
+		$this->connections = $services->mappers->connections;
+		$this->endpoints   = $services->domain->endpoints;
+		$this->userSession = $services->platform->userSession;
+		$this->throttler   = $services->platform->throttler;
+		$this->logger      = $services->platform->logger;
+	}//end adoptServices()
 
 	/**
 	 * POST /api/credentials/oauth2/start — begin connecting an account.

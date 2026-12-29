@@ -711,14 +711,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$this->schemaMapper    = $lookups->schemaMapper;
 		$this->registerMapper  = $lookups->registerMapper;
 		$this->container       = $lookups->container;
-		$this->userSession     = $identity->userSession;
-		$this->groupManager    = $identity->groupManager;
-		$this->userManager     = $identity->userManager;
-		$this->config          = $runtime->config;
-		$this->appConfig       = $runtime->appConfig;
-		$this->textSearch      = new TextSearchConfiguration(db: $db, appConfig: $runtime->appConfig);
-		$this->eventDispatcher = $runtime->eventDispatcher;
-		$this->logger          = $runtime->logger;
+		$this->adoptIdentity(identity: $identity);
+		$this->adoptRuntime(runtime: $runtime);
 
 		// Initialize specialized handlers for modular functionality.
 		//
@@ -742,6 +736,35 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// issue #1564 for the original trigger conditions.
 		$this->initializeHandlers();
 	}//end __construct()
+
+	/**
+	 * Take the identity services: the user session, the group manager and the user manager.
+	 *
+	 * @param MagicMapperIdentity $identity The identity services.
+	 *
+	 * @return void
+	 */
+	private function adoptIdentity(MagicMapperIdentity $identity): void {
+		$this->userSession  = $identity->userSession;
+		$this->groupManager = $identity->groupManager;
+		$this->userManager  = $identity->userManager;
+	}//end adoptIdentity()
+
+	/**
+	 * Take the runtime services: the system and app config, the text search
+	 * configuration over this mapper's connection, the event dispatcher and the logger.
+	 *
+	 * @param MagicMapperRuntime $runtime The runtime services.
+	 *
+	 * @return void
+	 */
+	private function adoptRuntime(MagicMapperRuntime $runtime): void {
+		$this->config          = $runtime->config;
+		$this->appConfig       = $runtime->appConfig;
+		$this->textSearch      = new TextSearchConfiguration(db: $this->db, appConfig: $runtime->appConfig);
+		$this->eventDispatcher = $runtime->eventDispatcher;
+		$this->logger          = $runtime->logger;
+	}//end adoptRuntime()
 
 	/**
 	 * Get the configured database table prefix.
