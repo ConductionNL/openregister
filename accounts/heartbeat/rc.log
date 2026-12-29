@@ -2106,3 +2106,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T22:17:32Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:30:25Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:08:04Z rc-1 end reviews: accepted pipelinq#6355; FIXED versioniq#1467, openregister#20374, #20387; CHANGES versioniq#1459, integriq#5715, openregister#21351, #20739; APPROVE openregister#20484; two posts refused by auto mode (shillinq#4621 FIXED, openregister#20223 APPROVE), both released unposted
+- 2026-12-29T23:08:04Z rc-1 run-end 37m reason:other: reviews and conflicts only, two review posts refused by auto mode and released; stopped after the queue items I could take in full stories:none
