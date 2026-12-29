@@ -2261,3 +2261,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T22:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:33:24Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:40:59Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:18:46Z bb-13 end reviews: launchpad#5001 APPROVE, openregister#20688 CHANGES (superseded); openregister#19583 released unposted (push and post refused by the safety check)
+- 2026-12-29T23:18:46Z bb-13 run-end 38m reason:other: GitHub core rate limit used 11m at start, then a refused push and review post stories:none
