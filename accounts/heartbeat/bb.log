@@ -2082,3 +2082,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T18:55:06Z bb-9 run-end 44m reason:other: run time used (account REST limit hit 18:46-18:52) stories:ConductionNL/thematiq#3758,ConductionNL/openregister#17011,ConductionNL/launchpad#5176
 2026-12-29T19:03:03Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:08:05Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:54:46Z bb-4 end ConductionNL/pipelinq#6527 priority PR: new PHPUnit red (risky tests) reported; openregister#21767 conflict resolved (merge 37ece612); approved learniq#4201, thematiq#4131, humaniq#2097, stackiq#3637
+- 2026-12-29T19:54:46Z bb-4 run-end 55m reason:other: GitHub API rate limit exhausted 19:32-19:53, budget used stories:none
