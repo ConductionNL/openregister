@@ -590,3 +590,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T23:08:55Z ag-2 end ConductionNL/pipelinq#6527 approved promotion; hermiq#2912 approved; launchpad#5001 conflict fixed + FIXED; openregister#19254 + #20216 conflicts fixed + FIXED; humaniq#1909 conflict fixed, review continues next run
 - 2026-12-29T23:08:55Z ag-2 run-end 45m reason:other: time used on review queue and conflicts, no story built stories:none
 2026-12-29T23:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:22:15Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:57:15Z ag-1 run-end 34m reason:other: auto mode refused one review post (a duplicate-slice CHANGES on learniq#4117, whose diff I had only read in part), so I unclaimed it and the other open claims; posted 8 reviews before that stories:none
