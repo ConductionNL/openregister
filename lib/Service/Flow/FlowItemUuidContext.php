@@ -57,14 +57,13 @@ final class FlowItemUuidContext {
 	 * @return string
 	 */
 	private function uuidOf(array $json): string {
-		$own = ($json['uuid'] ?? null);
-		if (is_scalar($own) === true && trim((string)$own) !== '') {
-			return trim((string)$own);
-		}
-
-		$envelope = ($json['@self'] ?? null);
-		if (is_array($envelope) === true && is_scalar($envelope['id'] ?? null) === true) {
-			return trim((string)$envelope['id']);
+		$envelope   = (array)($json['@self'] ?? []);
+		$candidates = [($json['uuid'] ?? null), ($envelope['id'] ?? null)];
+		foreach ($candidates as $candidate) {
+			$text = is_scalar($candidate) === true ? trim((string)$candidate) : '';
+			if ($text !== '') {
+				return $text;
+			}
 		}
 
 		return '';

@@ -631,7 +631,6 @@ class FlowMessagingService {
 		return new PlaceholderValues(data: $json, context: $context);
 	}//end itemValues()
 
-
 	/**
 	 * Post one item's Talk message, recording its outcome.
 	 *
