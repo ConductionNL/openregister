@@ -28,6 +28,7 @@ use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Repair\AdoptOrganisationlessRows;
+use OCA\OpenRegister\Repair\Support\OrganisationlessRowTargets;
 use OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -147,8 +148,7 @@ final class AdoptOrganisationlessRowsTest extends TestCase {
 		});
 
 		(new AdoptOrganisationlessRows(
-			selection: $this->selection(withBroken: true),
-			adoption: $this->recordingAdoption($written),
+			pair: new OrganisationlessRowTargets(selection: $this->selection(withBroken: true), adoption: $this->recordingAdoption($written)),
 			logger: $this->createMock(LoggerInterface::class)
 		))->run($output);
 
@@ -199,7 +199,7 @@ final class AdoptOrganisationlessRowsTest extends TestCase {
 		$output->expects($this->once())->method('warning')->with('Could not list the object tables: no db');
 		$output->expects($this->never())->method('info');
 
-		(new AdoptOrganisationlessRows(selection: $selection, adoption: $adoption, logger: $this->createMock(LoggerInterface::class)))->run($output);
+		(new AdoptOrganisationlessRows(pair: new OrganisationlessRowTargets(selection: $selection, adoption: $adoption), logger: $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testAnUnlistableSelectionWarnsOnceAndStops()
 
 	/**
@@ -218,6 +218,6 @@ final class AdoptOrganisationlessRowsTest extends TestCase {
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->never())->method('info');
 
-		(new AdoptOrganisationlessRows(selection: $selection, adoption: $adoption, logger: $this->createMock(LoggerInterface::class)))->run($output);
+		(new AdoptOrganisationlessRows(pair: new OrganisationlessRowTargets(selection: $selection, adoption: $adoption), logger: $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testNoOrganisationlessRowsSaysNothing()
 }//end class

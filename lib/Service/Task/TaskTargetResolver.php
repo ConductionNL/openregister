@@ -75,15 +75,11 @@ class TaskTargetResolver {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function resolve(string $caller, array $data): array {
-		$named = trim((string)($data['assignee'] ?? ''));
-		$assignee = $caller;
-		$assignment = null;
+		$named      = trim((string)($data['assignee'] ?? ''));
+		$assignment = $this->assignment(caller: $caller, named: $named);
+		$assignee   = $caller;
 		if ($named !== '') {
 			$assignee = $named;
-			$assignment = new ObjectTaskAssignment(
-				assignee: $this->party(uid: $named, caller: $caller),
-				organizer: $this->party(uid: $caller, caller: $caller)
-			);
 		}
 
 		$requested = trim((string)($data['calendarId'] ?? ''));
@@ -93,6 +89,27 @@ class TaskTargetResolver {
 
 		return ['calendarId' => $this->defaultList(caller: $caller, assignee: $assignee), 'assignment' => $assignment];
 	}//end resolve()
+
+	/**
+	 * The assignment for a named assignee, organised by the caller; null when no assignee is named.
+	 *
+	 * @param string $caller The signed-in user.
+	 * @param string $named  The named assignee's uid, trimmed; empty when none.
+	 *
+	 * @return ObjectTaskAssignment|null The assignment.
+	 *
+	 * @throws InvalidArgumentException When the assignee is not a known user.
+	 */
+	private function assignment(string $caller, string $named): ?ObjectTaskAssignment {
+		if ($named === '') {
+			return null;
+		}
+
+		return new ObjectTaskAssignment(
+			assignee: $this->party(uid: $named, caller: $caller),
+			organizer: $this->party(uid: $caller, caller: $caller)
+		);
+	}//end assignment()
 
 	/**
 	 * The requested list's id, when the caller may write it for this assignee.

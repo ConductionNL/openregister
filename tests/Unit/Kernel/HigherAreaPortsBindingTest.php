@@ -50,7 +50,7 @@ final class HigherAreaPortsBindingTest extends TestCase {
 	}
 
 	public function testTheFinalStatePortResolvesToTheLifecycleResolver(): void {
-		$this->assertSame(LifecycleFinalStateResolver::class, FlowWiring::BINDINGS[LifecycleFinalStatesInterface::class] ?? null);
+		$this->assertSame(LifecycleFinalStateResolver::class, FlowWiring::bindings()[LifecycleFinalStatesInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(LifecycleFinalStateResolver::class, LifecycleFinalStatesInterface::class));
 	}
 

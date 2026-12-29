@@ -34,20 +34,26 @@ use Psr\Log\LoggerInterface;
 final readonly class ImportPreviewStore {
 
 	/**
+	 * The file reader. It holds no state, so the store builds it itself.
+	 *
+	 * @var SourceRowReader
+	 */
+	public SourceRowReader $reader;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ImportPreviewMapperInterface $previewMapper Preview persistence.
-	 * @param ImportPreviewRowMapperInterface $rowMapper Per-row decision persistence.
-	 * @param SourceRowReader $reader The file reader.
-	 * @param LoggerInterface $logger Logger.
-	 * @param ImportJobTracker|null $tracker The bulk job a running phase reports its progress to.
+	 * @param ImportPreviewMapperInterface    $previewMapper Preview persistence.
+	 * @param ImportPreviewRowMapperInterface $rowMapper     Per-row decision persistence.
+	 * @param LoggerInterface                 $logger        Logger.
+	 * @param ImportJobTracker|null           $tracker       The bulk job a running phase reports its progress to.
 	 */
 	public function __construct(
 		public ImportPreviewMapperInterface $previewMapper,
 		public ImportPreviewRowMapperInterface $rowMapper,
-		public SourceRowReader $reader,
 		public LoggerInterface $logger,
 		public ?ImportJobTracker $tracker=null,
 	) {
+		$this->reader = new SourceRowReader();
 	}//end __construct()
 }//end class

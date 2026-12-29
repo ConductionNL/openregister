@@ -1,19 +1,21 @@
 <?php
 
 /**
- * JsonLdPageTest
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\JsonLd
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * A JSON-LD page: its target and the related document IRIs.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @link https://conduction.nl
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Service\JsonLd
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
  */
 
 declare(strict_types=1);
@@ -28,41 +30,58 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdTarget;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A page bundles its target with the related document IRIs, and neither can change afterwards.
- *
- * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+ * A page keeps the target it renders and the document IRI of each related object.
  */
-class JsonLdPageTest extends TestCase {
+final class JsonLdPageTest extends TestCase {
 
 	/**
-	 * The page hands back the very target and the IRIs, keyed by UUID, that it was built with.
+	 * A target over a register and schema with the given ids.
+	 *
+	 * @param int $registerId The register's id.
+	 * @param int $schemaId   The schema's id.
+	 *
+	 * @return JsonLdTarget The target.
+	 */
+	private function target(int $registerId, int $schemaId): JsonLdTarget {
+		$register = new Register();
+		$register->setId($registerId);
+		$schema = new Schema();
+		$schema->setId($schemaId);
+
+		return new JsonLdTarget(register: $register, schema: $schema);
+	}//end target()
+
+	/**
+	 * The page carries the same target, and the IRIs keyed by uuid in their order.
 	 *
 	 * @return void
 	 */
-	public function testThePageKeepsItsTargetAndRelatedIris(): void {
-		$target = new JsonLdTarget(register: new Register(), schema: new Schema());
+	public function testKeepsItsTargetAndTheRelatedIrisByUuid(): void {
+		$target = $this->target(registerId: 3, schemaId: 7);
 		$iris   = [
-			'7f1c0a52-0d5c-4c0e-9d1b-2f6a1b3c4d5e' => 'https://example.org/api/objects/r/s/7f1c0a52-0d5c-4c0e-9d1b-2f6a1b3c4d5e',
-			'0b9e8d7c-6a5b-4c3d-2e1f-0a9b8c7d6e5f' => 'https://example.org/api/objects/r/s/0b9e8d7c-6a5b-4c3d-2e1f-0a9b8c7d6e5f',
+			'uuid-b' => 'https://example.org/register/b',
+			'uuid-a' => 'https://example.org/register/a',
 		];
 
 		$page = new JsonLdPage(target: $target, relatedIris: $iris);
 
-		$this->assertSame($target, $page->target);
-		$this->assertSame($target->register, $page->target->register);
-		$this->assertSame($iris, $page->relatedIris);
-	}//end testThePageKeepsItsTargetAndRelatedIris()
+		$this->assertSame(expected: $target, actual: $page->target);
+		$this->assertSame(expected: 3, actual: $page->target->register->getId());
+		$this->assertSame(expected: 7, actual: $page->target->schema->getId());
+		$this->assertSame(expected: $iris, actual: $page->relatedIris);
+		$this->assertSame(expected: ['uuid-b', 'uuid-a'], actual: array_keys($page->relatedIris));
+	}//end testKeepsItsTargetAndTheRelatedIrisByUuid()
 
 	/**
-	 * A page without relations carries an empty IRI map.
+	 * A page whose objects name no relations has no related IRIs.
 	 *
 	 * @return void
 	 */
-	public function testAPageWithoutRelationsHasNoIris(): void {
-		$page = new JsonLdPage(target: new JsonLdTarget(register: new Register(), schema: new Schema()), relatedIris: []);
+	public function testAPageWithoutRelationsHasNoRelatedIris(): void {
+		$page = new JsonLdPage(target: $this->target(registerId: 1, schemaId: 2), relatedIris: []);
 
-		$this->assertSame([], $page->relatedIris);
-	}//end testAPageWithoutRelationsHasNoIris()
+		$this->assertSame(expected: [], actual: $page->relatedIris);
+	}//end testAPageWithoutRelationsHasNoRelatedIris()
 
 	/**
 	 * The related IRIs cannot be swapped once the page is built, so every node of a page renders the same relations.
@@ -70,7 +89,7 @@ class JsonLdPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRelatedIrisCannotChangeAfterwards(): void {
-		$page = new JsonLdPage(target: new JsonLdTarget(register: new Register(), schema: new Schema()), relatedIris: ['a' => 'https://example.org/a']);
+		$page = new JsonLdPage(target: $this->target(registerId: 1, schemaId: 2), relatedIris: ['a' => 'https://example.org/a']);
 
 		$this->expectException(Error::class);
 		$page->relatedIris = [];
@@ -82,9 +101,9 @@ class JsonLdPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTargetCannotChangeAfterwards(): void {
-		$page = new JsonLdPage(target: new JsonLdTarget(register: new Register(), schema: new Schema()), relatedIris: []);
+		$page = new JsonLdPage(target: $this->target(registerId: 1, schemaId: 2), relatedIris: []);
 
 		$this->expectException(Error::class);
-		$page->target = new JsonLdTarget(register: new Register(), schema: new Schema());
+		$page->target = $this->target(registerId: 4, schemaId: 5);
 	}//end testTheTargetCannotChangeAfterwards()
 }//end class

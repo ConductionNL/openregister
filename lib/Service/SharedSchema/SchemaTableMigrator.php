@@ -264,13 +264,25 @@ class SchemaTableMigrator {
 				array_keys($this->tables->buildTableColumnsFromSchema(schema: $transient))
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[SharedSchemaDedupe] Could not predict columns: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__],
-			);
-			return [];
+			return $this->noColumnPrediction(failure: $e);
 		}
 	}//end columnsForDefinition()
+
+	/**
+	 * Log that the column builder refused a definition, and predict no columns.
+	 *
+	 * @param Throwable $failure Why the builder refused.
+	 *
+	 * @return string[] An empty list.
+	 */
+	private function noColumnPrediction(Throwable $failure): array {
+		$this->logger->warning(
+			message: '[SharedSchemaDedupe] Could not predict columns: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__],
+		);
+
+		return [];
+	}//end noColumnPrediction()
 
 	/**
 	 * Count the rows in a bare magic table.

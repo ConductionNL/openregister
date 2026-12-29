@@ -46,4 +46,17 @@ final readonly class SurvivorshipTrustLookup {
 		public DateTimeImmutable $asOf,
 	) {
 	}//end __construct()
+
+	/**
+	 * The effective tier the trust configuration gives a tuple at this lookup's instant.
+	 *
+	 * @param TrustTuple $tuple The (entityType, attribute, sourceSystem) tuple to match.
+	 *
+	 * @return string|null The effective tier, or null when no row applies.
+	 *
+	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 */
+	public function tierOf(TrustTuple $tuple): ?string {
+		return $this->trustResolver->resolveTier(run: new TierResolutionRun(tuple: $tuple, asOf: $this->asOf), trustRows: $this->trustRows);
+	}//end tierOf()
 }//end class

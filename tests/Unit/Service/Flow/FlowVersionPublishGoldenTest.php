@@ -185,7 +185,7 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 
 		return new FlowVersionService(
 			new FlowVersionRows($versions, $this->flows, $db, $this->logger),
-			new FlowVersionGraphs(new FlowDefinitionPin($this->definitions, $this->createMock(LoggerInterface::class)), ($guard ?? $this->createMock(FlowLifecycleGuard::class)), $triggers, new FlowSemanticVersion())
+			new FlowVersionGraphs(new FlowDefinitionPin($this->definitions, $this->createMock(LoggerInterface::class)), ($guard ?? $this->createMock(FlowLifecycleGuard::class)), $triggers)
 		);
 	}
 

@@ -1,0 +1,46 @@
+{
+    "organisation_columns": {
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "default": "active",
+                "comment": "Tenant lifecycle status: provisioning, active, suspended, deprovisioning, archived"
+            }
+        ],
+        "environment": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "default": "production",
+                "comment": "OTAP environment: development, test, acceptance, production"
+            }
+        ],
+        "provisioned_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Timestamp when organisation was provisioned"
+            }
+        ],
+        "suspended_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Timestamp when organisation was suspended"
+            }
+        ],
+        "deprovisioned_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Timestamp when organisation deprovisioning started"
+            }
+        ]
+    }
+}

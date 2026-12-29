@@ -868,7 +868,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return array{hasUpdate: bool, message: string} The verdict.
 	 */
-	private function versionVerdict(?string $localVersion, ?string $remoteVersion): array {
+	private function versionVerdict(string|null $localVersion, string|null $remoteVersion): array {
 		if ($localVersion === null) {
 			return ['hasUpdate' => false, 'message' => 'No local version information available'];
 		}
@@ -1267,7 +1267,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return array<int, int>
 	 */
-	private function mergeIds(?array $existing, array $entities): array {
+	private function mergeIds(array|null $existing, array $entities): array {
 		$ids = array_values($existing ?? []);
 		foreach ($entities as $entity) {
 			if (($entity instanceof Entity) === false) {

@@ -106,27 +106,7 @@ use OCP\AppFramework\Db\Entity;
  */
 class EntityRelation extends Entity implements JsonSerializable, EntityRelationInterface {
 
-	/**
-	 * Nobody decided yet.
-	 */
-	public const DECISION_UNDECIDED = 'undecided';
-
-	/**
-	 * The value is redacted.
-	 */
-	public const DECISION_REDACT = 'redact';
-
-	/**
-	 * The value is released.
-	 */
-	public const DECISION_RELEASE = 'release';
-
-	/**
-	 * Every redaction decision.
-	 *
-	 * @var list<string>
-	 */
-	public const DECISIONS = [self::DECISION_UNDECIDED, self::DECISION_REDACT, self::DECISION_RELEASE];
+	// The DECISION_* vocabulary is declared on EntityRelationInterface.
 
 
 	/**
@@ -397,7 +377,7 @@ class EntityRelation extends Entity implements JsonSerializable, EntityRelationI
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (EntityRelationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EntityRelationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

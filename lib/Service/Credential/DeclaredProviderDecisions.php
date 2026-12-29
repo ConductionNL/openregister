@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -85,25 +86,29 @@ class DeclaredProviderDecisions {
 	];
 
 	/**
+	 * Computes the digest a decision is pinned to; stateless, so this class builds its own.
+	 *
+	 * @var DeclarationValidator
+	 */
+	private readonly DeclarationValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DeclaredProviderLoader    $loader        The discovered declarations.
-	 * @param DeclaredProviderResolver  $resolver      The current admission state.
+	 * @param DeclaredProviderResolver  $resolver      The current admission state and the declaration behind it.
 	 * @param DeclaredProviderApprovals $approvals     The read side, forgotten after a write.
-	 * @param DeclarationValidator      $validator     Computes the digest the decision is pinned to.
 	 * @param ObjectOperationsInterface $objectService Writes the approval record.
 	 * @param LoggerInterface           $logger        Logs a failed write, secret-free.
 	 *
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
 	public function __construct(
-		private readonly DeclaredProviderLoader $loader,
 		private readonly DeclaredProviderResolver $resolver,
 		private readonly DeclaredProviderApprovals $approvals,
-		private readonly DeclarationValidator $validator,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->validator = new DeclarationValidator();
 	}//end __construct()
 
 	/**
@@ -154,11 +159,7 @@ class DeclaredProviderDecisions {
 	 * @throws DeclaredProviderDecisionRefused When there is nothing to decide on.
 	 */
 	private function decidable(string $identifier): array {
-		$declaration = null;
-		if ($this->resolver->isDeclaredIdentifier(identifier: $identifier) === true) {
-			$declaration = $this->loader->get(identifier: $identifier);
-		}
-
+		$declaration = $this->resolver->declarationOf(identifier: $identifier);
 		if ($declaration === null) {
 			throw new DeclaredProviderDecisionRefused(message: 'No enabled app declares this provider.', status: 404);
 		}
@@ -220,7 +221,7 @@ class DeclaredProviderDecisions {
 			$this->objectService->saveObject(
 				object: $record,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: DeclaredProviderApprovals::SCHEMA)
+					target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: DeclaredProviderApprovals::SCHEMA)
 				)
 			);
 		} catch (Throwable $e) {

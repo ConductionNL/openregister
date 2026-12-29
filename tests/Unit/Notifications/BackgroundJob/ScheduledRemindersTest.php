@@ -122,10 +122,10 @@ class ScheduledRemindersTest extends TestCase {
 		$chase  = $plain + ['reminder' => self::REMINDER];
 		$send   = ['notificationName' => 'chase', 'reminderSequence' => 1];
 
-		$this->assertTrue($allows->invoke(null, $chase, 'chase', $send));
-		$this->assertFalse($allows->invoke(null, $plain, 'other', $send));
-		$this->assertFalse($allows->invoke(null, $chase, 'chase', ['notificationName' => 'other']));
-		$this->assertTrue($allows->invoke(null, $plain, 'other', ['notificationName' => 'other']));
+		$this->assertTrue($allows->invoke(null, ['name' => 'chase', 'spec' => $chase], $send));
+		$this->assertFalse($allows->invoke(null, ['name' => 'other', 'spec' => $plain], $send));
+		$this->assertFalse($allows->invoke(null, ['name' => 'chase', 'spec' => $chase], ['notificationName' => 'other']));
+		$this->assertTrue($allows->invoke(null, ['name' => 'other', 'spec' => $plain], ['notificationName' => 'other']));
 	}//end testOnlyTheNamedRuleFiresFromAReminderDispatch()
 
 	public function testAFailedSendIsLoggedNotRecordedNotCounted(): void {

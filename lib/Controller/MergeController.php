@@ -95,40 +95,71 @@ class MergeController extends Controller {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
 	 */
 	public function execute(): JSONResponse {
-		$from = (string)$this->request->getParam('from', '');
-		$into = (string)$this->request->getParam('into', '');
-		$reason = (string)$this->request->getParam('reason', '');
-
-		$mergedBy = ((string)($this->services->userSession->getUser()?->getUID() ?? ''));
-
-		// Absent, the merge behaves exactly as it did before this change: the
-		// resolver's proposal applies and no payload property is rewritten.
-		$decisions = $this->request->getParam('decisions');
-		if (is_array($decisions) === false) {
-			$decisions = null;
-		}
-
+		$decisions = $this->decisionsParam();
 		try {
 			$result = $this->services->mergeService->merge(
-				instruction: new MergeInstruction(from: $from, into: $into, reason: $reason, mergedBy: $mergedBy),
+				instruction: $this->instruction(),
 				decisions: $decisions
 			);
 		} catch (MergeDecisionException $e) {
-			// 422, not 404 and not 403: the objects exist and the caller may
-			// merge them, but the map they approved does not describe the merge
-			// they were shown. Naming the properties is the whole value of the
-			// refusal; "invalid decision map" would leave a reviewer guessing
-			// which of twenty fields they missed.
-			return new JSONResponse(
-				['error' => $e->getMessage(), 'properties' => $e->getProperties()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return self::decisionRefused(error: $e);
 		} catch (MergeNotFullyReadableException | NotAuthorizedException | RuntimeException $e) {
 			return $this->refused(error: $e);
 		}
 
 		return new JSONResponse($result);
 	}//end execute()
+
+	/**
+	 * The merge the request asks for: from which object into which, why, and by whom.
+	 *
+	 * @return MergeInstruction
+	 */
+	private function instruction(): MergeInstruction {
+		return new MergeInstruction(
+			from: (string)$this->request->getParam('from', ''),
+			into: (string)$this->request->getParam('into', ''),
+			reason: (string)$this->request->getParam('reason', ''),
+			mergedBy: ((string)($this->services->userSession->getUser()?->getUID() ?? ''))
+		);
+	}//end instruction()
+
+	/**
+	 * The caller's per-property decisions, or null when the request carries none.
+	 *
+	 * Absent, the merge behaves exactly as it did before decisions existed: the
+	 * resolver's proposal applies and no payload property is rewritten.
+	 *
+	 * @return array|null
+	 */
+	private function decisionsParam(): ?array {
+		$decisions = $this->request->getParam('decisions');
+		if (is_array($decisions) === false) {
+			return null;
+		}
+
+		return $decisions;
+	}//end decisionsParam()
+
+	/**
+	 * The 422 answer for a decision map that does not describe the merge.
+	 *
+	 * 422, not 404 and not 403: the objects exist and the caller may merge
+	 * them, but the map they approved does not describe the merge they were
+	 * shown. Naming the properties is the whole value of the refusal; "invalid
+	 * decision map" would leave a reviewer guessing which of twenty fields they
+	 * missed.
+	 *
+	 * @param MergeDecisionException $error The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function decisionRefused(MergeDecisionException $error): JSONResponse {
+		return new JSONResponse(
+			['error' => $error->getMessage(), 'properties' => $error->getProperties()],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end decisionRefused()
 
 	/**
 	 * Reverse a merge within its reversal window, restoring both objects
