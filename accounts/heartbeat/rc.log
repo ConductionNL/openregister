@@ -1968,4 +1968,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:56:49Z rc-7 end ConductionNL/portaliq#5264 stack rebuilt and seeded, render still open (claim kept); stackiq#3284 phpmd and gate 122 fixed on feature/refactoring
 - 2026-12-29T07:56:49Z rc-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/stackiq#3284,ConductionNL/portaliq#5264
+2026-12-29T08:09:09Z rc-1 end ConductionNL/stackiq#3284 readHeaders gate-122 fix in #3592; portaliq#5084 slices #5809 #5812; buildiq#2764 approved
+- 2026-12-29T08:09:09Z rc-1 run-end 47m reason:other: auto mode refused the pipelinq#5691 review post (unclaimed); then story-done-next-taken stories:ConductionNL/stackiq#3284,ConductionNL/portaliq#5084
 2026-12-29T08:10:23Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
