@@ -2837,7 +2837,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistSave(ObjectSaveRun $run): ObjectEntity
     {
-        $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid] + $run->options);
+        $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid, 'stored' => $run->stored] + $run->options);
         $this->cacheInvalidator()->afterSave(
             saved: new SavedObjectScope(
                 object: $savedObject,
@@ -3100,7 +3100,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Hand the prepared object to the SaveObject handler.
      *
      * @param array $object  The prepared object data.
-     * @param array $options The save options with the uuid and the folder id.
+     * @param array $options The save options with the uuid, the folder id and the row the permission check found.
      *
      * @return ObjectEntity The saved object.
      *
@@ -3119,7 +3119,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 policy: self::savePolicyOf(options: $options),
                 actor: self::saveActorOf(options: $options)
             ),
-            guards: new ObjectSaveGuards(rbac: $options['_rbac'], multitenancy: $options['_multitenancy'])
+            guards: new ObjectSaveGuards(
+                rbac: $options['_rbac'],
+                multitenancy: $options['_multitenancy'],
+                stored: ($options['stored'] ?? null)
+            )
         );
     }//end persistObject()
 

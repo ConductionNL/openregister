@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 
@@ -87,4 +88,11 @@ final class ObjectSaveCall {
 	 * @var ObjectSaveFlags|null
 	 */
 	public ?ObjectSaveFlags $flags = null;
+
+	/**
+	 * The stored row the caller already found for the uuid, if any (openregister#21028).
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $stored = null;
 }//end class

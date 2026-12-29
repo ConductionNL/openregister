@@ -2156,6 +2156,7 @@ class SaveObject implements SaveObjectInterface {
 		$call->flags->rbac = $guards->rbac;
 		$call->flags->multitenancy = $guards->multitenancy;
 		$call->flags->persist = $guards->persist;
+		$call->stored = $guards->stored;
 		$call->flags->silent = $options->policy->silent;
 		$call->flags->currentUser = $options->actor->currentUser;
 		$call->flags->failIfExists = $options->policy->failIfExists;
@@ -3377,6 +3378,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function findStoredObject(ObjectSaveCall $call): ObjectEntity {
+		$known = self::knownStoredObject(call: $call);
+		if ($known !== null) {
+			return $known;
+		}
+
 		// Always disable RBAC and multitenancy for internal object lookup
 		// to avoid permission errors when validating existing objects.
 		return $this->objectEntityMapper->find(
@@ -3388,6 +3394,45 @@ class SaveObject implements SaveObjectInterface {
 			_multitenancy: false
 		);
 	}//end findStoredObject()
+
+	/**
+	 * A copy of the row the caller already found, when it is the row this save's lookup would find.
+	 *
+	 * The caller (ObjectService) found the row once to judge the write. That row is
+	 * reused only when it is the live row of this uuid in this register and schema;
+	 * otherwise the save looks it up itself. A copy is handed out because an update
+	 * changes the row in place (openregister#21028).
+	 *
+	 * @param ObjectSaveCall $call The save call: the uuid, register, schema and the caller's row.
+	 *
+	 * @return ObjectEntity|null A copy of the caller's row, or null to look it up.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function knownStoredObject(ObjectSaveCall $call): ?ObjectEntity {
+		$stored = $call->stored;
+		if ($stored === null || $call->uuid === null) {
+			return null;
+		}
+
+		if (strcasecmp((string) $stored->getUuid(), $call->uuid) !== 0) {
+			return null;
+		}
+
+		if ($call->register !== null && (string) $stored->getRegister() !== (string) $call->register->getId()) {
+			return null;
+		}
+
+		if ($call->schema !== null && (string) $stored->getSchema() !== (string) $call->schema->getId()) {
+			return null;
+		}
+
+		if (empty($stored->getDeleted()) === false) {
+			return null;
+		}
+
+		return clone $stored;
+	}//end knownStoredObject()
 
 	/**
 	 * Refuse a write to an object another user or run holds the lock on.
