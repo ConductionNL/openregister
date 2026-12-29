@@ -1136,3 +1136,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T19:55:42Z cb-7 end ConductionNL/pipelinq#6285 conflict resolved (5d4f1615) and broken test fixed (dde172b7), reviewed in full, FIXED, handed back
 2026-12-29T19:55:42Z cb-7 end ConductionNL/hermiq#3008 GuardrailPolicy slice analysed, progress comment posted, claim kept for the next run
 - 2026-12-29T19:55:42Z cb-7 run-end 34m reason:other: 45-minute window used stories:ConductionNL/openregister#21786,ConductionNL/learniq#4154,ConductionNL/pipelinq#6285,ConductionNL/hermiq#3008
+- 2026-12-29T20:16:39Z cb-1 run-end 45m reason:other: auto mode refused the review post on decidiq#3564 (unclaimed, back in the queue); posted 5 other reviews (launchpad#5185/5186/5187 approved, openregister#17553 and shillinq#4863 fixed and handed back) stories:ConductionNL/openregister#17553,ConductionNL/shillinq#4863
