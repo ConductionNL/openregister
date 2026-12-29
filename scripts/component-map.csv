@@ -5938,6 +5938,7 @@ Db/QualityAuditMapperInterface.php,,Db,,,,,Compliance
 Db/QualityAuditRunMapper.php,,Db,,,,,Compliance
 Db/QualityAuditRunMapperInterface.php,,Db,,,,,Compliance
 Service/Quality/QualityAuditService.php,,Service,,,,,Compliance
+Service/Quality/QualityAuditServiceInterface.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditStores.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditRefusedException.php,,Service,,,,,Compliance
 Controller/QualityAuditController.php,,Controller,,,,,Compliance
