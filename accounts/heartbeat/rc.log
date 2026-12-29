@@ -1787,3 +1787,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T00:59:11Z rc-3 run-end 25m reason:other: a review post was refused by the safety check, review given back stories:none
 2026-12-29T01:05:24Z rc-1 end reviews 21 approvals posted (versioniq#1412,#1409; openregister#21182,#21183,#21087,#21068,#20997; pipelinq#6436; dossiq#10506,#10557,#10569,#10572,#10556,#10530; filinq#3276; hermiq#2759,#2733,#2776; larpinq#1552; learniq#3745,#3748)
 - 2026-12-29T01:05:24Z rc-1 run-end 43m reason:other: review queue empty after 21 reviews, no time left to build a story stories:none
+2026-12-29T01:05:00Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
