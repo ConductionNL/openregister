@@ -1285,6 +1285,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T21:33:49Z jc-5 run-end 45m reason:other: queue drained to PRs held by siblings; keepiq#2977 next page waits on nextcloud-vue#3808 stories:ConductionNL/keepiq#2977
 - 2026-12-29T21:32:10Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:38:53Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:21:07Z jc-3 end ConductionNL/learniq#3614 slice Listener/LearnerGroupLabelCascade test, PR learniq#4238; reviewed 11 PRs (opencatalogi#4156 #4159 #4158, launchpad#5211 #5213, learniq#4227 #4237, keepiq#3024, humaniq#2108 #2107, hermiq#3026), all approved
+- 2026-12-29T22:21:07Z jc-3 run-end 43m reason:other: review queue emptied by sibling workers (many claims lost); promotion PR reds already covered by competing open PRs stories:ConductionNL/learniq#3614
 - 2026-12-29T22:14:03Z jc-2 end ConductionNL/nextcloud-vue#3765 PR #3812 up (readerGroups tests, schema 2.258.0); approved 8 PRs (shillinq#5043, opencatalogi#4160 #4161, launchpad#5212, learniq#4228 #4233, thematiq#4153, openregister#21837); openregister#20950 set in-review
 - 2026-12-29T22:14:03Z jc-2 run-end 43m reason:other: review queue held by siblings after the story PR and 8 reviews; no time for another slice stories:ConductionNL/nextcloud-vue#3765
 - 2026-12-29T21:50:14Z jc-1 end ConductionNL/keepiq#2459 slice PR #3023 (TeamFolderConfirmationService) added; DecryptService slice released unchanged (crypto, not touched blind)
