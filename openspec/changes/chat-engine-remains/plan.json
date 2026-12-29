@@ -1,0 +1,14 @@
+{
+  "change": "chat-engine-remains",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17233,
+  "feature_branch": "feature/17233/chat-engine-remains",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "Check hermiq's MigrateAgentData and who still calls the five controllers (src/, other apps)", "status": "done"},
+    {"id": 2, "title": "Remove controllers, routes, entities, mappers; add the drop-table migration", "status": "pending"},
+    {"id": 3, "title": "Update the route snapshot and tests", "status": "pending"}
+  ]
+}
