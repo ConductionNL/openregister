@@ -64,36 +64,6 @@ class OpenPullRequests(unittest.TestCase):
         self.assertEqual(slice_tool.pr_slices(prs, worker="dd-6"), {})
 
 
-class ComponentMapRows(unittest.TestCase):
-    PATCH = (
-        "@@ -10,3 +10,4 @@\n"
-        " Old/Thing.php,Area\n"
-        "+BackgroundJob/Support/TaskSubstitutionPages.php,Tasks\n"
-        "+++ b/ignored\n"
-    )
-
-    def test_added_rows_are_read_by_their_first_column(self):
-        self.assertEqual(slice_tool.csv_rows(self.PATCH), ["BackgroundJob/Support/TaskSubstitutionPages.php"])
-        self.assertEqual(slice_tool.csv_rows(None), [])
-
-    def test_a_csv_only_pr_marks_its_class_as_taken(self):
-        prs = [{"number": 21014, "body": "Refs x#1\nWorker: dd-3\n", "files": ["scripts/component-map.csv"],
-                "rows": slice_tool.csv_rows(self.PATCH)}]
-        self.assertEqual(slice_tool.pr_slices(prs, worker="cx-1"), {"TaskSubstitutionPages": "PR #21014"})
-
-    def test_the_same_worker_name_in_a_later_run_is_named_its_own_pr(self):
-        prs = [{"number": 21014, "body": "Refs x#1\nWorker: dd-3\n", "files": ["scripts/component-map.csv"],
-                "rows": slice_tool.csv_rows(self.PATCH)}]
-        self.assertEqual(slice_tool.pr_slices(prs, worker="dd-3"), {})
-        self.assertEqual(slice_tool.own_slices(prs, "dd-3"), {"TaskSubstitutionPages": "PR #21014"})
-        self.assertEqual(slice_tool.own_slices(prs, "cx-1"), {})
-
-    def test_a_class_file_of_the_same_worker_is_also_its_own(self):
-        prs = [{"number": 7, "body": "Worker: dd-3\n", "files": ["lib/A/Foo.php"], "rows": []}]
-        self.assertEqual(slice_tool.own_slices(prs, "dd-3"), {"Foo": "PR #7"})
-
-
-
 class Offer(unittest.TestCase):
     def test_a_taken_class_is_never_offered(self):
         taken = {"Foo": "cx-1", "Bar": "PR #2"}

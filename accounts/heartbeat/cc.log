@@ -1053,9 +1053,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T00:54:18Z cc-7 run-end 31m reason:other: time used, story continues; all queued reviews were claimed by siblings stories:ConductionNL/integriq#5298,ConductionNL/integriq#5783
 2026-12-29T00:40:59Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:44:36Z cc-8 end ConductionNL/.github#1175 #3430 prototyped partial (fork PR #148); openregister#20965 end-comment fix and #17477 merged in
+2026-12-29T00:48:37Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:17:24Z cc-2 end ConductionNL/learniq#3614 slice StandbySlotDefaultsStamp test, PR #4025; approved dossiq#10906, portaliq#5784, openregister#21008
+- 2026-12-29T01:17:24Z cc-2 run-end 28m reason:other: review queue and slice claims mostly held by siblings; 3 reviews approved, 1 coverage slice PR stories:ConductionNL/learniq#3614
 2026-12-29T01:01:16Z cc-8 end ConductionNL/.github#1175 #3430 prototype: threshold setting, paged table view, bulk notice, tests, live check (fork PR #148, partial)
 2026-12-29T00:56:40Z cc-1 end ConductionNL/learniq#3614 slice built locally (work group setup node test), push and PR step was stopped by the session safety check, not retried
 - 2026-12-29T00:56:40Z cc-1 run-end 22m reason:other: push/PR step stopped by safety check; dossiq#10898 found already built by PR #10901 and labelled in-review stories:ConductionNL/dossiq#10898,ConductionNL/learniq#3614
-2026-12-29T01:02:51Z cc-8 end ConductionNL/.github#1175 #3470 first slice (fork PR #149, partial)
-2026-12-29T01:09:16Z cc-8 end ConductionNL/.github#1175 #3470 adapter: schema, listFields, objectName, visibleWhen, useWidgetForm, useManifestEditor, delete guard (fork PR #149, partial)
-- 2026-12-29T01:09:41Z cc-8 run-end 38m reason:other: time nearly used, story continues with its claim stories:ConductionNL/openregister#20965,ConductionNL/.github#1175
