@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(BreakerStore::class)]
 #[CoversClass(BreakerReporting::class)]
 #[CoversClass(CircuitBreaker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
 final class BreakerStoreTest extends TestCase {
 
 	/**
