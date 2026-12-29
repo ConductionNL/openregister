@@ -46,6 +46,7 @@ interface TransitionEngineInterface extends LifecycleTransitionInterface, Lifecy
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function transition(string $objectId, string $action, array $data = [], ?IUser $actor = null): ObjectEntity;
 
 	/**

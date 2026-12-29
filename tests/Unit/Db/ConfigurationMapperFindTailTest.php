@@ -34,7 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ConfigurationMapper::class)]
-#[UsesClass(TenancyServices::class)]
+#[UsesClass(MapperTenancy::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]

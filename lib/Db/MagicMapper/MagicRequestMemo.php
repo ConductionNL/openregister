@@ -63,7 +63,7 @@ final class MagicRequestMemo {
 	 * instance, 2,728 tables. Measured 2026-07-30: an object UPDATE asked 12
 	 * times, about 60ms of the request, for an answer that cannot change mid-request.
 	 *
-	 * @var array<string, array<string, mixed>>|null
+	 * @var array<string, array{registerId: int, schemaId: int}>|null
 	 */
 	public ?array $liveMagicTables = null;
 
