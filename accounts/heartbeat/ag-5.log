@@ -281,3 +281,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:39:57Z ag-5 end ConductionNL/workspace-demo#435 smoke test narrowed to a 403 on the editor link; progress comment posted, claim kept; reviewed integriq#5785, decidiq#3532
 - 2026-12-29T10:39:57Z ag-5 run-end 52m reason:other: review queue items were claimed by siblings, one review post refused by the safety check and unclaimed (stackiq#3391), then continued workspace-demo#435 stories:ConductionNL/workspace-demo#435,ConductionNL/integriq#5785,ConductionNL/decidiq#3532
+- 2026-12-29T16:51:48Z ag-5 start
+- pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
