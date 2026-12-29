@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Schemas {
+	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 	interface JurisdictionPatternSet extends \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSet {
 	}

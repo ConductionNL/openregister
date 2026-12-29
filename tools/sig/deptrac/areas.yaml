@@ -4072,8 +4072,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/SemanticRoleHandler[.]php$'
         - type: directory
-          value: 'lib/Service/Schemas/SemanticRoleHandlerInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Schemas/UniqueConflict[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/UniqueConstraintEvaluator[.]php$'
@@ -7084,9 +7082,9 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolDescriptors[.]php$'
         - type: directory
-          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
-        - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolInvoker[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolVerbs[.]php$'
         - type: directory
