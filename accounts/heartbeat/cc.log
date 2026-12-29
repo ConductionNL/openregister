@@ -1234,3 +1234,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T09:16:13Z cc-1 run-end 39m reason:other: every queued PR was claimed by a sibling and the free coverage slices were value holders, so no further item fit stories:ConductionNL/stackiq#3403,ConductionNL/pipelinq#5824(released)
 2026-12-29T09:14:08Z cc-3 end ConductionNL/learniq#3614 slice ConflictScan test PR #4080
 - 2026-12-29T09:14:08Z cc-3 run-end 33m reason:other: review claims all lost to siblings; hermiq#2911 approved, learniq slice PR #4080 stories:ConductionNL/learniq#3614
+2026-12-29T09:17:21Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T09:33:51Z cc-6 end ConductionNL/learniq#3614 slices: PR 4089 (enrolment deadline test), PR 4090 (LTI placement fields test); PRs 4087 and 4088 closed as redundant; buildiq#2842 closed after valid change request
+- 2026-12-29T09:33:51Z cc-6 run-end 17m reason:other: every review claim lost to siblings; two coverage PRs opened, ended early on my own judgement stories:ConductionNL/learniq#3614
