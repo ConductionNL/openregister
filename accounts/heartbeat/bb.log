@@ -1688,3 +1688,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T07:21:03Z bb-2 end ConductionNL/larpinq#1453 PR larpinq#1651 links 19 game-mechanics scenarios
 - 2026-12-29T07:21:03Z bb-2 run-end 33m reason:other: review queue empty for me, portaliq/pipelinq stories held by siblings or built, one coverage slice done stories:ConductionNL/larpinq#1453
 2026-12-29T07:25:16Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:32:37Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
