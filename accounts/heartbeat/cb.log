@@ -1043,3 +1043,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T16:12:57Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:17:37Z cb-3 end ConductionNL/buildiq#2874 PR opened
 2026-12-29T16:18:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:52:33Z cb-7 end ConductionNL/workspace-demo#437 vng start page fix c46d869 (launchpad pinned, vng-boards seed loaded), Image run 52568337782 in progress, PR next run; reviews: openregister#21687 APPROVE, hermiq#3012 APPROVE, stackiq#3624 APPROVE, openregister#21684 APPROVE, stackiq#3629 APPROVE, openregister#20615 CHANGES (superseded), versioniq#1368 CHANGES (superseded)
+- 2026-12-29T16:52:33Z cb-7 run-end 33m reason:other: 45 minutes used; story waits on its Image run stories:ConductionNL/workspace-demo#437
