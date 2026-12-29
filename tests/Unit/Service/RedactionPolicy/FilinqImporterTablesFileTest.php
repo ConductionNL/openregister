@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The fixed tables FilinqPolicyImporter reads from filinq-importer-tables.json.
+ * The fixed tables FilinqRuleMapper reads from filinq-importer-tables.json.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
-use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
+use OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -33,11 +33,11 @@ use ReflectionMethod;
  * Each list reads its own filinq fields, anything but `always` reads the consent fields, and the
  * match types are the four the engine knows.
  *
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter
+ * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper
  */
 class FilinqImporterTablesFileTest extends TestCase {
 	private static function call(string $method, mixed ...$args): array {
-		return (new ReflectionMethod(FilinqPolicyImporter::class, $method))->invoke(null, ...$args);
+		return (new ReflectionMethod(FilinqRuleMapper::class, $method))->invoke(null, ...$args);
 	}
 
 	public function testEachListReadsItsOwnFields(): void {

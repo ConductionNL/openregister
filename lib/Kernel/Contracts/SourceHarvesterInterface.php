@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ interface SourceHarvesterInterface {
 	 *
 	 * @throws SourceHarvestRefused When the source is missing or disabled, has no fetcher or mapping, or is already being harvested.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function harvest(string $sourceId, string $executionId): array;
 }//end interface

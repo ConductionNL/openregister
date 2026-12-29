@@ -65,6 +65,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\MagicMapper
  * @uses \OCA\OpenRegister\Reference\TeamResourceQuery
  * @uses \OCA\OpenRegister\Reference\TeamResourceSlice
+ * @uses \OCA\OpenRegister\Reference\TeamResourcePosition
+ * @uses \OCA\OpenRegister\Reference\TeamResourceFound
  * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
