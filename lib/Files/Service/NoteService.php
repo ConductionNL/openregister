@@ -649,6 +649,32 @@ class NoteService implements NoteServiceInterface {
 	}//end linkNote()
 
 	/**
+	 * Remove a note's source link: its source id, the link and the text it was synced to.
+	 *
+	 * The text, author and visibility stay. A note without a source link is returned as it is and
+	 * nothing is saved. For a migration that moves source ids to contracts; flows only.
+	 *
+	 * @param int $noteId The note.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	#[\Override]
+	public function unlinkNote(int $noteId): array {
+		$comment = $this->loadComment(noteId: $noteId);
+		$cleared = (new NoteExternalId())->clear(comment: $comment);
+		$cleared = ((new NoteSyncFields())->unlink(comment: $comment) || $cleared);
+		if ($cleared === true) {
+			$this->commentsManager->save($comment);
+		}
+
+		return $this->commentToArray(comment: $comment);
+	}//end unlinkNote()
+
+	/**
 	 * A note by id, or a 404 when there is none.
 	 *
 	 * @param int $noteId The note id.
