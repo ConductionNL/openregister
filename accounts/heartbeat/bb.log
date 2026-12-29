@@ -1756,6 +1756,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T10:47:33Z bb-5 run-end 45m reason:other: the 36m line above is superseded; review queue was empty, then two duplication slices on learniq#3615 (clone list shared with siblings, who held the rest), also measured humaniq#1914 and thematiq#3758 stories:ConductionNL/learniq#3615,ConductionNL/humaniq#1914,ConductionNL/thematiq#3758
 - 2026-12-29T10:50:33Z bb-4 end ConductionNL/integriq#5810 built in integriq#5833; reviews planninq#1963 APPROVE, dossiq#10949 FIXED (route names), openregister#21492 APPROVE, learniq#4091 APPROVE; buildiq#2834 closed (promotion merged)
 - 2026-12-29T10:50:33Z bb-4 run-end 48m reason:review-queue-claims-lost-to-siblings stories:ConductionNL/integriq#5810,ConductionNL/buildiq#2834
+2026-12-29T10:54:21Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:40:06Z bb-2 end ConductionNL/keepiq#2458 coverage slices: 8 PRs into feature/test-coverage (#2925 #2928 #2929 #2930 #2931 #2933 #2935 #2937 #2939), 2 reviews approved (openregister#21504, dossiq#10950), draft story keepiq#2938
+- 2026-12-29T11:40:06Z bb-2 run-end 46m reason:other: review claims lost to siblings or timed out on the state branch, coverage slices done stories:ConductionNL/keepiq#2458
 2026-12-29T10:56:58Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:26:26Z bb-3 end ConductionNL/keepiq#2458 coverage slices: keepiq#2923 #2924 #2926 #2927 (EmergencyDesignation, SecretVersionAccessGuard, ExpireHandoversJob, SecretDeleteCascade); shillinq#4284 released, waits on openregister#21469/#21482/#21507
 - 2026-12-29T11:26:26Z bb-3 run-end 25m reason:other: state branch pushes and claims hung (git fetch --deepen timeouts), stopped after four coverage slices stories:ConductionNL/keepiq#2458,ConductionNL/shillinq#4284
@@ -1767,3 +1771,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T11:32:53Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:34:11Z bb-1 end ConductionNL/keepiq#2458 three slice PRs (#2932, #2934, #2936); 5 reviews approved (thematiq#4086, shillinq#4985, buildiq#2852, openregister#21508, decidiq#3537)
 - 2026-12-29T11:34:11Z bb-1 run-end 50m reason:other: state-branch and GitHub calls were slow (many 100s timeouts); stories:ConductionNL/keepiq#2458
+- 2026-12-29T11:43:30Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:50:47Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:57:54Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
