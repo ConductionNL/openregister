@@ -59,6 +59,8 @@ class AuditArchiveJob extends TimedJob {
 	 * @param mixed $argument Unused.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 */
 	#[\Override]
 	protected function run($argument): void {
