@@ -1,0 +1,1 @@
+- 2026-12-29T15:14:37Z or-phpmd-size-2 (pool cb-6) WITHDRAWN openregister#16603 superseded: main carries TalkLink/TalkInviter (PR #20176, fc1b559d03) and phpmd reports 0 findings for main's TalkLinkService; the branch conflicts (dirty). Ruben enabled auto-merge on it, so it should be closed rather than merged.
