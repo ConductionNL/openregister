@@ -521,8 +521,23 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T19:56:58Z ag-5 end ConductionNL/decidiq#3564 reviewed, FIXED (e2e workflow spec) handed back; thematiq#4142/#4117 post refused by safety check, unclaimed
 - 2026-12-29T19:56:58Z ag-5 run-end 14m reason:other: auto mode refused the thematiq review post, claims released stories:ConductionNL/decidiq#3564
 2026-12-29T20:05:54Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:41:56Z ag-7 end reviews: dossiq#10949 APPROVE, portaliq#5606 FIXED (package.json conflict, e90f0e7d), learniq#4209 APPROVE, keepiq#3011 APPROVE, buildiq#2798 APPROVE, launchpad#5197 APPROVE; thematiq#4049 CHANGES post refused by auto mode (duplicate of 09510a34), unclaimed; planninq#1925 unclaimed (merged tree equals base: both tests already on feature/test-coverage)
+- 2026-12-29T20:41:56Z ag-7 run-end 36m reason:other: 45-minute run used on reviews stories:ConductionNL/dossiq#10692
 2026-12-29T20:11:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:22:26Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:00:09Z ag-1 end ConductionNL/portaliq#5083 coverage slices: 10 unit-test PRs (#5905-#5917) into feature/test-coverage; portaliq#5790 task 4 needs the docker demo stack, claim released; one review post refused by the safety check, review unclaimed
+- 2026-12-29T21:00:09Z ag-1 run-end 45m reason:other: budget of the run used on coverage slices after a refused review post stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5790
+2026-12-29T20:52:06Z ag-8 end ConductionNL/versioniq#1207 reviewed keepiq#3010 humaniq#2102 integriq#5654 learniq#4216 versioniq#1430 (APPROVE), learniq#4027 (CHANGES: duplicate of merged #4147); slice PR versioniq#1533
+- 2026-12-29T20:52:06Z ag-8 run-end 42m reason:other: 45-minute window used stories:ConductionNL/versioniq#1207
 2026-12-29T20:28:49Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:37:19Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:43:08Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:59:43Z ag-4 end ConductionNL/openregister#21643 PR 21803 opened
+2026-12-29T20:59:27Z ag-3 end ConductionNL/openregister#21643 progress comment with link-mode design; reviewed learniq#4216, stackiq#3642, humaniq#2105 (approved)
+2026-12-29T20:59:27Z ag-3 run-end 25m reason:other: every remaining queue PR was claimed by siblings, link-mode story needs a multi-layer build left to the next run stories:ConductionNL/openregister#21643
+2026-12-29T20:50:08Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:56:57Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:04:17Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:11:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

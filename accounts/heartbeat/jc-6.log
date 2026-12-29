@@ -1547,3 +1547,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T20:00:20Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:30:16Z jc-6 progress: reviews pipelinq#6547 portaliq#5898 learniq#4207 portaliq#5904 opencatalogi#4152 approved; portaliq#5614 buildiq#2786 conflicts fixed; 2 posts refused by safety check (shillinq#4775 thematiq#4117 unclaimed)
+2026-12-29T20:44:02Z jc-6 end review-queue approved pipelinq#6547 portaliq#5898 learniq#4207 portaliq#5904 opencatalogi#4152 portaliq#5905; fixed conflicts portaliq#5614 buildiq#2786; CHANGES planninq#1926 (duplicate of a test already on base)
+- 2026-12-29T20:44:02Z jc-6 run-end 42m reason:other: review queue worked until every remaining item was claimed by siblings or too large for the time left; two review posts refused by the safety check (shillinq#4775, thematiq#4117, unclaimed) stories:none-built
