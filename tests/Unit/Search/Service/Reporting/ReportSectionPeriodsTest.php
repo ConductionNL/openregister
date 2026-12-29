@@ -1,0 +1,69 @@
+<?php
+
+/**
+ * Unit tests for ReportSectionPeriods: the periods a section shows beside the requested one.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods
+ */
+class ReportSectionPeriodsTest extends TestCase {
+
+	private static function labels(array $periods): array {
+		return array_map(static fn (ReportPeriod $period): string => $period->from.'..'.$period->to, $periods);
+	}
+
+	public function testASectionWithoutYearsOrComparisonsShowsOnlyItsOwnPeriod(): void {
+		$periods = new ReportSectionPeriods();
+		$year = new ReportPeriod('2026-01-01', '2026-12-31');
+
+		$this->assertSame([], $periods->earlier([], $year));
+		$this->assertSame([], $periods->compared([], $year));
+		$this->assertSame([], $periods->earlier(['years' => '3'], $year), 'years must be an integer');
+	}
+
+	public function testAYearsSectionShowsTheYearsBeforeThePeriodOldestFirst(): void {
+		$earlier = (new ReportSectionPeriods())->earlier(['years' => 3], new ReportPeriod('2026-01-01', '2026-12-31'));
+
+		$this->assertSame(['2024-01-01..2024-12-31', '2025-01-01..2025-12-31'], self::labels($earlier));
+	}
+
+	public function testAComparingSectionShowsThePreviousPeriodThenThePreviousYear(): void {
+		$compared = (new ReportSectionPeriods())->compared(
+			['compareWithPreviousPeriod' => true, 'compareWithPreviousYear' => true],
+			new ReportPeriod('2026-04-01', '2026-06-30')
+		);
+
+		$this->assertSame(['2026-01-01..2026-03-31', '2025-04-01..2025-06-30'], self::labels($compared));
+	}
+
+	public function testOnlyTheComparisonsThatAreTrueAreShown(): void {
+		$quarter = new ReportPeriod('2026-04-01', '2026-06-30');
+
+		$compared = (new ReportSectionPeriods())->compared(['compareWithPreviousYear' => true, 'compareWithPreviousPeriod' => 'yes'], $quarter);
+
+		$this->assertSame(['2025-04-01..2025-06-30'], self::labels($compared));
+	}
+}
