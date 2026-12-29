@@ -198,3 +198,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T06:42:41Z rn-2 start
 - 2026-12-29T06:59:03Z rn-2 end ConductionNL/openregister#21383,#21186 ConductionNL/pipelinq#6025 approved; ConductionNL/portaliq#5733 changes requested (opencatalogi absent read as failed); stackiq#3563 claimed by a sibling; Actions billing block noted (hydra)
 - 2026-12-29T06:59:03Z rn-2 run-end 35m reason:other: review queue empty, CI blocked org-wide by Actions billing, coverage slices not started stories:ConductionNL/openregister#21383,ConductionNL/openregister#21186,ConductionNL/pipelinq#6025,ConductionNL/portaliq#5733
+2026-12-29T10:18:27Z rn-2 end ConductionNL/decidiq#3238 3 coverage slices (PRs 3532, 3533, 3534); 5 reviews approved (thematiq#4082, portaliq#5825, openregister#21473, integriq#5832, opencatalogi#4112)
+- 2026-12-29T10:18:27Z rn-2 run-end 40m reason:other: review claims mostly lost to faster workers, remaining queue items taken by siblings stories:ConductionNL/decidiq#3238

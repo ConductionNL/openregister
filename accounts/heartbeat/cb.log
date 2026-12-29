@@ -903,3 +903,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:08:06Z cb-8 run-end 42m reason:other: 45 minutes used stories:ConductionNL/integriq#5783,ConductionNL/openregister#21465,ConductionNL/openregister#21474
 2026-12-29T10:12:14Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:19:34Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:21:59Z cb-1 end reviews: portaliq#5826, openregister#21462, filinq#3417, openregister#21469, decidiq#3533, pipelinq#6471, openregister#21477, openregister#21474 approved; openregister#17546 unclaimed after the safety check refused my post
+- 2026-12-29T10:21:59Z cb-1 run-end 46m reason:other: review queue empty (remaining PRs claimed by siblings) stories:none

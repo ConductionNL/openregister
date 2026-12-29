@@ -2547,3 +2547,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T10:10:08Z dd-3 end ConductionNL/openregister#17037 slice SqliteCatalogueReader test, PR #21481; approved openregister#21456 #21447 #21444; #21482 unclaimed unreviewed (time; check that a section with metric sumexpr is run by the engine, and the red ratchet check)
 - 2026-12-29T10:10:08Z dd-3 run-end 43m reason:other: time used; three reviews approved, one coverage slice stories:ConductionNL/openregister#17037
 2026-12-29T10:14:09Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:19:04Z dd-5 end ConductionNL/openregister#21466 PR #21476 fixes format, psalm and phpmd on main after the refactoring promotion; schema-l10n left for the next run; reviewed #21477 #21474 #21473 (approve) #21475 (changes)
+- 2026-12-29T10:19:04Z dd-5 run-end 38m reason:other: about 7 minutes left after the review queue emptied; claim on #21466 kept with a progress comment stories:ConductionNL/openregister#21466
+- 2026-12-29T10:21:10Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
