@@ -101,12 +101,11 @@ class NoteTriggerContext {
 			return $uids;
 		}
 
-		$groups = $this->groups;
-		if ($groups === null) {
+		if ($this->groups === null) {
 			return [];
 		}
 
-		$isReader = static fn (string $uid): bool => self::isInAnyGroup(uid: $uid, audience: $audience, groups: $groups);
+		$isReader = fn (string $uid): bool => $this->isInAnyGroup(uid: $uid, audience: $audience);
 
 		return array_values(array_filter($uids, $isReader));
 	}//end withinAudience()
@@ -116,13 +115,12 @@ class NoteTriggerContext {
 	 *
 	 * @param string             $uid      The user id.
 	 * @param array<int, string> $audience The group ids.
-	 * @param IGroupManager      $groups   The group manager.
 	 *
-	 * @return bool
+	 * @return bool False as well when no group manager is available.
 	 */
-	private static function isInAnyGroup(string $uid, array $audience, IGroupManager $groups): bool {
+	private function isInAnyGroup(string $uid, array $audience): bool {
 		foreach ($audience as $group) {
-			if ($groups->isInGroup($uid, $group) === true) {
+			if ($this->groups?->isInGroup($uid, $group) === true) {
 				return true;
 			}
 		}

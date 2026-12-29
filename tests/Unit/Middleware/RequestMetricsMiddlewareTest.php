@@ -24,6 +24,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Middleware\RequestMetricsMiddleware;
+use OCA\OpenRegister\Middleware\Support\RequestMetricsRequest;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Tests\Unit\Middleware\Support\FakeMetricsController;
 use OCP\AppFramework\Controller;
@@ -38,6 +39,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\RequestMetricsMiddleware
+ * @covers \OCA\OpenRegister\Middleware\Support\RequestMetricsRequest
  * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 final class RequestMetricsMiddlewareTest extends TestCase {
@@ -337,11 +339,10 @@ final class RequestMetricsMiddlewareTest extends TestCase {
 		$time->method('now')->willReturn(new DateTimeImmutable('@1000.25'));
 
 		return new RequestMetricsMiddleware(
-			request: $request,
+			request: new RequestMetricsRequest(request: $request, session: $session),
 			recorder: $recorder,
 			time: $time,
-			logger: $logger ?? $this->createMock(LoggerInterface::class),
-			session: $session
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end middleware()
 }//end class
