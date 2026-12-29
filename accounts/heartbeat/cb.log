@@ -842,3 +842,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T07:13:28Z cb-2 end ConductionNL/filinq#3085 two refactoring slices, PRs #3407 #3408
 - 2026-12-29T07:13:28Z cb-2 run-end 28m reason:other: review queue all claimed by siblings or red promotions; two filinq slices built stories:ConductionNL/filinq#3085
 - 2026-12-29T07:14:48Z cb-2 end ConductionNL/filinq#3085 third slice, PR #3409
+2026-12-29T07:20:18Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
