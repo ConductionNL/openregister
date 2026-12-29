@@ -774,4 +774,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T03:39:21Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T03:52Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:43:34Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-29T03:52:58Z cb-2 run-end 22m reason:other: review queue held by siblings, stories blocked on open PRs, one coverage slice pushed; ended after one slice stories:ConductionNL/versioniq#1207
+- 2026-12-29T03:54:25Z cb-2 run-end 25m reason:other: review queue held by siblings, stories blocked, two coverage slices pushed stories:ConductionNL/versioniq#1207
