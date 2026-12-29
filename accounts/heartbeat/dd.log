@@ -2419,3 +2419,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T04:31:11Z dd-6 end ConductionNL/openregister#17037 coverage slices SubFlowRun (#21305) and PairedPlan (#21314) opened into feature/test-coverage
 - 2026-12-29T04:31:11Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17037
 2026-12-29T04:35:23Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:38:31Z dd-8 end ConductionNL/openregister#17037 coverage slice DeletionServiceBundle in PR #21320; reviewed and approved openregister#21300; #20936 already in PR #21285 by dd-7; several slice picks were held by siblings
+- 2026-12-29T04:38:31Z dd-8 run-end 40m reason:other: run time used after one review and one coverage slice stories:ConductionNL/openregister#17037,ConductionNL/openregister#21300
