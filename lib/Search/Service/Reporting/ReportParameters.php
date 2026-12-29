@@ -74,12 +74,15 @@ final class ReportParameters {
 		$bound = $this->resolve(declared: $this->declared(template: $template), values: $values);
 
 		if (isset($template['dataSource']) === true) {
-			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound);
+			$template['dataSource'] = $this->withSourceRefs(entry: $this->withFilters(entry: $template['dataSource'], bound: $bound), bound: $bound);
 		}
 
 		if (is_array($template['sections'] ?? null) === true) {
 			$template['sections'] = array_map(
-				fn (mixed $section): mixed => self::withValues(section: $this->withFilters(entry: $section, bound: $bound), bound: $bound),
+				fn (mixed $section): mixed => self::withValues(
+					section: $this->withSourceRefs(entry: $this->withFilters(entry: $section, bound: $bound), bound: $bound),
+					bound: $bound
+				),
 				$template['sections']
 			);
 		}
@@ -322,6 +325,39 @@ final class ReportParameters {
 
 		return $entry;
 	}//end withFilters()
+
+	/**
+	 * A data source or section whose `register` or `schema` marker is replaced by its parameter's value.
+	 *
+	 * One template can then count in whichever register and schema a render names.
+	 *
+	 * @param mixed                $entry The data source or section.
+	 * @param array<string, mixed> $bound The typed values.
+	 *
+	 * @return mixed The entry, unchanged when neither is a marker.
+	 *
+	 * @throws InvalidArgumentException When a marker has no value, or the value is not a slug, uuid or id.
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	private function withSourceRefs(mixed $entry, array $bound): mixed {
+		if (is_array($entry) === false) {
+			return $entry;
+		}
+
+		foreach (['register', 'schema'] as $key) {
+			if (is_array($entry[$key] ?? null) === false) {
+				continue;
+			}
+
+			$entry[$key] = $this->replaceValue(value: $entry[$key], bound: $bound);
+			if ($this->isText(value: $entry[$key]) === false) {
+				throw new InvalidArgumentException(sprintf('The %s of a data source or section must be a slug, uuid or id', $key));
+			}
+		}
+
+		return $entry;
+	}//end withSourceRefs()
 
 	/**
 	 * Replace every marker in a filter tree.
