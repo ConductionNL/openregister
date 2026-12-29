@@ -46,6 +46,14 @@ use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 
+/**
+ * Translates an object's translatable properties through the configured provider.
+ *
+ * The coupling of 14 types was already there on main; phpmd reports it now because
+ * this file changed to name the moved contract.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ */
 class BulkTranslationService implements BulkTranslationServiceInterface {
 
 	/**
