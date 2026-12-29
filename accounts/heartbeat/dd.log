@@ -2768,3 +2768,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T19:05:45Z dd-3 run-end 39m reason:other: review queue items all claimed by others, no free story or cleanup slice stories:ConductionNL/openregister#19231,ConductionNL/openregister#16628,ConductionNL/openregister#21293,ConductionNL/openregister#21272,ConductionNL/openregister#19370,ConductionNL/openregister#21774,ConductionNL/openregister#18065
 2026-12-29T19:03:26Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:14:29Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:21:14Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:28:20Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:30:36Z dd-1 end ConductionNL/.github#1335 proto/integration created on the fork (f4930901): 21 of 45 done prototypes merged, INTEGRATION.md lists the rest; claim kept
+- 2026-12-29T19:30:36Z dd-1 run-end 45m reason:other: integration branch built in part, continued next run stories:ConductionNL/.github#1335
