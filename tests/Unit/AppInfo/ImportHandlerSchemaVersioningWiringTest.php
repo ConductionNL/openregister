@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -76,7 +77,7 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($versioning): object {
-				if ($id === SchemaVersioningService::class) {
+				if ($id === SchemaChangeClassifierInterface::class) {
 					return $versioning;
 				}
 
