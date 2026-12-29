@@ -1743,3 +1743,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T10:18:38Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:26:49Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:21:14Z bb-8 end ConductionNL/shillinq#4284 profit and loss template on branch (head 7443781), checked on a live stack; engine gaps fixed in openregister#21469 (roll-up filter markers, story #21467) and #21482 (sumexpr in the schema, story #21479); coverage slice found shillinq#4978 (published balance sheet unreachable); reviewed planninq#1962 (approved)
+- 2026-12-29T10:21:14Z bb-8 run-end 46m reason:other: time used; review queue mostly claimed by siblings stories:ConductionNL/shillinq#4284,ConductionNL/openregister#21467,ConductionNL/openregister#21479,ConductionNL/shillinq#4978,ConductionNL/shillinq#4222
