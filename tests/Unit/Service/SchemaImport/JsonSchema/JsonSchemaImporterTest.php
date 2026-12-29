@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -266,6 +267,72 @@ class JsonSchemaImporterTest extends TestCase {
 
 		$this->expectException(SchemaFetchException::class);
 		$importer->import(new SourceReference($this->don(), 'don/gone.json'), ImportOptions::fromArray([]));
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: string}> The published DON schemas as recorded, with the file they are listed under.
+	 */
+	public static function publishedSchemas(): array {
+		return [
+			'api'             => ['api', 'don/Api.json'],
+			'repository'      => ['repository', 'don/Repository.json'],
+			'problem details' => ['problemdetailsbadrequest', 'don/ProblemDetailsBadRequest.json'],
+			'agenda event'    => ['agendaevent', 'don/AgendaEvent.json'],
+			'organisation'    => ['organisation', 'don/Organisation.json'],
+			'api lifecycle'   => ['apilifecycle', 'don/ApiLifecycle.json'],
+		];
+	}
+
+	/**
+	 * Every keyword of a published schema is either in the mapped result or in the drop report: nothing is lost silently.
+	 */
+	#[DataProvider('publishedSchemas')]
+	public function testAPublishedSchemaLosesNothingSilently(string $fixture, string $file): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . $file] = $this->fixture('don/live/' . $fixture . '.json');
+		$this->bodies[self::STATIC . 'adr/2.2/problemdetails'] = $this->fixture('don/live/problemdetails.json');
+		$source = (array) json_decode($this->fixture('don/live/' . $fixture . '.json'), true);
+
+		$result = $importer->import(new SourceReference($this->don(), $file), ImportOptions::fromArray([]));
+
+		$listed = array_column(array_filter($result->warnings, static fn (array $w): bool => ($w['code'] ?? '') === 'keyword_dropped'), 'path');
+		$lost   = $this->lostKeywords(source: (array) ($source['properties'] ?? []), mapped: $result->properties, path: 'properties', listed: $listed);
+		$this->assertSame([], $lost, 'keywords neither mapped nor in the drop report');
+		$this->assertSame([], array_filter($result->warnings, static fn (array $w): bool => str_contains((string) ($w['message'] ?? ''), 'could not be merged')));
+	}
+
+	/**
+	 * @param array<string, mixed> $source The source properties.
+	 * @param array<string, mixed> $mapped The mapped properties.
+	 * @param string               $path   The path of both.
+	 * @param array<int, string>   $listed The paths in the drop report.
+	 *
+	 * @return array<int, string> The paths of source keywords that are neither mapped nor listed.
+	 */
+	private function lostKeywords(array $source, array $mapped, string $path, array $listed): array {
+		$lost = [];
+		foreach ($source as $name => $definition) {
+			$at = $path . '.' . $name;
+			foreach ((array) $definition as $keyword => $value) {
+				if (in_array($at . '.' . $keyword, $listed, true) === true || $keyword === 'required' || $keyword === '$ref') {
+					continue;
+				}
+
+				if (array_key_exists($keyword, (array) ($mapped[$name] ?? [])) === false) {
+					$lost[] = $at . '.' . $keyword;
+				}
+			}
+
+			$items = (array) (((array) $definition)['items'] ?? []);
+			$inner = ['items' => $items] + ['properties' => (array) ($items['properties'] ?? [])];
+			$lost  = array_merge(
+				$lost,
+				$this->lostKeywords(source: $inner['properties'], mapped: (array) ($mapped[$name]['items']['properties'] ?? []), path: $at . '.items.properties', listed: $listed),
+				$this->lostKeywords(source: (array) (((array) $definition)['properties'] ?? []), mapped: (array) ($mapped[$name]['properties'] ?? []), path: $at . '.properties', listed: $listed)
+			);
+		}
+
+		return $lost;
 	}
 
 	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {
