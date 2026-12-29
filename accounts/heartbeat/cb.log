@@ -1156,3 +1156,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T20:27:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:38:13Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:49:43Z cb-6 end ConductionNL/launchpad#5199 promotion gates fixed; FIXED launchpad#4920; approved shillinq#4775, dossiq#10800, portaliq#5910; openregister#21663 progress
+- 2026-12-29T20:49:43Z cb-6 run-end 38m reason:other: review queue left only PRs claimed by siblings and the remaining story half needs a stack and webpack build stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4810
