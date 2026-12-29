@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
@@ -291,7 +292,7 @@ final class ActionLinkGoldenTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $this->createMock(INotificationManager::class),
 					logger: $logger,
-					userManager: $this->createMock(IUserManager::class)
+					webPush: new NcWebPushQueue(userManager: $this->createMock(IUserManager::class))
 				),
 				emailSender: new EmailSender(
 					userManager: $this->createMock(IUserManager::class),

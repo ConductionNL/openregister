@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The hierarchy part of the wiring behind RbacRegistrar.
+ * The object-hierarchy grant registrations of OpenRegister.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -13,8 +13,6 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
- *
  * @link https://OpenRegister.app
  */
 
@@ -25,27 +23,14 @@ namespace OCA\OpenRegister\Service\Rbac;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the shared object-hierarchy descent, the hierarchy-grant expander and the object-grant resolver.
+ * The shared object-hierarchy descent, the hierarchy-grant expander and the
+ * object-grant resolver that reads it.
  *
- * RbacWiring::register() calls register() once, in the place these three
- * registrations always had.
+ * RbacWiring::register() builds it with new and calls each register method once, in this order.
+ *
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 final class RbacHierarchyWiring {
-
-	/**
-	 * Register the shared hierarchy descent, grant expander and object-grant resolver.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
-	 */
-	public static function register(IRegistrationContext $context): void {
-		self::registerDescender(context: $context);
-		self::registerExpander(context: $context);
-		self::registerResolver(context: $context);
-	}//end register()
 
 	/**
 	 * Register the shared object-hierarchy descent.
@@ -53,8 +38,10 @@ final class RbacHierarchyWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	private static function registerDescender(IRegistrationContext $context): void {
+	public function registerHierarchyDescender(IRegistrationContext $context): void {
 		// The object-hierarchy descent MUST be shared, for the reason the three
 		// registrations below it give and one that is sharper here: both of
 		// these memoise FOR THE LIFETIME OF ONE REQUEST, and a container that
@@ -80,16 +67,17 @@ final class RbacHierarchyWiring {
 				);
 			}
 		);
-	}//end registerDescender()
-
+	}//end registerHierarchyDescender()
 	/**
 	 * Register the shared hierarchy-grant expander.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	private static function registerExpander(IRegistrationContext $context): void {
+	public function registerHierarchyGrantExpander(IRegistrationContext $context): void {
 		$context->registerService(
 			HierarchyGrantExpander::class,
 			static function ($c) {
@@ -99,16 +87,17 @@ final class RbacHierarchyWiring {
 				);
 			}
 		);
-	}//end registerExpander()
-
+	}//end registerHierarchyGrantExpander()
 	/**
 	 * Register the object-grant resolver with the hierarchy expander.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	private static function registerResolver(IRegistrationContext $context): void {
+	public function registerObjectGrantResolver(IRegistrationContext $context): void {
 		$context->registerService(
 			ObjectGrantResolver::class,
 			static function ($c) {
@@ -119,5 +108,5 @@ final class RbacHierarchyWiring {
 				);
 			}
 		);
-	}//end registerResolver()
+	}//end registerObjectGrantResolver()
 }//end class

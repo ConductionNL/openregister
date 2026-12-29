@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * reason, legal authority, grounds and validity. Pure: it reads nothing but the
  * row and the fixed tables in filinq-importer-tables.json.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 final class FilinqRuleMapper {
 
@@ -49,7 +49,7 @@ final class FilinqRuleMapper {
 	 *
 	 * @return array<string, mixed>|null The rule.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	public function ruleFor(array $row, string $list): ?array {
 		$head   = self::ruleHead(row: $row, list: $list);
@@ -232,7 +232,7 @@ final class FilinqRuleMapper {
 	 *
 	 * @return string The uuid, '' when it has none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	public function uuidOf(array $row): string {
 		$uuid = ($row['@self']['id'] ?? ($row['id'] ?? ''));

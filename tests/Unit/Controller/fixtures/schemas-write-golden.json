@@ -7810,8 +7810,10 @@
                 ]
             }
         ],
-        "threw": "OCP\\AppFramework\\Db\\DoesNotExistException",
-        "message": "Schema not found"
+        "status": 404,
+        "data": {
+            "error": "Schema not found"
+        }
     },
     "upload existing throws authorization block": {
         "calls": [

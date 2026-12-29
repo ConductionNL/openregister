@@ -15,6 +15,15 @@
  *
  * Idempotent: each table is created only when absent.
  *
+ * The columns and indexes are in import-preview-tables.json. Notes on three of
+ * them: `source_hash` is the identity of the file the decisions describe, and a
+ * commit naming a different hash is refused (D-1); a row's position is
+ * `source_row` because `row_number` is a reserved word Doctrine does not quote
+ * on MariaDB; `candidates` holds every object the match key hit, so a row
+ * matching two objects is refused naming both (D-3); and `applied_at` is the
+ * idempotence key, stamped only by a real write, so a retried commit writes
+ * only the rows that were not.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -36,7 +45,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -45,6 +53,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/data-import-export/spec.md
  */
 class Version1Date20260915050000 extends TargetedMigrationStep {
+	/**
+	 * The tables, in creation order: each table's columns as name => [type, options] and its indexes as
+	 * name => [columns, unique]. The primary key is always `id`.
+	 */
+	private const TABLES_FILE = __DIR__.'/import-preview-tables.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -64,69 +78,12 @@ class Version1Date20260915050000 extends TargetedMigrationStep {
 
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_import_previews') === false) {
-			$table = $schema->createTable('openregister_import_previews');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addColumn('register_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('pack_slug', Types::STRING, ['notnull' => false, 'length' => 128]);
-			$table->addColumn('policy', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'upsert']);
-			$table->addColumn('match_key', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('source_name', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('source_format', Types::STRING, ['notnull' => false, 'length' => 16]);
-			// The identity of the file the decisions describe. A commit that
-			// names a different hash is refused, because the decisions no
-			// longer describe what is being written (D-1).
-			$table->addColumn('source_hash', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('source_path', Types::STRING, ['notnull' => false, 'length' => 512]);
-			$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'pending']);
-			$table->addColumn('total', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('processed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('to_create', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('to_update', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('to_skip', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('to_refuse', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('applied', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('failed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('report', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_imprev_uuid');
-			$table->addIndex(['created_by', 'state'], 'idx_or_imprev_actor');
-			$table->addIndex(['state'], 'idx_or_imprev_state');
-
-			$output->info('Created openregister_import_previews table');
-		}//end if
-
-		if ($schema->hasTable('openregister_import_preview_rows') === false) {
-			$table = $schema->createTable('openregister_import_preview_rows');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('preview_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-			// `row_number` is a reserved word that Doctrine does not quote on MariaDB.
-			$table->addColumn('source_row', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('decision', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'create']);
-			$table->addColumn('reason', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('target_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			// Every object the match key hit, not just the one that would be
-			// written: a row matching two objects is refused naming both (D-3).
-			$table->addColumn('candidates', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('payload', Types::TEXT, ['notnull' => false]);
-			// The idempotence key. Only a real write stamps it, so a retried
-			// commit walks every row and writes only the ones that were not.
-			$table->addColumn('applied_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['preview_id'], 'idx_or_improw_preview');
-			$table->addIndex(['preview_id', 'decision'], 'idx_or_improw_decision');
-			$table->addUniqueIndex(['preview_id', 'source_row'], 'idx_or_improw_unique');
-
-			$output->info('Created openregister_import_preview_rows table');
-		}//end if
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === false) {
+				(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
+				$output->info('Created '.$tableName.' table');
+			}
+		}
 
 		return $schema;
 	}//end changeTargetedSchema()
