@@ -2407,5 +2407,14 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T04:04:30Z dd-3 end ConductionNL/openregister#18065 EntityRelationsController slice in #21293 (coupling 28 to 12); FederatedConfigService slice started on feature/18065/federated-config-service-dd3 (3a208623), lock kept; review queue claimed by others
 - 2026-12-29T04:04:30Z dd-3 run-end 36m reason:other: one slice PR opened, second slice pushed as a branch, review queue held by other workers stories:ConductionNL/openregister#18065,ConductionNL/openregister#21293
 2026-12-29T04:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:04:30Z dd-3 end ConductionNL/openregister#18065 EntityRelationsController slice in #21293 (coupling 28 to 12); FederatedConfigService slice started on feature/18065/federated-config-service-dd3 (3a208623), lock kept; review queue claimed by others
+- 2026-12-29T04:04:30Z dd-3 run-end 36m reason:other: one slice PR opened, second slice pushed as a branch, review queue held by other workers stories:ConductionNL/openregister#18065,ConductionNL/openregister#21293
+2026-12-29T04:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:04:10Z dd-2 end ConductionNL/openregister#17037 four coverage slices: #21281 QualityAuditActions, #21282 PdfValueReader, #21291 NotificationsWiring, #21298 PositionTaskData; reviews #21275, #20879, #21290 all held by other workers; #20936 left to dd-8, which was working it
 - 2026-12-29T04:04:10Z dd-2 run-end 44m reason:other: run time used after four coverage slices, review queue held by others stories:ConductionNL/openregister#17037
+2026-12-29T04:16:00Z dd-4 end ConductionNL/openregister#17037 six coverage slices opened (#21289 #21295 #21299 #21301 #21308 #21309); #20936 PR already opened by dd-7; review queue empty
+- 2026-12-29T04:16:00Z dd-4 run-end 41m reason:other: 45-minute budget nearly used after six coverage slice PRs, review queue empty stories:ConductionNL/openregister#17037,ConductionNL/openregister#20936
+2026-12-29T04:21:10Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:28:05Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:31:11Z dd-6 end ConductionNL/openregister#17037 coverage slices SubFlowRun (#21305) and PairedPlan (#21314) opened into feature/test-coverage
+- 2026-12-29T04:31:11Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17037

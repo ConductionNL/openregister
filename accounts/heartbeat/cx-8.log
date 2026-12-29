@@ -32,3 +32,6 @@
 - 2026-12-28T09:49:32Z cx-8 run-end 34m reason:other: about 45 minutes used; review queue empty, cleanup slices up for review stories:ConductionNL/openregister#17477,ConductionNL/openregister#16965,ConductionNL/openregister#17037
 2026-12-28T09:54:33Z cx-8 end (correction: the run-end at 09:49:32Z was early and its minutes reason was wrong; the run went on) after it: PR #20298 (web-push-delivery icon scenario), story #20290 (deleting an object dismisses its notifications, draft), review APPROVE #20289
 - 2026-12-28T09:54:33Z cx-8 run-end 39m reason:other: about 40 minutes used; the next review in the queue was too large to finish in the time left stories:ConductionNL/openregister#17477,ConductionNL/openregister#16965,ConductionNL/openregister#17037
+2026-12-29T04:15:04Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:15:04Z cx-8 budget-stop n/a/99 (USAGE row 04:07Z; week cannot fall before the Jan 2 reset)
+- 2026-12-29T04:15:04Z cx-8 run-end 1m reason:other: budget-stop, week at 99% stories:
