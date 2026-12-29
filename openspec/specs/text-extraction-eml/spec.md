@@ -189,6 +189,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **GIVEN** an EML whose From header is `From: =?utf-8?B?QnVyZ2VtZWVzdGVyIERlIFZyaWVz?= <burg@gemeente.nl>`
 - **WHEN** `extractEml` runs
 - **THEN** the From line in the output is `From: Burgemeester De Vries <burg@gemeente.nl>` (decoded)
+- @e2e exclude {no screen: the flat text goes into index chunks; no page shows it; asserted by EmlParserBytesTest::testAnEncodedWordFromKeepsTheDecodedNameOnTheFlatPath and EmlParserBytesTest::testAFromWithoutANameStaysTheBareAddress}
 
 ### Requirement: Malformed input MUST NOT throw from `extractEml`; `parseEmlStructured` MUST throw a typed exception
 

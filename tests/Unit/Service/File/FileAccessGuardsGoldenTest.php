@@ -229,7 +229,7 @@ class FileAccessGuardsGoldenTest extends TestCase {
 				$this->log[] = $level . ': ' . $message . ' ' . json_encode($context);
 			}
 		};
-		$validation = new FileValidationHandler($logger);
+		$validation = new FileValidationHandler($logger, new \OCA\OpenRegister\Service\File\ExecutableContentDetector());
 
 		$this->assertSame(
 			"File 'run.EXE' is an executable file (.exe). Executable files are blocked for security reasons. Allowed formats: documents, images, archives, data files.",

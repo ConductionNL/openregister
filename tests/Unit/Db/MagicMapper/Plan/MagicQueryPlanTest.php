@@ -39,20 +39,20 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the plan tree of REQ-SEA-003 and the checks MagicQueryPlan makes before the executor compiles it.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Scan
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Slice
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Values
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Slice::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Values::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds::class)]
 final class MagicQueryPlanTest extends TestCase {
 
 	/**

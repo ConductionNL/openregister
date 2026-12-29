@@ -29,6 +29,7 @@ use DOMElement;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnElements;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport;
+use OCA\OpenRegister\Service\Dmn\Interchange\FeelLiterals;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -216,13 +217,13 @@ class DmnImportColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testParseLiteral(): void {
-		$this->assertSame(['ok' => true, 'value' => null], DmnImportColumns::parseLiteral(' '));
-		$this->assertSame(['ok' => true, 'value' => false], DmnImportColumns::parseLiteral(' false '));
-		$this->assertSame(['ok' => true, 'value' => 7], DmnImportColumns::parseLiteral('7'));
-		$this->assertSame(['ok' => true, 'value' => 0.25], DmnImportColumns::parseLiteral('.25'));
-		$this->assertSame(['ok' => true, 'value' => 3.0], DmnImportColumns::parseLiteral('3.'));
-		$this->assertSame(['ok' => true, 'value' => 'x\\y'], DmnImportColumns::parseLiteral('"x\\\\y"'));
-		$this->assertSame(['ok' => false, 'value' => null], DmnImportColumns::parseLiteral('1e3'));
+		$this->assertSame(['ok' => true, 'value' => null], (new FeelLiterals())->parse(' '));
+		$this->assertSame(['ok' => true, 'value' => false], (new FeelLiterals())->parse(' false '));
+		$this->assertSame(['ok' => true, 'value' => 7], (new FeelLiterals())->parse('7'));
+		$this->assertSame(['ok' => true, 'value' => 0.25], (new FeelLiterals())->parse('.25'));
+		$this->assertSame(['ok' => true, 'value' => 3.0], (new FeelLiterals())->parse('3.'));
+		$this->assertSame(['ok' => true, 'value' => 'x\\y'], (new FeelLiterals())->parse('"x\\\\y"'));
+		$this->assertSame(['ok' => false, 'value' => null], (new FeelLiterals())->parse('1e3'));
 	}//end testParseLiteral()
 
 	/**

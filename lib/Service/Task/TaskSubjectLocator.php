@@ -28,8 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,13 +58,13 @@ class TaskSubjectLocator implements TaskSubjectLocatorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The magic-table object mapper, and
+	 * @param RegisterSchemaCatalogInterface $catalog The magic-table object mapper, and
 	 *                                        the register and schema mappers a
 	 *                                        located subject's table is loaded by.
 	 * @param LoggerInterface $logger Diagnostics.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 

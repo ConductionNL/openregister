@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
+use OCA\OpenRegister\AppHost\Controller\Support\UserPreference;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -126,15 +127,26 @@ class GenericPreferencesController extends Controller {
 			return new JSONResponse(data: ['value' => null]);
 		}
 
+		$this->storeValue(user: $user, preference: new UserPreference(safeKey: $safeKey, value: $value));
+		return new JSONResponse(data: ['value' => $value]);
+	}//end setPreference()
+
+	/**
+	 * Store the user's value for a preference.
+	 *
+	 * @param IUser          $user       The current user.
+	 * @param UserPreference $preference The sanitised key and the value to store.
+	 *
+	 * @return void
+	 */
+	private function storeValue(IUser $user, UserPreference $preference): void {
 		$this->config->setUserValue(
 			userId: $user->getUID(),
 			appName: $this->appName,
-			key: 'pref_' . $safeKey,
-			value: $value
+			key: 'pref_' . $preference->safeKey,
+			value: $preference->value
 		);
-
-		return new JSONResponse(data: ['value' => $value]);
-	}//end setPreference()
+	}//end storeValue()
 
 	/**
 	 * The refusal of a preference call: 401 when anonymous, 400 on an invalid key.

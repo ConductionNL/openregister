@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\DraftUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -42,6 +42,7 @@ use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\SurvivorshipRecomputeListener;
 use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -103,6 +104,21 @@ final class CoreListenerRegistrarTest extends TestCase {
 	}//end testTheSlotRegistersItsLines()
 
 	/**
+	 * The unique-constraints slot binds the listener's interface, so no registrar outside Core names the class.
+	 *
+	 * @return void
+	 */
+	public function testTheUniqueConstraintsSlotBindsTheListenerInterface(): void {
+		$context = new RecordingRegistrationContext();
+		CoreListenerRegistrar::uniqueConstraints(context: $context);
+
+		$binding = ['alias' => UniqueConstraintListenerInterface::class, 'target' => UniqueConstraintListener::class];
+
+		$this->assertSame(expected: [$binding], actual: $context->aliases);
+		$this->assertSame(expected: [UniqueConstraintListenerInterface::class => UniqueConstraintListener::class], actual: CoreListenerRegistrar::BINDINGS);
+	}//end testTheUniqueConstraintsSlotBindsTheListenerInterface()
+
+	/**
 	 * The draft slots register on the draft event their caller names, and on nothing else.
 	 *
 	 * @return void
@@ -136,7 +152,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 	public function testTheTeamResourcesSlotRegistersTheProvider(): void {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerTeamResourceProvider')->with(ObjectTeamResourceProvider::class);
-		$context->expects($this->once())->method('registerEventListener')->with(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
+		$context->expects($this->once())->method('registerEventListener')->with(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
 
 		CoreListenerRegistrar::teamResources(context: $context);
 	}//end testTheTeamResourcesSlotRegistersTheProvider()

@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Service\Object\CacheHandler;
-use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheAdminInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
@@ -259,7 +259,7 @@ class CacheSettingsHandlerCoverageTest extends TestCase {
 		$this->objectCacheService->method('getStats')->willReturn(['entries' => 5]);
 
 		$this->container->method('get')
-			->with(ObjectCacheMaintenanceInterface::class)
+			->with(ObjectCacheAdminInterface::class)
 			->willReturn($this->objectCacheService);
 
 		$handler = $this->createHandler(null, $this->container);
@@ -312,7 +312,7 @@ class CacheSettingsHandlerCoverageTest extends TestCase {
 		$this->objectCacheService->method('warmupNameCache')->willReturn(10);
 
 		$this->container->method('get')
-			->with(ObjectCacheMaintenanceInterface::class)
+			->with(ObjectCacheAdminInterface::class)
 			->willReturn($this->objectCacheService);
 
 		$handler = $this->createHandler(null, $this->container);

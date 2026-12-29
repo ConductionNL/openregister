@@ -158,6 +158,8 @@ class SubjectDraftTextIndexTest extends TestCase {
 	 * for an owner or an admin every published row, which the pass then
 	 * text-scanned and reported as the subject's (cov-newman-5, 10 Dec).
 	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-published-record-that-mentions-the-subject-is-not-a-draft-hit
+	 *
 	 * @return void
 	 */
 	public function testTheSearchAsksTheLensForDraftsAlone(): void {

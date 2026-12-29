@@ -29,23 +29,26 @@ use OCA\OpenRegister\Capabilities\SearchCapability;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
+use OCA\OpenRegister\Service\Search\SnippetCopyState;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Search\SearchSnippetAttacher
- * @covers \OCA\OpenRegister\Service\Search\SnippetBuilder
- * @covers \OCA\OpenRegister\Capabilities\SearchCapability
- * @uses \OCA\OpenRegister\Service\Search\ContentSnippetSource
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @uses \OCA\OpenRegister\Db\Schema
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchSnippetAttacher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\SnippetBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Capabilities\SearchCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ContentSnippetSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SearchSnippetContractTest extends TestCase {
 
 	public function testTheRequestFlagIsSnippet(): void {
@@ -81,7 +84,7 @@ final class SearchSnippetContractTest extends TestCase {
 	public function testAContentSnippetIsSourceFileIdText(): void {
 		$snippet = (new SnippetBuilder())->forContent(
 			search: 'besluit',
-			source: new ContentSnippetSource(fileId: 12, text: 'Het besluit', anonymisedCopy: true, verdict: 'clean', published: true, readableByCaller: true)
+			source: new ContentSnippetSource(fileId: 12, text: 'Het besluit', copy: new SnippetCopyState(anonymisedCopy: true, verdict: 'clean', published: true), readableByCaller: true)
 		);
 
 		$this->assertSame(['source' => 'content', 'fileId' => 12, 'text' => 'Het <mark>besluit</mark>'], $snippet);

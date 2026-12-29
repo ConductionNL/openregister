@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnerAssignInterface;
+
 /**
  * Claims, assigns, releases and reassigns the owner of objects.
  *
  * One role of ObjectOwnershipServiceInterface: a caller that needs only this role types against it.
  */
-interface ObjectOwnerTransferInterface {
+interface ObjectOwnerTransferInterface extends ObjectOwnerAssignInterface {
 	/**
 	 * Take ownership of one record, as the acting user.
 	 *
@@ -46,40 +48,6 @@ interface ObjectOwnerTransferInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function claim(OwnedRecord $record, ClaimReach $reach = ClaimReach::Record): array;
-
-	/**
-	 * Assign one record to a named owner.
-	 *
-	 * Administrators only. An ordinary caller may take a record
-	 * ({@see claim()}) and may not give one away: handing a colleague a record
-	 * they have not accepted makes them answerable for something they may never
-	 * see, and it would let anybody park a record on somebody else's name.
-	 *
-	 * @param OwnedRecord       $record   The record, its register and schema.
-	 * @param OwnershipHandover $handover The uid of the new owner and whether the change carries to the record's children.
-	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller is not an administrator.
-	 * @throws \InvalidArgumentException When no such user exists.
-	 *
-	 * @return array The outcome, as {@see transfer()} describes it.
-	 *
-	 * @spec openspec/specs/object-ownership/spec.md
-	 */
-	public function assign(OwnedRecord $record, OwnershipHandover $handover): array;
-
-	/**
-	 * Whether the caller may assign this record to somebody else, by the rule assign() applies.
-	 *
-	 * Asked before a write that names an owner, so a caller that may not is
-	 * refused before anything is written rather than after.
-	 *
-	 * @param OwnedRecord $record The record, its register and schema.
-	 *
-	 * @return bool True for a system operation, an administrator, or a holder of `assign` on the record.
-	 *
-	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
-	 */
-	public function mayAssign(OwnedRecord $record): bool;
 
 	/**
 	 * Hand a stored record to the system identity; only inside a system operation, audited.

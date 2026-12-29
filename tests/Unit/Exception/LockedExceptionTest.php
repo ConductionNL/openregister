@@ -23,13 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Exception\LockedException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\LockedException::class)]
 class LockedExceptionTest extends TestCase {
 
 	private function lockedObject(string $holder, ?string $user, ?string $run): ObjectEntity&MockObject {

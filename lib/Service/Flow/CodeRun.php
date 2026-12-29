@@ -36,20 +36,16 @@ final class CodeRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param string             $source    The authored JavaScript.
-	 * @param string             $mode      `perItem` or `allItems`.
-	 * @param array<int, array>  $items     The step's input items, each `{json: {...}}`.
-	 * @param int                $timeoutMs The time limit of the call.
-	 * @param int                $memoryMb  The memory limit of the call.
-	 * @param array<int, string> $egress    The hosts the code may call; empty for none.
+	 * @param string            $source The authored JavaScript.
+	 * @param string            $mode   `perItem` or `allItems`.
+	 * @param array<int, array> $items  The step's input items, each `{json: {...}}`.
+	 * @param CodeRunLimits     $limits The time, memory and egress limits of the call.
 	 */
 	public function __construct(
 		public readonly string $source,
 		public readonly string $mode,
 		public readonly array $items,
-		public readonly int $timeoutMs,
-		public readonly int $memoryMb,
-		public readonly array $egress=[],
+		public readonly CodeRunLimits $limits,
 	) {
 	}//end __construct()
 
@@ -65,11 +61,7 @@ final class CodeRun {
 			'source' => $this->source,
 			'mode'   => $this->mode,
 			'items'  => $this->items,
-			'limits' => [
-				'timeoutMs' => $this->timeoutMs,
-				'memoryMb'  => $this->memoryMb,
-				'egress'    => array_values($this->egress),
-			],
+			'limits' => $this->limits->toArray(),
 		];
 	}//end toRequest()
 }//end class

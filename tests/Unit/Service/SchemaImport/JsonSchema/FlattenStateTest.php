@@ -1,25 +1,28 @@
 <?php
 
 /**
- * FlattenStateTest
+ * Tests for the state of one allOf flattening.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\JsonSchema
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @version GIT: <git-id>
  *
- * @link https://conduction.nl
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\JsonSchema;
 
+use Error;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\FlattenState;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\SchemaDocumentMapper;
@@ -34,32 +37,66 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The state of one allOf flattening: its scope, its depth and the notices it collects, and how the mapper uses it.
+ * A fresh state starts at depth zero with no notices and keeps the whole document as its scope, and the
+ * mapper uses it to flatten allOf members.
  *
  * @spec openspec/specs/schema-import/spec.md
  */
-class FlattenStateTest extends TestCase {
-
+final class FlattenStateTest extends TestCase {
 	private const LEFT_OUT = 'an allOf member could not be merged and was left out';
 
 	/**
-	 * A fresh state holds its scope and starts at depth 0 without notices.
+	 * A new state has depth 0 and no warnings.
 	 *
 	 * @return void
 	 */
-	public function testAFreshStateHoldsItsScopeAndStartsEmpty(): void {
-		$scope = ['$defs' => ['base' => ['properties' => ['id' => ['type' => 'string']]]]];
-		$state = new FlattenState(scope: $scope);
+	public function testANewStateStartsAtDepthZeroWithoutWarnings(): void {
+		$state = new FlattenState(scope: ['definitions' => ['A' => ['type' => 'object']]]);
 
-		$this->assertSame($scope, $state->scope);
 		$this->assertSame(0, $state->depth);
 		$this->assertSame([], $state->warnings);
+	}//end testANewStateStartsAtDepthZeroWithoutWarnings()
 
-		$state->depth++;
-		$state->warnings[] = ['path' => '', 'message' => 'noted'];
-		$this->assertSame(1, $state->depth);
-		$this->assertCount(1, $state->warnings);
-	}//end testAFreshStateHoldsItsScopeAndStartsEmpty()
+	/**
+	 * The scope is the document it was given, unchanged.
+	 *
+	 * @return void
+	 */
+	public function testTheScopeIsTheWholeDocument(): void {
+		$document = ['$defs' => ['Base' => ['properties' => ['id' => ['type' => 'string']]]]];
+
+		$this->assertSame($document, (new FlattenState(scope: $document))->scope);
+	}//end testTheScopeIsTheWholeDocument()
+
+	/**
+	 * Depth and warnings can be changed while flattening, and two states do not share them.
+	 *
+	 * @return void
+	 */
+	public function testDepthAndWarningsAreOwnedByEachState(): void {
+		$first  = new FlattenState(scope: []);
+		$second = new FlattenState(scope: []);
+
+		$first->depth++;
+		$first->warnings[] = 'not mapped: if';
+
+		$this->assertSame(1, $first->depth);
+		$this->assertSame(['not mapped: if'], $first->warnings);
+		$this->assertSame(0, $second->depth);
+		$this->assertSame([], $second->warnings);
+	}//end testDepthAndWarningsAreOwnedByEachState()
+
+	/**
+	 * The scope cannot be replaced once the state exists.
+	 *
+	 * @return void
+	 */
+	public function testTheScopeCannotBeReplaced(): void {
+		$state = new FlattenState(scope: ['a' => 1]);
+
+		$this->expectException(Error::class);
+		$state->scope = ['b' => 2];
+	}//end testTheScopeCannotBeReplaced()
 
 	/**
 	 * Inline and local `$ref` allOf members merge: the document's own properties first, the members' required names first.

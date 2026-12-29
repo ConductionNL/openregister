@@ -29,7 +29,8 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
 
 /**
  * A built-in provider owned by OpenRegister whose tool descriptors are a
- * class constant. A subclass declares `protected const TOOLS` and its own
+ * class constant or a JSON file. A subclass declares `protected const TOOLS`,
+ * or `protected const TOOLS_FILE` naming a JSON file beside it, and its own
  * invokeTool().
  */
 abstract class AbstractBuiltInToolProvider implements IMcpToolProvider {
@@ -42,6 +43,20 @@ abstract class AbstractBuiltInToolProvider implements IMcpToolProvider {
 	protected const TOOLS = [];
 
 	/**
+	 * A JSON file holding the tool descriptors, or null to use TOOLS; a subclass redeclares it.
+	 *
+	 * @var string|null
+	 */
+	protected const TOOLS_FILE = null;
+
+	/**
+	 * The decoded descriptor files, by path, read once per process.
+	 *
+	 * @var array<string, array<int, array<string, mixed>>>
+	 */
+	private static array $toolFiles = [];
+
+	/**
 	 * Returns the owning app id.
 	 *
 	 * @return string Always "openregister"
@@ -52,13 +67,21 @@ abstract class AbstractBuiltInToolProvider implements IMcpToolProvider {
 	}//end getAppId()
 
 	/**
-	 * Returns the tool descriptors of the subclass.
+	 * Returns the tool descriptors of the subclass: its TOOLS_FILE when it names one, else its TOOLS.
 	 *
 	 * @return list<array{id: string, name: string, description: string, inputSchema: array}>
+	 *
+	 * @spec exclude Reads a provider's own descriptor table; each provider's spec covers its tools.
 	 */
 	#[\Override]
 	public function getTools(): array {
-		return static::TOOLS;
+		$file = static::TOOLS_FILE;
+		if ($file === null) {
+			return static::TOOLS;
+		}
+
+		self::$toolFiles[$file] ??= json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
+		return self::$toolFiles[$file];
 	}//end getTools()
 
 	/**

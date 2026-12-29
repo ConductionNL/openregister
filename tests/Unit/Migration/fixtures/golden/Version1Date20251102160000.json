@@ -1,0 +1,271 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_agents": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "comment": "Unique identifier for the agent"
+                        }
+                    ],
+                    [
+                        "name",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "comment": "Agent name"
+                        }
+                    ],
+                    [
+                        "description",
+                        "text",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Agent description"
+                        }
+                    ],
+                    [
+                        "type",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 50,
+                            "default": "chat",
+                            "comment": "Agent type: chat, automation, analysis, assistant"
+                        }
+                    ],
+                    [
+                        "provider",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 50,
+                            "default": null,
+                            "comment": "LLM provider: openai, ollama, fireworks, azure"
+                        }
+                    ],
+                    [
+                        "model",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255,
+                            "default": null,
+                            "comment": "Model identifier (e.g., gpt-4o-mini, llama3)"
+                        }
+                    ],
+                    [
+                        "prompt",
+                        "text",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "System prompt for the agent"
+                        }
+                    ],
+                    [
+                        "temperature",
+                        "float",
+                        {
+                            "notnull": false,
+                            "default": 0.7,
+                            "comment": "Temperature setting (0.0-2.0)"
+                        }
+                    ],
+                    [
+                        "max_tokens",
+                        "integer",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Maximum tokens to generate"
+                        }
+                    ],
+                    [
+                        "configuration",
+                        "json",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Additional configuration settings"
+                        }
+                    ],
+                    [
+                        "organisation",
+                        "bigint",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "unsigned": true,
+                            "comment": "Organisation ID that owns this agent"
+                        }
+                    ],
+                    [
+                        "owner",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255,
+                            "default": null,
+                            "comment": "Owner user ID"
+                        }
+                    ],
+                    [
+                        "active",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": true,
+                            "comment": "Whether the agent is active"
+                        }
+                    ],
+                    [
+                        "enable_rag",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": false,
+                            "comment": "Enable Retrieval-Augmented Generation"
+                        }
+                    ],
+                    [
+                        "rag_search_mode",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 20,
+                            "default": "hybrid",
+                            "comment": "RAG search mode: hybrid, semantic, keyword"
+                        }
+                    ],
+                    [
+                        "rag_num_sources",
+                        "integer",
+                        {
+                            "notnull": false,
+                            "default": 5,
+                            "comment": "Number of sources to retrieve for RAG"
+                        }
+                    ],
+                    [
+                        "rag_include_files",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": false,
+                            "comment": "Include files in RAG search"
+                        }
+                    ],
+                    [
+                        "rag_include_objects",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": false,
+                            "comment": "Include objects in RAG search"
+                        }
+                    ],
+                    [
+                        "request_quota",
+                        "integer",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "API request quota per day (0 = unlimited)"
+                        }
+                    ],
+                    [
+                        "token_quota",
+                        "integer",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Token quota per request (0 = unlimited)"
+                        }
+                    ],
+                    [
+                        "groups",
+                        "json",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Nextcloud group IDs with access to this agent"
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "Creation timestamp"
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "Last update timestamp"
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "agents_uuid_index": [
+                        [
+                            "uuid"
+                        ],
+                        true
+                    ],
+                    "agents_organisation_index": [
+                        [
+                            "organisation"
+                        ],
+                        false
+                    ],
+                    "agents_owner_index": [
+                        [
+                            "owner"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: 🤖 Creating agents table...",
+            "info:    ✓ Created agents table structure",
+            "info:    ✓ Added indexes for uuid, organisation, and owner",
+            "info: ✅ Agents table created successfully",
+            "info: 🎯 Agents table supports:",
+            "info:    • Multiple LLM providers (OpenAI, Ollama, Fireworks, Azure)",
+            "info:    • RAG (Retrieval-Augmented Generation) configuration",
+            "info:    • Agent types (chat, automation, analysis, assistant)",
+            "info:    • Organisation and user ownership"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": [
+            "info: 🤖 Creating agents table...",
+            "info: ⚠️  Agents table already exists!"
+        ]
+    }
+}
