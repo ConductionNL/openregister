@@ -271,3 +271,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:36:13Z ag-2 run-end 22m reason:other: auto mode refused review-queue.py post twice (planninq#1929, openregister#21316), claims released stories:none
 - 2026-12-29T09:53:40Z ag-2 run-end 24m reason:tool-limit (review-queue claim hung 13m on state-branch git fetch --deepen; nothing claimed) stories:none
+- 2026-12-29T11:00:38Z ag-2 end ConductionNL/learniq#4091 approved; portaliq#5830 approved; integriq#5833 approved; openregister#21480 approved; dossiq#10947 approved; openregister#21507 read but post refused by the safety check, unclaimed
+- 2026-12-29T11:00:38Z ag-2 run-end 33m reason:other: tool-limit, the safety check refused the review post on openregister#21507; five reviews posted stories:none
