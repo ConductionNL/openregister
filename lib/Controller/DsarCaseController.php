@@ -75,49 +75,49 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * RBAC-scoped case load helper.
 	 *
 	 * @var CaseObjectAccessorInterface
 	 */
-	private readonly CaseObjectAccessorInterface $accessor;
+	private CaseObjectAccessorInterface $accessor;
 
 	/**
 	 * Case-level access-control check (fail closed).
 	 *
 	 * @var CaseAccessControlInterface
 	 */
-	private readonly CaseAccessControlInterface $accessControl;
+	private CaseAccessControlInterface $accessControl;
 
 	/**
 	 * Lifecycle transition driver (runs the guard on save).
 	 *
 	 * @var LifecycleTransitionInterface
 	 */
-	private readonly LifecycleTransitionInterface $transitionEngine;
+	private LifecycleTransitionInterface $transitionEngine;
 
 	/**
 	 * Evidence-collection service.
 	 *
 	 * @var EvidenceHarvestServiceInterface
 	 */
-	private readonly EvidenceHarvestServiceInterface $harvestService;
+	private EvidenceHarvestServiceInterface $harvestService;
 
 	/**
 	 * Field-level redaction write path.
 	 *
 	 * @var RedactionWriteServiceInterface
 	 */
-	private readonly RedactionWriteServiceInterface $redactionService;
+	private RedactionWriteServiceInterface $redactionService;
 
 	/**
 	 * Export-bundle + dossier service.
 	 *
 	 * @var ExportBundleServiceInterface
 	 */
-	private readonly ExportBundleServiceInterface $bundleService;
+	private ExportBundleServiceInterface $bundleService;
 
 	/**
 	 * The identity-verify and regulator-escalate seams the case's pack selects.
@@ -145,7 +145,7 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
+	private IUserSession $userSession;
 
 	/**
 	 * Builds a new case's payload; parses its received date.
@@ -165,14 +165,8 @@ class DsarCaseController extends Controller {
 		DsarCaseControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->objectService    = $services->cases->objectService;
-		$this->accessor         = $services->cases->accessor;
-		$this->accessControl    = $services->cases->accessControl;
-		$this->transitionEngine = $services->cases->transitionEngine;
-		$this->userSession      = $services->userSession;
-		$this->harvestService   = $services->disclosure->harvestService;
-		$this->redactionService = $services->disclosure->redactionService;
-		$this->bundleService    = $services->disclosure->bundleService;
+		$this->assignCaseServices(services: $services);
+		$this->assignDisclosureServices(services: $services);
 		$this->responses = new DsarCaseResponses();
 		$this->outcomes = new DsarCaseOutcomeRecorder(accessor: $services->cases->accessor, responses: $this->responses);
 		$this->seams = new DsarCaseSeams(
@@ -183,6 +177,36 @@ class DsarCaseController extends Controller {
 		$this->newCase = new DsarNewCasePayload(dates: $services->dates);
 
 	}//end __construct()
+
+	/**
+	 * Take the case services and the user session from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignCaseServices(DsarCaseControllerServices $services): void {
+		$this->objectService = $services->cases->objectService;
+		$this->accessor = $services->cases->accessor;
+		$this->accessControl = $services->cases->accessControl;
+		$this->transitionEngine = $services->cases->transitionEngine;
+		$this->userSession = $services->userSession;
+
+	}//end assignCaseServices()
+
+	/**
+	 * Take the harvest, redaction and bundle services from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDisclosureServices(DsarCaseControllerServices $services): void {
+		$this->harvestService = $services->disclosure->harvestService;
+		$this->redactionService = $services->disclosure->redactionService;
+		$this->bundleService = $services->disclosure->bundleService;
+
+	}//end assignDisclosureServices()
 
 	/**
 	 * POST /api/gdpr/cases — create a data-subject-request case.
