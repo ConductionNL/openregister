@@ -389,3 +389,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T13:23:53Z ag-5 run-end 40m reason:other: queue claimed by siblings, ladder worked to the time budget stories:ConductionNL/portaliq#5788,ConductionNL/shillinq#4223 (reviews: learniq#4103, keepiq#2723, openregister#21566, thematiq#4105, opencatalogi#4122; re-ran red gates on openregister#17546)
 2026-12-29T13:29:53Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:53:48Z ag-2 end ConductionNL/shillinq#4223 two coverage slices as PRs #5011 and #5014 (reviewed portaliq#5849 and launchpad#5134, approved)
+- 2026-12-29T13:53:48Z ag-2 run-end 30m reason:other: review claims lost to siblings, ladder step 6 slices done, tooling gate delays stories:ConductionNL/shillinq#4223
