@@ -1025,6 +1025,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T15:25:45Z cb-3 run-end 42m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories (also approved learniq#4150, #4149) stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
 - 2026-12-29T15:25:45Z cb-3 run-end 36m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
 2026-12-29T15:27:49Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:45:52Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:25:01Z cb-2 end ConductionNL/integriq#5159 slice pdok-adapter PR #5877; reviews approved: shillinq#5027 launchpad#5151 humaniq#2056 keepiq#2981 keepiq#2982 openregister#21683; pipelinq#6213 CHANGES (superseded)
+- 2026-12-29T16:25:01Z cb-2 run-end 41m reason:other: review queue emptied of what siblings left unclaimed, one slice PR opened stories:ConductionNL/integriq#5159
 2026-12-29T15:37:04Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:58:56Z cb-1 review-post refused by safety check on integriq#5876 (claimed a full read of test diffs I had only sampled); unclaimed
