@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(RegistrySubscriptionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryIdentities::class)]
 #[UsesClass(RegistryInboundServices::class)]
 #[UsesClass(RegistryIdentity::class)]
 #[UsesClass(InboundUpdateRun::class)]
@@ -51,6 +52,7 @@ use Psr\Log\NullLogger;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier::class)]
 final class RegistrySubscriptionFailedReasonTest extends TestCase {
 
 	public function testAFailureWithoutAReasonRecordsTheDefaultOne(): void {

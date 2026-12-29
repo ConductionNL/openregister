@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The object a schema's administered validations are run over, with that schema.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class ValidatedWrite {
 	/**
@@ -48,7 +48,7 @@ final class ValidatedWrite {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function schemaSlug(): string {
 		return (string)($this->schema->getSlug() ?? '');
@@ -59,7 +59,7 @@ final class ValidatedWrite {
 	 *
 	 * @return array<string, mixed> The configuration.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function configuration(): array {
 		return ($this->schema->getConfiguration() ?? []);

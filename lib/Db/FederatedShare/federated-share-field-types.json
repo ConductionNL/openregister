@@ -17,5 +17,6 @@
     "created": "datetime",
     "updated": "datetime",
     "expiresAt": "datetime",
-    "crosses": "json"
+    "crosses": "json",
+    "fields": "json"
 }
