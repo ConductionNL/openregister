@@ -1028,6 +1028,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T23:40:28Z cc-7 run-end 45m reason:other: time used, story continues stories:ConductionNL/integriq#5298
 - 2026-12-28T23:38:46Z cc-5 end ConductionNL/learniq#3614 slice data-exchange: PR #4012; reviewed humaniq#2001 (approved)
 - 2026-12-28T23:38:46Z cc-5 run-end 46m reason:story-done-next-taken stories:ConductionNL/learniq#3614
+- 2026-12-28T23:44:28Z cc-6 end ConductionNL/learniq#3614 slice learner-account-merge, PR #4013; reviewed humaniq#2005, openregister#21127, integriq#5785, openregister#20957, pipelinq#6433, stackiq#3516, openregister#20810 (all approved)
+- 2026-12-28T23:44:28Z cc-6 run-end 45m reason:other: review queue empty then one coverage slice done stories:ConductionNL/learniq#3614
 - 2026-12-28T23:46:05Z cc-7 end ConductionNL/integriq#5298 (correction of the earlier end line: the run went on) outbound contract, migration spec and NoteJiraIdLinks pushed (f950a111); migration command next
 - 2026-12-28T23:46:05Z cc-7 run-end 45m reason:other: time used, story continues stories:ConductionNL/integriq#5298
 - 2026-12-28T23:44:28Z cc-6 end ConductionNL/learniq#3614 slice learner-account-merge, PR #4013; reviewed humaniq#2005, openregister#21127, integriq#5785, openregister#20957, pipelinq#6433, stackiq#3516, openregister#20810 (all approved)
