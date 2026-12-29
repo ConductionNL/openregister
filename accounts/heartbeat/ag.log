@@ -284,3 +284,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T08:21:04Z ag-6 run-end 33m reason:tool-limit (state-branch claim lock lost every try; review queue and priority-1 story already taken by others) stories:ConductionNL/stackiq#3593
 2026-12-29T08:22:33Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T08:31:43Z ag-5 end ConductionNL/stackiq#3593 released: bb-3 had already opened PR #3594 for it; reviewed and approved openregister#16916 and #16919
+- 2026-12-29T08:31:43Z ag-5 run-end 43m reason:other: every queued review and ready story was claimed by siblings; claim pushes lost races repeatedly stories:ConductionNL/stackiq#3593
+2026-12-29T08:36:38Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:38:48Z ag-7 end ConductionNL/thematiq#3742 re-measured the shared-selector baseline on main b1f318e1: two selectors left, one token-only and one in open PR #4025; next move is baarn's square app-menu radius, progress comment posted, claim kept
+- 2026-12-29T08:38:48Z ag-7 run-end 40m reason:other: reviews posted (stackiq#3592 APPROVE, openregister#21414 APPROVE, stackiq#3580 CHANGES, humaniq#1944 APPROVE promotion), dossiq#10943 approval refused and unclaimed, most other queue items lost to sibling claims stories:ConductionNL/thematiq#3742
