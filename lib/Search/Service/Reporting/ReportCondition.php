@@ -31,7 +31,8 @@ use InvalidArgumentException;
  * A condition over one object, such as `doneAt IS NULL AND deadline < TODAY`.
  *
  * Accepts the comparisons `<`, `<=`, `>`, `>=`, `=` and `!=` between two operands
- * (a field, `TODAY`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string), `IS NULL` and `IS NOT NULL`
+ * (a field, `TODAY`, `NOW` with an optional hour offset such as `NOW - 6h`, `PERIOD_START`, `PERIOD_END`, a number
+ * or a quoted string), `IS NULL` and `IS NOT NULL`
  * on a field, and `AND` and `OR` with brackets; `AND` binds tighter than `OR`.
  * A comparison with an empty side is false, as in SQL: only `IS NULL` matches an
  * empty field. A comparison against `TODAY` compares calendar days in the time
@@ -47,11 +48,12 @@ use InvalidArgumentException;
 final class ReportCondition {
 
 	/**
-	 * One token: a number, a quoted string, a name or an operator.
+	 * One token: an hour offset (`- 6h`), a number, a quoted string, a name or an operator.
 	 *
 	 * @var string
 	 */
-	private const TOKEN_PATTERN = '/\s*(?:(-?\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"|(@?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
+	private const TOKEN_PATTERN = '/\s*(?:([+-]\s*\d+h)(?![A-Za-z0-9_.])|(-?\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"'
+		.'|(@?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
 
 	/**
 	 * The comparison operators.
@@ -248,14 +250,14 @@ final class ReportCondition {
 	 * @return array{0: string, 1: string}
 	 */
 	private static function token(array $match): array {
-		$kinds = [1 => 'number', 2 => 'string', 3 => 'string', 4 => 'name'];
+		$kinds = [1 => 'offset', 2 => 'number', 3 => 'string', 4 => 'string', 5 => 'name'];
 		foreach ($kinds as $group => $kind) {
 			if ($match[$group] !== null) {
 				return [$kind, $match[$group]];
 			}
 		}
 
-		$operator = (string) $match[5];
+		$operator = (string) $match[6];
 		if ($operator === '<>') {
 			$operator = '!=';
 		}
@@ -416,6 +418,10 @@ final class ReportCondition {
 			throw new InvalidArgumentException('The condition ends where a value was expected');
 		}
 
+		if ($next[0] === 'offset') {
+			throw new InvalidArgumentException('The condition has an hour offset `'.$next[1].'` that does not follow NOW');
+		}
+
 		$this->position++;
 
 		return match ($next[0]) {
@@ -436,6 +442,10 @@ final class ReportCondition {
 	 */
 	private function nameOperand(string $name): array {
 		$upper = strtoupper($name);
+		if ($upper === 'NOW') {
+			return ['now' => $this->hourOffset()];
+		}
+
 		if (array_key_exists($upper, self::NAMED_OPERANDS) === true) {
 			return self::NAMED_OPERANDS[$upper];
 		}
@@ -447,4 +457,19 @@ final class ReportCondition {
 		$this->fields[$name] = true;
 		return ['field' => $name];
 	}//end nameOperand()
+
+	/**
+	 * The hour offset written after `NOW`, such as `- 6h`, or 0 when none follows.
+	 *
+	 * @return integer The offset in hours, negative for the past.
+	 */
+	private function hourOffset(): int {
+		$next = ($this->tokens[$this->position] ?? null);
+		if ($next === null || $next[0] !== 'offset') {
+			return 0;
+		}
+
+		$this->position++;
+		return (int) preg_replace('/[\sh]/', '', $next[1]);
+	}//end hourOffset()
 }//end class
