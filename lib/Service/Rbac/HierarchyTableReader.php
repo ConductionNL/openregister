@@ -242,9 +242,11 @@ class HierarchyTableReader {
 	}//end isChildRow()
 
 	/**
-	 * Drop the per-table column memo.
+	 * Drop the per-table column memo and the primed answers.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
 	 */
 	public function forgetColumns(): void {
 		$this->columns         = [];
@@ -273,34 +275,64 @@ class HierarchyTableReader {
 	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
 	 */
 	public function primeColumns(array $columns): void {
-		$wanted = [];
-		foreach ($columns as $column) {
-			$column = strtolower((string)$column);
-			if ($column !== '' && array_key_exists($column, $this->primed) === false) {
-				$wanted[$column] = true;
-			}
-		}
-
-		if ($wanted === [] || $this->catalogueFailed === true || (new SqliteCatalogueReader(db: $this->db))->applies() === true) {
+		$wanted = $this->unprimed(columns: $columns);
+		if ($wanted === [] || $this->primeSkipped() === true) {
 			return;
 		}
 
 		try {
-			$rows = $this->readMagicColumns(columns: array_keys($wanted));
+			$rows = $this->readMagicColumns(columns: $wanted);
 		} catch (Throwable) {
 			// Not primed: tableHasColumn() reads the table itself, and logs if that fails too.
 			return;
 		}
 
 		foreach ($rows as $name => $found) {
-			$table = self::unprefixed(name: $name);
-			$this->primedColumns[$table] = array_values(
-				array_unique(array_merge($this->primedColumns[$table] ?? [], array_intersect($found, array_keys($wanted))))
-			);
+			$this->recordPrimed(table: self::unprefixed(name: $name), found: array_intersect($found, $wanted));
 		}
 
-		$this->primed += $wanted;
+		$this->primed += array_fill_keys($wanted, true);
 	}//end primeColumns()
+
+	/**
+	 * The asked columns, lower-cased and de-duplicated, that are not primed yet.
+	 *
+	 * @param string[] $columns The column names asked for.
+	 *
+	 * @return string[]
+	 */
+	private function unprimed(array $columns): array {
+		$wanted = [];
+		foreach ($columns as $column) {
+			$column = strtolower((string)$column);
+			if ($column !== '' && array_key_exists($column, $this->primed) === false) {
+				$wanted[$column] = $column;
+			}
+		}
+
+		return array_values($wanted);
+	}//end unprimed()
+
+	/**
+	 * Whether priming is skipped: after a failed read this request, or on SQLite.
+	 *
+	 * @return bool
+	 */
+	private function primeSkipped(): bool {
+		return $this->catalogueFailed === true || (new SqliteCatalogueReader(db: $this->db))->applies() === true;
+	}//end primeSkipped()
+
+	/**
+	 * Add primed columns a table was found to carry.
+	 *
+	 * @param string   $table The table, without the instance prefix.
+	 * @param string[] $found The primed columns it carries.
+	 *
+	 * @return void
+	 */
+	private function recordPrimed(string $table, array $found): void {
+		$this->primedColumns[$table] = array_values(array_unique(array_merge($this->primedColumns[$table] ?? [], $found)));
+	}//end recordPrimed()
 
 	/**
 	 * A catalogue table name without the instance prefix, as callers name it.
@@ -385,23 +417,49 @@ class HierarchyTableReader {
 		try {
 			$tables = $this->readTables(pattern: '%' . $table);
 		} catch (Throwable $e) {
-			$this->catalogueFailed = true;
-			$this->logger->warning(
-				message: '[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $table, 'exception' => $e->getMessage()]
-			);
+			$this->markCatalogueFailed(table: $table, error: $e);
 			return [];
 		}
 
+		return self::columnsOfTable(tables: $tables, table: $table);
+	}//end columnsOf()
+
+	/**
+	 * Remember that the catalogue could not be read this request, and log it once.
+	 *
+	 * @param string    $table The table whose columns were asked for.
+	 * @param Throwable $error Why the read failed.
+	 *
+	 * @return void
+	 */
+	private function markCatalogueFailed(string $table, Throwable $error): void {
+		$this->catalogueFailed = true;
+		$this->logger->warning(
+			message: '[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $table, 'exception' => $error->getMessage()]
+		);
+	}//end markCatalogueFailed()
+
+	/**
+	 * The columns of one table among the tables a LIKE matched.
+	 *
+	 * The LIKE also lets `_` match any character, so only the table itself, with or
+	 * without the instance prefix, is kept.
+	 *
+	 * @param array<string, string[]> $tables The matched tables and their columns.
+	 * @param string                  $table  The table, without the instance prefix.
+	 *
+	 * @return string[]
+	 */
+	private static function columnsOfTable(array $tables, string $table): array {
 		foreach ($tables as $name => $columns) {
-			// The LIKE also lets `_` match any character, so keep only the table itself.
 			if ($name === $table || str_ends_with($name, '_' . $table) === true) {
 				return $columns;
 			}
 		}
 
 		return [];
-	}//end columnsOf()
+	}//end columnsOfTable()
 
 	/**
 	 * The tables matching a LIKE pattern with their lower-cased column names.
