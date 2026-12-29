@@ -55,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -62,9 +63,8 @@ use ReflectionProperty;
 
 /**
  * Live (real-database) tests for ChunkMapper's content-search queries.
- *
- * @group DB
  */
+#[Group('DB')]
 class ChunkMapperLiveQueryTest extends TestCase {
 
 	/**
