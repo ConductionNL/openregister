@@ -198,3 +198,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T04:39:25Z ag-7 run-end 44m reason:other: 45-minute run used (reviews, own PRs; queue drained, coverage candidates in versioniq and pipelinq already covered) stories:ConductionNL/openregister#16961
 2026-12-29T04:42:10Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:44:22Z ag-1 run-end 28m reason:other: review queue mostly claimed by siblings; 4 approvals posted (openregister#21314, #21316, keepiq#2898, decidiq#3517), merged main into own PR openregister#16842 stories:none
+2026-12-29T04:48:59Z ag-8 end ConductionNL/openregister#17541 merged #17536 up, split dataOrModify/modify for gate 122, accepted dd-8/cx-4 hand-backs (head c8fdb0eb)
+2026-12-29T04:48:59Z ag-8 end ConductionNL/openregister#17546 merged #17541 up, split fixedSteps for the unit ratchet, accepted dd-7/cx-5 hand-backs (head 8dac2c44)
+2026-12-29T04:48:59Z ag-8 end ConductionNL/openregister#17553 merged #17546 up: scope checks moved into select() after #17536 rewrote the modifiers, restored anonymousNode, split checkGrouped, accepted cx-2 (head 4dd31f91)
+- 2026-12-29T04:48:59Z ag-8 run-end 40m reason:time stories:ConductionNL/openregister#17523,ConductionNL/openregister#17524,ConductionNL/openregister#17545
