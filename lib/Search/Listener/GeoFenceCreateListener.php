@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Search\Service\Geo\GeoFence;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceMatcher;
@@ -74,10 +75,19 @@ class GeoFenceCreateListener implements IEventListener {
 	 * point-in-polygon test per geo-fence; it only dispatches events, and the
 	 * webhook subscribers defer their own delivery.
 	 *
+	 * A quiet write fires no geo-fence event: the event only feeds webhooks and
+	 * flows, which a quiet write must not reach, also when its create event is
+	 * dispatched later from the deferred-event job.
+	 *
 	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/object-events/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		if (($event instanceof ObjectCreatedEvent) === true) {
 			$this->fireFor(object: $event->getObject());
 		}

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceMatcher;
@@ -179,5 +180,28 @@ class GeoFenceCreateListenerTest extends TestCase {
 		$this->assertSame([], $this->dispatched);
 		$this->assertCount(1, $this->warnings);
 		$this->assertStringContainsString('Geo-fence "kiosk"', $this->warnings[0]);
+	}
+
+	public function testAQuietCreateFiresNothingAlsoWhenDispatchedAfterTheScope(): void {
+		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
+		$report = $this->report(4.90, 52.39);
+		$event = (new QuietWrites())->during(static fn (): ObjectCreatedEvent => new ObjectCreatedEvent($report));
+
+		$listener->handle($event);
+
+		$this->assertTrue($event->isQuiet());
+		$this->assertSame([], $this->dispatched);
+	}
+
+	public function testACreateInsideTheQuietScopeFiresNothing(): void {
+		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
+		$report = $this->report(4.90, 52.39);
+		$event = new ObjectCreatedEvent($report);
+
+		(new QuietWrites())->during(static function () use ($listener, $event): void {
+			$listener->handle($event);
+		});
+
+		$this->assertSame([], $this->dispatched);
 	}
 }
