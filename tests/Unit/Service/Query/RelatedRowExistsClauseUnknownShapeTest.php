@@ -98,9 +98,11 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 		$target = new RelatedRowSqlTarget('sqlite', 'oc_t', 'o', RelatedRowExistsClause::STORAGE_JSON);
 		$field = new RelatedRowField('r', 'tags');
 
+		$inner = new RelatedRowInnerRow(alias: 'i', accessPredicate: '1 = 1', parameterPrefix: 'rr0');
+
 		$this->assertRefused(
 			'listContains',
-			['subquery' => new RelatedRowSubquery(target: $target, inner: new RelatedRowInnerRow(alias: 'i', accessPredicate: '1 = 1', parameterPrefix: 'rr0')), 'outerField' => $field],
+			['subquery' => new RelatedRowSubquery(target: $target, inner: $inner), 'outerField' => $field],
 			"No related-row SQL for engine 'sqlite'."
 		);
 		$this->assertRefused('jsonField', ['engine' => 'sqlite', 'field' => $field], "No related-row SQL for engine 'sqlite'.", RelatedRowColumnSql::class);
