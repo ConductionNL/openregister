@@ -118,6 +118,16 @@ class ReportAuditTrailCountsTest extends TestCase {
 		);
 	}
 
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'action', 'orderBy' => 'key', 'direction' => 'asc', 'limit' => 2, 'other' => 'Rest'];
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), $section, self::quarter()));
+
+		$this->assertSame(
+			[['key' => 'create', 'value' => 2], ['key' => 'delete', 'value' => 1], ['key' => 'Rest', 'value' => 3, 'other' => true]],
+			$data['groups']
+		);
+	}
+
 	public function testASeriesByMonthCountsTheEntriesOfEachMonth(): void {
 		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'series', 'interval' => 'month'], self::quarter()));
 
