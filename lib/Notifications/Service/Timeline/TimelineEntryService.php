@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
@@ -359,9 +360,11 @@ class TimelineEntryService {
 	 */
 	private function auditWithdrawal(ObjectEntity $object, TimelineEntry $entry): void {
 		$this->visibility->auditTimelineEvent(
-			object: $object,
-			action: self::WITHDRAW_AUDIT_ACTION,
-			context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::WITHDRAW_AUDIT_ACTION,
+				context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			)
 		);
 	}//end auditWithdrawal()
 

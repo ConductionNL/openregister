@@ -65,7 +65,7 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 
 		$output->info('🔧 Adding publication fields to schemas and registers tables...');
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['tables'] as $table => $noun) {
-			$this->addTimestamps(schema: $schema, output: $output, table: $table, noun: $noun);
+			$this->addTimestamps(output: $output, target: ['schema' => $schema, 'table' => $table, 'noun' => $noun]);
 		}
 
 		array_map(static fn (string $line) => $output->info($line), (new MigrationData())->read(file: self::DATA_FILE)['closing']);
@@ -76,35 +76,43 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 	/**
 	 * Give one table its published and depublished columns, or say the table is missing.
 	 *
-	 * @param ISchemaWrapper $schema The schema
-	 * @param IOutput        $output Migration output
-	 * @param string         $table  The table name
-	 * @param string         $noun   What a row of the table is, for the comments
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema (`schema`), the table name (`table`) and what a row of the
+	 *                                     table is, for the comments (`noun`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string, noun: string} $target
 	 *
 	 * @return void
 	 */
-	private function addTimestamps(ISchemaWrapper $schema, IOutput $output, string $table, string $noun): void {
+	private function addTimestamps(IOutput $output, array $target): void {
+		[$schema, $table, $noun] = [$target['schema'], $target['table'], $target['noun']];
 		if ($schema->hasTable($table) === false) {
 			$output->info('⚠️  '.ucfirst($noun).'s table does not exist!');
 			return;
 		}
 
 		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['comments']) as $column) {
-			$this->ensureColumn(table: $schema->getTable($table), output: $output, column: $column, noun: $noun);
+			$this->ensureColumn(
+				output: $output,
+				target: ['table' => $schema->getTable($table), 'column' => $column, 'noun' => $noun]
+			);
 		}
 	}//end addTimestamps()
 
 	/**
 	 * Add a nullable timestamp column when the table lacks it, and report it when the table has it.
 	 *
-	 * @param object  $table  The table (the server's own table type)
-	 * @param IOutput $output Migration output
-	 * @param string  $column The column name, a key of the `comments` in DATA_FILE
-	 * @param string  $noun   What a row of the table is, for the comment and the messages
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The table (`table`, the server's own table type), the column name
+	 *                                     (`column`, a key of the `comments` in DATA_FILE) and what a row of the
+	 *                                     table is, for the comment and the messages (`noun`).
+	 *
+	 * @psalm-param array{table: object, column: string, noun: string} $target
 	 *
 	 * @return void
 	 */
-	private function ensureColumn(object $table, IOutput $output, string $column, string $noun): void {
+	private function ensureColumn(IOutput $output, array $target): void {
+		[$table, $column, $noun] = [$target['table'], $target['column'], $target['noun']];
 		$label = $noun.'s';
 		if ($table->hasColumn($column) === false) {
 			$comment = sprintf((new MigrationData())->read(file: self::DATA_FILE)['comments'][$column], $noun);

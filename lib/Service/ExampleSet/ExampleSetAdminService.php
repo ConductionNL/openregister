@@ -65,6 +65,13 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	private readonly ExampleSetRunRecord $runRecord;
 
 	/**
+	 * Seals, reads and hands out the passwords of a run.
+	 *
+	 * @var ExampleSetRunPasswords
+	 */
+	private readonly ExampleSetRunPasswords $passwords;
+
+	/**
 	 * Lists the sets and gathers a plan.
 	 *
 	 * @var ExampleSetCatalogueInterface
@@ -141,6 +148,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$this->signUp    = $parts->extras->signUp;
 		$this->seeds     = $parts->extras->seeds;
 		$this->runRecord = new ExampleSetRunRecord();
+		$this->passwords = new ExampleSetRunPasswords(crypto: $runtime->crypto, logger: $runtime->logger);
 	}//end __construct()
 
 	/**
@@ -181,7 +189,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[\Override]
 	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array {
@@ -354,7 +362,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		$public = $this->runRecord->forCaller(run: $run);
 		if (isset($run['passwords']) === true) {
-			$public['passwords'] = $this->decryptPasswords(sealed: (string) $run['passwords']);
+			$public['passwords'] = $this->passwords->opened(sealed: (string) $run['passwords']);
 			unset($run['passwords']);
 			$this->writeRun(run: $run);
 		}
@@ -398,7 +406,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return;
 		}
 
-		$password = $this->takePassword(run: $run);
+		$password = $this->passwords->taken(run: $run);
 		$run      = $this->runRecord->running(run: $run, now: $this->runtime->queue->time->getTime());
 		$this->writeRun(run: $run);
 
@@ -506,7 +514,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
-		return $this->withNewAccounts(run: $run, passwords: $this->handedOut(made: $passwords, chosen: $password));
+		return $this->passwords->withNewAccounts(run: $run, passwords: $this->handedOut(made: $passwords, chosen: $password));
 	}//end performInstall()
 
 	/**
@@ -526,24 +534,6 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	}//end handedOut()
 
 	/**
-	 * The record with the made passwords sealed in it and the new account names listed.
-	 *
-	 * @param array<string, mixed> $run       The finished record.
-	 * @param array<mixed>         $passwords The made passwords by account name.
-	 *
-	 * @return array<string, mixed> The record, unchanged when no password was made.
-	 */
-	private function withNewAccounts(array $run, array $passwords): array {
-		if ($passwords === []) {
-			return $run;
-		}
-
-		$run['passwords']   = $this->runtime->crypto->encrypt(json_encode($passwords, JSON_THROW_ON_ERROR));
-		$run['newAccounts'] = array_keys($passwords);
-		return $run;
-	}//end withNewAccounts()
-
-	/**
 	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.
 	 *
 	 * @param array<string, mixed>                                $run     The finished record.
@@ -551,9 +541,9 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<string, mixed> The record, its result naming the registration and seed hook outcomes.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	private function afterInstall(array $run, array $install): array {
 		['plan' => $plan, 'password' => $password] = $install;
@@ -577,52 +567,6 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $run;
 	}//end afterInstall()
-
-	/**
-	 * The run password, unsealed; '' when the run has none or it cannot be read.
-	 *
-	 * @param array<string, mixed> $run The queued record.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
-	 */
-	private function takePassword(array $run): string {
-		if (is_string($run['password'] ?? null) === false || $run['password'] === '') {
-			return '';
-		}
-
-		try {
-			return $this->runtime->crypto->decrypt($run['password']);
-		} catch (Throwable $e) {
-			$this->runtime->logger->warning(
-				'[ExampleSetAdminService] The run password of an example set could not be read; new accounts get one each',
-				['app' => AppIdentity::APP_ID, 'set' => (string) ($run['set'] ?? ''), 'exception' => $e->getMessage()]
-			);
-			return '';
-		}
-	}//end takePassword()
-
-	/**
-	 * Decrypt the sealed passwords; a password that cannot be read is reported as lost, never guessed.
-	 *
-	 * @param string $sealed The ICrypto ciphertext.
-	 *
-	 * @return array<string, string> Password by account id.
-	 */
-	private function decryptPasswords(string $sealed): array {
-		try {
-			$passwords = json_decode($this->runtime->crypto->decrypt($sealed), true, 4, JSON_THROW_ON_ERROR);
-		} catch (Throwable $e) {
-			$this->runtime->logger->warning(
-				'[ExampleSetAdminService] The new passwords of an example set could not be read',
-				['app' => AppIdentity::APP_ID, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return array_map('strval', (array) $passwords);
-	}//end decryptPasswords()
 
 	/**
 	 * The stored run of a set.

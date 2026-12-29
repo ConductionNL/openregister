@@ -63,21 +63,29 @@ class GroupRightsReconciler {
 	public const REMOVED = 'removed';
 
 	/**
+	 * The rules apps declare at runtime (REQ-RPG-001). They are read from the
+	 * same app configuration as the stored declarations, so the reconciler
+	 * builds the reader itself.
+	 *
+	 * @var RuntimeGroupRights
+	 */
+	private readonly RuntimeGroupRights $runtime;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GroupDeclarationSources $sources    Live registers, live schemas and stored declarations.
 	 * @param DeclaredGroupRights     $rights     Reads the group a rule names.
 	 * @param IEventDispatcher        $dispatcher Carries the administrative audit rows.
 	 * @param LoggerInterface         $logger     PSR logger.
-	 * @param RuntimeGroupRights      $runtime    The rules apps declare at runtime (REQ-RPG-001).
 	 */
 	public function __construct(
 		private readonly GroupDeclarationSources $sources,
 		private readonly DeclaredGroupRights $rights,
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
-		private readonly RuntimeGroupRights $runtime,
 	) {
+		$this->runtime = new RuntimeGroupRights(appConfig: $sources->appConfig, rights: $rights);
 	}//end __construct()
 
 	/**

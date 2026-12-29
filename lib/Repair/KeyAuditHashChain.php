@@ -127,18 +127,30 @@ class KeyAuditHashChain implements IRepairStep {
 		$verdict   = (array)$result['unkeyedChain'];
 		$keyedFrom = (int)$result['keyedFrom'];
 		if (($verdict['brokenAt'] ?? null) !== null) {
-			$output->warning(
-				sprintf(
-					'The unkeyed audit chain is broken at row %d; the verdict is kept under %s. Rows from %d on are keyed.',
-					(int)$verdict['brokenAt'],
-					self::VERDICT_KEY,
-					$keyedFrom
-				)
-			);
+			$output->warning($this->brokenMessage(brokenAt: (int)$verdict['brokenAt'], keyedFrom: $keyedFrom));
 			return;
 		}
 
 		$message = 'Verified %d unkeyed audit row(s); rows from %d on are chained with the key.';
 		$output->info(sprintf($message, (int)($verdict['entriesVerified'] ?? 0), $keyedFrom));
 	}//end reportVerdict()
+
+	/**
+	 * The warning for a broken unkeyed chain: where it breaks, where the verdict is kept and where keying starts.
+	 *
+	 * @param int $brokenAt  The first unkeyed row whose hash does not chain.
+	 * @param int $keyedFrom The first row chained with the key.
+	 *
+	 * @return string The warning text.
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private function brokenMessage(int $brokenAt, int $keyedFrom): string {
+		return sprintf(
+			'The unkeyed audit chain is broken at row %d; the verdict is kept under %s. Rows from %d on are keyed.',
+			$brokenAt,
+			self::VERDICT_KEY,
+			$keyedFrom
+		);
+	}//end brokenMessage()
 }//end class

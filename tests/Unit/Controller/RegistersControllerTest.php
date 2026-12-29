@@ -914,7 +914,7 @@ class RegistersControllerTest extends TestCase {
 	 * A constraint failure on delete is a conflict, answered through the
 	 * exception-translation trait (apphost-settings-plane, task 3.2).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	public function testDestroyReturns409OnDatabaseConstraintException(): void {
 		$register = $this->createRealRegister(1, 'Test');
@@ -933,7 +933,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An untyped failure on delete answers a generic 500 and leaks no detail.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	public function testDestroyHidesAnUntypedFailure(): void {
 		$register = $this->createRealRegister(1, 'Test');

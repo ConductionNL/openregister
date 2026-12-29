@@ -110,13 +110,6 @@ use Throwable;
 class CredentialBrokerService implements CredentialBrokerInterface, CredentialBrokerHmacInterface {
 
 	/**
-	 * The personal (owner-scoped) credential scope — the default when absent.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_PERSONAL = CredentialAdmission::SCOPE_PERSONAL;
-
-	/**
 	 * The organisation (membership-scoped) credential scope.
 	 *
 	 * @var string
@@ -726,8 +719,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		$this->writes()->rewrite(
-			data: $data,
-			uuid: (string)$credential->getUuid(),
+			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
 			secret: $secret,
 			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
 			appId: $request->appId
@@ -804,8 +796,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$uuid = (string)$credential->getUuid();
 
 		return $this->writes()->updateFields(
-			data: $data,
-			uuid: $uuid,
+			slot: InjectableSecretWrites::slotOf(uuid: $uuid, data: $data),
 			changes: $changes,
 			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
@@ -889,18 +880,44 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
-		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
+		if ($this->readsStoredFields(provider: $provider, kind: $kind) === false) {
 			return null;
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
+		return $this->requiredFields(credentialId: $credentialId, data: $data);
+	}//end storedInjectableFields()
+
+	/**
+	 * Whether an inject-only credential's store answers fields rather than one value.
+	 *
+	 * @param array<string, mixed> $provider The credential's provider.
+	 * @param string               $kind     The provider kind.
+	 *
+	 * @return bool True when the store reads the named fields.
+	 */
+	private function readsStoredFields(array $provider, string $kind): bool {
+		return $this->secretStaysInside(kind: $kind) === false && $this->isInjectOnly(provider: $provider) === true;
+	}//end readsStoredFields()
+
+	/**
+	 * The stored fields of an inject-only credential, refusing when none are stored.
+	 *
+	 * @param string               $credentialId The credential id.
+	 * @param array<string, mixed> $data         The credential's data.
+	 *
+	 * @return array<string, array{value: string, secret: bool}> The fields.
+	 *
+	 * @throws CredentialAccessDeniedException When nothing is stored.
+	 */
+	private function requiredFields(string $credentialId, array $data): array {
 		$fields = $this->fieldsOf(credentialId: $credentialId, data: $data);
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
-	}//end storedInjectableFields()
+	}//end requiredFields()
 
 	/**
 	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
@@ -966,17 +983,29 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$this->assertAppAllowed(data: $data, appId: $check->appId, credentialId: $credentialId);
 
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		if ($this->isInjectOnly(provider: $provider) === false || $this->secretStaysInside(kind: $this->kindOf(provider: $provider)) === true) {
+		if ($this->readsStoredFields(provider: $provider, kind: $this->kindOf(provider: $provider)) === false) {
 			return 'refused: not an inject-only credential';
 		}
 
 		$stored = $this->storedSecret(data: $data, credentialId: $credentialId);
-		if ($stored !== null && (new HmacSecretMatch())->matches(signature: $check->signature, stored: $stored) === true) {
+		if ($this->hmacMatches(check: $check, stored: $stored) === true) {
 			return 'valid';
 		}
 
 		return 'invalid';
 	}//end hmacResult()
+
+	/**
+	 * Whether the signature matches the stored secret.
+	 *
+	 * @param HmacCheck   $check  The check.
+	 * @param string|null $stored The stored secret, or null when none is.
+	 *
+	 * @return bool True on a match.
+	 */
+	private function hmacMatches(HmacCheck $check, ?string $stored): bool {
+		return $stored !== null && (new HmacSecretMatch())->matches(signature: $check->signature, stored: $stored) === true;
+	}//end hmacMatches()
 
 	/**
 	 * Whether a credential answers the single `key` field: a single-value store, an outside
@@ -1117,8 +1146,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function secretOf(string $credentialId, array $data): ?string {
 		$scope = CredentialAdmission::scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
-		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
-		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+		$owner = $this->ownerOf(data: $data);
+		if ($store instanceof OwnerVaultSecretReader && $this->ownerHoldsVault(scope: $scope, owner: $owner) === true) {
 			return $store->getForOwner(uuid: $credentialId, ownerUid: $owner);
 		}
 
@@ -1137,8 +1166,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function fieldsOf(string $credentialId, array $data): ?array {
 		$scope = CredentialAdmission::scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
-		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
-		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+		$owner = $this->ownerOf(data: $data);
+		if ($store instanceof OwnerVaultSecretReader && $this->ownerHoldsVault(scope: $scope, owner: $owner) === true) {
 			return $store->getFieldsForOwner(uuid: $credentialId, ownerUid: $owner);
 		}
 
@@ -1148,6 +1177,29 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		return $store->getFields($credentialId, $scope);
 	}//end fieldsOf()
+
+	/**
+	 * The owner a credential's data names, or an empty string.
+	 *
+	 * @param array<string, mixed> $data The credential's data.
+	 *
+	 * @return string The owner uid.
+	 */
+	private function ownerOf(array $data): string {
+		return (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+	}//end ownerOf()
+
+	/**
+	 * Whether the credential's secrets sit in its owner's own vault.
+	 *
+	 * @param string $scope The credential scope.
+	 * @param string $owner The owner uid.
+	 *
+	 * @return bool True for a non-organisation credential with a named owner.
+	 */
+	private function ownerHoldsVault(string $scope, string $owner): bool {
+		return $scope !== self::SCOPE_ORGANISATION && $owner !== '';
+	}//end ownerHoldsVault()
 
 	/**
 	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.

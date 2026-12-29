@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ class ElevationRequiredException extends RuntimeException implements ElevationRe
 	 *
 	 * @return int The period, in seconds.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	public function getPeriodSeconds(): int {
 		return $this->periodSeconds;
@@ -69,7 +69,7 @@ class ElevationRequiredException extends RuntimeException implements ElevationRe
 	 *
 	 * @return array{error: string, elevationRequired: bool, periodSeconds: int} The body.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	#[\Override]
 	public function toArray(): array {

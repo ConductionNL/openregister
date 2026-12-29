@@ -354,7 +354,7 @@ final class NotificationTriggerMatcher {
 			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), read: $read);
 		}
 
-		return (new FilterValueComparison())->same(actual: $read['actual'], expected: ($filter['value'] ?? ''), type: $read['type']);
+		return (new FilterValueComparison())->same(read: $read, expected: ($filter['value'] ?? ''));
 	}//end operatorMatches()
 
 	/**
@@ -372,7 +372,7 @@ final class NotificationTriggerMatcher {
 		}
 
 		$compare = new FilterValueComparison();
-		$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $read['actual'], expected: $value, type: $read['type']));
+		$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(read: $read, expected: $value));
 
 		return $present === $within;
 	}//end membershipMatches()

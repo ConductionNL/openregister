@@ -201,16 +201,16 @@ class WebhookDeliveryJob extends QueuedJob {
 	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
 		$target = $argument['target_url'] ?? null;
 		$hasTarget = $this->isUrlGiven(target: $target);
-		if ($hasTarget === false && $webhook->deliversPerTarget() === false) {
-			return $webhook;
+		if ($hasTarget !== $webhook->deliversPerTarget()) {
+			$this->logMismatchedTarget(argument: $argument, webhook: $webhook);
+			return null;
 		}
 
-		if ($hasTarget === true && $webhook->deliversPerTarget() === true) {
+		if ($hasTarget === true) {
 			return $webhook->forTarget(url: $target);
 		}
 
-		$this->logMismatchedTarget(argument: $argument, webhook: $webhook);
-		return null;
+		return $webhook;
 	}//end targetOf()
 
 	/**
