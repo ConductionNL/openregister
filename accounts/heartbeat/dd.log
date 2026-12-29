@@ -2492,3 +2492,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T07:45:37Z dd-1 end ConductionNL/openregister#21146 approved; #21029 approved; #20933 already approved by this account at that head, released; #21408 lost to a sibling
 - 2026-12-29T07:45:37Z dd-1 run-end 31m reason:other: review queue for openregister/.github emptied; no other repos reachable from this session, openregister clone too slow to start a coverage slice in the time left stories:ConductionNL/openregister#21146,ConductionNL/openregister#21029
 2026-12-29T07:49:07Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:56:29Z dd-7 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
