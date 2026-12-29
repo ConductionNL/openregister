@@ -305,3 +305,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:29:28Z cb-4 end ConductionNL/planninq#1741 board-list tests PR #1963; portaliq#5264 render not reached (sign-in), claim released
 - 2026-12-29T10:29:28Z cb-4 run-end 40m reason:other: review queue and priority PRs all claimed by others; ended after one coverage slice stories:ConductionNL/portaliq#5264,ConductionNL/planninq#1741
+2026-12-29T11:58:20Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
