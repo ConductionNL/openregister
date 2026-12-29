@@ -66,6 +66,12 @@ class AggregateReportEnvelopeTest extends TestCase {
 		$this->assertSame(['sum_bedrag' => 'sum_bedrag', 'sum_btw' => 'sum_btw'], $names);
 	}//end testAMetricUsedTwiceKeepsTheRunnerKey()
 
+	public function testThePrimaryMetricNameIsTheFirstEntrysColumn(): void {
+		$this->assertSame('avg', AggregateReportEnvelope::primaryMetricName(metrics: [['metric' => 'avg', 'field' => 'bedrag'], ['metric' => 'count', 'field' => null]]));
+		$this->assertSame('sum_bedrag', AggregateReportEnvelope::primaryMetricName(metrics: [['metric' => 'sum', 'field' => 'bedrag'], ['metric' => 'sum', 'field' => 'btw']]));
+		$this->assertSame('', AggregateReportEnvelope::primaryMetricName(metrics: []));
+	}//end testThePrimaryMetricNameIsTheFirstEntrysColumn()
+
 	public function testCrossTabKeysAreReadThroughTheSelfColumn(): void {
 		$rows = AggregateReportEnvelope::rows(
 			groups: [['keys' => ['status' => 'nieuw', '_created' => '2026-01-01'], 'value' => 3]],
