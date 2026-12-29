@@ -204,7 +204,7 @@ final class PlanGroupDialectTest extends TestCase {
 		$column    = new ColumnRef('v', '_uuid');
 		$aggregate = new Aggregate('GROUP_CONCAT', 'ids', $column);
 		if ($distinct === true) {
-			$aggregate = Aggregate::ofDistinct('GROUP_CONCAT', 'ids', $column);
+			$aggregate = $aggregate->distinct();
 		}
 
 		return self::perKind($aggregate);
@@ -256,7 +256,7 @@ final class PlanGroupDialectTest extends TestCase {
 
 	#[DataProvider('dialects')]
 	public function testACountWithoutKeysIsTheVisibleTotal(string $platform): void {
-		$aggregates = [new Aggregate('COUNT', 'n'), Aggregate::ofDistinct('COUNT', 'kinds', new ColumnRef('v', 'soort'))];
+		$aggregates = [new Aggregate('COUNT', 'n'), (new Aggregate('COUNT', 'kinds', new ColumnRef('v', 'soort')))->distinct()];
 		$group      = new Group(input: self::scan(), keys: [], aggregates: $aggregates);
 
 		$this->assertEquals([[3, 2]], $this->onDatabase($platform, $group));
@@ -273,7 +273,7 @@ final class PlanGroupDialectTest extends TestCase {
 
 	#[DataProvider('dialects')]
 	public function testDistinctGroupConcatRunsOnTheDatabase(string $platform): void {
-		$group = new Group(input: self::scan(), keys: [], aggregates: [Aggregate::ofDistinct('GROUP_CONCAT', 'kinds', new ColumnRef('v', 'soort'))]);
+		$group = new Group(input: self::scan(), keys: [], aggregates: [(new Aggregate('GROUP_CONCAT', 'kinds', new ColumnRef('v', 'soort')))->distinct()]);
 
 		$rows = $this->onDatabase($platform, $group);
 
