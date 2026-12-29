@@ -72,15 +72,41 @@ final class ReportRowItems {
 	 * @spec openspec/changes/report-rows-items/specs/rapportage-bi-export/spec.md
 	 */
 	public function __construct(mixed $items, array $columns) {
-		$onObject = array_filter($columns, static fn (array $column): bool => ($column['object'] ?? false) === true);
-		$this->objectColumns = array_values(array_map(static fn (array $column): string => (string) $column['field'], $onObject));
-		if ($items === null) {
-			if ($this->objectColumns !== []) {
-				throw new InvalidArgumentException('A rows section reads an object column only with `items`');
-			}
+		$this->objectColumns = self::objectFieldsOf(columns: $columns);
+		$this->items = self::checkedItems(items: $items, columns: $columns, objectColumns: $this->objectColumns);
+	}//end __construct()
 
-			$this->items = null;
-			return;
+	/**
+	 * The fields the columns on the object name.
+	 *
+	 * @param array<int, array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool}> $columns The columns.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function objectFieldsOf(array $columns): array {
+		$onObject = array_filter($columns, static fn (array $column): bool => ($column['object'] ?? false) === true);
+
+		return array_values(array_map(static fn (array $column): string => (string) $column['field'], $onObject));
+	}//end objectFieldsOf()
+
+	/**
+	 * The `items` option, checked against the columns.
+	 *
+	 * @param mixed              $items         The configured list field, or null.
+	 * @param array<int, array>  $columns       The columns.
+	 * @param array<int, string> $objectColumns The fields of the object columns.
+	 *
+	 * @return string|null The list field, or null for one row per object.
+	 *
+	 * @throws InvalidArgumentException When it is not a field name, a column is a rules column, or an object column has no `items`.
+	 */
+	private static function checkedItems(mixed $items, array $columns, array $objectColumns): ?string {
+		if ($items === null && $objectColumns !== []) {
+			throw new InvalidArgumentException('A rows section reads an object column only with `items`');
+		}
+
+		if ($items === null) {
+			return null;
 		}
 
 		if (is_string($items) === false || $items === '') {
@@ -91,33 +117,28 @@ final class ReportRowItems {
 			throw new InvalidArgumentException('A rows section with `items` takes field columns, not rules');
 		}
 
-		$this->items = $items;
-	}//end __construct()
+		return $items;
+	}//end checkedItems()
 
 	/**
-	 * Whether the section lists items rather than objects.
-	 *
-	 * @return boolean
-	 *
-	 * @spec openspec/changes/report-rows-items/specs/rapportage-bi-export/spec.md
-	 */
-	public function isActive(): bool {
-		return $this->items !== null;
-	}//end isActive()
-
-	/**
-	 * The fields to read from the objects: the list and the object columns.
+	 * The fields to read from the objects: the columns' own fields, or with `items` the list and the object columns.
 	 *
 	 * The item columns and the sort belong to the items, which the read guard
 	 * cannot check as properties of the schema.
+	 *
+	 * @param array<int, string> $fields The fields the columns and the sort name.
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/changes/report-rows-items/specs/rapportage-bi-export/spec.md
 	 */
-	public function objectFields(): array {
-		return array_values(array_unique(array_merge([(string) $this->items], $this->objectColumns)));
-	}//end objectFields()
+	public function readFields(array $fields): array {
+		if ($this->items === null) {
+			return $fields;
+		}
+
+		return array_values(array_unique(array_merge([$this->items], $this->objectColumns)));
+	}//end readFields()
 
 	/**
 	 * What the rows are, for the note on a cut list.
@@ -153,20 +174,29 @@ final class ReportRowItems {
 
 		$rows = [];
 		foreach ($objects as $object) {
-			$list = ReportRowFields::valueOf(row: $object, field: $this->items);
-			if (is_array($list) === false) {
-				continue;
-			}
-
-			foreach (array_values($list) as $item) {
-				if (is_array($item) === true) {
-					$rows[] = array_merge($item, [self::OBJECT_KEY => $object]);
-				}
-			}
+			$rows = array_merge($rows, $this->rowsOf(object: $object));
 		}
 
 		return $rows;
 	}//end expand()
+
+	/**
+	 * The rows of one object: its items, each carrying the object.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rowsOf(array $object): array {
+		$list = ReportRowFields::valueOf(row: $object, field: (string) $this->items);
+		if (is_array($list) === false) {
+			return [];
+		}
+
+		$records = array_filter(array_values($list), 'is_array');
+
+		return array_map(static fn (array $item): array => array_merge($item, [self::OBJECT_KEY => $object]), array_values($records));
+	}//end rowsOf()
 
 	/**
 	 * The value a column shows on one row: its field of the row, or of the object the item sits in.

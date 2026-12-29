@@ -221,10 +221,6 @@ final class ReportRowList {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function fields(): array {
-		if ($this->itemRows->isActive() === true) {
-			return $this->itemRows->objectFields();
-		}
-
 		$fields = [];
 		foreach ($this->columns as $column) {
 			$more = [$column['field']];
@@ -239,7 +235,7 @@ final class ReportRowList {
 			$fields[] = $this->sortField;
 		}
 
-		return array_values(array_unique(array_filter($fields, 'is_string')));
+		return $this->itemRows->readFields(fields: array_values(array_unique(array_filter($fields, 'is_string'))));
 	}//end fields()
 
 	/**
