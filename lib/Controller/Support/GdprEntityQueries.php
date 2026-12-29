@@ -52,6 +52,8 @@ final class GdprEntityQueries {
 	 * @param array<int, string>|null $orgUuids Organisation scope (null = admin, unscoped)
 	 *
 	 * @return array<int, mixed> The values
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function distinctValues(string $column, ?array $orgUuids): array {
 		$qb = $this->db->getQueryBuilder();
@@ -81,6 +83,8 @@ final class GdprEntityQueries {
 	 * @param array<string, mixed>    $filters  The list filters.
 	 *
 	 * @return IQueryBuilder The unpaginated list query.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function entityListQuery(?array $orgUuids, array $filters): IQueryBuilder {
 		$qb    = $this->db->getQueryBuilder();
@@ -117,6 +121,8 @@ final class GdprEntityQueries {
 	 * @param array<string, mixed>    $filters  The list filters.
 	 *
 	 * @return int The total number of matching entities.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function countListedEntities(?array $orgUuids, array $filters): int {
 		$countQb = $this->db->getQueryBuilder();
@@ -135,6 +141,8 @@ final class GdprEntityQueries {
 	 * @param IQueryBuilder $qb The paginated list query.
 	 *
 	 * @return array<int, array<string, mixed>> The entity rows.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function fetchEntityRows(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
@@ -175,6 +183,8 @@ final class GdprEntityQueries {
 	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
 	 *
 	 * @return int The number of entities.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function countAllEntities(?array $orgUuids): int {
 		$totalQb = $this->db->getQueryBuilder();
@@ -192,6 +202,8 @@ final class GdprEntityQueries {
 	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
 	 *
 	 * @return array<string, int> Counts keyed by column value.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function countEntitiesBy(string $column, ?array $orgUuids): array {
 		$qb = $this->db->getQueryBuilder();
@@ -202,15 +214,10 @@ final class GdprEntityQueries {
 		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
 
 		$result = $qb->executeQuery();
-		$counts = [];
-
-		while (($row = $result->fetch()) !== false) {
-			$counts[$row[$column]] = (int)$row['count'];
-		}
-
+		$rows   = $result->fetchAll();
 		$result->closeCursor();
 
-		return $counts;
+		return array_map('intval', array_column($rows, 'count', $column));
 	}//end countEntitiesBy()
 
 	/**
@@ -219,6 +226,8 @@ final class GdprEntityQueries {
 	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
 	 *
 	 * @return int The number of relations.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function countRelations(?array $orgUuids): int {
 		$relQb = $this->db->getQueryBuilder();

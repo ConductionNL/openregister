@@ -75,6 +75,8 @@ final class CospendTables {
 	 * @param string $search Name-substring filter; '' for none.
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function queryProjects(string $uid, string $search): array {
 		try {
@@ -136,6 +138,8 @@ final class CospendTables {
 	 * @param string|null $ownerUid When set, only a project this user owns is returned.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function fetchProject(string $projectId, ?string $ownerUid = null): ?array {
 		try {
@@ -182,6 +186,8 @@ final class CospendTables {
 	 * @param int $billId The Cospend bill id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function fetchBill(string $projectId, int $billId): ?array {
 		try {

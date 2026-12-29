@@ -41,6 +41,8 @@ final class DeckPickerRows {
 	 * @param int                      $boardId The board id.
 	 *
 	 * @return array<int,array{id:int,title:string,boardId:int,cards:list<array{id:int,title:string}>}>
+	 *
+	 * @spec openspec/specs/deck-integration/spec.md
 	 */
 	public function stackRows(array $stacks, int $boardId): array {
 		$result = [];
@@ -81,6 +83,8 @@ final class DeckPickerRows {
 	 * @param array<int,object> $items Deck Board or Stack entities.
 	 *
 	 * @return list<array{id:int,title:string}>
+	 *
+	 * @spec openspec/specs/deck-integration/spec.md
 	 */
 	public function idTitleRows(array $items): array {
 		$result = [];

@@ -63,6 +63,8 @@ final class DeckCardFields {
 	 * @param object $card Deck Card entity.
 	 *
 	 * @return array{dueDate:?string,dueDateRaw:?DateTime,labels:array,assignees:array,boardTitle:string,stackTitle:string}
+	 *
+	 * @spec openspec/specs/deck-integration/spec.md
 	 */
 	public function extractCardFields(object $card): array {
 		[$dueDate, $dueDateRaw] = $this->cardDueDates(card: $card);

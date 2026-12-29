@@ -55,6 +55,8 @@ final class BookmarkPeerMappers {
 	 * guard so OR boots cleanly without the Bookmarks app.
 	 *
 	 * @return \OCA\Bookmarks\Db\BookmarkMapper|null
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function bookmarkMapper(): ?object {
 		if (class_exists('\OCA\Bookmarks\Db\BookmarkMapper') === false) {
@@ -73,6 +75,8 @@ final class BookmarkPeerMappers {
 	 * Lazily resolve NC Bookmarks' TagMapper behind a class_exists guard.
 	 *
 	 * @return \OCA\Bookmarks\Db\TagMapper|null
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function tagMapper(): ?object {
 		if (class_exists('\OCA\Bookmarks\Db\TagMapper') === false) {

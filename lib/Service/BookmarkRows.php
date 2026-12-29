@@ -59,6 +59,8 @@ final class BookmarkRows {
 	 * @param iterable<object> $bookmarks NC Bookmarks entities.
 	 *
 	 * @return array<int,array{id:int,title:string,url:string,description:string,tags:array<int,string>,added:?int}>
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function normaliseAll(iterable $bookmarks): array {
 		$out = [];
@@ -75,6 +77,8 @@ final class BookmarkRows {
 	 * @param object $bookmark NC Bookmarks Bookmark entity.
 	 *
 	 * @return array{title:string,url:string,description:string,tags:array<int,string>,addedAt:?DateTime}
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function cachedDetails(object $bookmark): array {
 		$normalised = $this->normaliseBookmark(bookmark: $bookmark);
@@ -233,6 +237,8 @@ final class BookmarkRows {
 	 * @param array<int,mixed> $tags Raw tags.
 	 *
 	 * @return array<int,string>
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function cleanTags(array $tags): array {
 		$out = [];
