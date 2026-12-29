@@ -63,7 +63,7 @@ final class TripleApplier {
 	}//end __construct()
 
 	/**
-	 * Add a node's triples to a patch, following blank nodes into nested nodes.
+	 * Add a top-level node's triples to a patch, following blank nodes into nested nodes.
 	 *
 	 * @param bool                                               $insert   Insert or delete.
 	 * @param ObjectPatch                                        $patch    The object's patch.
@@ -71,7 +71,6 @@ final class TripleApplier {
 	 * @param string                                             $pointer  The node's JSON pointer in the object.
 	 * @param list<array<int,array<string,mixed>>>               $triples  The node's triples.
 	 * @param array<string,list<array<int,array<string,mixed>>>> $subjects Every subject's triples in the graph.
-	 * @param array<string,bool>                                 $seen     Blank nodes already followed.
 	 *
 	 * @return void
 	 *
@@ -79,15 +78,26 @@ final class TripleApplier {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
 	 */
-	public function apply(
-		bool $insert,
-		ObjectPatch $patch,
-		NodeShape $node,
-		string $pointer,
-		array $triples,
-		array $subjects,
-		array $seen
-	): void {
+	public function apply(bool $insert, ObjectPatch $patch, NodeShape $node, string $pointer, array $triples, array $subjects): void {
+		$this->walk(walk: new Traversal(insert: $insert, subjects: $subjects), patch: $patch, node: $node, pointer: $pointer, triples: $triples);
+	}//end apply()
+
+	/**
+	 * Add a node's triples to a patch, following blank nodes into nested nodes.
+	 *
+	 * @param Traversal                            $walk    Insert or delete, the graph's subjects and the blank nodes followed.
+	 * @param ObjectPatch                          $patch   The object's patch.
+	 * @param NodeShape                            $node    The node's shape.
+	 * @param string                               $pointer The node's JSON pointer in the object.
+	 * @param list<array<int,array<string,mixed>>> $triples The node's triples.
+	 *
+	 * @return void
+	 *
+	 * @throws UpdateRefusal When a triple cannot be expressed as a change of the node.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
+	 */
+	private function walk(Traversal $walk, ObjectPatch $patch, NodeShape $node, string $pointer, array $triples): void {
 		foreach ($triples as $triple) {
 			if (self::isType(triple: $triple) === true) {
 				continue;
@@ -98,13 +108,13 @@ final class TripleApplier {
 			$list  = $shape->get(key: 'type') === 'array';
 			$child = ($node->nested[$property] ?? null);
 			if ($child !== null) {
-				$this->applyNested(insert: $insert, patch: $patch, child: $child, path: $path, list: $list, triple: $triple, subjects: $subjects, seen: $seen);
+				$this->applyNested(walk: $walk, patch: $patch, child: $child, path: $path, list: $list, triple: $triple);
 				continue;
 			}
 
-			$this->applyValue(insert: $insert, patch: $patch, shape: $shape, path: $path, list: $list, triple: $triple);
+			$this->applyValue(insert: $walk->insert, patch: $patch, shape: $shape, path: $path, list: $list, triple: $triple);
 		}
-	}//end apply()
+	}//end walk()
 
 	/**
 	 * The property a triple's predicate maps to, and its shape.
@@ -175,27 +185,16 @@ final class TripleApplier {
 	/**
 	 * A nested-object property's value: a blank node to follow, or a skolem IRI.
 	 *
-	 * @param bool                                               $insert   Insert or delete.
-	 * @param ObjectPatch                                        $patch    The object's patch.
-	 * @param NodeShape                                          $child    The nested node's shape.
-	 * @param string                                             $path     The property's JSON pointer.
-	 * @param bool                                               $list     Whether the property is a list of nodes.
-	 * @param array<int,array<string,mixed>>                     $triple   The triple linking the node.
-	 * @param array<string,list<array<int,array<string,mixed>>>> $subjects Every subject's triples in the graph.
-	 * @param array<string,bool>                                 $seen     Blank nodes already followed.
+	 * @param Traversal                      $walk   Insert or delete, the graph's subjects and the blank nodes followed.
+	 * @param ObjectPatch                    $patch  The object's patch.
+	 * @param NodeShape                      $child  The nested node's shape.
+	 * @param string                         $path   The property's JSON pointer.
+	 * @param bool                           $list   Whether the property is a list of nodes.
+	 * @param array<int,array<string,mixed>> $triple The triple linking the node.
 	 *
 	 * @return void
 	 */
-	private function applyNested(
-		bool $insert,
-		ObjectPatch $patch,
-		NodeShape $child,
-		string $path,
-		bool $list,
-		array $triple,
-		array $subjects,
-		array $seen
-	): void {
+	private function applyNested(Traversal $walk, ObjectPatch $patch, NodeShape $child, string $path, bool $list, array $triple): void {
 		$object = $triple[2];
 		if (($object['type'] ?? '') === 'iri' && $this->iris->resolveObject(iri: (string)$object['value'])?->isSkolem() === true) {
 			// The link to an existing nested node: its values come with its own subject.
@@ -203,20 +202,20 @@ final class TripleApplier {
 		}
 
 		$key = self::key(term: $object);
-		if (($object['type'] ?? '') !== 'bnode' || isset($seen[$key]) === true) {
+		if (($object['type'] ?? '') !== 'bnode' || $walk->hasSeen(key: $key) === true) {
 			throw new UpdateRefusal(refusal: 'datatype_mismatch', iri: self::label(term: $triple[0]), detail: 'a nested node is a blank node or a skolem IRI');
 		}
 
-		$seen[$key] = true;
-		$triples    = ($subjects[$key] ?? []);
+		$walk    = $walk->follow(key: $key);
+		$triples = $walk->triplesOf(key: $key);
 		if ($list === false) {
-			$this->apply(insert: $insert, patch: $patch, node: $child, pointer: $path, triples: $triples, subjects: $subjects, seen: $seen);
+			$this->walk(walk: $walk, patch: $patch, node: $child, pointer: $path, triples: $triples);
 			return;
 		}
 
 		$element = new ObjectPatch(target: $patch->target, create: true);
-		$this->apply(insert: true, patch: $element, node: $child, pointer: '', triples: $triples, subjects: $subjects, seen: $seen);
-		$patch->add(op: self::operation(insert: $insert, single: 'append', removal: 'pull'), path: $path, value: $element->applyTo(data: []));
+		$this->walk(walk: $walk->asInsert(), patch: $element, node: $child, pointer: '', triples: $triples);
+		$patch->add(op: self::operation(insert: $walk->insert, single: 'append', removal: 'pull'), path: $path, value: $element->applyTo(data: []));
 	}//end applyNested()
 
 	/**

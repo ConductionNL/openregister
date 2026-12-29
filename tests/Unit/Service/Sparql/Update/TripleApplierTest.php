@@ -107,7 +107,7 @@ final class TripleApplierTest extends TestCase {
 	 */
 	private function operations(bool $insert, array $triples, array $subjects=[]): array {
 		$patch = new ObjectPatch(target: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1'), create: false);
-		$this->applier()->apply(insert: $insert, patch: $patch, node: self::node(), pointer: '', triples: $triples, subjects: $subjects, seen: []);
+		$this->applier()->apply(insert: $insert, patch: $patch, node: self::node(), pointer: '', triples: $triples, subjects: $subjects);
 		return $patch->operations();
 	}//end operations()
 
@@ -171,6 +171,57 @@ final class TripleApplierTest extends TestCase {
 
 		$this->assertSame([['op' => 'set', 'path' => '/adres/straat', 'value' => 'Kerkstraat']], $operations);
 	}//end testBlankNodeIsFollowedIntoTheNestedNode()
+
+	/**
+	 * A blank node under a list of nested nodes is built whole, then appended, or pulled on delete.
+	 *
+	 * @return void
+	 */
+	public function testBlankNodeUnderAListIsAppendedOrPulledWhole(): void {
+		$node = new NodeShape(
+			predicates: [self::EX . 'adressen' => 'adressen'],
+			properties: ['adressen' => new PropertyShape(definition: ['type' => 'array', 'items' => ['type' => 'object']])],
+			nested: ['adressen' => self::node()->nested['adres']]
+		);
+		$blank    = ['type' => 'bnode', 'value' => 'a'];
+		$subjects = ['bnode a' => [[$blank, ['type' => 'iri', 'value' => self::EX . 'straat'], ['type' => 'literal', 'value' => 'Kerkstraat']]]];
+		foreach ([true => 'append', false => 'pull'] as $insert => $op) {
+			$patch = new ObjectPatch(target: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1'), create: false);
+			$this->applier()->apply(
+				insert: (bool) $insert,
+				patch: $patch,
+				node: $node,
+				pointer: '',
+				triples: [self::triple(predicate: 'adressen', object: $blank)],
+				subjects: $subjects
+			);
+			$this->assertSame([['op' => $op, 'path' => '/adressen', 'value' => ['straat' => 'Kerkstraat']]], $patch->operations());
+		}
+	}//end testBlankNodeUnderAListIsAppendedOrPulledWhole()
+
+	/**
+	 * A blank node that is reached twice on one path is refused, so a cycle cannot loop.
+	 *
+	 * @return void
+	 */
+	public function testBlankNodeCycleIsRefused(): void {
+		$self = new NodeShape(predicates: [self::EX . 'adres' => 'adres'], properties: ['adres' => new PropertyShape(definition: ['type' => 'object'])]);
+		$self = new NodeShape(predicates: $self->predicates, properties: $self->properties, nested: ['adres' => $self]);
+		$blank    = ['type' => 'bnode', 'value' => 'a'];
+		$subjects = ['bnode a' => [[$blank, ['type' => 'iri', 'value' => self::EX . 'adres'], $blank]]];
+		$patch    = new ObjectPatch(target: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1'), create: false);
+
+		$this->expectException(UpdateRefusal::class);
+		$this->expectExceptionMessage('datatype_mismatch');
+		$this->applier()->apply(
+			insert: true,
+			patch: $patch,
+			node: $self,
+			pointer: '',
+			triples: [self::triple(predicate: 'adres', object: $blank)],
+			subjects: $subjects
+		);
+	}//end testBlankNodeCycleIsRefused()
 
 	/**
 	 * A metadata predicate and an unmapped predicate are refused, naming the subject.

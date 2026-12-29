@@ -6786,3 +6786,4 @@ Service/Sparql/Update/UpdateCatalogue.php,,Service,,,,,Core
 Service/Sparql/Update/UpdateRefusal.php,,Service,,,,,Core
 Service/Sparql/Update/TermKeys.php,,Service,,,,,Core
 Service/Sparql/Update/TripleApplier.php,,Service,,,,,Core
+Service/Sparql/Update/Traversal.php,,Service,,,,,Core
