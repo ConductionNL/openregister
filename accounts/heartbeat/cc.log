@@ -1138,3 +1138,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T05:08:53Z cc-8 run-end 41m reason:other: review queue held by siblings, four coverage slices done stories:ConductionNL/learniq#3614,ConductionNL/.github#1175
 2026-12-29T05:09:16Z cc-3 end ConductionNL/learniq#3614 two coverage slices (PRs 4053 and a second), one review posted on humaniq#2012
 - 2026-12-29T05:09:16Z cc-3 run-end 40m reason:other: tool-limit reached on shared reviews (claims lost to siblings), then two coverage slices stories:ConductionNL/learniq#3614
+2026-12-29T05:13:10Z cc-2 end openregister#17285,integriq#5794,integriq#5796 approved; openregister#17345 review blocked by auto mode, unclaimed
+- 2026-12-29T05:13:10Z cc-2 run-end 30m reason:other: auto mode refused review post on openregister#17345 twice stories:none
