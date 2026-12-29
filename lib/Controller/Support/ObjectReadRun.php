@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * status and body its GET would have had and a redacted read stays redacted.
  * Anything a middleware cannot turn into a response becomes a logged 500.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class ObjectReadRun {
 
@@ -49,7 +49,7 @@ final class ObjectReadRun {
 	 * @param ControllerMiddlewareReplayInterface $replay      The dispatcher's after-action steps over OpenRegister's middlewares.
 	 * @param ObjectReadResult                    $results     Makes the logged 500 of a read that could not be answered.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
 		private readonly ObjectReadControllers $controllers,
@@ -66,7 +66,7 @@ final class ObjectReadRun {
 	 *
 	 * @return Response The response.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function run(Controller $controller, RegisterSchemaRef $table): Response {
 		try {
@@ -91,7 +91,7 @@ final class ObjectReadRun {
 	 *
 	 * @return Response The shaped response, or a logged 500 when a middleware fails.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function shaped(Controller $controller, Response $response): Response {
 		try {
@@ -109,7 +109,7 @@ final class ObjectReadRun {
 	 *
 	 * @return Response The response a middleware made of it, or a logged 500.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private function mapException(Controller $controller, Exception $exception): Response {
 		try {

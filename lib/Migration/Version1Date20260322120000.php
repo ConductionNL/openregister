@@ -40,6 +40,15 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20260322120000 extends SimpleMigrationStep {
+
+	/**
+	 * The retention fields MariaDB gets as indexed virtual columns: column name => generating expression.
+	 */
+	private const MARIADB_COLUMNS = [
+		'retention_nominatie' => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefnominatie'))",
+		'retention_status'    => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefstatus'))",
+		'retention_datum'     => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefactiedatum'))",
+	];
 	/**
 	 * Constructor.
 	 *
@@ -53,15 +62,6 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 	}//end __construct()
 
 	/**
-	 * The retention fields MariaDB/MySQL extract into indexed virtual columns: column name => expression.
-	 */
-	private const MARIADB_COLUMNS = [
-		'retention_nominatie' => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefnominatie'))",
-		'retention_status' => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefstatus'))",
-		'retention_datum' => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefactiedatum'))",
-	];
-
-	/**
 	 * Apply database-specific JSON indexes after schema changes.
 	 *
 	 * @param IOutput $output Migration output
@@ -72,36 +72,32 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-		$schema = $schemaClosure();
-		if ($schema->hasTable('openregister_objects') === false) {
+		if ($schemaClosure()->hasTable('openregister_objects') === false) {
 			return;
 		}
 
-		$tableName = $this->config->getSystemValueString('dbtableprefix', 'oc_') . 'openregister_objects';
-		match ($this->platformKind()) {
-			'postgres' => $this->createPostgreSqlIndex(tableName: $tableName, output: $output),
-			'mysql' => $this->createMariaDbIndexes(tableName: $tableName, output: $output),
-			default => $output->info('Skipping retention JSON index: unsupported database platform'),
-		};
+		$platform  = get_class($this->connection->getDatabasePlatform());
+		if (str_contains($platform, 'PostgreSQL') === true) {
+			$this->createPostgreSqlIndex(tableName: $this->objectsTable(), output: $output);
+			return;
+		}
+
+		if (str_contains($platform, 'MariaDb') === true || str_contains($platform, 'MySQL') === true) {
+			$this->createMariaDbIndexes(tableName: $this->objectsTable(), output: $output);
+			return;
+		}
+
+		$output->info('Skipping retention JSON index: unsupported database platform');
 	}//end postSchemaChange()
 
 	/**
-	 * Which kind of database this is, as far as this migration cares.
+	 * The objects table's full name, with the instance's table prefix.
 	 *
-	 * @return string|null `postgres`, `mysql` (MariaDB or MySQL), or null for any other platform.
+	 * @return string The prefixed table name.
 	 */
-	private function platformKind(): ?string {
-		$platformClass = get_class($this->connection->getDatabasePlatform());
-		if (str_contains($platformClass, 'PostgreSQL') === true) {
-			return 'postgres';
-		}
-
-		if (str_contains($platformClass, 'MariaDb') === true || str_contains($platformClass, 'MySQL') === true) {
-			return 'mysql';
-		}
-
-		return null;
-	}//end platformKind()
+	private function objectsTable(): string {
+		return $this->config->getSystemValueString('dbtableprefix', 'oc_') . 'openregister_objects';
+	}//end objectsTable()
 
 	/**
 	 * Create a GIN index on PostgreSQL using jsonb cast.
@@ -112,8 +108,10 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function createPostgreSqlIndex(string $tableName, IOutput $output): void {
-		$indexName = 'idx_or_objects_retention_gin';
-		$result    = $this->connection->executeQuery('SELECT 1 FROM pg_indexes WHERE indexname = :idx', ['idx' => $indexName]);
+		$connection = $this->connection;
+		$indexName  = 'idx_or_objects_retention_gin';
+
+		$result = $connection->executeQuery('SELECT 1 FROM pg_indexes WHERE indexname = :idx', ['idx' => $indexName]);
 		if ($result->fetchOne() !== false) {
 			$output->info("GIN index $indexName already exists");
 			return;
@@ -121,7 +119,8 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 
 		// Nextcloud DBAL stores JSON columns as `json` (not `jsonb`),
 		// so cast to jsonb before applying jsonb_path_ops.
-		$this->connection->executeStatement("CREATE INDEX $indexName ON $tableName USING gin ((retention::jsonb) jsonb_path_ops)");
+		$connection->executeStatement("CREATE INDEX $indexName ON $tableName USING gin ((retention::jsonb) jsonb_path_ops)");
+
 		$output->info("Created GIN index $indexName on $tableName.retention");
 	}//end createPostgreSqlIndex()
 
@@ -138,33 +137,33 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 	 */
 	private function createMariaDbIndexes(string $tableName, IOutput $output): void {
 		foreach (self::MARIADB_COLUMNS as $colName => $expression) {
-			$result = $this->connection->executeQuery(
-				'SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_NAME = :tbl AND COLUMN_NAME = :col',
-				['tbl' => $tableName, 'col' => $colName]
-			);
-			if ($result->fetchOne() !== false) {
-				$output->info("Virtual column $colName already exists");
-				continue;
-			}
-
-			$this->addIndexedVirtualColumn(tableName: $tableName, column: [$colName, $expression]);
-			$output->info("Created virtual column + index idx_or_obj_$colName on $tableName.$colName");
+			$output->info($this->addIndexedColumn(tableName: $tableName, column: ['name' => $colName, 'expression' => $expression]));
 		}
 	}//end createMariaDbIndexes()
 
 	/**
-	 * Add one virtual generated column and a btree index on it.
+	 * Add one virtual generated column and its btree index, unless the column exists already.
 	 *
 	 * @param string                $tableName Full table name with prefix
-	 * @param array{string, string} $column    The column name and the expression it is generated from
+	 * @param array<string, string> $column    The column's `name` and its generating `expression`.
 	 *
-	 * @return void
+	 * @return string What was done, for the migration output.
 	 */
-	private function addIndexedVirtualColumn(string $tableName, array $column): void {
-		[$colName, $expression] = $column;
-		$this->connection->executeStatement(
-			"ALTER TABLE $tableName ADD COLUMN $colName VARCHAR(255) GENERATED ALWAYS AS ($expression) VIRTUAL"
+	private function addIndexedColumn(string $tableName, array $column): string {
+		[$colName, $expression] = [$column['name'], $column['expression']];
+		$indexName = 'idx_or_obj_' . $colName;
+
+		// Check if column already exists.
+		$result = $this->connection->executeQuery(
+			'SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_NAME = :tbl AND COLUMN_NAME = :col',
+			['tbl' => $tableName, 'col' => $colName]
 		);
-		$this->connection->executeStatement("CREATE INDEX idx_or_obj_$colName ON $tableName ($colName)");
-	}//end addIndexedVirtualColumn()
+		if ($result->fetchOne() !== false) {
+			return "Virtual column $colName already exists";
+		}
+
+		$this->connection->executeStatement("ALTER TABLE $tableName ADD COLUMN $colName VARCHAR(255) GENERATED ALWAYS AS ($expression) VIRTUAL");
+		$this->connection->executeStatement("CREATE INDEX $indexName ON $tableName ($colName)");
+		return "Created virtual column + index $indexName on $tableName.$colName";
+	}//end addIndexedColumn()
 }//end class

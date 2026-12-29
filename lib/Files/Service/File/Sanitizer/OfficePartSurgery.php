@@ -190,22 +190,21 @@ final class OfficePartSurgery {
 	 * Mask the descriptive fields in place, or replace them by the sentinel
 	 * when the run does not mask.
 	 *
-	 * @param DOMDocument                    $dom    The part.
-	 * @param array<int, array{string, string}> $fields Namespace and local name of each field.
-	 * @param MetadataMask                   $mask   The run's substitution map.
+	 * @param FieldsInPart $part The part and the fields to mask in it.
+	 * @param MetadataMask $mask The run's substitution map.
 	 *
 	 * @return int The number of fields changed.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
-	public function maskElements(DOMDocument $dom, array $fields, MetadataMask $mask): int {
+	public function maskElements(FieldsInPart $part, MetadataMask $mask): int {
 		if ($mask->isActive() === false) {
-			return $this->scrubElements(dom: $dom, fields: $fields);
+			return $this->scrubElements(dom: $part->dom, fields: $part->fields);
 		}
 
 		$count = 0;
-		foreach ($fields as [$namespace, $local]) {
-			$count += $this->maskNodes(nodes: $dom->getElementsByTagNameNS($namespace, $local), mask: $mask);
+		foreach ($part->nodeLists() as $nodes) {
+			$count += $this->maskNodes(nodes: $nodes, mask: $mask);
 		}
 
 		return $count;

@@ -91,23 +91,30 @@ class Version1Date20251103120000 extends SimpleMigrationStep {
 	 */
 	private function copyColumns($oldTable, $newTable): void {
 		foreach ($oldTable->getColumns() as $column) {
-			$newColumn = $newTable->addColumn(
-				$column->getName(),
-				$column->getType()->getName(),
-				[
-					'notnull' => $column->getNotnull(),
-					'length' => $column->getLength(),
-					'default' => $column->getDefault(),
-					'autoincrement' => $column->getAutoincrement(),
-					'unsigned' => $column->getUnsigned(),
-				]
-			);
+			$newColumn = $newTable->addColumn($column->getName(), $column->getType()->getName(), $this->columnOptions(column: $column));
 
 			if ($column->getComment() !== null) {
 				$newColumn->setComment($column->getComment());
 			}
 		}//end foreach
 	}//end copyColumns()
+
+	/**
+	 * The options a copied column is created with.
+	 *
+	 * @param mixed $column The old column: Doctrine's Column before Nextcloud 35, IColumn from 35 on, so it carries no type hint.
+	 *
+	 * @return array<string, mixed> Its notnull, length, default, autoincrement and unsigned options.
+	 */
+	private function columnOptions($column): array {
+		return [
+			'notnull'       => $column->getNotnull(),
+			'length'        => $column->getLength(),
+			'default'       => $column->getDefault(),
+			'autoincrement' => $column->getAutoincrement(),
+			'unsigned'      => $column->getUnsigned(),
+		];
+	}//end columnOptions()
 
 	/**
 	 * Copy every non-primary index, renaming views_* to view_* to reflect the singular table name and avoid collisions.
@@ -123,20 +130,29 @@ class Version1Date20251103120000 extends SimpleMigrationStep {
 				continue;
 			}
 
-			// Build options array only with available options.
-			$options = [];
-			if ($index->hasOption('lengths') === true) {
-				$options['lengths'] = $index->getOption('lengths');
-			}
-
 			$newTable->addIndex(
 				$index->getColumns(),
 				str_replace('views_', 'view_', $index->getName()),
 				$index->getFlags(),
-				$options
+				$this->indexOptions(index: $index)
 			);
 		}//end foreach
 	}//end copyIndexes()
+
+	/**
+	 * The options a copied index is created with: only the ones the old index has.
+	 *
+	 * @param mixed $index The old index: Doctrine's Index before Nextcloud 35, IIndex from 35 on, so it carries no type hint.
+	 *
+	 * @return array<string, mixed> Its lengths option when it has one, else nothing.
+	 */
+	private function indexOptions($index): array {
+		if ($index->hasOption('lengths') === true) {
+			return ['lengths' => $index->getOption('lengths')];
+		}
+
+		return [];
+	}//end indexOptions()
 
 	/**
 	 * Copy data from old table to new table and drop old table
