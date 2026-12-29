@@ -5932,6 +5932,7 @@ Service/Lifecycle/TransitionMove.php,,Service,,,,,Kernel
 Service/Flow/Timer/EscalationNotice.php,,Service,,,,,Processes
 Service/Flow/Timer/TimerFiring.php,,Service,,,,,Processes
 Service/Security/SafeFetchUrl.php,,Service,,,,,Kernel
+Service/Security/UnresolvedHostException.php,,Service,,,,,Kernel
 Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Kernel
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Kernel
