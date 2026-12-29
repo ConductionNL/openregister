@@ -1620,7 +1620,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T18:00:24Z rn-8 run-end 38m reason:other: run window used up (review and story work until the end) stories:ConductionNL/dossiq#10711,ConductionNL/learniq#4180,ConductionNL/humaniq#2084
 - 2026-12-29T18:02:56Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:09:08Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:50:24Z rn-6 end review: approved humaniq#2092, learniq#4184, openregister#21754, keepiq#2998 (head since moved), openregister#21683, learniq#4189, thematiq#4127; keepiq#2999 read in full source, progress comment left, unclaimed after auto mode refused the post
+- 2026-12-29T18:50:24Z rn-6 run-end 42m reason:other: review queue slow to list and mostly claimed by siblings; auto mode refused one review post, unclaimed it stories:none
 2026-12-29T18:16:37Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:56:51Z rn-7 end reviews launchpad#5176,#5173,#5177,#5178 learniq#4186,#4188,#4190,#4197,#4198 pipelinq#6526 buildiq#2888 opencatalogi#4138,#4137 integriq#5879: 14 approvals, pipelinq#6527 promo unclaimed (CI not started)
+- 2026-12-29T18:56:51Z rn-7 run-end 41m reason:other: 45-minute budget nearly used after 14 reviews stories:none
 2026-12-29T18:20:27Z rn-2 end ConductionNL/openregister#21587,ConductionNL/thematiq#3757,ConductionNL/buildiq#2605 PRs openregister#21747, thematiq#4125, thematiq#4126, buildiq#2884; reviews approved launchpad#5163, openregister#21744, openregister#21684, keepiq#2991, decidiq#3550
 - 2026-12-29T18:20:27Z rn-2 run-end 38m reason:other: review queue and cleanup slices all held by siblings near the end; stopped on remaining time stories:ConductionNL/openregister#21587,ConductionNL/thematiq#3757,ConductionNL/buildiq#2605
 2026-12-29T18:23:18Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1628,3 +1634,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T18:34:18Z rn-8 run-end 43m reason:other: 45-minute budget used, story continues next run stories:ConductionNL/nextcloud-vue#3768
 - 2026-12-29T18:35:05Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:12:09Z rn-1 end reviews: launchpad#5178, keepiq#3002, openregister#21771, keepiq#3001, openregister#21769, openregister#21775 approved; decidiq#3238 and openregister#21587 claimed, no free slice, released with comments
+- 2026-12-29T19:12:09Z rn-1 run-end 37m reason:other: six reviews posted; review claims and cleanup slices mostly taken by siblings stories:ConductionNL/decidiq#3238,ConductionNL/openregister#21587
+2026-12-29T18:41:55Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:57:06Z rn-2 end ConductionNL/openregister#21587 slice IndexReconciliationReport PR 21772; reviews approved launchpad#5180, #5179, opencatalogi#4138
+- 2026-12-29T18:57:06Z rn-2 run-end 37m reason:other: time used, 3 reviews and 1 slice done stories:ConductionNL/openregister#21587
+2026-12-29T18:48:29Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:14:35Z rn-3 end ConductionNL/thematiq#3757 PRs #4134 and #4135 link six scenarios to existing tests; review of openregister#19938 posted FIXED
+- 2026-12-29T19:14:35Z rn-3 run-end 27m reason:other: auto mode refused the FIXED review post on shillinq#4753 (merge of main, register to 0.7.11, not pushed), then slices done; stories:ConductionNL/thematiq#3757,ConductionNL/openregister#19938
+2026-12-29T19:16:25Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
