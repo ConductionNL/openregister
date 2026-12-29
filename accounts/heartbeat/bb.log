@@ -1779,3 +1779,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:12:50Z bb-3 end ConductionNL/hermiq#2604 slice PR hermiq#2996 (flow-authoring graph naming test); reviewed humaniq#2042
 - 2026-12-29T12:12:50Z bb-3 run-end 15m reason:other: review post of integriq#5858 refused by auto mode (unclaimed), then one coverage slice built; stories:ConductionNL/hermiq#2604
+2026-12-29T12:05:18Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:12:02Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
