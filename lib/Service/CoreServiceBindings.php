@@ -278,7 +278,7 @@ use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeAudit;

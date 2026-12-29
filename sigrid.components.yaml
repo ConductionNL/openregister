@@ -1869,7 +1869,6 @@ components:
       - ".*/lib/Service/Rbac/ReportedPlace[.]php"
       - ".*/lib/Service/Rbac/RevealCollector[.]php"
       - ".*/lib/Service/Rbac/RevealFlusher[.]php"
-      - ".*/lib/Service/Rbac/RevealFlusherInterface[.]php"
       - ".*/lib/Service/Rbac/RevealMaskRun[.]php"
       - ".*/lib/Service/Rbac/RevealRecording[.]php"
       - ".*/lib/Service/Rbac/RoleActionMap[.]php"

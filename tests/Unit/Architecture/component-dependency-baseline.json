@@ -815,7 +815,7 @@
   "lib/Middleware/ProblemDetailsMiddleware.php -> lib/Service/Oas/ProblemStatement.php",
   "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Middleware/RateLimitMiddleware.php -> lib/Service/FailedAttempt.php",
-  "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
+  "lib/Middleware/RevealAuditMiddleware.php -> lib/Kernel/Contracts/Core/RevealFlusherInterface.php",
   "lib/Middleware/ScheduleRefusalMiddleware.php -> lib/AppHost/Scheduling/ScheduleRefusalReportInterface.php",
   "lib/Middleware/SchemaChangeHeaderMiddleware.php -> lib/Db/SchemaChangelog.php",
   "lib/Notifications/Controller/NotificationBroadcastController.php -> lib/Controller/Support/ControllerSession.php",

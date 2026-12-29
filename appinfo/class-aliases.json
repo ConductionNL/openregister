@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

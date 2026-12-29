@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
