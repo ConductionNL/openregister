@@ -1598,3 +1598,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T17:08:58Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:20:09Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:35:55Z rn-7 end ConductionNL/nextcloud-vue#3763 schemas/registers/sources record sources pushed on feature/3763/foundation-entity-record-sources, claim kept, mounted tests next
+- 2026-12-29T17:35:55Z rn-7 run-end 45m reason:other: time used, story continues stories:ConductionNL/nextcloud-vue#3763
