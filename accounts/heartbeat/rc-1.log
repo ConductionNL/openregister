@@ -284,3 +284,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:03:37Z rc-1 end reviews: humaniq#1944 (promotion, 2 non-PR commits read), openregister#21444 #21445 #21446 #21447 #21448 #21449 #21450 #21471, hermiq#2989 (same-account PR, posted as comment only, needs another account), workflow-sync approvals on 20 repos
 - 2026-12-29T10:03:37Z rc-1 run-end 41m reason:other: review queue emptied, remaining items claimed by sibling workers stories:none
+2026-12-29T10:28:27Z rc-1 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:02:47Z rc-1 end reviews: integriq#5833 (CHANGES, red PHPUnit), learniq#4093 #4092 #4091 (APPROVE); dossiq#10353 slice PR #10950
+- 2026-12-29T11:02:47Z rc-1 run-end 44m reason:other: review queue emptied, one coverage slice opened; the first review post was refused by auto mode because it claimed CI green unverified, reposted honestly stories:ConductionNL/dossiq#10353
