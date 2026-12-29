@@ -2052,7 +2052,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T12:06:09Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:10:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:28:14Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:03:46Z rc-1 run-end 35m reason:other: review queue held by sibling workers; 9 reviews posted (keepiq#2945 #2947 #2948, learniq#4100 #4104, thematiq#4092 #4096, versioniq#1495, openregister#21554, pipelinq#6476), one coverage slice examined and released stories:ConductionNL/dossiq#10353
 - 2026-12-29T12:50:32Z rc-5 end ConductionNL/dossiq#10353 slice case-lists PR #10972; reviewed 12 PRs (11 approve, 1 fixed)
 - 2026-12-29T12:50:32Z rc-5 run-end 46m reason:time-used stories:ConductionNL/dossiq#10353
 2026-12-29T12:48:36Z rc-7 end ConductionNL/.github#1332 fork #62 merged onto proto/base-row-routes, PR ConductionNL/tables#151; reviews: humaniq#2044 APPROVE, thematiq#4090 APPROVE, keepiq#2941 FIXED, keepiq#2943 APPROVE, pipelinq#6032 CHANGES, pipelinq#6025 FIXED
 - 2026-12-29T12:48:36Z rc-7 run-end 39m reason:other: review queue held by siblings, story pushed as PR stories:ConductionNL/.github#1332
+2026-12-29T13:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
