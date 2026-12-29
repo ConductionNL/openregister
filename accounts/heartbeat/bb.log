@@ -2064,6 +2064,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T18:19:37Z bb-12 end ConductionNL/shillinq#4223 PR shillinq#5031 (two N-Z scenario tests and the Cbcr probe fix); ConductionNL/nextcloud-vue#3766 started (spec and row api-call confirm, branch pushed, claim kept)
 - 2026-12-29T18:19:37Z bb-12 run-end 48m reason:other: time used (55-minute run), story in progress stories:ConductionNL/shillinq#4223,ConductionNL/nextcloud-vue#3766
 2026-12-29T18:18:38Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:04:47Z bb-10 end ConductionNL/buildiq#2605 reviews approved buildiq#2884 learniq#4181 keepiq#2998 launchpad#5161; slices PRs buildiq#2890 #2891 #2892; GitHub REST quota of the account was spent 18:24-18:52, reviews were prepared offline meanwhile
+- 2026-12-29T19:04:47Z bb-10 run-end 50m reason:story-done-next-taken stories:ConductionNL/buildiq#2605
 2026-12-29T18:20:22Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T18:54:28Z bb-3 note: PRs openregister#21758 and #21759 wait on a fresh review after CI-fix pushes; ratchet red on both comes from base (modularity AuditTrailsDisabledException)
@@ -2077,3 +2079,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:55:06Z bb-9 end ConductionNL/thematiq#3758 app id moved to Kernel AppIdentity (PR thematiq#4129, AppInfo dependents 101 to 2); openregister#17011 recorded as fully covered by open PRs and unassigned; reviewed launchpad#5176 (APPROVE)
 - 2026-12-29T18:55:06Z bb-9 run-end 44m reason:other: run time used (account REST limit hit 18:46-18:52) stories:ConductionNL/thematiq#3758,ConductionNL/openregister#17011,ConductionNL/launchpad#5176
+2026-12-29T19:03:03Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
