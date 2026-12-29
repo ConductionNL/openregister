@@ -1867,3 +1867,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T04:04:32Z rc-3 run-end 36m reason:other: queue emptied (rest held by siblings), story render needs portal session, findings posted stories:ConductionNL/portaliq#5264
 2026-12-29T04:10:43Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:17:14Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:26:54Z rc-5 run-end 33m reason:other: review queue emptied by sibling claims, coverage slices exhausted for apps checked; one review post refused by the safety check and unclaimed stories:ConductionNL/stackiq#3284,ConductionNL/pipelinq#6379,ConductionNL/learniq#4044,ConductionNL/versioniq#1449
+- 2026-12-29T04:28:08Z rc-1 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
