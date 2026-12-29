@@ -247,6 +247,7 @@
   "lib/Exception/AnalyzeRequestRejectedException.php",
   "lib/Exception/AppendOnlyException.php",
   "lib/Exception/ArchivalImmutableException.php",
+  "lib/Exception/AuditTrailsDisabledException.php",
   "lib/Exception/AuthenticationException.php",
   "lib/Exception/AuthorizationUnresolvableException.php",
   "lib/Exception/CalendarDateKindException.php",
@@ -1225,7 +1226,7 @@
   "Core": 3537,
   "Files": 89,
   "Integrations": 981,
-  "Kernel": 13281,
+  "Kernel": 13287,
   "Notifications": 260,
   "Platform": 213,
   "Processes": 547,
@@ -1480,6 +1481,7 @@
   "lib/Exception/AnalyzeRequestRejectedException.php",
   "lib/Exception/AppendOnlyException.php",
   "lib/Exception/ArchivalImmutableException.php",
+  "lib/Exception/AuditTrailsDisabledException.php",
   "lib/Exception/AuthenticationException.php",
   "lib/Exception/AuthorizationUnresolvableException.php",
   "lib/Exception/CalendarDateKindException.php",
@@ -2085,7 +2087,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16347,
+ "kernel_loc": 16353,
  "total_loc": 620482,
  "violation_degree": 0.0026
 }
