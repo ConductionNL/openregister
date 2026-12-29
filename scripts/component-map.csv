@@ -7207,3 +7207,4 @@ Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
 Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
 Search/Service/Reporting/TransparencyAnnualTables.php,,Search,,,,,Search
 Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
+Service/Lifecycle/TransitionDeclaredInputs.php,,Service,,,,,Processes

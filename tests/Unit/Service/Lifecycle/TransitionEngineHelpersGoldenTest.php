@@ -4,8 +4,9 @@
  * Golden behaviour of TransitionEngine's private normalisers.
  *
  * Pins the slug fallback and its debug records when both lookups fail, the
- * provider entries that are dropped, the sibling read (incomplete graph,
- * non-entity rows, order with uuid tiebreak) and the option normalisation.
+ * provider entries that are dropped, and the sibling read (incomplete graph,
+ * non-entity rows, order with uuid tiebreak). The option normalisation is
+ * pinned in TransitionDeclaredInputsTest.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Lifecycle
@@ -237,24 +238,4 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 		$this->assertSame(['b', 'a', 'c'], array_map(static fn (ObjectEntity $o): ?string => $o->getUuid(), $siblings));
 		$this->assertSame([0, 1, 2], array_keys($siblings));
 	}//end testSiblingsAreEntitiesOrderedWithAUuidTiebreak()
-
-	/**
-	 * Options: non-array declarations publish nothing; blank or non-scalar values drop;
-	 * ints are stringified; a blank label falls back to the value.
-	 *
-	 * @return void
-	 */
-	public function testOptionsAreNormalised(): void {
-		$engine = $this->engine();
-
-		$this->assertSame([], self::call($engine, 'publishedOptions', ['a,b']));
-		$this->assertSame(
-			[
-				['value' => '1', 'label' => 'One'],
-				['value' => 'x ', 'label' => 'x'],
-				['value' => 'y', 'label' => 'y'],
-			],
-			self::call($engine, 'publishedOptions', [[['value' => 1, 'label' => ' One '], ['value' => 'x ', 'label' => '  '], ['value' => '  '], ['value' => 1.5], 'loose', ['value' => 'y']]])
-		);
-	}//end testOptionsAreNormalised()
 }//end class
