@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Įrankiai paiso agento rodinių, leidimų ir organizacijos ribų.",
         "Top Deleters": "Daugiausiai šalinę",
         "Total": "Iš viso",
+        "(no value)": "(nėra reikšmės)",
         "Total Audit Trails": "Iš viso audito žurnalų",
         "Total Chunks Available:": "Iš viso galimų fragmentų:",
         "Total Deleted Items": "Iš viso pašalintų elementų",

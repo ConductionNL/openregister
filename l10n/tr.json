@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Araçlar, ajanın görünümlerine, izinlerine ve kuruluş sınırlarına saygı gösterir.",
         "Top Deleters": "En Çok Silen Kullanıcılar",
         "Total": "Toplam",
+        "(no value)": "(değer yok)",
         "Total Audit Trails": "Toplam Denetim İzleri",
         "Total Chunks Available:": "Toplam Mevcut Parçalar:",
         "Total Deleted Items": "Toplam Silinen Öğeler",
