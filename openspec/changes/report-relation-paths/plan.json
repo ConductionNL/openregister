@@ -1,0 +1,12 @@
+{
+    "change": "report-relation-paths",
+    "tracking_issue": 17167,
+    "feature_branch": "feature/17167/report-relation-paths",
+    "tasks": [
+        {"id": 1, "title": "OpenSpec change", "status": "done"},
+        {"id": 2, "title": "Resolve dotted relation paths in conditions, metrics and grouping", "status": "todo"},
+        {"id": 3, "title": "Batch the relation lookups per render", "status": "todo"},
+        {"id": 4, "title": "Unit tests for every scenario", "status": "todo"},
+        {"id": 5, "title": "Template documentation with an example", "status": "todo"}
+    ]
+}
