@@ -1158,5 +1158,13 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 - 2026-12-29T15:39:42Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:45:51Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:22:07Z jc-4 end ConductionNL/openregister#19370 reviews: approved hermiq#2912 filinq#3342 openregister#19918 opencatalogi#4067 decidiq#3545 openregister#21681; fixed+handed back openregister#19370 opencatalogi#4069; keepiq#2915 post refused by auto mode, unclaimed
+- 2026-12-29T16:22:07Z jc-4 run-end 37m reason:other: review queue emptied for what was free (rest claimed by siblings) stories:none
 2026-12-29T15:50:57Z jc-8 end ConductionNL/.github#1339 proof for ten tables prototypes (3450 3451 3452 3440 3439 3459 3466 3465 3424 3427), 3427 handed over; claim kept
 - 2026-12-29T15:50:57Z jc-8 run-end 41m reason:other: 45 minutes nearly used, story continues next run with 3443 stories:ConductionNL/.github#1339
+2026-12-29T16:00:54Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:14:29Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:17:53Z jc-3 end ConductionNL/buildiq#2605 two coverage slices (#2879 application-insights, #2880 data-import-wizard); also reviewed larpinq#1662, versioniq#1513, launchpad#5148, openregister#21204, workspace-demo#443, decidiq#3545 (all approved); hydra#954 moved to in-review
+- 2026-12-29T16:17:53Z jc-3 run-end 42m reason:other: review queue held by siblings after 6 approvals, then two coverage slices; stopped near the 45 minute mark stories:ConductionNL/buildiq#2605,ConductionNL/hydra#954
+2026-12-29T16:34:08Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
