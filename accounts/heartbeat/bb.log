@@ -1965,3 +1965,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T16:23:48Z bb-6 run-end 11m reason:tool-limit (GitHub core API rate limit of account bb PAT used 15000/15000, resets 16:51:56Z) stories:none
 2026-12-29T16:25:41Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:26:10Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:11:20Z bb-10 end ConductionNL/openregister#21587 slice ReportRenderService test PR #21694; reviewed stackiq#3623 (APPROVE); API rate limit hit 16:21-16:52
+- 2026-12-29T17:11:20Z bb-10 run-end 55m reason:other: run time used (GitHub API rate limit 16:21-16:52 cost half the run) stories:ConductionNL/openregister#21587,ConductionNL/stackiq#3623
