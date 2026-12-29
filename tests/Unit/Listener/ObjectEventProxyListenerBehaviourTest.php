@@ -44,6 +44,15 @@ use RuntimeException;
 /**
  * Counts how often it was handed an event.
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectEventProxyListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectEventSubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 final class ProxyBehaviourSpyListener implements IEventListener {
 
 	/**
@@ -78,15 +87,6 @@ final class ProxyBehaviourStoppingListener implements IEventListener {
 final class ProxyBehaviourObjectlessEvent extends Event {
 }
 
-#[CoversClass(\OCA\OpenRegister\Listener\ObjectEventProxyListener::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectEventSubscription::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 class ObjectEventProxyListenerBehaviourTest extends TestCase {
 
 	private ProxyBehaviourSpyListener $spy;

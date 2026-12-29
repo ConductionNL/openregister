@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
+ *
  * Every collaborator the tests execute is named in the uses-list because
  * `beStrictAboutCoverageMetadata` is on: an unlisted executed class marks the
  * test risky and PHPUnit then discards its coverage wholesale.

@@ -48,6 +48,19 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\JourneyValidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyAuthoringValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
 class JourneyValidationListenerTest extends TestCase {
 
 	/**

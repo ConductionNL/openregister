@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
+ *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Listener\RequiredWhenListener::class)]
@@ -55,9 +56,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Support\EventSchemaLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class)]
 class RequiredWhenListenerTest extends TestCase {
 

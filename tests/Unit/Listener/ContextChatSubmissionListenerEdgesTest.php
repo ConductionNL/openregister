@@ -50,11 +50,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
-#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 class ContextChatSubmissionListenerEdgesTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */

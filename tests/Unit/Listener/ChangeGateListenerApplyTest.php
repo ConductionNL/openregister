@@ -52,8 +52,13 @@ use Psr\Log\LoggerInterface;
  * A clerk's IBAN change waits as `pending-1` beside supplier `sup-1`; the
  * `bank-details` sequence decides it.
  *
+ *
  * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
@@ -78,10 +83,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateDecision::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ChangeGateListenerApplyTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */

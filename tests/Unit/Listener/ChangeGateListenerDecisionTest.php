@@ -60,8 +60,10 @@ use Psr\Log\LoggerInterface;
  * `bank-details` sequence with `clerk` as its requester; `clerk`'s own
  * decision on it is refused for separation of duties.
  *
+ *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\ApprovalChainSequences::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
@@ -86,9 +88,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateDecision::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
 class ChangeGateListenerDecisionTest extends TestCase {
 
 	/**

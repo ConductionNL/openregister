@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
+ *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
  */
 #[CoversClass(\OCA\OpenRegister\Listener\StateDeleteGuardListener::class)]
@@ -54,13 +55,13 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Support\EventSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectLeavingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 final class StateDeleteGuardListenerTest extends TestCase {
 
 	/**

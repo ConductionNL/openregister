@@ -46,6 +46,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Listener\NativeFlowTriggerListener::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\NativeFlowTriggerListener::class)]
 class NativeFlowTriggerListenerGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/native-flow-trigger-listener.json';

@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Listener\PlatformShareRoutingListener::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -58,7 +59,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareObjects::class)]
 final class PlatformShareRoutingListenerTest extends TestCase {
 
 	private const UUID = '710d44a4-0000-4000-8000-000000000002';

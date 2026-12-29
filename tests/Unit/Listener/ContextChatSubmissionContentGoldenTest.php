@@ -48,8 +48,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 class ContextChatSubmissionContentGoldenTest extends TestCase {
 
 	/**

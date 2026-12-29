@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for IntegrationGlobalScriptListener.
  *
+ *
  * @spec openspec/changes/universal-shared-integration-registry/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Listener\IntegrationGlobalScriptListener::class)]

@@ -38,8 +38,8 @@ use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -57,11 +57,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry::class)]
-#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 class ContextChatSubmissionDeferralTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 	private PermissionHandler&MockObject $permissionHandler;

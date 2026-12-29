@@ -44,6 +44,7 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 /**
  * Tests for NotifyPushListener.
  *
+ *
  * @SuppressWarnings(PHPMD.TooManyMethods)         Nine test scenarios required by spec
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Test coverage requires many mocks
  */

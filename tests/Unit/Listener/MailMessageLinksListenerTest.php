@@ -59,7 +59,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener {
 	use Psr\Log\LoggerInterface;
 	use RuntimeException;
 
-	#[CoversClass(MailMessageLinksListener::class)]
+	#[CoversClass(\OCA\OpenRegister\Listener\MailMessageLinksListener::class)]
 	class MailMessageLinksListenerTest extends TestCase {
 
 		/** @var EmailLinkReconciler&MockObject */

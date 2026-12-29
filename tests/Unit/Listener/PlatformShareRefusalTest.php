@@ -52,8 +52,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareGate::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
 class PlatformShareRefusalTest extends TestCase {
 	private function listener(?Schema $schema, bool $fails = false): PlatformShareRoutingListener {
 		$schemas = $this->createMock(SchemaMapperInterface::class);

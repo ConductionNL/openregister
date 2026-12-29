@@ -28,8 +28,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[CoversClass(\OCA\OpenRegister\Listener\SharerViewsEndWithUserListener::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\SharerViewsEndWithUserListener::class)]
 class SharerViewsEndWithUserListenerTest extends TestCase {
 
 	private function removal(string $uid): BeforeUserDeletedEvent {
