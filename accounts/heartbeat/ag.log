@@ -569,9 +569,24 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T22:26:20Z ag-6 end ConductionNL/openregister#17037 four test slices (PRs 21850, 21854, 21856, 21858); #21767 promotion review not posted (auto mode refused, unclaimed)
 - 2026-12-29T22:26:20Z ag-6 run-end 34m reason:other: ended early on coverage slices; slice claims slow stories:ConductionNL/openregister#17037
 2026-12-29T22:04:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:51:33Z ag-7 end reviews: approved versioniq#1541 #1542 #1544, portaliq#5727 (promotion), openregister#21813, integriq#5704, opencatalogi#4093; fixed conflicts keepiq#2786 #2783; changes stackiq#3469; integriq#5702 closed meanwhile
+- 2026-12-29T22:51:33Z ag-7 run-end 47m reason:other: 45-minute window used, review queue worked throughout stories:none
 2026-12-29T22:10:38Z ag-8 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:22:27Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:37:33Z ag-1 run-end 20m reason:other: auto mode refused review-queue.py post twice (versioniq#1445, planninq#2003); posted 3 reviews first (versioniq#1447, integriq#5702, integriq#5704) stories:none
 2026-12-29T22:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:36:52Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:43:28Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:01:10Z ag-4 end ConductionNL/launchpad#5059, ConductionNL/openregister#20592 conflicts fixed and handed back; openregister#20523 released after a refused push and post
+- 2026-12-29T23:01:10Z ag-4 run-end 25m reason:other: auto mode refused the push and FIXED post on openregister#20523 stories:ConductionNL/launchpad#5059,ConductionNL/openregister#20592
+2026-12-29T22:46:28Z ag-8 end ConductionNL/pipelinq#5957 reviews: FIXED pipelinq#6037 #6038 #6031 portaliq#5514 openregister#20179 #19793; CHANGES pipelinq#5691 openregister#20196 #20187; progress openregister#19768; slices pipelinq#6558 #6559 #6560 (duplicate test copies)
+- 2026-12-29T22:46:28Z ag-8 run-end 37m reason:other: auto mode refused the APPROVE post on openregister#20174 (unclaimed), too little time left for another full review stories:ConductionNL/pipelinq#5957
+2026-12-29T23:02:41Z ag-3 end ConductionNL/.github#1341 tables#118: scheme export now carries page actions (355ef78), live check of scheme and widget actions done; approved openregister#21867; pipelinq#6527 promotion red (phpmd MissingImport, PHPUnit)
+2026-12-29T23:02:41Z ag-3 run-end 32m reason:other: review and live-check items done; the rest held by sibling claims or too large for the time left stories:ConductionNL/.github#1341
+2026-12-29T22:49:16Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:04:09Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:08:55Z ag-2 end ConductionNL/pipelinq#6527 approved promotion; hermiq#2912 approved; launchpad#5001 conflict fixed + FIXED; openregister#19254 + #20216 conflicts fixed + FIXED; humaniq#1909 conflict fixed, review continues next run
+- 2026-12-29T23:08:55Z ag-2 run-end 45m reason:other: time used on review queue and conflicts, no story built stories:none
+2026-12-29T23:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
