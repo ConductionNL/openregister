@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use DateTime;
-
 /**
  * Which search trail entries a read covers: the column filters and the
  * created range, both bounds inclusive.
@@ -37,13 +35,11 @@ final class SearchTrailWindow {
 	 *
 	 * @param array<string, mixed> $filters Column filters: a value, a list of values, `IS NULL` / `IS NOT NULL`,
 	 *                                      or `['before' => moment]` for a column before a moment.
-	 * @param DateTime             $from    The start of the range, inclusive.
-	 * @param DateTime             $to      The end of the range, inclusive.
+	 * @param DateSpan             $created The created range, both bounds inclusive.
 	 */
 	public function __construct(
 		public readonly array $filters,
-		public readonly DateTime $from,
-		public readonly DateTime $to,
+		public readonly DateSpan $created,
 	) {
 	}//end __construct()
 }//end class

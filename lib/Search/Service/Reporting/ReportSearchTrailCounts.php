@@ -26,6 +26,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\DateSpan;
 use OCA\OpenRegister\Kernel\Contracts\SearchTrailWindow;
 
 /**
@@ -87,7 +88,7 @@ final class ReportSearchTrailCounts {
 		}
 
 		$field = $this->groupField(run: $run);
-		return ['groups' => self::countsPerValue(rows: $this->rows(window: $window), field: $field)];
+		return ['groups' => $this->countsPerValue(rows: $this->rows(window: $window), field: $field)];
 	}//end data()
 
 	/**
@@ -138,19 +139,10 @@ final class ReportSearchTrailCounts {
 	 *
 	 * @return list<array{key: string, value: int}>
 	 */
-	private static function countsPerValue(array $rows, string $field): array {
-		$counts = array_count_values(array_map(static fn (array $row): string => (string)($row[$field] ?? ''), $rows));
-		$groups = [];
-		foreach ($counts as $key => $value) {
-			$groups[] = ['key' => (string)$key, 'value' => $value];
-		}
+	private function countsPerValue(array $rows, string $field): array {
+		$values = array_map(static fn (array $row): string => (string)($row[$field] ?? ''), $rows);
 
-		usort(
-			$groups,
-			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
-		);
-
-		return $groups;
+		return (new ReportRankedGroups())->fromCounts(counts: array_count_values($values));
 	}//end countsPerValue()
 
 	/**
@@ -172,8 +164,7 @@ final class ReportSearchTrailCounts {
 
 		return new SearchTrailWindow(
 			filters: $this->withExpiry(filters: $run->source->filter),
-			from: new DateTime($run->period->from . ' 00:00:00'),
-			to: new DateTime($run->period->to . ' 23:59:59'),
+			created: new DateSpan(from: new DateTime($run->period->from . ' 00:00:00'), to: new DateTime($run->period->to . ' 23:59:59')),
 		);
 	}//end window()
 

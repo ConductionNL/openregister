@@ -199,16 +199,8 @@ class ReportAuditTrailCounts {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ranked(ReportSectionRun $run, array $counts): array {
-		$groups = [];
-		foreach ($counts as $key => $value) {
-			$groups[] = ['key' => (string)$key, 'value' => $value];
-		}
-
 		// Largest first, then by key, so a report reads the same on every render.
-		usort(
-			$groups,
-			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
-		);
+		$groups = (new ReportRankedGroups())->fromCounts(counts: $counts);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($run->section['rows'] ?? []));
 	}//end ranked()

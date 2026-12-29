@@ -55,11 +55,11 @@ final class ReportSearchTrailCountsTest extends TestCase {
 	private function counter(int $count = 0, array $entries = [], bool $admin = true): ReportSearchTrailCounts {
 		$trail = $this->createMock(CountableSearchTrailInterface::class);
 		$trail->method('count')->willReturnCallback(function (SearchTrailWindow $window) use ($count): int {
-			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->from, 'to' => $window->to, 'limit' => null];
+			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->created->from, 'to' => $window->created->to, 'limit' => null];
 			return $count;
 		});
 		$trail->method('rows')->willReturnCallback(function (SearchTrailWindow $window, int $limit) use ($entries): array {
-			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->from, 'to' => $window->to, 'limit' => $limit];
+			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->created->from, 'to' => $window->created->to, 'limit' => $limit];
 			return array_map(static fn (SearchTrail $entry): array => $entry->jsonSerialize(), $entries);
 		});
 

@@ -87,6 +87,6 @@ final class CountableSearchTrail implements CountableSearchTrailInterface {
 	 * @return SearchTrailCriteria
 	 */
 	private static function criteria(SearchTrailWindow $window): SearchTrailCriteria {
-		return new SearchTrailCriteria(filters: $window->filters, from: $window->from, to: $window->to);
+		return new SearchTrailCriteria(filters: $window->filters, from: $window->created->from, to: $window->created->to);
 	}//end criteria()
 }//end class
