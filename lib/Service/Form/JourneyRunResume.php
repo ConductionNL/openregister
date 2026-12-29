@@ -34,7 +34,7 @@ use OCP\IL10N;
  * rules to the first step whose fields are not all answered. Every miss
  * answers the same 404, so a resume is not an oracle for which runs exist.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
  */
 class JourneyRunResume {
 
@@ -63,7 +63,7 @@ class JourneyRunResume {
 	 *
 	 * @throws FormSubmitRefusedException 404 no such run.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function run(JourneyDefinition $journey, array $destination, FormSubmitter $runner): array {
 		$draft = $this->ownDraft(destination: $destination, submitter: $runner);
@@ -106,7 +106,7 @@ class JourneyRunResume {
 	 *
 	 * @return array<string, mixed> The answers, keyed by field name.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public static function answersFrom(array $write, array $data): array {
 		$mapping = $write['mapping'] ?? null;

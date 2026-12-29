@@ -58,7 +58,7 @@ final readonly class FormSubmitter {
 	 *
 	 * @return self The rescoped submitter.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function rescoped(string $scope, ?string $draftId): self {
 		return new self(subject: $this->subject, scope: $scope, draftId: $draftId, owner: $this->owner);
@@ -92,7 +92,7 @@ final readonly class FormSubmitter {
 	 *
 	 * @return string The stored owner value.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public static function scopedOwnerValue(string $scope, string $reference): string {
 		return DraftOwner::scoped(scope: $scope, reference: $reference)->value();
@@ -103,7 +103,7 @@ final readonly class FormSubmitter {
 	 *
 	 * @return string `user:<uid>`, `owner:<value>` or `anonymous`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function identity(): string {
 		if ($this->subject !== null) {
