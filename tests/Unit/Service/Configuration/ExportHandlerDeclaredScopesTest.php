@@ -44,6 +44,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -93,10 +95,9 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 				objects: $this->createMock(MagicMapper::class),
 				configurations: $this->createMock(ConfigurationMapper::class)
 			),
-			mappingMapper: $this->createMock(MappingMapper::class),
-			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(mappings: $this->createMock(MappingMapper::class), flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
 			logger: $this->createMock(LoggerInterface::class),
-			groupCollector: new RbacGroupCollector()
+			scoping: new ExportHandlerScoping(groupCollector: new RbacGroupCollector())
 		);
 	}//end setUp()
 
@@ -224,8 +225,7 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 				objects: $this->createMock(MagicMapper::class),
 				configurations: $this->createMock(ConfigurationMapper::class)
 			),
-			mappingMapper: $this->createMock(MappingMapper::class),
-			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(mappings: $this->createMock(MappingMapper::class), flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

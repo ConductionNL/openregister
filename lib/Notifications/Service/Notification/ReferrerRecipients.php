@@ -253,7 +253,9 @@ class ReferrerRecipients {
 		$byUuid = [];
 		foreach ($uuids as $uuid) {
 			foreach ($this->referringRows(uuid: $uuid, location: $location) as $row) {
-				if (($row instanceof ObjectEntity) === true && self::pointsAt(row: $row, property: $location['property'], uuid: $uuid) === true) {
+				if (($row instanceof ObjectEntity) === true
+					&& self::holds(value: ($row->getObject()[$location['property']] ?? null), uuid: $uuid) === true
+				) {
 					$byUuid[(string)$row->getUuid()] = $row;
 				}
 			}
@@ -285,22 +287,20 @@ class ReferrerRecipients {
 	}//end referringRows()
 
 	/**
-	 * Whether the row's property holds the uuid, as a value or in a list.
+	 * Whether a referring object's property value holds the uuid, as a value or in a list.
 	 *
-	 * @param ObjectEntity $row      The candidate referring object.
-	 * @param string       $property The property that points back.
-	 * @param string       $uuid     The referred uuid.
+	 * @param mixed  $value The value of the property that points back.
+	 * @param string $uuid  The referred uuid.
 	 *
 	 * @return bool
 	 */
-	private static function pointsAt(ObjectEntity $row, string $property, string $uuid): bool {
-		$value = ($row->getObject()[$property] ?? null);
+	private static function holds(mixed $value, string $uuid): bool {
 		if (is_array($value) === true) {
 			return in_array($uuid, $value, true);
 		}
 
 		return $value === $uuid;
-	}//end pointsAt()
+	}//end holds()
 
 	/**
 	 * The uids that may read the triggering object; nobody when its schema cannot be found.

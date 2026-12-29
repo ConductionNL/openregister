@@ -91,14 +91,14 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @var RelationDecisionServiceInterface
 	 */
-	private readonly RelationDecisionServiceInterface $relationDecisions;
+	private RelationDecisionServiceInterface $relationDecisions;
 
 	/**
 	 * Masks a decision the caller may not see (REQ-ROD-002).
 	 *
 	 * @var DecisionVisibilityInterface
 	 */
-	private readonly DecisionVisibilityInterface $decisionVisibility;
+	private DecisionVisibilityInterface $decisionVisibility;
 
 	/**
 	 * Whether the acting user may write the relation's parent file, object or email parent.

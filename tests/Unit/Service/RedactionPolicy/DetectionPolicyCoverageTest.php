@@ -72,7 +72,7 @@ final class DetectionPolicyCoverageTest extends TestCase {
 	}//end testAnAlwaysTermIsAddedOnlyWhereNoDetectionCoversIt()
 
 	/**
-	 * A pattern finding is covered by a detection of its own type only, and by an earlier finding.
+	 * A pattern finding is covered by a detection of its own type only.
 	 *
 	 * @return void
 	 */

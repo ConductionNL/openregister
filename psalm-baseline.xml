@@ -41,28 +41,12 @@
       <code><![CDATA[$id]]></code>
     </InvalidScalarArgument>
   </file>
-  <file src="lib/Db/ConsumerMapper.php">
-    <ImplicitToStringCast>
-      <code><![CDATA[Uuid::v4()]]></code>
-    </ImplicitToStringCast>
-  </file>
   <file src="lib/Service/AuthorizationService.php">
     <InvalidThrow/>
-  </file>
-  <file src="lib/Mcp/Service/Chat/ResponseGenerationHandler.php">
-    <UnusedMethodCall>
-      <code><![CDATA[setAccessible]]></code>
-    </UnusedMethodCall>
   </file>
   <file src="lib/Service/GraphQL/GraphQLResolver.php">
     <InvalidPropertyAssignmentValue>
       <code><![CDATA[$this->relationCache]]></code>
     </InvalidPropertyAssignmentValue>
-  </file>
-  <file src="lib/Notifications/Service/Notification/SystemEntityObjectAdapter.php">
-    <ConstructorSignatureMismatch>
-      <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
-      <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
-    </ConstructorSignatureMismatch>
   </file>
 </files>

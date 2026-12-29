@@ -78,19 +78,44 @@ final class MapperTenancyPortPinTest extends TestCase {
 
 		$this->assertNotContains(MultiTenancyTrait::class, $traits, $class . ' uses MultiTenancyTrait again');
 
-		$types = array_map(
-			static fn ($param): string => ($param->getType() instanceof ReflectionNamedType ? $param->getType()->getName() : ''),
-			$reflection->getConstructor()->getParameters()
-		);
-		$this->assertContains(MapperTenancyInterface::class, $types, $class . ' does not take the tenancy port');
+		$this->assertContains(MapperTenancyInterface::class, self::constructorTypes(class: $class), $class . ' does not take the tenancy port');
 
 		$source = (string)file_get_contents((string)$reflection->getFileName());
 		$this->assertMatchesRegularExpression(
-			'/\$tenancy->forTable\(\s*tableName:\s*\'' . preg_quote($table, '/') . '\'/',
+			'/(\$|->)tenancy->forTable\(\s*tableName:\s*\'' . preg_quote($table, '/') . '\'/',
 			$source,
 			$class . ' does not bind the port to ' . $table
 		);
 	}//end testTheMapperTakesThePortAndBindsItToItsTable()
+
+	/**
+	 * The types a constructor asks for, including those of a parameter bundle such as TenantedTable.
+	 *
+	 * @param class-string $class The class.
+	 *
+	 * @return list<string>
+	 */
+	private static function constructorTypes(string $class): array {
+		$types = [];
+		foreach (((new ReflectionClass($class))->getConstructor()?->getParameters() ?? []) as $param) {
+			$type = $param->getType();
+			if ($type instanceof ReflectionNamedType === false) {
+				continue;
+			}
+
+			$types[] = $type->getName();
+			if ($type->isBuiltin() === false && class_exists($type->getName()) === true) {
+				foreach (((new ReflectionClass($type->getName()))->getConstructor()?->getParameters() ?? []) as $inner) {
+					$innerType = $inner->getType();
+					if ($innerType instanceof ReflectionNamedType === true) {
+						$types[] = $innerType->getName();
+					}
+				}
+			}
+		}
+
+		return $types;
+	}//end constructorTypes()
 
 	/**
 	 * Every organisation filter, stamping, access check and RBAC check goes through the port.

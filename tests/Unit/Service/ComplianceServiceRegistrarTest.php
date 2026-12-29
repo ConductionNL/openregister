@@ -80,7 +80,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
@@ -193,7 +193,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 */
 	public function testTheAuditResealPortIsAnsweredByTheAuditHashService(): void {
 		$this->assertSame(AuditHashService::class, (ComplianceServiceRegistrar::BINDINGS[AuditResealInterface::class] ?? null));
-		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::bindings());
 		$this->assertTrue(is_subclass_of(object_or_class: AuditHashService::class, class: AuditResealInterface::class));
 	}//end testTheAuditResealPortIsAnsweredByTheAuditHashService()
 }//end class

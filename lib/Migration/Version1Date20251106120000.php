@@ -51,31 +51,19 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20251106120000 extends SimpleMigrationStep {
 	/**
-	 * Tables whose integer organisation column becomes a string UUID, with the new length.
+	 * The JSON file beside this migration that holds the tables whose organisation column it widens (table => length) and the summary lines it prints.
 	 */
-	private const INTEGER_TABLES = [
-		'configurations' => 36,
-		'agents'         => 255,
-		'applications'   => 255,
-	];
+	private const DATA_FILE = __DIR__ . '/organisation-uuid-columns.json';
+
+	/**
+	 * The options of the organisation column a table gets.
+	 */
+	private const ORGANISATION_OPTIONS = ['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'Organisation UUID for multi-tenancy'];
 
 	/**
 	 * Tables that get an organisation column when they have none.
 	 */
 	private const ADDED_TABLES = ['view', 'sources', 'registers'];
-
-	/**
-	 * The summary printed when at least one column changed.
-	 */
-	private const SUMMARY = [
-		'   • Configurations: organisation updated to string UUID',
-		'   • Agents: organisation updated to string UUID',
-		'   • Applications: organisation updated to string UUID',
-		'   • View: organisation column added (string UUID)',
-		'   • Sources: organisation column added (string UUID)',
-		'   • Registers: organisation column added (string UUID)',
-		'   • Schemas: organisation verified as string UUID',
-	];
 
 	/**
 	 * Update organisation columns for multi-tenancy
@@ -96,12 +84,12 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 		$output->info(message: '🏢 Updating organisation columns for multi-tenancy support...');
 
 		$changes = [];
-		foreach (self::INTEGER_TABLES as $name => $length) {
-			$changes[] = $this->integerToUuid(schema: $schema, output: $output, name: $name, length: $length);
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['integer_tables'] as $name => $length) {
+			$changes[] = $this->integerToUuid(output: $output, target: ['schema' => $schema, 'name' => $name, 'length' => $length]);
 		}
 
 		foreach (self::ADDED_TABLES as $name) {
-			$changes[] = $this->addOrganisation(schema: $schema, output: $output, name: $name);
+			$changes[] = $this->addOrganisation(output: $output, target: ['schema' => $schema, 'name' => $name]);
 		}
 
 		$changes[] = $this->verifySchemas(schema: $schema, output: $output);
@@ -152,21 +140,23 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 	/**
 	 * Turn an integer organisation column into a string UUID.
 	 *
-	 * @param ISchemaWrapper $schema The schema
-	 * @param IOutput        $output Migration output
-	 * @param string         $name   The table name without its prefix
-	 * @param int            $length The new length
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema (`schema`), the table name without its prefix (`name`) and the
+	 *                                     new length (`length`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, name: string, length: int} $target
 	 *
 	 * @return bool Whether the column changed
 	 */
-	private function integerToUuid(ISchemaWrapper $schema, IOutput $output, string $name, int $length): bool {
-		$column = $this->organisationColumn(schema: $schema, table: 'openregister_'.$name);
+	private function integerToUuid(IOutput $output, array $target): bool {
+		$name   = $target['name'];
+		$column = $this->organisationColumn(schema: $target['schema'], table: 'openregister_'.$name);
 		if ($column === null || $column->getType()->getName() !== Types::INTEGER) {
 			return false;
 		}
 
 		$output->info('  📝 Updating '.$name.'.organisation: int → string UUID');
-		$this->retypeToUuid(column: $column, length: $length);
+		$this->retypeToUuid(column: $column, length: $target['length']);
 		$output->info(message: '    ✅ '.$name.'.organisation updated');
 
 		return true;
@@ -175,13 +165,15 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 	/**
 	 * Add an indexed organisation column to a table that has none.
 	 *
-	 * @param ISchemaWrapper $schema The schema
-	 * @param IOutput        $output Migration output
-	 * @param string         $name   The table name without its prefix
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema (`schema`) and the table name without its prefix (`name`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, name: string} $target
 	 *
 	 * @return bool Whether the column was added
 	 */
-	private function addOrganisation(ISchemaWrapper $schema, IOutput $output, string $name): bool {
+	private function addOrganisation(IOutput $output, array $target): bool {
+		[$schema, $name] = [$target['schema'], $target['name']];
 		if ($schema->hasTable('openregister_'.$name) === false) {
 			return false;
 		}
@@ -192,11 +184,7 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 		}
 
 		$output->info(message: '  📝 Adding '.$name.'.organisation column');
-		$table->addColumn(
-			'organisation',
-			Types::STRING,
-			['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'Organisation UUID for multi-tenancy']
-		);
+		$table->addColumn('organisation', Types::STRING, self::ORGANISATION_OPTIONS);
 		$table->addIndex(['organisation'], $name.'_organisation_idx');
 		$output->info(message: '    ✅ '.$name.'.organisation added');
 
@@ -246,7 +234,7 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 
 		$output->info(message: '🎉 Multi-tenancy organisation columns updated successfully!');
 		$output->info('📊 Summary:');
-		foreach (self::SUMMARY as $line) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
 			$output->info($line);
 		}
 

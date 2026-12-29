@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubjects;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use OCA\OpenRegister\Service\Rbac\PartyRelationship;
+use OCA\OpenRegister\Service\Rbac\RelationshipTerms;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -161,7 +162,7 @@ class PermissionMatrixAndGrantCarriersDirectTest extends TestCase
 
     public function testPartyRelationshipProvenance(): void
     {
-        $relationship = new PartyRelationship('rel-1', 'person-1', 'org-2', 'gemachtigde', '2026-01-01', null);
+        $relationship = new PartyRelationship('rel-1', 'person-1', 'org-2', new RelationshipTerms('gemachtigde', '2026-01-01', null));
 
         $this->assertSame(
             [

@@ -64,7 +64,7 @@ final class AreaMapperRegistrarsTest extends TestCase {
 		// An instance call reaches both static and instance register() methods.
 		(new $registrar())->register(context: $context);
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertNotSame([], $bindings);
 		$this->assertSame($bindings, array_column($context->aliases, 'target', 'alias'));
 	}//end testTheRegistrarAliasesEveryBindingOfItsMap()
@@ -78,7 +78,7 @@ final class AreaMapperRegistrarsTest extends TestCase {
 	 */
 	#[DataProvider('registrars')]
 	public function testEveryBindingIsImplementedByItsClass(string $registrar): void {
-		foreach (constant($registrar . '::BINDINGS') as $interface => $class) {
+		foreach (\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar) as $interface => $class) {
 			$this->assertStringStartsWith('OCA\\OpenRegister\\Db\\', $class);
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
@@ -92,7 +92,7 @@ final class AreaMapperRegistrarsTest extends TestCase {
 	public function testEachInterfaceIsBoundOnce(): void {
 		$seen = [];
 		foreach (DbBindingMaps::REGISTRARS as $registrar) {
-			$keys = array_keys(constant($registrar . '::BINDINGS'));
+			$keys = array_keys(\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar));
 			$this->assertSame([], array_values(array_intersect($seen, $keys)), $registrar . ' binds an interface bound elsewhere');
 			$seen = array_merge($seen, $keys);
 		}

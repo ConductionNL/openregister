@@ -93,7 +93,7 @@ final class ConditionGroupParser {
 	public function parse(mixed $where): ConditionGroup {
 		$decoded = $this->decoded(where: $where);
 
-		$root = $this->group(node: $decoded, path: '$', depth: 1);
+		$root = $this->group(node: $decoded, position: ConditionNodePosition::root());
 
 		$leafCount = count($root->leaves());
 		if ($leafCount > self::MAX_LEAVES) {
@@ -135,21 +135,21 @@ final class ConditionGroupParser {
 	/**
 	 * Validate one group node and its children.
 	 *
-	 * @param array<string, mixed> $node  The group node.
-	 * @param string               $path  The node's path.
-	 * @param int                  $depth How many groups deep this node is (the root is 1).
+	 * @param array<string, mixed>  $node     The group node.
+	 * @param ConditionNodePosition $position The node's path and group depth.
 	 *
 	 * @return ConditionGroup The validated group.
 	 *
 	 * @throws ConditionGroupException When the group is malformed or too deep.
 	 */
-	private function group(array $node, string $path, int $depth): ConditionGroup {
-		$this->assertDepth(path: $path, depth: $depth);
+	private function group(array $node, ConditionNodePosition $position): ConditionGroup {
+		$path = $position->path;
+		$this->assertDepth(path: $path, depth: $position->depth);
 		$type = $this->groupType(node: $node, path: $path);
 
 		$parsed = [];
 		foreach ($this->groupChildren(node: $node, path: $path) as $index => $child) {
-			$parsed[] = $this->child(node: $child, path: $path . '.children[' . $index . ']', depth: $depth);
+			$parsed[] = $this->child(node: $child, position: $position->childAt(index: $index));
 		}
 
 		return new ConditionGroup(type: $type, children: $parsed, path: $path);
@@ -221,24 +221,23 @@ final class ConditionGroupParser {
 	/**
 	 * Validate one child: a nested group when it carries a "type", else a leaf.
 	 *
-	 * @param mixed  $node  The child node.
-	 * @param string $path  The child's path.
-	 * @param int    $depth The parent group's depth.
+	 * @param mixed                 $node     The child node.
+	 * @param ConditionNodePosition $position The child's path, at its parent group's depth.
 	 *
 	 * @return ConditionGroup|ConditionLeaf The validated child.
 	 *
 	 * @throws ConditionGroupException When the child is malformed.
 	 */
-	private function child(mixed $node, string $path, int $depth): ConditionGroup|ConditionLeaf {
+	private function child(mixed $node, ConditionNodePosition $position): ConditionGroup|ConditionLeaf {
 		if (is_array($node) === false) {
-			throw new ConditionGroupException(message: 'A condition must be a group or a leaf.', path: $path);
+			throw new ConditionGroupException(message: 'A condition must be a group or a leaf.', path: $position->path);
 		}
 
 		if (array_key_exists('type', $node) === true) {
-			return $this->group(node: $node, path: $path, depth: ($depth + 1));
+			return $this->group(node: $node, position: $position->nested());
 		}
 
-		return $this->leaf(node: $node, path: $path);
+		return $this->leaf(node: $node, path: $position->path);
 	}//end child()
 
 	/**

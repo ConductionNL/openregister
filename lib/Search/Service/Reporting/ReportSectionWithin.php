@@ -45,14 +45,13 @@ final class ReportSectionWithin {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public function computingOrder(array $sections): array {
-		$byKey = self::positionsByKey(sections: $sections);
-		$order = [];
-		$state = [];
+		$byKey    = self::positionsByKey(sections: $sections);
+		$walk  = ['sections' => $sections, 'byKey' => $byKey, 'state' => [], 'order' => []];
 		foreach (array_keys($sections) as $position) {
-			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey], position: $position, state: $state, order: $order);
+			self::visit(walk: $walk, position: $position);
 		}
 
-		return $order;
+		return $walk['order'];
 	}//end computingOrder()
 
 	/**
@@ -116,52 +115,61 @@ final class ReportSectionWithin {
 	/**
 	 * Place a section after the section it names, depth first.
 	 *
-	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
-	 * @param int                                                                         $position The section to place.
-	 * @param array<int, string>                                                          $state    'busy' or 'done' per position.
-	 * @param list<int>                                                                   $order    The order so far.
+	 * The walk holds the sections, their positions by key, 'busy' or 'done' per
+	 * position (`state`), and the order so far (`order`).
+	 *
+	 * @param array<string, mixed> $walk     The walk, updated in place.
+	 * @param int                  $position The section to place.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a `within` cannot be met.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
-	private static function visit(array $walk, int $position, array &$state, array &$order): void {
-		if (($state[$position] ?? '') === 'done') {
+	private static function visit(array &$walk, int $position): void {
+		if (($walk['state'][$position] ?? '') === 'done') {
 			return;
 		}
 
-		if (($state[$position] ?? '') === 'busy') {
+		if (($walk['state'][$position] ?? '') === 'busy') {
 			throw new InvalidArgumentException(sprintf('Section %d is limited to itself through `within`; remove the cycle', $position));
 		}
 
-		$state[$position] = 'busy';
-		foreach (self::placedBefore(walk: $walk, position: $position) as $first) {
-			self::visit(walk: $walk, position: $first, state: $state, order: $order);
+		$walk['state'][$position] = 'busy';
+		foreach (self::firstPositions(walk: $walk, position: $position) as $first) {
+			self::visit(walk: $walk, position: $first);
 		}
 
-		$state[$position] = 'done';
-		$order[] = $position;
+		$walk['state'][$position] = 'done';
+		$walk['order'][]          = $position;
 	}//end visit()
 
 	/**
-	 * The positions a section must come after: the one its `within` names first, then those its expression reads.
+	 * The positions of the sections a section is computed after.
 	 *
 	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
 	 * @param int                                                                         $position The section.
 	 *
-	 * @return list<int> The positions, in the order they are placed.
+	 * @return list<int> The positions.
 	 *
-	 * @throws InvalidArgumentException When a `within` cannot be met.
+	 * @throws InvalidArgumentException When a `within`, expression or `keep` cannot be met.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
-	private static function placedBefore(array $walk, int $position): array {
-		$named = self::namedPosition(walk: $walk, position: $position);
+	private static function firstPositions(array $walk, int $position): array {
+		$named   = self::namedPosition(walk: $walk, position: $position);
 		$leading = [];
 		if ($named !== null) {
 			$leading = [$named];
 		}
 
-		return array_merge($leading, self::expressionPositions(walk: $walk, position: $position));
-	}//end placedBefore()
+		return array_merge(
+			$leading,
+			self::expressionPositions(walk: $walk, position: $position),
+			self::keepPositions(walk: $walk, position: $position)
+		);
+	}//end firstPositions()
 
 	/**
 	 * The position of the section a section's `within` names, or null without one.
@@ -269,6 +277,34 @@ final class ReportSectionWithin {
 
 		return $positions;
 	}//end expressionPositions()
+
+	/**
+	 * The positions of the `total` sections a section's `keep` names.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The named sections' positions.
+	 *
+	 * @throws InvalidArgumentException When `keep` names a key that is not a `total` section.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionKeep::namedKeys reads the section alone.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	private static function keepPositions(array $walk, int $position): array {
+		$positions = [];
+		foreach (ReportSectionKeep::namedKeys(section: $walk['sections'][$position]) as $key) {
+			$at = ($walk['byKey'][$key] ?? null);
+			if ($at === null || (string)($walk['sections'][$at]['type'] ?? '') !== 'total') {
+				throw new InvalidArgumentException(sprintf('Section %d names "%s" in `keep`, which MUST be the key of a `total` section', $position, $key));
+			}
+
+			$positions[] = $at;
+		}
+
+		return $positions;
+	}//end keepPositions()
 
 	/**
 	 * Whether a section is grouped.

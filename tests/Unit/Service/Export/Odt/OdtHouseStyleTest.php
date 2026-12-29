@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Export\Odt;
 
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
+use OCA\OpenRegister\Service\Export\Odt\OdtTableColours;
 use PHPUnit\Framework\TestCase;
 
 class OdtHouseStyleTest extends TestCase {
@@ -94,7 +95,7 @@ class OdtHouseStyleTest extends TestCase {
 	public function testWithLogoAddsTheLogoAndKeepsTheRest(): void {
 		require_once __DIR__ . '/OdtLogoTest.php';
 		$logo = \OCA\OpenRegister\Service\Export\Odt\OdtLogo::fromBytes(OdtLogoTest::png(10, 10));
-		$style = new OdtHouseStyle(headBackground: '#112233', headText: '#ffffff', footerLines: ['Regel']);
+		$style = new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#112233', headText: '#ffffff'), footerLines: ['Regel']);
 
 		$combined = OdtHouseStyle::withLogo($style, $logo);
 		$this->assertSame('#112233', $combined?->headBackground);
@@ -118,12 +119,12 @@ class OdtHouseStyleTest extends TestCase {
 		$heading = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Kop', OdtFontTest::sfnt());
 		$body = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('body', 'Tekst', OdtFontTest::sfnt());
 
-		$parts = (new OdtHouseStyle(logo: $logo, headingFont: $heading, bodyFont: $body))->packageParts();
+		$parts = OdtHouseStyle::withFonts(OdtHouseStyle::withLogo(null, $logo), [$heading, $body])?->packageParts();
 
 		$this->assertSame([$logo->packagePath(), $heading->packagePath(), $body->packagePath()], array_keys($parts));
 		$this->assertSame($logo->bytes, $parts[$logo->packagePath()]);
 		$this->assertSame($body->bytes, $parts[$body->packagePath()]);
-		$this->assertSame([], (new OdtHouseStyle(headBackground: '#112233', footerLines: ['Regel']))->packageParts());
+		$this->assertSame([], (new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#112233'), footerLines: ['Regel']))->packageParts());
 	}
 
 	public function testWithFontsPutsEachFontOnItsRoleAndKeepsTheRest(): void {
@@ -132,7 +133,7 @@ class OdtHouseStyleTest extends TestCase {
 		$logo = \OCA\OpenRegister\Service\Export\Odt\OdtLogo::fromBytes(OdtLogoTest::png(10, 10));
 		$heading = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Kop', OdtFontTest::sfnt());
 		$body = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('body', 'Tekst', OdtFontTest::sfnt());
-		$style = new OdtHouseStyle(headBackground: '#112233', footerLines: ['Regel'], logo: $logo);
+		$style = OdtHouseStyle::withLogo(new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#112233'), footerLines: ['Regel']), $logo);
 
 		$combined = OdtHouseStyle::withFonts($style, [$body, $heading]);
 		$this->assertSame('#112233', $combined?->headBackground);

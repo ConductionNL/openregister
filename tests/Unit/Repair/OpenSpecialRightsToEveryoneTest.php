@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone;
+use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -130,7 +131,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 			}
 		);
 
-		$step = new $name($this->rights, $appConfig, new NullLogger());
+		$step = new $name(new SpecialRightsStore($this->rights, $appConfig), new NullLogger());
 		$this->assertInstanceOf(IRepairStep::class, $step);
 
 		return $step;
@@ -216,7 +217,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 
-		(new OpenSpecialRightsToEveryone($failing, $appConfig, new NullLogger()))->run($output);
+		(new OpenSpecialRightsToEveryone(new SpecialRightsStore($failing, $appConfig), new NullLogger()))->run($output);
 	}//end testAFailureDoesNotAbortTheUpgradeAndIsFinishedNextTime()
 
 	/**

@@ -43,21 +43,10 @@ use Psr\Log\LoggerInterface;
 class Version1Date20260313130000 extends SimpleMigrationStep {
 
 	/**
-	 * The published-related indexes of the objects table.
-	 *
-	 * @var list<string>
+	 * The JSON file beside this migration that holds the published-state indexes it drops from the objects table.
 	 */
-	private const OBJECTS_PUBLISHED_INDEXES = [
-		'objects_published_idx',
-		'objects_depublished_idx',
-		'objects_published_depublished_idx',
-		'objects_register_schema_published_idx',
-		'objects_register_published_idx',
-		'objects_schema_published_idx',
-		'objects_org_published_idx',
-		'objects_created_published_idx',
-		'objects_updated_published_idx',
-	];
+	private const DATA_FILE = __DIR__ . '/objects-published-indexes.json';
+
 	/**
 	 * Constructor
 	 *
@@ -107,8 +96,8 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 			}
 
 			$table   = $schema->getTable($tableName);
-			$changed = $this->dropColumns(table: $table, tableName: $tableName, columns: ['_published', '_depublished']) || $changed;
-			$this->dropIndex(table: $table, index: 'idx__published', message: "Dropped idx__published from {$tableName}");
+			$changed = $this->dropColumns(target: ['table' => $table, 'name' => $tableName], columns: ['_published', '_depublished']) || $changed;
+			$this->dropIndex(table: $table, index: ['name' => 'idx__published', 'message' => "Dropped idx__published from {$tableName}"]);
 		}
 
 		return $changed;
@@ -128,9 +117,9 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 		}
 
 		$table   = $schema->getTable($objectsTable);
-		$changed = $this->dropColumns(table: $table, tableName: $objectsTable, columns: ['published', 'depublished']);
-		foreach (self::OBJECTS_PUBLISHED_INDEXES as $indexName) {
-			$this->dropIndex(table: $table, index: $indexName, message: "Dropped index {$indexName}");
+		$changed = $this->dropColumns(target: ['table' => $table, 'name' => $objectsTable], columns: ['published', 'depublished']);
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['objects_published_indexes'] as $indexName) {
+			$this->dropIndex(table: $table, index: ['name' => $indexName, 'message' => "Dropped index {$indexName}"]);
 		}
 
 		return $changed;
@@ -139,13 +128,16 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 	/**
 	 * Drop each of these columns the table has, logging every drop.
 	 *
-	 * @param ITable|Table $table     The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
-	 * @param string       $tableName Its name, for the log.
-	 * @param list<string> $columns   The columns to drop.
+	 * @param array<string, mixed> $target  The table (`table`: Doctrine's Table before Nextcloud 35, ITable from 35 on, so
+	 *                                      it carries no type hint) and its name, for the log (`name`).
+	 * @param list<string>         $columns The columns to drop.
+	 *
+	 * @psalm-param array{table: ITable|Table, name: string} $target
 	 *
 	 * @return bool Whether any column was dropped.
 	 */
-	private function dropColumns($table, string $tableName, array $columns): bool {
+	private function dropColumns(array $target, array $columns): bool {
+		[$table, $tableName] = [$target['table'], $target['name']];
 		$dropped = false;
 		foreach ($columns as $column) {
 			if ($table->hasColumn($column) === true) {
@@ -164,20 +156,21 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 	/**
 	 * Drop an index when the table has it, logging the drop.
 	 *
-	 * @param ITable|Table $table   The table (see dropColumns() for the missing type hint).
-	 * @param string       $index   The index name.
-	 * @param string       $message What the log line says after its prefix.
+	 * @param ITable|Table          $table The table (see dropColumns() for the missing type hint).
+	 * @param array<string, string> $index The index name (`name`) and what the log line says after its prefix (`message`).
+	 *
+	 * @psalm-param array{name: string, message: string} $index
 	 *
 	 * @return void
 	 */
-	private function dropIndex($table, string $index, string $message): void {
-		if ($table->hasIndex($index) === false) {
+	private function dropIndex($table, array $index): void {
+		if ($table->hasIndex($index['name']) === false) {
 			return;
 		}
 
-		$table->dropIndex($index);
+		$table->dropIndex($index['name']);
 		$this->logger->info(
-			message: "[PublishedColumnDrop] {$message}",
+			message: "[PublishedColumnDrop] {$index['message']}",
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 	}//end dropIndex()

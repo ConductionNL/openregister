@@ -224,7 +224,7 @@ final class ListenerRegistrar {
 		// the one without a number. The same listener freezes it on update, because
 		// a frozen identifier that is not frozen fails in the quietest way there
 		// is: the number in the letter stops matching the record, and nothing errors.
-		CoreListenerRegistrar::generatedIdentifier(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'generatedIdentifier');
 		$context->registerEventListener(ObjectUpdatingEvent::class, LifecycleValidationListener::class);
 
 		// Per-state field rules — see x-openregister-lifecycle.states.<state>.fields.
@@ -338,17 +338,9 @@ final class ListenerRegistrar {
 		// Survivorship annotation listener — materialises a declared golden
 		// record + attribute provenance into the object payload before
 		// persistence (see x-openregister-survivorship). MDM capability.
-		CoreListenerRegistrar::survivorship(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'survivorship');
 
-		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
-		// WRITE time, so the objects API, the admin page and a configuration
-		// import refuse the same calendar with the same message. Before this,
-		// the same validator only ran at ARM time: a malformed calendar was
-		// accepted on save and surfaced days later on an unrelated timer.
-		$context->registerEventListener(ObjectCreatingEvent::class, WorkingCalendarValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, WorkingCalendarValidationListener::class);
-		$context->registerEventListener(ObjectCreatingEvent::class, DecisionTableValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, DecisionTableValidationListener::class);
+		self::registerCalendarAndDecisionTableGuards(context: $context);
 		// A write-time check another area owns the rules of; today the redaction policy's
 		// detection patterns (Configuration binds the contract to DetectionPatternValidationListener).
 		$context->registerEventListener(ObjectCreatingEvent::class, ObjectWriteValidatorInterface::class);
@@ -375,7 +367,7 @@ final class ListenerRegistrar {
 		// group are all refused at WRITE time, on every door, so a retired
 		// resultaattype cannot be chosen again while every dossier that
 		// already holds it keeps reading correctly.
-		CoreListenerRegistrar::codedValueValidation(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'codedValueValidation');
 	}//end registerScoringAndValidationListeners()
 
 	/**
@@ -406,15 +398,15 @@ final class ListenerRegistrar {
 		// ... and the delete half: a value the product defines, or one that
 		// objects still hold, is refused with its count. Closing the validity
 		// window is the operation that is always safe.
-		CoreListenerRegistrar::conceptDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'conceptDeleteGuard');
 
 		// A frozen object refuses its delete the way it refuses a write, on
 		// every path that dispatches the deleting event.
 		$context->registerEventListener(ObjectDeletingEvent::class, FrozenObjectDeleteGuardListener::class);
-		CoreListenerRegistrar::objectStateDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'objectStateDeleteGuard');
 		// A lifecycle state that declares `refusesDelete: true` refuses the delete
 		// of an object standing in it, for everyone (a signed decision is evidence).
-		CoreListenerRegistrar::stateDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateDeleteGuard');
 
 		self::registerLeavingGuards(context: $context);
 	}//end registerGuardAndConstraintListeners()
@@ -439,7 +431,7 @@ final class ListenerRegistrar {
 		// A schema's identity values do not change once an object exists:
 		// outside software addresses the record by them. Only the audited
 		// schema migration path rewrites them.
-		CoreListenerRegistrar::identityGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'identityGuard');
 
 		// A schema may cap how many of its objects one organisation holds
 		// (`x-openregister-quota.perOrganisation`); a create past it is
@@ -482,7 +474,7 @@ final class ListenerRegistrar {
 		// write. Deliberately has no TTL to fall back on — a right removed from
 		// a schema must stop being offered at the moment of the write, and a
 		// stale permission menu is a bug that looks exactly like a correct one.
-		CoreListenerRegistrar::grantableRights(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'grantableRights');
 
 		// CRUD metric listener — persists an operational metric row per object
 		// create/update/delete into `openregister_metrics`, which the canonical
@@ -500,8 +492,8 @@ final class ListenerRegistrar {
 	 */
 	private static function registerLeavingGuards(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectLeavingEvent::class, WorkingCalendarDeleteGuardListener::class);
-		CoreListenerRegistrar::conceptLeavingGuard(context: $context);
-		CoreListenerRegistrar::stateLeavingGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'conceptLeavingGuard');
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateLeavingGuard');
 	}//end registerLeavingGuards()
 
 	/**
@@ -564,7 +556,7 @@ final class ListenerRegistrar {
 		NotificationsListenerRegistrar::systemEntities(context: $context);
 
 		// A register's share into Files follows its filesShare switch at once (#4473).
-		CoreListenerRegistrar::registerFilesShare(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'registerFilesShare');
 	}//end registerContentAndNotificationListeners()
 
 	/**
@@ -575,17 +567,7 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerCacheEvictionListeners(IRegistrationContext $context): void {
-		// Authorization cache eviction when the POLICY behind a memoised verdict
-		// is rewritten. PermissionHandlerInterface::clearInheritFromPublicCache() has
-		// always documented that "any path that mutates authorization and then
-		// re-reads it within the same request must bust this cache"; until this
-		// registration, nothing in production called it or its sibling
-		// clearPermissionCache(), so the invariant was stated and unenforced —
-		// in the repo every other app inherits its RBAC from.
-		$context->registerEventListener(SchemaUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(RegisterDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+		self::registerAuthorizationCacheEviction(context: $context);
 
 		// Aggregation cache eviction on every object write.
 		$context->registerEventListener(ObjectCreatedEvent::class, AggregationCacheInvalidationListener::class);
@@ -601,17 +583,57 @@ final class ListenerRegistrar {
 		// Facet freshness on every object write: bumps the counter for the written
 		// object's (register, schema) scope so the next facet read cannot serve a
 		// bucket list computed before the write (openregister#3560).
-		CoreListenerRegistrar::facetCache(context: $context);
-		CoreListenerRegistrar::searchIndex(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'facetCache');
+		CoreListenerRegistrar::slot(context: $context, slot: 'searchIndex');
 
 		// A transition becomes an interval a history filter can join. The
 		// listener never fails the move: the projection is derived and
 		// rebuildable, the transition is not.
-		CoreListenerRegistrar::stateHistory(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateHistory');
 
 		// The semantic provider list the integrations capability advertises follows schemas, registers and apps.
 		CoreListenerRegistrar::semanticProviders(context: $context);
 	}//end registerCacheEvictionListeners()
+
+	/**
+	 * The write-time guards for working calendars and decision tables.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerCalendarAndDecisionTableGuards(IRegistrationContext $context): void {
+		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
+		// WRITE time, so the objects API, the admin page and a configuration
+		// import refuse the same calendar with the same message. Before this,
+		// the same validator only ran at ARM time: a malformed calendar was
+		// accepted on save and surfaced days later on an unrelated timer.
+		$context->registerEventListener(ObjectCreatingEvent::class, WorkingCalendarValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, WorkingCalendarValidationListener::class);
+		$context->registerEventListener(ObjectCreatingEvent::class, DecisionTableValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, DecisionTableValidationListener::class);
+	}//end registerCalendarAndDecisionTableGuards()
+
+	/**
+	 * Authorization cache eviction when a schema or register is rewritten or deleted.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerAuthorizationCacheEviction(IRegistrationContext $context): void {
+		// Authorization cache eviction when the POLICY behind a memoised verdict
+		// is rewritten. PermissionHandlerInterface::clearInheritFromPublicCache() has
+		// always documented that "any path that mutates authorization and then
+		// re-reads it within the same request must bust this cache"; until this
+		// registration, nothing in production called it or its sibling
+		// clearPermissionCache(), so the invariant was stated and unenforced —
+		// in the repo every other app inherits its RBAC from.
+		$context->registerEventListener(SchemaUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(SchemaDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(RegisterUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(RegisterDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+	}//end registerAuthorizationCacheEviction()
 
 	/**
 	 * Translation projections, notification annotations, handoffs and archival nomination.
@@ -728,7 +750,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectDeletedEvent::class, ObjectWritePushInterface::class);
 
 		// ObjectCleanupListener cleans up notes and tasks when an object is deleted.
-		CoreListenerRegistrar::objectCleanup(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'objectCleanup');
 	}//end registerPushAndCleanupListeners()
 
 	/**

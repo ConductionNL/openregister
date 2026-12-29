@@ -37,59 +37,19 @@ use Psr\Log\LoggerInterface;
 class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 	/**
-	 * Importable string fields and their setters; a null value is stored as null.
-	 *
-	 * @var array<string, string>
-	 */
-	private const STRING_FIELDS = [
-		'name' => 'setName',
-		'description' => 'setDescription',
-		'app' => 'setApp',
-		'applicationSlug' => 'setApplicationSlug',
-		'slug' => 'setSlug',
-		'configuration' => 'setConfiguration',
-		'trigger' => 'setTrigger',
-		'triggerRegister' => 'setTriggerRegister',
-		'triggerSchema' => 'setTriggerSchema',
-		'cron' => 'setCron',
-		'executionMode' => 'setExecutionMode',
-		'notes' => 'setNotes',
-		'comment' => 'setComment',
-	];
-
-	/**
-	 * Importable array fields and their setters; a null value is stored as an empty array.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ARRAY_FIELDS = [
-		'nodes' => 'setNodes',
-		'edges' => 'setEdges',
-		'annotations' => 'setAnnotations',
-		'limits' => 'setLimits',
-	];
-
-	/**
-	 * Inheritable settings and their setters; null is stored since it means "inherit the instance default".
-	 *
-	 * @var array<string, string>
-	 */
-	private const INHERITABLE_FIELDS = [
-		'retentionDays' => 'setRetentionDays',
-		'auditEnabled' => 'setAuditEnabled',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FlowMapperInterface     $flowMapper         Resolves, inserts and updates flows.
 	 * @param LoggerInterface         $logger             Logs skipped and failed flows.
 	 * @param FlowVersionService|null $flowVersionService Publishes an imported flow; null leaves it a draft.
+	 * @param ImportedTriggerGuard    $triggerGuard       Checks an imported flow's triggers against the importer's grants,
+	 *                                                    and holds unvouched ones as drafts.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $flowMapper,
 		private readonly LoggerInterface $logger,
 		private readonly ?FlowVersionService $flowVersionService = null,
+		private readonly ImportedTriggerGuard $triggerGuard = new ImportedTriggerGuard(),
 	) {
 	}//end __construct()
 
@@ -207,6 +167,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 		$flow = $this->flowToMutate(existingFlow: $existingFlow, newFlow: $request->newFlow(uuid: $uuid));
 		$this->applyImportedFlowFields(flow: $flow, data: $data);
+		$this->triggerGuard->validate(flow: $flow);
 		$flow->setUpdated(new DateTime());
 
 		return $this->publishImportedFlow(flow: $this->persistFlow(flow: $flow, isNew: ($existingFlow === null)));
@@ -389,11 +350,11 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function applyImportedFlowFields(Flow $flow, array $data): void {
-		foreach (array_intersect_key(self::STRING_FIELDS, $data) as $key => $setter) {
+		foreach (array_intersect_key(self::importFields(key: 'string'), $data) as $key => $setter) {
 			$flow->$setter($this->nullableString(value: $data[$key]));
 		}
 
-		foreach (array_intersect_key(self::ARRAY_FIELDS, $data) as $key => $setter) {
+		foreach (array_intersect_key(self::importFields(key: 'array'), $data) as $key => $setter) {
 			$flow->$setter((array)($data[$key] ?? []));
 		}
 
@@ -404,7 +365,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		// Mirrors FlowService::applyInheritableSettings(): null is stored, not
 		// skipped, since it means "inherit the instance default" rather than
 		// "field absent".
-		foreach (array_intersect_key(self::INHERITABLE_FIELDS, $data) as $key => $setter) {
+		foreach (array_intersect_key(self::importFields(key: 'inheritable'), $data) as $key => $setter) {
 			$flow->$setter($this->inheritableValue(key: $key, value: $data[$key]));
 		}
 	}//end applyImportedFlowFields()
@@ -427,7 +388,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	/**
 	 * An inheritable setting cast for its setter, keeping null: retention is at least one day.
 	 *
-	 * @param string $key   The setting key (see INHERITABLE_FIELDS).
+	 * @param string $key   The setting key (see flow-import-fields.json).
 	 * @param mixed  $value The imported value.
 	 *
 	 * @return int|bool|null The cast value, or null to inherit the instance default.
@@ -462,7 +423,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function publishImportedFlow(Flow $flow): Flow {
-		if ($this->flowVersionService === null) {
+		if ($this->flowVersionService === null || $this->heldAsDraft(flow: $flow) === true) {
 			return $flow;
 		}
 
@@ -476,6 +437,34 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 		return $flow;
 	}//end publishImportedFlow()
+
+	/**
+	 * Whether an imported flow stays a draft because a trigger names a user nobody vouched for.
+	 *
+	 * An import without a session (an app's install, the remote configuration
+	 * sync job) cannot check a grant, so a trigger naming another user is kept,
+	 * `runAs` included, on an unpublished draft. An administrator publishes it
+	 * through the normal save path, which checks the grant. The log names each
+	 * held trigger.
+	 *
+	 * @param Flow $flow The imported flow, as written.
+	 *
+	 * @return bool True when the flow must not be published.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private function heldAsDraft(Flow $flow): bool {
+		$held = $this->triggerGuard->heldTriggers(flow: $flow);
+		if ($held === []) {
+			return false;
+		}
+
+		$this->warn(
+			message: 'Imported flow "' . $flow->getUuid() . '" stays a draft: a trigger names a user no grant was checked for',
+			context: ['triggers' => $held]
+		);
+		return true;
+	}//end heldAsDraft()
 
 	/**
 	 * Log that the publish guard refused an imported flow, which stays a draft.
@@ -506,4 +495,24 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
 		);
 	}//end warn()
+
+	/**
+	 * One table of flow-import-fields.json beside this class, read once per process:
+	 * string (importable string fields and their setters; a null value is stored as
+	 * null), array (importable array fields; a null value is stored as an empty
+	 * array) or inheritable (inheritable settings; null is stored since it means
+	 * "inherit the instance default").
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, string> Payload key => setter.
+	 */
+	private static function importFields(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/flow-import-fields.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end importFields()
 }//end class

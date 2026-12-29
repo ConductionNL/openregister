@@ -61,7 +61,7 @@ interface FlowRunActiveRunsInterface {
 	 * @return array<int, FlowRun> The non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function findActive(FlowRunSubjectScope $scope, int $limit = 25): array;
 
@@ -82,7 +82,7 @@ interface FlowRunActiveRunsInterface {
 	 * @return integer The number of non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function countActive(?string $organisation = null, ?string $subject = null): int;
 
@@ -114,7 +114,7 @@ interface FlowRunActiveRunsInterface {
 	 *
 	 * @return boolean True when a non-terminal run exists for this flow.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
 	public function hasActiveRun(string $flowId): bool;

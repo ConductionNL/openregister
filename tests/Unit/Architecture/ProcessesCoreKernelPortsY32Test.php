@@ -93,7 +93,7 @@ final class ProcessesCoreKernelPortsY32Test extends TestCase {
 	 * @return void
 	 */
 	public function testTheCataloguePortIsBoundToTheLazyCatalogue(): void {
-		$this->assertSame(LazySchemaCatalog::class, DbRegistrar::BINDINGS[RegisterSchemaCatalogInterface::class] ?? null);
+		$this->assertSame(LazySchemaCatalog::class, DbRegistrar::bindings()[RegisterSchemaCatalogInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(LazySchemaCatalog::class, RegisterSchemaCatalogInterface::class));
 	}//end testTheCataloguePortIsBoundToTheLazyCatalogue()
 }//end class

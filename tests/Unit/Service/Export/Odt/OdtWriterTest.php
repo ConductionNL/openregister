@@ -22,6 +22,7 @@ use DOMXPath;
 use OCA\OpenRegister\Service\Export\Odt\OdtFont;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtLogo;
+use OCA\OpenRegister\Service\Export\Odt\OdtTableColours;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -38,6 +39,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Service\Export\Odt\VisibleText
  * @uses \OCA\OpenRegister\Service\Export\Odt\OdtLogo
  * @uses \OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle
+ * @uses \OCA\OpenRegister\Service\Export\Odt\OdtTableColours
  * @uses \OCA\OpenRegister\Service\Export\Odt\OdtFont
  */
 class OdtWriterTest extends TestCase {
@@ -216,7 +218,7 @@ class OdtWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testHouseStyleColoursTheHeaderAndAddsFooterLines(): void {
-		$style = new OdtHouseStyle(headBackground: '#00529b', headText: '#fefefe', footerLines: ['Gemeente Hilversum, Dudokpark 1', 'Toegang & <privacy>']);
+		$style = new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#00529b', headText: '#fefefe'), footerLines: ['Gemeente Hilversum, Dudokpark 1', 'Toegang & <privacy>']);
 		$html = (new RowsPdfSection())->build(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
 
 		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: true, houseStyle: $style));
@@ -262,7 +264,7 @@ class OdtWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testColoursOnlyKeepThePlainFooter(): void {
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: false, houseStyle: new OdtHouseStyle(headBackground: '#112233')));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: false, houseStyle: new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#112233'))));
 
 		$styles = $this->xpath(part: 'styles.xml');
 		$this->assertSame(1, $styles->query('//style:master-page/style:footer/text:p')->length);
@@ -277,7 +279,7 @@ class OdtWriterTest extends TestCase {
 	public function testALogoIsEmbeddedAndDrawnInThePageHeader(): void {
 		require_once __DIR__ . '/OdtLogoTest.php';
 		$bytes = OdtLogoTest::png(width: 300, height: 150);
-		$style = new OdtHouseStyle(logo: OdtLogo::fromBytes(bytes: $bytes));
+		$style = OdtHouseStyle::withLogo(style: null, logo: OdtLogo::fromBytes(bytes: $bytes));
 
 		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: true, houseStyle: $style));
 
@@ -355,9 +357,12 @@ class OdtWriterTest extends TestCase {
 		require_once __DIR__ . '/OdtFontTest.php';
 		$headingBytes = OdtFontTest::sfnt(flavor: 'OTTO');
 		$bodyBytes = OdtFontTest::sfnt();
-		$style = new OdtHouseStyle(
-			headingFont: OdtFont::fromBytes(role: 'heading', family: 'Gemeente Kop', bytes: $headingBytes),
-			bodyFont: OdtFont::fromBytes(role: 'body', family: 'Gemeente Tekst', bytes: $bodyBytes)
+		$style = OdtHouseStyle::withFonts(
+			style: null,
+			fonts: [
+				OdtFont::fromBytes(role: 'heading', family: 'Gemeente Kop', bytes: $headingBytes),
+				OdtFont::fromBytes(role: 'body', family: 'Gemeente Tekst', bytes: $bodyBytes),
+			]
 		);
 		$html = (new RowsPdfSection())->build(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
 

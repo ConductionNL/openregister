@@ -44,13 +44,11 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskS
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager App-path + installed-app enumeration.
-	 * @param CronScheduleEvaluator $cron Cron parseability validator.
-	 * @param LoggerInterface $logger PSR logger.
+	 * @param IAppManager     $appManager App-path + installed-app enumeration.
+	 * @param LoggerInterface $logger     PSR logger.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
-		private readonly CronScheduleEvaluator $cron,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -72,7 +70,7 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskS
 			return null;
 		}
 
-		return ScheduleManifest::fromManifest(applicationId: $appId, manifest: $manifest, cron: $this->cron);
+		return ScheduleManifest::fromManifest(applicationId: $appId, manifest: $manifest);
 	}//end loadForApp()
 
 	/**

@@ -33,23 +33,43 @@ namespace OCA\OpenRegister\Service\Merge;
 final readonly class ReferenceMove {
 
 	/**
+	 * The object holding the reference.
+	 *
+	 * @var string
+	 */
+	public string $objectUuid;
+
+	/**
+	 * Its register, for the patch target.
+	 *
+	 * @var string|null
+	 */
+	public ?string $register;
+
+	/**
+	 * Its schema, for the patch target and the preview.
+	 *
+	 * @var string|null
+	 */
+	public ?string $schema;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $objectUuid The object holding the reference.
-	 * @param string|null $register   Its register, for the patch target.
-	 * @param string|null $schema     Its schema, for the patch target and the preview.
-	 * @param string      $path       The dot path of the field that moves.
-	 * @param mixed       $before     The field value before the move.
-	 * @param mixed       $after      The field value after the move.
+	 * @param ReferencingObject $object The object holding the reference, whose uuid, register and schema the move keeps.
+	 * @param string            $path   The dot path of the field that moves.
+	 * @param mixed             $before The field value before the move.
+	 * @param mixed             $after  The field value after the move.
 	 */
 	public function __construct(
-		public string $objectUuid,
-		public ?string $register,
-		public ?string $schema,
+		ReferencingObject $object,
 		public string $path,
 		public mixed $before,
 		public mixed $after,
 	) {
+		$this->objectUuid = $object->uuid;
+		$this->register   = $object->register;
+		$this->schema     = $object->schema;
 	}//end __construct()
 
 	/**

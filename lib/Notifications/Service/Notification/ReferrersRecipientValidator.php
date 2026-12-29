@@ -139,7 +139,8 @@ final class ReferrersRecipientValidator {
 
 		$errors = [];
 		foreach ($recipients as $index => $recipient) {
-			$errors = array_merge($errors, $this->recipientErrors(entry: $entry, nested: $nested, index: $index, recipient: $recipient));
+			$inner  = new RecipientEntry(rule: $entry->rule, index: $index, recipient: $recipient);
+			$errors = array_merge($errors, $this->recipientErrors(entry: $entry, nested: $nested, inner: $inner));
 		}
 
 		return $errors;
@@ -148,21 +149,20 @@ final class ReferrersRecipientValidator {
 	/**
 	 * The errors of one recipient inside a referrers block: a nested referrers block is refused, any other is validated by $nested.
 	 *
-	 * @param RecipientEntry $entry     The referrers entry the recipient sits in.
-	 * @param Closure        $nested    Validates one nested recipient entry.
-	 * @param int|string     $index     The recipient's index in the block's recipients list.
-	 * @param mixed          $recipient The recipient.
+	 * @param RecipientEntry $entry  The referrers entry the recipient sits in.
+	 * @param Closure        $nested Validates one nested recipient entry.
+	 * @param RecipientEntry $inner  The recipient, at its index in the block's recipients list.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function recipientErrors(RecipientEntry $entry, Closure $nested, int|string $index, mixed $recipient): array {
-		if ($this->isReferrersBlock(recipient: $recipient) === true) {
-			$detail = sprintf('kind=referrers recipients[%s] may not be another referrers block.', (string)$index);
+	private function recipientErrors(RecipientEntry $entry, Closure $nested, RecipientEntry $inner): array {
+		if ($this->isReferrersBlock(recipient: $inner->recipient) === true) {
+			$detail = sprintf('kind=referrers recipients[%s] may not be another referrers block.', (string)$inner->index);
 
 			return [$entry->error(code: 'notification-recipient-referrers-nested', detail: $detail)];
 		}
 
-		return $nested(new RecipientEntry(rule: $entry->rule, index: $index, recipient: $recipient));
+		return $nested($inner);
 	}//end recipientErrors()
 
 	/**

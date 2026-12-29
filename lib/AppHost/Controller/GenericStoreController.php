@@ -44,6 +44,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
+use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
+use OCA\OpenRegister\AppHost\Controller\Support\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchFallback;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchKinds;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
@@ -53,6 +55,7 @@ use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -277,7 +280,8 @@ class GenericStoreController extends Controller {
 			return $refusal;
 		}
 
-		return $this->installItem(store: $store, slug: $slug, target: $target);
+		$choice = new StoreInstallChoice(slug: $slug, target: $target);
+		return $this->installItem(plan: new StoreInstallPlan(store: $store, choice: $choice));
 	}//end install()
 
 	/**
@@ -368,18 +372,16 @@ class GenericStoreController extends Controller {
 	/**
 	 * Resolve and install one item through the catalogue that owns it.
 	 *
-	 * @param StoreManifest $store  The declared store block.
-	 * @param string        $slug   The remote item slug.
-	 * @param string        $target The chosen install target, '' for none.
+	 * @param StoreInstallPlan $plan The declared store block and the item and target the caller chose.
 	 *
 	 * @return JSONResponse 200 with the install report; 404 when unresolved.
 	 *
 	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
-	private function installItem(StoreManifest $store, string $slug, string $target): JSONResponse {
-		$descriptor = $this->descriptor(store: $store);
+	private function installItem(StoreInstallPlan $plan): JSONResponse {
+		$descriptor = $this->descriptor(store: $plan->store);
 
-		$item = $this->resolveOrNull(descriptor: $descriptor, slug: $slug);
+		$item = $this->resolveOrNull(descriptor: $descriptor, slug: $plan->choice->slug);
 		if ($item === null) {
 			return self::refusal(message: 'The store item could not be resolved.', status: Http::STATUS_NOT_FOUND);
 		}
@@ -387,12 +389,12 @@ class GenericStoreController extends Controller {
 		// A configuration bundle is applied by the type that owns it, so that a
 		// set arrives as registers, schemas, flows and objects rather than as
 		// rows of whichever schema the plane happened to allow.
-		$report = $this->installReport(descriptor: $descriptor, store: $store, item: $item, target: $target);
+		$report = $this->installReport(plan: $plan, resolved: new ResolvedStoreItem(descriptor: $descriptor, item: $item));
 
 		// Only a whole install is recorded: a card that says "Installed in"
 		// for an item half of which was refused would say too much.
 		if (($report['success'] ?? false) === true) {
-			$this->services->install->ledger->record(appId: $this->appName, slug: $slug, target: $target);
+			$this->services->install->ledger->record(appId: $this->appName, choice: $plan->choice);
 		}
 
 		return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);
@@ -401,21 +403,20 @@ class GenericStoreController extends Controller {
 	/**
 	 * Install a resolved item through the catalogue or the installer that owns it.
 	 *
-	 * @param StoreDescriptor      $descriptor The calling app's store parameters.
-	 * @param StoreManifest        $store      The declared store block.
-	 * @param array<string, mixed> $item       The resolved item.
-	 * @param string               $target     The chosen install target, '' for none.
+	 * @param StoreInstallPlan  $plan     The declared store block and the caller's chosen target.
+	 * @param ResolvedStoreItem $resolved The resolved item and the store parameters that resolved it.
 	 *
 	 * @return array<string, mixed> The install report.
 	 *
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
-	private function installReport(StoreDescriptor $descriptor, StoreManifest $store, array $item, string $target): array {
-		if ($descriptor->isFederated() === true) {
-			return $this->services->sources->catalog->install(ref: $item, stamp: $store->installTarget->stampFor(target: $target));
+	private function installReport(StoreInstallPlan $plan, ResolvedStoreItem $resolved): array {
+		$target = $plan->choice->target;
+		if ($resolved->isFederated() === true) {
+			return $this->services->sources->catalog->install(ref: $resolved->item, stamp: $plan->store->installTarget->stampFor(target: $target));
 		}
 
-		return $this->services->install->installer->install(store: $store, item: $item, target: $target);
+		return $this->services->install->installer->install(store: $plan->store, item: $resolved->item, target: $target);
 	}//end installReport()
 
 	/**
