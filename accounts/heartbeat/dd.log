@@ -2612,3 +2612,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T12:52:06Z dd-2 end ConductionNL/openregister#16986 PRs #21547 and #21557 into feature/refactoring (about 290 LOC off the exposed share); the earlier run-end line of this run was written too early
 - 2026-12-29T12:52:06Z dd-2 run-end 30m reason:other: near the time limit, remaining #16986 slices need contract work bigger than the time left stories:ConductionNL/openregister#16986
 2026-12-29T12:49:17Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:54:45Z dd-2 run-end 33m reason:other: final line of this run (two earlier run-end lines were premature); review queue empty, #16986 map moves used up, every free #18065 phpmd entry held by open PRs except Db/Schema stories:ConductionNL/openregister#16986
