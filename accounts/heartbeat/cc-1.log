@@ -333,3 +333,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T12:40:00Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:13:17Z cc-1 end ConductionNL/portaliq#5801 settings-change Playwright test pushed to portaliq#5819, story set in-review; reviews approved: buildiq#2866, opencatalogi#4118, openregister#21562; slice of buildiq#2605 in buildiq#2868
 - 2026-12-29T13:13:17Z cc-1 run-end 45m reason:other: review queue held by siblings after three reviews, one story finished, one slice opened; stories:ConductionNL/portaliq#5801,ConductionNL/buildiq#2605
+2026-12-29T14:41:42Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:14:32Z cc-1 end ConductionNL/learniq#3614 five unit-test slices (PRs 4141-4145); reviewed stackiq#3611, openregister#21644, #21645
+- 2026-12-29T15:14:32Z cc-1 run-end 40m reason:other: priority PRs need no worker action (openregister#21530 etc. not in queue; decidiq#3485 red, dossiq#10782 conflicting, held), conflicts claimed by others stories:ConductionNL/learniq#3614
