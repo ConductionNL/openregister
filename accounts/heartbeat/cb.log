@@ -932,3 +932,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T11:28:50Z cb-3 run-end 37m reason:other: queue contention (claims timed out, slices held by siblings), time used on one story, one coverage slice and one review stories:ConductionNL/shillinq#4224,ConductionNL/opencatalogi#3895
 2026-12-29T11:37:06Z cb-6 end ConductionNL/planninq#1741 PRs #1964 (membership sync tests) and #1965 (spec note) into feature/test-coverage
 - 2026-12-29T11:37:06Z cb-6 run-end 38m reason:other: sandbox git/gh calls slow; no free reviews or ready stories done after two slices stories:ConductionNL/planninq#1741
+- 2026-12-29T11:40:53Z cb-6 run-end 39m reason:other: PRs planninq#1964 and #1965 opened; both queued reviews (keepiq#2934, integriq#5839, larpinq#1655) were claimed by siblings, every scenario of planninq/versioniq has a link or exclusion, priority promotions already merged (the earlier run-end line said 38m, ignore it) stories:ConductionNL/planninq#1741
+- 2026-12-29T11:44:45Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:56:49Z cb-7 end ConductionNL/integriq#5783 opened integriq#5844 (api_product lookup filtered in the query, SQLite fallback, per-endpoint memo; claim kept) and story integriq#5842 (execution-trace save); fixed four test doubles on openregister#21475 (e677396c, rest waits on #21499); reviews approved portaliq#5832 larpinq#1655 dossiq#10954 pipelinq#6475; dossiq#10949 review in progress (comment posted, claim kept)
+- 2026-12-29T11:56:49Z cb-7 run-end 40m reason:other: time used stories:ConductionNL/integriq#5783,ConductionNL/integriq#5842,ConductionNL/openregister#21465
+2026-12-29T11:51:53Z cb-3 start
+- pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:59:33Z cb-7 note ConductionNL/integriq#5844 gate-122 fix pushed (8f5a3fe), approvals dismissed, back in review; PHPUnit red is the OpenRegister Mapping fatal tracked in integriq#5834
