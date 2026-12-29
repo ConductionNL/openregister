@@ -2436,3 +2436,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T05:14:09Z dd-6 run-end 42m reason:other: reviewed one PR, queue empty; story 16986 progress note stories:ConductionNL/openregister#17553,ConductionNL/openregister#16986
 2026-12-29T05:21:20Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:43:48Z dd-3 end ConductionNL/openregister#17561 H.2 mapping built on feature/17561/sparql-update-mapping (2b5fb543, 19 tests pass, phpcs to fix, no PR yet); H.1 CSRF finding posted; claim kept
+- 2026-12-29T05:43:48Z dd-3 run-end 46m reason:other: time used, story continues next run (review queue: only #21341, held by a sibling) stories:ConductionNL/openregister#17561
