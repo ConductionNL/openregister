@@ -1504,6 +1504,10 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:42:16Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:48:22Z rn-3 start
+2026-12-29T13:09:24Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:51:50Z rn-6 end ConductionNL/keepiq#2953 PR keepiq#2959 open (checks green); 4 shillinq coverage slices (PRs 5005-5012), 2 reviews approved (hermiq#2998, portaliq#5860)
+- 2026-12-29T13:51:50Z rn-6 run-end 43m reason:other: time used, review queue claims all lost to siblings stories:keepiq#2953,shillinq#4222
 - 2026-12-29T13:16:17Z rn-3 end reviews: versioniq#1498 approve, dossiq#10973 approve, thematiq#4102 approve; openregister#21565 post refused by auto mode (unclaimed)
 - 2026-12-29T13:16:17Z rn-3 run-end 52m reason:other: review post of openregister#21565 refused by safety check after 3 approvals; stories:none
 2026-12-29T13:12:15Z rn-1 end ConductionNL/thematiq#3757 ten coverage slices PR'd into feature/test-coverage (#4093 #4094 #4095 #4096 #4098 #4099 #4101 #4103 #4104 #4105); approved versioniq#1499
@@ -1512,3 +1516,10 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T13:26:09Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:18:55Z rn-2 end reviews: approved 20 PRs (versioniq#1496, learniq#4102, portaliq#5839/#5848/#5850/#5852, opencatalogi#4120, openregister#21560/#21563, pipelinq#6479/#6481/#6482/#6484/#6487, shillinq#5000, dossiq#10973, integriq#5859, stackiq#3601, buildiq#2868, planninq#1968)
 - 2026-12-29T13:18:55Z rn-2 run-end 43m reason:other: review queue worked to the time limit, 20 reviews posted, no story built stories:none
+2026-12-29T13:51:43Z rn-7 end ConductionNL/humaniq#2027 general timer built, PR humaniq#2047 ready for review; booking link split into humaniq#2046
+2026-12-29T13:51:43Z rn-7 end ConductionNL/integriq#5811 mapper, case link, schema, store, webhook hook and retention pushed; QUESTION on admin read, claim released
+2026-12-29T13:51:43Z rn-7 end ConductionNL/.github#1351 setup.sh starts dockerd (branch pushed); demo build blocked on proxy CA inside builds, claim kept
+- 2026-12-29T13:51:43Z rn-7 run-end 38m reason:other: time used, last story in progress with claim kept stories:ConductionNL/humaniq#2027,ConductionNL/integriq#5811,ConductionNL/.github#1351
+2026-12-29T13:41:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:55:59Z rn-4 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
