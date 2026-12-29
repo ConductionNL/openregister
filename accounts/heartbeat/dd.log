@@ -2841,6 +2841,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T22:02:15Z dd-2 end ConductionNL/openregister#21822 opened and built: DocumentReferenceMapTest scan reads column maps and blueprints, PR #21829
 - 2026-12-29T22:02:15Z dd-2 run-end 42m reason:other: time used, eight slices and one fix up for review, review queue empty for this session's repos stories:ConductionNL/openregister#16958,ConductionNL/openregister#21822
 2026-12-29T21:49:20Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:30:23Z dd-6 end ConductionNL/openregister#17190 PR #21813 ratchet fixed (hardening classes into Compliance via Search interface), main merged, head 994e9b63; #21505 claimed, promotion #21767 CI stuck action_required, local unit run did not finish
+- 2026-12-29T22:30:23Z dd-6 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#17190,ConductionNL/openregister#21505
 - 2026-12-29T21:56:33Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:14:27Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:28:09Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
