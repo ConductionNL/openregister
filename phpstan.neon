@@ -105,7 +105,15 @@ parameters:
         # scope, which the analyser reads as LeanBoot's own (`static::`).
         -
             message: '#(unknown class OC(_User|_Util)?\.|class OC\\[A-Za-z\\]+ not found|Class OC\\[A-Za-z\\]+ not found|invalid (return )?type OC\\|undefined static (method|property) (static\()?OCA\\OpenRegister\\Middleware\\Support\\LeanBoot)#'
-            path: lib/Middleware/Support/LeanBoot.php
+            paths:
+                - lib/Middleware/Support/LeanBoot.php
+                - lib/Middleware/Support/LeanInitState.php
+        # ObjectFileMovePlanner names the object-store storage class by string,
+        # because `OC\Files\ObjectStore\ObjectStoreStorage` is server-internal (not
+        # in nextcloud/ocp) and so cannot be a `class-string<IStorage>` here.
+        -
+            message: '#IStorage::instanceOfStorage\(\) expects class-string<OCP\\Files\\Storage\\IStorage>, string given#'
+            path: lib/Files/Service/File/ObjectFileMovePlanner.php
         # FilesSidebarListener guards on an OPTIONAL app's event class.
         #
         # The listener is registered for 'OCA\Files\Event\LoadAdditionalScriptsEvent'
@@ -183,7 +191,7 @@ parameters:
             identifier: deadCode.unreachable
             path: lib/Listener/FilesSidebarListener.php
 
-        # FlowNodePreflight catches BOTH UnexpectedValueException and
+        # FlowNodeConfigCheck (split out of FlowNodePreflight) catches BOTH UnexpectedValueException and
         # InvalidArgumentException from a third-party node's validateConfig().
         # The docblock at the call site sets out why: either is a defensible
         # spelling of "this argument is wrong", and third-party nodes
@@ -194,7 +202,7 @@ parameters:
         -
             message: '#Dead catch - InvalidArgumentException is never thrown in the try block#'
             identifier: catch.neverThrown
-            path: lib/Service/Flow/FlowNodePreflight.php
+            path: lib/Service/Flow/FlowNodeConfigCheck.php
 
         # ConfigurationMapper::invalidateConfigurationCache() is an INTENTIONAL
         # no-op: organisation lookup was pulled out of the mapper (services do

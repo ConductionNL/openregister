@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\FlowMoment
+ * @uses   \OCA\OpenRegister\Db\FlowMomentKey
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\StoredEntity
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection

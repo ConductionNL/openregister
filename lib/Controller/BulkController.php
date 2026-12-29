@@ -31,27 +31,21 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
 use OCA\OpenRegister\Controller\Support\BulkBatchWriter;
 use OCA\OpenRegister\Controller\Support\BulkRefusals;
-use OCA\OpenRegister\Controller\Support\BulkTableDeletes;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
 use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
-use OCA\OpenRegister\Controller\Support\BulkSaveReport;
-use OCA\OpenRegister\Controller\Support\BulkStore;
+use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
+use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
-use OCA\OpenRegister\Exception\ArchivalImmutableException;
-use OCA\OpenRegister\Exception\LockedException;
-use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
-use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Service\Rbac\RbacCollaborators;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
 use OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister;
@@ -59,13 +53,10 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 
 /**
@@ -139,13 +130,6 @@ class BulkController extends Controller {
 	private readonly ?SchemaManageGateInterface $schemaManageGate;
 
 	/**
-	 * The whole-table deletes
-	 *
-	 * @var BulkTableDeletes
-	 */
-	private readonly BulkTableDeletes $deletes;
-
-	/**
 	 * Writes an accepted batch
 	 *
 	 * @var BulkBatchWriter
@@ -172,7 +156,6 @@ class BulkController extends Controller {
 		$this->groupManager = $services->platform->groupManager;
 		$this->schemaManageGate = $services->store->schemaManageGate;
 		$this->logger = $services->logger;
-		$this->deletes = new BulkTableDeletes(store: $services->store);
 		$this->writer = new BulkBatchWriter(store: $services->store, db: $services->platform->db);
 	}//end __construct()
 
@@ -595,7 +578,7 @@ class BulkController extends Controller {
 	 *             to delete the schema AND its objects. Retained only for API back-compat;
 	 *             the misleading name is documented rather than changed.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[Sheddable]
 	public function deleteSchema(string $register, string $schema): JSONResponse {
@@ -605,8 +588,8 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->deletes->ofSchemaId(
-				ids: ['register' => $register, 'schema' => $schema],
+			return $this->tableDeletion()->deleteSchema(
+				table: ['register' => $register, 'schema' => $schema],
 				hardDelete: $this->hardDeleteRequested()
 			);
 		} catch (Exception $e) {
@@ -630,6 +613,18 @@ class BulkController extends Controller {
 	}//end hardDeleteRequested()
 
 	/**
+	 * The whole-table deletions, on this controller's object service and mappers.
+	 *
+	 * @return BulkTableDeletion
+	 */
+	private function tableDeletion(): BulkTableDeletion {
+		return new BulkTableDeletion(
+			objects: $this->objectService,
+			ids: new BulkTableIds(schemas: $this->schemaMapper, registers: $this->registerMapper)
+		);
+	}//end tableDeletion()
+
+	/**
 	 * Map a failed table delete to its answer.
 	 *
 	 * A frozen row is a 409, a locked row a 423 and a schema holding legally
@@ -641,16 +636,9 @@ class BulkController extends Controller {
 	 * @return JSONResponse The answer.
 	 */
 	private function tableDeleteFailure(Exception $exception, string $prefix): JSONResponse {
-		if ($exception instanceof ObjectStateWriteException) {
-			return new JSONResponse(data: $exception->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
-		}
-
-		if ($exception instanceof LockedException) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: LockedException::HTTP_STATUS);
-		}
-
-		if ($exception instanceof ArchivalImmutableException) {
-			return new JSONResponse(data: $exception->toResponseBody(), statusCode: Http::STATUS_FORBIDDEN);
+		$refused = $this->tableDeletion()->refusedByState(exception: $exception);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		return $this->handleApiException(e: $exception, context: rtrim(string: $prefix, characters: ': '));
@@ -686,7 +674,7 @@ class BulkController extends Controller {
 				return $resolved;
 			}
 
-			return $this->deletes->ofResolved(resolved: $resolved, hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletion()->deleteSchemaObjects(resolved: $resolved, hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Objects deletion failed: ');
 		}
@@ -711,7 +699,7 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->deletes->ofRegisterId(register: $register, hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletion()->deleteRegister(register: $register, hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Register objects deletion failed: ');
 		}

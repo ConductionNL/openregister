@@ -25,6 +25,7 @@ use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -53,11 +54,13 @@ class DeferredObjectEventSupportTest extends TestCase {
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 
-		$lookup = new DeferredObjectEventLookup(new SchemaCatalog($registers, $schemas, $objects));
+		$snapshots = $this->createMock(DeferredEventSnapshots::class);
+		$lookup = new DeferredObjectEventLookup(new SchemaCatalog($registers, $schemas, $objects), $snapshots);
 
 		$this->assertSame($objects, $lookup->objectMapper);
 		$this->assertSame($registers, $lookup->registerMapper);
 		$this->assertSame($schemas, $lookup->schemaMapper);
+		$this->assertSame($snapshots, $lookup->snapshots);
 	}
 
 	public function testThePlatformBundleKeepsDispatcherAndLogger(): void {

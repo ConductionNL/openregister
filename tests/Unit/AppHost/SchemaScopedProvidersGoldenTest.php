@@ -115,7 +115,7 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$this->results  = new ObjectSearchResultFormatter($this->urls, $links, $this->previews);
+		$this->results  = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urls, $links, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $this->previews);
 	}//end setUp()
 
 	private function url(int $register, int $schema): string {

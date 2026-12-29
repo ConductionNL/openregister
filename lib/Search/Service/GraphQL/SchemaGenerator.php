@@ -26,7 +26,6 @@
 namespace OCA\OpenRegister\Search\Service\GraphQL;
 
 use GraphQL\Type\Definition\ObjectType;
-use GraphQL\Type\Definition\Type;
 use GraphQL\Type\Schema;
 use GraphQL\Type\SchemaConfig;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
@@ -112,8 +111,19 @@ class SchemaGenerator {
 			$entryFields->add(entry: $entry);
 		}
 
+		return $this->schemaOf(entryFields: $entryFields);
+	}//end generate()
+
+	/**
+	 * The GraphQL schema of the collected entry fields, with the register lookup added to the queries.
+	 *
+	 * @param SchemaEntryFields $entryFields The query and mutation fields of every schema entry.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schemaOf(SchemaEntryFields $entryFields): Schema {
 		$queryFields = $entryFields->queryFields();
-		$queryFields['register'] = $this->registerField();
+		$queryFields['register'] = $this->objectTypes->registerField();
 
 		// Types are auto-discovered from query/mutation fields. Do not pass explicit
 		// setTypes(): it can cause duplicate type errors when allOf composition
@@ -123,7 +133,7 @@ class SchemaGenerator {
 				->setQuery(new ObjectType(['name' => 'Query', 'fields' => $queryFields]))
 				->setMutation(new ObjectType(['name' => 'Mutation', 'fields' => $entryFields->mutationFields()]))
 		);
-	}//end generate()
+	}//end schemaOf()
 
 	/**
 	 * Get or create an object type for a register schema.
@@ -170,20 +180,4 @@ class SchemaGenerator {
 	private function loadSchemas(): array {
 		return $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
 	}//end loadSchemas()
-
-	/**
-	 * The register-scoped query field.
-	 *
-	 * @return array<string, mixed> The field
-	 *
-	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
-	 */
-	private function registerField(): array {
-		return [
-			'type' => $this->objectTypes->jsonScalar(),
-			'args' => ['id' => Type::nonNull(Type::id())],
-			'resolve' => fn () => null,
-			'description' => 'Query within a specific register scope',
-		];
-	}//end registerField()
 }//end class

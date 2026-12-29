@@ -23,12 +23,14 @@ action MUST be recorded in the case's immutable audit trail pinned to the DSAR p
 - **WHEN** a steward generates the export bundle for a case
 - **THEN** the bundle contents MUST be assembled via `DataSubjectRequestService::assembleAccessExport`
 - **AND** the generation MUST be recorded in the case's immutable audit trail
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Export/ExportGoldenTest.php::testGenerateAssemblesSignsRecordsAndMints (phpunit; the one save goes through the audited CaseObjectAccessor)
 
 #### Scenario: Bundle is integrity-verifiable
 - **WHEN** an export bundle is generated
 - **THEN** the PDF bundle MUST carry a SHA-256 content hash via the `PadesSigner` seam
 - **AND** altering the bundle bytes MUST invalidate the recorded hash
 - **AND** a real PAdES-LTV signature MAY later replace the interim hash-only signer with no call-site change
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Export/ExportBundleServiceTest.php::testUnsignedSignerAttachesHashAndMarksUnsigned and ::testSignerDependencyIsTheSwappableInterface (phpunit)
 
 ### Requirement: One-time secure download token
 OpenRegister SHALL issue a single-use, time-boxed secure download token for a generated bundle. The
@@ -45,6 +47,7 @@ a second attempt with the same token MUST be refused.
 #### Scenario: Download requires authentication and case scope
 - **WHEN** an unauthenticated caller, or a caller without access to the case, presents a token
 - **THEN** the download MUST be refused
+- @e2e exclude covered by tests/Unit/Controller/DsarCaseControllerActionsTest.php::testDownloadRefusesAnAnonymousCaller and tests/Unit/Controller/DsarCaseControllerTest.php::testDownloadBundleReturns404WhenCaseAccessIsDenied (phpunit)
 
 ### Requirement: Regulator dossier assembly
 OpenRegister SHALL assemble a regulator dossier for a case from the case's evidence sub-collection,

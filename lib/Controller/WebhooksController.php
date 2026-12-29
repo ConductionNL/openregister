@@ -77,320 +77,11 @@ class WebhooksController extends Controller {
 	use WebhookRepliesTrait;
 
 	/**
-	 * The webhook event types a subscription can name, with their display metadata.
+	 * The built-in webhook event types, decoded from webhook-event-catalogue.json; null until first read.
 	 *
-	 * @var list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
+	 * @var list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>|null
 	 */
-	private const EVENT_CATALOGUE = [
-		// Object events - Before events (ing).
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectCreatingEvent',
-			'name' => 'Object Creating',
-			'description' => 'Triggered before an object is created',
-			'category' => 'Object',
-			'type' => 'before',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectUpdatingEvent',
-			'name' => 'Object Updating',
-			'description' => 'Triggered before an object is updated',
-			'category' => 'Object',
-			'type' => 'before',
-			'properties' => ['newObject', 'oldObject'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectDeletingEvent',
-			'name' => 'Object Deleting',
-			'description' => 'Triggered before an object is deleted',
-			'category' => 'Object',
-			'type' => 'before',
-			'properties' => ['object'],
-		],
-		// Object events - After events (ed).
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectCreatedEvent',
-			'name' => 'Object Created',
-			'description' => 'Triggered after an object is created',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectUpdatedEvent',
-			'name' => 'Object Updated',
-			'description' => 'Triggered after an object is updated',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['newObject', 'oldObject'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectDeletedEvent',
-			'name' => 'Object Deleted',
-			'description' => 'Triggered after an object is deleted',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectLockedEvent',
-			'name' => 'Object Locked',
-			'description' => 'Triggered when an object is locked',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectUnlockedEvent',
-			'name' => 'Object Unlocked',
-			'description' => 'Triggered when an object is unlocked',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectRevertedEvent',
-			'name' => 'Object Reverted',
-			'description' => 'Triggered when an object is reverted',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object', 'revertPoint'],
-		],
-
-		// Register events.
-		[
-			'class' => 'OCA\OpenRegister\Event\RegisterCreatedEvent',
-			'name' => 'Register Created',
-			'description' => 'Triggered after a register is created',
-			'category' => 'Register',
-			'type' => 'after',
-			'properties' => ['register'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\RegisterUpdatedEvent',
-			'name' => 'Register Updated',
-			'description' => 'Triggered after a register is updated',
-			'category' => 'Register',
-			'type' => 'after',
-			'properties' => ['newRegister', 'oldRegister'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\RegisterDeletedEvent',
-			'name' => 'Register Deleted',
-			'description' => 'Triggered after a register is deleted',
-			'category' => 'Register',
-			'type' => 'after',
-			'properties' => ['register'],
-		],
-
-		// Schema events.
-		[
-			'class' => 'OCA\OpenRegister\Event\SchemaCreatedEvent',
-			'name' => 'Schema Created',
-			'description' => 'Triggered after a schema is created',
-			'category' => 'Schema',
-			'type' => 'after',
-			'properties' => ['schema'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SchemaUpdatedEvent',
-			'name' => 'Schema Updated',
-			'description' => 'Triggered after a schema is updated',
-			'category' => 'Schema',
-			'type' => 'after',
-			'properties' => ['newSchema', 'oldSchema'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SchemaDeletedEvent',
-			'name' => 'Schema Deleted',
-			'description' => 'Triggered after a schema is deleted',
-			'category' => 'Schema',
-			'type' => 'after',
-			'properties' => ['schema'],
-		],
-
-		// Application events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ApplicationCreatedEvent',
-			'name' => 'Application Created',
-			'description' => 'Triggered after an application is created',
-			'category' => 'Application',
-			'type' => 'after',
-			'properties' => ['application'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ApplicationUpdatedEvent',
-			'name' => 'Application Updated',
-			'description' => 'Triggered after an application is updated',
-			'category' => 'Application',
-			'type' => 'after',
-			'properties' => ['newApplication', 'oldApplication'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ApplicationDeletedEvent',
-			'name' => 'Application Deleted',
-			'description' => 'Triggered after an application is deleted',
-			'category' => 'Application',
-			'type' => 'after',
-			'properties' => ['application'],
-		],
-
-		// Agent events.
-		[
-			'class' => 'OCA\OpenRegister\Event\AgentCreatedEvent',
-			'name' => 'Agent Created',
-			'description' => 'Triggered after an agent is created',
-			'category' => 'Agent',
-			'type' => 'after',
-			'properties' => ['agent'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\AgentUpdatedEvent',
-			'name' => 'Agent Updated',
-			'description' => 'Triggered after an agent is updated',
-			'category' => 'Agent',
-			'type' => 'after',
-			'properties' => ['newAgent', 'oldAgent'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\AgentDeletedEvent',
-			'name' => 'Agent Deleted',
-			'description' => 'Triggered after an agent is deleted',
-			'category' => 'Agent',
-			'type' => 'after',
-			'properties' => ['agent'],
-		],
-
-		// Source events.
-		[
-			'class' => 'OCA\OpenRegister\Event\SourceCreatedEvent',
-			'name' => 'Source Created',
-			'description' => 'Triggered after a source is created',
-			'category' => 'Source',
-			'type' => 'after',
-			'properties' => ['source'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SourceUpdatedEvent',
-			'name' => 'Source Updated',
-			'description' => 'Triggered after a source is updated',
-			'category' => 'Source',
-			'type' => 'after',
-			'properties' => ['newSource', 'oldSource'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SourceDeletedEvent',
-			'name' => 'Source Deleted',
-			'description' => 'Triggered after a source is deleted',
-			'category' => 'Source',
-			'type' => 'after',
-			'properties' => ['source'],
-		],
-
-		// Configuration events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ConfigurationCreatedEvent',
-			'name' => 'Configuration Created',
-			'description' => 'Triggered after a configuration is created',
-			'category' => 'Configuration',
-			'type' => 'after',
-			'properties' => ['configuration'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConfigurationUpdatedEvent',
-			'name' => 'Configuration Updated',
-			'description' => 'Triggered after a configuration is updated',
-			'category' => 'Configuration',
-			'type' => 'after',
-			'properties' => ['newConfiguration', 'oldConfiguration'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConfigurationDeletedEvent',
-			'name' => 'Configuration Deleted',
-			'description' => 'Triggered after a configuration is deleted',
-			'category' => 'Configuration',
-			'type' => 'after',
-			'properties' => ['configuration'],
-		],
-
-		// View events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ViewCreatedEvent',
-			'name' => 'View Created',
-			'description' => 'Triggered after a view is created',
-			'category' => 'View',
-			'type' => 'after',
-			'properties' => ['view'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ViewUpdatedEvent',
-			'name' => 'View Updated',
-			'description' => 'Triggered after a view is updated',
-			'category' => 'View',
-			'type' => 'after',
-			'properties' => ['newView', 'oldView'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ViewDeletedEvent',
-			'name' => 'View Deleted',
-			'description' => 'Triggered after a view is deleted',
-			'category' => 'View',
-			'type' => 'after',
-			'properties' => ['view'],
-		],
-
-		// Conversation events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationCreatedEvent',
-			'name' => 'Conversation Created',
-			'description' => 'Triggered after a conversation is created',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['conversation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationUpdatedEvent',
-			'name' => 'Conversation Updated',
-			'description' => 'Triggered after a conversation is updated',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['newConversation', 'oldConversation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationDeletedEvent',
-			'name' => 'Conversation Deleted',
-			'description' => 'Triggered after a conversation is deleted',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['conversation'],
-		],
-
-		// Organisation events.
-		[
-			'class' => 'OCA\OpenRegister\Event\OrganisationCreatedEvent',
-			'name' => 'Organisation Created',
-			'description' => 'Triggered after an organisation is created',
-			'category' => 'Organisation',
-			'type' => 'after',
-			'properties' => ['organisation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\OrganisationUpdatedEvent',
-			'name' => 'Organisation Updated',
-			'description' => 'Triggered after an organisation is updated',
-			'category' => 'Organisation',
-			'type' => 'after',
-			'properties' => ['newOrganisation', 'oldOrganisation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\OrganisationDeletedEvent',
-			'name' => 'Organisation Deleted',
-			'description' => 'Triggered after an organisation is deleted',
-			'category' => 'Organisation',
-			'type' => 'after',
-			'properties' => ['organisation'],
-		],
-	];
+	private static ?array $eventCatalogue = null;
 
 	/**
 	 * Webhook mapper
@@ -848,7 +539,7 @@ class WebhooksController extends Controller {
 	#[NoCSRFRequired]
 	public function events(): JSONResponse {
 		// Built-in events first, then the events other apps declared.
-		$events = array_merge(self::EVENT_CATALOGUE, (new AppWebhookEvents())->entries());
+		$events = array_merge(self::eventCatalogue(), (new AppWebhookEvents())->entries());
 
 		return new JSONResponse(
 			data: [
@@ -1009,7 +700,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	private function ownedIndex(): JSONResponse {
 		try {
@@ -1029,7 +720,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return string The label followed by the sent field names.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function withFieldNames(string $label): string {
 		return $label . ' (fields: ' . implode(', ', array_keys($this->request->getParams())) . ')';
@@ -1045,7 +736,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function logsFailed(\Exception $e): JSONResponse {
 		return $this->handleApiException(e: $e, context: 'Webhook log listing failed');
@@ -1070,4 +761,20 @@ class WebhooksController extends Controller {
 		return $this->desks->retries->retry(logId: $logId);
 	}//end retry()
 
+	/**
+	 * The webhook event types a subscription can name, with their display metadata, built-in ones only.
+	 *
+	 * The table lives in webhook-event-catalogue.json beside this class, read once per process.
+	 *
+	 * @return list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 */
+	private static function eventCatalogue(): array {
+		if (self::$eventCatalogue === null) {
+			self::$eventCatalogue = json_decode((string) file_get_contents(__DIR__.'/webhook-event-catalogue.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$eventCatalogue;
+	}//end eventCatalogue()
 }//end class

@@ -92,8 +92,9 @@ final class VersionsObjectLookup {
 	 */
 	private function readable(array $route): ?array {
 		try {
-			$schema = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$object = $this->objects->find(id: $route[2], options: $this->findOptions(route: $route, schema: $schema));
+			$schema   = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
+			$register = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
+			$object   = $this->objects->find(id: $route[2], options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false));
 		} catch (Throwable) {
 			return null;
 		}
@@ -104,18 +105,4 @@ final class VersionsObjectLookup {
 
 		return [$object, $schema];
 	}//end readable()
-
-	/**
-	 * How the route's object is read: its register and schema, rendered and audited as little as possible.
-	 *
-	 * @param array{0: string, 1: string, 2: string} $route  Register, schema and object id.
-	 * @param Schema                                 $schema The route's schema.
-	 *
-	 * @return ObjectFindOptions
-	 */
-	private function findOptions(array $route, Schema $schema): ObjectFindOptions {
-		$register = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
-
-		return new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false);
-	}//end findOptions()
 }//end class

@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
  * draws each from its own sequence.
  *
  * @covers \OCA\OpenRegister\Listener\GeneratedIdentifierListener
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierFreeze
  * @uses   \OCA\OpenRegister\Service\RunningNumbers
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader
@@ -82,12 +84,7 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 	protected function setUp(): void {
 		$this->sequences    = $this->createMock(SequenceService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->listener     = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener     = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 	}//end setUp()
 
 	/**

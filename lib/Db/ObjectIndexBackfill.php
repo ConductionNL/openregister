@@ -73,19 +73,11 @@ class ObjectIndexBackfill {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The operator's --restart.
 	 */
-	public function run(?float $budgetSeconds=null, bool $restart=false, ?callable $progress=null): array {
-		$deadline = null;
-		if ($budgetSeconds !== null) {
-			$deadline = (microtime(true) + $budgetSeconds);
-		}
-
-		$cursor = '';
-		if ($restart === false) {
-			$cursor = $this->index->cursor();
-		}
-
-		$tables = $this->tableNames();
-		$report = ['tables' => 0, 'rows' => 0, 'failed' => [], 'complete' => false];
+	public function run(float|null $budgetSeconds=null, bool $restart=false, callable|null $progress=null): array {
+		$deadline = $this->deadlineFor(budgetSeconds: $budgetSeconds);
+		$cursor   = $this->startCursor(restart: $restart);
+		$tables   = $this->tableNames();
+		$report   = ['tables' => 0, 'rows' => 0, 'failed' => [], 'complete' => false];
 		foreach (array_filter($tables, static fn (string $name): bool => $cursor === '' || strcmp($name, $cursor) > 0) as $tableName) {
 			if ($deadline !== null && microtime(true) >= $deadline) {
 				return $report;
@@ -94,6 +86,50 @@ class ObjectIndexBackfill {
 			$this->copyTable(tableName: $tableName, report: $report, progress: $progress);
 		}
 
+		return $this->finish(tables: $tables, report: $report);
+	}//end run()
+
+	/**
+	 * The time a run must stop at, or null when it has no budget.
+	 *
+	 * @param float|null $budgetSeconds The budget in seconds.
+	 *
+	 * @return float|null The deadline.
+	 */
+	private function deadlineFor(?float $budgetSeconds): ?float {
+		if ($budgetSeconds === null) {
+			return null;
+		}
+
+		return (microtime(true) + $budgetSeconds);
+	}//end deadlineFor()
+
+	/**
+	 * The table name a run continues after: empty for a restart.
+	 *
+	 * @param bool $restart Whether to start over.
+	 *
+	 * @return string The cursor.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The operator's --restart.
+	 */
+	private function startCursor(bool $restart): string {
+		if ($restart === true) {
+			return '';
+		}
+
+		return $this->index->cursor();
+	}//end startCursor()
+
+	/**
+	 * Close a run: with no failed table, prune the index and mark it complete.
+	 *
+	 * @param array $tables The table names.
+	 * @param array $report The run report.
+	 *
+	 * @return array{tables: int, rows: int, failed: string[], complete: bool} The report.
+	 */
+	private function finish(array $tables, array $report): array {
 		if ($report['failed'] !== []) {
 			return $report;
 		}
@@ -103,7 +139,7 @@ class ObjectIndexBackfill {
 		$report['complete'] = true;
 
 		return $report;
-	}//end run()
+	}//end finish()
 
 	/**
 	 * Copy one table into the index and account for it in the report.
@@ -127,14 +163,25 @@ class ObjectIndexBackfill {
 
 		$report['tables']++;
 		$report['rows'] += $rows;
-		if ($report['failed'] === []) {
-			$this->index->setCursor(tableName: $tableName);
-		}
-
+		$this->advanceCursor(tableName: $tableName, report: $report);
 		if ($progress !== null) {
 			$progress($tableName, $rows);
 		}
 	}//end copyTable()
+
+	/**
+	 * Move the resume cursor past a copied table, but only while no table has failed, so a rerun retries the failed one.
+	 *
+	 * @param string               $tableName The table just copied.
+	 * @param array<string, mixed> $report    The run's report so far.
+	 *
+	 * @return void
+	 */
+	private function advanceCursor(string $tableName, array $report): void {
+		if ($report['failed'] === []) {
+			$this->index->setCursor(tableName: $tableName);
+		}
+	}//end advanceCursor()
 
 	/**
 	 * The magic tables, unprefixed and sorted by name.

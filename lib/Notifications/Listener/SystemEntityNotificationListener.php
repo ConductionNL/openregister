@@ -164,7 +164,7 @@ class SystemEntityNotificationListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The context, or null when an update moved nothing worth telling.
 	 */
-	private function changeContext(array $eventData): ?array {
+	private function changeContext(array $eventData): array|null {
 		[$entity, , $trigger, $oldData] = $eventData;
 		if ($trigger !== 'updated' || $oldData === null) {
 			return [];

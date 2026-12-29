@@ -87,8 +87,11 @@ class LifecycleActionRecorder {
 	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
 	 */
 	public function reached(TransitionPayload $payload, array $envelope, string $outcome, string $message = ''): void {
-		$record = $this->record(payload: $payload, envelope: $envelope, outcome: $outcome, message: $message);
-		$uuid   = (string)$record->getObjectUuid();
+		$record = self::record(payload: $payload, envelope: $envelope);
+		$record->setOutcome($outcome);
+		$record->setMessage($message);
+
+		$uuid = (string)$record->getObjectUuid();
 		if ($uuid === '') {
 			$this->writer->write($record);
 			return;
@@ -114,7 +117,10 @@ class LifecycleActionRecorder {
 			$envelope = [];
 		}
 
-		$failed = $this->record(payload: $payload, envelope: $envelope, outcome: self::OUTCOME_FAILED, message: $message);
+		$failed = self::record(payload: $payload, envelope: $envelope);
+		$failed->setOutcome(self::OUTCOME_FAILED);
+		$failed->setMessage($message);
+
 		foreach ($this->take(uuid: (string)$failed->getObjectUuid()) as $held) {
 			$held->setOutcome(self::OUTCOME_FAILED);
 			$held->setMessage(self::ROLLED_BACK);
@@ -170,18 +176,16 @@ class LifecycleActionRecorder {
 	}//end take()
 
 	/**
-	 * A lifecycle-action record for one action.
+	 * A lifecycle-action record for one action, on its transition; the caller sets its outcome and message.
 	 *
 	 * @param TransitionPayload    $payload  The transition and its object.
 	 * @param array<string, mixed> $envelope The declared action.
-	 * @param string               $outcome  The outcome.
-	 * @param string               $message  The message.
 	 *
 	 * @return AutomationRecord The record.
 	 *
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	private function record(TransitionPayload $payload, array $envelope, string $outcome, string $message): AutomationRecord {
+	private static function record(TransitionPayload $payload, array $envelope): AutomationRecord {
 		$name = ($envelope['action'] ?? '');
 		if (is_string($name) === false) {
 			$name = '';
@@ -194,8 +198,6 @@ class LifecycleActionRecorder {
 			object: $payload->object
 		);
 		$record->setTransition($payload->transition);
-		$record->setOutcome($outcome);
-		$record->setMessage($message);
 
 		return $record;
 	}//end record()

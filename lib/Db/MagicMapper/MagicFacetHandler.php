@@ -92,37 +92,6 @@ class MagicFacetHandler {
 	private const MAX_FACET_BUCKETS = 10000;
 
 	/**
-	 * Suffixes that turn a year or day bucket key into its from/to dates.
-	 */
-	private const DATE_KEY_SUFFIXES = [
-		'year' => ['-01-01', '-12-31'],
-		'day' => ['', ''],
-	];
-
-	/**
-	 * PostgreSQL TO_CHAR pattern of each date histogram interval.
-	 */
-	private const PG_DATE_FORMATS = [
-		'day' => 'YYYY-MM-DD',
-		'week' => 'IYYY-IW',
-		'month' => 'YYYY-MM',
-		'year' => 'YYYY',
-		'quarter' => 'YYYY-"Q"Q',
-	];
-
-	/**
-	 * MariaDB/MySQL DATE_FORMAT pattern of each date histogram interval but quarter.
-	 *
-	 * Week is ISO year + ISO week, matching PostgreSQL IYYY-IW.
-	 */
-	private const MYSQL_DATE_FORMATS = [
-		'day' => '%Y-%m-%d',
-		'week' => '%x-%v',
-		'year' => '%Y',
-		'month' => '%Y-%m',
-	];
-
-	/**
 	 * Metadata column prefix used in MagicMapper tables.
 	 */
 	private const METADATA_PREFIX = '_';
@@ -198,21 +167,21 @@ class MagicFacetHandler {
 	 * resolved from the container on first use, which keeps MagicMapper →
 	 * CacheHandler → RegisterMapper → MagicMapper from becoming a cycle.
 	 *
-	 * @param IDBConnection           $db            Database connection for queries
-	 * @param LoggerInterface         $logger        Logger for debugging and error reporting
-	 * @param MagicSearchHandler|null $searchHandler Search handler for shared query building
-	 * @param ContainerInterface|null $container     Container for lazy resolution
-	 * @param \Closure|null           $tableColumns  The mapper's column set of a table (name => true,
-	 *                                               lower-cased): cached across requests and read from
-	 *                                               SQLite's own catalogue there. Without it the handler
-	 *                                               asks information_schema once per table per request.
+	 * @param IDBConnection                 $db            Database connection for queries
+	 * @param LoggerInterface               $logger        Logger for debugging and error reporting
+	 * @param MagicFacetQueryInterface|null $searchHandler Search handler for shared query building
+	 * @param ContainerInterface|null       $container     Container for lazy resolution
+	 * @param \Closure|null                 $tableColumns  The mapper's column set of a table (name => true,
+	 *                                                     lower-cased): cached across requests and read from
+	 *                                                     SQLite's own catalogue there. Without it the handler
+	 *                                                     asks information_schema once per table per request.
 	 *
 	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly ?MagicSearchHandler $searchHandler = null,
+		private readonly ?MagicFacetQueryInterface $searchHandler = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?\Closure $tableColumns = null,
 	) {
@@ -2255,8 +2224,8 @@ class MagicFacetHandler {
 	 * @return array{from: string, to: string}|null The bounds or null.
 	 */
 	private function getDateBoundsForBucket(string $dateKey, string $interval): ?array {
-		if (isset(self::DATE_KEY_SUFFIXES[$interval]) === true) {
-			[$fromSuffix, $toSuffix] = self::DATE_KEY_SUFFIXES[$interval];
+		if (isset(self::dateTable(table: 'keySuffixes')[$interval]) === true) {
+			[$fromSuffix, $toSuffix] = self::dateTable(table: 'keySuffixes')[$interval];
 			return ['from' => $dateKey . $fromSuffix, 'to' => $dateKey . $toSuffix];
 		}
 
@@ -2357,27 +2326,54 @@ class MagicFacetHandler {
 	 */
 	private function columnExists(string $tableName, string $columnName): bool {
 		if ($this->tableColumns !== null) {
-			return isset(($this->tableColumns)($tableName)[strtolower($columnName)]);
+			$columns = ($this->tableColumns)($tableName);
+			return isset($columns[strtolower($columnName)]);
 		}
 
+		$columns = $this->columnsOrNull(tableName: $tableName, columnName: $columnName);
+		return $columns !== null && isset($columns[strtolower($columnName)]);
+	}//end columnExists()
+
+	/**
+	 * The cached column set of a table, or null (after a warning) when it cannot be read.
+	 *
+	 * @param string $tableName  The table name.
+	 * @param string $columnName The column that was being checked, for the warning.
+	 *
+	 * @return array<string, bool>|null The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function columnsOrNull(string $tableName, string $columnName): ?array {
 		try {
-			// PostgreSQL stores unquoted identifiers in lowercase.
-			$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
-
-			// OPTIMIZATION: Check in-memory cache first.
-			if (isset($this->columnCache[$fullTableNameLower]) === false) {
-				$this->loadColumns(fullTableNameLower: $fullTableNameLower);
-			}
-
-			return isset($this->columnCache[$fullTableNameLower][strtolower($columnName)]);
+			return $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
 			);
-			return false;
+			return null;
 		}
-	}//end columnExists()
+	}//end columnsOrNull()
+
+	/**
+	 * The column set of a table (lowercased name => true), read once and then served from memory.
+	 *
+	 * @param string $tableName The table name.
+	 *
+	 * @return array<string, bool> The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function cachedColumns(string $tableName): array {
+		// PostgreSQL stores unquoted identifiers in lowercase.
+		$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
+		if (isset($this->columnCache[$fullTableNameLower]) === false) {
+			$this->loadColumns(fullTableNameLower: $fullTableNameLower);
+		}
+
+		return ($this->columnCache[$fullTableNameLower] ?? []);
+	}//end cachedColumns()
 
 	/**
 	 * A table name with the configured prefix.
@@ -2406,6 +2402,11 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function loadColumns(string $fullTableNameLower): void {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->loadSqliteColumns(fullTableNameLower: $fullTableNameLower);
+			return;
+		}
+
 		// The table_name is compared as stored, so PostgreSQL can use the catalog index.
 		$sql = 'SELECT LOWER(column_name) as col FROM information_schema.columns
                     WHERE table_name = ? AND ' . (new CatalogueScope(db: $this->db))->condition();
@@ -2419,6 +2420,22 @@ class MagicFacetHandler {
 			$this->columnCache[$fullTableNameLower][$row['col']] = true;
 		}
 	}//end loadColumns()
+
+	/**
+	 * Cache all columns of a table from SQLite's own catalogue.
+	 *
+	 * @param string $fullTableNameLower The prefixed table name, lowercased.
+	 *
+	 * @return void
+	 */
+	private function loadSqliteColumns(string $fullTableNameLower): void {
+		$columns = (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower);
+
+		$this->columnCache[$fullTableNameLower] = array_fill_keys(
+			array_map(static fn (array $column): string => strtolower($column['column_name']), $columns),
+			true
+		);
+	}//end loadSqliteColumns()
 
 	/**
 	 * Apply base query filters to the query builder.
@@ -2646,7 +2663,7 @@ class MagicFacetHandler {
 	 * @return string PostgreSQL TO_CHAR date format string.
 	 */
 	private function getDateFormatForInterval(string $interval): string {
-		return self::PG_DATE_FORMATS[$interval] ?? 'YYYY-MM';
+		return self::dateTable(table: 'postgres')[$interval] ?? 'YYYY-MM';
 	}//end getDateFormatForInterval()
 
 	/**
@@ -2680,7 +2697,7 @@ class MagicFacetHandler {
 			return "CONCAT(YEAR({$field}), '-Q', QUARTER({$field}))";
 		}
 
-		$myFormat = self::MYSQL_DATE_FORMATS[$interval] ?? '%Y-%m';
+		$myFormat = self::dateTable(table: 'mysql')[$interval] ?? '%Y-%m';
 		return "DATE_FORMAT({$field}, '{$myFormat}')";
 	}//end buildDateKeyExpr()
 
@@ -2839,4 +2856,26 @@ class MagicFacetHandler {
 
 		return (new MagicFacetFieldLabel(db: $this->db, names: $this->cacheHandler))->labelOf(field: $field, value: $value);
 	}//end getFieldLabel()
+
+	/**
+	 * One of the date histogram tables, read once per process from
+	 * magic-facet-date-formats.json beside this class.
+	 *
+	 * `keySuffixes` turns a year or day bucket key into its from and to dates;
+	 * `postgres` is the TO_CHAR pattern of each interval; `mysql` the MariaDB/MySQL
+	 * DATE_FORMAT pattern of each interval but quarter (week is ISO year + ISO
+	 * week, matching PostgreSQL IYYY-IW).
+	 *
+	 * @param string $table `keySuffixes`, `postgres` or `mysql`.
+	 *
+	 * @return array<string, mixed> The table, keyed by interval.
+	 */
+	private static function dateTable(string $table): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__.'/magic-facet-date-formats.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$table];
+	}//end dateTable()
 }//end class

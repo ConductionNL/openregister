@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BrokeredPublishTarget;
 use OCA\OpenRegister\Service\Config\BrokerIdentity;
+use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCA\OpenRegister\Service\Config\BundleFetchRequest;
 use OCA\OpenRegister\Service\Config\BundleSigner;
 use OCA\OpenRegister\Service\Config\ConfigPublishRequest;
@@ -92,15 +93,28 @@ final class FederatedConfigBrokerIdentityTest extends TestCase {
 	}
 
 	public function testABrokeredSearchNamesTheCallingApp(): void {
-		$this->service()->discover(topic: 'demo-topic', credentialId: 'cred-1', appId: 'hermiq', actingUserId: 'alice');
+		$this->service()->discover(topic: 'demo-topic', access: GitHubReadAccess::of(credentialId: 'cred-1', identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice')));
 
 		self::assertSame([['GET /search/repositories?q=topic%3Ademo-topic&sort=updated&per_page=50', 'hermiq', 'alice']], $this->calls);
 	}
 
 	public function testABrokeredReadNamesTheCallingAppAndEmptyValuesFallBack(): void {
-		$bundle = $this->service()->fetchBundle(repo: 'acme/demo', path: '/bundle.json', credentialId: 'cred-1', appId: ' ', actingUserId: '');
+		$bundle = $this->service()->fetchBundle(repo: 'acme/demo', path: '/bundle.json', credentialId: 'cred-1', identity: BrokerIdentity::of(appId: ' ', actingUserId: ''));
 
 		self::assertSame(['type' => 'demo.type'], $bundle);
+		self::assertSame([['GET /repos/acme/demo/contents/bundle.json', 'openregister', null]], $this->calls);
+	}
+
+	public function testABrokeredReadCarriesTheIdentityItIsGiven(): void {
+		$bundle = $this->service()->fetchBundle(repo: 'acme/demo', path: 'bundle.json', credentialId: 'cred-1', identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice'));
+
+		self::assertSame(['type' => 'demo.type'], $bundle);
+		self::assertSame([['GET /repos/acme/demo/contents/bundle.json', 'hermiq', 'alice']], $this->calls);
+	}
+
+	public function testABrokeredReadWithoutAnIdentityIsOpenRegisters(): void {
+		$this->service()->fetchBundle(repo: 'acme/demo', path: 'bundle.json', credentialId: 'cred-1');
+
 		self::assertSame([['GET /repos/acme/demo/contents/bundle.json', 'openregister', null]], $this->calls);
 	}
 
@@ -112,7 +126,7 @@ final class FederatedConfigBrokerIdentityTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
-		self::assertSame([], $this->service(clients: $clients)->discover(topic: 'demo-topic', appId: 'hermiq'));
+		self::assertSame([], $this->service(clients: $clients)->discover(topic: 'demo-topic', access: GitHubReadAccess::of(credentialId: null, identity: BrokerIdentity::of(appId: 'hermiq'))));
 		self::assertSame([], $this->calls);
 	}
 

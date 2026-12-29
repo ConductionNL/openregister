@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -45,8 +45,9 @@ final class GitHubRepoReadTest extends TestCase {
 		self::assertSame('acme', $read->owner);
 		self::assertSame('pack', $read->name);
 		self::assertNull($read->ref);
-		self::assertNull($read->credentialId);
-		self::assertSame(BrokerIdentity::DEFAULT_APP_ID, $read->identity->appId);
+		self::assertNull($read->access->credentialId);
+		self::assertFalse($read->access->isBrokered());
+		self::assertSame(BrokerIdentity::DEFAULT_APP_ID, $read->access->identity->appId);
 		self::assertSame('/repos/acme/pack', $read->apiPath());
 		self::assertSame('HEAD', $read->treeRef());
 	}//end testEmptyRefAndCredentialBecomeNull()
@@ -62,8 +63,9 @@ final class GitHubRepoReadTest extends TestCase {
 
 		self::assertSame('release/v1.2', $read->ref);
 		self::assertSame('release/v1.2', $read->treeRef());
-		self::assertSame('cred-1', $read->credentialId);
-		self::assertSame($identity, $read->identity);
+		self::assertSame('cred-1', $read->access->credentialId);
+		self::assertSame($identity, $read->access->identity);
+		self::assertTrue($read->access->isBrokered());
 	}//end testRefCredentialAndIdentityAreKept()
 
 	/**

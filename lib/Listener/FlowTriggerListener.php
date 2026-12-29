@@ -52,6 +52,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
@@ -112,6 +113,11 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write starts no flow, so a resync cannot echo back to its source.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		if ($this->firedCaseOrNoteTrigger(event: $event) === true) {
 			return;
 		}
@@ -185,7 +191,9 @@ class FlowTriggerListener implements IEventListener {
 		// 0.3.11-unstable / openregister 2.0.13-unstable.
 		$this->triggers->fire(
 			event: $eventId,
-			subject: $this->slugSubject(uuid: (string)$object->getUuid(), register: (string)$object->getRegister(), schema: (string)$object->getSchema()),
+			subject: $this->slugSubject(
+				subject: ['uuid' => (string)$object->getUuid(), 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema()]
+			),
 			user: $user,
 			context: $this->contextFor(event: $event) + $this->writeOrigin()
 		);
@@ -209,6 +217,7 @@ class FlowTriggerListener implements IEventListener {
 			'actorType' => $event->getActorType(),
 			'actorId' => $event->getActorId(),
 			'visibility' => $event->getVisibility(),
+			'message' => $event->getMessage(),
 		];
 
 		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: 'object.noteAdded', context: $context));
@@ -254,7 +263,9 @@ class FlowTriggerListener implements IEventListener {
 
 		$this->triggers->fire(
 			event: $trigger->event,
-			subject: $this->slugSubject(uuid: (string)$object->getUuid(), register: (string)$object->getRegister(), schema: (string)$object->getSchema()),
+			subject: $this->slugSubject(
+				subject: ['uuid' => (string)$object->getUuid(), 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema()]
+			),
 			user: $this->callerUid(),
 			context: $trigger->context + $this->writeOrigin()
 		);
@@ -327,26 +338,26 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	private function caseItemSubject(array $subject): array {
 		return $this->slugSubject(
-			uuid: (string)($subject['uuid'] ?? ''),
-			register: (string)($subject['register'] ?? ''),
-			schema: (string)($subject['schema'] ?? '')
+			subject: [
+				'uuid' => (string)($subject['uuid'] ?? ''),
+				'register' => (string)($subject['register'] ?? ''),
+				'schema' => (string)($subject['schema'] ?? ''),
+			]
 		);
 	}//end caseItemSubject()
 
 	/**
 	 * A fired subject: the uuid with its register and schema resolved to slugs.
 	 *
-	 * @param string $uuid     The subject's uuid.
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The schema id or slug.
+	 * @param array{uuid: string, register: string, schema: string} $subject The uuid, and the register and schema by id or slug.
 	 *
 	 * @return array{uuid: string, register: string, schema: string} The subject.
 	 */
-	private function slugSubject(string $uuid, string $register, string $schema): array {
+	private function slugSubject(array $subject): array {
 		return [
-			'uuid' => $uuid,
-			'register' => $this->slugs->registerSlug(identifier: $register),
-			'schema' => $this->slugs->schemaSlug(identifier: $schema),
+			'uuid' => $subject['uuid'],
+			'register' => $this->slugs->registerSlug(identifier: $subject['register']),
+			'schema' => $this->slugs->schemaSlug(identifier: $subject['schema']),
 		];
 	}//end slugSubject()
 
@@ -467,7 +478,7 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * @return ObjectEntity|null The object, or null.
 	 */
-	private function objectOf(Event $event): ?ObjectEntity {
+	private function objectOf(Event $event): ObjectEntity|null {
 		if ($event instanceof AbstractObjectEntityEvent
 			|| $event instanceof ObjectUpdatedEvent
 			|| $event instanceof ObjectRevertedEvent

@@ -41,6 +41,7 @@ use InvalidArgumentException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\Exception as DbException;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Db\Register;
@@ -185,25 +186,49 @@ class NotificationSubscriptionMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('user_id')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->orX(
-					$qb->expr()->andX(
-						$qb->expr()->eq('register_id', $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT)),
-						$qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT))
-					),
-					$qb->expr()->andX(
-						$qb->expr()->eq('register_id', $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT)),
-						$qb->expr()->isNull('schema_id')
-					),
-					$qb->expr()->andX(
-						$qb->expr()->isNull('register_id'),
-						$qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT))
-					)
-				)
-			);
+			->where(self::subscribedTo(qb: $qb, event: ['register' => $registerId, 'schema' => $schemaId]));
 
 		return $this->userIdsOf(qb: $qb);
 	}//end findSubscribedUids()
+
+	/**
+	 * The condition for a subscription that covers a (register, schema): the
+	 * exact pair, the whole register, or the schema across registers.
+	 *
+	 * @param IQueryBuilder                     $qb    The query the condition is for.
+	 * @param array{register: int, schema: int} $event The register and schema ids of the firing event.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private static function subscribedTo(IQueryBuilder $qb, array $event): ICompositeExpression {
+		$expr = $qb->expr();
+		return $expr->orX(
+			self::exactPair(qb: $qb, event: $event),
+			$expr->andX(
+				$expr->eq('register_id', $qb->createNamedParameter($event['register'], IQueryBuilder::PARAM_INT)),
+				$expr->isNull('schema_id')
+			),
+			$expr->andX(
+				$expr->isNull('register_id'),
+				$expr->eq('schema_id', $qb->createNamedParameter($event['schema'], IQueryBuilder::PARAM_INT))
+			)
+		);
+	}//end subscribedTo()
+
+	/**
+	 * The condition for a subscription to exactly this (register, schema).
+	 *
+	 * @param IQueryBuilder                     $qb    The query the condition is for.
+	 * @param array{register: int, schema: int} $event The register and schema ids of the firing event.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private static function exactPair(IQueryBuilder $qb, array $event): ICompositeExpression {
+		return $qb->expr()->andX(
+			$qb->expr()->eq('register_id', $qb->createNamedParameter($event['register'], IQueryBuilder::PARAM_INT)),
+			$qb->expr()->eq('schema_id', $qb->createNamedParameter($event['schema'], IQueryBuilder::PARAM_INT))
+		);
+	}//end exactPair()
 
 	/**
 	 * Run a `user_id` query and read the uids.

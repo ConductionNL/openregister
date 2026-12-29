@@ -74,21 +74,6 @@ interface SourceMapperInterface {
 	public function find(int $id): SourceInterface;
 
 	/**
-	 * Finds all sources
-	 *
-	 * @param int|null   $limit   The limit of the results, null for all.
-	 * @param int|null   $offset  The offset of the results
-	 * @param array|null $filters The filters to apply
-	 *
-	 * @return TSource[]
-	 *
-	 * @throws \Exception If user doesn't have read permission
-	 *
-	 * @psalm-return list<TSource>
-	 */
-	public function findAll(?int $limit=null, ?int $offset=null, ?array $filters=[]): array;
-
-	/**
 	 * Finds the sources one list query asks for.
 	 *
 	 * @param ListQuery $query The limit (unbounded for all), offset and column filters.
@@ -107,7 +92,7 @@ interface SourceMapperInterface {
 	 *
 	 * A `Source` is shared infrastructure config (a database connection), not
 	 * tenant-owned data. Its ONLY current caller,
-	 * `DbalObjectSourceProvider::resolveSource()`, resolves the `sourceId`
+	 * `DbalSourceResolver::resolveSource()`, resolves the `sourceId`
 	 * named in an already-authorized schema's `x-openregister-object-source`
 	 * config — `ObjectService::paginateObjectSource()` enforces the schema's
 	 * own read RBAC (`checkPermission()`) BEFORE the provider (and therefore

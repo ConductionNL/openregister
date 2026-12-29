@@ -64,7 +64,7 @@ class ArchiveMoveGuardsGoldenTest extends TestCase {
 		$object->setOwner('owner-uid');
 
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
+		$magic->method('findAcross')->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
 		$magic->method('updateObjectEntity')->willReturnArgument(0);
 
 		$permissions = $this->createMock(PermissionHandler::class);
@@ -154,13 +154,13 @@ class ArchiveMoveGuardsGoldenTest extends TestCase {
 	}//end testArchiveResolveAndAuthorise()
 
 	/**
-	 * MoveObject's error sentences for every shape of validation error.
+	 * A move's error sentences (MoveFitVerdicts) for every shape of validation error.
 	 *
 	 * @return void
 	 */
 	public function testMoveSentences(): void {
-		$move = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->createMock(MagicMapper::class), $this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class), $this->createMock(IEventDispatcher::class)), $this->createMock(ObjectValidatorInterface::class), $this->createStub(\OCA\OpenRegister\Service\Object\RelationAddressRewriteInterface::class));
-		$sentence = new ReflectionMethod(MoveObject::class, 'sentenceFor');
+		$move = new \OCA\OpenRegister\Service\Object\MoveFitVerdicts();
+		$sentence = new ReflectionMethod(\OCA\OpenRegister\Service\Object\MoveFitVerdicts::class, 'sentenceFor');
 
 		$withPath = new class {
 			public function message(): string {
