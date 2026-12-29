@@ -403,15 +403,9 @@ class ReportTemplateGenerator {
 			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $subtitle,
-				'type' => (string)($section['type'] ?? 'grouped'),
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
-		];
+		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
+		$widget['subtitle'] = $subtitle;
+		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
 
 	/**
