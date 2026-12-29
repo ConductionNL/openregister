@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Db;
 
 use DateTime;
-use Exception;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -170,7 +169,7 @@ final class FilePublicShares {
 
 		$qb->values(values: $values);
 		if ($qb->executeStatement() !== 1) {
-			throw new Exception('Failed to create public share in database');
+			throw new \RuntimeException('Failed to create public share in database');
 		}
 
 		// Get the ID of the newly created share.

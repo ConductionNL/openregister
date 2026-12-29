@@ -22,7 +22,6 @@
 namespace OCA\OpenRegister\Files\Db;
 
 use DateTime;
-use Exception;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\QBMapper;
@@ -138,11 +137,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function findByFileId(int $fileId): ?File {
-		try {
-			return $this->findEntity(query: $this->fileIdQuery(fileId: $fileId));
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return null;
-		}
+		$rows = $this->findEntities(query: $this->fileIdQuery(fileId: $fileId));
+		return ($rows[0] ?? null);
 	}//end findByFileId()
 
 	/**

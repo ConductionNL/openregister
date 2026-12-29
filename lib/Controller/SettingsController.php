@@ -395,7 +395,14 @@ class SettingsController extends Controller {
 	 */
 	private function storedSearchBackend(bool $enabled): array {
 		$handler = $this->container->get(SearchBackendSettingsInterface::class);
-		$handler->setAccentInsensitive(enabled: $enabled);
+		if ($enabled === true) {
+			$handler->enableAccentInsensitive();
+		}
+
+		if ($enabled === false) {
+			$handler->disableAccentInsensitive();
+		}
+
 		return $handler->getSearchBackendConfig();
 	}//end storedSearchBackend()
 

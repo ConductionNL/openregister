@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * What one administered validation decided about a write, as the run log records it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class ValidationVerdict {
 	/**
@@ -48,7 +48,7 @@ final class ValidationVerdict {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function validation(): string {
 		return (string)($this->entry['validation'] ?? '');
@@ -59,7 +59,7 @@ final class ValidationVerdict {
 	 *
 	 * @return RuleTrace The trace.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function trace(): RuleTrace {
 		$verdict = $this->verdict;

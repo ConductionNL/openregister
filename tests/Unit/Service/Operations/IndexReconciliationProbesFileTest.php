@@ -51,7 +51,7 @@ class IndexReconciliationProbesFileTest extends TestCase {
 		];
 		$definitions = $this->definitions();
 
-		$slugs       = ['index-file-missing', 'index-chunk-orphaned', 'index-chunk-stale', 'index-embedding-missing', 'index-embedding-orphaned'];
+		$slugs       = ['index-file-missing', 'index-chunk-orphaned', 'index-object-chunk-orphaned', 'index-chunk-stale', 'index-embedding-missing', 'index-embedding-orphaned'];
 
 		$this->assertSame($slugs, array_keys($definitions));
 		foreach ($definitions as $slug => $probe) {
