@@ -107,36 +107,13 @@ final class SettingsDomainMap {
 	public const DOMAIN_SETTINGS = 'settings';
 
 	/**
-	 * Every domain, and the addresses its write touches.
+	 * Every domain, and the addresses its write touches, read once from
+	 * settings-domains.json beside this class; the file says how an entry addresses
+	 * the payload.
 	 *
-	 * An entry with no `section` takes the whole payload as its value. An entry
-	 * with a `section` takes that key of the payload. An entry with a `section`
-	 * and a `field` takes one scalar out of that section, which is how the flow
-	 * and party settings travel: they are stored as loose keys rather than as a
-	 * blob, and a draft has to address them the same way a deployment will.
-	 *
-	 * @var array<string, array<int, array<string, string|null>>>
+	 * @var array<string, array<int, array<string, string|null>>>|null
 	 */
-	private const DOMAINS = [
-		self::DOMAIN_LLM => [['key' => 'llm']],
-		self::DOMAIN_FILE => [['key' => 'fileManagement']],
-		self::DOMAIN_OBJECT => [['key' => 'objectManagement']],
-		self::DOMAIN_RETENTION => [['key' => 'retention']],
-		self::DOMAIN_ARCHIVAL => [['key' => 'archival']],
-		self::DOMAIN_RBAC => [['key' => 'rbac']],
-		self::DOMAIN_ORGANISATION => [['key' => 'organisation']],
-		self::DOMAIN_MULTITENANCY => [['key' => 'multitenancy']],
-		self::DOMAIN_SETTINGS => [
-			['key' => 'rbac', 'section' => 'rbac'],
-			['key' => 'multitenancy', 'section' => 'multitenancy'],
-			['key' => 'retention', 'section' => 'retention'],
-			['key' => 'flow_run_retention_days', 'section' => 'flow', 'field' => 'retentionDays', 'cast' => 'string'],
-			['key' => 'flow_audit_enabled', 'section' => 'flow', 'field' => 'auditEnabled', 'cast' => 'boolean'],
-			['key' => 'flow_oversight_enabled', 'section' => 'flow', 'field' => 'oversightEnabled', 'cast' => 'boolean'],
-			['key' => 'flow_kill_switch', 'section' => 'flow', 'field' => 'killSwitch', 'cast' => 'boolean'],
-			['key' => 'party_query_cap', 'section' => 'party', 'field' => 'queryCap', 'cast' => 'integer'],
-		],
-	];
+	private static ?array $addresses = null;
 
 	/**
 	 * Every domain name the facade routes through the gate.
@@ -146,7 +123,7 @@ final class SettingsDomainMap {
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function domains(): array {
-		return array_keys(self::DOMAINS);
+		return array_keys(self::addressTable());
 
 	}//end domains()
 
@@ -160,7 +137,7 @@ final class SettingsDomainMap {
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function knows(string $domain): bool {
-		return isset(self::DOMAINS[$domain]);
+		return isset(self::addressTable()[$domain]);
 
 	}//end knows()
 
@@ -182,39 +159,65 @@ final class SettingsDomainMap {
 	 */
 	public function project(string $domain, array $payload): array {
 		$projected = [];
-
-		foreach ((self::DOMAINS[$domain] ?? []) as $entry) {
-			$section = ($entry['section'] ?? null);
-			$field = ($entry['field'] ?? null);
-
-			if ($section === null) {
-				$projected[] = ['key' => (string)$entry['key'], 'value' => $payload, 'merge' => true];
-				continue;
+		foreach ((self::addressTable()[$domain] ?? []) as $entry) {
+			$item = $this->projectEntry(entry: $entry, payload: $payload);
+			if ($item !== null) {
+				$projected[] = $item;
 			}
-
-			if (array_key_exists($section, $payload) === false || is_array($payload[$section]) === false) {
-				continue;
-			}
-
-			if ($field === null) {
-				$projected[] = ['key' => (string)$entry['key'], 'value' => $payload[$section], 'merge' => true];
-				continue;
-			}
-
-			if (array_key_exists($field, $payload[$section]) === false) {
-				continue;
-			}
-
-			$projected[] = [
-				'key' => (string)$entry['key'],
-				'value' => $this->cast(raw: $payload[$section][$field], cast: (string)($entry['cast'] ?? 'string')),
-				'merge' => false,
-			];
-		}//end foreach
+		}
 
 		return $projected;
-
 	}//end project()
+
+	/**
+	 * Project one declared key: the whole payload, a whole section, or one field of a section.
+	 *
+	 * @param array<string, mixed> $entry   The declared key: `key`, and optionally `section`, `field` and `cast`.
+	 * @param array<string, mixed> $payload The data handed to the facade.
+	 *
+	 * @return array<string, mixed>|null The entry with `key`, `value` and `merge`, or null when the payload does not carry it.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function projectEntry(array $entry, array $payload): ?array {
+		$section = ($entry['section'] ?? null);
+		if ($section === null) {
+			return ['key' => (string)$entry['key'], 'value' => $payload, 'merge' => true];
+		}
+
+		if (array_key_exists($section, $payload) === false || is_array($payload[$section]) === false) {
+			return null;
+		}
+
+		return $this->projectField(entry: $entry, section: $payload[$section]);
+	}//end projectEntry()
+
+	/**
+	 * Project a key that lives in a section: the whole section, or one field of it cast to its declared shape.
+	 *
+	 * @param array<string, mixed> $entry   The declared key: `key`, and optionally `field` and `cast`.
+	 * @param array<string, mixed> $section The section's data from the payload.
+	 *
+	 * @return array<string, mixed>|null The entry with `key`, `value` and `merge`, or null when the section lacks the field.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function projectField(array $entry, array $section): ?array {
+		$field = ($entry['field'] ?? null);
+		if ($field === null) {
+			return ['key' => (string)$entry['key'], 'value' => $section, 'merge' => true];
+		}
+
+		if (array_key_exists($field, $section) === false) {
+			return null;
+		}
+
+		return [
+			'key' => (string)$entry['key'],
+			'value' => $this->cast(raw: $section[$field], cast: (string)($entry['cast'] ?? 'string')),
+			'merge' => false,
+		];
+	}//end projectField()
 
 	/**
 	 * Put a loose scalar in the shape its key is declared as.
@@ -234,4 +237,20 @@ final class SettingsDomainMap {
 		};
 
 	}//end cast()
+
+	/**
+	 * Every domain and the addresses its write touches.
+	 *
+	 * @return array<string, array<int, array<string, string|null>>>
+	 *
+	 * @spec exclude reader of the domain table moved out of this class, no capability of its own
+	 */
+	private static function addressTable(): array {
+		if (self::$addresses === null) {
+			$json = (string)file_get_contents(__DIR__ . '/settings-domains.json');
+			self::$addresses = json_decode($json, true, 5, JSON_THROW_ON_ERROR)['domains'];
+		}
+
+		return self::$addresses;
+	}//end addressTable()
 }//end class

@@ -85,17 +85,7 @@ final readonly class OrganisationPublication {
 	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
 	 */
 	public function publishedOrganisations(array $own): array {
-		$seen = [];
-		foreach ($own as $organisation) {
-			$seen[(string)$organisation->getUuid()] = true;
-		}
-
-		$uuids = array_values(
-			array_filter(
-				$this->ask(candidates: null),
-				static fn (string $uuid): bool => isset($seen[$uuid]) === false
-			)
-		);
+		$uuids = $this->unseenPublished(own: $own);
 		if ($uuids === []) {
 			return [];
 		}
@@ -107,6 +97,27 @@ final readonly class OrganisationPublication {
 			return [];
 		}
 	}//end publishedOrganisations()
+
+	/**
+	 * The uuids of the published organisations that are not among the caller's own.
+	 *
+	 * @param array<int, Organisation> $own The organisations the caller already sees.
+	 *
+	 * @return array<int, string> The published uuids the caller does not see yet.
+	 */
+	private function unseenPublished(array $own): array {
+		$seen = [];
+		foreach ($own as $organisation) {
+			$seen[(string)$organisation->getUuid()] = true;
+		}
+
+		return array_values(
+			array_filter(
+				$this->ask(candidates: null),
+				static fn (string $uuid): bool => isset($seen[$uuid]) === false
+			)
+		);
+	}//end unseenPublished()
 
 	/**
 	 * Ask the listeners.

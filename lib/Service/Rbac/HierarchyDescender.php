@@ -52,10 +52,6 @@ use Throwable;
 /**
  * Finds the hierarchical schemas, and reads one level of children at a time.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One class answers the
- * declaration, the descent and the ascent of a hierarchy over the same memoised
- * tables, and each question is a short method; splitting them would put the
- * memo in two places, which is how a stale answer reaches an authorization verdict.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */

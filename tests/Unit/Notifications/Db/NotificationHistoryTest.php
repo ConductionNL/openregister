@@ -18,6 +18,39 @@ use PHPUnit\Framework\TestCase;
  */
 class NotificationHistoryTest extends TestCase {
 
+	/**
+	 * The constructor registers the column type of every field.
+	 *
+	 * @return void
+	 */
+	public function testConstructorRegistersFieldTypes(): void {
+		$expected = [
+			'ruleId'       => 'string',
+			'schemaId'     => 'string',
+			'registerId'   => 'string',
+			'objectUuid'   => 'string',
+			'channel'      => 'string',
+			'recipient'    => 'string',
+			'subject'      => 'string',
+			'status'       => 'string',
+			'errorMessage' => 'string',
+			'locale'       => 'string',
+			'dispatchedAt' => 'datetime',
+			'readAt'       => 'datetime',
+			'subjectType'  => 'string',
+			'subjectId'    => 'string',
+			'snoozedUntil' => 'datetime',
+			'archivedAt'   => 'datetime',
+			'eventId'      => 'string',
+		];
+
+		$fieldTypes = (new NotificationHistory())->getFieldTypes();
+
+		foreach ($expected as $field => $type) {
+			$this->assertSame($type, ($fieldTypes[$field] ?? null), $field);
+		}
+	}//end testConstructorRegistersFieldTypes()
+
 	public function testAllFieldsRoundTrip(): void {
 		$entity = new NotificationHistory();
 		$now = new DateTime('2026-05-01T10:00:00+00:00');
@@ -84,5 +117,15 @@ class NotificationHistoryTest extends TestCase {
 
 		$serialized = $entity->jsonSerialize();
 		$this->assertNull($serialized['dispatchedAt']);
+	}
+
+	public function testJsonSerializeKeepsItsKeysInTheirDocumentedOrder(): void {
+		$this->assertSame(
+			[
+				'id', 'ruleId', 'schemaId', 'registerId', 'objectUuid', 'channel', 'recipient', 'subject', 'status', 'errorMessage', 'locale',
+				'dispatchedAt', 'readAt', 'read', 'subjectType', 'subjectId', 'snoozedUntil', 'archivedAt', 'eventId', 'inUnreadList',
+			],
+			array_keys(array: (new NotificationHistory())->jsonSerialize())
+		);
 	}
 }

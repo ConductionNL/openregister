@@ -99,12 +99,15 @@ class InstanceSetJobs {
 	 */
 	public function queueSerialise(string $uid, mixed $encryption=null): array {
 		$selection = ['instance' => true];
-		$entry     = $this->encryptionFor(block: $encryption, jobName: 'instance-serialise-'.bin2hex(random_bytes(8)), uid: $uid, header: null);
+		$entry     = $this->encryptionFor(
+			block: $encryption,
+			job: ['name' => 'instance-serialise-'.bin2hex(random_bytes(8)), 'uid' => $uid, 'header' => null]
+		);
 		if ($entry !== null) {
 			$selection['encryption'] = $entry;
 		}
 
-		return $this->queue(action: self::ACTION_SERIALISE, uid: $uid, selection: $selection);
+		return $this->queue(job: ['action' => self::ACTION_SERIALISE, 'startedBy' => $uid, 'selection' => $selection]);
 	}//end queueSerialise()
 
 	/**
@@ -135,7 +138,7 @@ class InstanceSetJobs {
 		if ($this->isEncryptedFile(path: $staged) === true) {
 			try {
 				$header = $this->services->encryption->headerOf(path: $staged);
-				$entry  = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $header);
+				$entry  = $this->encryptionFor(block: $encryption, job: ['name' => 'instance-'.$token, 'uid' => $uid, 'header' => $header]);
 			} catch (EncryptedSetException $error) {
 				$entry = null;
 			}
@@ -148,7 +151,7 @@ class InstanceSetJobs {
 			$selection['encryption'] = $entry;
 		}
 
-		return $this->queue(action: self::ACTION_LOAD, uid: $uid, selection: $selection);
+		return $this->queue(job: ['action' => self::ACTION_LOAD, 'startedBy' => $uid, 'selection' => $selection]);
 	}//end queueLoad()
 
 	/**
@@ -259,21 +262,19 @@ class InstanceSetJobs {
 	/**
 	 * Create the running job record and queue its runner.
 	 *
-	 * @param string               $action    The action.
-	 * @param string               $uid       The administrator.
-	 * @param array<string, mixed> $selection What the job runs on.
+	 * @param array{action: string, startedBy: string, selection: array<string, mixed>} $job The action, the administrator and what the job runs on.
 	 *
 	 * @return array<string, mixed> The job.
 	 */
-	private function queue(string $action, string $uid, array $selection): array {
+	private function queue(array $job): array {
 		$job = $this->records->open(
 			[
-				'action'        => $action,
+				'action'        => $job['action'],
 				'parameters'    => [],
 				'selectionType' => RunRecordsInterface::SELECTION_INSTANCE_SET,
-				'selection'     => $selection,
+				'selection'     => $job['selection'],
 				'state'         => RunRecordsInterface::STATE_RUNNING,
-				'startedBy'     => $uid,
+				'startedBy'     => $job['startedBy'],
 			]
 		);
 
@@ -293,7 +294,7 @@ class InstanceSetJobs {
 		$entry = ($job['selection']['encryption'] ?? null);
 		$set   = $this->serialisedSet(encrypted: is_array($entry));
 		$json  = json_encode($set, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-		$path = $this->writtenSet(json: $json, entry: $entry, token: (string)$job['uuid']);
+		$path = $this->writtenSet(json: $json, job: $job);
 
 		$rows = array_merge($set['outcome'], $set['fileOutcome']);
 
@@ -331,20 +332,9 @@ class InstanceSetJobs {
 	 */
 	private function runLoad(array $job): array {
 		$jobId = (int)$job['id'];
-		$path  = (string)($job['selection']['path'] ?? '');
-		if (str_starts_with(basename($path), self::FILE_PREFIX) === false || is_file($path) === false) {
-			throw new InvalidArgumentException('The staged instance set is gone.');
-		}
-
+		$path  = self::stagedPath(job: $job);
 		try {
-			$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
-			$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
-			$rows = $this->services->loader->load(
-				set: (array)$set,
-				progress: function (array $rows) use ($jobId): void {
-					$this->records->save($jobId, self::counts(rows: $rows));
-				}
-			);
+			$rows = $this->loadStaged(job: $job, path: $path);
 		} finally {
 			@unlink($path);
 		}
@@ -356,16 +346,54 @@ class InstanceSetJobs {
 	}//end runLoad()
 
 	/**
+	 * The path of a job's staged instance set, which must still be there.
+	 *
+	 * @param array<string, mixed> $job The bulk job.
+	 *
+	 * @return string The staged file's path.
+	 *
+	 * @throws InvalidArgumentException When the staged set is gone or the path is not one this service staged.
+	 */
+	private static function stagedPath(array $job): string {
+		$path = (string)($job['selection']['path'] ?? '');
+		if (str_starts_with(basename($path), self::FILE_PREFIX) === false || is_file($path) === false) {
+			throw new InvalidArgumentException('The staged instance set is gone.');
+		}
+
+		return $path;
+	}//end stagedPath()
+
+	/**
+	 * Load a job's staged instance set, saving the counts on the job as it goes.
+	 *
+	 * @param array<string, mixed> $job  The bulk job.
+	 * @param string               $path The staged file's path.
+	 *
+	 * @return array<int, array<string, mixed>> The loader's rows.
+	 */
+	private function loadStaged(array $job, string $path): array {
+		$jobId = (int)$job['id'];
+		$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
+		$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+
+		return $this->services->loader->load(
+			set: (array)$set,
+			progress: function (array $rows) use ($jobId): void {
+				$this->records->save($jobId, self::counts(rows: $rows));
+			}
+		);
+	}//end loadStaged()
+
+	/**
 	 * The job's encryption entry for a request's block, or null when it asks for none.
 	 *
-	 * @param mixed                   $block   The request's block.
-	 * @param string                  $jobName A name for a one-use key.
-	 * @param string                  $uid     The administrator asking.
-	 * @param mixed                   $header  A load's file header (EncryptedSetHeader), or null.
+	 * @param mixed                                           $block The request's block.
+	 * @param array{name: string, uid: string, header: mixed} $job   A name for a one-use key, the administrator asking,
+	 *                                                               and a load's file header (EncryptedSetHeader) or null.
 	 *
 	 * @return array<string, string>|null The entry.
 	 */
-	private function encryptionFor(mixed $block, string $jobName, string $uid, mixed $header): ?array {
+	private function encryptionFor(mixed $block, array $job): ?array {
 		if (in_array($block, [null, '', []], true) === true) {
 			return null;
 		}
@@ -374,26 +402,26 @@ class InstanceSetJobs {
 			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
 		}
 
-		return $this->services->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
+		return $this->services->encryption->forJob(block: $block, jobName: $job['name'], uid: $job['uid'], fileHeader: $job['header']);
 	}//end encryptionFor()
 
 	/**
 	 * Write the set, encrypted when the job carries an encryption entry.
 	 *
-	 * @param string $json  The set as JSON.
-	 * @param mixed  $entry The job's encryption entry, or null.
-	 * @param string $token What makes the file name unique.
+	 * @param string               $json The set as JSON.
+	 * @param array<string, mixed> $job  The job: its uuid names the file, its selection's `encryption` entry encrypts it.
 	 *
 	 * @return string The written file.
 	 *
 	 * @throws InvalidArgumentException When the set cannot be written.
 	 */
-	private function writtenSet(string $json, mixed $entry, string $token): string {
+	private function writtenSet(string $json, array $job): string {
+		$entry = ($job['selection']['encryption'] ?? null);
 		if (is_array($entry) === true) {
-			return $this->writeEncrypted(json: $json, entry: $entry, token: $token);
+			return $this->writeEncrypted(json: $json, job: $job);
 		}
 
-		$path = self::fileFor(token: $token);
+		$path = self::fileFor(token: (string)$job['uuid']);
 		if (file_put_contents($path, $json) === false) {
 			throw new InvalidArgumentException('The instance set could not be written.');
 		}
@@ -404,17 +432,16 @@ class InstanceSetJobs {
 	/**
 	 * Write the set encrypted, the key read through the broker and dropped afterwards.
 	 *
-	 * @param string                $json  The set as JSON.
-	 * @param array<string, string> $entry The job's encryption entry.
-	 * @param string                $token What makes the file name unique.
+	 * @param string               $json The set as JSON.
+	 * @param array<string, mixed> $job  The job: its uuid names the file, its selection's `encryption` entry holds the key.
 	 *
 	 * @return string The written file.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
-	private function writeEncrypted(string $json, array $entry, string $token): string {
-		$path = self::fileFor(token: $token, extension: self::ENCRYPTED_EXTENSION);
-		$this->encryptionService()->writeSet(json: $json, entry: $entry, path: $path);
+	private function writeEncrypted(string $json, array $job): string {
+		$path = self::fileFor(token: (string)$job['uuid'], extension: self::ENCRYPTED_EXTENSION);
+		$this->encryptionService()->writeSet(json: $json, entry: $job['selection']['encryption'], path: $path);
 
 		return $path;
 	}//end writeEncrypted()

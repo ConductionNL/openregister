@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
@@ -47,10 +47,10 @@ class ScheduleRefusalMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param ScheduleRefusalReportInterface $refusals This request's refusals.
+	 * @param ScheduleRefusalsInterface $refusals This request's refusals.
 	 */
 	public function __construct(
-		private readonly ScheduleRefusalReportInterface $refusals,
+		private readonly ScheduleRefusalsInterface $refusals,
 	) {
 	}//end __construct()
 

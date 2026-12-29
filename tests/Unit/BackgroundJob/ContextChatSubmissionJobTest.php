@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
+use OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync;
 use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
@@ -72,8 +73,7 @@ class ContextChatSubmissionJobTest extends TestCase {
 				)
 			),
 			logger: $this->logger,
-			resolver: $this->resolver,
-			submission: $this->submission,
+			entries: new ContextChatEntrySync(resolver: $this->resolver, submission: $this->submission),
 		);
 	}
 
@@ -190,8 +190,7 @@ class ContextChatSubmissionJobTest extends TestCase {
 			time: $this->createMock(ITimeFactory::class),
 			forwarded: $forwarded,
 			logger: $this->logger,
-			resolver: $this->resolver,
-			submission: $this->submission,
+			entries: new ContextChatEntrySync(resolver: $this->resolver, submission: $this->submission),
 		);
 		$method = (new \ReflectionClass($job))->getMethod('run');
 		$method->setAccessible(true);

@@ -73,7 +73,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
  * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegation
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection

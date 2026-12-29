@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -56,17 +57,31 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	private const TABLES = ['openregister_registers', 'openregister_schemas'];
 
 	/**
+	 * The database.
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * The app config holding the default organisation.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db        Database connection.
-	 * @param IAppConfig      $appConfig App config holding the default organisation.
-	 * @param LoggerInterface $logger    Logger.
+	 * @param OrganisationAdoptionStore $store  The database, and the app config that holds the default organisation.
+	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly IAppConfig $appConfig,
+		OrganisationAdoptionStore $store,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->db        = $store->db;
+		$this->appConfig = $store->config;
 	}//end __construct()
 
 	/**
@@ -94,29 +109,10 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			if ($this->db->tableExists('openregister_organisations') === false) {
-				return;
+			$default = $this->adoptingOrganisation();
+			if ($default !== null) {
+				$output->info($this->summary(moved: $this->adoptAll(organisation: $default)));
 			}
-
-			$default = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-			if ($default === '' || $this->organisationExists(uuid: $default) === false) {
-				return;
-			}
-
-			$moved = [];
-			foreach (self::TABLES as $table) {
-				if ($this->db->tableExists($table) === true) {
-					$moved[$table] = $this->adopt(table: $table, organisation: $default);
-				}
-			}
-
-			$output->info(
-				sprintf(
-					'Missing organisation: %d registers and %d schemas moved to the default organisation.',
-					($moved['openregister_registers'] ?? 0),
-					($moved['openregister_schemas'] ?? 0)
-				)
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[AdoptRegistersOfAMissingOrganisation] skipped: ' . $e->getMessage(),
@@ -124,6 +120,60 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * The configured default organisation, or null when there is nothing to adopt into.
+	 *
+	 * Null without an organisations table, without a configured default, or when
+	 * the default names no existing organisation.
+	 *
+	 * @return string|null The default organisation's UUID.
+	 */
+	private function adoptingOrganisation(): ?string {
+		if ($this->db->tableExists('openregister_organisations') === false) {
+			return null;
+		}
+
+		$default = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
+		if ($default === '' || $this->organisationExists(uuid: $default) === false) {
+			return null;
+		}
+
+		return $default;
+	}//end adoptingOrganisation()
+
+	/**
+	 * Move the rows of every existing table to the organisation.
+	 *
+	 * @param string $organisation The default organisation's UUID.
+	 *
+	 * @return array<string, int> Rows moved, per table that exists.
+	 */
+	private function adoptAll(string $organisation): array {
+		$moved = [];
+		foreach (self::TABLES as $table) {
+			if ($this->db->tableExists($table) === true) {
+				$moved[$table] = $this->adopt(table: $table, organisation: $organisation);
+			}
+		}
+
+		return $moved;
+	}//end adoptAll()
+
+	/**
+	 * The line the repair reports.
+	 *
+	 * @param array<string, int> $moved Rows moved, per table.
+	 *
+	 * @return string
+	 */
+	private function summary(array $moved): string {
+		return sprintf(
+			'Missing organisation: %d registers and %d schemas moved to the default organisation.',
+			($moved['openregister_registers'] ?? 0),
+			($moved['openregister_schemas'] ?? 0)
+		);
+	}//end summary()
 
 	/**
 	 * Whether an organisation row with this UUID exists.

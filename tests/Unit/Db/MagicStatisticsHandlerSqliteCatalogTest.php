@@ -20,14 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
-use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCatalogQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -51,18 +45,8 @@ class MagicStatisticsHandlerSqliteCatalogTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock($platform));
 		$logger = $this->createMock(LoggerInterface::class);
-		$handler = new MagicStatisticsHandler(
-			sql: new MagicTableSql(db: $db, config: $this->createMock(IConfig::class), logger: $logger),
-			catalog: new SchemaCatalog(
-				registers: $this->createMock(RegisterMapper::class),
-				schemas: $this->createMock(SchemaMapper::class),
-				tables: $this->createMock(MagicMapperInterface::class)
-			),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			schemaTypeConverter: new SchemaTypeConverter()
-		);
 
-		return (string) (new \ReflectionMethod(MagicStatisticsHandler::class, 'magicTablesSql'))->invoke($handler, $schemaId);
+		return (new MagicTableCatalogQuery(sql: new MagicTableSql(db: $db, config: $this->createMock(IConfig::class), logger: $logger)))->listSql(schemaId: $schemaId);
 	}
 
 	public function testSqliteReadsSqliteMasterWithAnEscapeCharacter(): void {

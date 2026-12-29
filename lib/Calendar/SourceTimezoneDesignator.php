@@ -71,17 +71,13 @@ final class SourceTimezoneDesignator {
 	 *
 	 * @return string|null One of `'utc'|'offset'|'named'`, or null without such a suffix
 	 */
-	private function suffixTimezone(string $trimmed): ?string {
+	private function suffixTimezone(string $trimmed): string|null {
 		if (preg_match('/[Zz]$/', $trimmed) === 1) {
 			return 'utc';
 		}
 
 		if (preg_match('/([+-])(\d{2}):?(\d{2})$/', $trimmed, $matches) === 1) {
-			if ((int)$matches[2] === 0 && (int)$matches[3] === 0) {
-				return 'utc';
-			}
-
-			return 'offset';
+			return self::offsetKind(matches: $matches);
 		}
 
 		// Olson-style name appended in brackets (`...[Europe/Amsterdam]`):
@@ -92,6 +88,21 @@ final class SourceTimezoneDesignator {
 
 		return null;
 	}//end suffixTimezone()
+
+	/**
+	 * Whether a numeric offset suffix is UTC (+00:00) or another offset.
+	 *
+	 * @param array<int, string> $matches The offset match: sign, hours, minutes.
+	 *
+	 * @return string `utc` for a zero offset, else `offset`.
+	 */
+	private static function offsetKind(array $matches): string {
+		if ((int)$matches[2] === 0 && (int)$matches[3] === 0) {
+			return 'utc';
+		}
+
+		return 'offset';
+	}//end offsetKind()
 
 	/**
 	 * The timezone class of a zone DateTime itself understands (`... Europe/Amsterdam`, `... CET`):

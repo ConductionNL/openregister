@@ -27,21 +27,22 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
  * Each pre-write event starts unvetoed, and keeps a stop, the errors and the modified data a listener sets.
- *
- * @uses   \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @covers \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @covers \OCA\OpenRegister\Event\ObjectDeletingEvent
- * @covers \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @covers \OCA\OpenRegister\Event\WriteVetoState
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  */
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 class ObjectWriteVetoEventsTest extends TestCase {
 
 	/**
