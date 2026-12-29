@@ -3444,6 +3444,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/HierarchyAnnotationValidatorInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/HierarchyColumnCatalogue[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/HierarchyDescender[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/HierarchyDescent[.]php$'

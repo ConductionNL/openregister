@@ -1738,6 +1738,7 @@ components:
       - ".*/lib/Service/Rbac/HeldRule[.]php"
       - ".*/lib/Service/Rbac/HierarchyAnnotationValidator[.]php"
       - ".*/lib/Service/Rbac/HierarchyAnnotationValidatorInterface[.]php"
+      - ".*/lib/Service/Rbac/HierarchyColumnCatalogue[.]php"
       - ".*/lib/Service/Rbac/HierarchyDescender[.]php"
       - ".*/lib/Service/Rbac/HierarchyDescent[.]php"
       - ".*/lib/Service/Rbac/HierarchyGrantExpander[.]php"

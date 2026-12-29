@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyTableReader::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyColumnCatalogue::class)]
 final class HierarchyTableReaderPrimeTest extends TestCase {
 
 	/**
