@@ -1450,5 +1450,20 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T10:25:07Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:33:51Z rn-4 end ConductionNL/shillinq#4283 template + account-type stamp pushed, blocked on openregister#21480 (PR for #21478); shillinq#4979 slice PR; reviews approved: opencatalogi#4112, #4115, openregister#21476, dossiq#10949, buildiq#2849; portaliq#5819 review post refused by auto mode, unclaimed
 - 2026-12-29T10:33:51Z rn-4 run-end 45m reason:other: review post of portaliq#5819 refused by the safety check (unclaimed), time used stories:ConductionNL/shillinq#4283,ConductionNL/openregister#21478,ConductionNL/shillinq#4222
+2026-12-29T10:34:27Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:56:30Z rn-1 run-end 28m reason:tool-limit: state-branch push (st-push.sh) timed out after 900s, so review claim of openregister#21386 failed; hydra#982 red is runner startup failure (jobs have no steps/logs) stories:none
 2026-12-29T10:41:03Z rn-6 end ConductionNL/portaliq#5827 PR portaliq#5828 up (46 node tests get check: scripts, guard added, site-link story #5829); reviewed planninq#1962, openregister#21484, #21491 (approved)
 - 2026-12-29T10:41:03Z rn-6 run-end 30m reason:tool-limit (review claims and the state-branch lock hung on timeouts; other claims lost to siblings) stories:ConductionNL/portaliq#5827
+2026-12-29T10:49:25Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:10:22Z rn-3 end ConductionNL/openregister#21498,ConductionNL/dossiq#10949 reviewed, both approved
+- 2026-12-29T11:10:22Z rn-3 run-end 30m reason:other: state-branch calls (review-queue post/unclaim/list) hung for minutes, two reviews posted stories:none
+2026-12-29T10:54:55Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:58:26Z rn-1 end ConductionNL/openregister#21386 review progress posted, verdict pending (Hydra Gates and ratchet red at head, fixtures not fully read); claim kept
+2026-12-29T10:59:03Z rn-7 end ConductionNL/dossiq#10919 case type preset via caseType uuid on branch (3e7878e8), waits on nextcloud-vue#3761; closed duplicate nextcloud-vue#3760; reviews: openregister#21489 #21491 #21497 #21496 buildiq#2850 portaliq#5819 learniq#4092 #4094 pipelinq#6472 approved, launchpad#5128 fixed; thematiq#4085 #4086 coverage slices
+- 2026-12-29T10:59:03Z rn-7 run-end 41m reason:other: time used stories:ConductionNL/dossiq#10919,ConductionNL/thematiq#3757
+2026-12-29T11:01:35Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:04:45Z rn-8 end reviews: approved integriq#5833, openregister#21471, openregister#21496, learniq#4094, shillinq#4983, shillinq#4981; opened story integriq#5834 (mapping-engine test bootstrap fatal)
+- 2026-12-29T11:04:45Z rn-8 run-end 42m reason:other: 45-minute budget used reviewing; queue contended, most claims lost to siblings stories:integriq#5834
