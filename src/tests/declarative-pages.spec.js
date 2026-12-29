@@ -1,0 +1,52 @@
+/**
+ * Pages the shared page types already draw are manifest config, not custom
+ * components (story ConductionNL/openregister#21664).
+ *
+ * A converted page keeps its route, so a menu entry or a bookmark still lands
+ * on it; its old component is gone from the registry, so nothing can mount it
+ * by mistake.
+ *
+ * @spec openspec/changes/declarative-pages/specs/openregister-app-manifest/spec.md#requirement-pages-the-shared-page-types-express-are-declared-not-custom
+ * @license EUPL-1.2
+ * @copyright 2026 Conduction B.V.
+ */
+
+import fs from 'fs'
+import path from 'path'
+
+const ROOT = path.resolve(__dirname, '..', '..')
+const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
+const manifest = JSON.parse(read('src', 'manifest.json'))
+const registrySource = read('src', 'registry.js')
+
+const pageById = (id) => manifest.pages.find((p) => p.id === id)
+
+describe('the features and roadmap page', () => {
+	const page = pageById('features-roadmap')
+
+	it('is a roadmap page on the same route', () => {
+		expect(page).toBeDefined()
+		expect(page.type).toBe('roadmap')
+		expect(page.route).toBe('/features-roadmap')
+		expect(page.component).toBeUndefined()
+	})
+
+	it('points the roadmap at OpenRegister\'s own repository', () => {
+		expect(page.config.repo).toBe('ConductionNL/openregister')
+	})
+
+	it('is still reachable from the menu', () => {
+		const flat = []
+		const walk = (items) => (items || []).forEach((item) => {
+			flat.push(item)
+			walk(item.children)
+		})
+		walk(manifest.menu)
+		expect(flat.some((item) => item.route === 'features-roadmap')).toBe(true)
+	})
+
+	it('no longer registers the old wrapper component', () => {
+		expect(registrySource).not.toContain('FeaturesRoadmapIndex')
+		expect(fs.existsSync(path.join(ROOT, 'src', 'views', 'roadmap', 'FeaturesRoadmapIndex.vue'))).toBe(false)
+	})
+})

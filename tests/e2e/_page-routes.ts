@@ -94,7 +94,7 @@ export const ReportsIndex = '/reports'
 /** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */
 export const MyAccount = '/mijn-account'
 
-/** `src/views/roadmap/FeaturesRoadmapIndex.vue` — features roadmap. */
+/** Manifest `roadmap` page (CnFeaturesAndRoadmapPage) — features roadmap. */
 export const FeaturesRoadmapIndex = '/features-roadmap'
 
 /** `src/views/flows/FlowsIndex.vue` — flow list. */

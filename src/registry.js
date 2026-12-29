@@ -100,9 +100,6 @@ export default {
 	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
-	FeaturesRoadmapIndex: page(
-		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
-	),
 	IntegrationsView: page(() => import('./views/integration/IntegrationsView.vue')),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
 	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),

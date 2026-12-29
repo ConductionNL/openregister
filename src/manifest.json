@@ -487,10 +487,11 @@
     {
       "id": "features-roadmap",
       "route": "/features-roadmap",
-      "type": "custom",
+      "type": "roadmap",
       "title": "Features & roadmap",
-      "component": "FeaturesRoadmapIndex",
-      "_note": "OR's own roadmap surface; the built-in roadmap page is not adopted in this shell-swap change."
+      "config": {
+        "repo": "ConductionNL/openregister"
+      }
     },
     {
       "id": "integrationsView",
