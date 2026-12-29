@@ -76,7 +76,7 @@ final class PlanSetSources {
 		$this->inlineRows = new PlanInlineRows(dialect: $dialect);
 		$this->unions     = new PlanUnion(compose: $compose, dialect: $dialect);
 		$this->extends    = new PlanExtend(compose: $compose, dialect: $dialect, unions: $this->unions);
-		$this->expands    = new PlanExpand(compose: $compose, dialect: $dialect, unions: $this->unions);
+		$this->expands    = new PlanExpand(compose: $compose, dialect: $dialect);
 	}//end __construct()
 
 	/**
@@ -103,10 +103,23 @@ final class PlanSetSources {
 			return $this->extends->compile(extend: $node);
 		}
 
+		return $this->expanded(node: $node);
+	}//end compile()
+
+	/**
+	 * The derived table of an Expand, or a refusal for a node that is not composed yet.
+	 *
+	 * @param PlanNode $node The node.
+	 *
+	 * @return CompiledScan|null The derived table, or null when a scan under it cannot be compiled.
+	 *
+	 * @throws InvalidPlan When the node is not composed yet.
+	 */
+	private function expanded(PlanNode $node): ?CompiledScan {
 		if ($this->expands->handles(node: $node) === true) {
 			return $this->expands->compile(expand: $node);
 		}
 
 		throw new InvalidPlan(message: 'The plan composer does not compose a '.substr(strrchr('\\'.$node::class, '\\'), 1).' node yet');
-	}//end compile()
+	}//end expanded()
 }//end class

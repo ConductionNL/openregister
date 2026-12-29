@@ -46,17 +46,23 @@ final class PlanExpand {
 	private const ELEMENTS = 'expansion_elements';
 
 	/**
+	 * Finds the alias of the input's first leaf.
+	 *
+	 * @var PlanUnion
+	 */
+	private readonly PlanUnion $unions;
+
+	/**
 	 * Build the compiler.
 	 *
 	 * @param Closure(PlanNode): ?CompiledScan $compose Composes the input into a full statement.
 	 * @param ScanTable                        $dialect Quotes identifiers for the platform.
-	 * @param PlanUnion                        $unions  Finds the alias of the input's first leaf.
 	 */
 	public function __construct(
 		private readonly Closure $compose,
 		private readonly ScanTable $dialect,
-		private readonly PlanUnion $unions,
 	) {
+		$this->unions = new PlanUnion(compose: $compose, dialect: $dialect);
 	}//end __construct()
 
 	/**

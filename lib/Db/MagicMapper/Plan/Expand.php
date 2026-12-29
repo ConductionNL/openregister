@@ -42,30 +42,39 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
 final class Expand implements PlanNode {
 
 	/**
+	 * The array column of the input's first scan.
+	 *
+	 * @var string
+	 */
+	public readonly string $column;
+
+	/**
+	 * The name of the element column; the position column is `<variable>_index`.
+	 *
+	 * @var string
+	 */
+	public readonly string $variable;
+
+	/**
+	 * Fields of an element read as columns `<variable>_<field>`.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $fields;
+
+	/**
 	 * Wrap a plan.
 	 *
-	 * @param PlanNode     $input    The plan under this node.
-	 * @param string       $column   The array column of the input's first scan.
-	 * @param string       $variable The name of the element column; the position column is `<variable>_index`.
-	 * @param list<string> $fields   Fields of an element to read as columns `<variable>_<field>`.
-	 *
-	 * @throws InvalidPlan When the column, the variable or a field is not a plain identifier.
+	 * @param PlanNode     $input  The plan under this node.
+	 * @param ExpandTarget $target The column, the variable and the fields.
 	 */
 	public function __construct(
 		public readonly PlanNode $input,
-		public readonly string $column,
-		public readonly string $variable,
-		public readonly array $fields = [],
+		ExpandTarget $target,
 	) {
-		foreach ([$column, $variable, ...$fields] as $name) {
-			if (is_string($name) === false) {
-				throw new InvalidPlan('An expand names plain identifiers');
-			}
-
-			if (preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,57}$/', $name) !== 1) {
-				throw new InvalidPlan('An expand names plain identifiers: '.$name);
-			}
-		}
+		$this->column   = $target->column;
+		$this->variable = $target->variable;
+		$this->fields   = $target->fields;
 	}//end __construct()
 
 	/**
