@@ -2585,5 +2585,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T11:43:25Z dd-8 end ConductionNL/openregister#17037 coverage slice RelatedRowNarrowing as PR #21520 into feature/test-coverage
 - 2026-12-29T11:43:25Z dd-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17037
 2026-12-29T11:42:30Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:00:44Z dd-2 end ConductionNL/openregister#21516 approved (AppHost spec tags); #21507 approved (report comparison blocks); #21468 re-review CHANGES (fixed path list still exposes changed.status, two new classes untested, PHPUnit and Hydra Gates red); #17037 slices dropped, both already covered on feature/test-coverage
+- 2026-12-29T12:00:44Z dd-2 run-end 40m reason:other: 45-minute run nearly used after three reviews; coverage candidates were already covered stories:ConductionNL/openregister#21516,ConductionNL/openregister#21507,ConductionNL/openregister#21468,ConductionNL/openregister#17037
 2026-12-29T11:49:16Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:56:25Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:03:16Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
