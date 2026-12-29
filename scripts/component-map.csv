@@ -1896,6 +1896,7 @@ Notifications/Service/Notification/OutboundTransportInterface.php,14,Notificatio
 Notifications/Service/Notification/PreferenceLookup.php,28,Notifications,Notifications,Notifications/Service/Notification/PreferenceLookup.php,0,,Kernel
 Notifications/Service/Notification/RateLimiter.php,182,Notifications,Notifications,Notifications/Service/Notification/RateLimiter.php,0,131,Notifications
 Notifications/Service/Notification/RateLimiterInterface.php,6,Notifications,Notifications,Notifications/Service/Notification/RateLimiterInterface.php,0,,Notifications
+Notifications/Service/Notification/ReadTarget.php,12,Notifications,Notifications,Notifications/Service/Notification/ReadTarget.php,0,,Notifications
 Notifications/Service/Notification/ReadableRecipients.php,46,Notifications,Notifications,Notifications/Service/Notification/ReadableRecipients.php,0,,Notifications
 Notifications/Service/Notification/RecipientAudience.php,10,Notifications,Notifications,Notifications/Service/Notification/RecipientAudience.php,0,,Notifications
 Notifications/Service/Notification/RecipientDelivery.php,15,Notifications,Notifications,Notifications/Service/Notification/RecipientDelivery.php,0,,Notifications

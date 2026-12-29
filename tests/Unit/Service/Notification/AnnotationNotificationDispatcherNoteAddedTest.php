@@ -38,6 +38,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
@@ -68,6 +69,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(AnnotationNotificationDispatcher::class)]
 #[UsesClass(NoteTriggerContext::class)]
 #[UsesClass(ReadableRecipients::class)]
+#[UsesClass(ReadTarget::class)]
 #[UsesClass(NotificationTriggerMatcher::class)]
 #[UsesClass(NotificationRecipientResolver::class)]
 #[UsesClass(NotificationTemplating::class)]
