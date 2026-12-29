@@ -27,16 +27,16 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsRun;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable
- * @uses   \OCA\OpenRegister\Repair\MigrateRegisterFlowsRun
- * @uses   \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\MigrateRegisterFlowsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 class MigrateRegisterFlowsRefreshFailureTest extends TestCase {
 
 	/**

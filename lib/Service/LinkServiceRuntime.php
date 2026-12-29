@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/integration-registry/spec.md
  */
-class LinkServiceRuntime {
+class LinkServiceRuntime implements LinkServiceRuntimeInterface {
 	/**
 	 * Bundle the collaborators.
 	 *
@@ -56,6 +56,7 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function appManager(): IAppManager {
 		return $this->appManager;
 	}//end appManager()
@@ -67,6 +68,7 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function userSession(): IUserSession {
 		return $this->userSession;
 	}//end userSession()
@@ -80,6 +82,7 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function requireUid(): string {
 		return $this->userSession->getUser()?->getUID() ?? throw new Exception('No user logged in', 401);
 	}//end requireUid()
@@ -91,6 +94,7 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function logger(): LoggerInterface {
 		return $this->logger;
 	}//end logger()
