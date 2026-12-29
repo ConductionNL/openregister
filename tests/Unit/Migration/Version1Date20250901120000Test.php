@@ -1,10 +1,5 @@
 <?php
 
-/**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -15,81 +10,87 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20250901120000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Adds the nullable summary column to the objects table, once, and says so.
+ * Version1Date20250901120000 adds the summary column to openregister_objects once, with its fixed type and options, and returns
+ * the schema whatever it finds.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250901120000
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-final class Version1Date20250901120000Test extends TestCase {
+#[CoversClass(Version1Date20250901120000::class)]
+class Version1Date20250901120000Test extends TestCase {
 	use SchemaTableMockTrait;
 
 	/**
-	 * Changes made, in order.
+	 * Columns added, as [name, type, options], in order.
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $added = [];
+
+	/**
+	 * Output lines, in call order.
 	 *
 	 * @var array<int, string>
 	 */
-	private array $changes = [];
-
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
-
-	private function reporter(): IOutput {
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
-		return $output;
-	}
+	private array $messages = [];
 
 	/**
-	 * @param array<int, string> $present Columns the table already has.
+	 * Run the step with or without the table, and with or without the column.
+	 *
+	 * @param bool $tableExists  Whether openregister_objects exists.
+	 * @param bool $columnExists Whether it already has the summary column.
+	 *
+	 * @return void
 	 */
-	private function schema(bool $hasTable, array $present=[]): ISchemaWrapper {
+	private function runStep(bool $tableExists, bool $columnExists): void {
 		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options=[]) {
-			$this->changes[] = 'add ' . $name . ' ' . $type . ' ' . json_encode($options);
-			return $this->createColumnMock();
-		});
+		$table->method('hasColumn')->with('summary')->willReturn($columnExists);
+		$table->method('addColumn')->willReturnCallback(
+			function (string $name, string $type, array $options=[]) {
+				$this->added[] = [$name, $type, $options];
+				return $this->createColumnMock();
+			}
+		);
 
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => $hasTable && $t === 'openregister_objects');
-		if ($hasTable === true) {
-			$schema->method('getTable')->with('openregister_objects')->willReturn($table);
-		} else {
-			$schema->expects($this->never())->method('getTable');
-		}
-		return $schema;
+		$schema->method('hasTable')->with('openregister_objects')->willReturn($tableExists);
+		$schema->method('getTable')->with('openregister_objects')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(
+			function (string $message): void {
+				$this->messages[] = $message;
+			}
+		);
+
+		$this->assertSame($schema, (new Version1Date20250901120000())->changeSchema($output, static fn () => $schema, []));
 	}
 
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
-		return (new Version1Date20250901120000())->changeSchema($this->reporter(), static fn () => $schema, []);
+	public function testAMissingColumnIsAddedWithItsOptions(): void {
+		$this->runStep(true, false);
+
+		$this->assertSame(
+			[['summary', 'text', ['notnull' => false, 'default' => null, 'comment' => 'Summary of the object extracted from configured schema property']]],
+			$this->added
+		);
+		$this->assertSame(['Added summary column to openregister_objects table'], $this->messages);
 	}
 
-	public function testWithoutTheTableNothingChanges(): void {
-		$schema = $this->schema(hasTable: false);
+	public function testAnExistingColumnIsLeftAlone(): void {
+		$this->runStep(true, true);
 
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
+		$this->assertSame([], $this->added);
+		$this->assertSame([], $this->messages);
 	}
 
-	public function testTheColumnIsAddedWhenMissing(): void {
-		$schema = $this->schema(hasTable: true);
+	public function testAMissingTableIsLeftAlone(): void {
+		$this->runStep(false, false);
 
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame(['add summary ' . Types::TEXT . ' {"notnull":false,"default":null,"comment":"Summary of the object extracted from configured schema property"}'], $this->changes);
-		$this->assertSame(['Added summary column to openregister_objects table'], $this->lines);
+		$this->assertSame([], $this->added);
+		$this->assertSame([], $this->messages);
 	}
-
-	public function testAnExistingColumnIsLeft(): void {
-		$schema = $this->schema(hasTable: true, present: ['summary']);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
-	}
-}
+}//end class

@@ -44,6 +44,8 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\Collaboration\Reference\Reference;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,27 +53,26 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ObjectReferenceProvider.
- *
- * @covers \OCA\OpenRegister\Reference\ObjectReferenceProvider
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectReferenceProviderTest extends TestCase {
 
 	/**

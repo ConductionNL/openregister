@@ -83,7 +83,7 @@ class RecipientKindAnswerTest extends TestCase {
 		$declaration = ['channels' => [['type' => 'nc-notification'], ['type' => 'email']]];
 
 		$answer = $this->service(schemas: [$this->schema('zaak', ['assigned' => $declaration])])
-			->answer(userId: 'behandelaar', schemaSlug: 'zaak', notificationKey: 'assigned', scopes: ['register:zaken']);
+			->answer(question: ['user' => 'behandelaar', 'schema' => 'zaak', 'notification' => 'assigned'], scopes: ['register:zaken']);
 
 		$this->assertSame(
 			[
@@ -112,20 +112,25 @@ class RecipientKindAnswerTest extends TestCase {
 		$declaration = ['forcedChannels' => ['channels' => ['email'], 'reason' => 'statutory notice']];
 
 		$answer = $this->service(schemas: [$this->schema('besluit', ['decided' => $declaration])])
-			->answer(userId: 'aanvrager', schemaSlug: 'besluit', notificationKey: 'decided');
+			->answer(question: ['user' => 'aanvrager', 'schema' => 'besluit', 'notification' => 'decided']);
 
 		$this->assertTrue($answer['enabled']);
 		$this->assertSame(['email'], $answer['channels']);
 		$this->assertTrue($answer['forced']);
 		$this->assertSame('statutory notice', $answer['reason']);
 		$this->assertSame(ForcedChannelPolicy::LAYER, $answer['layer']);
+		$this->assertSame(['aanvrager', 'besluit', 'decided'], [$answer['user'], $answer['schema'], $answer['notification']]);
+		$this->assertSame(
+			['user', 'schema', 'notification', 'enabled', 'channels', 'layer', 'forced', 'reason', 'internalOnly', 'refusal', 'layers'],
+			array_keys($answer)
+		);
 	}//end testAForcedChannelIsReportedForcedWithItsReasonForARecipientWhoSwitchedItOff()
 
 	public function testAnInternalKindKeepsOnlyChannelsThatStayInside(): void {
 		$this->merged(['enabled' => true, 'channels' => ['nc-notification', 'email'], 'source' => 'schema-default', 'scope' => 'global', 'layers' => []]);
 
 		$answer = $this->service(schemas: [$this->schema('notitie', ['added' => ['internalOnly' => true]])])
-			->answer(userId: 'collega', schemaSlug: 'notitie', notificationKey: 'added');
+			->answer(question: ['user' => 'collega', 'schema' => 'notitie', 'notification' => 'added']);
 
 		$this->assertTrue($answer['internalOnly']);
 		$this->assertSame(['nc-notification'], $answer['channels']);
@@ -140,7 +145,7 @@ class RecipientKindAnswerTest extends TestCase {
 			$this->schema('zaak', ['assigned' => ['channels' => [['type' => 'email']]]]),
 		];
 
-		$this->service(schemas: $schemas)->answer(userId: 'u', schemaSlug: 'zaak', notificationKey: 'assigned');
+		$this->service(schemas: $schemas)->answer(question: ['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned']);
 
 		$this->assertSame(['channels' => [['type' => 'email']]], $this->asked[0]->schemaDefault);
 	}//end testTheFirstSchemaWithTheSlugThatDeclaresTheKindIsRead()
@@ -150,9 +155,9 @@ class RecipientKindAnswerTest extends TestCase {
 
 		$service = $this->service(schemas: [$this->schema('zaak', ['assigned' => 'not a declaration'])]);
 
-		$this->assertNull($service->answer(userId: 'u', schemaSlug: 'zaak', notificationKey: 'assigned'));
-		$this->assertNull($service->answer(userId: 'u', schemaSlug: 'zaak', notificationKey: 'closed'));
-		$this->assertNull($service->answer(userId: 'u', schemaSlug: 'besluit', notificationKey: 'assigned'));
+		$this->assertNull($service->answer(question: ['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned']));
+		$this->assertNull($service->answer(question: ['user' => 'u', 'schema' => 'zaak', 'notification' => 'closed']));
+		$this->assertNull($service->answer(question: ['user' => 'u', 'schema' => 'besluit', 'notification' => 'assigned']));
 	}//end testAnUndeclaredKindHasNoAnswerAndNothingIsResolved()
 
 	public function testASchemaReadThatFailsIsLoggedAndHasNoAnswer(): void {
@@ -163,7 +168,7 @@ class RecipientKindAnswerTest extends TestCase {
 
 		$service = new RecipientKindAnswer(schemaMapper: $mapper, preferences: $this->preferences, policy: new ForcedChannelPolicy(), logger: $logger);
 
-		$this->assertNull($service->answer(userId: 'u', schemaSlug: 'zaak', notificationKey: 'assigned'));
+		$this->assertNull($service->answer(question: ['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned']));
 	}//end testASchemaReadThatFailsIsLoggedAndHasNoAnswer()
 
 	/**

@@ -43,10 +43,12 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepHistory
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
  * @uses \OCA\OpenRegister\Service\Flow\FlowHop
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWalkLimit
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
@@ -170,14 +172,14 @@ class ObjectActionSecretsTest extends TestCase {
 
 		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '2026', 'digit' => '1']);
 		try {
-			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'persistResult');
+			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'kit');
 			$result = [
 				'status' => \OCA\OpenRegister\Db\FlowRun::STATUS_SUSPENDED,
 				'log' => [],
 				'items' => [],
 				'context' => [ObjectActionSecrets::CONTEXT_KEY => $ref, \OCA\OpenRegister\Service\Flow\FlowStateHandle::CONTEXT_KEY => $handle],
 			];
-			$method->invoke($service, $run, $result);
+			$method->invoke($service)->records()->resultWriter()->persist(run: $run, result: $result);
 		} finally {
 			(new ObjectActionSecrets())->release(ref: $ref);
 		}
@@ -218,8 +220,8 @@ class ObjectActionSecretsTest extends TestCase {
 					),
 				],
 			];
-			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'persistResult');
-			$stored = $method->invoke($service, $run, $result);
+			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'kit');
+			$stored = $method->invoke($service)->records()->resultWriter()->persist(run: $run, result: $result);
 		} finally {
 			(new ObjectActionSecrets())->release(ref: $ref);
 		}

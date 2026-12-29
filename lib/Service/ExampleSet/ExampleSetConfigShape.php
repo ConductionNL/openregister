@@ -326,10 +326,21 @@ class ExampleSetConfigShape {
 	 * @return bool
 	 */
 	private function hasPreference(array $entry): bool {
-		return ($this->forEveryone(entry: $entry) === true || (is_string($entry['user'] ?? null) === true && $entry['user'] !== ''))
-			&& is_string($entry['key'] ?? null) === true && $entry['key'] !== ''
+		return ($this->forEveryone(entry: $entry) === true || $this->isNonEmptyString(value: ($entry['user'] ?? null)) === true)
+			&& $this->isNonEmptyString(value: ($entry['key'] ?? null)) === true
 			&& is_scalar($entry['value'] ?? null) === true;
 	}//end hasPreference()
+
+	/**
+	 * Whether a value is a string with something in it.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * Whether an entry is for the fragment's own app: it names none, or names that app.

@@ -28,12 +28,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\UuidFormat;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Formats\UuidFormat
  */
+#[CoversClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 class UuidFormatPatternsGoldenTest extends TestCase {
 
 	private const UUID = '550e8400-e29b-41d4-a716-446655440000';

@@ -34,6 +34,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Unit tests for RenderObject
@@ -194,7 +196,7 @@ class RenderObjectTest extends TestCase {
 	 * @return void
 	 */
 	private function expectNoInverseBatchLoad(): void {
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$this->logger->method('debug')->willReturnCallback(
 			function (string $message): void {
 				$this->assertStringNotContainsString('INVERSE_PRELOAD', $message);
@@ -4407,7 +4409,7 @@ class RenderObjectTest extends TestCase {
 		// Missing $ref and inversedBy.
 		$propConfig = ['type' => 'array', 'items' => ['type' => 'object']];
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4424,7 +4426,7 @@ class RenderObjectTest extends TestCase {
 			'items' => ['type' => 'object', 'inversedBy' => 'parent', '$ref' => ''],
 		];
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4444,7 +4446,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4935,7 +4937,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('findAll')
 			->willReturn([]);
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -6810,13 +6812,14 @@ class RenderObjectTest extends TestCase {
 			}
 		);
 		$extraCalls = [];
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
 			function (...$args) use (&$crossTableCalls, &$extraCalls, $extra, $rows): array {
 				if ($crossTableCalls === 0) {
 					throw new Exception('batch preload down');
 				}
 
-				$extraCalls[] = $args;
+				[$ref, $lookup] = $args;
+				$extraCalls[]   = [$lookup->uuids, $ref->schema, $ref->register, $lookup->fieldName, $lookup->additionalFieldNames];
 				return [$extra, $rows[0]];
 			}
 		);
