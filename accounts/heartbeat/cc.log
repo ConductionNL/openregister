@@ -1387,3 +1387,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T15:52:04Z cc-1 progress: accepted openregister#16854; reviewed humaniq#1957 (FIXED), opencatalogi#4065 (APPROVE)
 2026-12-29T15:51:08Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:07:33Z cc-2 end ConductionNL/planninq#1978 wiki route merged into one page on branch, Boards part next
+- 2026-12-29T16:07:33Z cc-2 run-end 41m reason:story-in-progress (review queue was claimed by siblings; larpinq#1667 approved) stories:ConductionNL/planninq#1978
