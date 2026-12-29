@@ -194,8 +194,7 @@ final class CmmnPlanWriter {
 		}
 
 		$ref     = self::reference(item: $item);
-		$control = self::element(name: 'itemControl', parent: $node);
-		$control->setAttribute('id', 'control-' . $ref);
+		$control = self::itemControl(node: $node, ref: $ref);
 		if ($repeats === true) {
 			self::element(name: 'repetitionRule', parent: $control)->setAttribute('id', 'repeat-' . $ref);
 		}
@@ -204,6 +203,21 @@ final class CmmnPlanWriter {
 			self::element(name: 'requiredRule', parent: $control)->setAttribute('id', 'required-' . $ref);
 		}
 	}//end writeItemControl()
+
+	/**
+	 * Add an item's control element, with an id after the item's reference.
+	 *
+	 * @param DOMElement $node The plan item.
+	 * @param string     $ref  The item's reference.
+	 *
+	 * @return DOMElement The control element.
+	 */
+	private static function itemControl(DOMElement $node, string $ref): DOMElement {
+		$control = self::element(name: 'itemControl', parent: $node);
+		$control->setAttribute('id', 'control-' . $ref);
+
+		return $control;
+	}//end itemControl()
 
 	/**
 	 * Whether the item has a non-empty repetition.

@@ -62,27 +62,86 @@ class TokenGrantCeiling {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
-	public function refusal(?IUser $issuer, array $grant): ?array {
-		$slugs = array_values(array_filter((array)($grant['schemas'] ?? []), 'is_string'));
-		$verbs = array_values(array_unique(array_filter((array)($grant['verbs'] ?? []), 'is_string')));
-		if ($slugs === [] || $verbs === []) {
+	public function refusal(IUser|null $issuer, array $grant): array|null {
+		if ($this->stringList(grant: $grant, key: 'schemas') === [] || $this->verbsOf(grant: $grant) === []) {
 			return null;
 		}
 
 		try {
-			if ($issuer === null || $this->ceiling === null || $this->schemas === null) {
-				throw new GrantExceedsGranterException(
-					excess: array_map(static fn (string $verb): array => ['register' => null, 'schema' => null, 'action' => $verb], $verbs)
-				);
-			}
-
-			$this->ceiling->assertWithin(granter: $issuer, grants: $this->grantedRights(slugs: $slugs, verbs: $verbs));
+			$this->assertGrantable(issuer: $issuer, grant: $grant);
 		} catch (GrantExceedsGranterException $refusal) {
 			return $refusal->body();
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Check a grant against the issuer's ceiling; with no issuer or no ceiling, every verb is excess.
+	 *
+	 * The schema lookup and the ceiling call run only when both an issuer and a ceiling exist.
+	 *
+	 * @param IUser|null           $issuer The signed-in issuer.
+	 * @param array<string, mixed> $grant  The grant as sent, with schemas and verbs.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When the grant reaches beyond the issuer's rights.
+	 */
+	private function assertGrantable(IUser|null $issuer, array $grant): void {
+		$verbs = $this->verbsOf(grant: $grant);
+		if ($issuer === null || $this->lacksCeiling() === true) {
+			throw $this->unattributedExcess(verbs: $verbs);
+		}
+
+		$rights = $this->grantedRights(slugs: $this->stringList(grant: $grant, key: 'schemas'), verbs: $verbs);
+		$this->ceiling->assertWithin(granter: $issuer, grants: $rights);
+	}//end assertGrantable()
+
+	/**
+	 * The distinct verbs a grant gives.
+	 *
+	 * @param array<string, mixed> $grant The grant.
+	 *
+	 * @return array<int, string> The verbs, each once.
+	 */
+	private function verbsOf(array $grant): array {
+		return array_values(array_unique($this->stringList(grant: $grant, key: 'verbs')));
+	}//end verbsOf()
+
+	/**
+	 * The refusal for a grant with no issuer or no ceiling to check it against: every verb is excess.
+	 *
+	 * @param array<int, string> $verbs The granted verbs.
+	 *
+	 * @return GrantExceedsGranterException The refusal.
+	 */
+	private function unattributedExcess(array $verbs): GrantExceedsGranterException {
+		return new GrantExceedsGranterException(
+			excess: array_map(static fn (string $verb): array => ['register' => null, 'schema' => null, 'action' => $verb], $verbs)
+		);
+	}//end unattributedExcess()
+
+	/**
+	 * The string entries of a grant list.
+	 *
+	 * @param array  $grant The grant.
+	 * @param string $key   The list's key.
+	 *
+	 * @return array<int, string> The strings.
+	 */
+	private function stringList(array $grant, string $key): array {
+		return array_values(array_filter((array)($grant[$key] ?? []), 'is_string'));
+	}//end stringList()
+
+	/**
+	 * Whether there is no ceiling or schema lookup to check a grant against.
+	 *
+	 * @return bool True when either is missing.
+	 */
+	private function lacksCeiling(): bool {
+		return $this->ceiling === null || $this->schemas === null;
+	}//end lacksCeiling()
 
 	/**
 	 * Every verb on every named schema that exists; a schema that does not exist reaches nothing.

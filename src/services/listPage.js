@@ -73,6 +73,26 @@ export async function getListPage(url, failure) {
 }
 
 /**
+ * The fetch options of a JSON request: its method, the JSON content type,
+ * the Nextcloud request token and, when there is one, the body as JSON.
+ *
+ * @param {{method: string, body?: object}} request The method and an optional body.
+ * @return {object} The options for fetch().
+ */
+function jsonFetchOptions(request) {
+	return {
+		method: request.method,
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: OC.requestToken,
+		},
+		...(request.body === undefined
+			? {}
+			: { body: JSON.stringify(request.body) }),
+	}
+}
+
+/**
  * Send a JSON request with the Nextcloud request token and read the answer.
  *
  * @param {string} url The request URL.
@@ -85,16 +105,7 @@ export async function getListPage(url, failure) {
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 export async function requestJson(url, request) {
-	const response = await fetch(url, {
-		method: request.method,
-		headers: {
-			'Content-Type': 'application/json',
-			requesttoken: OC.requestToken,
-		},
-		...(request.body === undefined
-			? {}
-			: { body: JSON.stringify(request.body) }),
-	})
+	const response = await fetch(url, jsonFetchOptions(request))
 	const data = await response.json()
 	if (!response.ok) {
 		throw new Error(data.error || request.failure)

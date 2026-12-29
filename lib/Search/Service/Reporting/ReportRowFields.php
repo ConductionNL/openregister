@@ -77,13 +77,7 @@ final class ReportRowFields {
 	public static function searchParams(array $filter): array {
 		$params = [];
 		foreach ($filter as $key => $value) {
-			if (is_array($value) === true && array_key_exists('eq', $value) === true) {
-				if (count($value) > 1) {
-					throw new InvalidArgumentException('The filter on '.$key.' has an exact value and a range');
-				}
-
-				$value = $value['eq'];
-			}
+			$value = self::exactValue(key: (string)$key, value: $value);
 
 			$column = self::metadataColumn(name: (string)$key);
 			if ($column === null) {
@@ -96,6 +90,28 @@ final class ReportRowFields {
 
 		return $params;
 	}//end searchParams()
+
+	/**
+	 * A filter value with its `eq` operator unwrapped; any other value as given.
+	 *
+	 * @param string $key   The filtered field.
+	 * @param mixed  $value The filter value.
+	 *
+	 * @return mixed The exact value, or the value as given.
+	 *
+	 * @throws InvalidArgumentException When `eq` is combined with a range.
+	 */
+	private static function exactValue(string $key, mixed $value): mixed {
+		if (is_array($value) === false || array_key_exists('eq', $value) === false) {
+			return $value;
+		}
+
+		if (count($value) > 1) {
+			throw new InvalidArgumentException('The filter on '.$key.' has an exact value and a range');
+		}
+
+		return $value['eq'];
+	}//end exactValue()
 
 	/**
 	 * The `@self` column a name addresses, or null for a property.

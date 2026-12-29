@@ -1,0 +1,14 @@
+[
+    "operation",
+    "key",
+    "as",
+    "default",
+    "value",
+    "from",
+    "record",
+    "slots",
+    "capacity",
+    "leaseSeconds",
+    "holder",
+    "slot"
+]

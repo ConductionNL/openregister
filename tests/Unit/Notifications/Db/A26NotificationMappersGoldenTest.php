@@ -269,7 +269,7 @@ class A26NotificationMappersGoldenTest extends TestCase {
 			'entry findByComment found'      => [$entries, 'findByComment', [12], [[self::ROW]], false],
 			'entry findByComment missing'    => [$entries, 'findByComment', [12], [[]], false],
 			'entry findForObject'            => [$entries, 'findForObject', ['o-1'], [[self::ROW]], false],
-			'entry findForObject public'     => [$entries, 'findForObject', ['o-1', 'public', 5, 10], [[]], false],
+			'entry findForObject public'     => [$entries, 'findForObject', ['o-1', new ListQuery(limit: 5, offset: 10, filters: ['visibility' => 'public'])], [[]], false],
 			'entry search'                   => [$entries, 'searchEntries', [new TimelineSearch('50%_off', new TimelineEntryScope())], [[self::ROW]], false],
 			'entry search narrowed'          => [$entries, 'searchEntries', [new TimelineSearch('x', new TimelineEntryScope(['o-1', 'o-2'], 'call', 900), 'public')], [[]], false],
 			'entry search no objects'        => [$entries, 'searchEntries', [new TimelineSearch('x', new TimelineEntryScope([]))], [], false],

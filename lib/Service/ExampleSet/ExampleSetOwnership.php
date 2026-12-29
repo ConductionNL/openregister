@@ -1,11 +1,9 @@
 <?php
 
 /**
- * OpenRegister Example Set Ownership
+ * OpenRegister ExampleSetOwnership
  *
- * Ownership of stored objects for the example-set loader.
- *
- * Reads an object's owner and hands an object to an account through OpenRegister's audited ownership change.
+ * The owner of a stored object, read and handed over, for the example-set loader.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -21,36 +19,37 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use Closure;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
- * Ownership of stored objects for the example-set loader.
+ * Reads the owner of a stored object and hands an object to an account through OpenRegister's audited ownership change.
  *
- * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
+ * Split out of ExampleSetStore (phpmd CouplingBetweenObjects).
+ *
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
  */
-class ExampleSetOwnership {
+final class ExampleSetOwnership {
 	/**
 	 * Constructor.
 	 *
-	 * @param \Closure          $service   Hands out the object service, or null when it cannot be built.
-	 * @param ContainerInterface $container Hands out ObjectOwnershipService.
-	 *
-	 * @return void
+	 * @param Closure            $objectService Hands out OpenRegister's object operations, or null when they cannot be built.
+	 * @param ContainerInterface $container     Hands out ObjectGrantsInterface.
 	 */
 	public function __construct(
-		private readonly \Closure $service,
+		private readonly Closure $objectService,
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
@@ -66,7 +65,7 @@ class ExampleSetOwnership {
 	 */
 	public function ownerOf(ObjectRef $ref): ?string {
 		try {
-			return ($this->service)()
+			return ($this->objectService)()
 				?->find(id: $ref->id, options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema), _rbac: false, _multitenancy: false)
 				?->getOwner();
 		} catch (Throwable) {
@@ -85,7 +84,7 @@ class ExampleSetOwnership {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function assignOwner(string $id, string $owner): string {
-		$service = ($this->service)();
+		$service = ($this->objectService)();
 		if ($service === null) {
 			return 'OpenRegister\'s object service is not available';
 		}
@@ -93,7 +92,7 @@ class ExampleSetOwnership {
 		$reassignment = new OwnershipReassignment(newOwner: $owner, cascade: false);
 		try {
 			$outcome = $service->runAsSystem(
-				fn () => $this->container->get(ObjectOwnershipService::class)->reassign(identifiers: [$id], reassignment: $reassignment)
+				fn () => $this->container->get(ObjectGrantsInterface::class)->reassign(identifiers: [$id], reassignment: $reassignment)
 			);
 		} catch (Throwable $e) {
 			return $e->getMessage();

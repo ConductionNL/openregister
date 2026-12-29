@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -85,7 +86,7 @@ class CheckFlowTimerInvariantsInspectTest extends TestCase {
 			}
 		);
 
-		return (new CheckFlowTimerInvariants(timers: $timers, tasks: $tasks, logger: new NullLogger()))->measure();
+		return (new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $timers, tasks: $tasks), logger: new NullLogger()))->measure();
 	}
 
 	private function timer(int $id, string $state, string $subjectType, string $subject): FlowTimer {

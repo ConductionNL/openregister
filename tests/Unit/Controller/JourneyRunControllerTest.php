@@ -14,6 +14,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\JourneyRunController;
+use OCA\OpenRegister\Controller\Support\JourneyRunGuard;
+use OCA\OpenRegister\Controller\Support\JourneyRunServices;
+use OCA\OpenRegister\Controller\Support\JourneyRunSubject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormSubmission;
@@ -61,6 +64,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRunStore
  * @uses \OCA\OpenRegister\Service\Form\JourneyRunLookup
  * @uses \OCA\OpenRegister\Service\Form\JourneyStepInput
  */
@@ -174,12 +178,17 @@ class JourneyRunControllerTest extends TestCase {
 		);
 
 		$this->controller = new JourneyRunController(
-			appName: 'openregister',
 			request: $request,
-			runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
-			userSession: $session,
-			throttler: $this->throttler,
-			logger: $this->createMock(LoggerInterface::class)
+			services: new JourneyRunServices(
+				run: new JourneyRunSubject(
+					runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
+					userSession: $session
+				),
+				guard: new JourneyRunGuard(
+					throttler: $this->throttler,
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end setUp()
 
@@ -465,12 +474,17 @@ class JourneyRunControllerTest extends TestCase {
 		$l10n    = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new JourneyRunController(
-			appName: 'openregister',
 			request: $request,
-			runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
-			userSession: $this->createMock(IUserSession::class),
-			throttler: $throttler,
-			logger: $logger
+			services: new JourneyRunServices(
+				run: new JourneyRunSubject(
+					runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
+					userSession: $this->createMock(IUserSession::class)
+				),
+				guard: new JourneyRunGuard(
+					throttler: $throttler,
+					logger: $logger
+				)
+			)
 		);
 
 		$this->assertSame(404, $controller->start(journeyId: 'nope')->getStatus());

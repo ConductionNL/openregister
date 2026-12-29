@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
@@ -87,9 +88,11 @@ class CodeStepRun {
 			source: (string)($config['source'] ?? ''),
 			mode: (string)($config['mode'] ?? 'perItem'),
 			items: $inputs,
-			timeoutMs: (int)($config['timeoutMs'] ?? CodeNode::DEFAULT_TIMEOUT_MS),
-			memoryMb: (int)($config['memoryMb'] ?? CodeNode::DEFAULT_MEMORY_MB),
-			egress: $this->egress
+			limits: new CodeRunLimits(
+				timeoutMs: (int)($config['timeoutMs'] ?? CodeNode::DEFAULT_TIMEOUT_MS),
+				memoryMb: (int)($config['memoryMb'] ?? CodeNode::DEFAULT_MEMORY_MB),
+				egress: $this->egress
+			)
 		);
 	}//end runOf()
 

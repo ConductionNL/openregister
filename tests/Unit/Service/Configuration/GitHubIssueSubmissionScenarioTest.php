@@ -21,6 +21,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -91,13 +93,15 @@ class GitHubIssueSubmissionScenarioTest extends TestCase {
 			}
 		);
 
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $appConfig,
-			config: $config,
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $logger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $appConfig,
+				config: $config,
+				logger: $logger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $attribution,
-			logger: $logger
+			attributionFormatter: $attribution
 		);
 
 		return $handler->createIssue(

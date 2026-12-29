@@ -36,7 +36,7 @@ use Throwable;
 final class ObjectDateEventsSourceTest extends TestCase {
 
 	public function testTheProcessesWiringBindsThePortToTheFeedGenerator(): void {
-		$this->assertSame(ObjectCalendarFeedService::class, FlowWiring::BINDINGS[ObjectDateEventsSourceInterface::class]);
+		$this->assertSame(ObjectCalendarFeedService::class, FlowWiring::bindings()[ObjectDateEventsSourceInterface::class]);
 		$this->assertTrue(is_subclass_of(ObjectCalendarFeedService::class, ObjectDateEventsSourceInterface::class));
 	}
 

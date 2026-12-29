@@ -145,9 +145,7 @@ class ReportSectionQuery {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-
-		return $this->objects->statusHistory(source: $source, call: ['section' => $section, 'filter' => $filter]);
+		return $this->objects->statusHistory(span: new ReportSectionSpan(source: $source, period: $period), section: $section);
 	}//end statusHistoryGroups()
 
 	/**

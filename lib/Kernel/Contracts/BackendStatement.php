@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use JsonSerializable;
  * @category ValueObject
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
 final class BackendStatement implements JsonSerializable {
 
@@ -108,7 +108,7 @@ final class BackendStatement implements JsonSerializable {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	public static function isProductDeclared(string $backend, string $openAnonymiserSource): bool {
 		if ($backend === AnonymisationMethodsInterface::METHOD_REGEX) {
@@ -127,7 +127,7 @@ final class BackendStatement implements JsonSerializable {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	public static function forBackend(string $backend, string $openAnonymiserSource, mixed $stored): self {
 		if (self::isProductDeclared(backend: $backend, openAnonymiserSource: $openAnonymiserSource) === true) {
@@ -144,7 +144,7 @@ final class BackendStatement implements JsonSerializable {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	public static function stated(mixed $stored): self {
 		$trainingUse = self::UNKNOWN;
@@ -162,7 +162,7 @@ final class BackendStatement implements JsonSerializable {
 	 *
 	 * @return array{trainingUse: string, retention: string}
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	public function toStored(): array {
 		return ['trainingUse' => $this->trainingUse, 'retention' => $this->retention];
@@ -173,7 +173,7 @@ final class BackendStatement implements JsonSerializable {
 	 *
 	 * @return array{trainingUse: string, retention: string, declaredBy: string}
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

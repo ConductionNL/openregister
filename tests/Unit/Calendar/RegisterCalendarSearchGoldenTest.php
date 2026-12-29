@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Calendar\RegisterCalendar
  * @uses \OCA\OpenRegister\Calendar\CalendarDefinition
  * @uses \OCA\OpenRegister\Calendar\CalendarSearchQuery
+ * @uses \OCA\OpenRegister\Calendar\CalendarSearchCriteria
+ * @uses \OCA\OpenRegister\Calendar\CalendarSearchPage
  * @uses \OCA\OpenRegister\Calendar\RegisterCalendarSources
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register

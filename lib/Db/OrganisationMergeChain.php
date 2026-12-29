@@ -58,17 +58,18 @@ class OrganisationMergeChain {
 	 *
 	 * The walk is bounded and cycle-guarded: on a cycle or an unresolvable link this
 	 * returns the LAST UUID it could actually load, never null and never a UUID it did
-	 * not verify.
+	 * not verify. A chain longer than MAX_MERGE_HOPS is a data defect, not a deep
+	 * hierarchy. At the end of the chain, or on a cycle (A merged into B merged into
+	 * A), it stops on the current node rather than looping, so the caller gets a real,
+	 * loadable tenant.
 	 *
 	 * @param string $organisationUuid The (possibly merged-away) organisation UUID
 	 *
 	 * @return string The UUID of the surviving organisation
 	 */
 	public function resolve(string $organisationUuid): string {
-		$seen = [$organisationUuid => true];
 		$current = $organisationUuid;
-
-		// A chain longer than this is a data defect, not a deep hierarchy.
+		$seen    = [$current => true];
 		for ($hop = 0; $hop < self::MAX_MERGE_HOPS; $hop++) {
 			$next = $this->findMergeSuccessor(current: $current);
 			// The end of the chain, a cycle (A merged into B merged into A), or a link to an

@@ -37,12 +37,30 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class DbRegistrar {
 
 	/**
-	 * The interfaces callers outside the component type against, bound to their class.
-	 * The map lives in DbWiring, in this component.
-	 *
-	 * @var array<class-string, class-string>
+	 * The file of interface => the class bound to it.
 	 */
-	public const BINDINGS = DbWiring::BINDINGS;
+	public const MAP_FILE = __DIR__ . '/db-registrar-bindings.json';
+
+	/**
+	 * The decoded pairs, read once per process.
+	 *
+	 * @var array<class-string, class-string>|null
+	 */
+	private static ?array $pairs = null;
+
+	/**
+	 * The interfaces callers outside the component type against, bound to their class.
+	 *
+	 * Read here rather than through BindingMap, which counts to Configuration:
+	 * Core comes before Configuration in the area order and may not use it.
+	 *
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
+	 */
+	public static function bindings(): array {
+		return self::$pairs ??= json_decode((string) file_get_contents(self::MAP_FILE), true, 2, JSON_THROW_ON_ERROR);
+	}//end bindings()
 
 	/**
 	 * Register every binding with the app container.
@@ -54,12 +72,11 @@ final class DbRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		self::bind(context: $context, bindings: self::BINDINGS);
+		self::bind(context: $context, bindings: self::bindings());
 	}//end register()
 
 	/**
-	 * Alias each interface of a map to its class. The other areas' registrars alias their maps
-	 * through the Kernel's DirectServiceAliases instead, so they do not name this class.
+	 * Alias each interface of a map to its class; the area mapper registrars bind through this too.
 	 *
 	 * @param IRegistrationContext              $context  The registration context.
 	 * @param array<class-string, class-string> $bindings Interface => class.
