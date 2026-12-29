@@ -3414,6 +3414,7 @@ Service/Object/DeletionRecording.php,,Service,,,,,Core
 Service/Object/DeletionChecks.php,,Service,,,,,Core
 Service/Object/DeletionDelegates.php,,Service,,,,,Core
 Service/Object/CascadeChildren.php,,Service,,,,,Core
+Service/Object/CascadeLink.php,,Service,,,,,Core
 Service/Object/CascadeScope.php,,Service,,,,,Core
 Service/Object/CascadeShapes.php,,Service,,,,,Core
 Service/Object/DeletedObjectCaches.php,,Service,,,,,Core
@@ -5644,6 +5645,7 @@ Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
 Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
+Service/Configuration/SeedReferenceSite.php,,Service,,,,,Configuration
 Service/Configuration/OwnUnlinkedSchemas.php,,Service,,,,,Configuration
 Service/Configuration/AppImportJobRun.php,,Service,,,,,Configuration
 Service/Configuration/SeedImportLog.php,,Service,,,,,Configuration
