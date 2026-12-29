@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A report template can list the instance's hardening controls
-A report template MAY set `dataSource.type` to `hardeningControls`. Its sections MUST then read the controls in force at the render moment, as the hardening report names them, and MUST ignore the template's period. A `rows` section MUST list one row per control with `id`, `label`, `value`, `enforcer`, `floor`, `meetsFloor` and `unknown`, in the catalogue's order. A `total` section MUST count the controls that pass its filters. Filters MAY name `meetsFloor`, `unknown`, `enforcer` and `id`; a filter on another field, a grouping and any other section type MUST be refused with 400. Only an administrator MAY render such a template.
+A report template MAY set `dataSource.type` to `hardeningControls`. Its sections MUST then read the controls in force at the render moment, as the hardening report names them, and MUST ignore the template's period. A `rows` section MUST list one row per control with the fields of the hardening report's control rows (`id`, `title`, `category`, `source`, `unit`, `value`, `floor`, `comparator`, `state`, `meetsFloor`, and `note` when set), in the catalogue's order. A `total` section MUST count the controls that pass its filters. Filters MAY name `meetsFloor`, `state`, `category`, `source` and `id`; a filter on another field, a grouping and any other section type MUST be refused with 400. Only an administrator MAY render such a template.
 
 #### Scenario: The template gives the same figures
 - GIVEN an instance whose controls the hardening report code reads, with one control below its floor and the password policy app not running
