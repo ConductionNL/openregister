@@ -1351,3 +1351,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T05:34:50Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T05:33:44Z rn-4 run-end 44m reason:other: review queue worked (28 approvals, 1 changes requested), no build story reached; list command timed out so candidates were found by search stories:none
+2026-12-29T05:48:34Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:08:41Z rn-3 run-end 18m reason:other: every review claim and every slice lock (9 files tried in openregister#16961) answered 'held by another worker'; nothing claimable stories:ConductionNL/openregister#16961
