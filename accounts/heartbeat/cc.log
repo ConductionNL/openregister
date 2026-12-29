@@ -1392,3 +1392,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T16:07:33Z cc-2 end ConductionNL/planninq#1978 wiki route merged into one page on branch, Boards part next
 - 2026-12-29T16:07:33Z cc-2 run-end 41m reason:story-in-progress (review queue was claimed by siblings; larpinq#1667 approved) stories:ConductionNL/planninq#1978
 2026-12-29T16:15:48Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:53:42Z cc-6 end ConductionNL/learniq#3614 five coverage slices (PupilInitials, NextProgrammeYear, ResultLines, PupilGrades, FlowSubject: PRs 4172-4176); reviewed humaniq#2076, #2077, integriq#5877, versioniq#1515, openregister#21693 (approve), filinq#3440 and portaliq#5711 (fixed), openregister#16624 (changes: superseded)
+- 2026-12-29T16:53:42Z cc-6 run-end 40m reason:other: review queue and cleanup slices done, stopped at the 40-minute mark by the harness budget stories:ConductionNL/learniq#3614
