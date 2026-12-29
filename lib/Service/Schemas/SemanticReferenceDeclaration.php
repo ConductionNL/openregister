@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\JsonLd\AbsoluteIri;
  * which reads exactly like the provider app not being installed. So it is
  * refused at save, where the author can still fix it.
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 final class SemanticReferenceDeclaration {
 
@@ -84,7 +84,7 @@ final class SemanticReferenceDeclaration {
 	 *
 	 * @throws SemanticReferenceException When the type is not an absolute IRI or the app hint is not a string.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function assert(array $property, string $path = ''): void {

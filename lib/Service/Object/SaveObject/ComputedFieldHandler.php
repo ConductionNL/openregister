@@ -693,7 +693,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, array<int, string>> Detected cycles.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	public function detectCircularDependencies(Schema $schema): array {
 		$properties = $schema->getProperties();
@@ -714,7 +714,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, true> The computed property names, as keys.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function computedNames(array $properties): array {
 		$computedNames = [];
@@ -735,7 +735,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, array<string>> Computed property => the computed properties it references.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function dependencyGraph(array $properties, array $computedNames): array {
 		$graph = [];
@@ -760,7 +760,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, string> The referenced computed properties, in first-reference order.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function computedEdges(mixed $expression, array $computedNames): array {
 		if (is_string($expression) === false || $expression === '') {
@@ -791,7 +791,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, string> Distinct top-level identifiers.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-static-identifier-extraction-from-twig-expression-source
 	 */
 	private function extractTwigVariables(string $expression): array {
 		$body = $this->twigCodeBodies(expression: $expression);
@@ -817,7 +817,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, true> The identifiers, as keys, in first-seen order.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-static-identifier-extraction-from-twig-expression-source
 	 */
 	private function twigIdentifiers(string $body): array {
 		$identifiers = [];
