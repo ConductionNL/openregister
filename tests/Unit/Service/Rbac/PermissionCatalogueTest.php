@@ -64,7 +64,7 @@ class PermissionCatalogueTest extends TestCase {
 		$catalogue = $this->catalogueWith();
 
 		$this->assertSame(
-			['read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign', 'readFiles', 'addFiles', 'deleteFiles', 'readGrants'],
+			['read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign', 'readFiles', 'addFiles', 'deleteFiles', 'readGrants', 'noteAs'],
 			$catalogue->verbs()
 		);
 		foreach ($catalogue->all() as $entry) {
@@ -295,7 +295,7 @@ class PermissionCatalogueTest extends TestCase {
 		$catalogue = new PermissionCatalogue($dispatcher);
 
 		$this->assertSame(
-			expected: ['read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign', 'readFiles', 'addFiles', 'deleteFiles', 'readGrants'],
+			expected: ['read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign', 'readFiles', 'addFiles', 'deleteFiles', 'readGrants', 'noteAs'],
 			actual: $catalogue->verbs()
 		);
 		$this->assertArrayHasKey('*', $catalogue->rejectedDeclarations());

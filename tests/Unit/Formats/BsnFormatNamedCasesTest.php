@@ -61,7 +61,7 @@ class BsnFormatNamedCasesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('namedCases')]
-	public function testNamedCase(mixed $input, bool $expected): void {
+	public function testEachNamedCaseValidatesAsTheSpecSays(mixed $input, bool $expected): void {
 		$this->assertSame($expected, (new BsnFormat())->validate($input));
-	}//end testNamedCase()
+	}//end testEachNamedCaseValidatesAsTheSpecSays()
 }//end class

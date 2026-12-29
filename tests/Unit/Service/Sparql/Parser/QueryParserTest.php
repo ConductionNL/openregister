@@ -99,7 +99,38 @@ final class QueryParserTest extends TestCase {
 	}//end testATripleWithoutAPredicateIsNamedAtItsSpot()
 
 	/**
-	 * A generated blank node never shares its name with a blank node the query wrote.
+	 * The short form `CONSTRUCT WHERE` takes triples only; anything else is named at its spot.
+	 *
+	 * @return void
+	 */
+	public function testTheShortConstructFormRefusesMoreThanTriples(): void {
+		$parsed = (new QueryParser())->parse(text: 'CONSTRUCT WHERE { ?s ?p ?o . ?s <http://x> ?y } LIMIT 2');
+		$this->assertCount(expectedCount: 2, haystack: $parsed['template']);
+		$this->assertSame(expected: 'slice(bgp)', actual: self::shape(node: $parsed['algebra']));
+
+		try {
+			(new QueryParser())->parse(text: 'CONSTRUCT WHERE { ?s ?p ?o FILTER(true) }');
+			$this->fail(message: 'The short form accepted a FILTER.');
+		} catch (SparqlSyntaxException $e) {
+			$this->assertSame(expected: [1, 28], actual: [$e->sparqlLine, $e->sparqlColumn]);
+		}
+	}//end testTheShortConstructFormRefusesMoreThanTriples()
+
+	/**
+	 * Only COUNT takes `*`.
+	 *
+	 * @return void
+	 */
+	public function testOnlyCountTakesAStar(): void {
+		$parsed = (new QueryParser())->parse(text: 'SELECT (COUNT(*) AS ?n) { ?s ?p ?o }');
+		$this->assertSame(expected: [], actual: $parsed['algebra']['pattern']['expr']['args']);
+
+		$this->expectException(exception: SparqlSyntaxException::class);
+		(new QueryParser())->parse(text: 'SELECT (SUM(*) AS ?n) { ?s ?p ?o }');
+	}//end testOnlyCountTakesAStar()
+
+	/**
+	 * A generated blank node never takes the name of a written one.
 	 *
 	 * @return void
 	 */
@@ -137,6 +168,29 @@ final class QueryParserTest extends TestCase {
 	}//end testSolutionModifiersNestInSpecOrder()
 
 	/**
+	 * A trailing VALUES joins into the pattern below the modifiers, also inside a subquery,
+	 * and an aggregate used only in ORDER BY groups the query.
+	 *
+	 * @return void
+	 */
+	public function testATrailingValuesJoinsBeforeTheSolutionModifiers(): void {
+		$parser = new QueryParser();
+
+		$this->assertSame(
+			expected: 'slice(project(join(bgp,values)))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT ?s { ?s ?p ?o } LIMIT 1 VALUES ?s { <http://a> }')['algebra'])
+		);
+		$this->assertSame(
+			expected: 'project(project(join(bgp,values)))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT * { { SELECT ?s { ?s ?p ?o } VALUES ?s { <http://a> } } }')['algebra'])
+		);
+		$this->assertSame(
+			expected: 'project(orderby(group(bgp)))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT ?s { ?s ?p ?o } ORDER BY COUNT(?o)')['algebra'])
+		);
+	}//end testATrailingValuesJoinsBeforeTheSolutionModifiers()
+
+	/**
 	 * ASK, CONSTRUCT (both forms), DESCRIBE and a subquery parse.
 	 *
 	 * @return void
@@ -165,6 +219,20 @@ final class QueryParserTest extends TestCase {
 
 		(new QueryParser())->parse(text: 'SELECT ?s WHERE { ?s ex:p ?o }');
 	}//end testAnUndeclaredPrefixIsRefused()
+
+	/**
+	 * An anonymous blank node never takes the label of a `_:` blank node in the same query.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousBlankNodeStaysApartFromALabelledOne(): void {
+		$query   = (new QueryParser())->parse(text: 'SELECT * WHERE { _:b1 <http://x/p> 1 . [ <http://x/q> 2 ] <http://x/r> 3 }');
+		$triples = $query['algebra']['pattern']['triples'];
+
+		$this->assertSame(expected: 'b1', actual: $triples[0][0]['value']);
+		$this->assertSame(expected: $triples[1][0], actual: $triples[2][0], message: 'the anonymous node is one node across its triples');
+		$this->assertNotSame(expected: $triples[0][0], actual: $triples[1][0], message: 'the anonymous node is not the labelled _:b1');
+	}//end testAnAnonymousBlankNodeStaysApartFromALabelledOne()
 
 	/**
 	 * The algebra as nested operator names, children in order.

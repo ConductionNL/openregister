@@ -65,7 +65,7 @@ final class QueryParser {
 	private array $prefixes = [];
 
 	/**
-	 * Counter for fresh blank nodes.
+	 * Counter for fresh blank nodes, named `anon:<n>`: the colon keeps them apart from any written `_:label`.
 	 *
 	 * @var int
 	 */
@@ -96,10 +96,6 @@ final class QueryParser {
 		$this->aggregated = false;
 		$this->prologue();
 		$query = $this->queryForm();
-		if ($this->tokens->accept(value: 'VALUES') === true) {
-			$query['algebra'] = ['op' => 'join', 'args' => [$query['algebra'], $this->dataBlock()]];
-		}
-
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: 'end of query');
 		}
@@ -254,22 +250,40 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function dataOrModify(): array {
-		$next        = $this->tokens->peek(ahead: 1)->value;
-		$deleteWhere = ($this->tokens->sees(value: 'DELETE') === true && $next === 'WHERE');
-		$data        = ($this->tokens->sees(value: 'WITH') === false && $next === 'DATA');
-		if ($data === true || $deleteWhere === true) {
-			$keyword = $this->tokens->next()->value;
-			$this->tokens->next();
-			$quads = $this->quadPattern();
-			if ($next === 'WHERE') {
-				return ['op' => 'modify', 'with' => null, 'delete' => $quads, 'insert' => [], 'using' => [], 'pattern' => self::quadAlgebra(quads: $quads)];
-			}
+		$next = $this->tokens->peek(ahead: 1)->value;
+		if ($this->tokens->sees(value: 'DELETE') === true && $next === 'WHERE') {
+			return $this->deleteWhere();
+		}
 
-			return ['op' => strtolower($keyword).'data', 'quads' => $quads];
+		if ($this->tokens->sees(value: 'WITH') === false && $next === 'DATA') {
+			return $this->groundData();
 		}
 
 		return $this->modify();
 	}//end dataOrModify()
+
+	/**
+	 * `DELETE WHERE {..}`: the quads are both the pattern and what is deleted.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function deleteWhere(): array {
+		$this->tokens->next();
+		$this->tokens->next();
+		$quads = $this->quadPattern();
+		return ['op' => 'modify', 'with' => null, 'delete' => $quads, 'insert' => [], 'using' => [], 'pattern' => self::quadAlgebra(quads: $quads)];
+	}//end deleteWhere()
+
+	/**
+	 * `INSERT DATA {..}` or `DELETE DATA {..}`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function groundData(): array {
+		$keyword = $this->tokens->next()->value;
+		$this->tokens->next();
+		return ['op' => strtolower($keyword).'data', 'quads' => $this->quadPattern()];
+	}//end groundData()
 
 	/**
 	 * `(WITH <iri>)? (DELETE {..})? (INSERT {..})? (USING NAMED? <iri>)* WHERE {..}`.
@@ -277,29 +291,39 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function modify(): array {
-		$modify = ['op' => 'modify', 'with' => null, 'delete' => [], 'insert' => []];
+		$modify = ['op' => 'modify', 'with' => null];
 		if ($this->tokens->accept(value: 'WITH') === true) {
 			$modify['with'] = $this->iri()['value'];
 		}
 
-		$clauses = 0;
-		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
-			if ($this->tokens->accept(value: $keyword) === true) {
-				$modify[$key] = $this->quadPattern();
-				$clauses++;
-			}
-		}
-
-		if ($clauses === 0) {
-			// The grammar needs a DELETE or an INSERT clause before USING and WHERE.
-			throw $this->tokens->error(expected: 'DELETE or INSERT');
-		}
-
+		$modify += $this->modifyClauses();
 		$modify['using'] = $this->usingClauses();
 		$this->tokens->expect(value: 'WHERE');
 		$modify['pattern'] = $this->groupGraphPattern();
 		return $modify;
 	}//end modify()
+
+	/**
+	 * The DELETE and INSERT clauses of a Modify; the grammar needs at least one.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function modifyClauses(): array {
+		$clauses = ['delete' => [], 'insert' => []];
+		$found   = false;
+		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
+			if ($this->tokens->accept(value: $keyword) === true) {
+				$clauses[$key] = $this->quadPattern();
+				$found         = true;
+			}
+		}
+
+		if ($found === false) {
+			throw $this->tokens->error(expected: 'DELETE or INSERT');
+		}
+
+		return $clauses;
+	}//end modifyClauses()
 
 	/**
 	 * `USING NAMED? <iri>` clauses.
@@ -455,13 +479,9 @@ final class QueryParser {
 		$modifier   = $this->selectModifier();
 		$projection = $this->projection();
 		$dataset    = $this->dataset();
-		$pattern    = $this->where();
-		$algebra    = $this->solutionModifiers(pattern: $pattern, projection: $projection);
-		if ($modifier !== null) {
-			$algebra = ['op' => $modifier, 'pattern' => $algebra];
-		}
+		$algebra    = $this->solutionModifiers(pattern: $this->where(), select: ['projection' => $projection, 'modifier' => $modifier]);
 
-		return ['form' => 'SELECT', 'dataset' => $dataset, 'algebra' => $this->slice(pattern: $algebra)];
+		return ['form' => 'SELECT', 'dataset' => $dataset, 'algebra' => $algebra];
 	}//end select()
 
 	/**
@@ -490,7 +510,7 @@ final class QueryParser {
 		}
 
 		$items = [];
-		while ($this->tokens->peek()->type === TokenType::VARIABLE || $this->tokens->sees(value: '(') === true) {
+		while ($this->startsProjectionItem() === true) {
 			$items[] = $this->projectionItem();
 		}
 
@@ -500,6 +520,15 @@ final class QueryParser {
 
 		return $items;
 	}//end projection()
+
+	/**
+	 * Whether a projected variable or `(expression AS ?var)` follows.
+	 *
+	 * @return bool
+	 */
+	private function startsProjectionItem(): bool {
+		return $this->tokens->peek()->type === TokenType::VARIABLE || $this->tokens->sees(value: '(') === true;
+	}//end startsProjectionItem()
 
 	/**
 	 * A projected variable or a bound expression.
@@ -525,20 +554,31 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function construct(): array {
-		$template = null;
-		if ($this->tokens->sees(value: '{') === true) {
-			$this->tokens->expect(value: '{');
-			$template = $this->triplesUntil(end: '}');
+		if ($this->tokens->sees(value: '{') === false) {
+			return $this->shortConstruct();
 		}
 
+		$this->tokens->expect(value: '{');
+		$template = $this->triplesUntil(end: '}');
+		$dataset  = $this->dataset();
+
+		return ['form' => 'CONSTRUCT', 'template' => $template, 'dataset' => $dataset, 'algebra' => $this->modifiers(pattern: $this->where())];
+	}//end construct()
+
+	/**
+	 * `CONSTRUCT WHERE { triples }`: the pattern is its own template, so it holds triples only.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function shortConstruct(): array {
 		$dataset = $this->dataset();
-		$pattern = $this->where();
-		if ($template === null) {
-			$template = $pattern['triples'] ?? [];
-		}
+		$this->tokens->expect(value: 'WHERE');
+		$this->tokens->expect(value: '{');
+		$template = $this->triplesUntil(end: '}');
+		$pattern  = ['op' => 'bgp', 'triples' => $template];
 
 		return ['form' => 'CONSTRUCT', 'template' => $template, 'dataset' => $dataset, 'algebra' => $this->modifiers(pattern: $pattern)];
-	}//end construct()
+	}//end shortConstruct()
 
 	/**
 	 * A DESCRIBE query: its resources and an optional WHERE clause.
@@ -593,43 +633,98 @@ final class QueryParser {
 	}//end where()
 
 	/**
-	 * Solution modifiers for a SELECT: group, having, select expressions, order, project.
+	 * The solution modifiers and trailing VALUES after the WHERE clause, applied in the order of
+	 * SPARQL 1.1 section 18.2.4: group and having, the VALUES join, select expressions, order,
+	 * project, DISTINCT or REDUCED, and the slice.
 	 *
-	 * @param array<string,mixed>            $pattern    The WHERE algebra.
-	 * @param list<array<string,mixed>>|null $projection The projection, null for `*`.
+	 * @param array<string,mixed>      $pattern The WHERE algebra.
+	 * @param array<string,mixed>|null $select  For a SELECT its `projection` (null for `*`) and `modifier`; null for the other forms.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function solutionModifiers(array $pattern, ?array $projection): array {
-		$pattern = self::selectExpressions(pattern: $this->groupAndHaving(pattern: $pattern), projection: ($projection ?? []));
-		$order   = $this->orderClause();
-		if ($order !== []) {
-			$pattern = ['op' => 'orderby', 'conditions' => $order, 'pattern' => $pattern];
+	private function solutionModifiers(array $pattern, ?array $select): array {
+		$clauses = $this->clauses();
+		$pattern = $this->grouped(pattern: $pattern, clauses: $clauses);
+		if ($clauses['values'] !== null) {
+			$pattern = ['op' => 'join', 'args' => [$pattern, $clauses['values']]];
 		}
 
-		return ['op' => 'project', 'vars' => self::projectedVariables(projection: $projection), 'pattern' => $pattern];
+		$pattern = self::selectExpressions(pattern: $pattern, projection: ($select['projection'] ?? []));
+		if ($clauses['order'] !== []) {
+			$pattern = ['op' => 'orderby', 'conditions' => $clauses['order'], 'pattern' => $pattern];
+		}
+
+		if ($select !== null) {
+			$pattern = self::projected(pattern: $pattern, select: $select);
+		}
+
+		return self::sliced(pattern: $pattern, slice: $clauses['slice']);
 	}//end solutionModifiers()
+
+	/**
+	 * GROUP BY, HAVING, ORDER BY, LIMIT and OFFSET, and a trailing VALUES block, read before the algebra is built.
+	 *
+	 * Reading ORDER BY first lets an aggregate used only there group the query.
+	 *
+	 * @return array{
+	 *     group: list<array<string,mixed>>|null,
+	 *     having: list<array<string,mixed>>,
+	 *     order: list<array<string,mixed>>,
+	 *     slice: array{limit: int|null, offset: int|null},
+	 *     values: array<string,mixed>|null
+	 * }
+	 */
+	private function clauses(): array {
+		$clauses = [
+			'group'  => $this->groupClause(),
+			'having' => $this->havingClause(),
+			'order'  => $this->orderClause(),
+			'slice'  => $this->sliceClause(),
+			'values' => null,
+		];
+		if ($this->tokens->accept(value: 'VALUES') === true) {
+			$clauses['values'] = $this->dataBlock();
+		}
+
+		return $clauses;
+	}//end clauses()
 
 	/**
 	 * GROUP BY and HAVING around the pattern; an aggregate without GROUP BY groups everything.
 	 *
 	 * @param array<string,mixed> $pattern The WHERE algebra.
+	 * @param array<string,mixed> $clauses The clauses read after it.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function groupAndHaving(array $pattern): array {
-		$group  = $this->groupClause();
-		$having = $this->havingClause();
-		if ($group !== null || $this->aggregated === true) {
-			$pattern = ['op' => 'group', 'by' => ($group ?? []), 'pattern' => $pattern];
+	private function grouped(array $pattern, array $clauses): array {
+		if ($clauses['group'] !== null || $this->aggregated === true) {
+			$pattern = ['op' => 'group', 'by' => ($clauses['group'] ?? []), 'pattern' => $pattern];
 		}
 
-		if ($having !== []) {
-			$pattern = ['op' => 'filter', 'expr' => self::conjunction(expressions: $having), 'pattern' => $pattern];
+		if ($clauses['having'] !== []) {
+			$pattern = ['op' => 'filter', 'expr' => self::conjunction(expressions: $clauses['having']), 'pattern' => $pattern];
 		}
 
 		return $pattern;
-	}//end groupAndHaving()
+	}//end grouped()
+
+	/**
+	 * The projection, then DISTINCT or REDUCED.
+	 *
+	 * @param array<string,mixed> $pattern The pattern so far.
+	 * @param array<string,mixed> $select  The SELECT's `projection` and `modifier`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function projected(array $pattern, array $select): array {
+		$pattern = ['op' => 'project', 'vars' => self::projectedVariables(projection: $select['projection']), 'pattern' => $pattern];
+		if ($select['modifier'] !== null) {
+			$pattern = ['op' => $select['modifier'], 'pattern' => $pattern];
+		}
+
+		return $pattern;
+	}//end projected()
 
 	/**
 	 * An extend per `(expression AS ?var)` of the projection, in order.
@@ -665,16 +760,14 @@ final class QueryParser {
 	}//end projectedVariables()
 
 	/**
-	 * Modifiers for ASK, CONSTRUCT and DESCRIBE: group, having and order, then the slice.
+	 * Modifiers for ASK, CONSTRUCT and DESCRIBE: as for a SELECT, without the projection.
 	 *
 	 * @param array<string,mixed> $pattern The WHERE algebra.
 	 *
 	 * @return array<string,mixed>
 	 */
 	private function modifiers(array $pattern): array {
-		$project = $this->solutionModifiers(pattern: $pattern, projection: null);
-
-		return $this->slice(pattern: $project['pattern']);
+		return $this->solutionModifiers(pattern: $pattern, select: null);
 	}//end modifiers()
 
 	/**
@@ -764,25 +857,35 @@ final class QueryParser {
 	}//end orderCondition()
 
 	/**
-	 * LIMIT and OFFSET, in either order, as a slice around the pattern.
+	 * LIMIT and OFFSET, in either order.
 	 *
-	 * @param array<string,mixed> $pattern The pattern to slice.
-	 *
-	 * @return array<string,mixed>
+	 * @return array{limit: int|null, offset: int|null}
 	 */
-	private function slice(array $pattern): array {
+	private function sliceClause(): array {
 		$slice = ['limit' => null, 'offset' => null];
 		while ($this->tokens->sees(value: 'LIMIT') === true || $this->tokens->sees(value: 'OFFSET') === true) {
 			$key = strtolower($this->tokens->next()->value);
 			$slice[$key] = $this->integer();
 		}
 
+		return $slice;
+	}//end sliceClause()
+
+	/**
+	 * A slice around the pattern, or the pattern itself without LIMIT and OFFSET.
+	 *
+	 * @param array<string,mixed>                     $pattern The pattern to slice.
+	 * @param array{limit: int|null, offset: int|null} $slice   The LIMIT and OFFSET.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function sliced(array $pattern, array $slice): array {
 		if ($slice === ['limit' => null, 'offset' => null]) {
 			return $pattern;
 		}
 
 		return ['op' => 'slice', 'limit' => $slice['limit'], 'offset' => $slice['offset'], 'pattern' => $pattern];
-	}//end slice()
+	}//end sliced()
 
 	/**
 	 * An integer token's value.
@@ -1121,16 +1224,27 @@ final class QueryParser {
 				continue;
 			}
 
-			$first = false;
-			$verb  = $this->verb();
-			do {
-				$object    = $this->node(triples: $triples, role: 'object');
-				$triples[] = [self::plain(term: $subject), $verb, self::plain(term: $object)];
-			} while ($this->tokens->accept(value: ',') === true);
+			$first   = false;
+			$this->objectList(edge: [self::plain(term: $subject), $this->verb()], triples: $triples);
 		} while ($this->tokens->accept(value: ';') === true);
 
 		return $triples;
 	}//end propertyList()
+
+	/**
+	 * `object (, object)*` for one subject and verb, added to the triples.
+	 *
+	 * @param array{0: array<string,mixed>, 1: array<string,mixed>} $edge    The subject and the verb.
+	 * @param list<array<int,array<string,mixed>>>                  $triples The triples so far, extended in place.
+	 *
+	 * @return void
+	 */
+	private function objectList(array $edge, array &$triples): void {
+		do {
+			$object    = $this->node(triples: $triples, role: 'object');
+			$triples[] = [$edge[0], $edge[1], self::plain(term: $object)];
+		} while ($this->tokens->accept(value: ',') === true);
+	}//end objectList()
 
 	/**
 	 * Whether the current token ends a property list (or is an empty `;` step).
@@ -1307,7 +1421,17 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		// A written label cannot contain ':', so a generated node never equals a written `_:b1`.
+		return $this->anonymousNode(triples: $triples);
+	}//end node()
+
+	/**
+	 * A fresh blank node for `[]` or `[ p o ]`, its `[` already taken.
+	 *
+	 * @param list<array<int,array<string,mixed>>> $triples Triples of its property list, extended in place.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function anonymousNode(array &$triples): array {
 		$node = ['type' => 'bnode', 'value' => 'anon:'.(++$this->fresh)];
 		if ($this->tokens->accept(value: ']') === true) {
 			// `[]` is a plain blank node: as a subject it still needs a predicate.
@@ -1319,7 +1443,7 @@ final class QueryParser {
 		$node['anonymous'] = true;
 
 		return $node;
-	}//end node()
+	}//end anonymousNode()
 
 	/**
 	 * A FILTER or HAVING constraint: a bracketted expression or a call.
@@ -1560,7 +1684,7 @@ final class QueryParser {
 		$this->tokens->expect(value: '(');
 		$distinct  = $this->tokens->accept(value: 'DISTINCT');
 		$arguments = [];
-		if ($this->tokens->accept(value: '*') === false) {
+		if ($name !== 'COUNT' || $this->tokens->accept(value: '*') === false) {
 			$arguments[] = $this->expression();
 		}
 
