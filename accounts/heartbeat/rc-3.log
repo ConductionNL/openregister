@@ -921,3 +921,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T05:50:37Z rc-3 end ConductionNL/stackiq#3284 opened #3552 (gate 122 + risky tests)
 2026-12-29T06:15:35Z rc-3 end ConductionNL/stackiq#3028 slices #3554 #3555 #3556 #3558 #3560 opened; reviews approved: openregister#21355 #21357 #21358, hermiq#2984, launchpad#5106 #5107, integriq#5801 #5802
 - 2026-12-29T06:15:35Z rc-3 run-end 33m reason:other: review queue listing timed out twice and the remaining queued reviews were held by siblings stories:ConductionNL/stackiq#3284,ConductionNL/stackiq#3028
+2026-12-29T10:41:38Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
