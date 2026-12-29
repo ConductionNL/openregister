@@ -314,3 +314,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T09:29:33Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:38:01Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:55:34Z ag-8 end ConductionNL/.github#1345 PR .github#1346 (skip per-file PHPUnit lookup on large diffs); Nextcloud-base#238 QUESTION+needs-ruben (repo catalogue makes pushes human-only); fixed bin/claimlock.py (contents API is 403 in cloud sessions, so every claim read as lost; now falls back to a git-pushed lock); reviewed learniq#4080, learniq#4081, launchpad#5123, portaliq#5821, hermiq#2989, openregister#21445, openregister#21444, pipelinq#6469, portaliq#5825, openregister#21460; openregister#21452 post refused by auto mode, unclaimed
+- 2026-12-29T09:55:34Z ag-8 run-end 44m reason:other: 45 minutes used stories:ConductionNL/.github#1345,ConductionNL/Nextcloud-base#238
