@@ -39,6 +39,8 @@ interface ReferencedAuditTrailInterface {
 	 * @return iterable<array<string, mixed>> Each entry with its decoded `changed` payload.
 	 *
 	 * @throws \LengthException While iterating, when the walk is longer than the trail allows one caller; narrow the filters.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function referenced(array $filters): iterable;
 }//end interface

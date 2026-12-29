@@ -68,6 +68,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	 * @return iterable<array<string, mixed>> The entries.
 	 *
 	 * @throws LengthException When the trail is longer than one walk allows.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	#[\Override]
 	public function referenced(array $filters): iterable {
