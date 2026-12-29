@@ -214,10 +214,14 @@ final class GdprEntityQueries {
 		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
 
 		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
+		$counts = [];
+		for ($row = $result->fetch(); $row !== false; $row = $result->fetch()) {
+			$counts[$row[$column]] = (int)$row['count'];
+		}
+
 		$result->closeCursor();
 
-		return array_map('intval', array_column($rows, 'count', $column));
+		return $counts;
 	}//end countEntitiesBy()
 
 	/**
