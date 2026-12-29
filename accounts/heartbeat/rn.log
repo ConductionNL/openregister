@@ -1335,3 +1335,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T05:03:50Z rn-8 run-end 39m reason:other: time used, story continues next run stories:ConductionNL/openregister#17233
 - 2026-12-29T05:09:39Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:13:27Z rn-1 end ConductionNL/humaniq#1748 slice CorrectionRender test (PR 2012); 10 reviews posted (versioniq#1459,#1460, openregister#21321,#21333, decidiq#3526,#3527,#3528 fixed, learniq#4049,#4054, planninq#1935, integriq#5796, keepiq#2902, hermiq#2973); dossiq#10912 review post was refused by auto mode (claim released)
+- 2026-12-29T05:13:27Z rn-1 run-end 41m reason:other: review queue emptied except stacked sparql PRs and dossiq#10912 (post refused by auto mode, unclaimed); stories:ConductionNL/humaniq#1748
+2026-12-29T05:16:05Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
