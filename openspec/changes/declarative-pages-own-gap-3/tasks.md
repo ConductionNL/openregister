@@ -1,7 +1,7 @@
 # Tasks: declarative-pages-own-gap-3
 
 - [x] 1.1 Write this OpenSpec change.
-- [ ] 1.2 nc-vue: `method: "DELETE"` on `api-call` row actions and bulk `api-call` actions on an endpoint-sourced index (the list itself and the restore row action already exist), in ConductionNL/nextcloud-vue, PR into `development`.
+- [x] 1.2 nc-vue for `deleted`: nothing to build. The endpoint source, `api-call` with `method: "DELETE"`, `open-modal` on `CnActionDialog` and handler-valued `bulkActions` already exist.
 - [ ] 1.3 nc-vue: tabbed composition of index widgets and a `processingActivities` source, in ConductionNL/nextcloud-vue, PR into `development`.
 - [ ] 1.4 `deleted`: declare as index over the endpoint source on `/api/deleted` with restore and purge row and bulk actions.
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
