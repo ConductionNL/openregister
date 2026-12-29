@@ -29,6 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use OCA\OpenRegister\Service\TranslationProjectionService;
+use OCA\OpenRegister\Service\TranslationRows;
+use OCA\OpenRegister\Service\TranslationTargets;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -50,10 +52,9 @@ class TranslationProjectionServiceSourceLanguageTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->service = new TranslationProjectionService(
-			$this->createMock(TranslationMapper::class),
+			new TranslationRows($this->createMock(TranslationMapper::class), $this->createMock(IUserSession::class), new NullLogger()),
 			$this->createMock(ObjectReaderInterface::class),
-			$this->createMock(SchemaLookupInterface::class),
-			$this->createMock(IUserSession::class),
+			new TranslationTargets($this->createMock(SchemaLookupInterface::class)),
 			new NullLogger()
 		);
 

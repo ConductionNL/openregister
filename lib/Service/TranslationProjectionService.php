@@ -30,41 +30,38 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCP\IUserSession;
+use OCA\OpenRegister\Service\Object\PropertySourceLanguage;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Projects an object's translatable property values into the translation sidecar.
+ *
+ * Works out which (property, language) slots the object should have and their
+ * source languages; TranslationRows writes and prunes the rows and
+ * TranslationTargets resolves the schema and the register's default language.
+ *
+ * @spec openspec/specs/register-i18n/spec.md
+ */
 class TranslationProjectionService implements TranslationProjectionServiceInterface, SourceLanguagesInterface {
-
-	/**
-	 * The sidecar row writes.
-	 *
-	 * @var TranslationRowWriter
-	 */
-	private readonly TranslationRowWriter $rows;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param TranslationMapperInterface $translationMapper The translation sidecar store.
-	 * @param ObjectReaderInterface      $objectReader      Reads an object's translatable properties.
-	 * @param SchemaLookupInterface $lookup      Resolves the register and the schema (the Core lookup port).
-	 * @param IUserSession          $userSession The user session.
-	 * @param LoggerInterface       $logger      The logger.
+	 * @param TranslationRows       $rows         Writes, prunes and purges the object's sidecar rows.
+	 * @param ObjectReaderInterface $objectReader Reads an object's translatable properties.
+	 * @param TranslationTargets    $targets      Resolves the object's schema and its register's default language.
+	 * @param LoggerInterface       $logger       The logger.
 	 */
 	public function __construct(
-		private readonly TranslationMapperInterface $translationMapper,
+		private readonly TranslationRows $rows,
 		private readonly ObjectReaderInterface $objectReader,
-		private readonly SchemaLookupInterface $lookup,
-		private readonly IUserSession $userSession,
+		private readonly TranslationTargets $targets,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->rows = new TranslationRowWriter(translationMapper: $translationMapper, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -116,7 +113,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function projectObject(ObjectEntity $object, string $uuid): void {
-		$schema = $this->loadSchema(object: $object);
+		$schema = $this->targets->schemaOf(object: $object);
 		if ($schema === null) {
 			return;
 		}
@@ -128,8 +125,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 		if (count($properties) > 0) {
 			$sources = $this->sourceLanguages(object: $object, target: ['schema' => $schema, 'properties' => $properties]);
 			$slots = $this->desiredSlots(data: (array)($object->getObject()), sources: $sources);
-			$translator = $this->userSession->getUser()?->getUID();
-			$keptKeys = $this->rows->upsertSlots(uuid: $uuid, plan: ['slots' => $slots, 'sources' => $sources, 'translator' => $translator]);
+			$keptKeys = $this->rows->upsert(uuid: $uuid, slots: $slots, sources: $sources);
 		}
 
 		$this->rows->deleteRowsNotIn(uuid: $uuid, keptKeys: $keptKeys);
@@ -146,7 +142,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function sourceLanguages(ObjectEntity $object, array $target): array {
-		$defaultLanguage = ($this->registerDefaultLanguage(object: $object) ?? 'nl');
+		$defaultLanguage = $this->targets->defaultLanguageOf(object: $object);
 
 		$sources = [];
 		foreach ($target['properties'] as $property) {
@@ -255,62 +251,8 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 			return;
 		}
 
-		try {
-			$this->translationMapper->deleteByObject($uuid);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[TranslationProjection] purge failed for object %s: %s', $uuid, $e->getMessage())
-			);
-		}
+		$this->rows->purge(uuid: $uuid);
 	}//end purge()
-
-	/**
-	 * Resolve a schema entity from an object's schema reference.
-	 *
-	 * @param ObjectEntity $object The object whose schema reference should be resolved.
-	 *
-	 * @return Schema|null The resolved schema, or null when not resolvable.
-	 */
-	private function loadSchema(ObjectEntity $object): ?Schema {
-		return $this->findQuietly(
-			ref: $object->getSchema(),
-			finder: fn ($ref) => $this->lookup->resolveSchema(schemaRef: $ref)
-		);
-	}//end loadSchema()
-
-	/**
-	 * The default language of the object's register, from its register reference.
-	 *
-	 * @param ObjectEntity $object The object whose register reference should be resolved.
-	 *
-	 * @return string|null The register's default language, or null when the register is not resolvable.
-	 */
-	private function registerDefaultLanguage(ObjectEntity $object): ?string {
-		return $this->findQuietly(
-			ref: $object->getRegister(),
-			finder: fn ($ref) => $this->lookup->resolveRegister(registerRef: (string)$ref)->getDefaultLanguage()
-		);
-	}//end registerDefaultLanguage()
-
-	/**
-	 * Run a finder for a non-empty reference, turning a missing reference or any failure into null.
-	 *
-	 * @param mixed    $ref    The entity reference.
-	 * @param callable $finder Loads the entity for the reference.
-	 *
-	 * @return mixed The entity, or null.
-	 */
-	private function findQuietly(mixed $ref, callable $finder): mixed {
-		if ($ref === null || $ref === '') {
-			return null;
-		}
-
-		try {
-			return $finder($ref);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end findQuietly()
 
 	/**
 	 * Resolve the source language for a single (object, property) tuple.
@@ -330,7 +272,8 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 */
 	#[\Override]
 	public function resolveSourceLanguage(SourceLanguageLookup $lookup): string {
-		return $lookup->sourceLanguage();
+		$rule = new PropertySourceLanguage(schema: $lookup->schema, registerDefault: $lookup->registerDefault);
+		return $rule->forProperty(body: (array)($lookup->object->getObject()), property: $lookup->property);
 	}//end resolveSourceLanguage()
 
 	/**

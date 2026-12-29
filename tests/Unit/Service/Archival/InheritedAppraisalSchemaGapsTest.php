@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -59,7 +60,7 @@ final class InheritedAppraisalSchemaGapsTest extends TestCase {
 	 */
 	public function testAnObjectWithoutASchemaIsNotHeldBack(): void {
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->expects($this->never())->method('findAcrossAllSources');
+		$finder->expects($this->never())->method('findAcross');
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->never())->method('find');
 
@@ -75,7 +76,7 @@ final class InheritedAppraisalSchemaGapsTest extends TestCase {
 	 */
 	public function testAnUnreadableSchemaIsAskedOnceAndHoldsNothingBack(): void {
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->expects($this->never())->method('findAcrossAllSources');
+		$finder->expects($this->never())->method('findAcross');
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->once())->method('find')->willThrowException(new RuntimeException('schema gone'));
 
@@ -94,8 +95,9 @@ final class InheritedAppraisalSchemaGapsTest extends TestCase {
 		$parent = $this->object(uuid: 'parent-1', schema: 'lost', data: ['zaak' => 'grandparent-1']);
 		$reads = [];
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) use ($parent, &$reads): array {
+		$finder->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) use ($parent, &$reads): array {
+				$identifier = $find->identifier;
 				$reads[] = (string) $identifier;
 				return ['object' => $parent];
 			}

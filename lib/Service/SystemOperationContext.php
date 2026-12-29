@@ -171,36 +171,55 @@ final class SystemOperationContext implements SystemOperationContextInterface {
 		// layer no longer consults. So this asserts the scope is live AT THE
 		// MOMENT THE OPERATION RUNS, which is the only moment it matters.
 		$elevated = false;
-
-		$result = $this->run(
-			operation: function () use ($operation, &$elevated) {
-				// Checked on BOTH sides of the operation. Before, because an
-				// elevation that never applied is the ordinary failure. After,
-				// because one that stopped applying part-way is the dangerous
-				// one: the write has already happened, and checking only up
-				// front would call it elevated.
-				$entered = $this->isActive();
-				$value = $operation();
-				$elevated = ($entered === true && $this->isActive() === true);
-
-				return $value;
-			}
-		);
-
+		$result   = $this->run(operation: $this->checkedOperation(operation: $operation, elevated: $elevated));
 		if ($elevated === false) {
-			throw new SystemContextUnavailableException(
-				message: sprintf(
-					'"%s" was declared as a system write, but the system-operation scope was not in effect '
-					.'while it ran. The write has already happened as the acting principal rather than as '
-					.'the system, so whatever it recorded names the wrong actor. This is a defect in the '
-					.'elevation itself, not in the caller.',
-					$what
-				)
-			);
+			throw self::notElevated(what: $what);
 		}
 
 		return $result;
 	}//end assertSystem()
+
+	/**
+	 * The operation wrapped so it records whether the scope was live on both sides of it.
+	 *
+	 * Checked on BOTH sides of the operation. Before, because an elevation that
+	 * never applied is the ordinary failure. After, because one that stopped
+	 * applying part-way is the dangerous one: the write has already happened,
+	 * and checking only up front would call it elevated.
+	 *
+	 * @param callable $operation The trusted operation.
+	 * @param bool     $elevated  Set to whether the scope was live before and after the operation ran.
+	 *
+	 * @return callable The wrapped operation, returning what the operation returns.
+	 */
+	private function checkedOperation(callable $operation, bool &$elevated): callable {
+		return function () use ($operation, &$elevated) {
+			$entered  = $this->isActive();
+			$value    = $operation();
+			$elevated = ($entered === true && $this->isActive() === true);
+
+			return $value;
+		};
+	}//end checkedOperation()
+
+	/**
+	 * The refusal for a declared system write that ran without the system-operation scope.
+	 *
+	 * @param string $what What was being written.
+	 *
+	 * @return SystemContextUnavailableException The refusal, naming the write.
+	 */
+	private static function notElevated(string $what): SystemContextUnavailableException {
+		return new SystemContextUnavailableException(
+			message: sprintf(
+				'"%s" was declared as a system write, but the system-operation scope was not in effect '
+				.'while it ran. The write has already happened as the acting principal rather than as '
+				.'the system, so whatever it recorded names the wrong actor. This is a defect in the '
+				.'elevation itself, not in the caller.',
+				$what
+			)
+		);
+	}//end notElevated()
 
 	/**
 	 * Whether a system-operation scope is currently active.

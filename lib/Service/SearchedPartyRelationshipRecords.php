@@ -72,10 +72,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 		$records = [];
 		foreach ($this->registers->getAllRegisterIdsWithSchema(schemaId: $schemaId) as $registerId) {
 			$found = $objects->searchObjects(
-				query: [
-					'@self' => ['register' => (string)$registerId, 'schema' => (string)$schemaId],
-					$property => $partyUuid,
-				],
+				query: ['@self' => ['register' => (string)$registerId, 'schema' => (string)$schemaId], $property => $partyUuid],
 				_rbac: false,
 				_multitenancy: false
 			);

@@ -54,12 +54,6 @@ class AggregatePathsAskPermissionTest extends TestCase {
 
 
 
-		// GUARDED AT THE BOUNDARY, BY ITS ONLY CALLER. `aggregate()` here has
-		// exactly one call site, `AggregationRunner::run()`, which refuses an
-		// aggregate over a property the caller may not read before reaching it.
-		// A second gate here would be a second answer to one question.
-		'lib/Service/ObjectSource/DbalObjectSourceProvider.php' => 'guarded by its only caller, AggregationRunner',
-
 		// Delegate to a guarded path and compute nothing themselves. The gate
 		// belongs where the values are produced, not at every layer that passes
 		// a request along; repeating it would multiply the places it can drift.
@@ -90,18 +84,20 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		// an occ command, so the unique index can be added. A metadata column,
 		// not a schema property; the count goes to the administrator's log only.
 		'lib/Service/Object/UniqueUuidIndex.php' => 'counts duplicate uuids for the unique-index repair, reads no schema property',
+		// Groups registers by their slug and counts each duplicate's objects to decide
+		// whether it is empty; the count goes to the administrator's console only.
+		'lib/Command/DedupeRegistersCommand.php' => 'groups registers by slug and counts their objects for the duplicate merge, reads no schema property',
 
 		// Validate or persist a CONFIGURATION that names a property. They never
-		// read a value. `ViewService` checks a kanban groupByField exists;
+		// read a value. `ViewPresentationRules` checks a kanban groupByField exists;
 		// `TimeseriesRequestValidator` checks a request's shape.
-		'lib/Search/Service/ViewService.php' => 'validates config naming a property, reads no value',
+		'lib/Search/Service/ViewPresentationRules.php' => 'validates config naming a property, reads no value',
 		'lib/Search/Service/Aggregation/TimeseriesRequestValidator.php' => 'validates request shape, reads no value',
 
 		// The entity and its persistence. They hold property definitions; they
 		// never summarise a value.
 		'lib/Db/Schema.php' => 'entity holding definitions, summarises nothing',
 		'lib/Db/SchemaMapper/FacetConfiguration.php' => 'derives the stored facet block from property definitions, reads no value',
-		'lib/Kernel/Contracts/SchemaInterface.php' => 'the entity\'s interface, declares accessors, summarises nothing',
 		'lib/Service/Schemas/SchemaCacheHandler.php' => 'caches definitions, summarises nothing',
 	];
 

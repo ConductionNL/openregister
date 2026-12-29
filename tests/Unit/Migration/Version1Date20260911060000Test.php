@@ -64,6 +64,7 @@ class Version1Date20260911060000Test extends TestCase {
 		$this->assertSame('retained_at', $added[0]['name']);
 		$this->assertSame(Types::DATETIME, $added[0]['type']);
 		$this->assertFalse($added[0]['options']['notnull']);
+		$this->assertStringStartsWith('When the organisation entered the retained state', $added[0]['options']['comment']);
 		$this->assertArrayNotHasKey('default', $added[0]['options']);
 
 	}//end testTheColumnIsAddedNullableWithNoDefault()

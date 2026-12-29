@@ -53,6 +53,8 @@ use UnexpectedValueException;
  *   node uses for its authored values.
  */
 class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+	use FormFieldsTrait;
+
 	/**
 	 * The step type.
 	 *
@@ -115,18 +117,12 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'for',
-				'label' => $this->l10n->t('Wait for'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A duration like "30 minutes" or "2 days"; a bare number is seconds. Fill this or "Wait until".'),
-			],
-			[
-				'key' => 'until',
-				'label' => $this->l10n->t('Wait until'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A moment like "2027-01-31 09:00" or "next monday 09:00". When both are set, this one wins.'),
-			],
+			$this->field(field: new NodeFormField(key: 'for', label: $this->l10n->t('Wait for'), type: 'text', help: $this->l10n->t(
+				'A duration like "30 minutes" or "2 days"; a bare number is seconds. Fill this or "Wait until".'
+			))),
+			$this->field(field: new NodeFormField(key: 'until', label: $this->l10n->t('Wait until'), type: 'text', help: $this->l10n->t(
+				'A moment like "2027-01-31 09:00" or "next monday 09:00". When both are set, this one wins.'
+			))),
 		];
 	}//end configForm()
 
@@ -296,18 +292,7 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	 * @spec openspec/specs/flow-expressions/spec.md
 	 */
 	private function rendered(array $config, array $items): array {
-		$json = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				$payload = ($item[FlowItems::JSON] ?? $item);
-				if (is_array($payload) === true) {
-					$json = $payload;
-				}
-
-				break;
-			}
-		}
-
+		$json = self::representativeJson(items: $items);
 		foreach (['until', 'for'] as $key) {
 			if (is_string($config[$key] ?? null) === true && str_contains($config[$key], '{{') === true) {
 				$config[$key] = (string)FlowValueTemplate::render(value: $config[$key], json: $json);
@@ -316,6 +301,28 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 
 		return $config;
 	}//end rendered()
+
+	/**
+	 * The JSON of the first item that is an array, or [] when there is none.
+	 *
+	 * @param array $items The items this firing carries.
+	 *
+	 * @return array The item's JSON payload, the item itself when it has none, or [].
+	 */
+	private static function representativeJson(array $items): array {
+		foreach ($items as $item) {
+			if (is_array($item) === true) {
+				$payload = ($item[FlowItems::JSON] ?? $item);
+				if (is_array($payload) === true) {
+					return $payload;
+				}
+
+				return [];
+			}
+		}
+
+		return [];
+	}//end representativeJson()
 
 	/**
 	 * Work out when this wait ends.

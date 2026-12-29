@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
 
 /**
  * Records events beside a plain change: an object event, an integrity action, a tool call, a register event.

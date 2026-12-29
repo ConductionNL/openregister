@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20250830120000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -72,6 +73,63 @@ class Version1Date20250830120000Test extends TestCase {
 		$schema->expects($this->never())->method('getTable');
 
 		$this->runCopy($connection, $schema);
+	}
+
+	/**
+	 * Which columns changeSchema adds for the columns a table already has.
+	 *
+	 * @return array<string, array{0: array<int, string>, 1: array<int, string>}>
+	 */
+	public static function addedColumnsProvider(): array {
+		return [
+			'owner without app'   => [['owner'], ['app', 'schemas', 'objects']],
+			'neither owner nor app' => [[], ['schemas', 'objects']],
+			'owner and app'       => [['owner', 'app', 'schemas'], ['objects']],
+			'everything present'  => [['owner', 'app', 'schemas', 'objects'], []],
+			'app without owner'   => [['app', 'objects'], ['schemas']],
+		];
+	}
+
+	/**
+	 * @param array<int, string> $present The columns the table has.
+	 * @param array<int, string> $added   The columns changeSchema must add, in order.
+	 */
+	#[DataProvider('addedColumnsProvider')]
+	public function testChangeSchemaAddsOnlyTheMissingColumns(array $present, array $added): void {
+		$table = $this->table($present);
+		$calls = [];
+		$table->method('addColumn')->willReturnCallback(
+			function (string $name, string $type, array $options) use (&$calls) {
+				$calls[$name] = [$type, $options];
+				return $this->createColumnMock();
+			}
+		);
+
+		$schema = $this->schema(true, $table);
+		$result = (new Version1Date20250830120000($this->createMock(IDBConnection::class)))
+			->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+
+		$this->assertSame($schema, $result);
+		$this->assertSame($added, array_keys($calls));
+		if (isset($calls['app']) === true) {
+			$this->assertSame([Types::STRING, ['notnull' => false, 'length' => 64]], $calls['app']);
+		}
+
+		foreach (['schemas', 'objects'] as $json) {
+			if (isset($calls[$json]) === true) {
+				$this->assertSame([Types::JSON, ['notnull' => false]], $calls[$json]);
+			}
+		}
+	}
+
+	public function testChangeSchemaWithoutTheTableAddsNothing(): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_configurations')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
+
+		$result = (new Version1Date20250830120000($this->createMock(IDBConnection::class)))
+			->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+		$this->assertSame($schema, $result);
 	}
 
 	/**

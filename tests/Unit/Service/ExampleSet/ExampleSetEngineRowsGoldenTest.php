@@ -37,9 +37,6 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
@@ -132,7 +129,7 @@ class ExampleSetEngineRowsGoldenTest extends TestCase {
 			 * @return string
 			 */
 			public function date(mixed $value, array $context, bool $isEnd): string {
-				return $this->dateRefusal(field: 'until', value: $value, context: $context, isEnd: $isEnd);
+				return $this->dateRefusal(field: 'until', value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null));
 			}
 
 			/**

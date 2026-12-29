@@ -165,11 +165,9 @@ final class FlowStreamPass {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function finish(): array {
-		$transitions = (new FlowInclusiveJoin())->ready(
+		$transitions = (new FlowInclusiveJoin(workflow: $this->workflow, subject: $this->subject))->ready(
 			enabled: $this->workflow->getEnabledTransitions(subject: $this->subject),
-			flow: $this->flow,
-			workflow: $this->workflow,
-			subject: $this->subject
+			flow: $this->flow
 		);
 		$enabled = $this->streams->workRemains(transitions: $transitions);
 		$status = $this->streams->finalize(enabled: $enabled);
