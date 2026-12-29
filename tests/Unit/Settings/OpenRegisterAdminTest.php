@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCA\OpenRegister\Settings\PushStatusSources;
 use OCP\App\IAppManager;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for OpenRegisterAdmin settings.
  */
 #[CoversClass(OpenRegisterAdmin::class)]
+#[UsesClass(\OCA\OpenRegister\Settings\PushStatusSources::class)]
 class OpenRegisterAdminTest extends TestCase {
 
 	private OpenRegisterAdmin $admin;

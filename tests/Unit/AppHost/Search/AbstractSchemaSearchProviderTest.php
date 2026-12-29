@@ -79,6 +79,8 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class AbstractSchemaSearchProviderTest extends TestCase {
 
 	/**

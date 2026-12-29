@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapper;
@@ -48,6 +49,13 @@ use Stringable;
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskProjectionService::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\TaskCalendarProjectionListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
 class TaskCalendarOutageTest extends TestCase {
 
 	/**

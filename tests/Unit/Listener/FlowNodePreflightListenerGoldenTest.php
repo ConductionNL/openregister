@@ -45,6 +45,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 class FlowNodePreflightListenerGoldenTest extends TestCase {
 
 	/**

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Command\ExampleSetAdminBusy;
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
 use OCA\OpenRegister\Command\ExampleSetInstallExtras;
@@ -34,6 +35,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetInstallCommand::class)]
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetRemoveCommand::class)]
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetListCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetListSources::class)]
 class ExampleSetCommandsAdminBusyTest extends TestCase {
 	private ExampleSetCatalogueInterface&MockObject $catalogue;
 	private ExampleSetInstallerInterface&MockObject $installer;

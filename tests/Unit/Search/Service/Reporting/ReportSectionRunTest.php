@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -30,6 +31,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportSectionRunTest extends TestCase {
 
 	private static function sectionRun(array $section): ReportSectionRun {

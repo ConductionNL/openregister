@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Search\FlowTaskEntries;
 use OCA\OpenRegister\Search\FlowTaskLinks;
@@ -29,6 +30,7 @@ use RuntimeException;
  * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
  */
 #[CoversClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
 #[CoversMethod(\OCA\OpenRegister\Search\FlowTaskEntries::class, 'heading')]
 class FlowTaskLinksTest extends TestCase {
 

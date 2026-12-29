@@ -43,6 +43,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
 class HandoffQueueDrainListenerGoldenTest extends TestCase {
 
 	/**

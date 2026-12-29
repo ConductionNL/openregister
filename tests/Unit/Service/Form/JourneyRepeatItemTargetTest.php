@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\Form\JourneyListItem;
 use OCA\OpenRegister\Service\Form\JourneyRepeatItem;
 use OCA\OpenRegister\Service\Form\JourneyRepeatItemTarget;
@@ -20,6 +21,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItemTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
 final class JourneyRepeatItemTargetTest extends TestCase {
 
 	/**

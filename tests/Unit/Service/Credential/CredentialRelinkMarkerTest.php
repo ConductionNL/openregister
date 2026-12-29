@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -33,6 +34,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 final class CredentialRelinkMarkerTest extends TestCase {
 
 	public function testTheStatusAndReasonAreWrittenAndTheOwnerIsToldOnce(): void {

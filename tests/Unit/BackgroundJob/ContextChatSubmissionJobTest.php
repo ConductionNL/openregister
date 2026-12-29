@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredListenerContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync::class)]
 class ContextChatSubmissionJobTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IUserManager&MockObject $userManager;

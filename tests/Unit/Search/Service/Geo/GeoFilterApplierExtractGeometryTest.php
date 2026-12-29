@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier;
 use OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * extractGeometry with a named property and without one.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator::class)]
 class GeoFilterApplierExtractGeometryTest extends TestCase {
 
 	/**

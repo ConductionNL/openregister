@@ -60,6 +60,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\PersonalViews::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateRestore::class)]
 final class ViewPersonalStateGoldenTest extends TestCase {
 
 	/**
