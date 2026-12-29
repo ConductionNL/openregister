@@ -443,3 +443,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T16:15:22Z ag-5 run-end 25m reason:other: auto mode refused two review posts (openregister#20247, humaniq#2074), so the review ladder was stopped stories:none
 2026-12-29T16:04:07Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:10:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:22:47Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:57:52Z ag-1 end ConductionNL/opencatalogi#3895 two coverage slices as PRs #4127 and #4128; approved learniq#4176; accepted openregister#16939
+- 2026-12-29T16:57:52Z ag-1 run-end 35m reason:other: review claims all held by siblings and a push to another worker's branch was refused by the safety check; no further buildable item found stories:ConductionNL/opencatalogi#3895
