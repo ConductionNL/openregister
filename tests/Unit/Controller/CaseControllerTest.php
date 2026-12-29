@@ -53,36 +53,6 @@ use OCA\OpenRegister\Service\Case\CaseAdHocRequest;
 
 /**
  * HTTP translation, route contract and structural absences.
-#[CoversClass(\OCA\OpenRegister\Controller\CaseController::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\CaseControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ActionParameters::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\CasePlanRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\CaseTransitionCommand::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAdHocRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCompletion::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemTransition::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanCreation::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanProvenance::class)]
-#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
-#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\CaseController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CaseControllerServices::class)]
@@ -116,6 +86,8 @@ use OCA\OpenRegister\Service\Case\CaseAdHocRequest;
 #[UsesClass(\OCA\OpenRegister\Exception\CaseCascadeBoundException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CaseTransitionException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CaseValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 class CaseControllerTest extends TestCase {
 
 	/**

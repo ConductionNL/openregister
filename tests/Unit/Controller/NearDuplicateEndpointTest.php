@@ -66,39 +66,6 @@ use Psr\Log\NullLogger;
 
 /**
  * The near-duplicate endpoint resolves the scope, drops what the caller may not read, then groups (REQ-NDT-002).
-#[CoversClass(\OCA\OpenRegister\Search\Controller\DuplicateController::class)]
-#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeTree::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
-#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
-#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
-#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\DuplicateController::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
@@ -131,6 +98,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 final class NearDuplicateEndpointTest extends TestCase {
 
 	/**
