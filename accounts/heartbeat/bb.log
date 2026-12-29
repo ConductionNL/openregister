@@ -2286,3 +2286,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:13:48Z bb-8 run-end 42m reason:other: core API rate limit until 22:53 and every queued review held by siblings; slices done instead stories:ConductionNL/shillinq#4222,ConductionNL/integriq#5159,ConductionNL/learniq#4059,ConductionNL/portaliq#5514
 2026-12-29T23:11:07Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:11:14Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:18:11Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
