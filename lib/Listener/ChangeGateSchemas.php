@@ -34,7 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * The change gates a written object's schema declares.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 class ChangeGateSchemas {
 
@@ -55,7 +55,7 @@ class ChangeGateSchemas {
 	 *
 	 * @return array<string, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function changeGatesOf(ObjectEntity $object): array {
 		$gated = [];
@@ -111,7 +111,7 @@ class ChangeGateSchemas {
 	 *
 	 * @return Schema|null
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function schemaOf(ObjectEntity $object): ?Schema {
 		$reference = $object->getSchema();

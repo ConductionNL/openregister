@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Applies an approved held change and discards a rejected one.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
 class ChangeGateApproval {
 
@@ -87,7 +87,7 @@ class ChangeGateApproval {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function isReleasing(string $uuid): bool {
 		return isset(self::$releasing[$uuid]);
@@ -106,7 +106,7 @@ class ChangeGateApproval {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function decide(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
 		$held = $this->heldChangeOf(sequence: $event->getSequence());
@@ -133,7 +133,7 @@ class ChangeGateApproval {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function discardRejected(array $held): void {
 		$this->drafts->deleteDraftVersion(draft: $held['draft']);
@@ -248,7 +248,7 @@ class ChangeGateApproval {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function applyChange(array $held, ?string $decider): void {
 		if ($this->objects === null) {
@@ -268,7 +268,7 @@ class ChangeGateApproval {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function releaseApproved(array $held, ?string $decider): void {
 		$anchor = $held['anchor'];
@@ -295,7 +295,7 @@ class ChangeGateApproval {
 	 *
 	 * @throws \Throwable When the save refuses the change.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function saveApproved(array $held, ObjectOperationsInterface $objects): void {
 		$draft    = $held['draft'];
@@ -351,7 +351,7 @@ class ChangeGateApproval {
 	 *
 	 * @return DraftVersion|null The open pending change.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function openPendingChange(string $objectUuid, string $chainKey): ?DraftVersion {
 		foreach ($this->drafts->draftVersionsOf(objectUuid: $objectUuid) as $draft) {

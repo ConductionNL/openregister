@@ -36,7 +36,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * The pending-change store of the change gate: the keys, the drafts and the start of their approval.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
 class ChangeGatePendingStore {
 
@@ -64,7 +64,7 @@ class ChangeGatePendingStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function queue(HeldChange $change, array $pending, string $submitter): void {
 		$draft     = new NewDraft(key: $pending['key'], name: $change->chainKey, changes: $change->changes, actor: $submitter);
@@ -134,7 +134,7 @@ class ChangeGatePendingStore {
 	 *
 	 * @return string The key, such as `pending-3`.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function nextKey(string $objectUuid): string {
 		$highest = 0;
@@ -155,7 +155,7 @@ class ChangeGatePendingStore {
 	 *
 	 * @return ObjectEntity The base the pending change is drafted against.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	public function reservedBase(ObjectEntity $written): ObjectEntity {
 		$uuid = (string)$written->getUuid();

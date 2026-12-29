@@ -60,6 +60,7 @@ use stdClass;
 #[UsesClass(FlowItemShape::class)]
 #[UsesClass(ObjectRef::class)]
 #[UsesClass(RevealingProcess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording::class)]
 class FlowRunAdvancerFailureTest extends TestCase {
 
 	/**

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The field-level difference between a written object and the stored one.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 final class ChangeGateFieldDiff {
 
@@ -42,7 +42,7 @@ final class ChangeGateFieldDiff {
 	 *
 	 * @return array<string, mixed> The changed fields and their new values.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function changedFields(ObjectEntity $written, ?ObjectEntity $stored): array {
 		return $this->fieldDiff(new: $this->dataOf(object: $written), old: $this->storedDataOf(stored: $stored));

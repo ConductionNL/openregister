@@ -164,6 +164,7 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-conditional-scopes-with-dynamic-variables
 	 */
+	#[\Override]
 	public function objectMatchesConditions(array $object, array $match): bool {
 		// A condition on metadata no record carries is never met, also where a
 		// missing value would satisfy it (`null`, `$exists: false`).
@@ -221,6 +222,7 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function namesUnknownMetadata(array $match, array $object = []): bool {
 		return $this->metadataConditions->refuses(match: $match, object: $object)
 			|| $this->undeclaredProperties->refuses(match: $match, object: $object);
@@ -238,6 +240,7 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-schemas-must-support-row-level-security-rules-via-conditional-authorization-matching
 	 */
+	#[\Override]
 	public function filterOrganisationMatchForCreate(array $match): array {
 		$organisationKeys = ['_organisation', 'organisation'];
 		$organisationValues = ['$organisation', '$activeOrganisation'];
@@ -362,6 +365,7 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
 	 */
+	#[\Override]
 	public function resolveDynamicValue(mixed $value): mixed {
 		if (isset($value[MemberOfResolver::OPERATOR]) === true) {
 			return $this->resolveMemberOf(operators: $value);
