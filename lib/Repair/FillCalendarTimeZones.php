@@ -32,12 +32,8 @@ namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources;
 use DateTimeZone;
-use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Flow\Timer\FlowTimerDefinitionStore;
+use OCA\OpenRegister\Repair\Support\WorkingCalendarStore;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -57,11 +53,11 @@ class FillCalendarTimeZones implements IRepairStep {
 	public const FALLBACK = 'UTC';
 
 	/**
-	 * Reads and writes the calendars.
+	 * Finds the calendars without a zone and writes one onto them.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var WorkingCalendarStore
 	 */
-	private readonly ObjectOperationsInterface $objects;
+	private readonly WorkingCalendarStore $calendars;
 
 	/**
 	 * The instance's `default_timezone`.
@@ -73,8 +69,9 @@ class FillCalendarTimeZones implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param CalendarTimeZoneSources $pair The object operations that read and write calendar objects, and the system config that holds the default time zone.
-	 * @param LoggerInterface           $logger  Records the fallback and any calendar not written.
+	 * @param CalendarTimeZoneSources $pair   The object operations that read and write calendar objects, and the system config
+	 *                                        that holds the default time zone.
+	 * @param LoggerInterface         $logger Records the fallback and any calendar not written.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
@@ -82,7 +79,7 @@ class FillCalendarTimeZones implements IRepairStep {
 		CalendarTimeZoneSources $pair,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->objects = $pair->objects;
+		$this->calendars = new WorkingCalendarStore(objects: $pair->objects);
 		$this->config = $pair->config;
 	}//end __construct()
 
@@ -110,7 +107,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$calendars = $this->calendarsWithoutZone();
+			$calendars = $this->calendars->withoutZone();
 		} catch (Throwable $failure) {
 			// A fresh install runs this before the flow-timers register exists; there is nothing to fill.
 			$output->info('Working calendar time zones not filled: ' . $failure->getMessage());
@@ -195,45 +192,6 @@ class FillCalendarTimeZones implements IRepairStep {
 	}//end fallbackWarning()
 
 	/**
-	 * The stored calendars whose `timezone` is missing or blank.
-	 *
-	 * @return list<ObjectEntity> The calendars.
-	 *
-	 * @spec openspec/specs/flow-business-timers/spec.md
-	 */
-	private function calendarsWithoutZone(): array {
-		$result = $this->objects->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: FlowTimerDefinitionStore::REGISTER, schema: FlowTimerDefinitionStore::SCHEMA_CALENDAR),
-			filters: [],
-			_rbac: false,
-			_multitenancy: false
-		);
-		if (is_array($result) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($result, fn (mixed $entity): bool => $this->lacksZone(entity: $entity)));
-	}//end calendarsWithoutZone()
-
-	/**
-	 * Whether a search result is a calendar whose `timezone` is missing or blank.
-	 *
-	 * @param mixed $entity One search result.
-	 *
-	 * @return bool True for a calendar without a zone.
-	 *
-	 * @spec openspec/specs/flow-business-timers/spec.md
-	 */
-	private function lacksZone(mixed $entity): bool {
-		if ($entity instanceof ObjectEntity === false) {
-			return false;
-		}
-
-		$zone = ($entity->getObject()['timezone'] ?? null);
-		return $zone === null || (is_string($zone) === true && trim($zone) === '');
-	}//end lacksZone()
-
-	/**
 	 * Write the zone onto one calendar; a calendar that cannot be written is logged and left as it was.
 	 *
 	 * @param ObjectEntity $calendar The calendar.
@@ -244,11 +202,8 @@ class FillCalendarTimeZones implements IRepairStep {
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function fill(ObjectEntity $calendar, string $zone): bool {
-		$data = $calendar->getObject();
-		$data['timezone'] = $zone;
-
 		try {
-			$this->writeBack(calendar: $calendar, data: $data);
+			$this->calendars->writeZone(calendar: $calendar, zone: $zone);
 		} catch (Throwable $failure) {
 			$this->warnUnfilled(calendar: $calendar, failure: $failure);
 
@@ -257,43 +212,6 @@ class FillCalendarTimeZones implements IRepairStep {
 
 		return true;
 	}//end fill()
-
-	/**
-	 * Save a calendar's changed data in place, outside RBAC and multitenancy.
-	 *
-	 * @param ObjectEntity         $calendar The calendar.
-	 * @param array<string, mixed> $data     Its data with the zone set.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable When the save fails.
-	 *
-	 * @spec openspec/specs/flow-business-timers/spec.md
-	 */
-	private function writeBack(ObjectEntity $calendar, array $data): void {
-		$this->objects->saveObject(
-			object: $data,
-			options: self::saveOptions(calendar: $calendar),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end writeBack()
-
-	/**
-	 * The save options that write one calendar back in place.
-	 *
-	 * @param ObjectEntity $calendar The calendar.
-	 *
-	 * @return ObjectSaveOptions
-	 *
-	 * @spec openspec/specs/flow-business-timers/spec.md
-	 */
-	private static function saveOptions(ObjectEntity $calendar): ObjectSaveOptions {
-		return new ObjectSaveOptions(
-			target: new ObjectFindTarget(register: FlowTimerDefinitionStore::REGISTER, schema: FlowTimerDefinitionStore::SCHEMA_CALENDAR),
-			uuid: $calendar->getUuid()
-		);
-	}//end saveOptions()
 
 	/**
 	 * Log a calendar that could not be given its zone.

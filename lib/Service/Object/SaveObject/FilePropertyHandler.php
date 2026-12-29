@@ -767,7 +767,7 @@ class FilePropertyHandler {
 		}
 
 		try {
-			return $this->urlFetcher->fetch(url: $url, maxBytes: PHP_INT_MAX, strict: false);
+			return $this->urlFetcher->fetchLenient(url: $url, maxBytes: PHP_INT_MAX);
 		} catch (UrlFetchRefused $refused) {
 			if ($refused->reason === UrlFetchRefused::REFUSED_ADDRESS) {
 				throw new InvalidArgumentException($refused->getMessage());

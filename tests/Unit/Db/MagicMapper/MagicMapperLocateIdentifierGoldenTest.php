@@ -169,8 +169,7 @@ class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 		$this->failBuilders = [];
 
 		$mapper = $this->makeMapper(platform: 'postgres', unionRows: 'fail');
-		$memo = new \ReflectionProperty(MagicMapper::class, 'liveMagicTablesMemo');
-		$memo->setValue($mapper, ['openregister_table_1_2' => ['registerId' => 1, 'schemaId' => 2]]);
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = (['openregister_table_1_2' => ['registerId' => 1, 'schemaId' => 2]]);
 		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexMapper::class);
 		$index->method('isReadable')->willReturn(true);
 		$index->method('locate')->willReturn(['openregister_table_1_2']);
@@ -210,9 +209,7 @@ class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 			$memo[$table] = ['registerId' => $registerId, 'schemaId' => $schemaId];
 		}
 
-		$property = new \ReflectionProperty(MagicMapper::class, 'liveMagicTablesMemo');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $memo);
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = $memo;
 
 		$outcome = [];
 		try {

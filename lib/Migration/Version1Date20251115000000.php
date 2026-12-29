@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -40,45 +39,9 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251115000000 extends SimpleMigrationStep {
 	/**
-	 * The sync columns, in the order they are added, with their type and options.
+	 * The JSON file beside this migration that holds the sync columns, in the order they are added (name => [type, options]).
 	 */
-	private const COLUMNS = [
-		'is_local'       => [
-			Types::BOOLEAN,
-			[
-				'notnull' => true,
-				'default' => true,
-				'comment' => 'Whether this configuration is maintained locally (true) or imported from external source (false)',
-			],
-		],
-		'sync_enabled'   => [
-			Types::BOOLEAN,
-			['notnull' => true, 'default' => false, 'comment' => 'Whether automatic synchronization is enabled for this configuration'],
-		],
-		'sync_interval'  => [Types::INTEGER, ['notnull' => true, 'default' => 24, 'comment' => 'Synchronization interval in hours']],
-		'last_sync_date' => [
-			Types::DATETIME,
-			['notnull' => false, 'default' => null, 'comment' => 'Last time the configuration was synchronized with its source'],
-		],
-		'sync_status'    => [
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length'  => 20,
-				'default' => 'never',
-				'comment' => 'Status of the last synchronization attempt: success, failed, pending, never',
-			],
-		],
-		'openregister'   => [
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length'  => 100,
-				'default' => null,
-				'comment' => 'Required OpenRegister version using Composer notation (e.g., ^v8.14.0, ~1.2.0, >=1.0.0 <2.0.0)',
-			],
-		],
-	];
+	private const COLUMNS_FILE = __DIR__ . '/configuration-sync-columns.json';
 
 	/**
 	 * The lines printed once the columns are in place.
@@ -113,8 +76,8 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_configurations');
-		foreach (array_keys(self::COLUMNS) as $name) {
-			$this->ensureColumn(table: $table, output: $output, name: (string)$name);
+		foreach (array_keys((new MigrationData())->read(file: self::COLUMNS_FILE)['columns']) as $name) {
+			$this->ensureColumn(output: $output, column: ['table' => $table, 'name' => (string)$name]);
 		}
 
 		array_map(static fn (string $line) => $output->info(message: $line), self::CLOSING);
@@ -125,15 +88,19 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 	/**
 	 * Add a column when the table lacks it, and report it when the table has it.
 	 *
-	 * @param object  $table  The configurations table (the server's own table type)
-	 * @param IOutput $output Migration output
-	 * @param string  $name   The column name, a key of COLUMNS that holds its type and options
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $column The configurations table (`table`, the server's own table type) and the
+	 *                                     column name (`name`, a key of the `columns` in COLUMNS_FILE that holds its type and options)
+	 *
+	 * @psalm-param array{table: object, name: string} $column
 	 *
 	 * @return void
 	 */
-	private function ensureColumn(object $table, IOutput $output, string $name): void {
+	private function ensureColumn(IOutput $output, array $column): void {
+		[$table, $name] = [$column['table'], $column['name']];
 		if ($table->hasColumn($name) === false) {
-			$table->addColumn($name, self::COLUMNS[$name][0], self::COLUMNS[$name][1]);
+			[$type, $options] = (new MigrationData())->read(file: self::COLUMNS_FILE)['columns'][$name];
+			$table->addColumn($name, $type, $options);
 			$output->info(message: '   ✓ Added '.$name.' column to configurations table');
 		}
 

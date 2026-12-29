@@ -30,103 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class ConfigurationEntryRules {
-	// `objectSlugField` was missing here, so every save and import dropped it
-	// and object slugs could not be switched on outside the database (#4037).
-	// `mailObjectName` is what one item is called in the Mail panel's sentences
-	// ("New work queue item from this mail"), when the schema title names the collection.
-	// `workingCalendar` is read by RecordTypeCalendars (working-calendar-admin
-	// REQ-WCA-005): the calendar slug the schema's terms and week numbers follow.
-	// Off this list it was dropped on save, so no record type could name one.
-	private const CONFIG_STRING_FIELDS = [
-		'objectNameField',
-		'objectDescriptionField',
-		'objectSummaryField',
-		'objectImageField',
-		'objectSlugField',
-		'mailObjectName',
-		'workingCalendar',
-	];
-	// `exportable` opts the schema into nextcloud-vue's native Export menu
-	// on an index page (or#4103). Off the allowlist it was dropped without
-	// a log line, so `allowExport: true` on every app page was a no-op.
-	// `staging` and `additionalProperties` are read by FormDestinationValidator
-	// (decision 179): a staging schema is no form destination, and a form
-	// field into an undeclared property is a finding unless the schema opts
-	// into extras. Off this list both were dropped on save, so neither could
-	// ever be declared.
-	// `draftsListed` (decision 216) is read by DraftListLens: false keeps the
-	// caller's own drafts out of the schema's lists by default.
-	// `autoShare` is the schema-level default FilePropertyHandler reads for
-	// every file property. `objectSlugSuffix` (#4037) is read by
-	// ObjectSlugHandler: true appends a UTC date-time suffix to a colliding slug.
-	// `fireEventsOnBulkWrites` is read by BulkWriteEvents: whether a bulk write
-	// runs the save events per row. `orphanCleanup` is read by SaveObject: a removed
-	// reference soft-deletes the child the parent owns. `platformSharing` is read
-	// by PlatformShareGate: true offers the schema's objects for platform sharing.
-// `federatable` is read by ShareGrantor: true lets the schema's objects be shared
-// with another instance (platform-cloud-federation-provider); absent means not.
-	// `collaborationResources` is read by ObjectResourceProvider: true lets the
-	// schema's objects join Nextcloud collections (platform-collaboration-resources).
-	// Off this list it was dropped on save, so no schema could opt in.
-	private const CONFIG_BOOL_FIELDS = [
-		'allowFiles',
-		'autoShare',
-		'collaborationResources',
-		'defaultAutoShare',
-		'exportable',
-		'federatable',
-		'staging',
-		'additionalProperties',
-		'draftsVisible',
-		'draftsListed',
-		'fireEventsOnBulkWrites',
-		'objectSlugSuffix',
-		'orphanCleanup',
-		'platformSharing',
-	];
-	// `implements` + `x-schema-org` carry the cross-app semantic-type
-	// markers (ADR-048); they must round-trip through the configuration
-	// column so SemanticTypeResolver can discover the schema. Their IRI
-	// shape is validated on read by JsonLdContextService::getImplementedTypes.
-	// `handoffContract` is the ADR-051 provider-side binding block
-	// (contract field → own property, per kind URI); its shape is
-	// validated at save time by HandoffContractBindingValidator.
-	// `importSource` is the schema-import provenance block (dialect,
-	// provider, reference, upstream, license, importedAt, importedBy,
-	// include, references, baseline, lastCheck; snapshotVersion on
-	// schemas imported before provider imports) written by
-	// SchemaImportService and read back by the reimport / update-from-
-	// source endpoint; without it in the allowlist the provenance is
-	// silently dropped on save and the entire update-from-source feature
-	// is dead (the schema reports "not imported from a standard").
-	// `uniqueConstraints` is the declared uniqueness block that
-	// UniqueConstraintEvaluator and UniqueConstraintListener read (named
-	// refuse/report constraints, beside the legacy `unique`). Off this
-	// list every save dropped it in silence and no constraint ever fired.
-	// `autoPublish` is the retired name of `autoShare`. It is kept unvalidated
-	// and never acted on, so FilePropertyHandler can still log the
-	// deprecation warning that names `autoShare`.
-	// `tmloDefaults` is the TMLO archival metadata a register with
-	// `tmloEnabled` seeds onto new objects of this schema (TmloService,
-	// tmlo-register-toggle). Off this list every save dropped it and new
-	// objects got no classification, nomination or retention period.
-	private const CONFIG_PASS_THROUGH = [
-		'autoPublish',
-		'unique',
-		'uniqueConstraints',
-		'facetCacheTtl',
-		'calendarProvider',
-		'jsonld',
-		'implements',
-		'x-schema-org',
-		// The OOAPI 5.0 resource annotation (opencatalogi OOAPI-004); folded in
-		// from the top level by TopLevelAnnotationFold.
-		'x-ooapi',
-		'handoffContract',
-		'importSource',
-		'tmloDefaults',
-	];
-
 	/**
 	 * The schema's declared properties, which a write-only path must be rooted at.
 	 *
@@ -178,12 +81,12 @@ final class ConfigurationEntryRules {
 	 * @return array<int, mixed> The value to store as a one-element list; empty when the key is not stored.
 	 */
 	public function validateConfigurationEntry(int|string $key, mixed $value): array {
-		if (in_array($key, self::CONFIG_STRING_FIELDS, true) === true) {
+		if (self::isField(kind: 'string', key: $key) === true) {
 			return [$this->values->validateStringConfigValue(key: $key, value: $value)];
 		}
 
 		if ($this->validatesRawConfigurationValue(key: (string)$key, value: $value) === true
-			|| in_array($key, self::CONFIG_PASS_THROUGH, true) === true
+			|| self::isField(kind: 'passThrough', key: $key) === true
 		) {
 			return [$value];
 		}
@@ -202,7 +105,7 @@ final class ConfigurationEntryRules {
 	 * @return bool True when the key is one of these and its value passed.
 	 */
 	private function validatesRawConfigurationValue(string $key, mixed $value): bool {
-		if (in_array($key, self::CONFIG_BOOL_FIELDS, true) === true) {
+		if (self::isField(kind: 'bool', key: $key) === true) {
 			$this->values->validateBoolConfigValue(key: $key, value: $value);
 			return true;
 		}
@@ -382,11 +285,32 @@ final class ConfigurationEntryRules {
 			return [];
 		}
 
-		if (in_array($key, AnnotationVocabulary::KEYS, true) === true) {
+		if (in_array($key, AnnotationVocabulary::keys(), true) === true) {
 			return [$value];
 		}
 
 		// Recorded as dropped by ConfigurationValidator.
 		return [];
 	}//end annotationConfigurationValue()
+
+	/**
+	 * Whether a key is one of the stored configuration fields of a kind.
+	 *
+	 * The fields, and why each is stored, are listed in
+	 * configuration-entry-fields.json beside this class, read once per process.
+	 * A field that is not listed there is dropped on save.
+	 *
+	 * @param string     $kind `string`, `bool` or `passThrough`.
+	 * @param int|string $key  The configuration key.
+	 *
+	 * @return bool True when the key is listed under the kind.
+	 */
+	private static function isField(string $kind, int|string $key): bool {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__.'/configuration-entry-fields.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return is_string($key) === true && array_key_exists($key, $fields[$kind]) === true;
+	}//end isField()
 }//end class

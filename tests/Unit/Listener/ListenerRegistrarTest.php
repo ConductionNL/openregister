@@ -40,6 +40,7 @@ use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -81,8 +82,9 @@ class ListenerRegistrarTest extends TestCase {
 	public function testEveryListenerContractIsBoundToAListenerThatImplementsIt(): void {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
-		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS
-			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS;
+		$bindings = ContractBindings::bindings() + PlatformServiceRegistrar::LISTENER_BINDINGS
+			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS
+			+ ProcessesServiceBindings::BINDINGS;
 
 		$contracts = [];
 		foreach ($context->listeners as $registration) {

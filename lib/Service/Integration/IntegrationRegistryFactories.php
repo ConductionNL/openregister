@@ -139,7 +139,7 @@ final class IntegrationRegistryFactories {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	private function registerBuiltinIntegrationProviders(IRegistrationContext $context): void {
-		foreach (array_keys(BuiltinIntegrationServices::FACTORIES) as $class) {
+		foreach (array_keys(BuiltinIntegrationServices::factories()) as $class) {
 			$context->registerService(
 				$class,
 				static function (ContainerInterface $container) use ($class) {

@@ -104,7 +104,7 @@ class FlowTaskMootness {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-task-whose-run-or-branch-has-died-is-terminated-not-orphaned
 	 */
 	private function runUuidOf(array $context): string {
-		return trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		return trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 	}//end runUuidOf()
 
 	/**

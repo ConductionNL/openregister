@@ -328,10 +328,33 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			);
 		}
 
+		if ($this->endsPagedLoop(run: $run, json: $json, records: $records) === true) {
+			return [];
+		}
+
 		$json[$this->outputKey(config: $run->step->config)] = $records;
 
 		return [FlowItems::item(json: $json, options: $options)];
 	}//end itemsFor()
+
+	/**
+	 * Whether a paged read in a repeat step found no objects, so the loop must end.
+	 *
+	 * The repeat step stops when its source returns no items, and the list form returns one
+	 * item whatever the list holds, so a page past the end must return none, or the loop runs
+	 * to its iteration limit on a source that has run dry.
+	 *
+	 * @param ObjectReadRun $run     The step's run.
+	 * @param array         $json    The item's record.
+	 * @param array         $records The objects the page read.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function endsPagedLoop(ObjectReadRun $run, array $json, array $records): bool {
+		return $records === [] && ($run->step->config['paged'] ?? false) === true && is_int($json['iteration']['index'] ?? null) === true;
+	}//end endsPagedLoop()
 
 	/**
 	 * The item key a non-fan-out read lands under: `output`, or the default.

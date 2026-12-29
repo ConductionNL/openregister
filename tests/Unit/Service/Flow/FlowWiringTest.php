@@ -293,15 +293,16 @@ final class FlowWiringTest extends TestCase {
 	}//end testTheOverdueTaskPortIsAnsweredByTheOverdueTaskQuery()
 
 	/**
-	 * The run-record port of the notification dispatcher (Notifications) is answered by Processes; the watcher ports are bound in Notifications' own map.
+	 * The run-record port of the notification dispatcher (Notifications) is answered by Processes.
+	 *
+	 * The watcher ports are bound by the Notifications area itself (NotificationsServiceBindings).
 	 *
 	 * @return void
 	 */
 	public function testTheNotificationPortsAreAnsweredByProcesses(): void {
 		self::assertSame(AutomationRecordWriter::class, ($this->aliases[NotificationRunRecorderInterface::class] ?? null));
 		self::assertTrue(is_a(AutomationRecordWriter::class, NotificationRunRecorderInterface::class, true));
-		self::assertArrayNotHasKey(key: ObjectWatchersInterface::class, array: FlowWiring::BINDINGS);
-		self::assertArrayNotHasKey(key: ObjectWatchMarkersInterface::class, array: FlowWiring::BINDINGS);
+		self::assertArrayNotHasKey(ObjectWatchersInterface::class, $this->aliases);
 	}//end testTheNotificationPortsAreAnsweredByProcesses()
 
 	/**
@@ -331,12 +332,12 @@ final class FlowWiringTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
-		self::assertSame(TriggerCalendarNode::class, (FlowWiring::BINDINGS[TriggerCalendarNodeInterface::class] ?? null));
-		self::assertSame(TriggerWebhookNode::class, (FlowWiring::BINDINGS[TriggerWebhookNodeInterface::class] ?? null));
+		self::assertSame(TriggerCalendarNode::class, (FlowWiring::bindings()[TriggerCalendarNodeInterface::class] ?? null));
+		self::assertSame(TriggerWebhookNode::class, (FlowWiring::bindings()[TriggerWebhookNodeInterface::class] ?? null));
 		self::assertTrue(is_a(TriggerCalendarNode::class, TriggerCalendarNodeInterface::class, true));
 		self::assertTrue(is_a(TriggerWebhookNode::class, TriggerWebhookNodeInterface::class, true));
-		self::assertArrayNotHasKey(TriggerCalendarNodeInterface::class, ContractBindings::BINDINGS);
-		self::assertArrayNotHasKey(TriggerWebhookNodeInterface::class, ContractBindings::BINDINGS);
+		self::assertArrayNotHasKey(TriggerCalendarNodeInterface::class, ContractBindings::bindings());
+		self::assertArrayNotHasKey(TriggerWebhookNodeInterface::class, ContractBindings::bindings());
 	}//end testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea()
 
 	/**
@@ -345,7 +346,7 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReadHistoryPortIsAnsweredByTheReadHistoryService(): void {
-		self::assertSame(ReadHistoryService::class, (FlowWiring::BINDINGS[ReadHistoryInterface::class] ?? null));
+		self::assertSame(ReadHistoryService::class, (FlowWiring::bindings()[ReadHistoryInterface::class] ?? null));
 		self::assertTrue(is_a(ReadHistoryService::class, ReadHistoryInterface::class, true));
 		self::assertSame(ReadHistoryInterface::REASON_UNAVAILABLE, ReadHistoryService::REASON_UNAVAILABLE);
 	}//end testTheReadHistoryPortIsAnsweredByTheReadHistoryService()
@@ -356,9 +357,9 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSaveWarningsPortIsAnsweredByTheRequestCollector(): void {
-		self::assertSame(SaveWarnings::class, (FlowWiring::BINDINGS[SaveWarningsInterface::class] ?? null));
+		self::assertSame(SaveWarnings::class, (FlowWiring::bindings()[SaveWarningsInterface::class] ?? null));
 		self::assertTrue(is_a(SaveWarnings::class, SaveWarningsInterface::class, true));
-		self::assertArrayNotHasKey(SaveWarningsInterface::class, ContractBindings::BINDINGS);
+		self::assertArrayNotHasKey(SaveWarningsInterface::class, ContractBindings::bindings());
 	}//end testTheSaveWarningsPortIsAnsweredByTheRequestCollector()
 
 	/**
@@ -367,8 +368,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCodeStepAndItsRunnerAreBoundByTheFlowComponent(): void {
-		self::assertSame(CodeNode::class, (FlowWiring::BINDINGS[CodeNodeInterface::class] ?? null));
-		self::assertSame(CodeRunnerClient::class, (FlowWiring::BINDINGS[CodeRunnerClientInterface::class] ?? null));
+		self::assertSame(CodeNode::class, (FlowWiring::bindings()[CodeNodeInterface::class] ?? null));
+		self::assertSame(CodeRunnerClient::class, (FlowWiring::bindings()[CodeRunnerClientInterface::class] ?? null));
 		self::assertTrue(is_a(CodeNode::class, CodeNodeInterface::class, true));
 		self::assertTrue(is_a(CodeRunnerClient::class, CodeRunnerClientInterface::class, true));
 	}//end testTheCodeStepAndItsRunnerAreBoundByTheFlowComponent()
@@ -379,7 +380,7 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExpressionPortIsAnsweredByTheCalculationEvaluator(): void {
-		self::assertSame(CalculationEvaluator::class, (FlowWiring::BINDINGS[ExpressionEvaluatorInterface::class] ?? null));
+		self::assertSame(CalculationEvaluator::class, (FlowWiring::bindings()[ExpressionEvaluatorInterface::class] ?? null));
 		self::assertTrue(is_a(CalculationEvaluatorInterface::class, ExpressionEvaluatorInterface::class, true));
 		self::assertTrue(is_a(CalculationEvaluator::class, ExpressionEvaluatorInterface::class, true));
 	}//end testTheExpressionPortIsAnsweredByTheCalculationEvaluator()
@@ -418,18 +419,15 @@ final class FlowWiringTest extends TestCase {
 	/**
 	 * The Core render port Processes answers is answered by the service that keeps the state.
 	 *
-	 * The unread marker is Core's own read state, bound in Core's map; the watch marker is bound in Notifications' map.
+	 * The unread marker is Core's own read state, bound in Core's map; the watch marker is
+	 * bound by the Notifications area, which owns the watcher service.
 	 *
 	 * @return void
 	 */
 	public function testTheRenderMarkerPortsAreAnsweredByTheInteractionServices(): void {
-		$ports = [
-			RunnableActionsInterface::class => ObjectActionList::class,
-		];
-		foreach ($ports as $port => $service) {
-			self::assertSame($service, ($this->aliases[$port] ?? null));
-			self::assertTrue(is_a($service, $port, true));
-		}
+		self::assertSame(ObjectActionList::class, ($this->aliases[RunnableActionsInterface::class] ?? null));
+		self::assertTrue(is_a(ObjectActionList::class, RunnableActionsInterface::class, true));
+		self::assertArrayNotHasKey(ObjectWatchMarkersInterface::class, $this->aliases);
 	}//end testTheRenderMarkerPortsAreAnsweredByTheInteractionServices()
 
 	/**
@@ -538,7 +536,7 @@ final class FlowWiringTest extends TestCase {
 			],
 			$this->aliases
 		);
-		self::assertSame(FlowWiring::BINDINGS, FlowRegistrar::BINDINGS);
+		self::assertSame(expected: FlowWiring::bindings(), actual: FlowRegistrar::bindings());
 	}//end testTheScheduleFlowStoreAndTheProcessingReadsAreBound()
 
 	/**
@@ -617,4 +615,43 @@ final class FlowWiringTest extends TestCase {
 		self::assertSame($this->services[FlowRunAsScope::class], self::field($built, 'scope'));
 		self::assertNull(self::field($built, 'guard'));
 	}//end testTheStepDispatcherGetsRegistryAndScopeButNoGuard()
+
+	/**
+	 * The map file names each interface once: json_decode would quietly keep only the last of two.
+	 *
+	 * @return void
+	 */
+	public function testTheMapFileBindsEachInterfaceOnce(): void {
+		$keys = [];
+		preg_match_all(
+			pattern: '/^\s*"((?:[^"\\\\]|\\\\.)+)"\s*:/m',
+			subject: (string) file_get_contents(filename: FlowWiring::MAP_FILE),
+			matches: $keys
+		);
+
+		self::assertCount(expectedCount: count(value: FlowWiring::bindings()), haystack: $keys[1]);
+		self::assertSame(expected: array_unique(array: $keys[1]), actual: $keys[1]);
+	}//end testTheMapFileBindsEachInterfaceOnce()
+
+	/**
+	 * Every pair in the map binds an existing interface to a class that implements it.
+	 *
+	 * @return void
+	 */
+	public function testEveryBoundClassImplementsItsInterface(): void {
+		foreach (FlowWiring::bindings() as $interface => $class) {
+			self::assertTrue(condition: interface_exists(interface: $interface), message: $interface . ' exists');
+			self::assertContains(needle: $interface, haystack: class_implements(object_or_class: $class), message: $class . ' implements ' . $interface);
+		}
+	}//end testEveryBoundClassImplementsItsInterface()
+
+	/**
+	 * FlowRegistrar hands out the same map FlowWiring reads.
+	 *
+	 * @return void
+	 */
+	public function testTheRegistrarHandsOutTheWiringMap(): void {
+		self::assertSame(expected: FlowWiring::bindings(), actual: FlowRegistrar::bindings());
+		self::assertCount(expectedCount: 69, haystack: FlowWiring::bindings());
+	}//end testTheRegistrarHandsOutTheWiringMap()
 }//end class

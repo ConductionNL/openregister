@@ -102,7 +102,7 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @var ObjectAccessInterface
 	 */
-	private readonly ObjectAccessInterface $permissionHandler;
+	private ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * ObjectEntity loader (for object-bound authz).
@@ -137,21 +137,21 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @var RelationDecisionServiceInterface
 	 */
-	private readonly RelationDecisionServiceInterface $relationDecisions;
+	private RelationDecisionServiceInterface $relationDecisions;
 
 	/**
 	 * Masks a decision the caller may not see (REQ-ROD-002).
 	 *
 	 * @var DecisionVisibilityInterface
 	 */
-	private readonly DecisionVisibilityInterface $decisionVisibility;
+	private DecisionVisibilityInterface $decisionVisibility;
 
 	/**
 	 * The object that owns a file in OpenRegister's own tree.
 	 *
 	 * @var ReviewPolicyFileOwners|null
 	 */
-	private readonly ?ReviewPolicyFileOwners $fileOwners;
+	private ?ReviewPolicyFileOwners $fileOwners;
 
 	/**
 	 * Constructor.

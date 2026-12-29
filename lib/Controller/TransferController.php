@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use OCP\IUserSession;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 class TransferController extends Controller {
 	/**
@@ -85,7 +85,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The list of transfer lists.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Index returns persisted transfer lists)
 	 */
 	#[NoCSRFRequired]
@@ -153,7 +153,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The transfer list data, or a 404.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Show returns a persisted transfer list)
 	 */
 	#[NoCSRFRequired]
@@ -302,7 +302,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The transfer initiation result.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Create dispatches an approved transfer)
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
@@ -329,7 +329,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse 202 when queued, or the 400/404/409 refusal.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function dispatchTransfer(): JSONResponse {
 		$params = $this->request->getParams();

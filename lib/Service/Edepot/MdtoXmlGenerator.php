@@ -203,6 +203,21 @@ class MdtoXmlGenerator {
 		[$dom, $root] = $this->writer->createDocument(kind: 'informatieobject');
 
 		$run = new InformatieobjectRun(root: $root, object: $object, facts: $this->sources->sourceReader->coreFacts(object: $object));
+		$this->addRecordElements(run: $run);
+		$this->addRepresentations(parent: $root, files: $files);
+		$this->addClosingElements(run: $run);
+
+		return $this->writer->serialise(dom: $dom);
+	}//end generate()
+
+	/**
+	 * Add the elements the XSD puts before `heeftRepresentatie`, in its order.
+	 *
+	 * @param InformatieobjectRun $run The document being written: its element, object and facts.
+	 *
+	 * @return void
+	 */
+	private function addRecordElements(InformatieobjectRun $run): void {
 		$this->addDescription(run: $run);
 		$this->addTemporalCoverage(run: $run);
 		$this->addEvents(run: $run);
@@ -210,14 +225,21 @@ class MdtoXmlGenerator {
 		$this->addRetentionPeriod(run: $run);
 		$this->addInformatiecategorie(run: $run);
 		$this->addContainment(run: $run);
-		$this->addRepresentations(parent: $root, files: $files);
-		$this->addArchiefvormer(parent: $root);
+	}//end addRecordElements()
+
+	/**
+	 * Add the elements the XSD puts after `heeftRepresentatie`, then the apps' own supplements.
+	 *
+	 * @param InformatieobjectRun $run The document being written: its element, object and facts.
+	 *
+	 * @return void
+	 */
+	private function addClosingElements(InformatieobjectRun $run): void {
+		$this->addArchiefvormer(parent: $run->root);
 		$this->addParties(run: $run);
 		$this->addUseRestriction(run: $run);
-		$this->supplements?->apply(object: $object, root: $root);
-
-		return $this->writer->serialise(dom: $dom);
-	}//end generate()
+		$this->supplements?->apply(object: $run->object, root: $run->root);
+	}//end addClosingElements()
 
 	/**
 	 * Refuse to TRANSFER a record whose retention period is unknown.
@@ -333,7 +355,10 @@ class MdtoXmlGenerator {
 	private function addTemporalCoverage(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->temporalCoverage(object: $run->object) as $entry) {
 			$coverage = $this->writer->element(parent: $run->root, name: 'dekkingInTijd');
-			$this->writer->fillBegrip(element: $this->writer->element(parent: $coverage, name: 'dekkingInTijdType'), begrip: new MdtoBegrip(label: $entry['type'], list: 'DekkingInTijdType'));
+			$this->writer->fillBegrip(
+				element: $this->writer->element(parent: $coverage, name: 'dekkingInTijdType'),
+				begrip: new MdtoBegrip(label: $entry['type'], list: 'DekkingInTijdType')
+			);
 			$this->writer->text(parent: $coverage, name: 'dekkingInTijdBegindatum', content: $entry['start']);
 
 			$this->writer->textsIfPresent(parent: $coverage, texts: ['dekkingInTijdEinddatum' => $entry['end']]);
@@ -399,7 +424,10 @@ class MdtoXmlGenerator {
 	 */
 	private function addEvent(DOMElement $parent, array $event): void {
 		$element = $this->writer->element(parent: $parent, name: 'event');
-		$this->writer->fillBegrip(element: $this->writer->element(parent: $element, name: 'eventType'), begrip: new MdtoBegrip(label: $event['type'], list: MdtoEventMapper::EVENT_TYPE_LIST));
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $element, name: 'eventType'),
+			begrip: new MdtoBegrip(label: $event['type'], list: MdtoEventMapper::EVENT_TYPE_LIST)
+		);
 		$this->writer->textsIfPresent(parent: $element, texts: ['eventTijd' => $event['time']]);
 		if ($event['actorName'] !== null) {
 			$this->addEventActor(element: $element, event: $event);
@@ -437,7 +465,10 @@ class MdtoXmlGenerator {
 	private function addRating(InformatieobjectRun $run): void {
 		[$code, $label] = self::APPRAISAL_MAP[(string)$run->facts['appraisal']];
 
-		$this->writer->fillBegrip(element: $this->writer->element(parent: $run->root, name: 'waardering'), begrip: new MdtoBegrip(label: $label, list: self::APPRAISAL_LIST, code: $code));
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $run->root, name: 'waardering'),
+			begrip: new MdtoBegrip(label: $label, list: self::APPRAISAL_LIST, code: $code)
+		);
 	}//end addRating()
 
 	/**
@@ -596,20 +627,41 @@ class MdtoXmlGenerator {
 			return;
 		}
 
-		foreach ($this->containment->wholesOf(object: $run->object) as $whole) {
-			$this->writer->fillVerwijzing(
-				element: $this->writer->element(parent: $run->root, name: 'isOnderdeelVan'),
-				verwijzing: new MdtoVerwijzing(naam: $whole['name'], kenmerk: $whole['id'], bron: 'OpenRegister')
-			);
-		}
-
-		foreach ($this->containment->partsOf(object: $run->object) as $part) {
-			$this->writer->fillVerwijzing(
-				element: $this->writer->element(parent: $run->root, name: 'bevatOnderdeel'),
-				verwijzing: new MdtoVerwijzing(naam: $part['name'], kenmerk: $part['id'], bron: 'OpenRegister')
-			);
-		}
+		$wholes = $this->containment->wholesOf(object: $run->object);
+		$this->addReferences(run: $run, references: ['isOnderdeelVan' => $wholes]);
+		$parts = $this->containment->partsOf(object: $run->object);
+		$this->addReferences(run: $run, references: ['bevatOnderdeel' => $parts]);
 	}//end addContainment()
+
+	/**
+	 * Add one reference element per record, under the element name each list is keyed by.
+	 *
+	 * @param InformatieobjectRun                                          $run        The document being written.
+	 * @param array<string, list<array{name: string, id: string}>>   $references The records by element name.
+	 *
+	 * @return void
+	 */
+	private function addReferences(InformatieobjectRun $run, array $references): void {
+		foreach ($references as $name => $records) {
+			foreach ($records as $record) {
+				$this->writer->fillVerwijzing(
+					element: $this->writer->element(parent: $run->root, name: $name),
+					verwijzing: self::reference(record: $record)
+				);
+			}
+		}
+	}//end addReferences()
+
+	/**
+	 * The MDTO reference to an OpenRegister record or party.
+	 *
+	 * @param array{name: string, id: string|null} $record The record's name and id.
+	 *
+	 * @return MdtoVerwijzing
+	 */
+	private static function reference(array $record): MdtoVerwijzing {
+		return new MdtoVerwijzing(naam: $record['name'], kenmerk: $record['id'], bron: 'OpenRegister');
+	}//end reference()
 
 	/**
 	 * Add one `betrokkene` per party the schema's archival block names.
@@ -627,22 +679,34 @@ class MdtoXmlGenerator {
 	 */
 	private function addParties(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->parties(object: $run->object) as $party) {
-			$role = $party['role'];
-			if ($role === '') {
-				$role = 'betrokkene';
-			}
-
-			$element = $this->writer->element(parent: $run->root, name: 'betrokkene');
-			$this->writer->fillBegrip(
-				element: $this->writer->element(parent: $element, name: 'betrokkeneTypeRelatie'),
-				begrip: new MdtoBegrip(label: $role, list: self::PARTY_RELATION_LIST)
-			);
-			$this->writer->fillVerwijzing(
-				element: $this->writer->element(parent: $element, name: 'betrokkeneActor'),
-				verwijzing: new MdtoVerwijzing(naam: $party['name'], kenmerk: $party['id'], bron: 'OpenRegister')
-			);
+			$this->addParty(run: $run, party: $party);
 		}
 	}//end addParties()
+
+	/**
+	 * Add the `betrokkene` of one party; a party without a role is a plain `betrokkene`.
+	 *
+	 * @param InformatieobjectRun                             $run   The document being written.
+	 * @param array{role: string, name: string, id: ?string} $party The party.
+	 *
+	 * @return void
+	 */
+	private function addParty(InformatieobjectRun $run, array $party): void {
+		$role = $party['role'];
+		if ($role === '') {
+			$role = 'betrokkene';
+		}
+
+		$element = $this->writer->element(parent: $run->root, name: 'betrokkene');
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $element, name: 'betrokkeneTypeRelatie'),
+			begrip: new MdtoBegrip(label: $role, list: self::PARTY_RELATION_LIST)
+		);
+		$this->writer->fillVerwijzing(
+			element: $this->writer->element(parent: $element, name: 'betrokkeneActor'),
+			verwijzing: self::reference(record: $party)
+		);
+	}//end addParty()
 
 	/**
 	 * Add `beperkingGebruik`, which the XSD requires at least once.

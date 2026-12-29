@@ -1,0 +1,36 @@
+{
+    "failures": {
+        "malformed": [
+            "aggregation-join-malformed",
+            "Aggregation \"%s\" join must be an object {through, on, filter?, select}."
+        ],
+        "through-empty": [
+            "aggregation-join-through-empty",
+            "Aggregation \"%s\" join must have a non-empty `through` schema ref."
+        ],
+        "on-field-unknown": [
+            "aggregation-join-on-field-unknown",
+            "Aggregation \"%s\" join.on parent field \"%s\" is not declared in the schema properties."
+        ],
+        "on-malformed": [
+            "aggregation-join-on-malformed",
+            "Aggregation \"%s\" join.on must be a \"Schema.column\" string or a {parentField: joinedField} map."
+        ],
+        "select-empty": [
+            "aggregation-join-select-empty",
+            "Aggregation \"%s\" join must declare a non-empty `select` list of joined-schema fields."
+        ],
+        "select-malformed": [
+            "aggregation-join-select-malformed",
+            "Aggregation \"%s\" join.select entries must be \"Field\" strings or {field, metric?} objects."
+        ],
+        "filter-malformed": [
+            "aggregation-join-filter-malformed",
+            "Aggregation \"%s\" join filter/where must be a map."
+        ],
+        "requires-groupby": [
+            "aggregation-join-requires-groupby",
+            "Aggregation \"%s\" declares a join but no groupBy — joined values attach per group."
+        ]
+    }
+}

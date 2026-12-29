@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\FederatedShare
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Repair\Support\WorkingCalendarStore
  */
 class RepairReportsAndListingTest extends TestCase {
 

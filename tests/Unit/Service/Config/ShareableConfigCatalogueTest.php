@@ -121,7 +121,7 @@ final class ShareableConfigCatalogueTest extends TestCase {
 	public function testConfigurationBindsThePort(): void {
 		$this->assertSame(
 			ShareableConfigCatalogue::class,
-			ContractBindings::BINDINGS[ShareableConfigCatalogueInterface::class] ?? null
+			ContractBindings::bindings()[ShareableConfigCatalogueInterface::class] ?? null
 		);
 	}//end testConfigurationBindsThePort()
 }//end class

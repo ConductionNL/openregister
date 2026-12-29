@@ -78,7 +78,7 @@ final class TopLevelAnnotationFold {
 		$object = array_diff_key($object, $annotations);
 		$existingConfig = array_replace($this->existingConfiguration(object: $object), $annotations);
 		$markers = $this->foldedMarkers(object: $object, existingConfig: $existingConfig);
-		$existingConfig = $this->withMarkers(config: $existingConfig, object: $object, markers: $markers);
+		$existingConfig = array_replace($existingConfig, $markers);
 		$object = array_diff_key($object, array_flip(self::MARKERS));
 		if ($annotations !== [] || $markers !== []) {
 			$object['configuration'] = $existingConfig;
@@ -88,35 +88,23 @@ final class TopLevelAnnotationFold {
 	}//end folded()
 
 	/**
-	 * The configuration with each folded marker's value taken from the object, in marker order.
-	 *
-	 * @param array<string, mixed> $config  The configuration so far.
-	 * @param array<string, mixed> $object  The schema data, annotations already taken out.
-	 * @param array<int, string>   $markers The markers to fold.
-	 *
-	 * @return array<string, mixed> The configuration with the markers.
-	 */
-	private function withMarkers(array $config, array $object, array $markers): array {
-		foreach ($markers as $marker) {
-			$config[$marker] = $object[$marker];
-		}
-
-		return $config;
-	}//end withMarkers()
-
-	/**
-	 * The markers the object carries that the configuration does not have yet, in MARKERS order.
+	 * The markers the object carries that the configuration does not name itself, with
+	 * the object's value of each, in MARKERS order.
 	 *
 	 * @param array<string, mixed> $object         The schema data, annotations already taken out.
 	 * @param array<string, mixed> $existingConfig The configuration so far.
 	 *
-	 * @return array<int, string> The markers to fold.
+	 * @return array<string, mixed> The markers to fold, by name.
 	 */
 	private function foldedMarkers(array $object, array $existingConfig): array {
-		return array_filter(
-			self::MARKERS,
-			fn (string $marker): bool => $this->foldsMarker(object: $object, existingConfig: $existingConfig, marker: $marker)
-		);
+		$folded = [];
+		foreach (self::MARKERS as $marker) {
+			if (array_key_exists($marker, $object) === true && array_key_exists($marker, $existingConfig) === false) {
+				$folded[$marker] = $object[$marker];
+			}
+		}
+
+		return $folded;
 	}//end foldedMarkers()
 
 	/**
@@ -149,18 +137,4 @@ final class TopLevelAnnotationFold {
 
 		return $existingConfig;
 	}//end existingConfiguration()
-
-	/**
-	 * Whether a top-level marker folds in: it does unless the configuration names one itself.
-	 *
-	 * @param array<int|string, mixed> $object         The hydrate input.
-	 * @param array<int|string, mixed> $existingConfig The configuration it folds into.
-	 * @param string                   $marker         The marker key, one of MARKERS.
-	 *
-	 * @return bool
-	 */
-	private function foldsMarker(array $object, array $existingConfig, string $marker): bool {
-		return array_key_exists($marker, $object) === true
-			&& array_key_exists($marker, $existingConfig) === false;
-	}//end foldsMarker()
 }//end class

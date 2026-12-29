@@ -195,22 +195,20 @@ final class RematerialiseRun {
 	}//end fallbacks()
 
 	/**
-	 * Count a failure, keep its row and reason, and write its line.
+	 * Count a failure and keep its row and reason.
 	 *
-	 * @param string      $id      The row's uuid.
-	 * @param string      $reason  Why it failed: forbidden, not_found, aggregate, calculation, save or not_materialised.
-	 * @param string|null $message The console line, null for none.
+	 * A caller with a console line for the failure writes it to `output` itself.
+	 *
+	 * @param string $id     The row's uuid.
+	 * @param string $reason Why it failed: forbidden, not_found, aggregate, calculation, save or not_materialised.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	public function fail(string $id, string $reason, ?string $message=null): void {
+	public function fail(string $id, string $reason): void {
 		$this->failed++;
 		$this->failures[] = ['id' => $id, 'reason' => $reason];
-		if ($message !== null) {
-			$this->output->writeln($message);
-		}
 	}//end fail()
 
 	/**

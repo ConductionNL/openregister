@@ -76,10 +76,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
-use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
-use RuntimeException;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.
@@ -110,13 +108,6 @@ use RuntimeException;
  * @spec openspec/specs/credential-broker/spec.md
  */
 class CredentialBrokerService implements CredentialBrokerInterface, CredentialBrokerHmacInterface {
-
-	/**
-	 * The personal (owner-scoped) credential scope — the default when absent.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_PERSONAL = CredentialAdmission::SCOPE_PERSONAL;
 
 	/**
 	 * The organisation (membership-scoped) credential scope.
@@ -589,9 +580,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function admission(): CredentialAdmission {
+		// The session user the guards see: none inside requestForBackgroundUser().
+		$sessionUser = null;
+		if ($this->ignoreSession === false) {
+			$sessionUser = $this->principals->userSession->getUser();
+		}
+
 		$shares = new CredentialShareAdmission(
 			principals: $this->principals,
-			sessionUser: $this->sessionUser(),
+			sessionUser: $sessionUser,
 			sharePrincipals: $this->sharePrincipals,
 			objectGrants: $this->objectGrants,
 		);
@@ -601,17 +598,13 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end admission()
 
 	/**
-	 * The session user the guards see: none inside {@see requestForBackgroundUser()}.
+	 * The writes to an admitted inject-only credential, through the configured secret writer.
 	 *
-	 * @return IUser|null The session user, or null.
+	 * @return InjectableSecretWrites
 	 */
-	private function sessionUser(): ?IUser {
-		if ($this->ignoreSession === true) {
-			return null;
-		}
-
-		return $this->principals->userSession->getUser();
-	}//end sessionUser()
+	private function writes(): InjectableSecretWrites {
+		return new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger);
+	}//end writes()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -725,38 +718,32 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$this->rewriteWriterFor(data: $data, credentialId: $request->credentialId)->write(
-			uuid: (string)$credential->getUuid(),
+		$this->writes()->rewrite(
+			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
 			secret: $secret,
-			scope: CredentialAdmission::scopeOf(data: $data),
-			owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))
+			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
+			appId: $request->appId
 		);
-		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
 	}//end rewriteInjectable()
 
 	/**
-	 * The writer that rewrites a credential's secret in place, for a plain inject-only secret only.
+	 * Whether a credential is a plain inject-only secret, the only kind rewritten in place.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.
 	 * @param string               $credentialId The `credential` object UUID.
 	 *
-	 * @return InjectableSecretWriter The writer.
+	 * @return bool True for a plain inject-only secret.
 	 *
-	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not a plain inject-only secret.
+	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
-	private function rewriteWriterFor(array $data, string $credentialId): InjectableSecretWriter {
+	private function plainInjectOnly(array $data, string $credentialId): bool {
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
 		$kind     = $this->kindOf(provider: $provider);
-		$writer   = $this->outbound->tokens->secretWriter;
-		if ($this->isInjectOnly(provider: $provider) === false || $writer === null
-			|| in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
-			|| $this->secretStaysInside(kind: $kind) === true
-		) {
-			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $credentialId);
-		}
 
-		return $writer;
-	}//end rewriteWriterFor()
+		return $this->isInjectOnly(provider: $provider) === true
+			&& in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === false
+			&& $this->secretStaysInside(kind: $kind) === false;
+	}//end plainInjectOnly()
 
 	/**
 	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
@@ -783,25 +770,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		$result = 'updated';
-		try {
-			return $this->applyFieldChanges(request: $request, changes: $changes);
-		} catch (Throwable $e) {
-			$result = 'refused: ' . get_class($e);
-			throw $e;
-		} finally {
-			$this->outbound->logger->info(
-				'[CredentialBroker] credential fields updated',
-				[
-					'credential' => $request->credentialId,
-					'app'        => $request->appId,
-					'actingUser' => $request->actingUserId,
-					'set'        => $changes->setNames(),
-					'unset'      => $changes->unset,
-					'result'     => $result,
-				]
-			);
-		}
+		return $this->writes()->audited(
+			request: $request,
+			changes: $changes,
+			update: fn (): string => $this->applyFieldChanges(request: $request, changes: $changes)
+		);
 	}//end updateInjectableFields()
 
 	/**
@@ -820,36 +793,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$writer = $this->fieldWriterFor(data: $data, credentialId: $request->credentialId);
-		$uuid   = (string)$credential->getUuid();
-		$scope = CredentialAdmission::scopeOf(data: $data);
+		$uuid = (string)$credential->getUuid();
 
-		return $writer->updateFields(
-			slot: new CredentialSlot(uuid: $uuid, scope: $scope, owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))),
+		return $this->writes()->updateFields(
+			slot: InjectableSecretWrites::slotOf(uuid: $uuid, data: $data),
 			changes: $changes,
+			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
 		);
 	}//end applyFieldChanges()
-
-	/**
-	 * The writer that updates an inject-only credential's fields in place, for a credential held here.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return InjectableSecretWriter The writer.
-	 *
-	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not inject-only,
-	 *                                         is held in an outside vault or keeps its secret in custody.
-	 */
-	private function fieldWriterFor(array $data, string $credentialId): InjectableSecretWriter {
-		$writer = $this->outbound->tokens->secretWriter;
-		if ($writer === null || $this->heldHereInjectOnly(data: $data, credentialId: $credentialId) === false) {
-			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $credentialId);
-		}
-
-		return $writer;
-	}//end fieldWriterFor()
 
 	/**
 	 * Whether a credential is inject-only and its secret is held here, neither in an outside vault nor in custody.
@@ -928,28 +880,38 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
-		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
+		if ($this->readsStoredFields(provider: $provider, kind: $kind) === false) {
 			return null;
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
-		return $this->requiredFields(
-			fields: $this->fieldsOf(credentialId: $credentialId, data: $data),
-			credentialId: $credentialId
-		);
+		return $this->requiredFields(credentialId: $credentialId, data: $data);
 	}//end storedInjectableFields()
 
 	/**
-	 * The fields an inject-only credential's store read, refused when it read none.
+	 * Whether an inject-only credential's store answers fields rather than one value.
 	 *
-	 * @param array<string, array{value: string, secret: bool}>|null $fields       What the store read.
-	 * @param string                                                  $credentialId The credential id, for the refusal.
+	 * @param array<string, mixed> $provider The credential's provider.
+	 * @param string               $kind     The provider kind.
 	 *
-	 * @return array<string, array{value: string, secret: bool}> The fields, never empty.
+	 * @return bool True when the store reads the named fields.
+	 */
+	private function readsStoredFields(array $provider, string $kind): bool {
+		return $this->secretStaysInside(kind: $kind) === false && $this->isInjectOnly(provider: $provider) === true;
+	}//end readsStoredFields()
+
+	/**
+	 * The stored fields of an inject-only credential, refusing when none are stored.
+	 *
+	 * @param string               $credentialId The credential id.
+	 * @param array<string, mixed> $data         The credential's data.
+	 *
+	 * @return array<string, array{value: string, secret: bool}> The fields.
 	 *
 	 * @throws CredentialAccessDeniedException When nothing is stored.
 	 */
-	private function requiredFields(?array $fields, string $credentialId): array {
+	private function requiredFields(string $credentialId, array $data): array {
+		$fields = $this->fieldsOf(credentialId: $credentialId, data: $data);
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
@@ -1021,17 +983,29 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$this->assertAppAllowed(data: $data, appId: $check->appId, credentialId: $credentialId);
 
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-		if ($this->isInjectOnly(provider: $provider) === false || $this->secretStaysInside(kind: $this->kindOf(provider: $provider)) === true) {
+		if ($this->readsStoredFields(provider: $provider, kind: $this->kindOf(provider: $provider)) === false) {
 			return 'refused: not an inject-only credential';
 		}
 
 		$stored = $this->storedSecret(data: $data, credentialId: $credentialId);
-		if ($stored !== null && (new HmacSecretMatch())->matches(signature: $check->signature, stored: $stored) === true) {
+		if ($this->hmacMatches(check: $check, stored: $stored) === true) {
 			return 'valid';
 		}
 
 		return 'invalid';
 	}//end hmacResult()
+
+	/**
+	 * Whether the signature matches the stored secret.
+	 *
+	 * @param HmacCheck   $check  The check.
+	 * @param string|null $stored The stored secret, or null when none is.
+	 *
+	 * @return bool True on a match.
+	 */
+	private function hmacMatches(HmacCheck $check, ?string $stored): bool {
+		return $stored !== null && (new HmacSecretMatch())->matches(signature: $check->signature, stored: $stored) === true;
+	}//end hmacMatches()
 
 	/**
 	 * Whether a credential answers the single `key` field: a single-value store, an outside
@@ -1172,8 +1146,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function secretOf(string $credentialId, array $data): ?string {
 		$scope = CredentialAdmission::scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
-		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
-		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+		$owner = $this->ownerOf(data: $data);
+		if ($store instanceof OwnerVaultSecretReader && $this->ownerHoldsVault(scope: $scope, owner: $owner) === true) {
 			return $store->getForOwner(uuid: $credentialId, ownerUid: $owner);
 		}
 
@@ -1192,8 +1166,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function fieldsOf(string $credentialId, array $data): ?array {
 		$scope = CredentialAdmission::scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
-		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
-		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+		$owner = $this->ownerOf(data: $data);
+		if ($store instanceof OwnerVaultSecretReader && $this->ownerHoldsVault(scope: $scope, owner: $owner) === true) {
 			return $store->getFieldsForOwner(uuid: $credentialId, ownerUid: $owner);
 		}
 
@@ -1203,6 +1177,29 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		return $store->getFields($credentialId, $scope);
 	}//end fieldsOf()
+
+	/**
+	 * The owner a credential's data names, or an empty string.
+	 *
+	 * @param array<string, mixed> $data The credential's data.
+	 *
+	 * @return string The owner uid.
+	 */
+	private function ownerOf(array $data): string {
+		return (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+	}//end ownerOf()
+
+	/**
+	 * Whether the credential's secrets sit in its owner's own vault.
+	 *
+	 * @param string $scope The credential scope.
+	 * @param string $owner The owner uid.
+	 *
+	 * @return bool True for a non-organisation credential with a named owner.
+	 */
+	private function ownerHoldsVault(string $scope, string $owner): bool {
+		return $scope !== self::SCOPE_ORGANISATION && $owner !== '';
+	}//end ownerHoldsVault()
 
 	/**
 	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.
@@ -1335,18 +1332,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		try {
-			$entity = (new OAuth2CredentialObjects(objectService: $this->sources->objectService))->find(credentialId: $credentialId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		$provider = $entity?->getObject()['provider'] ?? null;
-		if (is_string($provider) === false) {
-			return null;
-		}
-
-		return $provider;
+		return $this->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -1363,23 +1349,17 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$failed = [];
-		try {
-			(new OAuth2CredentialObjects(objectService: $this->sources->objectService))->delete(credentialId: $credentialId);
-		} catch (Throwable $e) {
-			$failed[] = 'credential object';
-		}
-
-		try {
-			$this->sources->credentialStore->delete($credentialId, $scope);
-		} catch (Throwable $e) {
-			$failed[] = 'stored secret';
-		}
-
-		if ($failed !== []) {
-			throw new RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
-		}
+		$this->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
+
+	/**
+	 * The record operations over this broker's object service and secret store.
+	 *
+	 * @return CredentialRecords
+	 */
+	private function records(): CredentialRecords {
+		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
+	}//end records()
 
 	/**
 	 * Whether a resolved provider entry is inject-only (app-side injection, never proxied).
