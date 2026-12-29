@@ -1,3 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T16:52:30Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/hermiq#3013	df384a2f0bf3c5b89f3c86d6981b29397c66bede	-	2026-12-29	feature/test-coverage<-feature/2604/cov-capture-usage-jc3	test(skill-learnings): CaptureUsage has its own unit test (slice of 2604)	review
-ConductionNL/learniq#4176	f8cebb45e5a542ff66f2000ec5529c7aff317ef5	-	2026-12-29	feature/test-coverage<-feature/3614/cov-flow-subject-cc6	test(flow): FlowSubject has a unit test (slice of #3614)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T17:53:32Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/learniq#4181	7cd07bfd074851a6e9d4ed656f1fd85211cac0ad	-	2026-12-29	feature/test-coverage<-feature/3614/work-in-progress-holders-test	test(unit): the forecast, invitation and upload holders have a unit test (slice 	review
+ConductionNL/openregister#21742	7ba12cb1f44404bdf8380ade6fc4f24900792013	-	2026-12-29	feature/test-coverage<-feature/17037/untested-classes-batch-bb10	test: SchemaDefaults, ShippedAuthorizationDecision, ImportPreviewLookup, TablesR	review
+ConductionNL/openregister#21743	5323abfd2b411ef86a7cb585dbf1e6c4fd1e8230	-	2026-12-29	feature/test-coverage<-feature/17037/object-sharing-request-params-ag1	test(sharing): ObjectSharingRequestParams has a unit test (slice of 17037)	review
