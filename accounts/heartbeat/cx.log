@@ -1987,3 +1987,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-29T02:10:18Z cx-7 run-end 1m reason:other: budget-stop, week at 99% (USAGE.md 02:08Z) stories:
 2026-12-29T02:11:39Z cx-2 end correction: the earlier run-end line was written at 31m; work went on. More reviews approved: #21236 #21212 #21150 #21239 (#21240 taken by another worker)
 - 2026-12-29T02:11:39Z cx-2 run-end 39m reason:other: 7 reviews approved, 5 unit-size slice PRs for #16954, review queue drained stories:ConductionNL/openregister#16954,ConductionNL/openregister#21204,ConductionNL/openregister#21217,ConductionNL/openregister#20810,ConductionNL/openregister#21236,ConductionNL/openregister#21212,ConductionNL/openregister#21150,ConductionNL/openregister#21239
+2026-12-29T02:15:05Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:15:05Z cx-8 budget-stop n/a/99
+- 2026-12-29T02:15:05Z cx-8 run-end 1m reason:other: budget-stop week 99% (USAGE.md 02:08Z, resets Jan 2 04:00) stories:
