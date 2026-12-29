@@ -1217,3 +1217,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T18:25:53Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:47:05Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:24:01Z jc-4 end ConductionNL/openregister#21769 reviews: 11 posted (10 approve incl. promo launchpad#5181, 1 changes openregister#21769); a reviewer fix push was refused by the safety check, handed back as CHANGES
+2026-12-29T19:24:01Z jc-4 run-end 37m reason:review queue empty of unclaimed non-conflict PRs, conflict fixes and builds need a branch push the safety check refused stories:none
