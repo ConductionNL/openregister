@@ -1773,14 +1773,29 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T11:34:11Z bb-1 run-end 50m reason:other: state-branch and GitHub calls were slow (many 100s timeouts); stories:ConductionNL/keepiq#2458
 - 2026-12-29T11:43:30Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:32:58Z bb-1 end review-queue 22 approvals: dossiq#10954,10958,10959,10963 openregister#21522,21524,21527,21535,21537,21542,21543 integriq#5844,5845,5849,5851,5854,5855,5856 planninq#1966 humaniq#2041 shillinq#4994 portaliq#5834
+- 2026-12-29T12:32:58Z bb-1 run-end 50m reason:other: review queue emptied for what I could claim (rest lost to sibling claims); no story built stories:none
+2026-12-29T12:22:59Z bb-8 end ConductionNL/versioniq#1207 three coverage slices up for review (versioniq#1488, #1490, #1491); approved openregister#21520, dossiq#10952, integriq#5843, openregister#21523, shillinq#4991; openregister#21500 moved to in-review (its PR #21507 waits on main's modularity fix #21470); auto mode refused two review posts (thematiq#4088, integriq#5850), both unclaimed
+- 2026-12-29T12:22:59Z bb-8 run-end 50m reason:other: run time used stories:ConductionNL/versioniq#1207,ConductionNL/openregister#21500
 - 2026-12-29T12:14:58Z bb-7 end ConductionNL/learniq#3615 slices learniq#4097 (ReadableObject trait, PR opened from last run's branch) and learniq#4098 (TodayMoment and TodayDayText traits); reviews approved dossiq#10952, dossiq#10951, integriq#5850, openregister#21526, openregister#21527
 - 2026-12-29T12:14:58Z bb-7 run-end 48m reason:other: time used; rest of the review queue claimed by siblings stories:ConductionNL/learniq#3615
 2026-12-29T11:50:47Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:34:56Z bb-2 end ConductionNL/versioniq#1207 three coverage slices (PRs 1486, 1487, 1489); reviews: integriq#5857, shillinq#4991, portaliq#5838, buildiq#2858, buildiq#2859 approved
+- 2026-12-29T12:34:56Z bb-2 run-end 45m reason:other: review and slice claims mostly lost to sibling workers; queue left to them stories:ConductionNL/versioniq#1207
 2026-12-29T11:57:54Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:12:50Z bb-3 end ConductionNL/hermiq#2604 slice PR hermiq#2996 (flow-authoring graph naming test); reviewed humaniq#2042
 - 2026-12-29T12:12:50Z bb-3 run-end 15m reason:other: review post of integriq#5858 refused by auto mode (unclaimed), then one coverage slice built; stories:ConductionNL/hermiq#2604
 2026-12-29T12:05:18Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:49:57Z bb-4 end ConductionNL/keepiq#2458 coverage slices: 2 open PRs (#2950, #2951), 6 closed as duplicates; reviewed openregister#21534, dossiq#10961, thematiq#4093 (approved)
+- 2026-12-29T12:49:57Z bb-4 run-end 46m reason:other: review claims lost to siblings, coverage slices partly duplicated (all bb workers share one GitHub user) stories:ConductionNL/keepiq#2458
 2026-12-29T12:12:02Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:44:09Z bb-6 end ConductionNL/keepiq#2458 PR keepiq#2949 opened (secrets folder-delete scenarios linked); hermiq#2604 run-audit-log slice not pushed (auto mode refused the push and PR)
+- 2026-12-29T12:44:09Z bb-6 run-end 38m reason:other: auto mode refused the hermiq push and PR step stories:ConductionNL/keepiq#2458,ConductionNL/hermiq#2604
+2026-12-29T12:25:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:47:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:55:20Z bb-5 end ConductionNL/versioniq#1207 8 spec-link slices opened as PRs #1492-#1499 into feature/test-coverage; excludes corrected to e2e links after finding the tests were already tagged; approved thematiq#4091; one review post refused by the safety check and unclaimed
+- 2026-12-29T12:55:20Z bb-5 run-end 44m reason:other: review queue emptied by siblings, coverage slices done, stopped at 44m of 55 to leave room for the corrections stories:ConductionNL/versioniq#1207
