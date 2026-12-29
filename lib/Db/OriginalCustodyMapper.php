@@ -60,12 +60,7 @@ class OriginalCustodyMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->orX(
-					$qb->expr()->eq('original_file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					$qb->expr()->eq('copy_file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT))
-				)
-			)
+			->where($this->isOriginalOrCopy(qb: $qb, fileId: $fileId))
 			->orderBy('id', 'DESC')
 			->setMaxResults(1);
 
@@ -73,6 +68,21 @@ class OriginalCustodyMapper extends QBMapper {
 
 		return ($rows[0] ?? null);
 	}//end findLatestForFile()
+
+	/**
+	 * A condition: the file is the original or the copy of the row.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param int           $fileId The file id.
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression
+	 */
+	private function isOriginalOrCopy(IQueryBuilder $qb, int $fileId): \OCP\DB\QueryBuilder\ICompositeExpression {
+		return $qb->expr()->orX(
+			$qb->expr()->eq('original_file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
+			$qb->expr()->eq('copy_file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT))
+		);
+	}//end isOriginalOrCopy()
 
 	/**
 	 * The scheduled rows whose deletion date has passed, oldest first.

@@ -62,6 +62,8 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
@@ -108,7 +110,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  * @uses \OCA\OpenRegister\Service\File\FileListOptions
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PlaceholderGroundTest extends TestCase {
@@ -374,7 +376,7 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame(['a b'], PlaceholderText::groundsOf(bases: ['a]b']), 'a bracket cannot end the placeholder');
 		$this->assertSame([], PlaceholderText::groundsOf(bases: null));
 		$this->assertSame([], PlaceholderText::groundsOf(bases: 'not json'));
-		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(label: 'PERSOON', number: '1', grounds: []));
+		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(entity: 'PERSOON: 1', grounds: []));
 		$this->assertSame('**43', PlaceholderText::masked(masked: '**43', grounds: []));
 	}//end testGroundsAreReadAsStored()
 

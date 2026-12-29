@@ -448,3 +448,33 @@ describe('ReportView helpers', () => {
 		expect(vm.gridStyles).toEqual({ '--report-cols': 4 })
 	})
 })
+
+describe('ReportView widget cache key', () => {
+	const key = (dataSource) => ReportView.methods._cacheKey.call({}, { dataSource })
+
+	it('keys each data-source mode by what it reads', () => {
+		expect(
+			key({
+				mode: 'aggregation',
+				register: 'r',
+				schema: 's',
+				aggregation: 'count',
+			}),
+		).toBe('agg:r:s:count')
+		expect(key({ mode: 'aggregation' })).toBe('agg:::')
+		expect(key({ mode: 'graphql', graphqlQuery: 'x'.repeat(250) })).toBe(
+			'gql:' + 'x'.repeat(200),
+		)
+		expect(key({ mode: 'graphql' })).toBe('gql:')
+		expect(
+			key({ mode: 'statistics', endpoint: 'e', register: 'r', schema: 's' }),
+		).toBe('stats:e:r:s')
+		expect(key({ mode: 'statistics', register: 'r' })).toBe('stats:r:')
+	})
+
+	it('names an unknown mode and returns nothing without a data source', () => {
+		expect(key({ mode: 'toString' })).toBe('unknown:toString')
+		expect(ReportView.methods._cacheKey.call({}, {})).toBe('')
+		expect(ReportView.methods._cacheKey.call({}, null)).toBe('')
+	})
+})

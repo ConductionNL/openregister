@@ -102,9 +102,6 @@ final class RbacWiring {
 		);
 	}//end registerTokenGrants()
 
-
-
-
 	/**
 	 * Register the shared reveal collector and explicit-reveal grant.
 	 *

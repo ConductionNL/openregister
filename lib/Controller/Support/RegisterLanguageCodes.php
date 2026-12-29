@@ -45,16 +45,31 @@ final class RegisterLanguageCodes {
 
 		$invalid = [];
 		foreach ($languages as $code) {
-			if (is_string($code) === false) {
-				$invalid[] = gettype($code);
-				continue;
-			}
-
-			if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/', $code) !== 1) {
-				$invalid[] = $code;
+			$problem = $this->problemWith(code: $code);
+			if ($problem !== null) {
+				$invalid[] = $problem;
 			}
 		}
 
 		return $invalid;
 	}//end invalidCodes()
+
+	/**
+	 * What to report for a code that is not valid, or null when it is valid.
+	 *
+	 * @param mixed $code One entry of the languages list.
+	 *
+	 * @return string|null The offending code (or its type), or null
+	 */
+	private function problemWith(mixed $code): ?string {
+		if (is_string($code) === false) {
+			return gettype($code);
+		}
+
+		if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/', $code) !== 1) {
+			return $code;
+		}
+
+		return null;
+	}//end problemWith()
 }//end class

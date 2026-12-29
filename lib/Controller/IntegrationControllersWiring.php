@@ -23,15 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\IntegrationsControllerServices;
-use OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess;
-use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
-use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Controller\Support\ObjectIntegrationsServicesBuilder;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
-use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -99,31 +92,8 @@ final class IntegrationControllersWiring {
 			ObjectIntegrationsController::class,
 			static fn (ContainerInterface $container) => new ObjectIntegrationsController(
 				request: $container->get('OCP\IRequest'),
-				services: self::buildObjectIntegrationsServices(container: $container)
+				services: (new ObjectIntegrationsServicesBuilder())->build(container: $container)
 			)
 		);
 	}//end registerObjectIntegrationsController()
-
-	/**
-	 * Build the service bundle of the ObjectIntegrationsController.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return ObjectIntegrationsControllerServices
-	 */
-	private static function buildObjectIntegrationsServices(ContainerInterface $container): ObjectIntegrationsControllerServices {
-		return new ObjectIntegrationsControllerServices(
-			domain: new ObjectIntegrationsDomain(
-				registry: $container->get(IntegrationCatalogueInterface::class),
-				objectService: $container->get(ObjectOperationsInterface::class),
-				schemaMapper: $container->get(SchemaMapperInterface::class)
-			),
-			access: new ObjectIntegrationsAccess(
-				visibility: $container->get(ObjectTimelineInterface::class),
-				permissions: $container->get(ObjectAccessInterface::class)
-			),
-			logger: $container->get('Psr\Log\LoggerInterface'),
-			idempotency: $container->get(IntegrationCreateIdempotency::class)
-		);
-	}//end buildObjectIntegrationsServices()
 }//end class

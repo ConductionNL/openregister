@@ -346,7 +346,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 	}//end testExecuteRequestAnswersTheSameAsExecute()
 
 	public function testABoundedRunReportsRowsTruncationAndDurationNextToTheComplexity(): void {
-		$result = $this->service()->executeBounded('{ ctx }', null, null, 25, microtime(true) + 60);
+		$result = $this->service()->executeBounded(new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: '{ ctx }'), new \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun(rowCap: 25, deadline: microtime(true) + 60));
 
 		$this->assertSame(['ctx' => 'ok'], $result['data']);
 		$this->assertSame(['estimated' => 3, 'max' => 500, 'depth' => 1, 'maxDepth' => 10], $result['extensions']['complexity']);
@@ -363,7 +363,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 	}//end testAnUnboundedRunCarriesNoBound()
 
 	public function testABoundedSyntaxErrorIsFormattedAndStillReportsTheRun(): void {
-		$result = $this->service()->executeBounded('{ ctx', null, null, 25, microtime(true) + 60);
+		$result = $this->service()->executeBounded(new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: '{ ctx'), new \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun(rowCap: 25, deadline: microtime(true) + 60));
 		$this->assertStringStartsWith('Syntax Error', $result['errors'][0]['message']);
 		$this->assertSame(0, $result['extensions']['rows']);
 		$this->assertFalse($result['extensions']['truncated']);
@@ -373,7 +373,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 
 	public function testABoundedUnexpectedFailureIsLoggedHiddenAndStillReportsTheRun(): void {
 		$this->generateThrows = true;
-		$result = $this->service()->executeBounded('{ ctx }', null, null, 25, microtime(true) + 60);
+		$result = $this->service()->executeBounded(new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: '{ ctx }'), new \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun(rowCap: 25, deadline: microtime(true) + 60));
 
 		$this->assertSame([['message' => 'Internal server error', 'extensions' => ['code' => 'INTERNAL_ERROR']]], $result['errors']);
 		$this->assertSame(['rows', 'truncated', 'durationMs'], array_keys($result['extensions']));

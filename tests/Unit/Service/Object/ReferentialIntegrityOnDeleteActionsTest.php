@@ -28,9 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -970,7 +971,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->objectMapper->method('deleteObjects')->willReturnCallback(static fn (array $uuids): array => ['deleted' => $uuids]);
-		$this->objectMapper->method('findAcrossAllSources')->willReturn([]);
+		$this->objectMapper->method('findAcross')->willReturn([]);
 		$entries = [];
 		$this->auditTrailMapper->method('recordIntegrityAction')->willReturnCallback(
 			function (IntegrityAuditEntry $entry) use (&$entries): AuditTrail {
@@ -1376,7 +1377,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		// Should not call any mapper methods.
 		$this->objectMapper->expects($this->never())
-			->method('findAcrossAllSources');
+			->method('findAcross');
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
@@ -1430,9 +1431,10 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$mockRegister = new Register();
 		$mockSchema = new Schema();
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturnCallback(
-				function (string $identifier) use (&$callOrder, $nullObj, $defaultObj, $cascadeObj, $mockRegister, $mockSchema) {
+				function (MagicIdentifierFind $find) use (&$callOrder, $nullObj, $defaultObj, $cascadeObj, $mockRegister, $mockSchema) {
+					$identifier = $find->identifier;
 					$callOrder[] = $identifier;
 					$objMap = [
 						'null-uuid' => $nullObj,
@@ -1497,8 +1499,8 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 			'task-2'     => $this->createTestObject('task-2', '2', ['assignee' => 'person-1']),
 			'contract-1' => $this->createTestObject('contract-1', '3', ['owner' => 'person-1']),
 		];
-		$this->objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			static fn (string $identifier): array => ['object' => $objects[$identifier], 'register' => new Register(), 'schema' => new Schema()]
+		$this->objectMapper->method('findAcross')->willReturnCallback(
+			static fn (MagicIdentifierFind $find): array => ['object' => $objects[$find->identifier], 'register' => new Register(), 'schema' => new Schema()]
 		);
 		$this->objectMapper->method('update')->willReturnArgument(0);
 
@@ -1580,7 +1582,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	 */
 	public function testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid(): void {
 		$team = $this->createTestObject('team-1', '2', ['members' => ['person-1', 'person-2', 'person-3']]);
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $team, 'register' => new Register(), 'schema' => new Schema()]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $team, 'register' => new Register(), 'schema' => new Schema()]);
 		$this->objectMapper->method('update')->willReturnArgument(0);
 		$entries = [];
 		$this->auditTrailMapper->method('recordIntegrityAction')->willReturnCallback(
@@ -1743,7 +1745,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 				}
 			);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn([]);
+		$this->objectMapper->method('findAcross')->willReturn([]);
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
@@ -1776,7 +1778,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$mockRegister = new Register();
 		$mockSchema = new Schema();
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $obj,
 				'register' => $mockRegister,

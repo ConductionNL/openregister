@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\ViewStoreServices;
 use OCA\OpenRegister\Search\Controller\ViewsController;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Service\ViewEdit;
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
@@ -169,8 +171,7 @@ class ViewsControllerRouteIdTest extends TestCase {
 		return new ViewsController(
 			new MergingRequestFake(urlParams: $urlParams, body: $body),
 			new ViewsControllerServices(
-				$service,
-				$this->createMock(ViewPresentationService::class),
+				new ViewStoreServices($service, $this->createMock(ViewPresentationService::class)),
 				$this->createMock(LoggerInterface::class),
 				$viewers,
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()

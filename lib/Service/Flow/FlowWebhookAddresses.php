@@ -97,10 +97,33 @@ class FlowWebhookAddresses implements FlowWebhookAddressInterface {
 	 *
 	 * @return bool
 	 */
-	private static function isWanted(mixed $node, ?string $nodeId): bool {
+	private static function isWanted(mixed $node, string|null $nodeId): bool {
 		return is_array($node) === true
-			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
-			&& trim((string)($node['config']['token'] ?? '')) !== ''
-			&& ($nodeId === null || (string)($node['id'] ?? '') === $nodeId);
+			&& self::isTokenWebhook(node: $node) === true
+			&& self::hasId(node: $node, nodeId: $nodeId) === true;
 	}//end isWanted()
+
+	/**
+	 * Whether a node is a webhook trigger whose config carries a non-blank token.
+	 *
+	 * @param array<int|string, mixed> $node A flow node.
+	 *
+	 * @return bool
+	 */
+	private static function isTokenWebhook(array $node): bool {
+		return ($node['type'] ?? null) === TriggerWebhookNode::TYPE
+			&& trim((string)($node['config']['token'] ?? '')) !== '';
+	}//end isTokenWebhook()
+
+	/**
+	 * Whether a node is the wanted one: any node when no id is given, else the one with that id.
+	 *
+	 * @param array<int|string, mixed> $node   A flow node.
+	 * @param string|null              $nodeId The wanted node id, or null for any.
+	 *
+	 * @return bool
+	 */
+	private static function hasId(array $node, string|null $nodeId): bool {
+		return $nodeId === null || (string)($node['id'] ?? '') === $nodeId;
+	}//end hasId()
 }//end class

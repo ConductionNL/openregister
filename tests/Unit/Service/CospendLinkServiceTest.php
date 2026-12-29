@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 #[Group('requires-app-cospend')]
+#[UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
 class CospendLinkServiceTest extends TestCase {

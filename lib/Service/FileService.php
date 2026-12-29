@@ -95,10 +95,10 @@ use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
-use OCA\OpenRegister\Support\ContentDisposition;
+use OCA\OpenRegister\Files\Service\File\ContentDisposition;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\Files\File;
@@ -1523,7 +1523,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		int|string|Register|null $_register = null,
 		int|string|null $registerId = null,
 		ObjectEntity|string|null $objectEntity = null,
-		?string $fileName = null,
+		string|null $fileName = null,
 	): File {
 		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
 		if (($target instanceof FileTarget) === false) {
@@ -2239,10 +2239,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	public function renameAttachedFile(FileRename $rename): File {
 		$this->fileLockHandler->assertCanModify($rename->fileId);
 
-		$file = $this->readFileHandler->getFile(object: $rename->object, file: $rename->fileId);
-		if ($file === null) {
-			throw new FileActionRefusedException(message: 'File not found', httpStatus: FileActionRefusedException::NOT_FOUND);
-		}
+		$file = $this->fileToRename(rename: $rename);
 
 		$this->assertValidFileName(name: $rename->newName);
 		$parent = $file->getParent();
@@ -2258,6 +2255,26 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		return $file;
 	}//end renameAttachedFile()
+
+	/**
+	 * The attached file a rename names, refused as not found when the object has no such file.
+	 *
+	 * @param FileRename $rename The rename.
+	 *
+	 * @return File The file.
+	 *
+	 * @throws FileActionRefusedException When the file is not found.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function fileToRename(FileRename $rename): File {
+		$file = $this->readFileHandler->getFile(object: $rename->object, file: $rename->fileId);
+		if ($file === null) {
+			throw new FileActionRefusedException(message: 'File not found', httpStatus: FileActionRefusedException::NOT_FOUND);
+		}
+
+		return $file;
+	}//end fileToRename()
 
 	/**
 	 * Refuse an empty file name or one with a path or reserved character.
@@ -2334,16 +2351,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 */
 	#[\Override]
 	public function copyAttachedFile(FileTransfer $transfer): File {
-		// Target validation: target object MUST have a UUID (closes
-		// file-actions item 45 — cross-register/schema copy with target
-		// validation). Without a UUID, the target's folder cannot be
-		// resolved and the copy would land in the wrong place.
-		if ($transfer->target->getUuid() === null || $transfer->target->getUuid() === '') {
-			throw new Exception('Target object has no UUID; cannot resolve target folder for file copy');
-		}
+		// Target validation: without a UUID the target folder cannot be resolved.
+		$transfer->assertTargetHasUuid();
 
-		// Reject when the source is locked by someone else. Copying through
-		// a lock would let a second user observe a half-written state.
+		// Reject when the source is locked by someone else (no half-written state).
 		$this->fileLockHandler->assertCanModify($transfer->fileId);
 
 		$sourceFile = $this->readFileHandler->getFile(object: $transfer->source, file: $transfer->fileId);
@@ -2351,35 +2362,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			throw new FileActionRefusedException(message: 'Source file not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
-		$content = $sourceFile->getContent();
-		$fileName = $sourceFile->getName();
-
-		// Resolve the target folder up front so we can detect name
-		// conflicts before delegating to CreateFileHandler.
+		// Resolve the target folder up front so name conflicts get a numeric suffix (file-actions item 44).
 		$targetFolder = $this->folderManagementHandler->getObjectFolder(objectEntity: $transfer->target);
+		$resolvedName = $this->resolveCopyTargetName(folder: $targetFolder, desiredName: $sourceFile->getName());
 
-		// Name-conflict resolution (closes file-actions item 44):
-		// when a node with the same name already exists in the target
-		// folder, append a numeric suffix `(1)`, `(2)`, … before the
-		// file extension until we find a free slot. Caps at 999 to
-		// avoid runaway loops on pathological inputs.
-		$resolvedName = $this->resolveCopyTargetName(
-			folder: $targetFolder,
-			desiredName: $fileName
-		);
-
-		// Use CreateFileHandler to create the file in target object folder.
 		$newFile = $this->createFileHandler->addFile(
 			target: new FileTarget(object: $transfer->target),
-			upload: new FileUpload(fileName: $resolvedName, content: $content, share: false)
+			upload: new FileUpload(fileName: $resolvedName, content: $sourceFile->getContent(), share: false)
 		);
 
-		$sourceUuid = $transfer->source->getUuid();
-		$targetUuid = $transfer->target->getUuid();
-		$this->logger->info(
-			message: "[FileService] Copied file {$transfer->fileId} from object {$sourceUuid} to {$targetUuid} as {$resolvedName}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$this->logger->info(message: "[FileService] Copied file {$transfer->fileId} to {$transfer->target->getUuid()} as {$resolvedName}");
 
 		return $newFile;
 	}//end copyAttachedFile()

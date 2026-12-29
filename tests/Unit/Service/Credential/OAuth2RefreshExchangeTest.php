@@ -340,6 +340,21 @@ class OAuth2RefreshExchangeTest extends TestCase {
 	}//end testNonJsonBodyIsUpstream()
 
 	/**
+	 * A body that is valid JSON but not an object is refused like a body that is not JSON.
+	 *
+	 * accepted() takes the decoded body untyped, so a scalar reaches its is_array guard and must stop there.
+	 *
+	 * @return void
+	 */
+	public function testScalarJsonBodyIsUpstream(): void {
+		$failure = $this->caught(fn () => $this->exchange(body: '"a-bare-string"')
+			->redeemFor(target: $this->target(), refreshToken: 'rt'));
+
+		self::assertSame(CredentialUpstreamException::class, $failure::class);
+		self::assertSame('token endpoint returned a body that is not JSON', $failure->getMessage());
+	}//end testScalarJsonBodyIsUpstream()
+
+	/**
 	 * An invalid_grant inside a raised 400 is relink too, keeping the transport failure as cause.
 	 *
 	 * @return void

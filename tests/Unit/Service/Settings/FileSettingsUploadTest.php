@@ -83,7 +83,7 @@ class FileSettingsUploadTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUploadPortIsAnsweredByTheHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[UploadSettingsReaderInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[UploadSettingsReaderInterface::class]);
 
 		$this->stored = (string) json_encode(['upload' => ['partSizeBytes' => UploadSettingsReaderInterface::MAX_PART_SIZE + 1, 'sessionTtl' => 'PT1H']]);
 		$port = $this->handler();

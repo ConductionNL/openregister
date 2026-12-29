@@ -1635,7 +1635,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsStructure(): void {
-		$patterns = $this->invokePrivate($this->entityHandler, 'getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertIsArray($patterns);
 		$this->assertGreaterThanOrEqual(3, count($patterns));
@@ -1655,7 +1655,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsIncludesTypes(): void {
-		$patterns = $this->invokePrivate($this->entityHandler, 'getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 		$types = array_column($patterns, 'type');
 
 		$this->assertContains('EMAIL', $types);

@@ -140,13 +140,25 @@ final class FlowEditableFields {
 			return;
 		}
 
+		$this->assertActingOwner(flow: $flow);
+		$flow->setCredentialIdentity($value);
+	}//end applyCredentialIdentity()
+
+	/**
+	 * Refuse anyone but the flow's owner.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowEditRefused When the acting user is not the owner, or the flow has none.
+	 */
+	private function assertActingOwner(Flow $flow): void {
 		$owner = trim((string)$flow->getOwner());
 		if ($owner === '' || $owner !== ($this->actingUser)()) {
 			throw new FlowEditRefused(message: 'Only the owner of this flow can change whose credentials its runs use.');
 		}
-
-		$flow->setCredentialIdentity($value);
-	}//end applyCredentialIdentity()
+	}//end assertActingOwner()
 
 	/**
 	 * The payload with a definition file's `$comment` carried over to `comment`.
