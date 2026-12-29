@@ -128,6 +128,8 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  * Binds the Files component's interfaces and builds its services. FilesRegistrar,
  * the entry point Application calls, hands its work to this class, so the
  * binding map and the service builders are not exposed to another component.
+ *
+ * @spec exclude Container wiring; no behaviour of its own.
  */
 final class FilesWiring
 {

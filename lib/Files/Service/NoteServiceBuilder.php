@@ -31,6 +31,8 @@ use Psr\Container\ContainerInterface;
 /**
  * Builds the note service with its accounts and timeline collaborators, which
  * the container cannot autowire. FilesWiring registers `build` as the factory.
+ *
+ * @spec exclude Container wiring; no behaviour of its own.
  */
 final class NoteServiceBuilder
 {
@@ -47,17 +49,41 @@ final class NoteServiceBuilder
     {
         return new NoteService(
             commentsManager: $container->get('OCP\Comments\ICommentsManager'),
-            accounts: new NoteAccounts(
-                userSession: $container->get('OCP\IUserSession'),
-                userManager: $container->get('OCP\IUserManager')
-            ),
+            accounts: $this->accounts(container: $container),
             versions: $container->get(NoteVersionService::class),
-            timeline: new NoteTimeline(
-                visibility: $container->get(ObjectTimelineInterface::class),
-                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-                closures: $container->get(EntryClosureCheckInterface::class),
-                audience: $container->get(AudienceGroupCheckInterface::class)
-            )
+            timeline: $this->timeline(container: $container)
         );
     }//end build()
+
+    /**
+     * The accounts the note service names its authors from.
+     *
+     * @param ContainerInterface $container The container.
+     *
+     * @return NoteAccounts
+     */
+    private function accounts(ContainerInterface $container): NoteAccounts
+    {
+        return new NoteAccounts(
+            userSession: $container->get('OCP\IUserSession'),
+            userManager: $container->get('OCP\IUserManager')
+        );
+    }//end accounts()
+
+    /**
+     * The timeline the note service announces its notes on.
+     *
+     * @param ContainerInterface $container The container.
+     *
+     * @return NoteTimeline
+     */
+    private function timeline(ContainerInterface $container): NoteTimeline
+    {
+        return new NoteTimeline(
+            visibility: $container->get(ObjectTimelineInterface::class),
+            events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+            closures: $container->get(EntryClosureCheckInterface::class),
+            audience: $container->get(AudienceGroupCheckInterface::class)
+        );
+    }//end timeline()
 }//end class
