@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 
 declare(strict_types=1);

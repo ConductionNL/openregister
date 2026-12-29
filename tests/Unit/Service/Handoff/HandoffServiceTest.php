@@ -960,6 +960,13 @@ class HandoffServiceTest extends TestCase {
 		$this->wireProvider(withRegister: false);
 		$this->objectService->method('find')->willReturn($this->sourceObject());
 
+		// The register is looked up before the create check, so an orphan never reaches it.
+		$actions = [];
+		$this->permissionHandler->method('checkPermission')->willReturnCallback(
+			static function (Schema $schema, string $action) use (&$actions): void {
+				$actions[] = $action;
+			}
+		);
 		$this->objectService->expects($this->never())->method('saveObject');
 		$this->queueMapper->expects($this->never())->method('insert');
 
@@ -973,6 +980,8 @@ class HandoffServiceTest extends TestCase {
 				$e->getMessage()
 			);
 		}
+
+		$this->assertNotContains('create', $actions);
 
 	}//end testOrphanedProviderDegradesLikeAMissingOne()
 
