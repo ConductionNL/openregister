@@ -173,7 +173,6 @@
   "lib/Capabilities/IntegrationsCapabilityServices.php -> lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Capabilities/PlatformIntegrations.php -> lib/Calendar/RegisterCalendarProvider.php",
   "lib/Capabilities/PlatformIntegrations.php -> lib/Federation/OpenRegisterCloudFederationProvider.php",
-  "lib/Capabilities/UrnCapability.php -> lib/Service/UrnServiceInterface.php",
   "lib/Controller/AgentsController.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/ArchivalController.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/CalendarFeedController.php -> lib/Controller/Support/TrimmedRequestParam.php",

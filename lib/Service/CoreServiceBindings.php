@@ -726,6 +726,7 @@ final class CoreServiceBindings {
 		TenantTransitionsInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
 		UrnServiceInterface::class => UrnService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\UrnInstanceInterface::class => UrnService::class,
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
 		ObjectVectorizationStrategyInterface::class => ObjectVectorizationStrategy::class,
 		ViewObjectQueryInterface::class => ViewObjectQuery::class,
