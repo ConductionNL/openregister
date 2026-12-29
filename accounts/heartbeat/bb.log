@@ -1817,3 +1817,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T13:25:23Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:26:23Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:32:37Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:03:15Z bb-12 end ConductionNL/openregister#21605 branch hotfix/deptrac-new-support-classes pushed, deptrac check still to run; reviewed integriq#5864; shillinq#4231 to needs-ruben
+- 2026-12-29T14:03:15Z bb-12 run-end 55m reason:other: time used, story continued on branch stories:ConductionNL/openregister#21605,ConductionNL/integriq#5864,ConductionNL/shillinq#4231
