@@ -1273,3 +1273,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:54:39Z rn-3 run-end 10m reason:other: auto mode blocked posting an APPROVE review on integriq#5792 stories:ConductionNL/openregister#21258
 2026-12-29T02:54:58Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:01:39Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:04:50Z rn-4 end ConductionNL/openregister#21262,#21265 approved both reviews
+- 2026-12-29T03:04:50Z rn-4 run-end 11m reason:other: queue empty after two approvals; remaining stories wait on merges or a full stack, hydra#982 red from runner-less CI jobs (0 steps, reran 3x) stories:ConductionNL/openregister#21262,ConductionNL/openregister#21265
