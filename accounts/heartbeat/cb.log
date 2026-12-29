@@ -1064,3 +1064,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:07:05Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:13:21Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:48:48Z cb-6 end ConductionNL/humaniq#2046 built whole, PR humaniq#2082 open; launchpad#4672 slices #5158 #5159
+- 2026-12-29T17:51:56Z cb-6 run-end 39m reason:other: budget of the run used (story built, 2 slices, 1 review) stories:ConductionNL/humaniq#2046,ConductionNL/launchpad#4672
