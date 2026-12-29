@@ -2521,3 +2521,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T09:03:23Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:08:35Z dd-3 end ConductionNL/openregister#17037 slice DelegationMappers test, PR #21442; reviewed openregister#21425 #21428 #21430 (approved); .github#1181 Actions proof blocked (push events start no Actions on ConductionNL/tables)
 - 2026-12-29T09:08:35Z dd-3 run-end 43m reason:other: time used stories:ConductionNL/.github#1181,ConductionNL/openregister#17037
+2026-12-29T09:14:15Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
