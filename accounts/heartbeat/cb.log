@@ -800,3 +800,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T05:02:25Z cb-7 run-end 42m reason:other: review queue empty except a 6k-line PR, too little time left for it stories:ConductionNL/integriq#5744,ConductionNL/openregister#17011
 - 2026-12-29T05:06:41Z cb-1 end ConductionNL/stackiq#3027 slice PortfolioReportFigures unit tests, PR stackiq#3541; reviewed openregister#21323 (approved)
 - 2026-12-29T05:06:41Z cb-1 run-end 33m reason:other: every open review and cleanup slice was claimed by sibling workers; stackiq class coverage is near complete stories:ConductionNL/stackiq#3027
+- 2026-12-29T05:11:32Z cb-2 end ConductionNL/versioniq#1207 four test slices (SignedReleaseRun, NcscRead, ForgeUrls, DiscoveryFilter) as PRs into feature/test-coverage; reviewed 7 PRs
+- 2026-12-29T05:11:32Z cb-2 run-end 30m reason:queue empty, coverage slices done, review post refused once on dossiq#10912 (unclaimed) stories:ConductionNL/versioniq#1207
