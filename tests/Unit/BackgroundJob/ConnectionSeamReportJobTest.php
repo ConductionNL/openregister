@@ -46,6 +46,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\IProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,17 +57,16 @@ use RuntimeException;
 
 /**
  * Unit tests for the seam report job.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ConnectionSeamReportJob
- * @uses \OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistry
- * @uses \OCA\OpenRegister\Service\Gdpr\Identity\NullIdentityVerifyProvider
- * @uses \OCA\OpenRegister\Service\Gdpr\Regulator\NullRegulatorEscalateProvider
- * @uses \OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistry
- * @uses \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
- * @uses \OCA\OpenRegister\Service\Translation\TranslationBindingDescription
- * @uses \OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider
- * @uses \OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ConnectionSeamReportJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Identity\NullIdentityVerifyProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Regulator\NullRegulatorEscalateProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\IdentityTranslationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\TranslationBindingDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet::class)]
 class ConnectionSeamReportJobTest extends TestCase {
 
 	/**

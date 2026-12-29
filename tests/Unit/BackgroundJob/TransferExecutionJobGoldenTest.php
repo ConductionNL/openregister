@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -47,13 +49,12 @@ use ReflectionNamedType;
 /**
  * Pins every call run() makes, whatever shape the job's constructor takes:
  * the job is built by reflection from a map of the collaborators below.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\TransferExecutionJob
- * @uses \OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform
- * @uses \OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords
- * @uses \OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports
- * @uses \OCA\OpenRegister\BackgroundJob\TransferAttemptRun
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\TransferExecutionJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\TransferAttemptRun::class)]
 class TransferExecutionJobGoldenTest extends TestCase {
 
 	/**
