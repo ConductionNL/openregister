@@ -162,6 +162,8 @@ final class SanitizationReport implements JsonSerializable {
 	 * @param SanitizationRevisionCounts $revisions Comments and tracked changes removed.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function copyRevisionCounts(SanitizationRevisionCounts $revisions): void {
 		$this->commentsRemoved = $revisions->commentsRemoved;
@@ -176,6 +178,8 @@ final class SanitizationReport implements JsonSerializable {
 	 * @param SanitizationStructureCounts $structure Hyperlinks, metadata, custom XML and field codes removed.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function copyStructureCounts(SanitizationStructureCounts $structure): void {
 		$this->hyperlinksFlattened = $structure->hyperlinksFlattened;

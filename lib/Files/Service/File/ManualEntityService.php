@@ -188,6 +188,8 @@ class ManualEntityService {
 	 * @param ManualEntityCatalogue $catalogue The mappers and matcher.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function assignCatalogue(ManualEntityCatalogue $catalogue): void {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;

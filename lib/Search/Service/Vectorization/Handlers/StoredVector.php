@@ -124,6 +124,8 @@ final class StoredVector {
 	 * @param VectorPayload $payload The embedding and the model that made it.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function copyPayload(VectorPayload $payload): void {
 		$this->embedding  = $payload->embedding;

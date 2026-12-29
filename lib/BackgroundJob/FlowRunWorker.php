@@ -264,6 +264,8 @@ class FlowRunWorker extends TimedJob {
 	 * @param FlowRunRecoveryServices $recovery Claims, streams, flows and locks for recovering a dead pass.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function adoptRecovery(FlowRunRecoveryServices $recovery): void {
 		$this->claims  = $recovery->claims;

@@ -171,6 +171,8 @@ class FileExtractionController extends Controller {
 	 * @param FileExtractionControllerServices $services The file extraction controller services.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function assignDomainServices(FileExtractionControllerServices $services): void {
 		$this->textExtractor = $services->domain->textExtractor;

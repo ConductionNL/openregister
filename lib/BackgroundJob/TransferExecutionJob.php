@@ -190,6 +190,8 @@ class TransferExecutionJob extends QueuedJob {
 	 * @param TransferExecutionTransports $transports The three transports.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function assignTransports(TransferExecutionTransports $transports): void {
 		$this->sftpTransport = $transports->sftpTransport;
