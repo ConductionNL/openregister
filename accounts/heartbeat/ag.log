@@ -561,3 +561,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T21:55:59Z ag-2 run-end 36m reason:other: time budget used; review-queue emptied except humaniq#1909 and openregister#18537 conflicts stories:ConductionNL/openregister#20950
 2026-12-29T21:57:18Z ag-6 start
 - pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:26:20Z ag-6 end ConductionNL/openregister#17037 four test slices (PRs 21850, 21854, 21856, 21858); #21767 promotion review not posted (auto mode refused, unclaimed)
+- 2026-12-29T22:26:20Z ag-6 run-end 34m reason:other: ended early on coverage slices; slice claims slow stories:ConductionNL/openregister#17037
