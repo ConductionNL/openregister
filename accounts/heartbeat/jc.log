@@ -1196,3 +1196,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T17:27:12Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T17:32:25Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:39:35Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:21:52Z jc-3 end reviews: or#21729,21731,21735,21736,21752 oc#4130,4129 dossiq#10800 launchpad#5160,5172 keepiq#2990,2997,2995,2994 all APPROVE
+- 2026-12-29T18:21:52Z jc-3 run-end 44m reason:other: review queue worked to the end of the time, 14 approvals; no build story taken stories:none
