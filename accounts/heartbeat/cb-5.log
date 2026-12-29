@@ -300,3 +300,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T07:51:55Z cb-5 run-end 48m reason:other: review queue left only items held by sibling workers; 10 PRs approved stories:none
 2026-12-29T11:31:31Z cb-5 end ConductionNL/shillinq#4989 approved; planninq#1741 no uncovered slice found
 - 2026-12-29T11:31:31Z cb-5 run-end 30m reason:other: review claims lost to siblings on 5 PRs, coverage story has no uncovered slice stories:ConductionNL/planninq#1741
+- 2026-12-29T12:05:37Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
