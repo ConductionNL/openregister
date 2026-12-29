@@ -1257,5 +1257,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:22:15Z cc-6 end ConductionNL/portaliq#5801 domain widget placed on #5819; ticket prefill and Playwright still open
 - 2026-12-29T10:22:15Z cc-6 run-end 25m reason:other: remaining review items claimed by siblings, story 5801 continued, needs ticket prefill and Playwright (no stack to run it) stories:ConductionNL/portaliq#5801
+2026-12-29T10:26:22Z cc-2 end ConductionNL/pipelinq#6463 PR pipelinq#6470 (create links), pipelinq#6471 (beta-alignment test slice), buildiq#2847 (ApplicationVersionService LongClass slice); openregister#21465 relabelled in-review
+- 2026-12-29T10:26:22Z cc-2 run-end 45m reason:other: review post on buildiq#2745 refused by auto mode (unclaimed), then built three PRs stories:ConductionNL/pipelinq#6463,ConductionNL/pipelinq#5603,ConductionNL/buildiq#2746
 2026-12-29T10:25:26Z cc-1 end ConductionNL/versioniq#1207 two coverage slices in PRs 1484 and 1485; reviewed planninq#1961 (approved); portaliq#5795 reply row pushed, claim kept
 - 2026-12-29T10:25:26Z cc-1 run-end 44m reason:other: ladder worked to the time limit; one review post (openregister#17546) refused by auto mode and released stories:ConductionNL/versioniq#1207,ConductionNL/portaliq#5795,ConductionNL/pipelinq#6463
