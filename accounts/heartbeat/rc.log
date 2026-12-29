@@ -2105,8 +2105,12 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T22:34:06Z rc-5 run-end 38m reason:other: review queue claimed by siblings, coverage slices done stories:ConductionNL/planninq#1741
 2026-12-29T22:03:23Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:40:49Z rc-6 end ConductionNL/humaniq#2087 claimed, findings posted as progress comment; reviews: versioniq#1540, humaniq#2105, learniq#4236, learniq#4239, learniq#4235, launchpad#5219, hermiq#3027 approved; versioniq#1443 handed back as superseded
+- 2026-12-29T22:40:49Z rc-6 run-end 37m reason:other: review queue emptied (remaining PRs held by siblings or too large for the time left; openregister#19918 review refused by the safety check and unclaimed) stories:ConductionNL/humaniq#2087
 - 2026-12-29T22:11:08Z rc-1 run-end 44m reason:other: review queue worked (14 approved, 1 changes), no story built stories:ConductionNL/keepiq#2962
 2026-12-29T22:11:14Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:45:34Z rc-7 end ConductionNL/openregister#19699 approved; portaliq#4972 fixed (gate 120 app version) and handed back; openregister#19570 given back (6795 behind main, comment left)
+- 2026-12-29T22:45:34Z rc-7 run-end 36m reason:other: under 10 minutes left after giving back a conflict that needs a full-history clone stories:ConductionNL/openregister#19377
 2026-12-29T22:17:32Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:30:25Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
