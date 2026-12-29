@@ -737,3 +737,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T01:44:36Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T02:01:50Z cb-2 end ConductionNL/larpinq#1453 PR larpinq#1641 event leaf specs slice
 - 2026-12-29T02:01:50Z cb-2 run-end 33m reason:other: review queue held by siblings, one coverage slice built stories:ConductionNL/larpinq#1453
+2026-12-29T02:08:59Z cb-7 end ConductionNL/openregister#17011 slice PR #21240; reviews: openregister#21210 approve, #21068 fixed (ratchet), #19192 approve; #20983 base merge for ratchet
+- 2026-12-29T02:08:59Z cb-7 run-end 52m reason:story-done-next-taken stories:ConductionNL/openregister#17011,ConductionNL/openregister#20765,ConductionNL/integriq#5744
+2026-12-29T02:14:48Z cb-8 end ConductionNL/openregister#17011 slice #21246 up; accepted #21150; reviewed keepiq#2883 and openregister#21217 (both approved)
+- 2026-12-29T02:14:48Z cb-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
