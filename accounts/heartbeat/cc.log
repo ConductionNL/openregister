@@ -1431,3 +1431,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T17:45:50Z cc-8 run-end 46m reason:other: time used after review stories:ConductionNL/openregister#16628
 2026-12-29T17:54:48Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:01:51Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:43:44Z cc-4 end ConductionNL/nextcloud-vue#3775 PR nextcloud-vue#3786 (compare widget); #3783 branch pushed, claim kept; reviewed learniq#4190, learniq#4189, pipelinq#6526 (approved); planninq#1978 wiki half PR #1996, Boards question to Ruben
+- 2026-12-29T18:43:44Z cc-4 run-end 43m reason:other: review queue and ready stories mostly held by sibling workers; budget used on stories stories:ConductionNL/nextcloud-vue#3775,ConductionNL/nextcloud-vue#3783,ConductionNL/planninq#1978
