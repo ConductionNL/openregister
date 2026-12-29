@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 
 declare(strict_types=1);
@@ -95,20 +95,13 @@ class RegistryUpdatesController extends Controller {
 	 *
 	 * @return JSONResponse Which objects were updated, and why any were refused.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	#[NoAdminRequired]
 	public function update(string $registry): JSONResponse {
 		try {
-			$data = $this->request->getParams();
 			$result = $this->subscriptions->applyInboundUpdate(
-				update: new InboundUpdate(
-					identity: new RegistryIdentity(registry: $registry, identityValue: $this->requiredIdentity(data: $data)),
-					properties: $this->requiredProperties(data: $data),
-					eventReference: (string)($data['eventReference'] ?? ''),
-					subscriptionState: self::subscriptionStateOf(data: $data),
-					error: (string)($data['error'] ?? '')
-				)
+				update: $this->inboundUpdate(registry: $registry, data: $this->request->getParams())
 			);
 			$this->assertNotAllRejected(result: $result);
 
@@ -117,6 +110,26 @@ class RegistryUpdatesController extends Controller {
 			return $this->handleApiException(e: $e, context: 'registry-inbound-update');
 		}
 	}//end update()
+
+	/**
+	 * The pushed update as the subscriptions read it.
+	 *
+	 * @param string               $registry The registry that pushed it.
+	 * @param array<string, mixed> $data     The request parameters.
+	 *
+	 * @return InboundUpdate The update.
+	 *
+	 * @throws InvalidArgumentException When the identity is missing or the properties are not an object.
+	 */
+	private function inboundUpdate(string $registry, array $data): InboundUpdate {
+		return new InboundUpdate(
+			identity: new RegistryIdentity(registry: $registry, identityValue: $this->requiredIdentity(data: $data)),
+			properties: $this->requiredProperties(data: $data),
+			eventReference: (string)($data['eventReference'] ?? ''),
+			subscriptionState: self::subscriptionStateOf(data: $data),
+			error: (string)($data['error'] ?? '')
+		);
+	}//end inboundUpdate()
 
 	/**
 	 * The pushed identity value, which must not be empty.
@@ -143,7 +156,7 @@ class RegistryUpdatesController extends Controller {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private static function subscriptionStateOf(array $data): ?string {
 		$state = (string)($data['subscriptionState'] ?? '');

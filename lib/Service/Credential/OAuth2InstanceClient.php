@@ -37,6 +37,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\Http\Client\IClientService;
 use Throwable;
@@ -49,14 +52,14 @@ class OAuth2InstanceClient implements OAuth2InstanceClientInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker Mints the client-secret credential.
+	 * @param CredentialBrokerStoreInterface $broker Mints the client-secret credential.
 	 * @param ObjectOperationsInterface $objectService Reads the client already pinned to a credential.
 	 * @param IClientService $clientService NC HTTP client factory.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerStoreInterface $broker,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly IClientService $clientService,
 	) {
@@ -134,16 +137,31 @@ class OAuth2InstanceClient implements OAuth2InstanceClientInterface {
 	): string {
 		$minted = $this->broker->mintCredential(
 			mint: new CredentialMint(name: 'OAuth2 client for ' . $instanceBaseUrl, provider: 'generic-oauth2', owner: $flow->string(key: 'u')),
-			options: new CredentialMintOptions(
-				allowedApps: ['openregister'],
-				secret: (string)($decoded['client_secret'] ?? ''),
-				scope: $flow->string(key: 's', default: 'personal'),
-				organisation: $flow->organisation()
-			)
+			options: self::clientSecretOptions(decoded: $decoded, flow: $flow)
 		);
 
 		return (string)$minted->getUuid();
 	}//end mintClientSecret()
+
+	/**
+	 * The mint options of a registered client's secret: OpenRegister only, in the flow's scope and organisation.
+	 *
+	 * @param array<string, mixed> $decoded The registration answer, carrying the client secret.
+	 * @param OAuth2FlowClaims     $flow    The claims assembled so far.
+	 *
+	 * @return CredentialMintOptions The options.
+	 */
+	private static function clientSecretOptions(
+		#[\SensitiveParameter] array $decoded,
+		OAuth2FlowClaims $flow,
+	): CredentialMintOptions {
+		return new CredentialMintOptions(
+			allowedApps: ['openregister'],
+			secret: (string)($decoded['client_secret'] ?? ''),
+			scope: $flow->string(key: 's', default: 'personal'),
+			organisation: $flow->organisation()
+		);
+	}//end clientSecretOptions()
 
 	/**
 	 * Whether the flow still needs a client registered or reused.

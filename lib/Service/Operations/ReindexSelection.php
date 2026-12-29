@@ -66,21 +66,35 @@ final readonly class ReindexSelection {
 	public const KIND_IDS = 'ids';
 
 	/**
+	 * The register, for a schema or filter selection.
+	 *
+	 * @var integer|null
+	 */
+	public ?int $registerId;
+
+	/**
+	 * The schema, for a schema or filter selection.
+	 *
+	 * @var integer|null
+	 */
+	public ?int $schemaId;
+
+	/**
 	 * Describe the selection.
 	 *
-	 * @param string               $kind       One of the KIND_ constants.
-	 * @param integer|null         $registerId The register, for a schema or filter selection.
-	 * @param integer|null         $schemaId   The schema, for a schema or filter selection.
-	 * @param array<string, mixed> $filters    The object list filters, for a filter selection.
-	 * @param array<int, string>   $ids        The object ids, for an id selection.
+	 * @param string               $kind    One of the KIND_ constants.
+	 * @param ReindexScope|null    $scope   The register and schema, for a schema or filter selection.
+	 * @param array<string, mixed> $filters The object list filters, for a filter selection.
+	 * @param array<int, string>   $ids     The object ids, for an id selection.
 	 */
 	public function __construct(
 		public string $kind,
-		public ?int $registerId = null,
-		public ?int $schemaId = null,
+		?ReindexScope $scope = null,
 		public array $filters = [],
 		public array $ids = [],
 	) {
+		$this->registerId = $scope?->registerId;
+		$this->schemaId   = $scope?->schemaId;
 	}//end __construct()
 
 	/**
@@ -158,14 +172,14 @@ final readonly class ReindexSelection {
 		}
 
 		if ($hasFilters === false) {
-			return new self(kind: self::KIND_SCHEMA, registerId: $registerId, schemaId: $schemaId);
+			return new self(kind: self::KIND_SCHEMA, scope: new ReindexScope(registerId: $registerId, schemaId: $schemaId));
 		}
 
 		if (is_array($params['filters']) === false) {
 			throw new ReindexRefusedException(message: 'The filters are an object of object list filters.');
 		}
 
-		return new self(kind: self::KIND_FILTER, registerId: $registerId, schemaId: $schemaId, filters: $params['filters']);
+		return new self(kind: self::KIND_FILTER, scope: new ReindexScope(registerId: $registerId, schemaId: $schemaId), filters: $params['filters']);
 	}//end scopeFrom()
 
 	/**
@@ -211,8 +225,10 @@ final readonly class ReindexSelection {
 
 		return new self(
 			kind: $kind,
-			registerId: self::positiveIntFrom(value: ($stored['register'] ?? null)),
-			schemaId: self::positiveIntFrom(value: ($stored['schema'] ?? null)),
+			scope: new ReindexScope(
+				registerId: self::positiveIntFrom(value: ($stored['register'] ?? null)),
+				schemaId: self::positiveIntFrom(value: ($stored['schema'] ?? null))
+			),
 			filters: $filters,
 			ids: array_values(array_map(static fn ($id): string => (string)$id, $ids))
 		);

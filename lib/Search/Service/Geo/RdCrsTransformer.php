@@ -63,88 +63,6 @@ class RdCrsTransformer {
 	private const LAM0 = 5.38720621;
 
 	/**
-	 * The RD → WGS84 latitude series, in arc seconds.
-	 *
-	 * Each term is [coefficient, power of dX, power of dY], summed in this order.
-	 *
-	 * @var list<array{0: float, 1: int, 2: int}>
-	 */
-	private const LATITUDE_TERMS = [
-		[3235.65389, 0, 1],
-		[-32.58297, 2, 0],
-		[-0.24750, 0, 2],
-		[-0.84978, 2, 1],
-		[-0.06550, 0, 3],
-		[-0.01709, 2, 2],
-		[-0.00738, 1, 0],
-		[0.00530, 4, 0],
-		[-0.00039, 2, 3],
-		[0.00033, 4, 1],
-		[-0.00012, 1, 1],
-	];
-
-	/**
-	 * The RD → WGS84 longitude series, in arc seconds.
-	 *
-	 * Each term is [coefficient, power of dX, power of dY], summed in this order.
-	 *
-	 * @var list<array{0: float, 1: int, 2: int}>
-	 */
-	private const LONGITUDE_TERMS = [
-		[5260.52916, 1, 0],
-		[105.94684, 1, 1],
-		[2.45656, 1, 2],
-		[-0.81885, 3, 0],
-		[0.05594, 1, 3],
-		[-0.05607, 3, 1],
-		[0.01199, 0, 1],
-		[-0.00256, 3, 2],
-		[0.00128, 1, 4],
-		[0.00022, 0, 2],
-		[-0.00022, 2, 0],
-		[0.00026, 5, 0],
-	];
-
-	/**
-	 * The WGS84 → RD x series, in meters.
-	 *
-	 * Each term is [coefficient, power of dPhi, power of dLam], summed in this order.
-	 *
-	 * @var list<array{0: float, 1: int, 2: int}>
-	 */
-	private const X_TERMS = [
-		[190094.945, 0, 1],
-		[-11832.228, 1, 1],
-		[-114.221, 1, 3],
-		[-32.391, 0, 3],
-		[-0.705, 1, 0],
-		[-2.340, 3, 1],
-		[-0.608, 1, 5],
-		[-0.008, 0, 2],
-		[0.148, 2, 3],
-	];
-
-	/**
-	 * The WGS84 → RD y series, in meters.
-	 *
-	 * Each term is [coefficient, power of dPhi, power of dLam], summed in this order.
-	 *
-	 * @var list<array{0: float, 1: int, 2: int}>
-	 */
-	private const Y_TERMS = [
-		[309056.544, 1, 0],
-		[3638.893, 0, 2],
-		[73.077, 2, 0],
-		[-157.984, 1, 2],
-		[59.788, 3, 0],
-		[0.433, 0, 1],
-		[-6.439, 2, 2],
-		[-0.032, 1, 1],
-		[0.092, 0, 4],
-		[-0.054, 1, 4],
-	];
-
-	/**
 	 * Whether a CRS string is supported (REQ-GEO-015).
 	 *
 	 * @param string $crs The CRS identifier (e.g. `EPSG:28992`).
@@ -182,11 +100,11 @@ class RdCrsTransformer {
 		$dX = (($x - self::X0) * 1e-5);
 		$dY = (($y - self::Y0) * 1e-5);
 
-		$sumPhi = self::series(terms: self::LATITUDE_TERMS, point: [$dX, $dY]);
+		$sumPhi = self::series(terms: self::terms()['latitude'], point: [$dX, $dY]);
 
 		$latitude = (self::PHI0 + ($sumPhi / 3600.0));
 
-		$sumLam = self::series(terms: self::LONGITUDE_TERMS, point: [$dX, $dY]);
+		$sumLam = self::series(terms: self::terms()['longitude'], point: [$dX, $dY]);
 
 		$longitude = (self::LAM0 + ($sumLam / 3600.0));
 
@@ -207,11 +125,11 @@ class RdCrsTransformer {
 		$dPhi = (0.36 * ($latitude - self::PHI0));
 		$dLam = (0.36 * ($longitude - self::LAM0));
 
-		$sumX = self::series(terms: self::X_TERMS, point: [$dPhi, $dLam]);
+		$sumX = self::series(terms: self::terms()['x'], point: [$dPhi, $dLam]);
 
 		$x = (self::X0 + $sumX);
 
-		$sumY = self::series(terms: self::Y_TERMS, point: [$dPhi, $dLam]);
+		$sumY = self::series(terms: self::terms()['y'], point: [$dPhi, $dLam]);
 
 		$y = (self::Y0 + $sumY);
 
@@ -237,4 +155,22 @@ class RdCrsTransformer {
 
 		return $sum;
 	}//end series()
+	/**
+	 * The four series, read once per process from rd-crs-series.json beside this class.
+	 *
+	 * `latitude` and `longitude` are the RD → WGS84 series in arc seconds, each term
+	 * [coefficient, power of dX, power of dY]; `x` and `y` are the WGS84 → RD series in
+	 * meters, each term [coefficient, power of dPhi, power of dLam]. Terms are summed
+	 * in file order, so the result is the same float as the published series.
+	 *
+	 * @return array<string, list<array{0: float, 1: int, 2: int}>> The series, keyed latitude, longitude, x and y.
+	 */
+	private static function terms(): array {
+		static $terms = null;
+		if ($terms === null) {
+			$terms = json_decode((string) file_get_contents(__DIR__ . '/rd-crs-series.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $terms;
+	}//end terms()
 }//end class

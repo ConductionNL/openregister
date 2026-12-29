@@ -49,8 +49,9 @@ final class ConfigurationExplainerSentenceTest extends TestCase {
 	 */
 	private function explainer(ConfigurationSnapshot $snapshot, ?ConfigurationDeployment $deployment): ConfigurationExplainer {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($snapshot): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($snapshot): ConfigurationSnapshot {
+				[$layer, $ref, $key] = [$address->layer, $address->layerRef, $address->configKey];
 				if ($layer === $snapshot->layer) {
 					return $snapshot;
 				}

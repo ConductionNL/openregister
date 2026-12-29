@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
  * record is looked up, so the lookup is no oracle on a schema that offers no
  * emergency access.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 final class BreakGlassTargets {
 	/**
@@ -48,7 +48,7 @@ final class BreakGlassTargets {
 	 * @param SchemaMapperInterface   $schemas   Finds the schema.
 	 * @param MagicMapperInterface    $objects   Finds the record without the read check.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
@@ -68,7 +68,7 @@ final class BreakGlassTargets {
 	 *
 	 * @throws NotAuthorizedException When the schema declares no emergency access.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function find(string $register, string $schema, string $id): array {
 		$schemaEntity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);

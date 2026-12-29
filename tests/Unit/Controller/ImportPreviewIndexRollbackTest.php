@@ -29,6 +29,10 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\ImportPreviewController;
 use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
 use OCA\OpenRegister\Controller\Support\ImportPreviewDomain;
+use OCA\OpenRegister\Controller\Support\ImportPreviewBasePlanning;
+use OCA\OpenRegister\Controller\Support\ImportPreviewBaseRunning;
+use OCA\OpenRegister\Controller\Support\ImportPreviewBases;
+use OCA\OpenRegister\Controller\Support\ImportPreviewFiles;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRowMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -113,7 +117,18 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 			$request,
 			new ImportPreviewControllerServices(
 				mappers: $services->mappers,
-				domain: new ImportPreviewDomain(service: $services->domain->service, reader: $services->domain->reader, baseRollback: $rollback),
+				domain: new ImportPreviewDomain(
+					preview: new ImportPreviewFiles(
+						service: $services->domain->service,
+						reader: $services->domain->reader
+					),
+					bases: new ImportPreviewBases(
+						planning: new ImportPreviewBasePlanning(),
+						running: new ImportPreviewBaseRunning(
+							baseRollback: $rollback
+						)
+					)
+				),
 				platform: $services->platform,
 				logger: $services->logger
 			)

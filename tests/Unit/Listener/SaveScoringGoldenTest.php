@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\SequenceServiceInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -196,7 +196,7 @@ class SaveScoringGoldenTest extends TestCase {
 		$gate = $this->createMock(ObjectEventGateInterface::class);
 		$gate->method('holdsCreation')->willReturn(false);
 		$gate->method('leavesDraft')->willReturn(false);
-		return new GeneratedIdentifierListener($this->schemas([], $properties), new RunningNumbers($sequences), $this->logger(), $gate);
+		return new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemas([], $properties), $this->logger()), new RunningNumbers($sequences), $this->logger()), $gate);
 	}//end numbering()
 
 	/**

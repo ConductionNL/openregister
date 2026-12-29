@@ -105,6 +105,8 @@ Het gebied Processes pakt zo de bestanden van flows samen uit drie mappen: `Flow
 
 `scripts/component-patterns.py` maakt het bestand aan uit `scripts/component-map.csv`, waarin elk bestand een gebied heeft. `tests/Unit/Architecture/ComponentDefinitionTest.php` controleert dat elk PHP-bestand onder `lib/` in precies één gebied valt.
 
+Een pull request zet alleen zijn eigen regels in `scripts/component-map.csv` en commit de gegenereerde bestanden niet. CI genereert ze voordat het ze controleert, en `.github/workflows/component-files.yml` commit ze één keer na elke merge. Zo botsen parallelle pull requests niet meer op deze bestanden.
+
 Binnen elk gebied geldt de gelaagdheid. Een ingang mag een service, de opslag en gedeelde typen gebruiken. Een service mag de opslag en gedeelde typen gebruiken. De opslag mag alleen gedeelde typen gebruiken. [ADR-013](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-013-component-dependency-rules.md) legt die regels vast.
 
 ## Het meetinstrument

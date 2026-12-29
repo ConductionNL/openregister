@@ -44,12 +44,18 @@ final class MassValidationOutcome {
 	private array $results;
 
 	/**
+	 * Clock and memory readings taken when the run started, handed in by finish().
+	 *
+	 * @var array{time: float, memory: int, peak: int}
+	 */
+	private array $start = ['time' => 0.0, 'memory' => 0, 'peak' => 0];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AppSettingsInterface $settings     Settings service, for formatting byte counts.
 	 * @param LoggerInterface      $logger       Logger.
 	 * @param array{mode: string, max_objects: int, batch_size: int, collect_errors: bool} $config The run's configuration.
-	 * @param array{time: float, memory: int, peak: int} $start Clock and memory readings taken when the run started.
 	 * @param int                  $totalObjects How many objects the run covers.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
@@ -58,7 +64,6 @@ final class MassValidationOutcome {
 		private readonly AppSettingsInterface $settings,
 		private readonly LoggerInterface $logger,
 		private readonly array $config,
-		private readonly array $start,
 		int $totalObjects,
 	) {
 		$this->results = $this->initialResults(totalObjects: $totalObjects);
@@ -89,9 +94,17 @@ final class MassValidationOutcome {
 	/**
 	 * Add the duration, memory use and outcome, log the completion and return the result.
 	 *
+	 * The start readings come in here rather than through the constructor: this is the
+	 * only step that reads them.
+	 *
+	 * @param array{time: float, memory: int, peak: int} $start Clock and memory readings taken when the run started.
+	 *
 	 * @return array Mass validation results.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-mass-validation-must-orchestrate-batch-jobs-over-all-objects-with-serial-or-parallel-processing
 	 */
-	public function finish(): array {
+	public function finish(array $start): array {
+		$this->start = $start;
 		$this->recordMetrics();
 		$this->recordOutcome();
 		return $this->results;

@@ -45,7 +45,9 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\HumanTaskFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\LockFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\MessagingFlowNodes
@@ -56,6 +58,8 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes
  * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent

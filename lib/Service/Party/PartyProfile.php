@@ -126,14 +126,39 @@ final class PartyProfile {
 	private function compareProperty(array $expected, array $declared, string $path): array {
 		$type = ($expected['type'] ?? null);
 		if (is_string($type) === true && ($declared['type'] ?? null) !== $type) {
-			return [
-				$this->departure(
-					code: 'party.profile-type-mismatch',
-					message: sprintf('declares "%s" as %s, the profile as %s.', $path, json_encode(($declared['type'] ?? null)), $type)
-				),
-			];
+			return [$this->typeMismatch(declared: $declared, type: $type, path: $path)];
 		}
 
+		return $this->compareContents(expected: $expected, declared: $declared, path: $path);
+	}//end compareProperty()
+
+	/**
+	 * The departure for a property declared with another type than the profile's.
+	 *
+	 * @param array<string, mixed> $declared The schema's definition.
+	 * @param string               $type     The profile's type.
+	 * @param string               $path     The dotted path of the property.
+	 *
+	 * @return array{code: string, message: string} The departure.
+	 */
+	private function typeMismatch(array $declared, string $type, string $path): array {
+		return $this->departure(
+			code: 'party.profile-type-mismatch',
+			message: sprintf('declares "%s" as %s, the profile as %s.', $path, json_encode(($declared['type'] ?? null)), $type)
+		);
+	}//end typeMismatch()
+
+	/**
+	 * Compare what an object property holds, or what an array property's items hold.
+	 *
+	 * @param array<string, mixed> $expected The profile's definition, its type under `type` when it names one.
+	 * @param array<string, mixed> $declared The schema's definition.
+	 * @param string               $path     The dotted path of the property.
+	 *
+	 * @return array<int, array{code: string, message: string}> The departures.
+	 */
+	private function compareContents(array $expected, array $declared, string $path): array {
+		$type = ($expected['type'] ?? null);
 		if ($type === 'object' && is_array(($expected['properties'] ?? null)) === true) {
 			return $this->compare(
 				expected: $expected['properties'],
@@ -151,7 +176,7 @@ final class PartyProfile {
 		}
 
 		return [];
-	}//end compareProperty()
+	}//end compareContents()
 
 	/**
 	 * One departure, its message naming the profile.

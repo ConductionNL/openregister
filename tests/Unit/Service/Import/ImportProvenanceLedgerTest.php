@@ -290,4 +290,21 @@ class ImportProvenanceLedgerTest extends TestCase {
 		$this->assertNull(Provenance::fromArray(['provider' => 'a', 'sourceIdentifier' => str_repeat('x', 256)]));
 		$this->assertNotNull(Provenance::fromArray(['provider' => 'a', 'sourceIdentifier' => 'b']));
 	}//end testFromArrayRefusesNonScalarAndBlankIdentities()
+
+	/**
+	 * The provider may be 64 bytes and the identifier 255; both are trimmed, and one byte more is refused.
+	 *
+	 * @return void
+	 */
+	public function testFromArrayTrimsAndBoundsBothParts(): void {
+		$this->assertNull(Provenance::fromArray(['provider' => str_repeat('p', 65), 'sourceIdentifier' => 'b']));
+
+		$block = ['provider' => ' '.str_repeat('p', 64).' ', 'sourceIdentifier' => ' '.str_repeat('x', 255).' ', 'matchable' => false];
+		$read  = Provenance::fromArray($block);
+		$this->assertNotNull($read);
+		$this->assertSame(str_repeat('p', 64), $read->provider);
+		$this->assertSame(str_repeat('x', 255), $read->sourceIdentifier);
+		$this->assertFalse($read->matchable);
+		$this->assertSame('7', Provenance::fromArray(['provider' => 'a', 'sourceIdentifier' => 7])?->sourceIdentifier);
+	}//end testFromArrayTrimsAndBoundsBothParts()
 }//end class

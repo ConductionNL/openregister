@@ -54,32 +54,43 @@ final class ObjectVectorizer implements ObjectVectorizerInterface {
 	/**
 	 * Vectorize one page of objects.
 	 *
-	 * @param array|null $views     The view ids to limit the run to, null for every object
-	 * @param int        $batchSize The number of objects in the page
-	 * @param int        $offset    The number of objects earlier pages covered
+	 * @param array|null                            $views The view ids to limit the run to, null for every object
+	 * @param array{batchSize: int, offset: int} $page  The number of objects in the page, and the number of
+	 *                                                  objects earlier pages covered
 	 *
 	 * @return array{processed: int, vectorized: int, failed: int, errors: array} The counts of the page
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	#[\Override]
-	public function vectorizeObjects(?array $views, int $batchSize, int $offset): array {
+	public function vectorizeObjects(?array $views, array $page): array {
 		$result = $this->vectorization->vectorizeBatch(
 			'object',
 			[
 				'views' => $views,
-				'batch_size' => max(1, $batchSize),
-				'offset' => max(0, $offset),
+				'batch_size' => max(1, $page['batchSize']),
+				'offset' => max(0, $page['offset']),
 			]
 		);
 
+		return self::summaryOf(result: $result);
+	}//end vectorizeObjects()
+
+	/**
+	 * The run's counts and errors, from the batch result.
+	 *
+	 * @param array<string, mixed> $result The batch result.
+	 *
+	 * @return array{processed: int, vectorized: int, failed: int, errors: array}
+	 */
+	private static function summaryOf(array $result): array {
 		return [
 			'processed' => (int)($result['total_entities'] ?? 0),
 			'vectorized' => (int)($result['vectorized'] ?? 0),
 			'failed' => (int)($result['failed'] ?? 0),
 			'errors' => (array)($result['errors'] ?? []),
 		];
-	}//end vectorizeObjects()
+	}//end summaryOf()
 
 	/**
 	 * The number of objects a run over the views covers.
