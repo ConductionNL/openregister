@@ -77,8 +77,8 @@ class AutomationRecordsController extends Controller {
 	 *
 	 * @return JSONResponse `results`, `limit` and `offset`; 401 when nobody is signed in; 500 when the store fails.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -108,7 +108,7 @@ class AutomationRecordsController extends Controller {
 	 *
 	 * @return JSONResponse `results`, `limit` and `offset`; 401 when nobody is signed in; 500 when the store fails.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

@@ -146,7 +146,7 @@ class TimelineWriteService {
 	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException When any of the objects is closed to new entries.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function writeToMany(array $objects, array $data): array {
 		// Every object first: one closed to new entries refuses the whole write, never the rest of it.
@@ -285,8 +285,10 @@ class TimelineWriteService {
 		try {
 			$this->derived->mentions->apply(
 				written: $written,
-				register: $this->stringOrNull(data: $data, key: 'register'),
-				schema: $this->stringOrNull(data: $data, key: 'schema')
+				addressed: [
+					'register' => $this->stringOrNull(data: $data, key: 'register'),
+					'schema'   => $this->stringOrNull(data: $data, key: 'schema'),
+				]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[TimelineWriteService] Mentions in entry '.$written->uuid().' could not be applied', ['exception' => $e]);

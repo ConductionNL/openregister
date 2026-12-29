@@ -190,59 +190,20 @@ final class BagExtractReader {
 	}//end firstCharacter()
 
 	/**
-	 * The rows of a CSV extract with a header row.
+	 * The rows of a CSV extract, mapped onto schema properties.
 	 *
-	 * @param resource $handle The open file.
+	 * @param resource $handle The open extract, at its start.
 	 *
-	 * @return Generator<int, array<string, mixed>> The rows.
+	 * @return Generator<int, array<string, mixed>> The rows; a record without an identificatie is skipped.
 	 */
 	private static function csvRows($handle): Generator {
-		$header = fgets($handle);
-		if ($header === false) {
-			return;
-		}
-
-		$header    = str_replace("\xEF\xBB\xBF", '', rtrim($header, "\r\n"));
-		$delimiter = self::delimiter(header: $header);
-		$columns   = str_getcsv($header, $delimiter, '"', '');
-		while (($values = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
-			$row = self::csvRow(columns: $columns, values: $values);
+		foreach ((new BagCsvRecords())->records(handle: $handle) as $record) {
+			$row = self::mapRecord(record: $record);
 			if ($row !== null) {
 				yield $row;
 			}
 		}
 	}//end csvRows()
-
-	/**
-	 * The delimiter of a CSV extract: a semicolon when the header has more of them than commas.
-	 *
-	 * @param string $header The header row.
-	 *
-	 * @return string The delimiter.
-	 */
-	private static function delimiter(string $header): string {
-		if (substr_count($header, ';') > substr_count($header, ',')) {
-			return ';';
-		}
-
-		return ',';
-	}//end delimiter()
-
-	/**
-	 * One CSV line as a row, or null for a blank line, a line of the wrong width or one without an identificatie.
-	 *
-	 * @param array<int, string|null> $columns The header columns.
-	 * @param array<int, string|null> $values  The line's values.
-	 *
-	 * @return array<string, mixed>|null The row.
-	 */
-	private static function csvRow(array $columns, array $values): ?array {
-		if ($values === [null] || count($values) !== count($columns)) {
-			return null;
-		}
-
-		return self::mapRecord(record: array_combine($columns, $values));
-	}//end csvRow()
 
 	/**
 	 * The rows of a JSON extract: a FeatureCollection, a list, or one object per line.

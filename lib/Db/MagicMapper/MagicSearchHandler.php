@@ -189,11 +189,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private array $ignoredFilters = [];
 
 	/**
-	 * The organisation boundary decisions, created on first use (see getOrganisationBoundary()).
+	 * The organisation boundary decisions, created with the handler (see getOrganisationBoundary()).
 	 *
-	 * @var OrganisationBoundaryRules|null
+	 * @var OrganisationBoundaryRules
 	 */
-	private ?OrganisationBoundaryRules $organisationBoundary = null;
+	private readonly OrganisationBoundaryRules $organisationBoundary;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -289,18 +289,14 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
 	 *                                                             cache; none folds wherever the database can and
 	 *                                                             probes every request
-	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
-	 *                                                             reads, so both share one state; none creates them
-	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
-		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
-		$this->organisationBoundary = $organisationBoundary;
+		$this->organisationBoundary = new OrganisationBoundaryRules(access: $access);
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -338,8 +334,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return SearchFolding|null The folding, or null for the exact comparison.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function searchFolding(array $query): ?SearchFolding {
 		if (SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true) {
@@ -358,7 +354,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return SearchFolding|null The folding, or null for the exact comparison.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function configuredFolding(): ?SearchFolding {
 		if ($this->foldingWanted() === false) {
@@ -379,7 +375,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return bool True when folding is wanted.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function foldingWanted(): bool {
 		if ($this->settings->appConfig === null) {
@@ -491,7 +487,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		$objects = $this->executeSearchQuery(qb: $queryBuilder, search: $tableSearch);
 		$this->annotatePage(objects: $objects, read: $read);
-		$this->markHiddenParents(objects: $objects, hiddenParents: $hiddenParents, tableSearch: $tableSearch);
+		$this->markHiddenParents(objects: $objects, hidden: $hiddenParents);
 
 		return $objects;
 	}//end searchTable()
@@ -533,7 +529,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function annotatePage(array $objects, TableQuery $read): void {
 		$this->applyViewedAt(objects: $objects, recentViews: ($read->query['_recentViews'] ?? null));
-		$this->applyChildCounts(objects: $objects, query: $read->query, tableSearch: $read->tableSearch);
+		$this->applyChildCounts(objects: $objects, read: $read);
 	}//end annotatePage()
 
 	/**
@@ -720,19 +716,19 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param IQueryBuilder $qb   The page query.
 	 * @param TableQuery    $read The page's query and the table read.
 	 *
-	 * @return array<int, string>|null The hidden parent uuids, or null when this is no root read.
+	 * @return HiddenParents|null The hidden parents, or null when this is no root read.
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function applyRootScope(IQueryBuilder $qb, TableQuery $read): ?array {
+	private function applyRootScope(IQueryBuilder $qb, TableQuery $read): ?HiddenParents {
 		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $read->tableSearch->table->schema);
 		if ($this->isExplicitlyTrue(value: ($read->query['_roots'] ?? null)) === false || $parent === null) {
 			return null;
 		}
 
-		$column = $this->hierarchyParentColumn(parent: $parent);
-		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $read->tableSearch), query: $read->query);
-		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+		$scope  = new HierarchyParentScope(column: $this->hierarchyParentColumn(parent: $parent), tableSearch: $read->tableSearch);
+		$hidden = new HiddenParents(parent: $parent, uuids: $this->rootScopeHiddenParents(scope: $scope, query: $read->query));
+		$this->addRootScope(qb: $qb, hidden: $hidden);
 
 		return $hidden;
 	}//end applyRootScope()
@@ -760,7 +756,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return array<int, string> The hidden parent uuids.
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	private function rootScopeHiddenParents(HierarchyParentScope $scope, array $query): array {
 		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
@@ -830,18 +826,18 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * Narrow a query to the records without a parent and those under a hidden parent.
 	 *
-	 * @param IQueryBuilder      $qb     The query.
-	 * @param string             $column The quoted parent column, `t.`-prefixed.
-	 * @param array<int, string> $hidden The hidden parent uuids.
+	 * @param IQueryBuilder $qb     The query.
+	 * @param HiddenParents $hidden The hierarchy's parent property and the hidden parent uuids.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function addRootScope(IQueryBuilder $qb, string $column, array $hidden): void {
-		$top = [$qb->expr()->isNull($qb->createFunction($column))];
-		if ($hidden !== []) {
-			$top[] = $qb->expr()->in($qb->createFunction($column), $qb->createNamedParameter($hidden, IQueryBuilder::PARAM_STR_ARRAY));
+	private function addRootScope(IQueryBuilder $qb, HiddenParents $hidden): void {
+		$column = $qb->createFunction($this->hierarchyParentColumn(parent: $hidden->parent));
+		$top    = [$qb->expr()->isNull($column)];
+		if ($hidden->uuids !== []) {
+			$top[] = $qb->expr()->in($column, $qb->createNamedParameter($hidden->uuids, IQueryBuilder::PARAM_STR_ARRAY));
 		}
 
 		$qb->andWhere($qb->expr()->orX(...$top));
@@ -934,24 +930,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * Mark the objects of a root page whose parent is hidden from the caller.
 	 *
-	 * @param array<int, ObjectEntity>  $objects       The page.
-	 * @param array<int, string>|null   $hiddenParents The hidden parents, null when this was no root read.
-	 * @param TableSearch               $tableSearch   The table read.
+	 * @param array<int, ObjectEntity> $objects The page.
+	 * @param HiddenParents|null       $hidden  The hidden parents, null when this was no root read.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function markHiddenParents(array $objects, ?array $hiddenParents, TableSearch $tableSearch): void {
-		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $tableSearch->table->schema);
-		if ($parent === null) {
+	private function markHiddenParents(array $objects, ?HiddenParents $hidden): void {
+		// Null when this was no root read (or the schema declares no hierarchy): nothing is marked.
+		if ($hidden === null) {
 			return;
 		}
 
-		// Null when this was no root read: nothing is marked.
-		$hidden = ($hiddenParents ?? []);
 		foreach ($objects as $object) {
-			if (in_array($this->parentIdOf(object: $object, parent: $parent), $hidden, true) === true) {
+			if ($hidden->covers(parentId: $this->parentIdOf(object: $object, parent: $hidden->parent)) === true) {
 				$object->setParentHidden(true);
 			}
 		}
@@ -1017,20 +1010,19 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * children the caller could list under it. A failed count is logged and
 	 * leaves the counts out rather than failing the page.
 	 *
-	 * @param array<int, ObjectEntity> $objects     The page.
-	 * @param array<string, mixed>     $query       The page's query.
-	 * @param TableSearch              $tableSearch The table read.
+	 * @param array<int, ObjectEntity> $objects The page.
+	 * @param TableQuery               $read    The page's query and the table read.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
 	 */
-	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
+	private function applyChildCounts(array $objects, TableQuery $read): void {
 		if ($objects === []) {
 			return;
 		}
 
-		$parent = $this->childCountParentOf(query: $query, schema: $tableSearch->table->schema);
+		$parent = $this->childCountParentOf(query: $read->query, schema: $read->tableSearch->table->schema);
 		if ($parent === null) {
 			return;
 		}
@@ -1038,9 +1030,9 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$column = $this->sanitizeColumnName(name: $parent);
 		$count  = fn (): array => $this->childCountsOf(
 			uuids: self::pageUuids(objects: $objects),
-			count: new ChildCountQuery(filtered: $this->childCountFiltered(query: $query, tableSearch: $tableSearch), parentColumn: $column)
+			count: new ChildCountQuery(filtered: $this->childCountFiltered(query: $read->query, tableSearch: $read->tableSearch), parentColumn: $column)
 		);
-		self::setChildCounts(objects: $objects, counts: $this->childCountsOrNone(count: $count, tableName: $tableSearch->tableName));
+		self::setChildCounts(objects: $objects, counts: $this->childCountsOrNone(count: $count, tableName: $read->tableSearch->tableName));
 	}//end applyChildCounts()
 
 	/**
@@ -1196,18 +1188,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The organisation boundary decisions this handler's reads take.
 	 *
 	 * The handler's own SQL is built from these decisions. MagicMapper
-	 * creates the rules and passes them in, so it reads the same decision
-	 * without going through this handler.
+	 * reads the same rules from here, so both share one state.
 	 *
-	 * @return OrganisationBoundaryRules The rules, given or created on first use.
+	 * @return OrganisationBoundaryRules The rules, created with the handler.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getOrganisationBoundary(): OrganisationBoundaryRules {
-		if ($this->organisationBoundary === null) {
-			$this->organisationBoundary = new OrganisationBoundaryRules(access: $this->access);
-		}
-
 		return $this->organisationBoundary;
 	}//end getOrganisationBoundary()
 
@@ -1244,7 +1231,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Mirror the list path: public schemas bypass multitenancy by default.
 		// No explicit multitenancy request exists on the single-object read path,
 		// so multitenancyExplicit is always false here.
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
+		$resolvedMultitenancy = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $posture->multitenancy,
 			multitenancyExplicit: false,
 			schema: $run->table->schema
@@ -1360,7 +1347,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
 		return new ReadPosture(
 			rbac: ($query['_rbac'] ?? true),
-			multitenancy: $this->resolveMultitenancyFlag(
+			multitenancy: $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 				_multitenancy: ($query['_multitenancy'] ?? true),
 				multitenancyExplicit: $multitenancyExplicit,
 				schema: $schema
@@ -1677,7 +1664,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @throws RelatedRowFilterNotSupportedException When the query carries either key.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	#[\Override]
 	public function refuseRelatedRowFilters(array $query): void {
@@ -1739,7 +1726,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $schema->getId()
 		);
 		if ($this->organisationlessRowsAdmitted(schema: $schema, posture: $posture) === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -1755,7 +1742,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function relatedReadPosture(array $query, Schema $schema): ReadPosture {
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: ($query['_multitenancy_explicit'] ?? false));
-		$resolved             = $this->resolveMultitenancyFlag(
+		$resolved             = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
 			multitenancyExplicit: $multitenancyExplicit,
 			schema: $schema
@@ -1840,7 +1827,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	private function applyLensAndSearchFilters(TableFilterRun $run): void {
 		$qb     = $run->qb;
@@ -2288,7 +2275,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string[] The conditions, without leading AND.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function boundaryConditionsSql(ConditionSqlRun $run): array {
@@ -2345,7 +2332,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string[] The organisation condition, or none.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function organisationBoundaryConditionsSql(ConditionSqlRun $run): array {
 		$posture = $this->boundaryPosture(run: $run);
@@ -2365,12 +2352,12 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return ReadPosture The posture.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function boundaryPosture(ConditionSqlRun $run): ReadPosture {
 		$query                = $run->query;
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
+		$resolvedMultitenancy = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
 			multitenancyExplicit: $multitenancyExplicit,
 			schema: $run->schema()
@@ -2392,7 +2379,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string[] The condition, or none when every row is in scope.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function scopedOrganisationConditionsSql(ConditionSqlRun $run, ReadPosture $posture): array {
 		$orgCondition = $this->buildOrganizationConditionSql(
@@ -2432,7 +2419,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return OrganisationBoundary The boundary.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function organisationBoundaryFor(ConditionSqlRun $run, ReadPosture $posture): OrganisationBoundary {
 		$schema = $run->schema();
@@ -2451,7 +2438,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string|null The branch SQL, or null when there is none.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function crossOrganisationBranchSql(Schema $schema, ReadPosture $posture): ?string {
 		if ($posture->multitenancyExplicit === false && $this->access->rbacHandler->hasCrossOrganisationBranch(schema: $schema) === true) {
@@ -2534,7 +2521,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless() is a pure transform of the decided scope.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function buildOrganizationConditionSql(OrganisationBoundary $boundary, object $connection): ?string {
 		$scope = $this->organisationScopeFor(boundary: $boundary);
@@ -2568,7 +2555,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string The SQL condition.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function organisationInConditionSql(array $scope, object $connection): string {
 		$uuids = array_values(array_filter(
@@ -2707,7 +2694,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return string|null The configuration, or null for the substring match alone.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
 		if ($this->stemmingSuppressed(isPostgres: $isPostgres, query: $query) === true) {
@@ -4349,23 +4336,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end isExplicitlyTrue()
 
 	/**
-	 * Resolve the multitenancy flag for a schema; OrganisationBoundaryRules decides.
-	 *
-	 * @param bool   $_multitenancy        Current multitenancy flag
-	 * @param bool   $multitenancyExplicit Whether multitenancy was explicitly requested
-	 * @param Schema $schema               Schema to check for public access
-	 *
-	 * @return bool Resolved multitenancy flag
-	 */
-	private function resolveMultitenancyFlag(bool $_multitenancy, bool $multitenancyExplicit, Schema $schema): bool {
-		return $this->getOrganisationBoundary()->resolveMultitenancyFlag(
-			_multitenancy: $_multitenancy,
-			multitenancyExplicit: $multitenancyExplicit,
-			schema: $schema
-		);
-	}//end resolveMultitenancyFlag()
-
-	/**
 	 * Read the register id out of a search query's reserved `register` key.
 	 *
 	 * The facet paths build their query from a base query rather than from a
@@ -4378,7 +4348,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return int|null The register id, or null when the query does not name one.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function registerIdFromQuery(array $query): ?int {
 		$register = ($query['register'] ?? null);
@@ -4431,7 +4401,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $boundary->schemaId
 		);
 		if ($boundary->withOrgless === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -4470,7 +4440,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function applyAccessControlFilters(TableFilterRun $run, ReadPosture $posture): void {
@@ -5233,16 +5203,29 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The column reference a field is compared through, cast where the value needs it.
 	 *
+	 * A cast is an expression, not a column name: the expression builder quotes a
+	 * plain string as one identifier (`"t"."status_code::text"`), so a cast column
+	 * is quoted here and handed over as a query function.
+	 *
 	 * @param ObjectFieldFilter $field The field being filtered
 	 * @param mixed             $value The value it is compared with
 	 *
-	 * @return string The column reference.
+	 * @return string|IQueryFunction The column reference.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function filterColumnRef(ObjectFieldFilter $field, mixed $value): string {
-		return $this->buildFilterColumnRef(
-			column: new TypedColumnRef(ref: $field->columnRef(), propertyType: $field->propertyType, isPostgres: $field->isPostgres),
+	private function filterColumnRef(ObjectFieldFilter $field, mixed $value): string|IQueryFunction {
+		$column = $field->columnRef();
+		$quoted = $field->qb->getColumnName($column);
+		$ref    = $this->buildFilterColumnRef(
+			column: new TypedColumnRef(ref: $quoted, propertyType: $field->propertyType, isPostgres: $field->isPostgres),
 			value: $value
 		);
+		if ($ref === $quoted) {
+			return $column;
+		}
+
+		return $field->qb->createFunction($ref);
 	}//end filterColumnRef()
 
 	/**
@@ -5661,7 +5644,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\RegistryLensException When the lens names an unknown key, state or an unreadable moment.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	private function applyRegistryLens(IQueryBuilder $qb, array $query): void {
 		$lensFilter = new RegistryLens();
@@ -5879,8 +5862,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
-		$param  = $qb->createNamedParameter($uuid);
-		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
+		$param  = (string) $qb->createNamedParameter($uuid);
+		$suffix = (string) $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
 			$qb->andWhere(self::postgresRelationsContain(param: $param, suffix: $suffix));
 			return;
@@ -6272,7 +6255,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function propertySearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
 		$run    = $search->run;
 		$field  = $property->field;
-		$config = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $property->config);
+		$config = self::withPartyAddressMatch(schema: $run->scope->schema, property: $property);
 		if (is_array($config) === true && $this->isListSearchable(property: $config) === true) {
 			return $run->qb()->createFunction($this->listSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config)));
 		}
@@ -6330,24 +6313,24 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * match type itself: inbound mail resolves a party by searching its addresses, so the
 	 * party declaration already says that list is searched. Every other property as given.
 	 *
-	 * @param Schema $schema   The schema searched.
-	 * @param string $field    The property name.
-	 * @param mixed  $property The property definition.
+	 * @param Schema           $schema   The schema searched.
+	 * @param SearchedProperty $property The property name and its definition.
 	 *
 	 * @return mixed The definition the free-text scan reads.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
-	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
-		if (is_array($property) === false
-			|| self::isListProperty(property: $property) === false
-			|| array_key_exists('matchType', $property) === true
+	private static function withPartyAddressMatch(Schema $schema, SearchedProperty $property): mixed {
+		[$field, $config] = [$property->field, $property->config];
+		if (is_array($config) === false
+			|| self::isListProperty(property: $config) === false
+			|| array_key_exists('matchType', $config) === true
 			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
 		) {
-			return $property;
+			return $config;
 		}
 
-		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+		return $config + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
 	}//end withPartyAddressMatch()
 
 	/**
@@ -6505,7 +6488,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return list<string|\Stringable> The predicates
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function metadataSearchPredicates(PatternedTermRun $search): array {
 		[$qb, $pattern, $folding] = [$search->run->qb(), $search->pattern, $search->run->scope->folding];
@@ -6712,7 +6695,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string The condition
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function leafMatchQbSql(SearchLeafRun $run, string $column, string $pattern): string {
 		if ($run->leaf->scope->folding !== null) {
@@ -6781,7 +6764,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @throws EncryptedFieldSortException When the order names an encrypted property.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
 	private function applySorting(IQueryBuilder $qb, SortRequest $sort): void {
@@ -7153,7 +7136,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return IQueryFunction|null The expression, or null without a search term or pg_trgm.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-multi-field-sorting-with-metadata-and-relevance-support
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	private function relevanceSortExpression(IQueryBuilder $qb, SortRequest $sort): ?IQueryFunction {
 		if ($sort->searchTerm === null || $this->hasPgTrgmExtension() === false) {
@@ -7408,7 +7391,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string|IQueryFunction The column reference or LOWER() expression.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
 	 */
 	private function metadataSortExpression(IQueryBuilder $qb, string $column): string|IQueryFunction {
 		if (in_array($column, self::STRING_METADATA_SORT_COLUMNS, true) === true) {
@@ -7471,7 +7454,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string The lower-casing SQL expression.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
 	 */
 	private function lowerSql(string $expression): string {
 		$platform = $this->core->db->getDatabasePlatform();
@@ -7510,7 +7493,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string|IQueryFunction The column reference or COALESCE expression.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
 	 */
 	private function buildPropertySortExpression(SortRequest $sort, FieldOrder $term): string|IQueryFunction {
 		$qb             = $term->qb;

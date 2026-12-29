@@ -225,17 +225,24 @@ class DestroyRightService {
 			return [];
 		}
 
-		if ($authorization === null || isset($authorization[self::ACTION]) === false) {
-			return [];
-		}
+		return self::groupsOf(authorization: $authorization);
+	}//end declaredGroups()
 
-		$groups = $authorization[self::ACTION];
+	/**
+	 * The group ids a resolved authorization grants the destroy action to.
+	 *
+	 * @param array<string, mixed>|null $authorization The schema's resolved authorization, or null when it declares none.
+	 *
+	 * @return array<int, string> The declared group ids; empty when none are declared.
+	 */
+	private static function groupsOf(?array $authorization): array {
+		$groups = ($authorization[self::ACTION] ?? null);
 		if (is_array($groups) === false) {
 			return [];
 		}
 
 		return array_values(array_filter($groups, 'is_string'));
-	}//end declaredGroups()
+	}//end groupsOf()
 
 	/**
 	 * Whether the session's caller holds the declared right.
@@ -248,18 +255,13 @@ class DestroyRightService {
 	 * @return bool True when the caller may destroy.
 	 */
 	private function holdsRight(Schema $schema, ObjectEntity $object): bool {
-		$userId = $this->caller->userSession->getUser()?->getUID();
-		if ($userId === null) {
+		$ask = $this->destroyAsk(schema: $schema, object: $object);
+		if ($ask === null) {
 			return false;
 		}
 
 		try {
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: self::ACTION))
-					->askedBy(userId: $userId, objectOwner: $object->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
-			);
+			return $this->permissionHandler->hasPermission(ask: $ask, _rbac: true);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[DestroyRight] Permission check failed, refusing the destroy',
@@ -268,4 +270,23 @@ class DestroyRightService {
 			return false;
 		}
 	}//end holdsRight()
+
+	/**
+	 * The permission question for destroying the object, asked by the current user; null when nobody is logged in.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object to destroy.
+	 *
+	 * @return PermissionAsk|null The question, or null without a user.
+	 */
+	private function destroyAsk(Schema $schema, ObjectEntity $object): ?PermissionAsk {
+		$userId = $this->caller->userSession->getUser()?->getUID();
+		if ($userId === null) {
+			return null;
+		}
+
+		return (new PermissionAsk(schema: $schema, action: self::ACTION))
+			->askedBy(userId: $userId, objectOwner: $object->getOwner())
+			->about(object: $object, register: null);
+	}//end destroyAsk()
 }//end class

@@ -45,7 +45,7 @@ Both magic-table read paths — `MagicStatisticsHandler::convertRowToObjectEntit
 
 ### Requirement: `string` properties always return PHP `string`
 
-When the schema declares a property as `type: string`, the converter SHALL return a PHP `string` for any non-null value. Numeric, boolean, and other scalar inputs MUST be cast via `(string) $value`. Inputs that are already strings MUST be returned unchanged unless they begin with `[` or `{` and parse as valid JSON, in which case they MAY be decoded for backward compatibility with schemas that historically stored array/object data under a `string` type.
+When the schema declares a property as `type: string`, the converter SHALL return a PHP `string` for any non-null value. Numeric, boolean, and other scalar inputs MUST be cast via `(string) $value`. Inputs that are already strings MUST be returned unchanged, including text that begins with `[` or `{` and parses as JSON. A property without a declared type, and a translatable property (stored as its locale map), SHALL read through the `DECODED_STRING` read type, which decodes such text for backward compatibility.
 
 #### Scenario: Numeric DB value coerces to string
 @e2e exclude a data rule (SchemaTypeConverter casts integer 45 to string 45 under type string) with no screen of its own; asserted by PHPUnit
@@ -53,29 +53,18 @@ When the schema declares a property as `type: string`, the converter SHALL retur
 - **WHEN** the schema property is `{ "type": "string" }` and the row contains the integer `45`
 - **THEN** the returned property value is the string `"45"`
 
-#### Scenario: Boolean-literal JSON is not decoded
-@e2e exclude a data rule (SchemaTypeConverter keeps string true as a string under type string) with no screen of its own; asserted by PHPUnit
+#### Scenario: Array-shaped string reads back as stored
+@e2e exclude a data rule (a string property holding JSON text reads back byte-exact) with no screen of its own; asserted by PHPUnit
 
-- **WHEN** the schema property is `{ "type": "string" }` and the row contains the string `"true"`
-- **THEN** the returned property value is the string `"true"` (not the boolean `true`)
+- **WHEN** the schema property is `{ "type": "string" }` and the row contains the string `'[{"status":"Done"}]'`
+- **THEN** the returned property value is that string, byte-exact
+- **AND** an object-write with `compare: semantic` of the same value twice reports `unchanged`
 
-#### Scenario: Null-literal JSON is not decoded
-@e2e exclude a data rule (SchemaTypeConverter keeps string null as a string under type string) with no screen of its own; asserted by PHPUnit
+#### Scenario: An untyped or translatable property still decodes
+@e2e exclude a data rule (an untyped or translatable property decodes JSON container text) with no screen of its own; asserted by PHPUnit
 
-- **WHEN** the schema property is `{ "type": "string" }` and the row contains the string `"null"`
-- **THEN** the returned property value is the string `"null"` (not PHP `null`, and the property is not silently dropped)
-
-#### Scenario: Quoted-string JSON is not unwrapped
-@e2e exclude a data rule (SchemaTypeConverter keeps a quoted string with its quotes under type string) with no screen of its own; asserted by PHPUnit
-
-- **WHEN** the schema property is `{ "type": "string" }` and the row contains the string `'"foo"'` (six characters including the literal quotes)
-- **THEN** the returned property value is the string `'"foo"'` with quotes intact
-
-#### Scenario: Array-shaped string is decoded for backward compatibility
-@e2e exclude a data rule (SchemaTypeConverter decodes an array-shaped string under type string) with no screen of its own; asserted by PHPUnit
-
-- **WHEN** the schema property is `{ "type": "string" }` and the row contains the string `'[1,2,3]'`
-- **THEN** the returned property value is the array `[1, 2, 3]` (preserves historical behavior for schemas with mismatched type declarations)
+- **WHEN** the schema property has no `type`, or is `{ "type": "string", "translatable": true }`, and the row contains `'{"nl":"Titel"}'`
+- **THEN** the returned property value is the array `{"nl": "Titel"}`
 
 ### Requirement: A decoded `string` property is restored before a write
 

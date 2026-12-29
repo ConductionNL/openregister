@@ -39,7 +39,7 @@ interface EdepotTransferAttemptInterface {
 	 *
 	 * @return array<string,mixed> The updated transfer list (status, attempts[], transferResult).
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function executeAttempt(array $transferList, TransportInterface $transport, int $attempt): array;
 }//end interface

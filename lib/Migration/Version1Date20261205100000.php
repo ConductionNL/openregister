@@ -176,6 +176,18 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 			return;
 		}
 
+		$count = $this->shareUnsharedFlows(entries: $entries);
+		$output->info(sprintf('Shared %d existing flow(s) with the groups that could read or run them before.', $count));
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Give every owned flow that has no share list yet the given one.
+	 *
+	 * @param array<int, array{type: string, id: string, permission: string}> $entries The share list.
+	 *
+	 * @return int The number of flows shared.
+	 */
+	private function shareUnsharedFlows(array $entries): int {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->update('openregister_flows')
 			->set('shared_with', $qb->createNamedParameter(json_encode($entries, JSON_THROW_ON_ERROR)))
@@ -185,9 +197,8 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 			->andWhere($qb->expr()->isNotNull('owner'))
 			->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter('')));
 
-		$count = $qb->executeStatement();
-		$output->info(sprintf('Shared %d existing flow(s) with the groups that could read or run them before.', $count));
-	}//end afterTargetedSchemaChange()
+		return $qb->executeStatement();
+	}//end shareUnsharedFlows()
 
 	/**
 	 * The share list that reproduces who could read and run a flow before.
@@ -199,14 +210,7 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 	private function sharesAsBefore(IOutput $output): array {
 		$entries = [];
 		foreach (self::RIGHT_TO_PERMISSION as $right => $permission) {
-			try {
-				$groups = $this->rights->getAllowedGroups($right);
-			} catch (Throwable $e) {
-				$output->warning('Could not read ' . $right . ': ' . $e->getMessage());
-				continue;
-			}
-
-			foreach ($groups as $group) {
+			foreach ($this->groupsWithRight(right: $right, output: $output) as $group) {
 				$id = self::principal(group: (string)$group);
 				if ($id !== null) {
 					$entries[] = ['type' => FlowShares::TYPE_GROUP, 'id' => $id, 'permission' => $permission];
@@ -216,6 +220,23 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 
 		return FlowShares::normalise(entries: $entries);
 	}//end sharesAsBefore()
+
+	/**
+	 * The matrix entries that hold one right; none, with a warning, when the right cannot be read.
+	 *
+	 * @param string  $right  The flow right.
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return array<int, mixed> The matrix entries.
+	 */
+	private function groupsWithRight(string $right, IOutput $output): array {
+		try {
+			return $this->rights->getAllowedGroups($right);
+		} catch (Throwable $e) {
+			$output->warning('Could not read ' . $right . ': ' . $e->getMessage());
+			return [];
+		}
+	}//end groupsWithRight()
 
 	/**
 	 * The share group for one matrix entry, or null when it needs none.

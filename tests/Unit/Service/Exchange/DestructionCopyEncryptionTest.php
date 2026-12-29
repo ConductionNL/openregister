@@ -126,7 +126,6 @@ class DestructionCopyEncryptionTest extends TestCase {
 
 		return new DestructionCopies(
 			settings: $settings,
-			writer: new DestructionCopyWriter(),
 			sealers: static fn (): ExportKeySealersInterface => $sealers,
 			organisation: $organisation
 		);
@@ -243,7 +242,6 @@ class DestructionCopyEncryptionTest extends TestCase {
 		);
 		$copies = new DestructionCopies(
 			settings: ['destructionCopyLocation' => $this->location, DestructionCopies::SETTING => 'when-key'],
-			writer: new DestructionCopyWriter(),
 			sealers: static fn (): ExportKeySealersInterface => $sealers,
 			organisation: self::ORG
 		);

@@ -44,43 +44,49 @@ use Throwable;
 class RecipientKindAnswer {
 
 	/**
+	 * The administrator's layer above the preference merge. It holds no state, so the answer builds it itself.
+	 *
+	 * @var ForcedChannelPolicy
+	 */
+	private readonly ForcedChannelPolicy $policy;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface                  $schemaMapper The schemas that declare notifications.
 	 * @param NotificationPreferenceServiceInterface $preferences  The preference merge.
-	 * @param ForcedChannelPolicy                    $policy       The administrator's layer above it.
 	 * @param LoggerInterface                        $logger       The logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly NotificationPreferenceServiceInterface $preferences,
-		private readonly ForcedChannelPolicy $policy,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->policy = new ForcedChannelPolicy();
 	}//end __construct()
 
 	/**
 	 * The answer for one user and one notification, or null when no schema
 	 * with that slug declares that notification.
 	 *
-	 * @param string             $userId          The recipient's user id.
-	 * @param string             $schemaSlug      The schema that declares the notification.
-	 * @param string             $notificationKey The notification's key in `x-openregister-notifications`.
-	 * @param array<int, string> $scopes          Scopes to read the preference in, narrowest first.
+	 * @param array{user: string, schema: string, notification: string} $question The recipient's user id, the schema that
+	 *                                                                     declares the notification and the notification's
+	 *                                                                     key in `x-openregister-notifications`.
+	 * @param array<int, string>                                        $scopes   Scopes to read the preference in, narrowest first.
 	 *
 	 * @return array<string, mixed>|null The answer (user, schema, notification, enabled, channels, layer,
 	 *                                   forced, reason, internalOnly, refusal, layers), or null.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
 	 */
-	public function answer(string $userId, string $schemaSlug, string $notificationKey, array $scopes = []): ?array {
-		$declaration = $this->declaration(schemaSlug: $schemaSlug, notificationKey: $notificationKey);
+	public function answer(array $question, array $scopes = []): ?array {
+		$topic       = new PreferenceTopic(schemaSlug: $question['schema'], notificationKey: $question['notification'], scopes: $scopes);
+		$declaration = $this->declaration(schemaSlug: $topic->schemaSlug, notificationKey: $topic->notificationKey);
 		if ($declaration === null) {
 			return null;
 		}
 
-		$topic      = new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes);
-		$resolution = new PreferenceResolution(schemaDefault: $declaration, userId: $userId, topic: $topic);
+		$resolution = new PreferenceResolution(schemaDefault: $declaration, userId: $question['user'], topic: $topic);
 		$preference = new KindPreference(resolved: $this->preferences->resolve(resolution: $resolution), declaration: $declaration);
 
 		return $this->decided(resolution: $resolution, preference: $preference);

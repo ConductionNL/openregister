@@ -112,12 +112,7 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 		}
 
 		$table   = $schema->getTable(self::PREVIEWS);
-		$changed = false;
-		if ($table->hasColumn('cause_run') === false) {
-			$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
-			$changed = true;
-		}
+		$changed = $this->addCauseRun(table: $table);
 
 		if ($table->hasColumn('rows_pruned_at') === false) {
 			$table->addColumn('rows_pruned_at', Types::DATETIME, ['notnull' => false]);
@@ -126,6 +121,23 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 
 		return $changed;
 	}//end extendPreviews()
+
+	/**
+	 * Add the cause_run column and its index, when the column is missing.
+	 *
+	 * @param mixed $table The previews table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 *
+	 * @return bool Whether the column was added.
+	 */
+	private function addCauseRun($table): bool {
+		if ($table->hasColumn('cause_run') === true) {
+			return false;
+		}
+
+		$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
+		$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
+		return true;
+	}//end addCauseRun()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.

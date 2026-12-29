@@ -1284,35 +1284,47 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @param array $discoveredProperties Properties found in object analysis
 	 *
 	 * @return array List of property improvements
+	 *
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	private function analyzeExistingProperties(array $existingProperties, array $discoveredProperties): array {
 		$improvements = [];
-		foreach ($existingProperties as $propertyName => $propertyConfig) {
-			// Skip if we don't have analysis data for this property.
-			if (isset($discoveredProperties[$propertyName]) === false) {
-				continue;
+		$analysed     = array_filter($discoveredProperties, static fn (mixed $analysis): bool => $analysis !== null);
+		foreach (array_intersect_key($existingProperties, $analysed) as $propertyName => $propertyConfig) {
+			$fields = $this->existingImprovement(propertyConfig: $propertyConfig, analysis: $analysed[$propertyName]);
+			if ($fields !== null) {
+				$head           = $this->suggestionHead(propertyName: $propertyName, analysis: $analysed[$propertyName]);
+				$improvements[] = array_merge($head, $fields);
 			}
-
-			$analysis = $discoveredProperties[$propertyName];
-			$improvement = $this->comparePropertyWithAnalysis(currentConfig: $propertyConfig, analysis: $analysis);
-			if (empty($improvement['issues']) === true) {
-				continue;
-			}
-
-			$improvements[] = array_merge(
-				$this->suggestionHead(propertyName: $propertyName, analysis: $analysis),
-				[
-					'current_type' => $propertyConfig['type'] ?? 'undefined',
-					'improvement_status' => 'existing',
-					'issues' => $improvement['issues'],
-					'suggestions' => $improvement['suggestions'],
-				],
-				$this->observedFields(analysis: $analysis)
-			);
-		}//end foreach
+		}
 
 		return $this->sortByConfidence(suggestions: $improvements);
 	}//end analyzeExistingProperties()
+
+	/**
+	 * The improvement fields for one existing property, or null when its analysis finds nothing to improve.
+	 *
+	 * @param array $propertyConfig The property's current configuration.
+	 * @param array $analysis       The analysis of the property's values in the objects.
+	 *
+	 * @return array|null The fields after the suggestion head, or null when there are no issues.
+	 *
+	 * @spec openspec/specs/schema-property-exploration/spec.md
+	 */
+	private function existingImprovement(array $propertyConfig, array $analysis): ?array {
+		$improvement = $this->comparePropertyWithAnalysis(currentConfig: $propertyConfig, analysis: $analysis);
+		if (empty($improvement['issues']) === true) {
+			return null;
+		}
+
+		$fields = [
+			'current_type' => $propertyConfig['type'] ?? 'undefined',
+			'improvement_status' => 'existing',
+			'issues' => $improvement['issues'],
+			'suggestions' => $improvement['suggestions'],
+		];
+		return array_merge($fields, $this->observedFields(analysis: $analysis));
+	}//end existingImprovement()
 
 	/**
 	 * Compare a property configuration with analysis data to identify improvements

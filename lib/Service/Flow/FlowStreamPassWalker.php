@@ -98,7 +98,7 @@ class FlowStreamPassWalker {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function advanceStream(FlowStreamPass $pass, string $streamId): ?array {
-		if ($pass->streams->firings() >= FlowEngine::MAX_TRANSITIONS) {
+		if ($this->parts->guards->walkLimit(pass: $pass)->exceededBy(executions: $pass->streams->firings() + 1) === true) {
 			return $this->streamCeilingReached(pass: $pass);
 		}
 
@@ -257,13 +257,13 @@ class FlowStreamPassWalker {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function failOnStream(FlowStreamHop $hop, Throwable $error): array|null {
-		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: FlowHopAttempts::attemptState(hop: $hop));
+		$failure = FlowStepFailure::of(hop: $hop, failed: ['error' => $error, 'state' => FlowHopAttempts::attemptState(hop: $hop)]);
 		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
 			$hop->pass->log[] = $hop->onStream(entry: $failure->entry);
 			return $this->parkOnStream(hop: $hop, suspension: $failure->suspension);
@@ -321,7 +321,7 @@ class FlowStreamPassWalker {
 		// remains", the commit derived `completed` for a run that was still
 		// walking, and every terminal listener fired on it.
 		$enabled = $pass->workflow->getEnabledTransitions(subject: $pass->subject);
-		$enabledAfter = $pass->streams->workRemains(transitions: $enabled, produced: $takenTos);
+		$enabledAfter = $pass->streams->workRemains(transitions: $enabled, commit: new FlowPendingCommit(produced: $takenTos));
 		$firing = $hop->firing(takenTos: $takenTos)
 			->withPlaceItems(placeItems: $advance->placeItems)
 			->withLogEntry(logEntry: $entry, enabledAfter: $enabledAfter)

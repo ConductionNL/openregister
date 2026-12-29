@@ -104,7 +104,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 		$this->catalogue = $sources->catalogue;
 		$this->urls = new OAuth2AuthorizationUrls(clients: $sources->clients);
 		$this->instanceClients = $sources->instanceClients;
-		$this->completion = new OAuth2ConnectCompletion(clients: $sources->clients, exchange: $steps->exchange, writer: $steps->writer);
+		$this->completion = new OAuth2ConnectCompletion(clients: $sources->clients, steps: $steps);
 		$this->revoker = $steps->revoker;
 	}//end __construct()
 

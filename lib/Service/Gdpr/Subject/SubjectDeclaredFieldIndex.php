@@ -130,7 +130,7 @@ class SubjectDeclaredFieldIndex {
 
 		$grouped = [];
 		foreach ($this->targets(type: $query->type) as [$table, $type, $field]) {
-			foreach ($this->search(table: $table, field: $field, subjectId: $subjectId, scope: [$rbac, $multitenancy]) as $object) {
+			foreach ($this->search(table: $table, needle: compact('field', 'subjectId', 'rbac', 'multitenancy')) as $object) {
 				$key = self::groupKey(object: $object);
 				if ($key === null) {
 					continue;
@@ -264,28 +264,27 @@ class SubjectDeclaredFieldIndex {
 	 * The search narrows; the exact check decides, so nothing a looser
 	 * database comparison lets through reaches the result.
 	 *
-	 * @param array{register: int, schema: int} $table     The register and schema.
-	 * @param string                            $field     The declared field.
-	 * @param string                            $subjectId The subject id.
-	 * @param array{0: bool, 1: bool}           $scope     RBAC and tenant scoping.
+	 * @param array{register: int, schema: int}                                      $table  The register and schema.
+	 * @param array{field: string, subjectId: string, rbac: bool, multitenancy: bool} $needle The declared field, the subject id,
+	 *                                                                                        and whether RBAC and tenant scoping apply.
 	 *
 	 * @return list<ObjectEntity>
 	 *
 	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
-	private function search(array $table, string $field, string $subjectId, array $scope): array {
+	private function search(array $table, array $needle): array {
 		try {
 			$found = $this->objects->searchObjects(
-				query: ['@self' => $table, $field => $subjectId, '_limit' => self::SEARCH_LIMIT, '_drafts' => self::DRAFTS_TOO],
-				_rbac: $scope[0],
-				_multitenancy: $scope[1]
+				query: ['@self' => $table, $needle['field'] => $needle['subjectId'], '_limit' => self::SEARCH_LIMIT, '_drafts' => self::DRAFTS_TOO],
+				_rbac: $needle['rbac'],
+				_multitenancy: $needle['multitenancy']
 			);
 		} catch (\Throwable $e) {
-			$this->searchFailed(context: ['schema' => $table['schema'], 'register' => $table['register'], 'field' => $field, 'error' => $e::class]);
+			$this->searchFailed(context: ['schema' => $table['schema'], 'register' => $table['register'], 'field' => $needle['field'], 'error' => $e::class]);
 			return [];
 		}
 
-		return self::exactMatches(found: $found, needle: ['field' => $field, 'subjectId' => $subjectId]);
+		return self::exactMatches(found: $found, needle: $needle);
 
 	}//end search()
 

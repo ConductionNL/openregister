@@ -53,7 +53,7 @@ use Throwable;
  *
  * @spec openspec/specs/register-descriptor-admin/spec.md#requirement-a-flow-authored-in-the-flows-register-reaches-the-flow-table-when-it-is-written-req-rda-013
  *
- * @psalm-suppress UnusedClass Bound to RegisterFlowWriteThroughInterface in PlatformListenerBindings.
+ * @psalm-suppress UnusedClass Bound to RegisterFlowWriteThroughInterface in ProcessesServiceBindings.
  */
 class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterface {
 	/**

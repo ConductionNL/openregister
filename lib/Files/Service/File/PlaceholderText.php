@@ -36,20 +36,20 @@ final class PlaceholderText {
 	/**
 	 * A placeholder, with its grounds after a semicolon when there are any.
 	 *
-	 * @param string             $label   The (localised) entity type label.
-	 * @param string             $number  The scope-local number or key.
+	 * @param string             $entity  The (localised) entity type label and the scope-local number or key,
+	 *                                    e.g. `PERSOON: 1`.
 	 * @param array<int, string> $grounds The grounds, in stored order.
 	 *
 	 * @return string E.g. `[PERSOON: 1]` or `[PERSOON: 1; 5.1.2e]`.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
-	public static function placeholder(string $label, string $number, array $grounds): string {
+	public static function placeholder(string $entity, array $grounds): string {
 		if ($grounds === []) {
-			return '['.$label.': '.$number.']';
+			return '['.$entity.']';
 		}
 
-		return '['.$label.': '.$number.'; '.implode(', ', $grounds).']';
+		return '['.$entity.'; '.implode(', ', $grounds).']';
 	}//end placeholder()
 
 	/**
