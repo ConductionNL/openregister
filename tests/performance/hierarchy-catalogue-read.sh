@@ -3,9 +3,10 @@
 # Times the information_schema read a hierarchy check makes on Postgres.
 #
 # Before story #19943 a hierarchy check read the columns of every magic table
-# (`LIKE '%openregister_table_%'`); now it reads the one table it asks about.
+# (`LIKE '%openregister_table_%'`); now one read per request returns only the
+# rows of the parent columns it asks about.
 # This script seeds a throwaway schema with many magic-style tables and times
-# both reads, so the difference can be measured again on any Postgres.
+# the reads, so the difference can be measured again on any Postgres.
 #
 # Usage: tests/performance/hierarchy-catalogue-read.sh [tables] [psql args...]
 #   tables     Number of magic tables to create (default 1800).
@@ -37,12 +38,13 @@ done
 
 time_query() {
 	local pattern=$1
+	local extra=${2:-}
 	{
 		echo "SET search_path = $SCHEMA;"
 		echo '\timing on'
 		echo '\o /dev/null'
 		for _ in 1 2 3; do
-			echo "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE '$pattern' AND table_schema = current_schema();"
+			echo "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE '$pattern' $extra AND table_schema = current_schema();"
 		done
 	} | "${PSQL[@]}" 2>&1 | grep -o 'Time: [0-9.]* ms' | tr '\n' ' '
 	echo
@@ -50,7 +52,8 @@ time_query() {
 
 echo "tables: $TABLES"
 echo "every magic table (before): $(time_query '%openregister_table_%')"
-echo "one table (now):            $(time_query "%openregister_table_1_$((TABLES / 2))")"
+echo "one table:                  $(time_query "%openregister_table_1_$((TABLES / 2))")"
+echo "parent columns only (now):  $(time_query '%openregister_table_%' "AND LOWER(column_name) IN ('_parent')")"
 
 # One transaction per 500 tables, so the drop stays under max_locks_per_transaction.
 for start in $(seq 1 500 "$TABLES"); do

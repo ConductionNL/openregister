@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\CatalogueScope;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -56,6 +57,20 @@ class HierarchyTableReader {
 	 * @var array<string, string[]>
 	 */
 	private array $columns = [];
+
+	/**
+	 * The columns a primed read answered for every magic table this request.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $primed = [];
+
+	/**
+	 * Per magic table (without the instance prefix), which primed columns it carries.
+	 *
+	 * @var array<string, string[]>
+	 */
+	private array $primedColumns = [];
 
 	/**
 	 * Whether the catalogue could not be read this request; it is then not asked again.
@@ -233,8 +248,94 @@ class HierarchyTableReader {
 	 */
 	public function forgetColumns(): void {
 		$this->columns         = [];
+		$this->primed          = [];
+		$this->primedColumns   = [];
 		$this->catalogueFailed = false;
 	}//end forgetColumns()
+
+	/**
+	 * Read, in one catalogue query, which magic tables carry any of these columns.
+	 *
+	 * A caller that is about to ask {@see self::tableHasColumn()} about many tables
+	 * for a few known columns (one per hierarchical schema, for every register)
+	 * primes them first. The answers then come from this one read: 40 to 50 ms on
+	 * 1,800 magic tables, against one query per table otherwise (#19943). The read
+	 * returns only the rows of the asked columns, never every column of every
+	 * magic table.
+	 *
+	 * On SQLite, or when the read fails, nothing is primed and each table is read
+	 * on its own, which logs a failure once as before.
+	 *
+	 * @param string[] $columns The column names to look for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
+	 */
+	public function primeColumns(array $columns): void {
+		$wanted = [];
+		foreach ($columns as $column) {
+			$column = strtolower((string)$column);
+			if ($column !== '' && array_key_exists($column, $this->primed) === false) {
+				$wanted[$column] = true;
+			}
+		}
+
+		if ($wanted === [] || $this->catalogueFailed === true || (new SqliteCatalogueReader(db: $this->db))->applies() === true) {
+			return;
+		}
+
+		try {
+			$rows = $this->readMagicColumns(columns: array_keys($wanted));
+		} catch (Throwable) {
+			// Not primed: tableHasColumn() reads the table itself, and logs if that fails too.
+			return;
+		}
+
+		foreach ($rows as $name => $found) {
+			$table = self::unprefixed(name: $name);
+			$this->primedColumns[$table] = array_values(
+				array_unique(array_merge($this->primedColumns[$table] ?? [], array_intersect($found, array_keys($wanted))))
+			);
+		}
+
+		$this->primed += $wanted;
+	}//end primeColumns()
+
+	/**
+	 * A catalogue table name without the instance prefix, as callers name it.
+	 *
+	 * @param string $name The table name the catalogue gives, e.g. `oc_openregister_table_1_10`.
+	 *
+	 * @return string E.g. `openregister_table_1_10`.
+	 */
+	private static function unprefixed(string $name): string {
+		$at = strrpos($name, MagicMapperInterface::TABLE_PREFIX);
+		if ($at === false) {
+			return $name;
+		}
+
+		return substr($name, $at);
+	}//end unprefixed()
+
+	/**
+	 * The magic tables carrying any of the given columns, from information_schema.
+	 *
+	 * @param string[] $columns Lower-cased column names.
+	 *
+	 * @return array<string, string[]> Table name => lower-cased column names among the asked ones.
+	 *
+	 * @throws Throwable When the catalogue cannot be read.
+	 */
+	private function readMagicColumns(array $columns): array {
+		$marks = implode(', ', array_fill(0, count($columns), '?'));
+		$sql   = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND LOWER(column_name) IN ('
+			. $marks . ') AND ' . (new CatalogueScope(db: $this->db))->condition();
+
+		return $this->tablesFromRows(
+			rows: $this->db->prepare($sql)->execute(array_merge(['%' . MagicMapperInterface::TABLE_PREFIX . '%'], $columns))->fetchAll()
+		);
+	}//end readMagicColumns()
 
 	/**
 	 * Whether a table carries a column.
@@ -247,6 +348,10 @@ class HierarchyTableReader {
 	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
 	 */
 	public function tableHasColumn(string $table, string $column): bool {
+		if (array_key_exists(strtolower($column), $this->primed) === true) {
+			return in_array(strtolower($column), $this->primedColumns[$table] ?? [], true);
+		}
+
 		if (array_key_exists($table, $this->columns) === false) {
 			$this->columns[$table] = $this->columnsOf(table: $table);
 		}
@@ -328,8 +433,17 @@ class HierarchyTableReader {
 	private function readInformationSchema(string $pattern): array {
 		$sql  = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND '
 			. (new CatalogueScope(db: $this->db))->condition();
-		$rows = $this->db->prepare($sql)->execute([$pattern])->fetchAll();
+		return $this->tablesFromRows(rows: $this->db->prepare($sql)->execute([$pattern])->fetchAll());
+	}//end readInformationSchema()
 
+	/**
+	 * Catalogue rows grouped as table => lower-cased column names; either column-name casing is read.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The catalogue rows.
+	 *
+	 * @return array<string, string[]>
+	 */
+	private function tablesFromRows(array $rows): array {
 		$tables = [];
 		foreach ($rows as $row) {
 			$table = (string)($row['table_name'] ?? $row['TABLE_NAME'] ?? '');
@@ -340,5 +454,5 @@ class HierarchyTableReader {
 		}
 
 		return $tables;
-	}//end readInformationSchema()
+	}//end tablesFromRows()
 }//end class

@@ -133,11 +133,20 @@ class HierarchyDescender {
 		$schemas = $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
 		$registers = $this->registerMapper->findAll(_multitenancy: false);
 
+		$declarations = [];
 		foreach ($schemas as $schema) {
-			$resolved = array_merge(
-				$resolved,
-				$this->tablesFor(declaration: $this->declarationOf(reader: $reader, schema: $schema), registers: $registers)
-			);
+			$declaration = $this->declarationOf(reader: $reader, schema: $schema);
+			if ($declaration !== null) {
+				$declarations[] = $declaration;
+			}
+		}
+
+		// One catalogue read for every (register, schema) pair below, instead of one
+		// query per pair: on an instance with many registers that is thousands (#19943).
+		$this->tableReader()->primeColumns(columns: array_column($declarations, 'parentColumn'));
+
+		foreach ($declarations as $declaration) {
+			$resolved = array_merge($resolved, $this->tablesFor(declaration: $declaration, registers: $registers));
 		}
 
 		$this->memoised = $resolved;
