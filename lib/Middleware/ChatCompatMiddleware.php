@@ -45,7 +45,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
-use OCA\OpenRegister\Controller\ChatStreamController;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
 use OCA\OpenRegister\Middleware\Exception\ChatProxiedResponseException;
 use OCA\OpenRegister\Service\Chat\ChatProxyHandlerInterface;
@@ -75,7 +74,6 @@ class ChatCompatMiddleware extends Middleware {
 	 */
 	private const CHAT_FAMILY_CONTROLLERS = [
 		ChatFamilyControllerInterface::class,
-		ChatStreamController::class,
 	];
 
 	/**
@@ -95,9 +93,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @var array<int, class-string>
 	 */
-	private const STREAMING_CONTROLLERS = [
-		ChatStreamController::class,
-	];
+	private const STREAMING_CONTROLLERS = [];
 
 	/**
 	 * `Deprecation` response header value (RFC 8594-style — an HTTP-date
