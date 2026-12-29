@@ -1322,4 +1322,16 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T04:24:58Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:33:49Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:41:07Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:43:26Z rn-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5733,ConductionNL/openregister#17037
+- 2026-12-29T04:55:02Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:43:26Z rn-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5733,ConductionNL/openregister#17037
+2026-12-29T04:41:07Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:43:26Z rn-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5733,ConductionNL/openregister#17037
+- 2026-12-29T04:55:02Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:57:34Z rn-7 end ConductionNL/openregister#16961 six unit-size slices up (#21318 #21319 #21323 #21327 #21328 #21330); hydra#954 measured 0 high, both PRs updated; 3 reviews approved (versioniq#1457, decidiq#3519, decidiq#3518)
+- 2026-12-29T04:57:34Z rn-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/hydra#954,ConductionNL/openregister#16961,ConductionNL/.github#1173
+2026-12-29T05:03:50Z rn-8 end ConductionNL/openregister#17233 chat compat middleware, proxy chain, leftover support classes, feedback entity and table, settings chat tiles and route snapshot removed; branch head 48b62e8a, no PR yet. Reviewed openregister#21315, keepiq#2899, decidiq#3517, planninq#1933, openregister#21331
+- 2026-12-29T05:03:50Z rn-8 run-end 39m reason:other: time used, story continues next run stories:ConductionNL/openregister#17233
+- 2026-12-29T05:09:39Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
