@@ -8,6 +8,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -17,16 +19,15 @@ use PHPUnit\Framework\TestCase;
  * Each case parses one manifest; the recording holds every public property of the
  * resulting config, including its health check and metric descriptors and diagnostics.
  * Compared with fixtures/observability-manifest-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses   \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
- * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException
- * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\DescriptorValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
 class ObservabilityManifestGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/observability-manifest-golden.json';
 

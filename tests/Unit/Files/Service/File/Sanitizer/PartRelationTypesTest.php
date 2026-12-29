@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PartRelationTypes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A relationship is covered when the last segment of its type URI is selected.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\PartRelationTypes
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\PartRelationTypes::class)]
 class PartRelationTypesTest extends TestCase {
 
 	private const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';

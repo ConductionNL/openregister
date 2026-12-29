@@ -70,21 +70,6 @@ final class CascadeItemFactory {
 	}//end item()
 
 	/**
-	 * An item for an object with only a class and a reason.
-	 *
-	 * @param ObjectEntity $object The object as it is now.
-	 * @param string       $class  One of {@see CascadeRestoreService::CLASSES}.
-	 * @param string       $reason Why it is in that class.
-	 *
-	 * @return CascadeRestoreItem The item.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	public function judged(ObjectEntity $object, string $class, string $reason): CascadeRestoreItem {
-		return $this->item(object: $object, verdict: new CascadeVerdict(class: $class, reason: $reason));
-	}//end judged()
-
-	/**
 	 * An item for an object that no longer exists at all.
 	 *
 	 * @param string      $uuid   The object the audit row names.

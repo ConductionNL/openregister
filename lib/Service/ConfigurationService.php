@@ -1146,35 +1146,38 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			return ['registers' => [], 'schemas' => [], 'objects' => []];
 		}
 
+		$result = $this->importSelectedPart(configuration: $configuration, data: $data);
 		$remoteVersion = $this->versionOf(document: $remoteData);
-		$result = $this->importSelectedPart(configuration: $configuration, data: $data, version: ($remoteVersion ?? $configuration->getVersion()));
 		if ($whole === true && $remoteVersion !== null) {
 			$configuration->setLocalVersion((string)$remoteVersion);
 		}
 
-		$this->trackImported(configuration: $configuration, result: $result, whole: $whole);
+		$this->trackImported(configuration: $configuration, result: $result);
+		$this->logImported(configuration: $configuration, context: (['whole' => $whole] + $this->importCounts(result: $result)));
 		return $result;
 	}//end importConfigurationWithSelection()
 
 	/**
 	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.
 	 *
+	 * The document is imported as its own version, else the configuration's. A selection keeps the remote
+	 * document's `version` and `info`, so that is the remote document's version for a partial import too.
+	 *
 	 * @param Configuration $configuration The configuration.
 	 * @param array         $data          The document to import.
-	 * @param mixed         $version       The version to import it as.
 	 *
 	 * @return array Import results, keyed as importFromJson() returns them, plus `keptLocal`.
 	 *
 	 * @throws Exception When the import fails.
 	 */
-	private function importSelectedPart(Configuration $configuration, array $data, mixed $version): array {
+	private function importSelectedPart(Configuration $configuration, array $data): array {
 		$this->getImportHandler()->takeKeptLocalReport();
 		$result = $this->importFromJson(
 			data: $data,
 			configuration: $configuration,
 			owner: $configuration->getApp(),
 			appId: $configuration->getApp(),
-			version: $version,
+			version: ($this->versionOf(document: $data) ?? $configuration->getVersion()),
 			force: false
 		);
 		$result['keptLocal'] = ['schemas' => $this->getImportHandler()->takeKeptLocalReport()];
@@ -1225,24 +1228,34 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	}//end selectedPart()
 
 	/**
-	 * Track every register, schema and object an import returned on the configuration, save it and log the import.
+	 * Track every register, schema and object an import returned on the configuration, and save it.
 	 *
 	 * @param Configuration $configuration The configuration.
 	 * @param array         $result        The import results.
-	 * @param bool          $whole         Whether the whole remote document was imported.
 	 *
 	 * @return void
 	 */
-	private function trackImported(Configuration $configuration, array $result, bool $whole): void {
+	private function trackImported(Configuration $configuration, array $result): void {
 		$configuration->setRegisters($this->mergeIds(existing: $configuration->getRegisters(), entities: $result['registers'] ?? []));
 		$configuration->setSchemas($this->mergeIds(existing: $configuration->getSchemas(), entities: $result['schemas'] ?? []));
 		$configuration->setObjects($this->mergeIds(existing: $configuration->getObjects(), entities: $result['objects'] ?? []));
 		$this->configurationMapper->update($configuration);
+	}//end trackImported()
+
+	/**
+	 * Log that a configuration was imported.
+	 *
+	 * @param Configuration        $configuration The configuration.
+	 * @param array<string, mixed> $context       What was imported: `whole` and the counts per kind.
+	 *
+	 * @return void
+	 */
+	private function logImported(Configuration $configuration, array $context): void {
 		$this->logger->info(
 			message: '[ConfigurationService] Imported configuration ' . $configuration->getId(),
-			context: (['file' => __FILE__, 'line' => __LINE__, 'whole' => $whole] + $this->importCounts(result: $result))
+			context: (['file' => __FILE__, 'line' => __LINE__] + $context)
 		);
-	}//end trackImported()
+	}//end logImported()
 
 	/**
 	 * How many registers, schemas and objects an import returned.

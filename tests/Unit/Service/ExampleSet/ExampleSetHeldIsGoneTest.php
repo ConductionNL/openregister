@@ -17,14 +17,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
  */
 final class ExampleSetHeldIsGoneTest extends TestCase {
 
@@ -55,9 +56,7 @@ final class ExampleSetHeldIsGoneTest extends TestCase {
 		}
 
 		return new ExampleSetChangeFollower(
-			$this->createStub(ExampleSetPaths::class),
 			$this->createStub(ExampleSetChangeFields::class),
-			$this->createStub(ExampleSetWrittenValue::class),
 			$store
 		);
 	}
