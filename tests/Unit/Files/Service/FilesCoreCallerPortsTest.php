@@ -67,7 +67,7 @@ final class FilesCoreCallerPortsTest extends TestCase {
 	}
 
 	public function testCoresMapBindsTheObjectAuditPortToTheSharedMapper(): void {
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[ObjectAuditRecorderInterface::class] ?? null);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[ObjectAuditRecorderInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, ObjectAuditRecorderInterface::class));
 	}
 

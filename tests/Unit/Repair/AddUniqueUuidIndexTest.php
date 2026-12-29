@@ -27,6 +27,7 @@ use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
+use OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -79,7 +80,7 @@ final class AddUniqueUuidIndexTest extends TestCase {
 			$warnings[] = $message;
 		});
 
-		(new AddUniqueUuidIndex(selection: $selection, index: $index, logger: $this->createMock(LoggerInterface::class)))->run($output);
+		(new AddUniqueUuidIndex(pair: new UniqueUuidIndexTargets(selection: $selection, index: $index), logger: $this->createMock(LoggerInterface::class)))->run($output);
 
 		$this->assertSame(['clean'], $added);
 		$this->assertCount(2, $warnings);
@@ -97,8 +98,7 @@ final class AddUniqueUuidIndexTest extends TestCase {
 	 */
 	public function testTheNameSaysWhatTheStepDoes(): void {
 		$step = new AddUniqueUuidIndex(
-			selection: $this->createMock(MagicTableSelection::class),
-			index: $this->createMock(UniqueUuidIndex::class),
+			pair: new UniqueUuidIndexTargets(selection: $this->createMock(MagicTableSelection::class), index: $this->createMock(UniqueUuidIndex::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

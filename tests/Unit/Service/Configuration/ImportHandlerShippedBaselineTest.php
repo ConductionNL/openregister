@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IAppConfig;
@@ -151,9 +152,7 @@ class ImportHandlerShippedBaselineTest extends TestCase {
 		$guard = new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $this->createMock(AuditTrailMapper::class),
-			session: $session,
+			trail: new ShippedAuditTrail(audit: $this->createMock(AuditTrailMapper::class), session: $session, logger: $this->createMock(LoggerInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

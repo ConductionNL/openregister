@@ -68,6 +68,14 @@ class OriginalRetentionJob extends TimedJob {
 	private const RETAIN_PERMANENTLY_ALIASES = ['retain_permanently', 'bewaren', 'blijvend_bewaren'];
 
 	/**
+	 * The status a row closes with per outcome; a failed delete keeps it scheduled.
+	 */
+	private const CLOSING_STATUS = [
+		'gone'    => OriginalCustody::STATUS_GONE,
+		'deleted' => OriginalCustody::STATUS_DELETED,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OriginalRetentionReads  $reads  The clock, the custody rows, the objects and the root folder.
@@ -138,33 +146,45 @@ class OriginalRetentionJob extends TimedJob {
 		if ($held !== null) {
 			// Still scheduled: once the hold is released or the nomination
 			// changes, a later run deletes it.
-			$this->close(row: $row, status: OriginalCustody::STATUS_SCHEDULED, now: $now, reason: $held);
+			$this->close(row: $row, outcome: ['status' => OriginalCustody::STATUS_SCHEDULED, 'at' => $now, 'reason' => $held]);
 			return ['outcome' => 'held', 'entry' => $entry + ['reason' => $held]];
 		}
 
+		$result = $this->deleteOriginal(row: $row, object: $object);
+		$status = (self::CLOSING_STATUS[$result['outcome']] ?? null);
+		if ($status !== null) {
+			// A failed delete is left scheduled: the next run tries again.
+			$this->close(row: $row, outcome: ['status' => $status, 'at' => $now, 'reason' => null]);
+		}
+
+		return ['outcome' => $result['outcome'], 'entry' => $entry + $result['entry']];
+	}//end handle()
+
+	/**
+	 * Delete one original that may go, and audit the delete.
+	 *
+	 * @param OriginalCustody   $row    The custody row.
+	 * @param ObjectEntity|null $object The object the original belongs to.
+	 *
+	 * @return array{outcome: string, entry: array<string, string>} Gone, failed or deleted, with the error when it failed.
+	 */
+	private function deleteOriginal(OriginalCustody $row, ObjectEntity|null $object): array {
 		$file = $this->originalFile(fileId: $row->getOriginalFileId());
 		if ($file === null) {
-			$this->close(row: $row, status: OriginalCustody::STATUS_GONE, now: $now, reason: null);
-			return ['outcome' => 'gone', 'entry' => $entry];
+			return ['outcome' => 'gone', 'entry' => []];
 		}
 
 		try {
-			$deleted = $this->writes->deleter->deleteFile(file: $file, object: $object);
+			if ($this->writes->deleter->deleteFile(file: $file, object: $object) === false) {
+				return ['outcome' => 'failed', 'entry' => []];
+			}
 		} catch (Throwable $error) {
-			$deleted = false;
-			$entry['error'] = $error->getMessage();
-		}
-
-		if ($deleted === false) {
-			// Left scheduled: the next run tries again.
-			return ['outcome' => 'failed', 'entry' => $entry];
+			return ['outcome' => 'failed', 'entry' => ['error' => $error->getMessage()]];
 		}
 
 		$this->writeAudit(row: $row, object: $object);
-		$this->close(row: $row, status: OriginalCustody::STATUS_DELETED, now: $now, reason: null);
-
-		return ['outcome' => 'deleted', 'entry' => $entry];
-	}//end handle()
+		return ['outcome' => 'deleted', 'entry' => []];
+	}//end deleteOriginal()
 
 	/**
 	 * The object the original belongs to, or null when it cannot be read.
@@ -192,7 +212,7 @@ class OriginalRetentionJob extends TimedJob {
 	 *
 	 * @return string|null One of the HELD_ constants, or null.
 	 */
-	private function holdReason(?ObjectEntity $object): ?string {
+	private function holdReason(ObjectEntity|null $object): string|null {
 		if ($object === null) {
 			return self::HELD_OBJECT_UNREADABLE;
 		}
@@ -296,17 +316,15 @@ class OriginalRetentionJob extends TimedJob {
 	/**
 	 * Record what the job did with a row.
 	 *
-	 * @param OriginalCustody $row    The custody row.
-	 * @param string          $status The new status.
-	 * @param DateTime        $now    The run's moment.
-	 * @param string|null     $reason Why it was held.
+	 * @param OriginalCustody                                        $row     The custody row.
+	 * @param array{status: string, at: DateTime, reason: ?string} $outcome The new status, the run's moment and why it was held.
 	 *
 	 * @return void
 	 */
-	private function close(OriginalCustody $row, string $status, DateTime $now, ?string $reason): void {
-		$row->setStatus($status);
-		$row->setOutcomeAt($now);
-		$row->setOutcomeReason($reason);
+	private function close(OriginalCustody $row, array $outcome): void {
+		$row->setStatus($outcome['status']);
+		$row->setOutcomeAt($outcome['at']);
+		$row->setOutcomeReason($outcome['reason']);
 		$this->reads->custody->update(entity: $row);
 	}//end close()
 }//end class

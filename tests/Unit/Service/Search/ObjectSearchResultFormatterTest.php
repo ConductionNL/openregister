@@ -132,8 +132,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		);
 
 		$this->formatter = new ObjectSearchResultFormatter(
-			$this->urlGenerator,
-			$this->deepLinkRegistry,
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()),
 			$previewFormatter
 		);
 	}//end setUp()

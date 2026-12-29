@@ -95,12 +95,7 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 		try {
 			$data = $this->readDescriptor(output: $output);
 			if ($data !== null) {
-				$this->import->configurationService->importApp(import: new AppImport(
-					appId: static::CONFIG_APP_ID,
-					data: $data,
-					version: DescriptorVersion::of(data: $data, fallback: static::REGISTER_VERSION),
-					force: false
-				));
+				$this->importDescriptor(data: $data);
 				$output->info(static::IMPORTED);
 			}
 		} catch (Throwable $e) {
@@ -109,6 +104,22 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 			$output->warning(static::LABEL . ' register import skipped: ' . $e->getMessage());
 		}//end try
 	}//end run()
+
+	/**
+	 * Import the decoded descriptor as this app's configuration, at its own version.
+	 *
+	 * @param array<mixed> $data The decoded register descriptor.
+	 *
+	 * @return void
+	 */
+	private function importDescriptor(array $data): void {
+		$this->import->configurationService->importApp(import: new AppImport(
+			appId: static::CONFIG_APP_ID,
+			data: $data,
+			version: DescriptorVersion::of(data: $data, fallback: static::REGISTER_VERSION),
+			force: false
+		));
+	}//end importDescriptor()
 
 	/**
 	 * The decoded descriptor, or null after reporting why it cannot be read.

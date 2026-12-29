@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db;
 /**
  * The record-selecting part of an {@see AutomationRecordFilter}. Empty strings mean "not filtered".
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class AutomationRecordScope {
 
@@ -41,7 +41,7 @@ final class AutomationRecordScope {
 	 * @param string $schema    The schema id, or ''.
 	 * @param string $object    The object uuid, or ''.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
 		public readonly string $kind = '',

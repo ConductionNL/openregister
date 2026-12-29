@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
 /**
  * The e-Depot services that run a transfer attempt and keep its transfer list.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferExecutionRecords {
 	/**
@@ -39,7 +39,7 @@ final class TransferExecutionRecords {
 	 * @param TransferRecordStoreInterface   $recordService   Loads and saves the transfer list.
 	 * @param TransferListRunInterface      $listService   Notifies archivists on final failure.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly EdepotTransferAttemptInterface $transferService,

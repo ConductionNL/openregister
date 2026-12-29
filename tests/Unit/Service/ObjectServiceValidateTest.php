@@ -72,7 +72,7 @@ declare(strict_types=1);
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict
  * @uses   \OCA\OpenRegister\Listener\CodedValueValidationListener
  * @uses   \OCA\OpenRegister\Listener\DependentValueListener
- * @uses   \OCA\OpenRegister\Listener\Support\EventSchemaLookup
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Exception\CodedValueException
  */
@@ -91,9 +91,9 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\CodedValueException;
 use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\CodedValueValidationListener;
 use OCA\OpenRegister\Listener\DependentValueListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\FileService;

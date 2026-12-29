@@ -102,12 +102,8 @@ final class WorkingCalendarScope {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public static function ofTimer(FlowTimer $timer): self {
-		$recorded = (($timer->getMetadata() ?? [])[self::METADATA_KEY] ?? []);
-		if (is_array($recorded) === false) {
-			$recorded = [];
-		}
-
-		$namedBy = self::SCOPE_TIMER;
+		$recorded = self::recordedOn(timer: $timer);
+		$namedBy  = self::SCOPE_TIMER;
 		if (($recorded['scope'] ?? null) === self::SCOPE_RECORD_TYPE) {
 			$namedBy = self::SCOPE_RECORD_TYPE;
 		}
@@ -121,6 +117,24 @@ final class WorkingCalendarScope {
 	}//end ofTimer()
 
 	/**
+	 * The scope recorded in a timer's metadata, empty when none is.
+	 *
+	 * @param FlowTimer $timer The timer.
+	 *
+	 * @return array<string, mixed> The recorded scope.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 */
+	private static function recordedOn(FlowTimer $timer): array {
+		$recorded = (($timer->getMetadata() ?? [])[self::METADATA_KEY] ?? []);
+		if (is_array($recorded) === false) {
+			return [];
+		}
+
+		return $recorded;
+	}//end recordedOn()
+
+	/**
 	 * The calendar a timer with this scope measures against.
 	 *
 	 * Without a person this is the plain resolution the engine always made
@@ -129,7 +143,7 @@ final class WorkingCalendarScope {
 	 * resolves exactly as before. With a person, the scoped resolution lays
 	 * their working pattern over it when an app answers.
 	 *
-	 * @param WorkingCalendarService $calendars The resolver.
+	 * @param WorkingCalendarServiceInterface $calendars The resolver.
 	 *
 	 * @return WorkingCalendar The calendar.
 	 *
@@ -137,7 +151,7 @@ final class WorkingCalendarScope {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
-	public function calendarFrom(WorkingCalendarService $calendars): WorkingCalendar {
+	public function calendarFrom(WorkingCalendarServiceInterface $calendars): WorkingCalendar {
 		if ($this->person === null) {
 			return $calendars->resolve(calendarSlug: $this->calendarSlug, organisation: $this->organisation);
 		}

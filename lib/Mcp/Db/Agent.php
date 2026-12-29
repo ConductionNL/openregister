@@ -345,7 +345,7 @@ class Agent extends Entity implements JsonSerializable, AgentInterface {
 	 * Sets up the entity type mappings for proper database handling.
 	 */
 	public function __construct() {
-		foreach (AgentColumns::TYPES as $fieldName => $type) {
+		foreach (AgentColumns::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

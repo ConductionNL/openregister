@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\BulkJob;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a bulk job, in registration order.
  *
@@ -30,34 +32,13 @@ namespace OCA\OpenRegister\Db\BulkJob;
 final class BulkJobFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from bulk-job-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'action' => 'string',
-		'parameters' => 'json',
-		'selectionType' => 'string',
-		'selection' => 'json',
-		'registerId' => 'integer',
-		'schemaId' => 'integer',
-		'justification' => 'string',
-		'state' => 'string',
-		'total' => 'integer',
-		'processed' => 'integer',
-		'applied' => 'integer',
-		'skipped' => 'integer',
-		'refused' => 'integer',
-		'failed' => 'integer',
-		'cursor' => 'integer',
-		'report' => 'json',
-		'startedBy' => 'string',
-		'reversalWindow' => 'integer',
-		'reversibleUntil' => 'datetime',
-		'reversesJobId' => 'integer',
-		'reversedByJobId' => 'integer',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/bulk-job-field-types.json');
+	}//end types()
 }//end class

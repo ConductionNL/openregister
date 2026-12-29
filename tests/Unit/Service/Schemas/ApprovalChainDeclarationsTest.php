@@ -66,6 +66,6 @@ final class ApprovalChainDeclarationsTest extends TestCase {
 
 	public function testTheGuardAnswersTheCorePortInItsOwnRegistrar(): void {
 		$this->assertTrue(is_subclass_of(ApprovalPositionFormGuard::class, ApprovalPositionFormCheckInterface::class));
-		$this->assertSame(ApprovalPositionFormGuard::class, FlowWiring::BINDINGS[ApprovalPositionFormCheckInterface::class]);
+		$this->assertSame(ApprovalPositionFormGuard::class, FlowWiring::bindings()[ApprovalPositionFormCheckInterface::class]);
 	}
 }//end class

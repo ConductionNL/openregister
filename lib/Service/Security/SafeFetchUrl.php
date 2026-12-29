@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Security;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 
 /**
  * Asserts that a user-supplied URL is safe to fetch server-side.
@@ -33,6 +34,20 @@ use InvalidArgumentException;
  * @spec openspec/specs/apphost-store-plane/spec.md#requirement-every-outbound-registry-url-must-be-ssrf-guarded-and-must-not-follow-redirects
  */
 final class SafeFetchUrl {
+
+	/**
+	 * The address guard the outbound URL checks resolve and classify hosts with.
+	 *
+	 * Callers in other components take it from here so they name only the Kernel contract.
+	 *
+	 * @return OutboundAddressesInterface A new address guard.
+	 *
+	 * @spec exclude address classification shared by the outbound URL checks.
+	 */
+	public static function addressGuard(): OutboundAddressesInterface {
+		return new OutboundAddressGuard();
+	}//end addressGuard()
+
 
 	/**
 	 * Assert that a user-supplied URL is safe to fetch server-side (anti-SSRF).

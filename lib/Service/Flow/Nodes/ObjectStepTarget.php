@@ -74,6 +74,17 @@ final class ObjectStepTarget {
 			return self::rendered(template: $configured, json: $json);
 		}
 
+		return self::ownId(json: $json);
+	}//end uuidOf()
+
+	/**
+	 * The item's own uuid, else the id in its `@self` envelope, else the empty string.
+	 *
+	 * @param array<string, mixed> $json The item.
+	 *
+	 * @return string The id, trimmed.
+	 */
+	public static function ownId(array $json): string {
 		$own = trim((string)($json['uuid'] ?? ''));
 		if ($own !== '') {
 			return $own;
@@ -85,7 +96,7 @@ final class ObjectStepTarget {
 		}
 
 		return '';
-	}//end uuidOf()
+	}//end ownId()
 
 	/**
 	 * A template rendered against an item, trimmed; an empty string for anything that is no scalar.

@@ -51,9 +51,8 @@ interface EndpointLogMapperInterface {
 	 * Retrieves all execution logs for a specific endpoint with optional pagination.
 	 * Results are ordered by creation date descending (newest first).
 	 *
-	 * @param int $endpointId Endpoint ID to filter logs by
-	 * @param int|null $limit Maximum number of results to return (null = no limit)
-	 * @param int|null $offset Starting offset for pagination (null = no offset)
+	 * @param int            $endpointId Endpoint ID to filter logs by
+	 * @param ListQuery|null $query      The page; null or unbounded for no limit, a null offset for none
 	 *
 	 * @return EndpointLog[]
 	 *
@@ -61,7 +60,7 @@ interface EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
-	public function findByEndpoint(int $endpointId, ?int $limit = null, ?int $offset = null): array;
+	public function findByEndpoint(int $endpointId, ?ListQuery $query = null): array;
 
 	/**
 	 * One page of logs, and their total, of the given visible endpoints or of one of them

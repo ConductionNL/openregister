@@ -111,7 +111,7 @@ final class ListingSyncParams {
 
 		$since = self::modifiedSince(header: $ifModifiedSince);
 		if ($since !== null) {
-			$params = self::addSelfBound(params: $params, column: 'updated', operator: 'gt', value: $since);
+			$params = self::addSelfBound(params: $params, bound: ['column' => 'updated', 'operator' => 'gt', 'value' => $since]);
 		}
 
 		if (self::pagesByCursor(params: $params) === false) {
@@ -140,7 +140,7 @@ final class ListingSyncParams {
 
 		$params['_order'] = ['@self.uuid' => 'ASC'];
 		if ($cursor !== '') {
-			$params = self::addSelfBound(params: $params, column: 'uuid', operator: 'gt', value: $cursor);
+			$params = self::addSelfBound(params: $params, bound: ['column' => 'uuid', 'operator' => 'gt', 'value' => $cursor]);
 		}
 
 		return $params;
@@ -322,14 +322,13 @@ final class ListingSyncParams {
 	/**
 	 * Add one bound on a metadata column, keeping what the caller already asked for.
 	 *
-	 * @param array<string, mixed> $params   The parameters.
-	 * @param string               $column   The `@self` column.
-	 * @param string               $operator The operator.
-	 * @param string               $value    The value.
+	 * @param array<string, mixed>                                  $params The parameters.
+	 * @param array{column: string, operator: string, value: string} $bound  The `@self` column, the operator and the value.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function addSelfBound(array $params, string $column, string $operator, string $value): array {
+	private static function addSelfBound(array $params, array $bound): array {
+		['column' => $column, 'operator' => $operator, 'value' => $value] = $bound;
 		$self = $params['@self'] ?? [];
 		if (is_array($self) === false) {
 			$self = [];

@@ -1,0 +1,81 @@
+{
+    "_about": "The fixed XML of the ODT parts OdtWriter writes: namespace declarations, the default and embedded font faces, and the paragraph, cell and table styles. A paragraph style is [paragraph properties, text properties]; a cell style is its background colour, or empty for none.",
+    "namespaces": [
+        "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\"",
+        "xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\"",
+        "xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\"",
+        "xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\"",
+        "xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\"",
+        "xmlns:dc=\"http://purl.org/dc/elements/1.1/\"",
+        "xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\"",
+        "xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\""
+    ],
+    "officeVersion": "1.3",
+    "logoNamespaces": [
+        "xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\"",
+        "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+    ],
+    "fontNamespaces": [
+        "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+    ],
+    "defaultFont": "Liberation Sans",
+    "fontFaceNames": {
+        "heading": "OR_HeadingFont",
+        "body": "OR_BodyFont"
+    },
+    "headingStyles": [
+        "OR_H1",
+        "OR_H1_Break",
+        "OR_H2",
+        "OR_Headline"
+    ],
+    "paragraphStyles": {
+        "OR_H1": [
+            "fo:margin-bottom=\"0.15cm\"",
+            "fo:font-size=\"14pt\" fo:font-weight=\"bold\""
+        ],
+        "OR_H1_Break": [
+            "fo:margin-bottom=\"0.15cm\" fo:break-before=\"page\"",
+            "fo:font-size=\"14pt\" fo:font-weight=\"bold\""
+        ],
+        "OR_H2": [
+            "fo:margin-top=\"0.4cm\" fo:margin-bottom=\"0.1cm\" fo:keep-with-next=\"always\"",
+            "fo:font-size=\"10pt\" fo:font-weight=\"bold\" fo:color=\"#555555\""
+        ],
+        "OR_Body": [
+            "",
+            "fo:font-size=\"9pt\""
+        ],
+        "OR_Meta": [
+            "fo:margin-bottom=\"0.3cm\"",
+            "fo:font-size=\"8pt\" fo:color=\"#555555\""
+        ],
+        "OR_Subtle": [
+            "",
+            "fo:font-size=\"9pt\" fo:color=\"#666666\""
+        ],
+        "OR_Error": [
+            "",
+            "fo:font-size=\"9pt\" fo:color=\"#b30000\""
+        ],
+        "OR_Headline": [
+            "",
+            "fo:font-size=\"24pt\" fo:font-weight=\"bold\""
+        ],
+        "OR_Cell": [
+            "",
+            "fo:font-size=\"8pt\""
+        ],
+        "OR_HeadCell": [
+            "",
+            "fo:font-size=\"8pt\" fo:font-weight=\"bold\" fo:color=\"#ffffff\""
+        ]
+    },
+    "cellStyles": {
+        "OR_TH": "#2c3e50",
+        "OR_TD": "",
+        "OR_TD_Alt": "#f2f2f2"
+    },
+    "fontFaces": "<office:font-face-decls><style:font-face style:name=\"Liberation Sans\" svg:font-family=\"&apos;Liberation Sans&apos;\" style:font-family-generic=\"swiss\"/></office:font-face-decls>",
+    "tableStyle": "<style:style style:name=\"OR_Table\" style:family=\"table\"><style:table-properties style:rel-width=\"100%\" table:align=\"margins\" fo:margin-bottom=\"0.3cm\"/></style:style>"
+}

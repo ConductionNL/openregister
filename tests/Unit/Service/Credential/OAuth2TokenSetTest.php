@@ -71,6 +71,18 @@ class OAuth2TokenSetTest extends TestCase {
 		$this->assertSame('KEEP_THIS_REFRESH', $rotated->getRefreshToken());
 	}
 
+	public function testScopesFallBackToTheRequestedOnesBeforeThePreviousSet(): void {
+		$previous = OAuth2TokenSet::fromResponse(response: ['access_token' => 'OLD_ACCESS', 'scope' => 'old']);
+
+		$requested = OAuth2TokenSet::fromResponse(response: ['access_token' => 'NEW_ACCESS'], options: new TokenResponseOptions(requestedScopes: ['r' => 'asked'], previous: $previous));
+		$kept      = OAuth2TokenSet::fromResponse(response: ['access_token' => 'NEW_ACCESS'], options: new TokenResponseOptions(previous: $previous));
+		$none      = OAuth2TokenSet::fromResponse(response: ['access_token' => 'NEW_ACCESS']);
+
+		$this->assertSame(['asked'], $requested->getScopes());
+		$this->assertSame(['old'], $kept->getScopes());
+		$this->assertSame([], $none->getScopes());
+	}
+
 	public function testARotationThatIssuesANewRefreshTokenUsesIt(): void {
 		$previous = OAuth2TokenSet::fromResponse(response: ['access_token' => 'OLD_ACCESS', 'refresh_token' => 'OLD_REFRESH', 'expires_in' => 60]);
 

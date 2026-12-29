@@ -44,6 +44,6 @@ final class PatternSetVersionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFilesRegistrarBindsThePort(): void {
-		$this->assertSame(PatternSetVersion::class, FilesRegistrar::BINDINGS[DetectionPatternsVersionInterface::class]);
+		$this->assertSame(PatternSetVersion::class, FilesRegistrar::bindings()[DetectionPatternsVersionInterface::class]);
 	}//end testTheFilesRegistrarBindsThePort()
 }//end class

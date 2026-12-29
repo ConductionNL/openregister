@@ -205,21 +205,22 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 * and the offset inside it where the next page starts; an unreadable
 	 * cursor starts from the beginning.
 	 *
-	 * @param string      $teamId The team.
-	 * @param string|null $cursor The cursor a previous page returned, or null for the first page.
-	 * @param int         $limit  Objects per page, at most {@see self::PAGE_LIMIT}.
+	 * @param string                                $teamId The team.
+	 * @param array{cursor?: string|null, limit?: int} $page   The cursor a previous page returned (absent or null for the
+	 *                                                         first page), and the objects per page, at most
+	 *                                                         {@see self::PAGE_LIMIT} (absent for that maximum).
 	 *
 	 * @return TeamResourcePage The page.
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
-	public function listPage(string $teamId, ?string $cursor=null, int $limit=self::PAGE_LIMIT): TeamResourcePage {
-		$limit = max(1, min($limit, self::PAGE_LIMIT));
+	public function listPage(string $teamId, array $page=[]): TeamResourcePage {
+		$limit = max(1, min(($page['limit'] ?? self::PAGE_LIMIT), self::PAGE_LIMIT));
 		if (trim($teamId) === '') {
 			return new TeamResourcePage(resources: [], nextCursor: null);
 		}
 
-		[$fromSchema, $offset] = self::position(cursor: $cursor);
+		[$fromSchema, $offset] = self::position(cursor: ($page['cursor'] ?? null));
 		$declared = $this->declaredSchemasFrom(fromSchema: $fromSchema);
 
 		// The offset belongs to the cursor's schema; any later schema starts at its beginning.
@@ -227,25 +228,25 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 			$offset = 0;
 		}
 
-		return $this->walk(teamId: $teamId, declared: $declared, offset: $offset, limit: $limit);
+		return $this->walk(declared: $declared, page: ['teamId' => $teamId, 'offset' => $offset, 'limit' => $limit]);
 	}//end listPage()
 
 	/**
 	 * Fill one page by walking the declared schemas in id order.
 	 *
-	 * @param string                                $teamId   The team.
-	 * @param array<int, TeamResourceDeclaration> $declared The schemas from the cursor's schema on, by id.
-	 * @param int                                   $offset   Where to start inside the first schema.
-	 * @param int                                   $limit    Objects on the page.
+	 * @param array<int, TeamResourceDeclaration>             $declared The schemas from the cursor's schema on, by id.
+	 * @param array{teamId: string, offset: int, limit: int} $page     The team, where to start inside the first schema,
+	 *                                                                 and the objects on the page.
 	 *
 	 * @return TeamResourcePage The page.
 	 */
-	private function walk(string $teamId, array $declared, int $offset, int $limit): TeamResourcePage {
+	private function walk(array $declared, array $page): TeamResourcePage {
+		['teamId' => $teamId, 'offset' => $offset, 'limit' => $limit] = $page;
 		$schemaIds = array_keys($declared);
 		$resources = [];
 		foreach ($schemaIds as $index => $schemaId) {
 			$query = new TeamResourceQuery(teamId: $teamId, schemaId: $schemaId, teamProperty: $declared[$schemaId]->teamProperty);
-			$slice = $this->search(query: $query, limit: ($limit - count($resources)), offset: $offset);
+			$slice = $this->search(query: $query, window: ['limit' => ($limit - count($resources)), 'offset' => $offset]);
 			$resources = array_merge($resources, array_map(fn (mixed $row): TeamResource => $this->resource(row: $row), $slice->rows));
 			if (count($resources) >= $limit) {
 				return new TeamResourcePage(resources: $resources, nextCursor: $slice->nextCursor(nextSchemaId: ($schemaIds[($index + 1)] ?? null)));
@@ -397,27 +398,39 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * A failing search is logged and gives no rows, so the other schemas still answer.
 	 *
-	 * @param TeamResourceQuery $query  The team, schema and owning-team property.
-	 * @param int               $limit  How many to fetch.
-	 * @param int               $offset Where to start.
+	 * @param TeamResourceQuery              $query  The team, schema and owning-team property.
+	 * @param array{limit: int, offset: int} $window How many to fetch, and where to start.
 	 *
 	 * @return TeamResourceSlice The rows, where they end and the schema's total for the team.
 	 */
-	private function search(TeamResourceQuery $query, int $limit, int $offset): TeamResourceSlice {
+	private function search(TeamResourceQuery $query, array $window): TeamResourceSlice {
+		['limit' => $limit, 'offset' => $offset] = $window;
+		$page  = $this->page(query: $query, window: $window);
+		$rows  = array_values(array_slice(($page['results'] ?? []), 0, $limit));
+		$found = new TeamResourceFound(rows: $rows, total: (int)($page['total'] ?? 0));
+		return new TeamResourceSlice(start: new TeamResourcePosition(schemaId: $query->schemaId, offset: $offset), found: $found);
+	}//end search()
+
+	/**
+	 * The search result for one window of one schema, or no result when the search fails (logged).
+	 *
+	 * @param TeamResourceQuery              $query  The team, schema and owning-team property.
+	 * @param array{limit: int, offset: int} $window How many to fetch, and where to start.
+	 *
+	 * @return array<string, mixed> The paginated search result, empty after a failure.
+	 */
+	private function page(TeamResourceQuery $query, array $window): array {
 		try {
-			$page = $this->objects()->searchObjectsPaginated(
-				query: $query->toSearchQuery(limit: $limit, offset: $offset),
+			return $this->objects()->searchObjectsPaginated(
+				query: $query->toSearchQuery(limit: $window['limit'], offset: $window['offset']),
 				_rbac: true,
 				_multitenancy: true
 			);
 		} catch (\Throwable $e) {
 			$this->logSearchFailure(schemaId: $query->schemaId, error: $e);
-			$page = [];
+			return [];
 		}
-
-		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
-		return new TeamResourceSlice(schemaId: $query->schemaId, rows: $rows, reached: ($offset + count($rows)), total: (int)($page['total'] ?? 0));
-	}//end search()
+	}//end page()
 
 	/**
 	 * Log that one schema could not be listed for a team page.

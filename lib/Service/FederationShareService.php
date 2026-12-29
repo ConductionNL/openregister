@@ -125,13 +125,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	public function renewShare(int $id): FederatedShare {
 		$share  = $this->shareMapper->find(id: $id);
 		$caller = $this->grantor->userId();
-		if ($caller === null || $caller !== $share->getOwner()) {
-			throw new NotAuthorizedException(message: 'Only the creator of a share may renew it.');
-		}
-
-		if ($share->getDirection() !== 'outgoing' || in_array($share->getStatus(), ['revoked', 'declined'], true) === true) {
-			throw new NotAuthorizedException(message: 'Only a live outgoing share can be renewed.');
-		}
+		self::assertRenewableBy(share: $share, caller: $caller);
 
 		$refusal = $this->grantor->refusal(share: $share);
 		if ($refusal !== null) {
@@ -143,6 +137,26 @@ class FederationShareService implements FederationShareServiceInterface {
 
 		return $renewed;
 	}//end renewShare()
+
+	/**
+	 * Refuse a renewal by anyone but the share's creator, or of a share that is not a live outgoing one.
+	 *
+	 * @param FederatedShare $share  The share.
+	 * @param string|null    $caller The calling user id, null when nobody is signed in.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller did not create the share or it is no longer live.
+	 */
+	private static function assertRenewableBy(FederatedShare $share, string|null $caller): void {
+		if ($caller === null || $caller !== $share->getOwner()) {
+			throw new NotAuthorizedException(message: 'Only the creator of a share may renew it.');
+		}
+
+		if ($share->getDirection() !== 'outgoing' || in_array($share->getStatus(), ['revoked', 'declined'], true) === true) {
+			throw new NotAuthorizedException(message: 'Only a live outgoing share can be renewed.');
+		}
+	}//end assertRenewableBy()
 
 	/**
 	 * Create an outgoing federated share and mint its scoped token.

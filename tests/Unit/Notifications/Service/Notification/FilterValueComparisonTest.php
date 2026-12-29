@@ -91,6 +91,6 @@ final class FilterValueComparisonTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testSame(mixed $actual, mixed $expected, string $type, bool $same): void {
-		$this->assertSame($same, (new FilterValueComparison())->same($actual, $expected, $type));
+		$this->assertSame($same, (new FilterValueComparison())->same(['actual' => $actual, 'type' => $type], $expected));
 	}
 }//end class

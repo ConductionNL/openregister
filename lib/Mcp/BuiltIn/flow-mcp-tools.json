@@ -1,0 +1,115 @@
+[
+    {
+        "id": "openregister.runFlow",
+        "name": "Run a flow",
+        "description": "Queue an OpenRegister flow against an object. Returns the run uuid; poll it with openregister.flowRunStatus.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "flowId": {
+                    "type": "string",
+                    "description": "The id of the flow to run."
+                },
+                "uuid": {
+                    "type": "string",
+                    "description": "The subject object uuid (optional for a subjectless flow)."
+                },
+                "register": {
+                    "type": "string",
+                    "description": "The subject object register slug (optional)."
+                },
+                "schema": {
+                    "type": "string",
+                    "description": "The subject object schema slug (optional)."
+                },
+                "parameters": {
+                    "type": "object",
+                    "description": "Command parameters for this run (optional). The flow reads them as {{inputs.<name>}} after its openregister.action-inputs step.",
+                    "additionalProperties": true
+                }
+            },
+            "required": [
+                "flowId"
+            ]
+        },
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "scope": "create",
+        "reach": "instance"
+    },
+    {
+        "id": "openregister.saveFlow",
+        "name": "Create or update a flow",
+        "description": "Author an OpenRegister flow: its nodes (each with a type and config) and the edges between them. Omit uuid to create, pass one to update. A flow needs at least one trigger node (openregister.trigger-manual, .trigger-schedule or .trigger-object) and at least one end node (openregister.end). A node carries the step; an edge carries only from/to — an edge with a type is refused. List the available node types first.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "uuid": {
+                    "type": "string",
+                    "description": "The flow to update. Omit to create a new one."
+                },
+                "name": {
+                    "type": "string",
+                    "description": "The flow name."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "What the flow does."
+                },
+                "app": {
+                    "type": "string",
+                    "description": "The owning app id (defaults to openregister)."
+                },
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Whether triggers may fire it."
+                },
+                "nodes": {
+                    "type": "array",
+                    "description": "The nodes. Each: {id, type, config, x?, y?}.",
+                    "items": {
+                        "type": "object"
+                    }
+                },
+                "edges": {
+                    "type": "array",
+                    "description": "The connections. Each: {id, from, to}. NEVER a type.",
+                    "items": {
+                        "type": "object"
+                    }
+                }
+            },
+            "required": [
+                "name"
+            ]
+        },
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "scope": "create",
+        "reach": "instance"
+    },
+    {
+        "id": "openregister.flowRunStatus",
+        "name": "Get a flow run status",
+        "description": "Read the status, per-step log and result items of a flow run by its uuid.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "runUuid": {
+                    "type": "string",
+                    "description": "The uuid returned by openregister.runFlow."
+                }
+            },
+            "required": [
+                "runUuid"
+            ]
+        },
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "scope": "read",
+        "reach": "user"
+    }
+]

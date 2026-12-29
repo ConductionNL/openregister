@@ -36,10 +36,8 @@ use OCA\OpenRegister\Db\ConfigurationDraft;
 use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
-use OCP\IAppConfig;
 use OCP\IUserSession;
 
 /**
@@ -62,11 +60,11 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	public const FOUR_EYES_KEY = 'configuration_four_eyes';
 
 	/**
-	 * The app the instance keys live under.
+	 * The declared vocabulary. It holds no state, so the service builds it itself.
 	 *
-	 * @var string
+	 * @var ConfigurationKeyRegistry
 	 */
-	private string $appName = AppIdentity::APP_ID;
+	private readonly ConfigurationKeyRegistry $registry;
 
 	/**
 	 * Constructor.
@@ -74,19 +72,15 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 * @param ConfigurationDraftSetMapperInterface $sets      The draft sets.
 	 * @param ConfigurationDraftMapperInterface    $drafts    The pending values.
 	 * @param ConfigurationValueStore     $store     The live values.
-	 * @param ConfigurationKeyRegistry    $registry  The declared vocabulary.
 	 * @param IUserSession                $session   The current session.
-	 * @param IAppConfig                  $appConfig Nextcloud's app configuration.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftSetMapperInterface $sets,
 		private readonly ConfigurationDraftMapperInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly ConfigurationKeyRegistry $registry,
 		private readonly IUserSession $session,
-		private readonly IAppConfig $appConfig,
 	) {
-
+		$this->registry = new ConfigurationKeyRegistry();
 	}//end __construct()
 
 	/**
@@ -98,7 +92,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 */
 	#[\Override]
 	public function requiresFourEyes(): bool {
-		return $this->appConfig->getValueBool($this->appName, self::FOUR_EYES_KEY, false);
+		return $this->store->instanceFlag(configKey: self::FOUR_EYES_KEY);
 
 	}//end requiresFourEyes()
 
@@ -238,7 +232,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		$run     = new DraftStageRun(setUuid: $setUuid, change: $change);
 		$address = $change->address;
 
-		$run->live = $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey);
+		$run->live = $this->store->readAt(address: $address);
 		$existing  = $this->draftAt(run: $run);
 
 		if ($existing !== null) {
@@ -288,20 +282,18 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 */
 	private function createDraft(DraftStageRun $run): ConfigurationDraft {
 		$address = $run->change->address;
-
-		return $this->drafts->createFromArray(
-			[
-				'setUuid' => $run->setUuid,
-				'layer' => $address->layer,
-				'layerRef' => $address->layerRef,
-				'configKey' => $address->configKey,
-				'baseValue' => ['value' => $run->live->value],
-				'basePresent' => $run->live->present,
-				'draftValue' => ['value' => $run->change->value],
-				'removes' => $run->change->removes,
-				'createdBy' => $this->actor(),
-			]
-		);
+		$draft   = [
+			'setUuid' => $run->setUuid,
+			'layer' => $address->layer,
+			'layerRef' => $address->layerRef,
+			'configKey' => $address->configKey,
+			'baseValue' => ['value' => $run->live->value],
+			'basePresent' => $run->live->present,
+			'draftValue' => ['value' => $run->change->value],
+			'removes' => $run->change->removes,
+			'createdBy' => $this->actor(),
+		];
+		return $this->drafts->createFromArray($draft);
 
 	}//end createDraft()
 
@@ -525,12 +517,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @return string|null The refusal: the key at that layer, a missing reference, or the value's shape.
 	 */
-	private function refusalFor(ConfigurationDraftChange $change): ?string {
+	private function refusalFor(ConfigurationDraftChange $change): string|null {
 		$address = $change->address;
-		$refusal = $this->registry->refusalFor(layer: $address->layer, configKey: $address->configKey);
-		if ($refusal === null && ConfigurationLayer::requiresReference($address->layer) === true && $address->layerRef === null) {
-			$refusal = sprintf('the %s layer addresses one subject and needs a reference', $address->layer);
-		}
+		$refusal = ($this->registry->refusalFor(layer: $address->layer, configKey: $address->configKey) ?? self::referenceRefusal(address: $address));
 
 		if ($refusal === null && $change->removes === false) {
 			$refusal = $this->registry->valueRefusalFor(configKey: $address->configKey, value: $change->value);
@@ -539,6 +528,21 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		return $refusal;
 
 	}//end refusalFor()
+
+	/**
+	 * The refusal for an address on a layer that needs a reference and has none.
+	 *
+	 * @param ConfigurationAddress $address The address drafted at.
+	 *
+	 * @return string|null The refusal, or null when the address is complete.
+	 */
+	private static function referenceRefusal(ConfigurationAddress $address): string|null {
+		if (ConfigurationLayer::requiresReference($address->layer) === true && $address->layerRef === null) {
+			return sprintf('the %s layer addresses one subject and needs a reference', $address->layer);
+		}
+
+		return null;
+	}//end referenceRefusal()
 
 	/**
 	 * The current user id, or null when there is no session.

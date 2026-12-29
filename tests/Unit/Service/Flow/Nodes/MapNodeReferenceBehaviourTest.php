@@ -35,6 +35,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver
  * @uses \OCA\OpenRegister\Db\Mapping
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems

@@ -309,14 +309,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When none of those follows.
 	 */
 	private function parseFactor(): array {
-		if ($this->accept(operator: '(') === true) {
-			$node = $this->parseExpression();
-			$this->expect(operator: ')');
+		$node = $this->parsePrefixed();
+		if ($node !== null) {
 			return $node;
-		}
-
-		if ($this->accept(operator: '-') === true) {
-			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
 		}
 
 		$number = $this->acceptKind(kinds: ['number']);
@@ -328,6 +323,27 @@ final class ReportMetricExpression {
 
 		return $this->parseCall(name: $name);
 	}//end parseFactor()
+
+	/**
+	 * Parse a bracketed expression or a negation, or null when neither follows.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws InvalidArgumentException When the bracketed expression does not parse.
+	 */
+	private function parsePrefixed(): ?array {
+		if ($this->accept(operator: '(') === true) {
+			$node = $this->parseExpression();
+			$this->expect(operator: ')');
+			return $node;
+		}
+
+		if ($this->accept(operator: '-') === true) {
+			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
+		}
+
+		return null;
+	}//end parsePrefixed()
 
 	/**
 	 * Parse the arguments of an aggregate call.

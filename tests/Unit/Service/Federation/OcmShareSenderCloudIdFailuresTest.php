@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Service\Federation\OcmShareSender;
+use OCA\OpenRegister\Service\Federation\OcmTransport;
 use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Federation\ICloudFederationShare;
@@ -74,8 +75,7 @@ final class OcmShareSenderCloudIdFailuresTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturn('https://here.example/');
 
 		return new OcmShareSender(
-			providerManager: $this->providerManager,
-			factory: $this->factory,
+			transport: new OcmTransport(providerManager: $this->providerManager, factory: $this->factory),
 			cloudIdManager: $this->cloudIds,
 			urlGenerator: $urls,
 			logger: $this->createMock(LoggerInterface::class)
