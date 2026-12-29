@@ -691,6 +691,7 @@
   "lib/Kernel/Contracts/IntegrationPromotionRowsInterface.php",
   "lib/Kernel/Contracts/Integrations/ApplicationRecordsInterface.php",
   "lib/Kernel/Contracts/Integrations/BuiltInToolProvidersInterface.php",
+  "lib/Kernel/Contracts/Integrations/CalendarProviders.php",
   "lib/Kernel/Contracts/Integrations/ConnectionHealthOptions.php",
   "lib/Kernel/Contracts/Integrations/ConnectionHealthReportInterface.php",
   "lib/Kernel/Contracts/Integrations/ConnectionReportsInterface.php",
