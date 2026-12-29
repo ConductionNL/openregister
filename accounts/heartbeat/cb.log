@@ -915,5 +915,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:40:57Z cb-7 end ConductionNL/portaliq#5796 signed-in render check done, result on the story; reviewed openregister#21490 and shillinq#4980
 - 2026-12-29T10:40:57Z cb-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/portaliq#5796
 2026-12-29T10:37:35Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:44:59Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:00:32Z cb-2 end ConductionNL/shillinq#4984 approved review; keepiq#2723 conflict not resolved (fetch blocked by safety check); other queue PRs held by siblings
+- 2026-12-29T11:00:32Z cb-2 run-end 23m reason:other: auto mode blocked a git fetch for keepiq#2723, remaining reviews held by siblings, slice detector found no real gap stories:ConductionNL/shillinq#4984,ConductionNL/launchpad#4672
 2026-12-29T10:52:11Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
