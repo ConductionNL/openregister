@@ -122,6 +122,8 @@ BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
 BackgroundJob/Support/DeferredEntryObjects.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/ContextChatEntrySync.php,,BackgroundJob,,,,,Integrations
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/VaultBacklogMigrationJob.php,20,BackgroundJob,Integrations,Integrations/BackgroundJob/VaultBacklogMigrationJob.php,0,,Integrations
 BackgroundJob/ObjectCleanupJob.php,62,BackgroundJob,Service,Service/BackgroundJob/ObjectCleanupJob.php,0,,Core
 BackgroundJob/ObjectTextExtractionJob.php,16,BackgroundJob,Flows,Flows/BackgroundJob/ObjectTextExtractionJob.php,0,,Processes
@@ -352,6 +354,7 @@ Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrat
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/HeldGrantApplier.php,74,Controller,Compliance,Compliance/Controller/Support/HeldGrantApplier.php,0,,Compliance
+Controller/Support/HeldGrantChangeLog.php,,Controller,,,,,Compliance
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
@@ -6015,10 +6018,12 @@ Repair/Support/ScheduleSources.php,,Repair,,,,,Processes
 Repair/Support/SpecialRightsStore.php,,Repair,,,,,Core
 Repair/Support/UniqueUuidIndexTargets.php,,Repair,,,,,Core
 Repair/Support/CalendarTimeZoneSources.php,,Repair,,,,,Processes
+Repair/Support/WorkingCalendarStore.php,,Repair,,,,,Processes
 Repair/Support/DeclaredJobSources.php,,Repair,,,,,Platform
 Service/Audit/ObjectTrailReader.php,,Service,,,,,Compliance
 Db/AuditTrail/ActionScope.php,,Db,,,,,Kernel
 Command/Support/PurgeSwitches.php,,Command,,,,,Core
+Command/Support/CommandOptions.php,,Command,,,,,Core
 Command/Support/RematerialiseEvaluation.php,,Command,,,,,Processes
 Command/Support/RematerialiseStorage.php,,Command,,,,,Processes
 Db/Flow/FlowJson.php,,Db,,,,,Processes
