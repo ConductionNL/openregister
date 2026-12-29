@@ -1905,6 +1905,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:58:47Z bb-9 run-end 46m reason:other: run time used; account rate limit paused GitHub calls 14:45-14:52 stories:ConductionNL/openregister#16979
 - 2026-12-29T14:57:14Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:04:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:05:00Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:42:43Z bb-16 end ConductionNL/humaniq#1748 slices HandoffItem, LeaveAllocationRun, PayTransparencyYear (PRs 2062-2064); reviews approved: thematiq#4108, versioniq#1511, thematiq#4102
 2026-12-29T15:19:47Z bb-12 end ConductionNL/humaniq#1748 seven value-class unit tests in five PRs (humaniq#2057-#2061); reviewed integriq#5870 (APPROVE), openregister#18377 (conflict fixed, FIXED), portaliq#5148 (CHANGES: main built an overlapping download); integriq#5833 waits on approved #5835
 - 2026-12-29T15:19:47Z bb-12 run-end 48m reason:other: 55-minute window nearly used, wrap-up stories:ConductionNL/humaniq#1748,ConductionNL/integriq#5870,ConductionNL/openregister#18377,ConductionNL/portaliq#5148
 2026-12-29T15:12:01Z bb-5 start
@@ -1920,3 +1922,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T15:27:22Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:32:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:33:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:42:11Z bb-13 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
