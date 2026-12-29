@@ -83,18 +83,28 @@ final class DomainRetentionFloor {
 	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
 	 */
 	public function period(): string {
-		if ($this->appConfig === null) {
-			return self::DEFAULT_PERIOD;
+		return $this->stored() ?? self::DEFAULT_PERIOD;
+	}//end period()
+
+	/**
+	 * The stored floor when it is a usable duration, else null.
+	 *
+	 * @return string|null
+	 */
+	private function stored(): ?string {
+		$value = $this->appConfig?->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
+		if ($value === null || trim($value) === '') {
+			return null;
 		}
 
 		try {
-			$stored = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, self::DEFAULT_PERIOD));
-			AdministrativeRetentionInterval::of(period: $stored);
-			return $stored;
+			AdministrativeRetentionInterval::of(period: trim($value));
 		} catch (Throwable) {
-			return self::DEFAULT_PERIOD;
+			return null;
 		}
-	}//end period()
+
+		return trim($value);
+	}//end stored()
 
 	/**
 	 * The configured floor as an interval.
@@ -122,24 +132,47 @@ final class DomainRetentionFloor {
 	public function store(string $period, string $reason=''): string {
 		$period = trim($period);
 		$reason = trim($reason);
-		$interval = AdministrativeRetentionInterval::of(period: $period);
-		$default  = AdministrativeRetentionInterval::of(period: self::DEFAULT_PERIOD);
-
-		$base = new DateTimeImmutable('2000-01-01T00:00:00+00:00');
-		$lowered = $base->add($interval) < $base->add($default);
+		$lowered = self::isBelowDefault(period: $period);
 		if ($lowered === true && $reason === '') {
 			throw new InvalidArgumentException('A retention floor below ' . self::DEFAULT_PERIOD . ' needs a reason');
 		}
 
 		// The period goes first, so a failed second write cannot leave a reason for a floor that was not stored.
 		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::CONFIG_KEY, $period);
-		$kept = '';
-		if ($lowered === true) {
-			$kept = $reason;
-		}
-
-		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, $kept);
+		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, $this->reasonToKeep(lowered: $lowered, reason: $reason));
 
 		return $period;
 	}//end store()
+
+	/**
+	 * Whether a period is shorter than the default floor.
+	 *
+	 * @param string $period An ISO 8601 duration.
+	 *
+	 * @return bool
+	 *
+	 * @throws InvalidArgumentException When the period cannot be parsed.
+	 */
+	private static function isBelowDefault(string $period): bool {
+		$base = new DateTimeImmutable('2000-01-01T00:00:00+00:00');
+
+		return $base->add(AdministrativeRetentionInterval::of(period: $period))
+			< $base->add(AdministrativeRetentionInterval::of(period: self::DEFAULT_PERIOD));
+	}//end isBelowDefault()
+
+	/**
+	 * The reason worth storing: only a lowered floor keeps one.
+	 *
+	 * @param bool   $lowered Whether the floor is below the default.
+	 * @param string $reason  The reason given.
+	 *
+	 * @return string
+	 */
+	private function reasonToKeep(bool $lowered, string $reason): string {
+		if ($lowered === true) {
+			return $reason;
+		}
+
+		return '';
+	}//end reasonToKeep()
 }//end class

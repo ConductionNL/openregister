@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Audit\DomainRetentionFloor::class)]
 class DomainRetentionFloorTest extends TestCase {
 
 	/**
