@@ -1,53 +1,56 @@
 <?php
 
 /**
- * SearchLeaf builds the per-column SQL of one search term: ILIKE on
- * PostgreSQL, LOWER/CAST LIKE elsewhere, COALESCE on the null-safe path, and
- * the folding's own SQL when accent folding is in play.
+ * SearchLeafTest
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category  Tests
- * @package   OCA\OpenRegister\Tests\Unit\Db\MagicMapper
- * @author    Conduction <info@conduction.nl>
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/specs/zoeken-filteren/spec.md
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
-use OCA\OpenRegister\Db\MagicMapper\SearchLeaf;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for the per-column SQL of a search term.
+ * A search leaf matches a column case-insensitively in the dialect's own way, null-safe when asked, and scores fuzzy
+ * similarity against its quoted literal; with accent folding on, both are left to the folding.
+ *
+ * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
+ * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  */
-#[CoversClass(SearchLeaf::class)]
-#[UsesClass(SearchLeafScope::class)]
-#[UsesClass(SearchFolding::class)]
 class SearchLeafTest extends TestCase {
 
 	/**
-	 * A scope on the given platform whose connection quotes with single quotes.
+	 * A scope for this dialect with a connection that quotes in single quotes.
 	 *
-	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 * @param bool               $isPostgres Whether the dialect is PostgreSQL.
+	 * @param SearchFolding|null $folding    The accent folding, if on.
 	 *
 	 * @return SearchLeafScope
 	 */
-	private function scope(bool $isPostgres): SearchLeafScope {
-		$scope = new SearchLeafScope(schema: new Schema(), isPostgres: $isPostgres);
+	private static function scope(bool $isPostgres, ?SearchFolding $folding=null): SearchLeafScope {
+		$scope             = new SearchLeafScope(schema: new Schema(), isPostgres: $isPostgres);
 		$scope->connection = new class {
+
 			/**
 			 * Quote a value.
 			 *
@@ -56,108 +59,98 @@ class SearchLeafTest extends TestCase {
 			 * @return string
 			 */
 			public function quote(string $value): string {
-				return "'" . $value . "'";
+				return "'" . str_replace("'", "''", $value) . "'";
 			}//end quote()
 		};
+		$scope->folding    = $folding;
 
 		return $scope;
 	}//end scope()
 
-	/**
-	 * PostgreSQL matches with ILIKE on the text cast; the null-safe path wraps it in COALESCE.
-	 *
-	 * @return void
-	 */
-	public function testPostgresUsesIlikeAndCoalescesOnTheNullSafePath(): void {
-		$scope = $this->scope(isPostgres: true);
+	public function testPostgresMatchesWithIlikeOnTheTextValue(): void {
+		$scope = self::scope(isPostgres: true);
 
-		self::assertSame(
-			expected: "\"title\"::text ILIKE '%ab%'",
-			actual: $scope->term(pattern: '%ab%', literal: 'ab')->columnMatch(column: '"title"', likePattern: "'%ab%'")
+		$this->assertSame('"title"::text ILIKE :p', $scope->term(pattern: '%a%', literal: 'a')->columnMatch(column: '"title"', likePattern: ':p'));
+		$this->assertSame(
+			"COALESCE(\"title\"::text, '') ILIKE :p",
+			$scope->nullSafeTerm(pattern: '%a%', literal: 'a')->columnMatch(column: '"title"', likePattern: ':p')
 		);
-		self::assertSame(
-			expected: "COALESCE(\"title\"::text, '') ILIKE '%ab%'",
-			actual: $scope->nullSafeTerm(pattern: '%ab%', literal: 'ab')->columnMatch(column: '"title"', likePattern: "'%ab%'")
+	}//end testPostgresMatchesWithIlikeOnTheTextValue()
+
+	public function testOtherDialectsLowerBothSidesOfLike(): void {
+		$scope = self::scope(isPostgres: false);
+
+		$this->assertSame(
+			'LOWER(CAST(`title` AS CHAR)) LIKE LOWER(:p)',
+			$scope->term(pattern: '%a%', literal: 'a')->columnMatch(column: '`title`', likePattern: ':p')
 		);
-	}//end testPostgresUsesIlikeAndCoalescesOnTheNullSafePath()
-
-	/**
-	 * Other platforms lower both sides of a LIKE; the null-safe path wraps the column in COALESCE.
-	 *
-	 * @return void
-	 */
-	public function testOtherPlatformsLowerBothSidesAndCoalesceOnTheNullSafePath(): void {
-		$scope = $this->scope(isPostgres: false);
-
-		self::assertSame(
-			expected: "LOWER(CAST(`title` AS CHAR)) LIKE LOWER('%Ab%')",
-			actual: $scope->term(pattern: '%Ab%', literal: 'Ab')->columnMatch(column: '`title`', likePattern: "'%Ab%'")
+		$this->assertSame(
+			"LOWER(CAST(COALESCE(`title`, '') AS CHAR)) LIKE LOWER(:p)",
+			$scope->nullSafeTerm(pattern: '%a%', literal: 'a')->columnMatch(column: '`title`', likePattern: ':p')
 		);
-		self::assertSame(
-			expected: "LOWER(CAST(COALESCE(`title`, '') AS CHAR)) LIKE LOWER('%Ab%')",
-			actual: $scope->nullSafeTerm(pattern: '%Ab%', literal: 'Ab')->columnMatch(column: '`title`', likePattern: "'%Ab%'")
+	}//end testOtherDialectsLowerBothSidesOfLike()
+
+	public function testSimilarityQuotesTheLiteralAndIsNullSafeWhenAsked(): void {
+		$scope = self::scope(isPostgres: true);
+
+		$this->assertSame(
+			"similarity(title, 'o''brien') > 0.1",
+			$scope->term(pattern: '%', literal: "o'brien")->similarity(plain: 'title', text: 'title::text')
 		);
-	}//end testOtherPlatformsLowerBothSidesAndCoalesceOnTheNullSafePath()
-
-	/**
-	 * With a folding set, the column match is the folding's own match, null-safe flag passed on.
-	 *
-	 * @return void
-	 */
-	public function testFoldingDecidesTheColumnMatch(): void {
-		$scope = $this->scope(isPostgres: true);
-		$scope->folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
-
-		self::assertSame(
-			expected: $scope->folding->match(quotedColumn: '"title"', quotedPattern: "'%ab%'", nullSafe: true),
-			actual: $scope->nullSafeTerm(pattern: '%ab%', literal: 'ab')->columnMatch(column: '"title"', likePattern: "'%ab%'")
+		$this->assertSame(
+			"similarity(COALESCE(title::text, ''), 'smit') > 0.1",
+			$scope->nullSafeTerm(pattern: '%', literal: 'smit')->similarity(plain: 'title', text: 'title::text')
 		);
-		self::assertNotSame(
-			expected: $scope->folding->match(quotedColumn: '"title"', quotedPattern: "'%ab%'", nullSafe: true),
-			actual: $scope->term(pattern: '%ab%', literal: 'ab')->columnMatch(column: '"title"', likePattern: "'%ab%'"),
-			message: 'The plain term asks the folding for its non-null-safe form.'
+	}//end testSimilarityQuotesTheLiteralAndIsNullSafeWhenAsked()
+
+	public function testAccentFoldingTakesOverMatchAndSimilarity(): void {
+		$folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
+		$leaf    = self::scope(isPostgres: true, folding: $folding)->nullSafeTerm(pattern: '%e%', literal: 'café');
+
+		$this->assertSame(
+			$folding->match(quotedColumn: '"title"', quotedPattern: ':p', nullSafe: true),
+			$leaf->columnMatch(column: '"title"', likePattern: ':p')
 		);
-	}//end testFoldingDecidesTheColumnMatch()
-
-	/**
-	 * Similarity compares the plain column, or the COALESCEd text on the null-safe path, to the quoted literal.
-	 *
-	 * @return void
-	 */
-	public function testSimilarityUsesThePlainColumnOrTheCoalescedText(): void {
-		$scope = $this->scope(isPostgres: true);
-
-		self::assertSame(
-			expected: "similarity(\"title\"::text, 'ab') > 0.1",
-			actual: $scope->term(pattern: '%ab%', literal: 'ab')->similarity(plain: '"title"::text', text: '"title"')
+		$this->assertSame(
+			$folding->similarity(textExpression: "COALESCE(title::text, '')", quotedLiteral: "'café'"),
+			$leaf->similarity(plain: 'title', text: 'title::text')
 		);
-		self::assertSame(
-			expected: "similarity(COALESCE(\"title\", ''), 'ab') > 0.1",
-			actual: $scope->nullSafeTerm(pattern: '%ab%', literal: 'ab')->similarity(plain: '"title"::text', text: '"title"')
+	}//end testAccentFoldingTakesOverMatchAndSimilarity()
+
+	public function testTheScopeKnowsItsColumnsOnlyWhenTheyWereRead(): void {
+		$scope = self::scope(isPostgres: true);
+		$this->assertTrue($scope->hasColumn('anything'));
+
+		$scope->existingColumns = ['title'];
+		$this->assertTrue($scope->hasColumn('title'));
+		$this->assertFalse($scope->hasColumn('summary'));
+	}//end testTheScopeKnowsItsColumnsOnlyWhenTheyWereRead()
+
+	public function testAPlainTermAsksTheFoldingForItsNonNullSafeMatch(): void {
+		$folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
+		$scope   = self::scope(isPostgres: true, folding: $folding);
+
+		$this->assertSame(
+			$folding->match(quotedColumn: '"title"', quotedPattern: ':p', nullSafe: false),
+			$scope->term(pattern: '%e%', literal: 'e')->columnMatch(column: '"title"', likePattern: ':p')
 		);
-	}//end testSimilarityUsesThePlainColumnOrTheCoalescedText()
-
-	/**
-	 * With a folding set, similarity is the folding's similarity over the same column and quoted literal.
-	 *
-	 * @return void
-	 */
-	public function testFoldingDecidesTheSimilarity(): void {
-		$scope = $this->scope(isPostgres: true);
-		$scope->folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
-
-		self::assertSame(
-			expected: $scope->folding->similarity(textExpression: '"title"::text', quotedLiteral: "'ab'"),
-			actual: $scope->term(pattern: '%ab%', literal: 'ab')->similarity(plain: '"title"::text', text: '"title"')
+		$this->assertNotSame(
+			$folding->match(quotedColumn: '"title"', quotedPattern: ':p', nullSafe: true),
+			$scope->term(pattern: '%e%', literal: 'e')->columnMatch(column: '"title"', likePattern: ':p')
 		);
-	}//end testFoldingDecidesTheSimilarity()
+	}//end testAPlainTermAsksTheFoldingForItsNonNullSafeMatch()
 
-	/**
-	 * quote() goes through the scope's connection.
-	 *
-	 * @return void
-	 */
-	public function testQuoteUsesTheScopesConnection(): void {
-		self::assertSame(expected: "'x'", actual: $this->scope(isPostgres: false)->term(pattern: '%x%', literal: 'x')->quote(value: 'x'));
-	}//end testQuoteUsesTheScopesConnection()
+	public function testAPlainTermsFoldedSimilarityUsesThePlainColumn(): void {
+		$folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
+		$leaf    = self::scope(isPostgres: true, folding: $folding)->term(pattern: '%e%', literal: 'e');
+
+		$this->assertSame(
+			$folding->similarity(textExpression: 'title', quotedLiteral: "'e'"),
+			$leaf->similarity(plain: 'title', text: 'title::text')
+		);
+	}//end testAPlainTermsFoldedSimilarityUsesThePlainColumn()
+
+	public function testQuoteGoesThroughTheScopesConnection(): void {
+		$this->assertSame("'o''brien'", self::scope(isPostgres: false)->term(pattern: '%', literal: 'x')->quote(value: "o'brien"));
+	}//end testQuoteGoesThroughTheScopesConnection()
 }//end class

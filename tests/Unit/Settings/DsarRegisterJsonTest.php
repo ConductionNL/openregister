@@ -135,6 +135,45 @@ class DsarRegisterJsonTest extends TestCase {
 		);
 	}//end testDenialGroundIsAGenericKeyEnum()
 	/**
+	 * Every denial-ground key a case can carry is worded by every seeded pack, and the case schema words none of them.
+	 *
+	 * The handler picks a generic key on the case; its label and statutory citation are looked up in the
+	 * active pack's denialGrounds by that key. So every key must resolve in every pack, to a non-empty label
+	 * and citation, and the case schema must not offer wording of its own that could be shown instead.
+	 * `not-applicable` is the exception: it means no ground applies, and the refuse transition rejects it,
+	 * so no pack words it.
+	 *
+	 * @spec openspec/specs/dsar-policy-pack/spec.md#scenario-a-denial-ground-shows-jurisdiction-wording-from-the-pack
+	 *
+	 * @return void
+	 */
+	public function testEveryDenialGroundKeyIsWordedByEveryPackAndNotByTheCase(): void {
+		$case   = $this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest');
+		$ground = ($case['properties']['denialGround'] ?? []);
+		$keys   = ($ground['enum'] ?? []);
+		$this->assertNotSame([], $keys, 'dataSubjectRequest.denialGround must offer keys');
+
+		$wording = array_intersect(array_keys($ground), ['oneOf', 'anyOf', 'x-enum-labels', 'x-enumNames', 'enumNames', 'x-labels']);
+		$this->assertSame([], array_values($wording), 'the case schema must not word the denial grounds itself');
+
+		$pack = $this->schema(file: 'dsar_policy_pack_register.json', schema: 'dsarPolicyPack');
+		$item = ($pack['properties']['denialGrounds']['items']['properties'] ?? []);
+		$mapped = array_values(array_intersect(['key', 'label', 'citation'], array_keys($item)));
+		$this->assertSame(['key', 'label', 'citation'], $mapped, 'a pack maps a key to a label and a citation');
+
+		$packs = $this->seededPacks();
+		$this->assertNotSame([], $packs);
+		foreach ($packs as $slug => $pack) {
+			$byKey = array_column(($pack['denialGrounds'] ?? []), null, 'key');
+			foreach (array_diff($keys, ['not-applicable']) as $key) {
+				$this->assertArrayHasKey($key, $byKey, $slug.' does not word the denial ground '.$key);
+				$this->assertNotSame('', trim((string)($byKey[$key]['label'] ?? '')), $slug.' has no label for '.$key);
+				$this->assertNotSame('', trim((string)($byKey[$key]['citation'] ?? '')), $slug.' has no citation for '.$key);
+			}
+		}
+	}//end testEveryDenialGroundKeyIsWordedByEveryPackAndNotByTheCase()
+
+	/**
 	 * The seeded policy packs of a shipped register file, by slug.
 	 *
 	 * @return array<string, array<string, mixed>>
