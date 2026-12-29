@@ -2219,6 +2219,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Flags control security filtering behavior
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call SchemaMapper::listSchemas() with SchemaSearchConditions and a SchemaPage instead.
 	 */
 	#[\Override]
 	public function findAll(
@@ -2247,7 +2249,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	private function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array {
+	#[\Override]
+	public function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array {
 		// Every row, unfiltered, is read once per request: the save path asks it per object.
 		$everyRow = self::asksEveryRow(query: $page->query, search: $search);
 		$remembered = $this->rememberedSchemas(everyRow: $everyRow, multitenancy: $page->multitenancy);
