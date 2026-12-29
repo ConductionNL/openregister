@@ -2126,6 +2126,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:25:57Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:33:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:48:29Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:30:00Z bb-14 end ConductionNL/keepiq#2458 slice PartnerRootRenewalOffers test, PR keepiq#3013; reviews posted: pipelinq#6533, launchpad#5188 (approved)
+- 2026-12-29T20:30:00Z bb-14 run-end 55m reason:other: review and story claims mostly held by siblings, GitHub rate limit hit at start stories:ConductionNL/keepiq#2458
+2026-12-29T19:43:43Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:30:29Z bb-1 end ConductionNL/portaliq#5711 review fix pushed (8b5c136c, conflict merged), FIXED review not posted: shared PAT hit the 15000/h core limit until 20:52Z; claim held, next bb run: post FIXED for head 8b5c136c (spec read in full, 3 tests pass)
+- 2026-12-29T20:30:29Z bb-1 reviews posted: shillinq#4840 FIXED, openregister#19424 FIXED, pipelinq#6538 CHANGES, pipelinq#6540 CHANGES, pipelinq#6545 APPROVE, opencatalogi#4146 APPROVE, portaliq#5609 FIXED
+- 2026-12-29T20:30:29Z bb-1 run-end 55m reason:tool-limit (GitHub core rate limit, twice: 19:44 for 9m and from 20:30) stories:none
 2026-12-29T19:40:42Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:24:50Z bb-13 end ConductionNL/keepiq#2458 coverage slices: PRs keepiq#3009, #3010, #3012; reviewed portaliq#5903 (approved)
@@ -2141,6 +2148,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:58:55Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:31:12Z bb-15 end ConductionNL/stackiq#3494 PR #3640 built; ConductionNL/humaniq#2093 PR #2102 built; filinq#3166 needs-ruben question; launchpad#4881 conflict fixed and handed back; openregister#19243 and #19424 updated
+- 2026-12-29T20:31:12Z bb-15 run-end 32m reason:other: account bb GitHub REST rate limit exhausted (0/15000, resets 20:52 UTC), ladder could not continue stories:ConductionNL/stackiq#3494,ConductionNL/humaniq#2093,ConductionNL/filinq#3166
 2026-12-29T20:07:16Z bb-4 start
 - 2026-12-29T20:11:31Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:25:12Z bb-9 end ConductionNL/nextcloud-vue#3766 reason option in the api-call confirm and a bulk api-call runner pushed (head f4930c30), claim kept; review queue fully held by siblings
@@ -2152,3 +2161,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T20:19:32Z bb-12 run-end 46m reason:other: run time used (account API quota was exhausted until 19:52, worked locally meanwhile) stories:ConductionNL/pipelinq#5603,ConductionNL/opencatalogi#3895
 2026-12-29T20:18:09Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:25:31Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:27:13Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:32:45Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:34:04Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
