@@ -19,3 +19,6 @@
 2026-12-28T15:47:14Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:26:11Z cx-4 end reviews only: approved #19570 #19573 #19574 #19576 #19588 #20728 #20723 #20684 #20675 #20668 #19641 #20749 #20744 #20741 #20442 #20448; FIXED #20618 (55f4faaf, SQLite distinct GROUP_CONCAT refused)
 - 2026-12-28T16:26:11Z cx-4 run-end 40m reason:other: time used on the review queue stories:ConductionNL/openregister#19570,ConductionNL/openregister#19573,ConductionNL/openregister#19574,ConductionNL/openregister#19576,ConductionNL/openregister#19588,ConductionNL/openregister#20728,ConductionNL/openregister#20723,ConductionNL/openregister#20684,ConductionNL/openregister#20675,ConductionNL/openregister#20668,ConductionNL/openregister#20618,ConductionNL/openregister#19641,ConductionNL/openregister#20749,ConductionNL/openregister#20744,ConductionNL/openregister#20741,ConductionNL/openregister#20442,ConductionNL/openregister#20448
+2026-12-29T05:47:28Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:47:28Z cx-4 budget-stop n/a/99
+- 2026-12-29T05:47:28Z cx-4 run-end 2m reason:other: budget-stop, week at 99% (USAGE 05:07Z) stories:
