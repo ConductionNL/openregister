@@ -1,0 +1,1 @@
+Claim locks of the worker pool (bin/claimlock.py), kept apart from sig-pipeline/state since 29 Dec 2026.
