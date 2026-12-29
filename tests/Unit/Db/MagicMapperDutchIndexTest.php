@@ -69,7 +69,13 @@ final class MagicMapperDutchIndexTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(['titel' => ['type' => 'string']]);
 
-		(new MagicTableIndexer(db: $db, logger: new NullLogger(), trgm: new MagicPgTrgmProbe(db: $db, logger: new NullLogger()), textSearchConfig: $config))
+		$trgm = new MagicPgTrgmProbe(db: $db, logger: new NullLogger());
+		(new MagicTableIndexer(
+			db: $db,
+			logger: new NullLogger(),
+			trgm: $trgm,
+			postgres: new \OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes(db: $db, logger: new NullLogger(), trgm: $trgm, textSearchConfig: $config)
+		))
 			->create(run: new MagicTableIndexRun(tableName: 'openregister_table_1_2', fullTableName: 'oc_openregister_table_1_2'), schema: $schema);
 	}
 

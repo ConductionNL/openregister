@@ -1,0 +1,34 @@
+{
+    "_about": "AggregationRunner's fixed tables. `joinSelectMetrics`: the metrics a join.select entry may reduce the joined column with, deliberately the engine's own closed vocabulary (a join is an aggregation over a second schema, not a new metric surface); `count_distinct` has no native SQL translation and bails the whole join to the PHP fallback. `nativeComparisons`: an operator map's comparison operators and their SQL spelling. `bucketFormats`: per engine, the gmdate() format of the PHP bucket fallback and the SQLite strftime() format of the native bucket expression, for each date-bucket gap whose start a format can express; `week` and `quarter` are computed.",
+    "joinSelectMetrics": [
+        "count",
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count_distinct"
+    ],
+    "nativeComparisons": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<=",
+        "ne": "<>"
+    },
+    "bucketFormats": {
+        "gmdate": {
+            "minute": "Y-m-d\\TH:i:00\\Z",
+            "hour": "Y-m-d\\TH:00:00\\Z",
+            "day": "Y-m-d\\T00:00:00\\Z",
+            "month": "Y-m-01\\T00:00:00\\Z",
+            "year": "Y-01-01\\T00:00:00\\Z"
+        },
+        "sqlite": {
+            "minute": "%Y-%m-%dT%H:%M:00Z",
+            "hour": "%Y-%m-%dT%H:00:00Z",
+            "day": "%Y-%m-%dT00:00:00Z",
+            "month": "%Y-%m-01T00:00:00Z",
+            "year": "%Y-01-01T00:00:00Z"
+        }
+    }
+}

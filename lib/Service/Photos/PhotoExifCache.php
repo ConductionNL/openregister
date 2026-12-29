@@ -1,0 +1,117 @@
+<?php
+
+/**
+ * The cached EXIF of one photo file, read on first view and again when the file changes.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Photos
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/integration-photos/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Photos;
+
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCP\Files\File;
+use OCP\IAppConfig;
+
+/**
+ * Answers a photo's EXIF from the cache, or reads and stores it on a miss (design D-1, D-2).
+ *
+ * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
+ */
+class PhotoExifCache {
+
+	/**
+	 * The admin setting that drops GPS data from the cached EXIF; off by default.
+	 *
+	 * @var string
+	 */
+	public const STRIP_GPS_KEY = 'photos.stripGps';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param PhotoExifSources $sources   The cache rows and the reader.
+	 * @param IAppConfig       $appConfig Where the GPS setting is stored.
+	 */
+	public function __construct(
+		private readonly PhotoExifSources $sources,
+		private readonly IAppConfig $appConfig,
+	) {
+	}//end __construct()
+
+	/**
+	 * The photo's EXIF: from the cache when it was read at the file's current etag, else read now and stored.
+	 *
+	 * With the GPS setting on, GPS data is dropped before the row is written and again on the way out,
+	 * so a row cached while the setting was off is never served with coordinates.
+	 *
+	 * @param File $file The photo.
+	 *
+	 * @return array<string, mixed> The EXIF.
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
+	 */
+	public function exifOf(File $file): array {
+		$stripGps = $this->stripsGps();
+		$exif     = $this->cachedOrRead(file: $file, stripGps: $stripGps);
+
+		if ($stripGps === true) {
+			return ExifGpsStripper::strip(exif: $exif);
+		}
+
+		return $exif;
+	}//end exifOf()
+
+	/**
+	 * The cached EXIF when it was read at the file's current etag, else the EXIF read now and stored.
+	 *
+	 * @param File $file     The photo.
+	 * @param bool $stripGps Whether GPS is dropped before the row is written.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
+	 */
+	private function cachedOrRead(File $file, bool $stripGps): array {
+		$stamp  = new PhotoExifStamp(fileId: (int) $file->getId(), etag: (string) $file->getEtag());
+		$cached = $this->sources->store->find(fileId: $stamp->fileId);
+		if ($cached !== null && $cached['etag'] === $stamp->etag) {
+			return $cached['exif'];
+		}
+
+		$exif = $this->sources->reader->read(file: $file);
+		if ($stripGps === true) {
+			$exif = ExifGpsStripper::strip(exif: $exif);
+		}
+
+		$this->sources->store->save(stamp: $stamp, exif: $exif);
+
+		return $exif;
+	}//end cachedOrRead()
+
+	/**
+	 * Whether the admin switched GPS stripping on.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	public function stripsGps(): bool {
+		return $this->appConfig->getValueBool(AppIdentity::APP_ID, self::STRIP_GPS_KEY, false);
+	}//end stripsGps()
+}//end class

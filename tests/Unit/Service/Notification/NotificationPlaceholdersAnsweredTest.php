@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
+use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -178,7 +179,7 @@ class NotificationPlaceholdersAnsweredTest extends TestCase {
 	/**
 	 * No shipped template names a key its own event never supplies.
 	 *
-	 * 🔴 BOTH SIDES DERIVED. The placeholders are read out of `SHIPPED`, and
+	 * 🔴 BOTH SIDES DERIVED. The placeholders are read out of the shipped texts (TemplateCatalogue::platform()), and
 	 * the answerable names out of the `variables` each event declares beside
 	 * it. A list written into this test would be a third copy of the same
 	 * knowledge and would drift from both.
@@ -186,9 +187,8 @@ class NotificationPlaceholdersAnsweredTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoShippedTemplateNamesAnUnsuppliedKey(): void {
-		$reflection = new ReflectionClass(NotificationTemplateRegistry::class);
-		$shipped = $reflection->getConstant('SHIPPED');
-		$declared = $reflection->getConstant('EVENTS');
+		$shipped = TemplateCatalogue::platform()->shipped;
+		$declared = TemplateCatalogue::platform()->events;
 
 		$this->assertIsArray($shipped);
 		$this->assertGreaterThan(

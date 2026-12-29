@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\Endpoint;
 use OCA\OpenRegister\Db\EndpointMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -78,7 +78,8 @@ class EndpointMapperTenancyTest extends TestCase {
 		$this->groups->method('isAdmin')->willReturn(false);
 		$this->groups->method('getUserGroupIds')->willReturn(['staff']);
 
-		$this->mapper = new EndpointMapper($this->recordingDb(), new TenancyServices($this->organisations, $session, $this->groups));
+		$db           = $this->recordingDb();
+		$this->mapper = new EndpointMapper($db, new MapperTenancy($db, $this->organisations, $session, $this->groups));
 	}//end setUp()
 
 	/**

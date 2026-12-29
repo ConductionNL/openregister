@@ -11,7 +11,7 @@
  * docudesk (13 call sites at audit time, 2026-05-03).
  *
  * The service is multi-tenant aware (the underlying mappers already
- * call `applyOrganisationFilter`), supports an explicit
+ * call `applyOrganisationScope`), supports an explicit
  * organisationUuid override for cross-tenant admin tooling, and caches
  * resolved entities at request scope so a single request only hits the
  * mapper once per (appId, configKey, organisationUuid) tuple.
@@ -40,22 +40,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Resolver\Exception\MissingConfigException;
 use OCA\OpenRegister\Service\Resolver\Exception\PropertyNotFoundException;
 use OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException;
-use OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey;
 use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
+use OCA\OpenRegister\Service\Resolver\ActiveTenantWatch;
 use OCA\OpenRegister\Service\Resolver\RegisterSchemaPair;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCA\OpenRegister\Service\Resolver\TenantScopedEntityFinder;
 use OCP\IAppConfig;
-use Psr\Log\LoggerInterface;
 
 /**
  * Resolve `<context>_register` / `<context>_schema` app-config keys to
@@ -87,26 +81,25 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	private array $schemaCache = [];
 
 	/**
-	 * Last seen active-tenant UUID; defensive reset on tenant switch.
+	 * The tenant-scoped register and schema fetches.
 	 *
-	 * @var string|null
+	 * @var TenantScopedEntityFinder
 	 */
-	private ?string $lastTenantUuid = null;
+	private readonly TenantScopedEntityFinder $finder;
 
 	/**
 	 * Wire the resolver against the canonical OR mappers + IAppConfig.
 	 *
 	 * @param IAppConfig $appConfig The app config store.
 	 * @param RegisterSchemaMappers $mappers The register and schema mappers.
-	 * @param OrganisationServiceInterface $organisationService Active-tenant resolution.
-	 * @param LoggerInterface $logger Logger for diagnostics.
+	 * @param ActiveTenantWatch $tenant The active-tenant watch; a switch drops both caches.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly RegisterSchemaMappers $mappers,
-		private readonly OrganisationServiceInterface $organisationService,
-		private readonly LoggerInterface $logger,
+		RegisterSchemaMappers $mappers,
+		private readonly ActiveTenantWatch $tenant,
 	) {
+		$this->finder = new TenantScopedEntityFinder(mappers: $mappers);
 	}//end __construct()
 
 	/**
@@ -161,7 +154,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 *   (Requirement: resolveRegister)
 	 */
 	public function lookupRegister(ConfigLookup $lookup): Register {
-		$this->maybeFlushOnTenantSwitch();
+		$this->flushOnTenantSwitch();
 
 		$slugOrUuid = $this->lookupId(lookup: $lookup);
 		$cacheKey   = $lookup->cacheKey();
@@ -170,57 +163,11 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 			return $this->registerCache[$cacheKey];
 		}
 
-		$register = $this->findRegister(lookup: $lookup, slugOrUuid: $slugOrUuid);
+		$register = $this->finder->register(lookup: $lookup, slugOrUuid: $slugOrUuid);
 		$this->registerCache[$cacheKey] = $register;
 
 		return $register;
 	}//end lookupRegister()
-
-	/**
-	 * Fetch the configured register, in the caller's tenant or the explicitly given one.
-	 *
-	 * When an explicit org override was passed, bypass multi-tenancy
-	 * filtering at the mapper layer and verify membership ourselves
-	 * after fetch; otherwise rely on the mapper's implicit caller-
-	 * tenant scoping via applyOrganisationFilter().
-	 *
-	 * @param ConfigLookup $lookup     The lookup: app, config key and explicit tenant.
-	 * @param string       $slugOrUuid The configured slug or UUID.
-	 *
-	 * @return Register The register.
-	 *
-	 * @throws RegisterNotFoundException If it does not exist, is ambiguous, or belongs to another organisation.
-	 */
-	private function findRegister(ConfigLookup $lookup, string $slugOrUuid): Register {
-		try {
-			if ($lookup->organisationUuid === null) {
-				return $this->mappers->registerMapper->find(id: $slugOrUuid);
-			}
-
-			$register = $this->mappers->registerMapper->find(id: $slugOrUuid, _multitenancy: false);
-			if ($this->ownedElsewhere(owner: $register->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
-				throw new RegisterNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid);
-			}
-		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
-			throw new RegisterNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid, previous: $e);
-		}
-
-		return $register;
-	}//end findRegister()
-
-	/**
-	 * Whether an entity carries an organisation other than the explicitly requested one.
-	 *
-	 * An entity without an organisation is not owned elsewhere.
-	 *
-	 * @param string|null $owner            The entity's organisation uuid.
-	 * @param string      $organisationUuid The explicitly requested organisation uuid.
-	 *
-	 * @return bool True when the entity belongs to another organisation.
-	 */
-	private function ownedElsewhere(?string $owner, string $organisationUuid): bool {
-		return $owner !== null && $owner !== $organisationUuid;
-	}//end ownedElsewhere()
 
 	/**
 	 * Resolve a configured schema lookup to a hydrated Schema entity, cached per request.
@@ -236,7 +183,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 *   (Requirement: resolveSchema)
 	 */
 	public function lookupSchema(ConfigLookup $lookup): Schema {
-		$this->maybeFlushOnTenantSwitch();
+		$this->flushOnTenantSwitch();
 
 		$slugOrUuid = $this->lookupId(lookup: $lookup);
 		$cacheKey   = $lookup->cacheKey();
@@ -245,41 +192,11 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 			return $this->schemaCache[$cacheKey];
 		}
 
-		$schema = $this->findSchema(lookup: $lookup, slugOrUuid: $slugOrUuid);
+		$schema = $this->finder->schema(lookup: $lookup, slugOrUuid: $slugOrUuid);
 		$this->schemaCache[$cacheKey] = $schema;
 
 		return $schema;
 	}//end lookupSchema()
-
-	/**
-	 * Fetch the configured schema, in the caller's tenant or the explicitly given one.
-	 *
-	 * Same tenancy rule as {@see findRegister()}: an explicit override bypasses
-	 * the mapper's multitenancy filter and is verified here after the fetch.
-	 *
-	 * @param ConfigLookup $lookup     The lookup: app, config key and explicit tenant.
-	 * @param string       $slugOrUuid The configured slug or UUID.
-	 *
-	 * @return Schema The schema.
-	 *
-	 * @throws SchemaNotFoundException If it does not exist, is ambiguous, or belongs to another organisation.
-	 */
-	private function findSchema(ConfigLookup $lookup, string $slugOrUuid): Schema {
-		try {
-			if ($lookup->organisationUuid === null) {
-				return $this->mappers->schemaMapper->find(id: $slugOrUuid);
-			}
-
-			$schema = $this->mappers->schemaMapper->find(id: $slugOrUuid, _multitenancy: false);
-			if ($this->ownedElsewhere(owner: $schema->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
-				throw new SchemaNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid);
-			}
-		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
-			throw new SchemaNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid, previous: $e);
-		}
-
-		return $schema;
-	}//end findSchema()
 
 	/**
 	 * Resolve a schema property by configured identifier: array key, then slug, name or id.
@@ -427,10 +344,10 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 *
 	 * The scoped match reads the register's schema list directly and so does not
 	 * pass the mapper's tenant filter. It is therefore only taken when the same
-	 * tenancy rule as {@see findSchema()} admits it: with an explicit
+	 * tenancy rule as {@see TenantScopedEntityFinder::schema()} admits it: with an explicit
 	 * organisation, the schema must not belong to another one; without, the
 	 * caller's tenant-filtered lookup must see it by id. Otherwise, and for ids,
-	 * uuids and slugs the register lacks, {@see findSchema()} answers unchanged.
+	 * uuids and slugs the register lacks, {@see TenantScopedEntityFinder::schema()} answers unchanged.
 	 *
 	 * @param ConfigLookup $lookup   The lookup of the schema, with the explicit tenant.
 	 * @param Register     $register The resolved register of the pair.
@@ -443,7 +360,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function lookupSchemaInRegister(ConfigLookup $lookup, Register $register): Schema {
-		$this->maybeFlushOnTenantSwitch();
+		$this->flushOnTenantSwitch();
 
 		$slugOrUuid = $this->lookupId(lookup: $lookup);
 		$cacheKey   = $lookup->cacheKey().':in-register:'.(string)$register->getId();
@@ -452,42 +369,12 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 			return $this->schemaCache[$cacheKey];
 		}
 
-		$schema = $this->admittedInRegister(lookup: $lookup, slugOrUuid: $slugOrUuid, register: $register)
-			?? $this->findSchema(lookup: $lookup, slugOrUuid: $slugOrUuid);
+		$schema = $this->finder->schemaInRegister(lookup: $lookup, slugOrUuid: $slugOrUuid, register: $register)
+			?? $this->finder->schema(lookup: $lookup, slugOrUuid: $slugOrUuid);
 		$this->schemaCache[$cacheKey] = $schema;
 
 		return $schema;
 	}//end lookupSchemaInRegister()
-
-	/**
-	 * The register's own schema carrying the slug, when the tenancy rule admits it; else null.
-	 *
-	 * @param ConfigLookup $lookup     The lookup, with the explicit tenant.
-	 * @param string       $slugOrUuid The configured slug or UUID.
-	 * @param Register     $register   The register.
-	 *
-	 * @return Schema|null The admitted schema, or null to fall back to the global lookup.
-	 */
-	private function admittedInRegister(ConfigLookup $lookup, string $slugOrUuid, Register $register): ?Schema {
-		$scoped = (new SchemaRefInRegister(schemas: $this->mappers->schemaMapper))->findInRegister(schemaRef: $slugOrUuid, register: $register);
-		if ($scoped === null) {
-			return null;
-		}
-
-		if ($lookup->organisationUuid !== null) {
-			if ($this->ownedElsewhere(owner: $scoped->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
-				return null;
-			}
-
-			return $scoped;
-		}
-
-		try {
-			return $this->mappers->schemaMapper->find(id: (int)$scoped->getId());
-		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
-			return null;
-		}
-	}//end admittedInRegister()
 
 	/**
 	 * Enumerate every `<context>_(register|schema)` key set for an app.
@@ -545,7 +432,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 *
 	 * @spec openspec/specs/register-resolver-service/spec.md
 	 *   (Requirement: service MUST cache resolved entities at the request scope — clear hook used
-	 *   by maybeFlushOnTenantSwitch + by test suites needing a fresh cache between cases.)
+	 *   by flushOnTenantSwitch + by test suites needing a fresh cache between cases.)
 	 */
 	public function clearCache(): void {
 		$this->registerCache = [];
@@ -580,49 +467,15 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 		return null;
 	}//end matchResolverKey()
 
+
 	/**
-	 * Defensive cache flush when the active tenant changes mid-request.
-	 *
-	 * Rare in practice (admin tooling switching scopes) but cheap to
-	 * check and prevents the cache from returning an entity scoped to
-	 * the previous tenant.
+	 * Drop both request-scoped caches when the active tenant changed since the last lookup.
 	 *
 	 * @return void
 	 */
-	private function maybeFlushOnTenantSwitch(): void {
-		try {
-			$active = $this->organisationService->getActiveOrganisation();
-		} catch (\Throwable $e) {
-			// The resolver must not fail just because the active-org
-			// lookup misfires; treat as "no current tenant" for the
-			// purpose of switch detection.
-			$this->logger->debug(
-				message: '[RegisterResolverService] getActiveOrganisation threw — skipping switch check',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
-			);
-			return;
-		}
-
-		$this->noteTenant(active: $active);
-	}//end maybeFlushOnTenantSwitch()
-
-	/**
-	 * Record the active tenant, clearing the caches when it differs from the last one seen.
-	 *
-	 * @param Organisation|null $active The active organisation, if any.
-	 *
-	 * @return void
-	 */
-	private function noteTenant(?Organisation $active): void {
-		$currentUuid = null;
-		if ($active !== null) {
-			$currentUuid = $active->getUuid();
-		}
-
-		if ($this->lastTenantUuid !== null && $currentUuid !== $this->lastTenantUuid) {
+	private function flushOnTenantSwitch(): void {
+		if ($this->tenant->switched() === true) {
 			$this->clearCache();
 		}
-
-		$this->lastTenantUuid = $currentUuid;
-	}//end noteTenant()
+	}//end flushOnTenantSwitch()
 }//end class

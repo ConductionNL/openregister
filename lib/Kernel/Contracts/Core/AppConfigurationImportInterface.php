@@ -44,22 +44,4 @@ interface AppConfigurationImportInterface {
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function importApp(AppImport $import): array;
-
-	/**
-	 * Import configuration from an app's JSON data, with version checking unless forced.
-	 *
-	 * @param string               $appId   The application ID (e.g. 'opencatalogi').
-	 * @param array<string, mixed> $data    The configuration data to import.
-	 * @param string               $version The version of the configuration.
-	 * @param bool                 $force   Whether to import regardless of the version check.
-	 *
-	 * @return array The import results (registers, schemas, objects, ...).
-	 *
-	 * @throws \Exception If the import fails.
-	 *
-	 * @deprecated Use importApp(new AppImport(...)); the force flag goes once no app passes it.
-	 *
-	 * @spec openspec/specs/register-descriptor-admin/spec.md
-	 */
-	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array;
 }//end interface

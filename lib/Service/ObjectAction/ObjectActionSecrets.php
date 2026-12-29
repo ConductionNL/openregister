@@ -340,13 +340,28 @@ final class ObjectActionSecrets {
 	private function secretStrings(mixed $ref): array {
 		$secrets = [];
 		foreach ($this->read(ref: $ref) as $value) {
-			if ((is_string($value) === true || is_int($value) === true || is_float($value) === true) && (string)$value !== '') {
+			if (self::isSecretString(value: $value) === true) {
 				$secrets[] = (string)$value;
 			}
 		}
 
 		return $secrets;
 	}//end secretStrings()
+
+	/**
+	 * Whether a held value is a scalar that reads as a non-empty string.
+	 *
+	 * @param mixed $value The held value.
+	 *
+	 * @return bool True for a non-empty string, an int or a float.
+	 */
+	private static function isSecretString(mixed $value): bool {
+		if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
+			return false;
+		}
+
+		return (string)$value !== '';
+	}//end isSecretString()
 
 	/**
 	 * Forget the values held under a reference.

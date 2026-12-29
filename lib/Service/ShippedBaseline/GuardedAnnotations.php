@@ -190,7 +190,7 @@ final class GuardedAnnotations {
 	 */
 	private static function isGuarded(int|string $key): bool {
 		return is_string($key) === true
-			&& (in_array($key, AnnotationVocabulary::KEYS, true) === true || $key === self::SHACL_KEY);
+			&& (in_array($key, AnnotationVocabulary::keys(), true) === true || $key === self::SHACL_KEY);
 	}//end isGuarded()
 
 }//end class

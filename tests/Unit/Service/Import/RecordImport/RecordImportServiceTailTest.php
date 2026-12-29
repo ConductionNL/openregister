@@ -74,7 +74,7 @@ class RecordImportServiceTailTest extends TestCase {
 		$mapping = (new ColumnMapper())->confirm(['ref', 'Plaats'], ['reference', 'city'], ['ref' => 'reference', 'Plaats' => 'city'], 'reference');
 
 		try {
-			$result = (new RecordImportService($objects, new RecordFileReader()))->import(
+			$result = (new RecordImportService($objects))->import(
 				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
 			);
 		} finally {
@@ -117,7 +117,7 @@ class RecordImportServiceTailTest extends TestCase {
 		$mapping = (new ColumnMapper())->confirm(['ref', 'Plaats'], ['reference', 'city'], ['ref' => 'reference', 'Plaats' => 'city'], 'reference');
 
 		try {
-			$result = (new RecordImportService($objects, new RecordFileReader()))->import(
+			$result = (new RecordImportService($objects))->import(
 				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
 			);
 		} finally {

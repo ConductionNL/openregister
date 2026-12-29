@@ -201,6 +201,18 @@ class ReportsController extends Controller {
 			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
 		}
 
+		return $this->unexpectedFailure(request: $request, error: $error);
+	}//end renderFailureResponse()
+
+	/**
+	 * Log a render that failed unexpectedly and answer a generic 500.
+	 *
+	 * @param ReportRenderRequest $request The identifier and format.
+	 * @param \Throwable          $error   Why rendering failed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function unexpectedFailure(ReportRenderRequest $request, \Throwable $error): JSONResponse {
 		$this->logger->error(
 			message: '[ReportsController] Render failed',
 			context: ['identifier' => $request->identifier, 'format' => $request->format, 'error' => $error->getMessage()]
@@ -209,7 +221,7 @@ class ReportsController extends Controller {
 			data: ['error' => 'Render failed; see server logs for details'],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
-	}//end renderFailureResponse()
+	}//end unexpectedFailure()
 
 	/**
 	 * GET /api/reports/{id}/preview — render to HTML and return as
@@ -233,10 +245,18 @@ class ReportsController extends Controller {
 			return $this->notFoundResponse(identifier: $id);
 		}
 
-		$rendered = $this->renderService->render(
-			dashboard: $dashboard,
-			format: 'html'
-		);
+		return $this->inlinePreview(dashboard: $dashboard);
+	}//end preview()
+
+	/**
+	 * The dashboard rendered to HTML, served inline rather than as a download.
+	 *
+	 * @param ObjectEntity $dashboard The dashboard.
+	 *
+	 * @return DataDownloadResponse
+	 */
+	private function inlinePreview(ObjectEntity $dashboard): DataDownloadResponse {
+		$rendered = $this->renderService->render(dashboard: $dashboard, format: 'html');
 
 		$response = new DataDownloadResponse(
 			data: $rendered['bytes'],
@@ -250,7 +270,7 @@ class ReportsController extends Controller {
 			sprintf('inline; filename="%s"', $rendered['filename'])
 		);
 		return $response;
-	}//end preview()
+	}//end inlinePreview()
 
 	/**
 	 * Load the dashboard ObjectEntity by id|uuid|slug.

@@ -56,6 +56,26 @@ class OasByKeyPathsTest extends TestCase {
 	}//end testAnObjectWithoutAccessorsHasNoByKeyPath()
 
 	/**
+	 * A configuration getter that gives no array is read as no configuration, so no identity.
+	 *
+	 * @return void
+	 */
+	public function testAConfigurationThatIsNoArrayHasNoByKeyPath(): void {
+		$schema = new class {
+			/**
+			 * A configuration that is not an array.
+			 *
+			 * @return string
+			 */
+			public function getConfiguration(): string {
+				return 'not a configuration';
+			}//end getConfiguration()
+		};
+
+		$this->assertNull(OasByKeyPaths::pathItem(schema: $schema, itemPath: $this->itemPath()));
+	}//end testAConfigurationThatIsNoArrayHasNoByKeyPath()
+
+	/**
 	 * Only the four item methods the by-key routes serve are carried over.
 	 *
 	 * @return void

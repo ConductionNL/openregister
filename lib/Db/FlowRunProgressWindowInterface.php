@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 
 /**
  * Run counts per status and completed run starts inside a reporting window.
@@ -34,28 +35,24 @@ interface FlowRunProgressWindowInterface {
 	/**
 	 * Per flow, how many of its runs created in the window ended in each status.
 	 *
-	 * @param array<int, string> $flowIds      The flows to count.
-	 * @param string             $organisation Count only this organisation's runs.
-	 * @param DateTime           $from         Runs created from this moment.
-	 * @param DateTime           $to           Runs created up to this moment.
+	 * @param array<int, string> $flowIds The flows to count.
+	 * @param FlowRunWindow      $window  Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array;
+	public function countByStatusInWindow(array $flowIds, FlowRunWindow $window): array;
 
 	/**
 	 * When each completed run of the window was created, by run uuid.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
+	public function completedRunStartsInWindow(string $flowId, FlowRunWindow $window): array;
 }//end interface

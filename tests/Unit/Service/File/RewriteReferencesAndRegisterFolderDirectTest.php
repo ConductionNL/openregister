@@ -29,9 +29,14 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -93,7 +98,7 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 			->willReturn(3);
 		$outcome = $this->outcome();
 
-		$changed = $this->move()->rewriteReferences(register: $this->registers[0], copy: self::copy(), outcome: $outcome);
+		$changed = $this->move()->rewriteReferences(move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome), copy: self::copy());
 
 		$this->assertSame(3, $changed);
 		$this->assertFalse($outcome->isRefused());
@@ -119,7 +124,7 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 		$this->objects->method('rewrite')->willThrowException(new RuntimeException('the object table is locked'));
 		$outcome = $this->outcome();
 
-		$changed = $this->move()->rewriteReferences(register: $this->registers[0], copy: self::copy(), outcome: $outcome);
+		$changed = $this->move()->rewriteReferences(move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome), copy: self::copy());
 
 		$this->assertSame(0, $changed);
 		$this->assertSame(DocumentMoveOutcome::REFUSED, $outcome->state);
@@ -134,7 +139,7 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 		$this->objects->method('rewrite')->willReturn(1);
 		$outcome = $this->outcome();
 
-		$changed = $this->move()->rewriteReferences(register: $this->registers[0], copy: self::copy(), outcome: $outcome);
+		$changed = $this->move()->rewriteReferences(move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome), copy: self::copy());
 
 		$this->assertSame(1, $changed);
 		$this->assertFalse($outcome->isRefused());
@@ -147,9 +152,8 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 		$outcome = $this->outcome();
 
 		$changed = $this->move()->rewriteReferences(
-			register: $this->registers[0],
-			copy: ['moved' => [], 'kinds' => [], 'withoutVersions' => []],
-			outcome: $outcome
+			move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome),
+			copy: ['moved' => [], 'kinds' => [], 'withoutVersions' => []]
 		);
 
 		$this->assertSame(0, $changed);
@@ -160,15 +164,20 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 	private function handler(): FolderManagementHandler {
 		return new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->logger,
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->recorder
+				tree: new FolderTree($this->rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapperInterface::class),
+					$this->createMock(RegisterMapperInterface::class),
+					$this->recorder
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger)
+				)
 			)
 		);
 	}//end handler()

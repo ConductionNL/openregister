@@ -27,11 +27,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationServiceWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationSeamWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationBootWiring
  * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
  * @uses \OCA\OpenRegister\Service\FlowLinkService
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
@@ -54,8 +49,8 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 			LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		];
 		foreach ($expected as $contract => $service) {
-			$this->assertSame($service, (IntegrationWiring::BINDINGS[$contract] ?? null), $contract);
-			$this->assertArrayNotHasKey($contract, FlowWiring::BINDINGS, $contract);
+			$this->assertSame($service, (IntegrationWiring::bindings()[$contract] ?? null), $contract);
+			$this->assertArrayNotHasKey($contract, FlowWiring::bindings(), $contract);
 			$this->assertTrue(is_a($service, $contract, true), $contract);
 		}
 	}//end testTheCalendarAndFlowLinkPortsAreBoundHere()
@@ -74,7 +69,7 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 
 		$this->assertArrayHasKey(FlowLinkService::class, $context->factories);
 		$this->assertArrayNotHasKey(FlowLinkService::class, $flow->factories);
-		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::FACTORIES);
+		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::factories());
 	}//end testTheFlowLinkServiceIsWiredHereOnly()
 
 	/**

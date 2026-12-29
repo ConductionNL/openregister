@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\HardeningPosture;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
@@ -99,7 +99,7 @@ class HardeningReportServiceGoldenTest extends TestCase {
 		$platform->method('bruteForceState')->willReturn(
 			['throttlerEnabled' => $throttler, 'delayMilliseconds' => 0, 'attempts' => 0, 'bypassListed' => false]
 		);
-		$capabilities = $this->createMock(ApiCapabilitiesService::class);
+		$capabilities = $this->createMock(UploadCeilingInterface::class);
 		$capabilities->method('uploadCeilingBytes')->willReturn($upload);
 
 		$service = new HardeningReportService(

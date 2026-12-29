@@ -33,18 +33,18 @@ namespace OCA\OpenRegister\Exception;
 final class ObjectStateMarker {
 
 	/**
-	 * The archived refusal, with the user and the date as `%s` (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 * The archived refusal, with the user and the date as `%s` (listed in ErrorMessageTemplates::all()).
 	 */
 	public const ARCHIVED_TEMPLATE = 'Cannot write to this object: it was archived by %s on %s. Restore it from the archive before changing it.';
 
 	/**
-	 * The frozen refusal naming the state it froze on (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 * The frozen refusal naming the state it froze on (listed in ErrorMessageTemplates::all()).
 	 */
 	public const FROZEN_ON_STATE_TEMPLATE = 'Cannot write to this object: it was frozen by %s on %s on entering the state "%s".'
 		.' Unfreeze it before changing it.';
 
 	/**
-	 * The frozen refusal without a state (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 * The frozen refusal without a state (listed in ErrorMessageTemplates::all()).
 	 */
 	public const FROZEN_TEMPLATE = 'Cannot write to this object: it was frozen by %s on %s. Unfreeze it before changing it.';
 
@@ -83,7 +83,7 @@ final class ObjectStateMarker {
 	/**
 	 * The refusal sentence of an archived object.
 	 *
-	 * The sentence is one of the middleware's TEMPLATES, so it is translated with its values in place.
+	 * The sentence is one of ErrorMessageTemplates::all(), so the middleware translates it with its values in place.
 	 *
 	 * @return string The sentence.
 	 */

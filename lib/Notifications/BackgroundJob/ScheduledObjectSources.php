@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
 use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderPlan;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
 use RuntimeException;
 
 /**
@@ -97,4 +98,25 @@ final readonly class ScheduledObjectSources {
 
 		return $this->calendarFor(organisation: $organisation);
 	}//end calendarForPlan()
+
+	/**
+	 * Whether the plan's stop condition holds for the object the fire matched; never without one.
+	 *
+	 * @param ReminderPlan $plan The plan.
+	 * @param ReminderHit  $hit  The fire, carrying the sweep's time and the schema's property types, and the object.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function stopHolds(ReminderPlan $plan, ReminderHit $hit): bool {
+		$stopWhen = $plan->stopWhen();
+		if ($stopWhen === null) {
+			return false;
+		}
+
+		$target = new ScheduledFilterTarget(objectData: (array)($hit->object->getObject()), now: $hit->fire->nowDt, types: $hit->fire->types);
+
+		return $this->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true;
+	}//end stopHolds()
 }//end class

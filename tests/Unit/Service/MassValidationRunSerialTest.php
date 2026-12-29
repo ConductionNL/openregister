@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +41,7 @@ class MassValidationRunSerialTest extends TestCase {
 	 * @return array{0: list<string>, 1: list<array<string, mixed>>, 2: array<string, mixed>} Debug messages, progress contexts and the result.
 	 */
 	private function runSerial(int $batches): array {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectTableScanInterface::class);
 		$mapper->method('getAllRegisterSchemaPairs')->willReturn([['registerId' => 1, 'schemaId' => 2]]);
 		$mapper->method('countSearchObjects')->willReturn($batches);
 		$mapper->method('searchObjects')->willReturn([]);
