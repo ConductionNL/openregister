@@ -45,7 +45,8 @@ SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$",
 def key(name):
     """The class a slice names: `lib/Service/Foo.php`, `Service/Foo` and `Foo` are the same slice."""
     # A slice often names its method too: `lib/Service/Foo.php (bar)` or `Foo::bar` is the class Foo.
-    name = re.sub(r"\(.*$|::.*$", "", name).strip().strip("`").split()[0].rstrip("/") if name.strip() else name
+    stripped = re.sub(r"\(.*$|::.*$", "", name).strip().strip("`").split()
+    name = stripped[0].rstrip("/") if stripped else name
     return re.sub(r"\.(php|js|ts|vue)$", "", os.path.basename(name)) or name
 
 
