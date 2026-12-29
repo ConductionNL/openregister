@@ -30,13 +30,16 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\TaskRelationMapper;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
+use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
 use OCA\OpenRegister\Service\Task\TaskCommit;
+use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
+use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\IDBConnection;
@@ -86,7 +89,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 		});
 	}//end setUp()
 
-	private function service(): TaskService {
+	private function service(?TaskGuards $guards=null): TaskService {
 		return new TaskService(
 			authorization: $this->authorization,
 			services: new TaskLifecycleServices(
@@ -104,7 +107,8 @@ class TaskServiceLateAnswerTest extends TestCase {
 					builder: new TaskBuilder()
 				),
 				resolver: $this->createMock(TaskPerformerResolver::class)
-			)
+			),
+			guards: $guards
 		);
 	}//end service()
 
@@ -191,4 +195,22 @@ class TaskServiceLateAnswerTest extends TestCase {
 		$this->expectException(TaskConflictException::class);
 		$this->service()->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
 	}//end testALostReopeningRaceIsAConflict()
+
+	public function testTheRequesterOfAnApprovalCannotAnswerItLate(): void {
+		$this->tasks->method('findByUuid')->willReturn($this->endedTask(Task::STATE_TERMINATED, 'expired'));
+		$this->tasks->expects(self::never())->method('reopenIfExpired');
+		$sequence = $this->createMock(TaskSequenceDecisionGuard::class);
+		$sequence->expects(self::once())->method('assertDecidable')->with(self::anything(), 'alice')
+			->willThrowException(new TaskSeparationOfDutiesException('alice requested this approval'));
+
+		try {
+			$this->service(guards: new TaskGuards(sequenceGuard: $sequence))
+				->completeLate(uuid: 't-1', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+			self::fail('the requester answered their own approval late');
+		} catch (TaskSeparationOfDutiesException $refused) {
+			self::assertSame('alice requested this approval', $refused->getMessage());
+		}
+
+		self::assertSame([], $this->audited, 'nothing was reopened or completed');
+	}//end testTheRequesterOfAnApprovalCannotAnswerItLate()
 }//end class

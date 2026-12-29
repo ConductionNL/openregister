@@ -50,6 +50,7 @@ use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskMandateRefusedException;
+use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Exception\TaskSubjectNotFoundException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
@@ -897,11 +898,16 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @throws TaskConflictException When the task did not end `expired`.
 	 * @throws TaskAccessDeniedException When the caller has no rights on the task (audited).
+	 * @throws TaskSeparationOfDutiesException When the caller requested the approval this task decides.
 	 *
 	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
 	 */
 	#[\Override]
 	public function completeLate(string $uuid, TaskAnswer $answer, ?string $actor): Task {
+		// Separation of duties first, as for every completion (flow-approval-consolidation D-8):
+		// a requester who answers their own expired approval late is refused like an on-time one.
+		$this->assertSequenceDecidable(completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $answer, actor: $actor));
+
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
 		$this->authorizeOrRecord(task: $task, act: new TaskAct(verb: 'complete', actor: $actor));
 		$this->assertExpired(task: $task);
