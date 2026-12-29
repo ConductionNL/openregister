@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * The exact count goes into the context under COUNT_KEY, tagged with the run's
  * uuid, so a retry that copies the context does not inherit it.
  *
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-finished-top-level-run-stores-a-bounded-sample-of-its-final-items
+ * @spec openspec/specs/flow-runs/spec.md#requirement-a-finished-top-level-run-stores-a-bounded-sample-of-its-final-items-req-frls-007
  */
 final class FlowRunTerminalItems {
 
@@ -54,7 +54,7 @@ final class FlowRunTerminalItems {
 	 *
 	 * @return FlowRun The run to write.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-finished-top-level-run-stores-a-bounded-sample-of-its-final-items
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-finished-top-level-run-stores-a-bounded-sample-of-its-final-items-req-frls-007
 	 */
 	public function persistable(FlowRun $run): FlowRun {
 		$items = array_values($run->getItems() ?? []);
@@ -94,7 +94,7 @@ final class FlowRunTerminalItems {
 	 *
 	 * @return int|null The count.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-finished-top-level-run-stores-a-bounded-sample-of-its-final-items
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-finished-top-level-run-stores-a-bounded-sample-of-its-final-items-req-frls-007
 	 */
 	public function countOf(FlowRun $run): ?int {
 		$counted = (($run->getContext() ?? [])[self::COUNT_KEY] ?? null);

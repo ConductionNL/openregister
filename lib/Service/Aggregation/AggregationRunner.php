@@ -825,9 +825,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
 		}
 
-		$run = new AdhocAggregationRun(
-			register: $register,
-			schema: $schema,
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		$run   = new AdhocAggregationRun(
+			table: $table,
 			query: $query,
 			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $schema),
 			bypassRbac: $bypassRbac
@@ -839,7 +839,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		return $this->projectTranslatableGroupKeys(
 			envelope: $this->adhocEnvelope(run: $run),
 			grouping: new ResultGrouping(
-				table: new RegisterSchema(register: $register, schema: $schema),
+				table: $table,
 				groupBy: $query->groupBy
 			)
 		);
@@ -1478,7 +1478,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function adhocPhpRows(AdhocAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
-			table: new RegisterSchema(register: $run->register, schema: $run->schema),
+			table: $run->table,
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 

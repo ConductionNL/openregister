@@ -78,6 +78,6 @@ final class PdfInfoField {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function remove(): void {
-		unset($this->info[$this->name]);
+		$this->info->offsetUnset($this->name);
 	}//end remove()
 }//end class

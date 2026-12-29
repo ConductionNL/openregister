@@ -98,5 +98,6 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface, FlowNodeR
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function nodeRights(): array;
 }//end interface

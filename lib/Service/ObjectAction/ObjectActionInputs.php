@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 /**
  * Resolves, validates and digests action inputs.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionInputs {
 
@@ -64,7 +64,7 @@ class ObjectActionInputs {
 	 *
 	 * @return array<string, mixed> The inputs.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function withDefaults(ObjectActionInvocation $invocation, DefaultScope $scope): array {
 		$given = $invocation->inputs;
@@ -99,7 +99,7 @@ class ObjectActionInputs {
 	 *
 	 * @return list<array{field: string, message: string}> The errors; empty when the inputs are valid.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function errors(?array $schema, array $inputs): array {
 		if ($schema === null) {
@@ -149,7 +149,7 @@ class ObjectActionInputs {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The storable and the writeOnly inputs.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function split(array $inputs, array $writeOnly): array {
 		$secret = array_intersect_key($inputs, array_flip($writeOnly));
@@ -164,7 +164,7 @@ class ObjectActionInputs {
 	 *
 	 * @return string `sha256:<hex>`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function digest(array $storable): string {
 		ksort($storable);
@@ -179,7 +179,7 @@ class ObjectActionInputs {
 	 *
 	 * @return array<string, mixed> The JSON Schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function fromTransitionInputs(array $inputs): array {
 		$properties = [];

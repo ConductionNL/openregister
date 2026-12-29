@@ -173,7 +173,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return array<string, mixed> The run summary: the import counters plus tombstoned, complete and errorList.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function runBatch(HarvestRun $harvest, IBatchSourceFetcher $fetcher): array {
 		$batch   = $this->gatherBatch(harvest: $harvest, fetcher: $fetcher);
@@ -436,7 +436,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return string The summary counter: created, updated, unchanged, conflicts, shadowed or rejected
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-collisions-are-detected-by-edit-time-and-carry-a-reason-req-haf-006
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-collisions-are-detected-by-edit-time-and-carry-a-reason-req-haf-006
 	 */
 	private function importRecord(SourceMapping $target, SyncRecord $record): string {
 		$item = $this->harvested(target: $target, record: $record);
@@ -489,7 +489,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return string The summary counter.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
 	private function settleCollision(HarvestedRecord $item, HarvestCollision $collision): string {
 		$decision = $this->collisionDecision(source: $collision->source, item: $item);
@@ -513,7 +513,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return string The summary counter.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
 	private function settleByDecision(HarvestedRecord $item, string $decision): string {
 		if ($decision === SyncConflictResolver::REJECT_SOURCE) {
@@ -578,7 +578,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
 	public function writablePayload(SourceMapping $target, SyncRecord $record): array {
 		$mapped = $this->applyMapping(mapping: $target->mapping, raw: ($record->getRawData() ?? []));

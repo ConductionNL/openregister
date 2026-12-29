@@ -36,7 +36,7 @@ class BpmnVocabularyFileTest extends TestCase {
 	public function testTheImportTableCarriesTheParallelGatewayWidening(): void {
 		$import = BpmnVocabulary::importTable();
 
-		$this->assertCount(9, $import);
+		$this->assertCount(10, $import);
 		$this->assertSame('openregister.merge', $import['parallelGateway']);
 		$this->assertSame('openregister.switch', $import['exclusiveGateway']);
 	}
