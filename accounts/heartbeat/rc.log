@@ -2011,3 +2011,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T18:47:36Z rc-7 run-end 39m reason:other: review queue held by siblings, too little time left to begin the 2,000-line photos review stories:ConductionNL/keepiq#2962
 - 2026-12-29T18:34:37Z rc-5 run-end 40m reason:other: story slices pushed and review queue taken by siblings; approved reviews launchpad#5164 #5175, humaniq#2086, portaliq#5891, buildiq#2885, decidiq#3563, openregister#21760 stories:ConductionNL/launchpad#4672
 2026-12-29T18:49:21Z rc-7 note keepiq#2999 changes from cc-7 answered: sub-folder move fixed at 489c461, follow-up story keepiq#3000
+- 2026-12-29T18:51:59Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
