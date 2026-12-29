@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]

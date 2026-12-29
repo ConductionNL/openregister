@@ -38,9 +38,6 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck::class)]
@@ -132,7 +129,7 @@ class ExampleSetEngineRowsGoldenTest extends TestCase {
 			 * @return string
 			 */
 			public function date(mixed $value, array $context, bool $isEnd): string {
-				return $this->dateRefusal(field: 'until', value: $value, context: $context, isEnd: $isEnd);
+				return $this->dateRefusal(field: 'until', value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null));
 			}
 
 			/**

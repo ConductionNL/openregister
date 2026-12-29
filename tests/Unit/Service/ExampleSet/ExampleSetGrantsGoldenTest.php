@@ -38,9 +38,6 @@ use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
 class ExampleSetGrantsGoldenTest extends TestCase {
 	/**

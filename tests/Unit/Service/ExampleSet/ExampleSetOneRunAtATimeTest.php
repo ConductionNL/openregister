@@ -24,9 +24,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
@@ -41,9 +43,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
@@ -63,6 +62,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter::class)]
@@ -120,7 +120,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetOneRunAtATimeTest extends ExampleSetTestCase {
 	protected function setUp(): void {
 		parent::setUp();

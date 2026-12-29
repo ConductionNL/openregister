@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
@@ -46,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
@@ -76,6 +78,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
@@ -90,7 +93,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
 class KvkCastTest extends ExampleSetTestCase {
 
 	/**

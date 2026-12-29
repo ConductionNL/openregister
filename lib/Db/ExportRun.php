@@ -255,7 +255,7 @@ class ExportRun extends Entity implements JsonSerializable {
 	 * Declare the field types.
 	 */
 	public function __construct() {
-		foreach (ExportRunFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ExportRunFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

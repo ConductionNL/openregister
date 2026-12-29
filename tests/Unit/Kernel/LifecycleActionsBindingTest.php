@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 final class LifecycleActionsBindingTest extends TestCase {
 
 	public function testTheProcessesRegistrarBindsThePortToTheEngine(): void {
-		$this->assertSame(TransitionEngine::class, FlowRegistrar::BINDINGS[LifecycleActionsInterface::class] ?? null);
+		$this->assertSame(TransitionEngine::class, FlowRegistrar::bindings()[LifecycleActionsInterface::class] ?? null);
 	}
 
 	public function testTheEngineImplementsThePort(): void {

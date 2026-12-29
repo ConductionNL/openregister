@@ -26,6 +26,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Sync\HarvestHttpClient
  * @uses   \OCA\OpenRegister\Service\Http\OutboundUrlGuard
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  */
 final class HarvestHttpClientEdgesTest extends TestCase {
 
@@ -94,7 +95,7 @@ final class HarvestHttpClientEdgesTest extends TestCase {
 		$client  = new HarvestHttpClient(new Client(['handler' => HandlerStack::create($handler)]));
 
 		try {
-			$this->call($client, 'attempt', ['GET', 'https://example.org/feed', [], 1]);
+			$this->call($client, 'attempt', [['method' => 'GET', 'url' => 'https://example.org/feed', 'headers' => []], 1]);
 			$this->fail('The request error was swallowed.');
 		} catch (RequestException $e) {
 			$this->assertSame($error, $e);

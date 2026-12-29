@@ -31,7 +31,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
@@ -49,9 +51,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
@@ -72,6 +71,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
@@ -137,7 +137,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
 class ExampleSetRequirementsTest extends ExampleSetTestCase {
 	/**
 	 * A register already on the instance is imported again when the shipped

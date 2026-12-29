@@ -27,13 +27,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
@@ -49,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
@@ -57,6 +56,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
@@ -95,7 +95,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetExportRunsCheckTest extends ExampleSetTestCase {
 	/**
 	 * An export for an account outside the set refuses the set; one for a cast account passes the check.

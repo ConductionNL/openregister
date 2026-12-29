@@ -52,9 +52,6 @@ use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\HeldTalkCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectLinkSeeds::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ExampleSetTalkConversationsGoldenTest extends TestCase {

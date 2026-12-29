@@ -40,9 +40,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
@@ -64,6 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
@@ -125,8 +123,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
 final class ExampleSetInstallerLookupGapsTest extends ExampleSetTestCase {
 
 	private bool $listenerThrows = false;

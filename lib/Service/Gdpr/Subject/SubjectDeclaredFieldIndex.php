@@ -62,22 +62,27 @@ class SubjectDeclaredFieldIndex {
 	private const DRAFTS_TOO = 'any';
 
 	/**
+	 * The reader of the processing dialect; stateless, so the index builds its own.
+	 *
+	 * @var ProcessingAnnotationReader
+	 */
+	private readonly ProcessingAnnotationReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface      $schemas   The schemas, read for their declared subject id fields.
 	 * @param RegisterMapperInterface    $registers The registers each schema lives in.
 	 * @param MagicObjectSearchInterface $objects   The object search, RBAC and tenant scoped.
-	 * @param ProcessingAnnotationReader $reader    The reader of the processing dialect.
 	 * @param LoggerInterface            $logger    Logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
 		private readonly MagicObjectSearchInterface $objects,
-		private readonly ProcessingAnnotationReader $reader,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->reader = new ProcessingAnnotationReader();
 	}//end __construct()
 
 	/**
@@ -276,14 +281,35 @@ class SubjectDeclaredFieldIndex {
 				_multitenancy: $scope[1]
 			);
 		} catch (\Throwable $e) {
-			// No subject in the context: the app log is no place for personal data.
-			$this->logger->warning(
-				message: '[DSR] Declared subject id field search failed',
-				context: ['schema' => $table['schema'], 'register' => $table['register'], 'field' => $field, 'error' => $e::class]
-			);
+			$this->searchFailed(context: ['schema' => $table['schema'], 'register' => $table['register'], 'field' => $field, 'error' => $e::class]);
 			return [];
 		}
 
+		return self::exactMatches(found: $found, needle: ['field' => $field, 'subjectId' => $subjectId]);
+
+	}//end search()
+
+	/**
+	 * Log a failed declared-field search, without the subject.
+	 *
+	 * @param array{schema: int, register: int, field: string, error: string} $context The schema, register, field and error class.
+	 *
+	 * @return void
+	 */
+	private function searchFailed(array $context): void {
+		// No subject in the context: the app log is no place for personal data.
+		$this->logger->warning(message: '[DSR] Declared subject id field search failed', context: $context);
+	}//end searchFailed()
+
+	/**
+	 * The found objects whose field holds the subject exactly.
+	 *
+	 * @param mixed                                   $found  What the search answered.
+	 * @param array{field: string, subjectId: string} $needle The declared field and the subject id.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private static function exactMatches(mixed $found, array $needle): array {
 		if (is_array($found) === false) {
 			return [];
 		}
@@ -292,11 +318,10 @@ class SubjectDeclaredFieldIndex {
 			array_filter(
 				$found,
 				static fn (mixed $object): bool => $object instanceof ObjectEntity
-					&& self::holds(value: ($object->getObject()[$field] ?? null), subjectId: $subjectId)
+					&& self::holds(value: ($object->getObject()[$needle['field']] ?? null), subjectId: $needle['subjectId'])
 			)
 		);
-
-	}//end search()
+	}//end exactMatches()
 
 	/**
 	 * Whether a field value is the subject id, or a list containing it.

@@ -144,7 +144,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 		$history    = [['item' => 'intake', 'to' => 'completed']];
 		$this->parties->method('findUnscoped')->with('obj-1')->willReturn(self::object());
 		$this->plans->expects($this->once())->method('ensureItems')
-			->with('obj-1', 3, 5, $definition, $history, 'zaak')
+			->with(new \OCA\OpenRegister\Service\Case\CaseAnchor(objectUuid: 'obj-1', registerId: 3, schemaId: 5), $definition, $history, 'zaak')
 			->willReturn(['created' => ['x' => 'intake', 'y' => 'besluit']]);
 
 		$this->assertSame(
@@ -156,7 +156,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 	public function testAPlanWithoutHistoryIsBroughtInWithAnEmptyOne(): void {
 		$this->parties->method('findUnscoped')->willReturn(self::object());
 		$this->plans->expects($this->once())->method('ensureItems')
-			->with('obj-1', 3, 5, ['items' => [['key' => 'a']]], [], 'zaak')
+			->with(new \OCA\OpenRegister\Service\Case\CaseAnchor(objectUuid: 'obj-1', registerId: 3, schemaId: 5), ['items' => [['key' => 'a']]], [], 'zaak')
 			->willReturn(['created' => []]);
 
 		$this->assertSame(

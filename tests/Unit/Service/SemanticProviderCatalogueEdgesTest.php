@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
+use OCA\OpenRegister\Service\SemanticProviderViewer;
 use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCP\App\IAppManager;
 use OCP\ICacheFactory;
@@ -27,6 +28,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\SemanticProviderCatalogue
+ * @covers \OCA\OpenRegister\Service\SemanticProviderViewer
  * @uses   \OCA\OpenRegister\Service\SemanticTypeResolver
  * @uses   \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
  * @uses   \OCA\OpenRegister\Db\Register
@@ -50,9 +52,7 @@ final class SemanticProviderCatalogueEdgesTest extends TestCase {
 		return new SemanticProviderCatalogue(
 			$catalog,
 			new SemanticTypeResolver(catalog: $catalog, jsonLdContextService: new JsonLdContextService($this->createMock(IURLGenerator::class)), logger: new NullLogger()),
-			$apps,
-			$this->createMock(IUserSession::class),
-			$caches,
+			new SemanticProviderViewer($apps, $this->createMock(IUserSession::class), $caches),
 			new NullLogger()
 		);
 	}//end catalogue()
@@ -65,7 +65,8 @@ final class SemanticProviderCatalogueEdgesTest extends TestCase {
 	public function testNoDistributedCacheMeansNoCache(): void {
 		$catalogue = $this->catalogue($this->createMock(IAppManager::class));
 
-		$this->assertNull((new \ReflectionProperty(SemanticProviderCatalogue::class, 'cache'))->getValue($catalogue));
+		$viewer = (new \ReflectionProperty(SemanticProviderCatalogue::class, 'viewer'))->getValue($catalogue);
+		$this->assertFalse($viewer->caches());
 	}//end testNoDistributedCacheMeansNoCache()
 
 	/**

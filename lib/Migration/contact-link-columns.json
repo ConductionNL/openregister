@@ -1,0 +1,43 @@
+{
+    "columns": {
+        "schema_id": {
+            "type": "bigint",
+            "options": {
+                "notnull": false,
+                "default": null,
+                "unsigned": true
+            }
+        },
+        "phone": {
+            "type": "string",
+            "options": {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        },
+        "org": {
+            "type": "string",
+            "options": {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        },
+        "avatar_url": {
+            "type": "string",
+            "options": {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        },
+        "metadata": {
+            "type": "text",
+            "options": {
+                "notnull": false,
+                "default": null
+            }
+        }
+    }
+}

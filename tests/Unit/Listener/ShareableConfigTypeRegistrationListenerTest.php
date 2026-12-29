@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigTypeInterface;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigTypeInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,10 @@ use RuntimeException;
 
 /**
  * The registry collects its types once, by dispatching the registration event the listener answers.
- *
- * @covers \OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener
- * @covers \OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent
- * @covers \OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry::class)]
 final class ShareableConfigTypeRegistrationListenerTest extends TestCase {
 
 	private IEventDispatcher&MockObject $dispatcher;

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -145,7 +146,7 @@ class HarvestPipelineServiceTest extends TestCase {
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -355,7 +356,7 @@ class HarvestPipelineServiceTest extends TestCase {
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class),
 			new HarvestHttpClient($this->createMock(Client::class))
@@ -725,7 +726,7 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->assertInstanceOf(\DateTime::class, $settled[SyncRecordStatus::IMPORTED]->getLastAppliedAt());
 	}
 	public function testAnUntrackedItemIsNeverEditedLocally(): void {
-		$method = new \ReflectionMethod(HarvestPipelineService::class, 'editedLocally');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Service\Sync\HarvestCollisionCheck::class, 'editedLocally');
 		// Any read of the local object would throw: an untracked item never looks at it.
 		$local = new class {
 			public function __call(string $name, array $args): mixed {
@@ -733,7 +734,8 @@ class HarvestPipelineServiceTest extends TestCase {
 			}
 		};
 
-		$this->assertFalse($method->invoke($this->pipeline, null, $local));
+		$check = (new \ReflectionProperty(HarvestPipelineService::class, 'collisions'))->getValue($this->pipeline);
+		$this->assertFalse($method->invoke($check, null, $local));
 	}
 
 	public function testAClaimingHitWithoutAnIdentityClaimsNothing(): void {

@@ -85,10 +85,8 @@ final class LinkedTypesRule {
 	 * @spec openspec/specs/cleanup-linked-entity-type-map/spec.md "Registry-Driven Behaviour Unchanged"
 	 */
 	public function knownLinkedTypes(array $value): array {
-		foreach ($value as $type) {
-			if (is_string($type) === false) {
-				return [];
-			}
+		if (count(array_filter($value, 'is_string')) !== count($value)) {
+			return [];
 		}
 
 		$known = array_merge(self::legacyLinkedTypeIds(), $this->resolveIntegrationRegistryIds());
@@ -178,12 +176,21 @@ final class LinkedTypesRule {
 			return [];
 		}
 
+		return $this->registeredIds();
+	}//end resolveIntegrationRegistryIds()
+
+	/**
+	 * The ids the integration registry lists, or none when its binding is not available.
+	 *
+	 * @return array<int,string> Registered integration ids, possibly empty.
+	 */
+	private function registeredIds(): array {
 		try {
 			// phpcs:ignore CustomSniffs.Nextcloud.NoLegacyServerAccessors,CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- entity, not DI-built; see the docblock above.
 			$registry = \OC::$server->get(
-				\OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface::class
+				\OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface::class
 			);
-			if ($registry instanceof \OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface) {
+			if ($registry instanceof \OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface) {
 				return $registry->listIds();
 			}
 		} catch (\Throwable $e) {
@@ -191,5 +198,5 @@ final class LinkedTypesRule {
 		}
 
 		return [];
-	}//end resolveIntegrationRegistryIds()
+	}//end registeredIds()
 }//end class

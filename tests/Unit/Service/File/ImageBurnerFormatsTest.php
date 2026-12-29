@@ -68,6 +68,30 @@ class ImageBurnerFormatsTest extends TestCase {
 	}//end testAPalettePngIsBurnedInTrueColour()
 
 	/**
+	 * A standalone image has only a first page: a region on page 1 is burned, a region on page 2 is refused.
+	 *
+	 * @return void
+	 */
+	public function testAStandaloneImageHasOnlyAFirstPage(): void {
+		$image = imagecreatetruecolor(10, 10);
+		imagefill($image, 0, 0, 0xFFFFFF);
+		ob_start();
+		imagepng($image);
+		$bytes = (string) ob_get_clean();
+		$box   = ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5];
+
+		$burned = (new ImageBurner())->burn($bytes, 'image/png', [new ImageRegion(1, $box, 'PERSON', 0.9, 'ocr-text')], 'p.png');
+		$this->assertSame(0x000000, imagecolorat(imagecreatefromstring($burned), 1, 1) & 0xFFFFFF);
+
+		try {
+			(new ImageBurner())->burn($bytes, 'image/png', [new ImageRegion(2, $box, 'PERSON', 0.9, 'ocr-text')], 'p.png');
+			$this->fail('A region on page 2 of a standalone image was burned');
+		} catch (ImageRegionNotBurnableException $refused) {
+			$this->assertStringContainsString('a standalone image has no such page.', $refused->getMessage());
+		}
+	}//end testAStandaloneImageHasOnlyAFirstPage()
+
+	/**
 	 * A WebP image comes back as WebP.
 	 *
 	 * @return void

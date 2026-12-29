@@ -45,9 +45,6 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
@@ -176,7 +173,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	public function testReadStateWrite(): void {
 		$mapper = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$mapper->expects($this->exactly(2))->method('markSeen')->willReturnCallback(
-			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?DateTime $seenAt = null): void {
+			function (string $userId, string $objectUuid, ?string $register, ?string $schema, ?DateTime $seenAt): void {
 				static $call = 0;
 				$call++;
 				$args = [$userId, $objectUuid, $register, $schema];

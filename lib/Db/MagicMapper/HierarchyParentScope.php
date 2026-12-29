@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
  */
 final class HierarchyParentScope
 {
@@ -56,7 +56,7 @@ final class HierarchyParentScope
 	 *
 	 * @return MagicReadTable
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	public function readTable(): MagicReadTable {
 		return new MagicReadTable(
