@@ -953,5 +953,25 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T12:20:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:28:02Z cb-2 run-end 46m reason:time-used stories:ConductionNL/keepiq#2723,reviews:12
 2026-12-29T12:27:25Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:44:23Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:25:31Z cb-2 end ConductionNL/opencatalogi#3895 slice saved-searches: PR #4122 (3 scenarios linked); reviews posted: thematiq#4095, openregister#21557, #21559, pipelinq#6477, #6489, stackiq#3599, #3602, shillinq#5001, portaliq#5856, keepiq#2954, #2956 approved, keepiq#2957 changes
+- 2026-12-29T13:25:31Z cb-2 run-end 42m reason:other: review queue drained by siblings, stories need Docker/tables fork access stories:ConductionNL/opencatalogi#3895
+2026-12-29T12:38:00Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:17:24Z cb-1 end ConductionNL/keepiq#2723 phpmd fix pushed (trait split, awaiting CI); reviewed learniq#4102, thematiq#4097, stackiq#3599, pipelinq#6478, thematiq#4102, openregister#21570, portaliq#5851, portaliq#5853 (all APPROVE)
+- 2026-12-29T13:20:45Z cb-1 run-end 44m reason:other: review queue emptied by siblings (many claims lost); keepiq#2723 awaits CI on 5ed763d stories:ConductionNL/keepiq#2723
+2026-12-29T13:11:01Z cb-8 end ConductionNL/workspace-demo#434 site before the example set, own origin on 127.0.0.1, no-registration smoke check; image run 52524853256 building; claim kept
+- 2026-12-29T13:11:01Z cb-8 run-end 45m reason:other: time used, story continues (review queue fully claimed by siblings) stories:ConductionNL/workspace-demo#434
 2026-12-29T12:52:57Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:07:16Z cb-3 end ConductionNL/keepiq#2952 read the code, no build; posted plan, released claim
+- 2026-12-29T13:07:16Z cb-3 run-end 25m reason:other: 3 queued reviews all claimed by siblings; keepiq#2952 needs 36 locale strings, released with a plan; launchpad coverage sample found no untested classes stories:ConductionNL/keepiq#2952
+2026-12-29T12:58:54Z cb-7 end ConductionNL/dossiq#10949 approved (full read, mechanical rename check); ConductionNL/openregister#21556 approved; opencatalogi#3895 four coverage slices PR #4118 #4119 #4120 #4121
+- 2026-12-29T12:58:54Z cb-7 run-end 40m reason:other: review queue drained (rest claimed by siblings) and opencatalogi untested-class slices exhausted near end of window stories:ConductionNL/dossiq#10949,ConductionNL/openregister#21556,ConductionNL/opencatalogi#3895
+2026-12-29T12:59:30Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:30:21Z cb-4 end ConductionNL/planninq#1741 three coverage slices (PRs #1968 #1969 #1971); reviewed openregister#21554, stackiq#3603, pipelinq#6489 (APPROVE)
+- 2026-12-29T13:30:21Z cb-4 run-end 37m reason:other: review queue emptied by siblings, coverage slices done, no time for another slice stories:ConductionNL/planninq#1741
+2026-12-29T13:06:25Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:20:58Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:25:56Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
