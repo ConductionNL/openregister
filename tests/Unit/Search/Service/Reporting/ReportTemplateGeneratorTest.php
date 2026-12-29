@@ -217,6 +217,24 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('total', $report['widgets'][5]['widget']['type']);
 	}//end testAYearsSectionShowsEachYearOldestFirst()
 
+	/**
+	 * @spec openspec/changes/report-section-comparison-period/specs/rapportage-bi-export/spec.md#requirement-a-widget-reads-a-report-section-of-a-chosen-comparison-period
+	 *
+	 * @return void
+	 */
+	public function testEachComparisonBlockNamesItsComparisonAndTheRequestedBlockNone(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'result', 'type' => 'total', 'years' => 2, 'compareWithPreviousPeriod' => true, 'compareWithPreviousYear' => true],
+		];
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame(
+			['earlier-year', '', 'previous-period', 'previous-year'],
+			array_map(static fn (array $entry): string => (string)($entry['widget']['comparison'] ?? ''), $report['widgets'])
+		);
+	}//end testEachComparisonBlockNamesItsComparisonAndTheRequestedBlockNone()
+
 	public function testAYearsValueOutsideOneToTwentyIsRefused(): void {
 		$template = $this->template();
 		$template['sections'] = [['key' => 'total', 'type' => 'total', 'years' => 21]];

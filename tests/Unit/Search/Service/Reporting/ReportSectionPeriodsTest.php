@@ -43,6 +43,14 @@ class ReportSectionPeriodsTest extends TestCase {
 		$this->assertSame(['2025-10-01', '2025-01-01'], array_map(static fn (ReportPeriod $p): string => $p->from, $compared));
 	}
 
+	public function testEachComparedPeriodIsNamedByItsComparison(): void {
+		$section     = ['compareWithPreviousYear' => true, 'compareWithPreviousPeriod' => true];
+		$comparisons = (new ReportSectionPeriods())->comparisons($section, $this->period());
+
+		$this->assertSame([ReportSectionPeriods::PREVIOUS_PERIOD, ReportSectionPeriods::PREVIOUS_YEAR], array_keys($comparisons));
+		$this->assertSame('2025-01-01', $comparisons[ReportSectionPeriods::PREVIOUS_YEAR]->from);
+	}
+
 	public function testASectionWithoutComparisonsHasNoComparedPeriods(): void {
 		$this->assertSame([], (new ReportSectionPeriods())->compared(['type' => 'total'], $this->period()));
 	}

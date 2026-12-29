@@ -414,12 +414,16 @@ class ReportTemplateGenerator {
 		$blocks  = [];
 		$periods = new ReportSectionPeriods();
 		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$block = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$block['widget']['comparison'] = ReportSectionPeriods::EARLIER_YEAR;
+			$blocks[] = $block;
 		}
 
 		$blocks[] = $current;
-		foreach ($periods->compared(section: $section, period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		foreach ($periods->comparisons(section: $section, period: $period) as $comparison => $compared) {
+			$block = $this->resolvedSection(template: $template, section: $section, period: $compared);
+			$block['widget']['comparison'] = $comparison;
+			$blocks[] = $block;
 		}
 
 		return $blocks;
