@@ -31,7 +31,7 @@ use DateTimeImmutable;
  * rule that a local object switches off (`overrides: <base slug>` with
  * `active: false`) is left out, whatever version of the base is stored.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 final class PolicyIndex {
 
@@ -49,7 +49,7 @@ final class PolicyIndex {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(array $rules) {
 		$byList = [TermRule::LIST_ALWAYS => [], TermRule::LIST_NEVER => []];
@@ -74,7 +74,7 @@ final class PolicyIndex {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TermRule::fromObject() is the value object's named constructor.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-003
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-003
 	 */
 	public static function fromObjects(array $objects, DateTimeImmutable $now): self {
 		$switchedOff = self::switchedOff(objects: $objects);
@@ -121,7 +121,7 @@ final class PolicyIndex {
 	 *
 	 * @return array<int, TermRule>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	public function rules(string $list, ?string $requestRef): array {
 		return array_values(

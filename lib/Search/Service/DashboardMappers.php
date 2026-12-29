@@ -35,7 +35,8 @@ final class DashboardMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param RegisterSchemaCatalogInterface $catalog          Magic table mapper for object statistics, register mapper for register lookups (Core port).
+	 * @param RegisterSchemaCatalogInterface $catalog          Magic table mapper for object statistics, register mapper for register lookups
+	 *                                                         (Core port).
 	 * @param AuditReaderInterface           $auditTrailMapper The audit trail read roles for log statistics (Core port).
 	 * @param WebhookLogStatisticsInterface  $webhookLogMapper Webhook log mapper for webhook statistics.
 	 *

@@ -297,7 +297,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 		foreach ($batch as $index => $entry) {
 			$consumed++;
 			$row = $readable->row(index: $index);
-			if ($this->goesOnPage(run: $run, entry: $entry, row: $row) === true) {
+			if ($this->matches(run: $run, row: $row) === true && $this->shows(run: $run, entry: $entry) === true) {
 				$run->results[] = $row;
 				$kept++;
 			}
@@ -309,21 +309,6 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 
 		return $consumed;
 	}//end takeReadable()
-
-	/**
-	 * Whether a candidate row goes on the page: readable, shown to this caller and matching the filters.
-	 *
-	 * @param ReadableTrailRun          $run   The walk.
-	 * @param AuditTrail                $entry The candidate entry.
-	 * @param array<string, mixed>|null $row   The entry as the reader sees it, or null when it is not readable.
-	 *
-	 * @return bool True when the row is kept.
-	 *
-	 * @psalm-assert-if-true array<string, mixed> $row
-	 */
-	private function goesOnPage(ReadableTrailRun $run, AuditTrail $entry, array|null $row): bool {
-		return $row !== null && $this->shows(run: $run, entry: $entry) === true && $this->matches(run: $run, row: $row) === true;
-	}//end goesOnPage()
 
 	/**
 	 * Whether a readable entry goes on the page: a read entry only for a caller who may see read entries.
@@ -338,14 +323,20 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	}//end shows()
 
 	/**
-	 * Whether a redacted row matches the walk's search; every row does when there is none.
+	 * Whether a candidate row is readable and matches the walk's search; every readable row does when there is none.
 	 *
-	 * @param ReadableTrailRun $run The walk.
-	 * @param array            $row The redacted row.
+	 * @param ReadableTrailRun          $run The walk.
+	 * @param array<string, mixed>|null $row The redacted row, or null when the reader may not read it.
 	 *
-	 * @return bool True when the row matches.
+	 * @return bool True when the row is readable and matches.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $row
 	 */
-	private function matches(ReadableTrailRun $run, array $row): bool {
+	private function matches(ReadableTrailRun $run, array|null $row): bool {
+		if ($row === null) {
+			return false;
+		}
+
 		return $run->search === '' || $this->history->matches(entry: $row, search: $run->search);
 	}//end matches()
 }//end class

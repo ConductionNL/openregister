@@ -76,11 +76,7 @@ final class AggregateRanges {
 	 * @return list<array{start: string, end: string, count: int, sum?: float}> The finished ranges.
 	 */
 	private static function finished(array $ranges, array $reducer): array {
-		$valueField = self::valueField(reducer: $reducer);
-		return array_map(
-			static fn (array $range): array => self::finish(range: $range, valueField: $valueField, decimals: $reducer['round'] ?? null),
-			$ranges
-		);
+		return array_map(static fn (array $range): array => self::finish(range: $range, reducer: $reducer), $ranges);
 	}//end finished()
 
 	/**
@@ -188,18 +184,18 @@ final class AggregateRanges {
 	/**
 	 * A range as the step emits it: the sum only when a value field is named.
 	 *
-	 * @param array{start: string, end: string, count: int, sum: float} $range      The range.
-	 * @param string                                                         $valueField The value path, or empty.
-	 * @param mixed                                                          $decimals   The decimals to round the sum to, or null.
+	 * @param array{start: string, end: string, count: int, sum: float} $range   The range.
+	 * @param array<string, mixed>                                       $reducer The reducer: its value field and the decimals to round the sum to.
 	 *
 	 * @return array{start: string, end: string, count: int, sum?: float} The range.
 	 */
-	private static function finish(array $range, string $valueField, mixed $decimals): array {
-		if ($valueField === '') {
+	private static function finish(array $range, array $reducer): array {
+		if (self::valueField(reducer: $reducer) === '') {
 			unset($range['sum']);
 			return $range;
 		}
 
+		$decimals = ($reducer['round'] ?? null);
 		if (is_int($decimals) === true) {
 			$range['sum'] = round($range['sum'], $decimals);
 		}
