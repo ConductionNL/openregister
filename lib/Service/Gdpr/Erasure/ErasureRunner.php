@@ -102,7 +102,8 @@ class ErasureRunner implements ErasureRunnerInterface {
 		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());
 		// One discovery serves the staleness check and the run: it scans every register.
 		$hits = $this->subjects->findSubjectObjects($subject);
-		$fresh = $this->previewService->previewFromHits(subject: $subject, eraseMode: $run->mode(), hits: $hits);
+		$request = new ErasurePreviewRun(subjectId: $subject->subjectId, type: $subject->type, eraseMode: $run->mode());
+		$fresh = $this->previewService->previewFromHits(request: $request, hits: $hits);
 		$this->refuseIfStale(record: $record, freshDigest: $fresh['digest']);
 
 		$run->hits = $this->hitsByUuid(hits: $hits);

@@ -91,7 +91,7 @@ class ApprovalChainGateListenerTest extends TestCase {
 			static fn (array $template, ?array $tierPositions = null): ResolvedChain => new ResolvedChain(template: $template, tierPositions: $tierPositions)
 		);
 		$this->sequenceService->method('anchorOf')->willReturnCallback(
-			static fn (string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId)
+			static fn (string $objectUuid, ?string $requesterId): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId)
 		);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);

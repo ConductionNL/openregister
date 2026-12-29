@@ -60,6 +60,7 @@ interface ExtendingFormDeclarationInterface {
 	 * counted as forwarded nor written onto a property built from a form.
 	 * Refusing it by name refused dossiq's whole case schema at import.
 	 *
+	 * `readOnlyWhen` and `readOnlyHint` lock a field by a condition on the object and say why.
 	 * `sort` is read by the same consumer (`mapped($record, $map, 'sort')`)
 	 * to place a definition's field; `group` and `placeholder` lay the field
 	 * out (a heading, the empty input's example text). None of them is a
@@ -74,6 +75,8 @@ interface ExtendingFormDeclarationInterface {
 		'sort'         => 'Where the field sits on the form, lowest first; fields without one follow, as given.',
 		'group'        => 'The heading the field is shown under on the form; fields with the same group sit together.',
 		'placeholder'  => 'Example text in the empty input. It is never stored as an answer.',
+		'readOnlyWhen' => 'A condition on the object that locks the field while it holds, in the visibleWhen grammar.',
+		'readOnlyHint' => 'The reason shown under the field while its read-only condition holds.',
 	];	/**
 	 * Every extends-form declaration in a schema, keyed by where it sits.
 	 *
