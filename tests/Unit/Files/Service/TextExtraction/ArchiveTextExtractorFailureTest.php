@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
@@ -47,6 +48,7 @@ use ZipArchive;
 #[CoversClass(ArchiveTextExtractor::class)]
 #[UsesClass(ArchiveExtraction::class)]
 #[UsesClass(ArchiveContainers::class)]
+#[UsesClass(ArchiveOnDisk::class)]
 #[UsesClass(ArchiveListing::class)]
 #[UsesClass(ArchiveMemberReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading::class)]
@@ -162,7 +164,7 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 			->with($path, null)
 			->willReturn(new ArchiveListing());
 
-		$extraction = $this->extractor->extractPath(path: $path, archiveType: 'application/x-zip-compressed');
+		$extraction = $this->extractor->extractPath(archive: new ArchiveOnDisk(path: $path, archiveType: 'application/x-zip-compressed'));
 
 		$this->assertSame('application/x-zip-compressed', $extraction->archiveType);
 		$this->assertSame([['path' => '', 'reason' => 'unreadable']], $extraction->unread());
@@ -174,7 +176,7 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 		$this->enumerator->method('enumeratePath')
 			->willReturn($this->listing(['ghost.txt' => 'text/plain', 'notes.txt' => 'text/plain']));
 
-		$extraction = $this->extractor->extractPath(path: $path);
+		$extraction = $this->extractor->extractPath(archive: new ArchiveOnDisk(path: $path));
 
 		$this->assertSame([['path' => 'ghost.txt', 'reason' => 'unreadable']], $extraction->unread());
 		$this->assertSame([['path' => 'notes.txt', 'text' => 'kept text']], $extraction->texts());
@@ -192,7 +194,7 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 			['mimeType' => 'application/pdf', 'exception' => RuntimeException::class]
 		);
 
-		$extraction = $this->extractor->extractPath(path: $path);
+		$extraction = $this->extractor->extractPath(archive: new ArchiveOnDisk(path: $path));
 
 		$this->assertSame([['path' => 'broken.pdf', 'reason' => 'unreadable']], $extraction->unread());
 		$this->assertSame([['path' => 'after.txt', 'text' => 'still read']], $extraction->texts());

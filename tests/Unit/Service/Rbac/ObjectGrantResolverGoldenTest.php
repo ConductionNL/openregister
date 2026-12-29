@@ -362,7 +362,7 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	/**
 	 * A principal granted only read can read the object and is refused every other action.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action
 	 *
 	 * @return void
 	 */

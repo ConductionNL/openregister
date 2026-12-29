@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexProgress;
 use OCA\OpenRegister\Service\Operations\ReindexRefusedException;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
 use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCA\OpenRegister\Service\Operations\ObjectReextraction;
@@ -59,6 +60,7 @@ use RuntimeException;
 #[CoversClass(ReindexRefusedException::class)]
 #[UsesClass(SearchOptions::class)]
 #[UsesClass(ReindexRunStore::class)]
+#[UsesClass(ReindexRun::class)]
 #[UsesClass(ObjectReextraction::class)]
 #[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -259,7 +261,7 @@ final class ReindexSelectionTest extends TestCase {
 		});
 
 		$reports = [];
-		$progress = $this->service()->run(runKey: 'run1', actor: 'admin', onProgress: function (array $details) use (&$reports): void {
+		$progress = $this->service()->run(run: new ReindexRun(argument: ['run' => 'run1', 'actor' => 'admin']), onProgress: function (array $details) use (&$reports): void {
 			$reports[] = $details;
 		});
 
@@ -288,7 +290,7 @@ final class ReindexSelectionTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no longer stored');
-		$this->service()->run(runKey: 'gone', actor: 'admin', onProgress: static function (): void {
+		$this->service()->run(run: new ReindexRun(argument: ['run' => 'gone', 'actor' => 'admin']), onProgress: static function (): void {
 		});
 	}
 
@@ -300,7 +302,7 @@ final class ReindexSelectionTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no longer exists');
-		$this->service()->run(runKey: 'r', actor: 'gone', onProgress: static function (): void {
+		$this->service()->run(run: new ReindexRun(argument: ['run' => 'r', 'actor' => 'gone']), onProgress: static function (): void {
 		});
 	}
 

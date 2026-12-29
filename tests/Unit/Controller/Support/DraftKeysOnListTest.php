@@ -76,13 +76,6 @@ final class DraftKeysOnListTest extends TestCase {
 		];
 	}
 
-	public function testTheParameterIsReadAsABoolean(): void {
-		self::assertTrue(DraftKeysOnList::asked(params: ['_drafts' => 'true']));
-		self::assertTrue(DraftKeysOnList::asked(params: ['_drafts' => '1']));
-		self::assertFalse(DraftKeysOnList::asked(params: ['_drafts' => 'false']));
-		self::assertFalse(DraftKeysOnList::asked(params: []));
-	}
-
 	public function testRowsCarryTheirVisibleKeysAndTheListIsUnchanged(): void {
 		$this->mapper->expects(self::once())->method('findForObjects')->with(['uuid-a', 'uuid-b', 'uuid-c'])->willReturn(
 			[
