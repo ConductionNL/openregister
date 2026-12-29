@@ -1672,3 +1672,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T06:32:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T06:39:34Z bb-5 end ConductionNL/stackiq#3027,ConductionNL/planninq#1742 PRs stackiq#3562 and planninq#1938 up
 - 2026-12-29T06:39:34Z bb-5 run-end 28m reason:other: review queue empty (siblings held the two open reviews), ready stories already built or waiting on others, phpmd clean in most apps; two slices done stories:ConductionNL/stackiq#3027,ConductionNL/planninq#1742
+2026-12-29T06:44:10Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
