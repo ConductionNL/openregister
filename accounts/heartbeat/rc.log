@@ -1839,3 +1839,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T03:19:04Z rc-6 end ConductionNL/stackiq#3284 gate 122 findings fixed in stackiq#3535; reviewed pipelinq#6450 (approve)
 - 2026-12-29T03:19:04Z rc-6 run-end 25m reason:other: ended early on a failing review claim path, work stopped after one slice stories:ConductionNL/stackiq#3284
 2026-12-29T03:17:28Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:27:35Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:30:25Z rc-4 end ConductionNL/openregister#21260 reviewed 14 PRs: 13 approved, 1 FIXED (dossiq#10906 dueAt field), then re-approved
+- 2026-12-29T03:30:25Z rc-4 run-end 41m reason:review queue emptied, claims lost to siblings on 6 PRs stories:none (reviews only: openregister#21260,#21259,#21264,#21268,#21271,#21273,#21269 learniq#4035,#4039 pipelinq#6444,#6450,#6451 thematiq#4057 dossiq#10906)
