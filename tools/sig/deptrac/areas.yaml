@@ -4526,6 +4526,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Serializer/[^/]*$'
         - type: directory
+          value: 'lib/Service/Shacl/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Shacl/Constraint/[^/]*$'
+        - type: directory
           value: 'lib/Service/Sharing/AccessLinkActs[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkActsInterface[.]php$'
