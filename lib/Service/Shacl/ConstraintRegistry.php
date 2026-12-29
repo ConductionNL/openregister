@@ -89,7 +89,9 @@ final class ConstraintRegistry {
 	}//end component()
 
 	/**
-	 * The components a shape uses, each with its parameter values.
+	 * The components a shape uses, each with its parameter values: one entry per
+	 * value of the component's first parameter, so each value is a constraint of
+	 * its own, as the recommendation reads it.
 	 *
 	 * @param Graph    $shapes The shapes graph.
 	 * @param Resource $shape  The shape.
@@ -99,13 +101,15 @@ final class ConstraintRegistry {
 	public function declaredBy(Graph $shapes, Resource $shape): array {
 		$uses = [];
 		foreach ($this->components as $iri => $component) {
+			$names      = $component->parameters();
 			$parameters = [];
-			foreach ($component->parameters() as $parameter) {
+			foreach (array_slice($names, 1) as $parameter) {
 				$parameters[$parameter] = $this->terms(shapes: $shapes, values: $shapes->all($shape->getUri(), '<'.$parameter.'>'));
 			}
 
-			if ($parameters[$component->parameters()[0]] !== []) {
-				$uses[] = [$iri, $parameters];
+			// Each value of the first parameter is a constraint of its own: two sh:or lists are two disjunctions.
+			foreach ($shapes->all($shape->getUri(), '<'.$names[0].'>') as $value) {
+				$uses[] = [$iri, array_merge([$names[0] => $this->terms(shapes: $shapes, values: [$value])], $parameters)];
 			}
 		}
 
@@ -114,7 +118,7 @@ final class ConstraintRegistry {
 
 	/**
 	 * Parameter values as RDF/PHP terms; an RDF list (sh:in, sh:languageIn)
-	 * gives its members.
+	 * gives its members, and the empty list rdf:nil gives none.
 	 *
 	 * @param Graph                        $shapes The shapes graph.
 	 * @param array<int, Resource|Literal> $values The parameter's objects.
@@ -127,6 +131,10 @@ final class ConstraintRegistry {
 			$first = null;
 			if ($value instanceof Resource) {
 				$first = $shapes->get($value->getUri(), '<'.self::RDF.'first>');
+			}
+
+			if ($value instanceof Resource && $value->getUri() === self::RDF.'nil') {
+				continue;
 			}
 
 			if ($first === null) {

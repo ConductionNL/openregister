@@ -94,6 +94,9 @@ final class HasValueInConstraintTest extends TestCase {
 		$this->assertNull($missing->results()[0]->value);
 
 		$this->assertSame(['sh:HasValueConstraintComponent -'], $this->summary($this->report($shapes, 'obj:a1 a ggm:Adres .')));
+
+		$both = str_replace('sh:hasValue "NL"', 'sh:hasValue "NL", "BE"', $shapes);
+		$this->assertSame(['sh:HasValueConstraintComponent -'], $this->summary($this->report($both, 'obj:a1 a ggm:Adres ; ggm:land "NL" .')));
 	}//end testHasValue()
 
 	/**

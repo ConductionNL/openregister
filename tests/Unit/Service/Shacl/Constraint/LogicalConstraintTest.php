@@ -130,6 +130,30 @@ final class LogicalConstraintTest extends TestCase {
 	}//end testNamedMemberShape()
 
 	/**
+	 * Each value of a logical parameter is a constraint of its own; an empty sh:or fails.
+	 *
+	 * @return void
+	 */
+	public function testEachValueIsItsOwnConstraint(): void {
+		$twoOrs = 'ggm:S a sh:NodeShape ; sh:targetClass ggm:Telling ; sh:property [ sh:path ggm:aantal ; '
+			.'sh:or ( [ sh:hasValue 1 ] [ sh:hasValue 2 ] ) ; sh:or ( [ sh:hasValue 3 ] [ sh:hasValue 4 ] ) ] .';
+		$this->assertSame(['sh:OrConstraintComponent 1'], $this->summary($this->report($twoOrs, 'obj:t1 a ggm:Telling ; ggm:aantal 1 .')));
+
+		$twoNots = 'ggm:S a sh:NodeShape ; sh:targetClass ggm:Telling ; sh:property [ sh:path ggm:aantal ; '
+			.'sh:not [ sh:hasValue 1 ] ; sh:not [ sh:datatype xsd:integer ] ] .';
+		$this->assertSame(
+			['sh:NotConstraintComponent 1', 'sh:NotConstraintComponent 1'],
+			$this->summary($this->report($twoNots, 'obj:t1 a ggm:Telling ; ggm:aantal 1 .'))
+		);
+
+		$emptyOr = 'ggm:S a sh:NodeShape ; sh:targetClass ggm:Telling ; sh:property [ sh:path ggm:aantal ; sh:or () ] .';
+		$this->assertSame(['sh:OrConstraintComponent 1'], $this->summary($this->report($emptyOr, 'obj:t1 a ggm:Telling ; ggm:aantal 1 .')));
+
+		$emptyAnd = str_replace('sh:or ()', 'sh:and ()', $emptyOr);
+		$this->assertSame([], $this->report($emptyAnd, 'obj:t1 a ggm:Telling ; ggm:aantal 1 .')->results());
+	}//end testEachValueIsItsOwnConstraint()
+
+	/**
 	 * A shape that negates itself stops at the depth cap instead of recursing without end.
 	 *
 	 * @return void

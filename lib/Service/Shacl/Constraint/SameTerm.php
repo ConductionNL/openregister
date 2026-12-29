@@ -51,7 +51,7 @@ final class SameTerm {
 		ksort($term);
 
 		return $nodeTerm === $term;
-	}//end is()
+	}//end matches()
 
 	/**
 	 * Whether the node is one of the terms.

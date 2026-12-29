@@ -138,7 +138,9 @@ final class ShaclReport {
 		}
 
 		if ($this->omitted > 0) {
-			return ['@graph' => $document, 'omittedResults' => $this->omitted];
+			// EasyRdf may already give a top-level @graph object; keep one level either way.
+			$nodes = ($document['@graph'] ?? $document);
+			return ['@graph' => $nodes, 'omittedResults' => $this->omitted];
 		}
 
 		return $document;

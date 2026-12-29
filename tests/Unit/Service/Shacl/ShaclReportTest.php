@@ -149,7 +149,10 @@ final class ShaclReportTest extends TestCase {
 		$this->assertCount(3, $report->results());
 		$this->assertSame(7, $report->omitted());
 		$this->assertFalse($report->conforms());
-		$this->assertSame(7, $report->toJsonLd()['omittedResults']);
+		$capped = $report->toJsonLd();
+		$this->assertSame(7, $capped['omittedResults']);
+		$this->assertArrayNotHasKey('@graph', $capped['@graph']);
+		$this->assertIsList($capped['@graph']);
 		$this->assertSame(5000, ShaclReport::RESULT_CAP);
 		$this->assertSame(0, (new ShaclReport(results: array_fill(0, 10, $result)))->omitted());
 	}//end testResultsCap()
