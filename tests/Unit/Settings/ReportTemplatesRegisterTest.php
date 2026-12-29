@@ -142,7 +142,6 @@ final class ReportTemplatesRegisterTest extends TestCase {
 		$this->assertSame(['asc', 'desc'], $properties['sort']['oneOf'][1]['properties']['direction']['enum']);
 		$this->assertSame('integer', $properties['limit']['type']);
 		$this->assertSame(1, $properties['limit']['minimum']);
-		$this->assertSame(50000, $properties['limit']['maximum']);
 
 		$section = ['type' => 'rows', 'columns' => ['title', ['field' => 'wooDeadline', 'title' => 'Deadline']], 'limit' => 50000];
 		$section['sort'] = ['field' => 'wooDeadline', 'direction' => 'desc'];

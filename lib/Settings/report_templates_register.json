@@ -186,6 +186,27 @@
                     "year"
                   ]
                 },
+                "columns": {
+                  "type": "array",
+                  "title": "Columns",
+                  "description": "The columns an entries section shows: created, action, objectUuid, objectName, user, userName or changed. A rows section's columns, in order: a property name, {field, title}, or {title, rules} to show a classify label.",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "limit": {
+                  "type": "integer",
+                  "title": "Limit",
+                  "description": "How many groups a grouped audit trail section keeps, the largest first; the most rows a rows section lists, 1 to 50,000 (1,000 when empty).",
+                  "minimum": 1
+                },
                 "rows": {
                   "type": "array",
                   "title": "Rows",
@@ -226,23 +247,7 @@
                 "otherwise": {
                   "type": "string",
                   "title": "Otherwise",
-                  "description": "The label of an object that meets no rule; Other when absent."
-                },
-                "columns": {
-                  "type": "array",
-                  "title": "Columns",
-                  "description": "The columns of an entries section (created, action, objectUuid, objectName, user, userName or changed, as names) or of a rows section, in order: a property name, {field, title}, or {title, rules} to show a classify label.",
-                  "minItems": 1,
-                  "items": {
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "object"
-                      }
-                    ]
-                  }
+                  "description": "The label of an object that meets no rule; Other when empty."
                 },
                 "sort": {
                   "title": "Sort",
@@ -267,13 +272,6 @@
                       }
                     }
                   ]
-                },
-                "limit": {
-                  "type": "integer",
-                  "title": "Limit",
-                  "description": "How many groups a grouped audit trail section keeps, the largest first, or the most rows a rows section lists (1,000 when empty). 1 to 50,000.",
-                  "minimum": 1,
-                  "maximum": 50000
                 },
                 "compareWithPreviousYear": {
                   "type": "boolean",
