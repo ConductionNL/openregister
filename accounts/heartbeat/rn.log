@@ -1480,3 +1480,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T11:44:56Z rn-6 run-end 41m reason:other: ladder steps 1-2 only reviews; last review post refused by auto mode, claim released; queue otherwise held by sibling claims stories:none
 2026-12-29T11:48:18Z rn-3 start
 - 2026-12-29T11:57:04Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:39:56Z rn-4 end ConductionNL/thematiq#3757 PR thematiq#4091 (five scenario links into feature/test-coverage); 8 reviews approved (dossiq#10959,#10965,#10968,#10969, integriq#5858, openregister#21528, versioniq#1491, buildiq#2859, portaliq#5844); pipelinq#6352 and #6349 conflicts merged; hydra billing block reported
+- 2026-12-29T12:39:56Z rn-4 run-end 43m reason:other: review queue saturated by sibling claims, then coverage slices; stopped at the 45-minute mark stories:ConductionNL/thematiq#3757,ConductionNL/pipelinq#5824
