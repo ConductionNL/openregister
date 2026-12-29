@@ -239,18 +239,32 @@ final class UserTaskConfig {
 			$state = Task::STATE_ACTIVE;
 		}
 
-		return [
+		$fields = [
 			'state' => $state,
 			'performerType' => UserTaskPerformers::kindFor(config: $config, performers: $this->performers(config: $config)),
 			'priority' => trim((string)($config['priority'] ?? 'normal')),
 			'assignee' => $this->nullIfEmpty(value: $assignee),
+		];
+
+		return array_merge($fields, $this->candidateFields(config: $config));
+	}//end assignmentFields()
+
+	/**
+	 * Who else may take the task: the candidate users, groups and role, and the routing.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, mixed> The fields from candidateUsers to routingFallback, in payload order.
+	 */
+	private function candidateFields(array $config): array {
+		return [
 			'candidateUsers' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateUsers'] ?? null))),
 			'candidateGroups' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateGroups'] ?? null))),
 			'candidateRole' => $this->nullIfEmpty(value: trim((string)($config['candidateRole'] ?? ''))),
 			'routingStrategy' => $this->nullIfEmpty(value: trim((string)($config['routingStrategy'] ?? ''))),
 			'routingFallback' => $this->nullIfEmpty(value: PrincipalReference::storedString(value: ($config['routingFallback'] ?? ''))),
 		];
-	}//end assignmentFields()
+	}//end candidateFields()
 
 	/**
 	 * When the task is due or expires (templated), what happens on timeout or rejection,

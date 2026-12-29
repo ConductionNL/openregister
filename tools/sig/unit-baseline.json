@@ -7216,7 +7216,7 @@
   "lib/Service/Flow/Nodes/UnlockObjectNode.php": {"c": [0, 0, 0], "i": [8, 0, 0], "lang": "php", "loc": 81, "s": [0, 0, 0], "sha": "f5a5daf4c794"},
   "lib/Service/Flow/Nodes/UnlockObjectNodeInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f5dcc2993e2e"},
   "lib/Service/Flow/Nodes/UserTaskAgentRequest.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 54, "s": [0, 0, 0], "sha": "2aed3128bc41"},
-  "lib/Service/Flow/Nodes/UserTaskConfig.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 146, "s": [17, 0, 0], "sha": "f9fea0f36c31"},
+  "lib/Service/Flow/Nodes/UserTaskConfig.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 151, "s": [0, 0, 0], "sha": "5df9ed1e33eb"},
   "lib/Service/Flow/Nodes/UserTaskConfigForm.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 204, "s": [0, 0, 0], "sha": "d724a44a1937"},
   "lib/Service/Flow/Nodes/UserTaskHooks.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "f04e162f81e4"},
   "lib/Service/Flow/Nodes/UserTaskItemPerformers.php": {"c": [28, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 67, "s": [0, 0, 0], "sha": "2dbdf187a692"},
