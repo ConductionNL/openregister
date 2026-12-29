@@ -183,6 +183,13 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	private array $groupCache = [];
 
 	/**
+	 * The schemas a reader's notifications come from.
+	 *
+	 * @var ListableSchemas
+	 */
+	private readonly ListableSchemas $listable;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig $config Nextcloud config for per-user values.
@@ -193,11 +200,12 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 */
 	public function __construct(
 		private readonly IConfig $config,
-		private readonly SchemaMapperInterface $schemaMapper,
+		SchemaMapperInterface $schemaMapper,
 		private readonly LoggerInterface $logger,
 		private readonly ?UserGroupServices $userGroups = null,
-		private readonly ?ActiveOrganisationReaderInterface $organisations = null,
+		?ActiveOrganisationReaderInterface $organisations = null,
 	) {
+		$this->listable = new ListableSchemas(schemaMapper: $schemaMapper, logger: $logger, organisations: $organisations);
 	}//end __construct()
 
 	/**
@@ -709,129 +717,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	}//end firstScopedValue()
 
 	/**
-	 * One schema per owning app and slug, the highest version.
-	 *
-	 * A preference is keyed by the schema slug, so two rows with one slug (an
-	 * older version an import left behind) could only list every rule twice.
-	 * The highest version wins, then the highest id; another app's schema with
-	 * the same slug stays its own row.
-	 *
-	 * @param iterable<Schema> $schemas The schemas.
-	 * @param array<int, bool> $activeIds Ids of the rows the active organisation reads; those win a tie.
-	 *
-	 * @return array<int, Schema> The schemas to list.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-preference-list-names-each-rule-once
-	 */
-	private function onePerSlug(iterable $schemas, array $activeIds = []): array {
-		$kept = [];
-		foreach ($schemas as $schema) {
-			$key = self::slugKeyOf(schema: $schema);
-			if (isset($kept[$key]) === false || $this->outranks(schema: $schema, than: $kept[$key], activeIds: $activeIds) === true) {
-				$kept[$key] = $schema;
-			}
-		}
-
-		return array_values($kept);
-	}//end onePerSlug()
-
-	/**
-	 * Whether a schema row should be listed instead of another with its slug.
-	 *
-	 * A row the active organisation reads wins over one only another of the
-	 * reader's organisations holds; between equals, the later version wins.
-	 *
-	 * @param Schema           $schema    The candidate.
-	 * @param Schema           $than      The row kept so far.
-	 * @param array<int, bool> $activeIds Ids of the rows the active organisation reads.
-	 *
-	 * @return bool
-	 */
-	private function outranks(Schema $schema, Schema $than, array $activeIds): bool {
-		$candidateActive = isset($activeIds[(int)$schema->getId()]);
-		$keptActive = isset($activeIds[(int)$than->getId()]);
-		if ($candidateActive !== $keptActive) {
-			return $candidateActive;
-		}
-
-		return $this->isNewer(schema: $schema, than: $than);
-	}//end outranks()
-
-	/**
-	 * The schemas the reader's other organisations hold, beyond the active one's.
-	 *
-	 * An app's schemas belong to the organisation that imported them, so a
-	 * reader acting in another of their organisations would otherwise see an
-	 * empty list. Only organisations the reader is a member of count (and rows
-	 * held by no organisation); never another organisation's rows.
-	 *
-	 * @return array<int, Schema> The extra schemas.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	private function memberOrganisationSchemas(): array {
-		if ($this->organisations === null) {
-			return [];
-		}
-
-		$members = array_fill_keys($this->organisations->memberOrganisationUuids(), true);
-		if ($members === []) {
-			return [];
-		}
-
-		return $this->schemasOwnedBy(members: $members);
-	}//end memberOrganisationSchemas()
-
-	/**
-	 * Every schema, across tenants, that has no organisation or belongs to one of these.
-	 *
-	 * @param array<string, true> $members The member organisation uuids, as keys.
-	 *
-	 * @return array<int, Schema>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	private function schemasOwnedBy(array $members): array {
-		$extra = [];
-		foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
-			$organisation = trim((string)($schema->getOrganisation() ?? ''));
-			if ($organisation === '' || isset($members[$organisation]) === true) {
-				$extra[] = $schema;
-			}
-		}
-
-		return $extra;
-	}//end schemasOwnedBy()
-
-	/**
-	 * The identity a schema is de-duplicated on: its owning app and its slug (or id).
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return string The key.
-	 */
-	private static function slugKeyOf(Schema $schema): string {
-		return (string)($schema->getApplication() ?? '').'|'.(string)($schema->getSlug() ?? $schema->getId());
-	}//end slugKeyOf()
-
-	/**
-	 * Whether a schema row is a later version of another with its slug.
-	 *
-	 * @param Schema $schema The candidate.
-	 * @param Schema $than   The row kept so far.
-	 *
-	 * @return bool
-	 */
-	private function isNewer(Schema $schema, Schema $than): bool {
-		$order = version_compare((string)($schema->getVersion() ?? '0'), (string)($than->getVersion() ?? '0'));
-		if ($order !== 0) {
-			return $order > 0;
-		}
-
-		return (int)$schema->getId() > (int)$than->getId();
-	}//end isNewer()
-
-	/**
 	 * Enumerate the EFFECTIVE notifications for a user: every notification
 	 * declared by the user's accessible schemas, merged with that user's
 	 * overrides, each tagged with its `source`.
@@ -853,45 +738,19 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		// membership lookup per (schema, notification) pair is the same answer
 		// fetched hundreds of times (ADR-009).
 		$groupIds = $this->groupsOf(userId: $userId);
-		$readable = $this->readableSchemas();
-		if ($readable === null) {
+		$schemas = $this->listable->find();
+		if ($schemas === null) {
 			return [];
 		}
 
 		$reader  = ['userId' => $userId, 'scopes' => $scopes, 'groupIds' => $groupIds];
 		$entries = [];
-		foreach ($this->onePerSlug(schemas: $readable['schemas'], activeIds: $readable['activeIds']) as $schema) {
+		foreach ($schemas as $schema) {
 			$entries = array_merge($entries, $this->entriesFor(schema: $schema, reader: $reader));
 		}
 
 		return $entries;
 	}//end getEffectiveForUser()
-
-	/**
-	 * The schemas a reader's notifications come from, or null when they cannot be read.
-	 *
-	 * The active organisation's schemas (multitenancy on), plus those of the
-	 * reader's other organisations: an app's schemas belong to the
-	 * organisation that imported them, and a member acting in another of
-	 * their organisations still gets those notifications. Never another
-	 * organisation's rows; a copy the active organisation reads wins.
-	 *
-	 * @return array{schemas: array<int, Schema>, activeIds: array<int, true>}|null The schemas, and the ids of the active organisation's.
-	 */
-	private function readableSchemas(): ?array {
-		try {
-			$schemas   = $this->schemaMapper->findAll();
-			$activeIds = [];
-			foreach ($schemas as $schema) {
-				$activeIds[(int)$schema->getId()] = true;
-			}
-
-			return ['schemas' => array_merge($schemas, $this->memberOrganisationSchemas()), 'activeIds' => $activeIds];
-		} catch (\Throwable $e) {
-			$this->logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end readableSchemas()
 
 	/**
 	 * The effective preference of every notification one schema declares.
