@@ -721,3 +721,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T00:37:29Z cb-6 run-end 33m reason:other: review queue emptied, one story built to a PR, run closed early (context) stories:ConductionNL/portaliq#5783
 2026-12-29T01:01:15Z cb-7 end reviews: APPROVE openregister#21174 dossiq#10905 keepiq#2872 openregister#21068 stackiq#3523; CHANGES versioniq#1415 versioniq#1417 versioniq#1422 (duplicate stacked slices) openregister#21186 (rights on two kinds, tests); partial review comment openregister#20957; evidence added to hydra#983
 - 2026-12-29T01:01:15Z cb-7 run-end 39m reason:other: review queue empty or every entry claimed by another worker stories:none
+2026-12-29T01:20:06Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
