@@ -1238,3 +1238,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:07:14Z rn-3 run-end 27m reason:other: queue empty, one coverage slice built; no further budget/time stories:ConductionNL/versioniq#1207,ConductionNL/.github#1327
 2026-12-29T02:10:11Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T02:10:06Z rn-3 run-end 30m reason:other: review queue empty, three versioniq coverage slices (PRs 1431, 1432 and weekdays) built, nothing buildable left in reach stories:ConductionNL/versioniq#1207
+- 2026-12-29T02:12:21Z rn-2 end ConductionNL/stackiq#3027 seven test slices (PRs #3525 to #3531) into feature/test-coverage; approved openregister#21234 and portaliq#5787
+- 2026-12-29T02:12:21Z rn-2 run-end 38m reason:other: ladder worked through (priority PRs and own PRs need workflow or sibling-owned fixes; reviews claimed by siblings), then coverage slices until the time was used stories:ConductionNL/stackiq#3027
