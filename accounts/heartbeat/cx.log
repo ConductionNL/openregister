@@ -2143,3 +2143,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-29T09:10:32Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T09:10:32Z cx-7 budget-stop n/a/99
 - 2026-12-29T09:10:32Z cx-7 run-end 2m reason:other: budget-stop week 99% (>=98%) stories:
+- 2026-12-29T09:27:47Z cx-3 end ConductionNL/openregister#16965 three interfacing slices up for review: #21441 OasService, #21445 TransitionDispatch, #21457 InverseWriteBack
+- 2026-12-29T09:27:47Z cx-3 run-end 48m reason:other: 45-minute budget used stories:ConductionNL/openregister#16965
