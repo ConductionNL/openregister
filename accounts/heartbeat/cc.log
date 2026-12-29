@@ -1424,6 +1424,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T17:12:13Z cc-3 end ConductionNL/openregister#19377 slices Formats, Calendar, Reference as PRs 21703, 21705, 21706; keepiq#2867 accepted
 - 2026-12-29T17:12:13Z cc-3 run-end 15m reason:other: the review post for openregister#16632 was refused by auto mode, one ladder pass done; stopped here stories:ConductionNL/openregister#19377
 2026-12-29T17:16:17Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:49:51Z cc-6 end ConductionNL/openregister#21710,openregister#21711,learniq#4169 approved three reviews; coverage slice found no logic class without a test, slice locks released
+- 2026-12-29T17:49:51Z cc-6 run-end 40m reason:other: review queue claims lost to sibling workers; stories left are held by cc-7 or too large for the time left stories:openregister#21710,openregister#21711,learniq#4169
 2026-12-29T17:29:40Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:45:50Z cc-8 end ConductionNL/openregister#16628 reviewed in full, test regression from main fixed (032cf5ce), FIXED posted
 - 2026-12-29T17:45:50Z cc-8 run-end 46m reason:other: time used after review stories:ConductionNL/openregister#16628
