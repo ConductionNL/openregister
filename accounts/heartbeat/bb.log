@@ -2087,6 +2087,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:55:06Z bb-9 end ConductionNL/thematiq#3758 app id moved to Kernel AppIdentity (PR thematiq#4129, AppInfo dependents 101 to 2); openregister#17011 recorded as fully covered by open PRs and unassigned; reviewed launchpad#5176 (APPROVE)
 - 2026-12-29T18:55:06Z bb-9 run-end 44m reason:other: run time used (account REST limit hit 18:46-18:52) stories:ConductionNL/thematiq#3758,ConductionNL/openregister#17011,ConductionNL/launchpad#5176
+- 2026-12-29T18:57:13Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:33:10Z bb-3 end ConductionNL/openregister#19713,#18736,#17942,#18742,#20028,#19667,#21773,ConductionNL/humaniq#2095 reviews: 3 approved, 2 fixed and handed back (conflicts), 2 superseded (CHANGES), 1 conflict fixed and pushed; the FIXED post on #19713 was refused by the safety check and unclaimed
+- 2026-12-29T19:33:10Z bb-3 run-end 43m reason:tool-limit (GitHub REST core rate limit 0/15000 for the account until 19:52Z) stories:none (reviews only: openregister#21773,#19667,#18736,#17942,#18742,#20028,humaniq#2095)
 2026-12-29T19:03:03Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:08:05Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:11:54Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2100,3 +2104,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:25:13Z bb-12 end ConductionNL/keepiq#2458 four unit-test slices opened as keepiq#3001-#3004 into feature/test-coverage; review queue had only conflicts claimed by siblings; versioniq#1207 free slices all held by open PRs
 - 2026-12-29T19:25:13Z bb-12 run-end 49m reason:other: first 17m on an exhausted account API limit, then review queue and versioniq slices all held by siblings stories:ConductionNL/keepiq#2458
 2026-12-29T19:25:57Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:33:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
