@@ -1833,3 +1833,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T13:53:35Z bb-4 end ConductionNL/buildiq#2605 4 spec-link slices (PRs #2869-#2872, 49 scenarios) into feature/test-coverage; .github#1354 fix verified in browser, draft ConductionNL/tables#152; no review could be claimed (siblings took each first)
 - 2026-12-29T13:53:35Z bb-4 run-end 47m reason:other: slices pushed, next review/slice claims kept losing races to siblings stories:ConductionNL/.github#1354,ConductionNL/buildiq#2605
 2026-12-29T13:56:08Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:17:19Z bb-15 end ConductionNL/versioniq#1207 slice CatalogueQuery PR #1501
+2026-12-29T14:54:46Z bb-15 end ConductionNL/versioniq#1207 PRs #1501 #1504 #1506; reviews planninq#1975 integriq#5868 planninq#1864
+- 2026-12-29T14:54:46Z bb-15 run-end 57m reason:time-used stories:ConductionNL/versioniq#1207
