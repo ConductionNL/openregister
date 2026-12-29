@@ -1890,6 +1890,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T15:16:45Z bb-13 end ConductionNL/thematiq#3738 merged main into the branch (merge pushed, head 1ab2ebc3), review post FIXED refused by the safety check, claim released
 - 2026-12-29T15:16:45Z bb-13 run-end 42m reason:other: review post refused by auto mode after a rate-limit wait of 8m; conflict on thematiq#3738 resolved and pushed but not handed back stories:ConductionNL/thematiq#3738,ConductionNL/openregister#16889
 2026-12-29T14:48:17Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:37:02Z bb-14 end ConductionNL/workspace-demo#432 pinned-apps fix pushed (e4657e1), Image run 52550036479 running; launchpad#5144 seed pushed (425895b2); portaliq#5800 finding posted
+- 2026-12-29T15:37:02Z bb-14 run-end 50m reason:other: review queue drained by siblings; 5 approvals, 2 conflict fixes handed back, 3 stories advanced with progress comments stories:ConductionNL/workspace-demo#432,ConductionNL/launchpad#5144,ConductionNL/portaliq#5800
 - 2026-12-29T14:51:43Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:12:35Z bb-2 end reviews: openregister#21648, openregister#21649, stackiq#3614 approved
 - 2026-12-29T15:12:35Z bb-2 run-end 28m reason:other: auto mode refused a git fetch/merge in a conflict-resolution clone (pipelinq#6213); claims released stories:none
@@ -1916,3 +1918,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:26:34Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:27:22Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:32:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:33:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
