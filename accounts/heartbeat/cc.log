@@ -1329,6 +1329,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T12:56:51Z cc-7 run-end 33m reason:other: own story continued, claim kept for #3429/#3430/#3470 stories:ConductionNL/.github#1175
 2026-12-29T13:09:13Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:40:20Z cc-5 end ConductionNL/workspace-demo#435 diagnosed Collabora 403 (discovery parse), pushed refresh+diagnostic, image run queued
+- 2026-12-29T13:40:20Z cc-5 run-end 41m reason:other: most review PRs were already claimed by siblings, #1354 held by another account, #5795 waits on #5807; worked #435 and waited on a 29 min CI run stories:ConductionNL/workspace-demo#435
 2026-12-29T13:16:43Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:35:52Z cc-3 run-end 45m reason:other: used the time on reviews (approved pipelinq#6478, shillinq#5002, stackiq#3600, hermiq#3000, keepiq#2961; thematiq#4100 given back unposted) and a workspace-demo#435 diagnostic push; many review claims lost to siblings stories:ConductionNL/workspace-demo#435
 2026-12-29T13:23:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
