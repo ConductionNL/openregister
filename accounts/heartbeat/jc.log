@@ -1275,6 +1275,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T21:05:21Z jc-2 run-end 40m reason:other: review queue ran dry for unclaimed PRs, siblings held the rest stories:ConductionNL/thematiq#3742
 2026-12-29T21:07:45Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:15:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:55:46Z jc-8 end ConductionNL/nextcloud-vue#3778 chat page over app endpoints: threads, messages, streaming with tool steps, read-only, feedback, thread search on feature/3778/chat-page-endpoint (e924d7d1), full suite green; claim kept
+2026-12-29T21:55:46Z jc-8 end ConductionNL/openregister#21763 library half up as nextcloud-vue#3809; openregister half waits on it; claim kept
+- 2026-12-29T21:55:46Z jc-8 run-end 41m reason:other: 45-minute budget reached with work pushed stories:ConductionNL/nextcloud-vue#3778,ConductionNL/openregister#21763,ConductionNL/hydra#954
 2026-12-29T21:25:30Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:46:27Z jc-1 end ConductionNL/keepiq#2459 five refactoring slices as PRs #3018 #3019 #3020 #3021 and the lease settings PR; launchpad#4884 conflict resolved (FIXED); launchpad#5210 opened
 - 2026-12-29T21:46:27Z jc-1 run-end 25m reason:other: shell and review-queue calls kept timing out or being refused, no further slice started stories:ConductionNL/keepiq#2459,ConductionNL/launchpad#4810
@@ -1282,8 +1285,22 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T21:33:49Z jc-5 run-end 45m reason:other: queue drained to PRs held by siblings; keepiq#2977 next page waits on nextcloud-vue#3808 stories:ConductionNL/keepiq#2977
 - 2026-12-29T21:32:10Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:38:53Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:21:07Z jc-3 end ConductionNL/learniq#3614 slice Listener/LearnerGroupLabelCascade test, PR learniq#4238; reviewed 11 PRs (opencatalogi#4156 #4159 #4158, launchpad#5211 #5213, learniq#4227 #4237, keepiq#3024, humaniq#2108 #2107, hermiq#3026), all approved
+- 2026-12-29T22:21:07Z jc-3 run-end 43m reason:other: review queue emptied by sibling workers (many claims lost); promotion PR reds already covered by competing open PRs stories:ConductionNL/learniq#3614
+- 2026-12-29T22:14:03Z jc-2 end ConductionNL/nextcloud-vue#3765 PR #3812 up (readerGroups tests, schema 2.258.0); approved 8 PRs (shillinq#5043, opencatalogi#4160 #4161, launchpad#5212, learniq#4228 #4233, thematiq#4153, openregister#21837); openregister#20950 set in-review
+- 2026-12-29T22:14:03Z jc-2 run-end 43m reason:other: review queue held by siblings after the story PR and 8 reviews; no time for another slice stories:ConductionNL/nextcloud-vue#3765
 - 2026-12-29T21:50:14Z jc-1 end ConductionNL/keepiq#2459 slice PR #3023 (TeamFolderConfirmationService) added; DecryptService slice released unchanged (crypto, not touched blind)
 - 2026-12-29T21:50:14Z jc-1 run-end 28m reason:other: calls started timing out (review-queue list, slice claim), crypto slice left alone stories:ConductionNL/keepiq#2459,ConductionNL/launchpad#4810
 - 2026-12-29T21:46:50Z jc-4 start
 2026-12-29T21:46:51Z jc-7 end ConductionNL/openregister#21506 PR #21809 renames SchemaConfigurationEntry::is() to matches() (last stream-only phpmd pair besides #21691); openregister#21768 moved to in-review (PR #21771); fixed openregister#21810 (manifest spec + ADDED delta), fixed shillinq#4889 promotion conflict; approved openregister#21819, opencatalogi#4157
 - 2026-12-29T21:46:51Z jc-7 run-end 44m reason:other: review queue worked until every remaining claim was held by siblings, time used stories:ConductionNL/openregister#21506,ConductionNL/openregister#21768,ConductionNL/openregister#21810,ConductionNL/shillinq#4889,ConductionNL/openregister#21819,ConductionNL/opencatalogi#4157
+- 2026-12-29T22:23:07Z jc-4 end ConductionNL/openregister#16959 8 refactoring slices (PRs 21840,21842,21843,21845,21846,21849,21851,21852,21857); reviewed openregister#21831 (approved); #19553 fixed 5 coverage tags (pushed 39573fb3) but the review post was refused, so unclaimed
+- 2026-12-29T22:23:07Z jc-4 run-end 37m reason:other: unit-size slices done, next slice not started stories:ConductionNL/openregister#16959
+- 2026-12-29T21:57:23Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:11:02Z jc-5 end ConductionNL/opencatalogi#4102 CHANGES (duplicate test slice); ConductionNL/openregister#21767 promotion APPROVE
+- 2026-12-29T22:11:02Z jc-5 run-end 22m reason:other: review queue held by siblings, all coverage slices of openregister#21587 locked, versioniq/planninq have no untested classes; ended early stories:ConductionNL/opencatalogi#4102,ConductionNL/openregister#21767
+2026-12-29T22:00:12Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:08:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:14:24Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
