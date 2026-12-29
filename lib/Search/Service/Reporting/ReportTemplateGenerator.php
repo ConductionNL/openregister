@@ -240,11 +240,8 @@ class ReportTemplateGenerator {
 	 * @throws InvalidArgumentException When the section is malformed.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
-		$type = '';
-		if (is_array($section) === true) {
-			$type = (string)($section['type'] ?? 'grouped');
-		}
-
+		$type    = self::typeOf(section: $section);
+		$section = (array) $section;
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Section %s MUST have a type of: %s', (string)$index, implode(', ', self::SECTION_TYPES))
@@ -252,13 +249,28 @@ class ReportTemplateGenerator {
 		}
 
 		if ($type === 'grouped') {
-			$this->assertGroupedSection(section: (array) $section, index: $index);
+			$this->assertGroupedSection(section: $section, index: $index);
 		}
 
 		// Parsed before anything is read, so a typo is a 400 rather than half a report.
 		$this->sectionQuery->assertConfig(section: $section);
-		(new ReportDistribution())->assertHistogram(section: (array) $section);
+		(new ReportDistribution())->assertHistogram(section: $section);
 	}//end assertSection()
+
+	/**
+	 * A section's type: `grouped` when it names none, empty when the section is not a map.
+	 *
+	 * @param mixed $section The section.
+	 *
+	 * @return string
+	 */
+	private static function typeOf(mixed $section): string {
+		if (is_array($section) === false) {
+			return '';
+		}
+
+		return (string)($section['type'] ?? 'grouped');
+	}//end typeOf()
 
 	/**
 	 * Refuse a grouped section without `groupBy` or with a malformed metric list.
