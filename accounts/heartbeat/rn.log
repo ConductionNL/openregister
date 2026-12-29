@@ -1471,3 +1471,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T11:23:05Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T11:33:35Z rn-4 end ConductionNL/integriq#5608 six phpmd LongVariable slices (PRs #5836 #5837 #5838 #5839 #5841), thematiq#3757 slice (PR #4087), review dossiq#10947 approved
 - 2026-12-29T11:33:35Z rn-4 run-end 43m reason:other: no further slice fit in the time left; dossiq#10919 waits on nextcloud-vue#3761, hydra#982 red is the hydra billing block (hydra#985) stories:ConductionNL/integriq#5608,ConductionNL/thematiq#3757
+2026-12-29T11:34:22Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
