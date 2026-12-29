@@ -43,11 +43,14 @@ class ReportSectionQuery {
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT, SUMEXPR and status history sections; without it they are refused.
 	 * @param ReportCurrentValueFilter|null $current  Counts only rows that meet a related object's current value; without it `currentValue` is refused.
+	 * @param ReportInstanceObjects|null    $instance Counts a `scope: instance` section across every register and schema;
+	 *                                                without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportObjectMetrics $objects = null,
 		private readonly ?ReportCurrentValueFilter $current = null,
+		private readonly ?ReportInstanceObjects $instance = null,
 	) {
 	}//end __construct()
 
@@ -67,6 +70,10 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
+		if ($source->instance === true) {
+			$this->instanceObjects()->assertCountable(source: $source, section: $section);
+		}
+
 		if ($source->statusField !== null) {
 			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
 		}
@@ -83,6 +90,21 @@ class ReportSectionQuery {
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
+
+	/**
+	 * The instance-wide runner; refused when it is not wired.
+	 *
+	 * @return ReportInstanceObjects
+	 *
+	 * @throws InvalidArgumentException When no instance-wide runner is wired.
+	 */
+	private function instanceObjects(): ReportInstanceObjects {
+		if ($this->instance === null) {
+			throw new InvalidArgumentException('A report section with `scope: instance` is not available here');
+		}
+
+		return $this->instance;
+	}//end instanceObjects()
 
 	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
@@ -419,6 +441,10 @@ class ReportSectionQuery {
 	 * @return array<string, mixed> The runner's envelope.
 	 */
 	private function run(ReportSectionSource $source, AggregationQuery $query): array {
+		if ($source->instance === true) {
+			return $this->instanceObjects()->run(query: $query);
+		}
+
 		return $this->services->runner->runAdhocByRef(registerRef: $source->register, schemaRef: $source->schema, query: $query);
 	}//end run()
 
