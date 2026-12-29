@@ -74,33 +74,12 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool descriptors, in a JSON file beside this provider; the action and paging
+	 * properties there match CrudToolSchema.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'schemas',
-			'description' => 'Manage schemas (data definitions that describe the structure of objects)',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					...CrudToolSchema::ACTION,
-					'id' => [
-						'type' => 'integer',
-						'description' => 'Schema ID (required for get, update, delete)',
-					],
-					'data' => [
-						'type' => 'object',
-						'description' => 'Schema fields (for create and update)',
-					],
-					...CrudToolSchema::PAGING,
-				],
-				'required' => ['action'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/schemas-mcp-tools.json';
 
 	/**
 	 * Invoke the schemas tool.
@@ -203,18 +182,30 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 		$stored = $this->manageableSchema(id: $arguments['id']);
 		$this->refuseOrphanCleanupChange(schema: $stored, document: $arguments['data']);
 		$before = $stored->getAuthorization();
-		$data = $this->checkedBody(data: $this->withoutInternalKeys(data: $arguments['data']), old: $before);
-		unset($data['id'], $data['organisation'], $data['owner'], $data['created']);
-		$schema = $this->schemaMapper->updateFromArray(
-			id: $arguments['id'],
-			object: $data
-		);
+		$data   = $this->writableData(document: $arguments['data'], before: $before);
+		$schema = $this->schemaMapper->updateFromArray(id: $arguments['id'], object: $data);
 		if (array_key_exists('authorization', $data) === true) {
 			$this->auditAuthorizationChange(schema: $schema, before: $before);
 		}
 
 		return $schema->jsonSerialize();
 	}//end updateSchema()
+
+	/**
+	 * The fields of an update document that may be written: internal keys and the identity, organisation,
+	 * owner and creation fields left out, the authorization checked against the one before.
+	 *
+	 * @param array<string, mixed> $document The update document.
+	 * @param array|null           $before   The schema's authorization before the update.
+	 *
+	 * @return array<string, mixed> The fields to write.
+	 */
+	private function writableData(array $document, ?array $before): array {
+		$data = $this->checkedBody(data: $this->withoutInternalKeys(data: $document), old: $before);
+		unset($data['id'], $data['organisation'], $data['owner'], $data['created']);
+
+		return $data;
+	}//end writableData()
 
 	/**
 	 * Log a change to a schema's authorization; a failing audit never breaks the update.
@@ -226,14 +217,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function auditAuthorizationChange(Schema $schema, ?array $before): void {
 		try {
-			$this->audit->recordSchemaChange(
-				change: new AuthorizationChange(
-					entityId: (int)$schema->getId(),
-					entityTitle: $schema->getTitle() ?? '',
-					before: $before,
-					after: $schema->getAuthorization()
-				)
-			);
+			$this->audit->recordSchemaChange(change: self::authorizationChange(schema: $schema, before: $before));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemasToolProvider] Schema authorization change not written to the audit trail',
@@ -241,6 +225,23 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 			);
 		}
 	}//end auditAuthorizationChange()
+
+	/**
+	 * The audit record of a schema's authorization change.
+	 *
+	 * @param Schema     $schema The updated schema.
+	 * @param array|null $before The authorization before the update.
+	 *
+	 * @return AuthorizationChange The change, from before to the schema's authorization now.
+	 */
+	private static function authorizationChange(Schema $schema, ?array $before): AuthorizationChange {
+		return new AuthorizationChange(
+			entityId: (int)$schema->getId(),
+			entityTitle: $schema->getTitle() ?? '',
+			before: $before,
+			after: $schema->getAuthorization()
+		);
+	}//end authorizationChange()
 
 	/**
 	 * The fields without internal parameters, those starting with '_', as the REST routes drop them.

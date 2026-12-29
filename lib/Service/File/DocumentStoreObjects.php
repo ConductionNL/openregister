@@ -94,8 +94,7 @@ class DocumentStoreObjects {
 				if ($this->rewriteOne(
 					object: $object,
 					context: [$register, $schema, $properties],
-					moved: $moved,
-					withoutVersions: $withoutVersions
+					relocation: ['moved' => $moved, 'withoutVersions' => $withoutVersions]
 				) === true) {
 					$changed++;
 				}
@@ -130,15 +129,15 @@ class DocumentStoreObjects {
 	/**
 	 * Rewrite one object, store it and record it, when it holds a moved id.
 	 *
-	 * @param ObjectEntity                              $object          The object.
-	 * @param array{0: Register, 1: Schema, 2: list<string>} $context    Its register, schema and file properties.
-	 * @param array<int, int>                           $moved           Old node id => new node id.
-	 * @param array<int, int>                           $withoutVersions Files copied without their earlier versions.
+	 * @param ObjectEntity                                                    $object     The object.
+	 * @param array{0: Register, 1: Schema, 2: list<string>}                  $context    Its register, schema and file properties.
+	 * @param array{moved: array<int, int>, withoutVersions: array<int, int>} $relocation The moved ids (old => new) and files copied without versions.
 	 *
 	 * @return bool Whether the object changed.
 	 */
-	private function rewriteOne(ObjectEntity $object, array $context, array $moved, array $withoutVersions): bool {
+	private function rewriteOne(ObjectEntity $object, array $context, array $relocation): bool {
 		[$register, $schema, $properties] = $context;
+		['moved' => $moved, 'withoutVersions' => $withoutVersions] = $relocation;
 		$old = clone $object;
 
 		$changed = self::moveFolder(object: $object, moved: $moved);

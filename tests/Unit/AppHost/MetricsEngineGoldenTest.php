@@ -35,7 +35,6 @@ use OCA\OpenRegister\AppHost\Observability\MetricSources;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityProbes;
-use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
@@ -209,7 +208,6 @@ class MetricsEngineGoldenTest extends TestCase {
 				$this->source(AppConfigMetricSource::class, 'appConfig', false),
 				$this->source(ProviderMetricSource::class, 'provider', false)
 			),
-			new PrometheusRenderer(),
 			new MetricsRuntime($manifestLoader, $this->cacheFactory($available, $cached), $config),
 			$logger
 		);

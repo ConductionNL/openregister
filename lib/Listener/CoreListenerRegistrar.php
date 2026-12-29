@@ -20,7 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use InvalidArgumentException;
@@ -42,6 +43,14 @@ use InvalidArgumentException;
  */
 final class CoreListenerRegistrar {
 
+	/**
+	 * The interfaces callers outside the component type against, bound to their Core class.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const BINDINGS = [
+		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
+	];
 
 	/**
 	 * Register the lines of one slot, in their order.
@@ -62,6 +71,20 @@ final class CoreListenerRegistrar {
 			$context->registerEventListener($event, $listener);
 		}
 	}//end slot()
+
+	/**
+	 * Named uniqueness constraints: bind the listener's interface, then register the slot's lines.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function uniqueConstraints(IRegistrationContext $context): void {
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+		self::slot(context: $context, slot: 'uniqueConstraints');
+	}//end uniqueConstraints()
 
 	/**
 	 * The facet cache follows a draft event the caller names.
@@ -107,7 +130,7 @@ final class CoreListenerRegistrar {
 	 */
 	public static function teamResources(IRegistrationContext $context): void {
 		$context->registerTeamResourceProvider(ObjectTeamResourceProvider::class);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
 	}//end teamResources()
 
 	/**

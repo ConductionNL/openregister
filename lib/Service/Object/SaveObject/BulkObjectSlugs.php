@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * fast path) persistChunk() writes every row into the caller's register and
  * schema, whatever a row's advisory `@self.register` says, so the decision
  * is made against that table too. Only the mixed path groups per row,
- * falling back to the caller's register as ultraFastBulkSave() does. A
+ * falling back to the caller's register as ultraFastBulkSaveGroup() does. A
  * managed group whose register cannot be resolved gets no slug rather than
  * an unchecked client value.
  *

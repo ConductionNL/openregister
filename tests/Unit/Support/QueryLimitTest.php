@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -151,4 +151,15 @@ class QueryLimitTest extends TestCase {
 			);
 		}
 	}//end testIsUnlimitedAgreesWithNormalise()
+
+	/**
+	 * A string is read after trimming and lower-casing, both for a word and for a number.
+	 *
+	 * @return void
+	 */
+	public function testStringsAreTrimmedAndCaseFolded(): void {
+		$this->assertNull(actual: QueryLimit::normalise(limit: ' ALL '));
+		$this->assertNull(actual: QueryLimit::normalise(limit: 'Unlimited'));
+		$this->assertSame(expected: 25, actual: QueryLimit::normalise(limit: ' 25 '));
+	}//end testStringsAreTrimmedAndCaseFolded()
 }//end class

@@ -53,6 +53,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260805100000 extends SimpleMigrationStep {
 	/**
+	 * The nullable string columns added where missing, in order: column => length.
+	 */
+	private const STRING_COLUMNS = [
+		'status' => 32,
+		'status_message' => 1024,
+		'last_run_uuid' => 64,
+		'last_run_status' => 32,
+		'last_run_message' => 1024,
+	];
+
+	/**
 	 * Add the six nullable columns.
 	 *
 	 * @param IOutput $output Migration output.
@@ -76,56 +87,52 @@ class Version1Date20260805100000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable('openregister_flows');
-		$changed = false;
-
-		// Short strings, not enums: the vocabulary is `ok`/`error` today, and a
-		// database-level enum would need a migration to add a third value.
-		$strings = [
-			'status' => 32,
-			'status_message' => 1024,
-			'last_run_uuid' => 64,
-			'last_run_status' => 32,
-			'last_run_message' => 1024,
-		];
-
-		foreach ($strings as $column => $length) {
-			if ($table->hasColumn($column) === true) {
-				continue;
-			}
-
-			$table->addColumn(
-				$column,
-				Types::STRING,
-				[
-					'notnull' => false,
-					'default' => null,
-					'length' => $length,
-				]
-			);
-			$changed = true;
-		}//end foreach
-
-		if ($table->hasColumn('last_run_at') === false) {
-			$table->addColumn(
-				'last_run_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-			$changed = true;
-		}
-
-		if ($changed === true) {
+		$addedStrings = $this->addStringColumns(schema: $schema);
+		$addedLastRun = $this->addLastRunAt(schema: $schema);
+		if ($addedStrings === true || $addedLastRun === true) {
 			$output->info('Added flow status and last-run columns to openregister_flows.');
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the status and last-run string columns the flows table does not have yet.
+	 *
+	 * Short strings, not enums: the vocabulary is `ok`/`error` today, and a
+	 * database-level enum would need a migration to add a third value.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool Whether a column was added.
+	 */
+	private function addStringColumns(ISchemaWrapper $schema): bool {
+		$table   = $schema->getTable('openregister_flows');
+		$changed = false;
+		foreach (self::STRING_COLUMNS as $column => $length) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, Types::STRING, ['notnull' => false, 'default' => null, 'length' => $length]);
+				$changed = true;
+			}
+		}
+
+		return $changed;
+	}//end addStringColumns()
+
+	/**
+	 * Add the last-run time column unless the flows table has it.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool Whether it was added.
+	 */
+	private function addLastRunAt(ISchemaWrapper $schema): bool {
+		$table = $schema->getTable('openregister_flows');
+		if ($table->hasColumn('last_run_at') === true) {
+			return false;
+		}
+
+		$table->addColumn('last_run_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
+		return true;
+	}//end addLastRunAt()
 }//end class

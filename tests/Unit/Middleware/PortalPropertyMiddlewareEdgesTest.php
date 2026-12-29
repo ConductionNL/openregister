@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\PortalPropertyRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Middleware\PortalPropertyMiddleware;
+use OCA\OpenRegister\Middleware\Support\PortalRouteValues;
 use OCA\OpenRegister\Service\Schemas\PortalPropertyPolicy;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,7 +62,11 @@ class PortalPropertyMiddlewareEdgesTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
 
-		return new PortalPropertyMiddleware(request: $request, schemas: $schemas, container: $container, policy: new PortalPropertyPolicy());
+		return new PortalPropertyMiddleware(
+			request: $request,
+			route: new PortalRouteValues(request: $request, schemas: $schemas, container: $container),
+			policy: new PortalPropertyPolicy()
+		);
 	}
 
 	public function testAnAnswerThatIsNotAnArrayOrAListWithoutResultsIsPassedOn(): void {

@@ -114,30 +114,30 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 			return;
 		}
 
-		$this->markBellProcessed(bell: $this->bell, uid: $uid, objectUuid: $objectUuid);
+		$this->markBellProcessed(uid: $uid, objectUuid: $objectUuid);
 
 	}//end dismissInApp()
 
 	/**
 	 * Marks the reader's in-app notification about an object processed, best-effort.
 	 *
-	 * @param INotificationManager $bell       The Nextcloud notification manager.
-	 * @param string               $uid        The reader.
-	 * @param string               $objectUuid The object that was opened.
+	 * @param string $uid        The reader.
+	 * @param string $objectUuid The object that was opened.
 	 *
 	 * @return void
 	 */
-	private function markBellProcessed(INotificationManager $bell, string $uid, string $objectUuid): void {
+	private function markBellProcessed(string $uid, string $objectUuid): void {
+		$bell = $this->bell;
+		if ($bell === null) {
+			return;
+		}
+
 		try {
 			$notification = $bell->createNotification();
-			$notification->setApp('openregister')
-				->setUser($uid)
-				->setObject('object', $objectUuid);
+			$notification->setApp('openregister')->setUser($uid)->setObject('object', $objectUuid);
 			$bell->markProcessed($notification);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[NotificationClearingService] dismissing the in-app notice failed for %s: %s', $objectUuid, $e->getMessage())
-			);
+			$this->logFailure(what: 'dismissing the in-app notice failed for '.$objectUuid, error: $e);
 		}
 	}//end markBellProcessed()
 
@@ -277,19 +277,25 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 		}
 
 		try {
-			return $this->mapper->markReadForSubject(
-				recipient: $uid,
-				objectUuid: $subject->objectUuid,
-				subjectId: $subject->subjectId
-			);
+			return $this->mapper->markReadForSubject(recipient: $uid, objectUuid: $subject->objectUuid, subjectId: $subject->subjectId);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[NotificationClearingService] clearing failed for %s: %s', $subject->objectUuid, $e->getMessage())
-			);
+			$this->logFailure(what: 'clearing failed for '.$subject->objectUuid, error: $e);
 			return 0;
 		}
 
 	}//end clear()
+
+	/**
+	 * Log a best-effort step that failed, at warning level, with the error's message.
+	 *
+	 * @param string     $what  What failed, and for which object.
+	 * @param \Throwable $error The error.
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $what, \Throwable $error): void {
+		$this->logger->warning(sprintf('[NotificationClearingService] %s: %s', $what, $error->getMessage()));
+	}//end logFailure()
 
 	/**
 	 * The reader: the given uid, or the caller's.

@@ -414,39 +414,6 @@
             "#1 executeStatement()"
         ]
     },
-    "EmailLink findByObjectUuid rows": {
-        "result": [
-            [
-                "OCA\\OpenRegister\\Db\\EmailLink",
-                4
-            ],
-            [
-                "OCA\\OpenRegister\\Db\\EmailLink",
-                9
-            ]
-        ],
-        "queries": [
-            "#1 select(*)",
-            "#1 from(openregister_email_links, NULL)",
-            "#1 param :p1 = obj-uuid-1, 2",
-            "#1 expr.eq(object_uuid, :p1, NULL)",
-            "#1 where(eq(object_uuid, :p1, NULL))",
-            "#1 orderBy(mail_date, DESC)",
-            "#1 executeQuery()"
-        ]
-    },
-    "EmailLink findByObjectUuid empty": {
-        "result": [],
-        "queries": [
-            "#1 select(*)",
-            "#1 from(openregister_email_links, NULL)",
-            "#1 param :p1 = obj-uuid-1, 2",
-            "#1 expr.eq(object_uuid, :p1, NULL)",
-            "#1 where(eq(object_uuid, :p1, NULL))",
-            "#1 orderBy(mail_date, DESC)",
-            "#1 executeQuery()"
-        ]
-    },
     "EmailLink deleteByObjectUuid rows": {
         "result": 1,
         "queries": [

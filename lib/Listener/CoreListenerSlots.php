@@ -105,6 +105,7 @@ final class CoreListenerSlots {
 		// A move takes the row away without a delete: a code-list value others hold is refused there as well.
 		'conceptLeavingGuard' => [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]],
 		// Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach.
+		// The listener's interface is bound in CoreListenerRegistrar::uniqueConstraints(), so only Core names the listener class.
 		'uniqueConstraints' => [
 			[ObjectCreatingEvent::class, UniqueConstraintListener::class],
 			[ObjectUpdatingEvent::class, UniqueConstraintListener::class],

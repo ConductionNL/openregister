@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\BackfillSystemOwnerCommand;
+use OCA\OpenRegister\Command\EncryptedColumns;
 use OCA\OpenRegister\Command\EncryptFieldCommand;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -233,7 +234,7 @@ class MagicTableCommandsGoldenTest extends TestCase {
 	}//end backfill()
 
 	private function encrypt(): Command {
-		return new EncryptFieldCommand($this->selection(), $this->encryption(), $this->db());
+		return new EncryptFieldCommand($this->selection(), new EncryptedColumns($this->encryption(), $this->db()));
 	}//end encrypt()
 
 	private function execute(Command $command, array $input): array {

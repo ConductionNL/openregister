@@ -100,34 +100,67 @@ final class DestroyedTombstones {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function listing(DestructionQuery $query, int $deletedTotal, int $limit, int $offset): array {
-		$offset = max(0, $offset);
-		$start  = max($offset, $deletedTotal) - $deletedTotal;
-
+		$offset  = max(0, $offset);
+		$binRows = max($offset, $deletedTotal) - $offset;
+		$take    = self::takeOf(limit: $limit, binRows: $binRows);
 		$results = [];
-		$take    = null;
-		if ($limit > 0) {
-			$take = ($offset + $limit) - max($offset, $deletedTotal);
-		}
-
 		if ($take === null || $take > 0) {
-			$records = $this->authorizer->readableDestructionRecords(
-				records: $this->auditTrailMapper->findDestructions(query: $query->page(limit: $take, offset: $start))
-			);
-			// The authorizer answers in the Core audit-record port; the destruction
-			// rows it was handed are audit trail entities (their column accessors are
-			// the port's tags), and only those carry a tombstone.
-			$entries = array_filter($records, static fn (AuditRecordInterface $record): bool => $record instanceof Entity);
-			$results = array_map(static fn (AuditRecordInterface $record): array => self::tombstone(record: $record), $entries);
+			$results = $this->pageTombstones(page: $query->page(limit: $take, offset: max($offset, $deletedTotal) - $deletedTotal));
 		}
-
-		$oldest = $this->auditTrailMapper->oldestDestruction();
 
 		return [
 			'results' => array_values($results),
 			'total' => $this->auditTrailMapper->countDestructions(query: $query),
-			'destroyedCoverageFrom' => $oldest?->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM),
+			'destroyedCoverageFrom' => self::utcAtom(moment: $this->auditTrailMapper->oldestDestruction()),
 		];
 	}//end listing()
+
+	/**
+	 * How many tombstones the page has room for after its bin rows; null for no maximum.
+	 *
+	 * @param int $limit   The page size; no maximum when zero or less.
+	 * @param int $binRows How many bin rows the page shows before its tombstones.
+	 *
+	 * @return int|null
+	 */
+	private static function takeOf(int $limit, int $binRows): ?int {
+		if ($limit <= 0) {
+			return null;
+		}
+
+		return $limit - $binRows;
+	}//end takeOf()
+
+	/**
+	 * The tombstones of one page of destruction entries the caller may read.
+	 *
+	 * @param DestructionQuery $page The destruction entries of the page.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function pageTombstones(DestructionQuery $page): array {
+		$records = $this->authorizer->readableDestructionRecords(records: $this->auditTrailMapper->findDestructions(query: $page));
+		// The authorizer answers in the Core audit-record port; the destruction
+		// rows it was handed are audit trail entities (their column accessors are
+		// the port's tags), and only those carry a tombstone.
+		$entries = array_filter($records, static fn (AuditRecordInterface $record): bool => $record instanceof Entity);
+		return array_map(static fn (AuditRecordInterface $record): array => self::tombstone(record: $record), $entries);
+	}//end pageTombstones()
+
+	/**
+	 * A moment as an ISO 8601 string in UTC, or null when there is none.
+	 *
+	 * @param mixed $moment The moment.
+	 *
+	 * @return string|null
+	 */
+	private static function utcAtom(mixed $moment): ?string {
+		if ($moment instanceof DateTimeInterface === false) {
+			return null;
+		}
+
+		return DateTimeImmutable::createFromInterface($moment)->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);
+	}//end utcAtom()
 
 	/**
 	 * The tombstone of one destruction entry: identity and moment, no object data.
@@ -139,19 +172,11 @@ final class DestroyedTombstones {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public static function tombstone(AuditRecordInterface $record): array {
-		$created     = $record->getCreated();
-		$destroyedAt = null;
-		if ($created instanceof DateTimeInterface) {
-			$destroyedAt = DateTimeImmutable::createFromInterface($created)
-				->setTimezone(new DateTimeZone('UTC'))
-				->format(DateTimeInterface::ATOM);
-		}
-
 		return [
 			'id' => $record->getObjectUuid(),
 			'register' => $record->getRegister(),
 			'schema' => $record->getSchema(),
-			'destroyedAt' => $destroyedAt,
+			'destroyedAt' => self::utcAtom(moment: $record->getCreated()),
 			'tombstone' => true,
 		];
 	}//end tombstone()

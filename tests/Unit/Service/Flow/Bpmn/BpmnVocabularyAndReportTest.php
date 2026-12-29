@@ -82,7 +82,7 @@ class BpmnVocabularyAndReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheImportTableIsNotTheExportTableFlipped(): void {
-		$flipped = array_flip(BpmnVocabulary::EXPORT);
+		$flipped = array_flip(BpmnVocabulary::exportTable());
 
 		$this->assertSame(
 			'openregister.route',
@@ -91,7 +91,7 @@ class BpmnVocabularyAndReportTest extends TestCase {
 		);
 		$this->assertSame(
 			'openregister.switch',
-			BpmnVocabulary::IMPORT['exclusiveGateway'],
+			BpmnVocabulary::importTable()['exclusiveGateway'],
 			'and the declared reading is the other one'
 		);
 	}//end testTheImportTableIsNotTheExportTableFlipped()
@@ -105,7 +105,7 @@ class BpmnVocabularyAndReportTest extends TestCase {
 	public function testEveryExportedElementIsReadableOnImport(): void {
 		$vocabulary = $this->vocabulary();
 
-		foreach (BpmnVocabulary::EXPORT as $nodeType => $element) {
+		foreach (BpmnVocabulary::exportTable() as $nodeType => $element) {
 			$reading = $vocabulary->readingFor(element: $element);
 
 			$this->assertNotSame(

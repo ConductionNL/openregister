@@ -40,32 +40,26 @@ trait RedactionRegionCutter {
 	 * a false positive costs somebody a second look, a false negative
 	 * publishes a name.
 	 *
-	 * @param string $haystack The lower-cased file.
-	 * @param string $start    The opening marker.
-	 * @param string $end      The closing marker.
+	 * @param string                    $haystack The lower-cased file.
+	 * @param array{0: string, 1: string} $markers  The opening and the closing marker.
 	 *
 	 * @return string The concatenated regions, or an empty string.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
 	 */
-	private function between(string $haystack, string $start, string $end): string {
-		$out    = '';
-		$offset = 0;
-		while (true) {
-			$from = strpos($haystack, $start, $offset);
-			if ($from === false) {
-				break;
-			}
-
+	private function between(string $haystack, array $markers): string {
+		[$start, $end] = $markers;
+		$out           = '';
+		$from          = strpos($haystack, $start);
+		while ($from !== false) {
 			$to = strpos($haystack, $end, ($from + strlen($start)));
 			if ($to === false) {
-				$out .= substr($haystack, $from);
-				break;
+				return $out . substr($haystack, $from);
 			}
 
-			$out   .= substr($haystack, $from, (($to - $from) + strlen($end))) . "\n";
-			$offset = ($to + strlen($end));
-		}//end while
+			$out .= substr($haystack, $from, (($to - $from) + strlen($end))) . "\n";
+			$from = strpos($haystack, $start, ($to + strlen($end)));
+		}
 
 		return $out;
 	}//end between()

@@ -279,7 +279,7 @@ class StateHistoryRebuild implements StateHistoryRebuildInterface {
 	 *
 	 * @return DateTime|null The moment.
 	 */
-	private function moment(mixed $raw): ?DateTime {
+	private function moment(mixed $raw): DateTime|null {
 		if ($raw instanceof DateTime === true) {
 			return $raw;
 		}

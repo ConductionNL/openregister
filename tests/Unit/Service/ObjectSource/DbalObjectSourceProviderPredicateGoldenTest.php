@@ -17,6 +17,8 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\DbalSourceConfig;
+use OCA\OpenRegister\Service\ObjectSource\DbalWritePayload;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -144,7 +146,7 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function filters(QueryBuilder $qb, Connection $connection, array $query, array $config): void {
-		$filterable = (new ReflectionMethod(DbalObjectSourceProvider::class, 'filterableColumns'))->invoke($this->provider(), self::COLUMNS, $config);
+		$filterable = (new DbalSourceConfig())->filterableColumns(columns: self::COLUMNS, config: $config);
 		if (method_exists(DbalObjectSourceProvider::class, 'applyFilters') === false) {
 			$this->clauses(qb: $qb, connection: $connection, filterable: $filterable)->filter(query: $query);
 			return;
@@ -209,9 +211,13 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 			return;
 		}
 
-		$pairs = ($old === 'applyIdPredicate') ? 'idPairs' : 'writeIdPairs';
 		$statementClass = 'OCA\\OpenRegister\\Service\\ObjectSource\\DbalStatement';
-		(new $statementClass($qb, $connection))->andEquals((new ReflectionMethod(DbalObjectSourceProvider::class, $pairs))->invoke(null, $columns, $id));
+		if ($old === 'applyIdPredicate') {
+			(new $statementClass($qb, $connection))->andEquals((new DbalSourceConfig())->idPairs(idColumns: $columns, id: $id));
+			return;
+		}
+
+		(new $statementClass($qb, $connection))->andEquals((new DbalWritePayload())->writeIdPairs(idColumns: $columns, id: $id));
 	}//end idPredicate()
 
 	/**

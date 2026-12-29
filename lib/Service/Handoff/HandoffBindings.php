@@ -57,7 +57,7 @@ final class HandoffBindings {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Graceful degradation when no provider implements the kind)
 	 */
-	public function resolveProvider(string $kindUri, ?int $consumingRegisterId = null): ?Schema {
+	public function resolveProvider(string $kindUri, int|null $consumingRegisterId = null): Schema|null {
 		if ($kindUri === '') {
 			return null;
 		}
@@ -66,11 +66,7 @@ final class HandoffBindings {
 			uri: $kindUri,
 			consumingRegisterId: $consumingRegisterId
 		);
-		if ($schema === null) {
-			return null;
-		}
-
-		if ($this->hasCompleteBinding(schema: $schema, kindUri: $kindUri) === false) {
+		if ($schema === null || $this->hasCompleteBinding(schema: $schema, kindUri: $kindUri) === false) {
 			return null;
 		}
 

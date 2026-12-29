@@ -44,11 +44,20 @@ final class ProvidedTextBody {
 	public const MAX_TEXT_BYTES = 10485760;
 
 	/**
+	 * Constructor.
+	 *
+	 * @param array<string, mixed> $policyContext The redaction policy context the request carries.
+	 */
+	public function __construct(
+		private readonly array $policyContext=[],
+	) {
+	}//end __construct()
+
+	/**
 	 * Build the request from the body, or refuse it.
 	 *
-	 * @param int                  $fileId        The file the text belongs to.
-	 * @param array<string, mixed> $params        The request parameters.
-	 * @param array<string, mixed> $policyContext The redaction policy context.
+	 * @param int                  $fileId The file the text belongs to.
+	 * @param array<string, mixed> $params The request parameters.
 	 *
 	 * @return ProvidedTextRequest The request.
 	 *
@@ -57,7 +66,7 @@ final class ProvidedTextBody {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
-	public function toRequest(int $fileId, array $params, array $policyContext=[]): ProvidedTextRequest {
+	public function toRequest(int $fileId, array $params): ProvidedTextRequest {
 		$text  = $this->requiredText(value: ($params['text'] ?? null));
 		$words = $this->words(value: ($params['words'] ?? null));
 
@@ -66,7 +75,7 @@ final class ProvidedTextBody {
 			text: $text,
 			entityTypes: $this->entityTypes(value: ($params['entityTypes'] ?? null)),
 			words: $words,
-			policyContext: $policyContext
+			policyContext: $this->policyContext
 		);
 	}//end toRequest()
 

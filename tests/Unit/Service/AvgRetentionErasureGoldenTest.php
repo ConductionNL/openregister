@@ -28,8 +28,7 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
 use OCA\OpenRegister\Service\AvgRetentionSources;
-use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
-use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -178,17 +177,9 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 
 		$clocks = null;
 		if (($case['clocks'] ?? false) === true) {
-			$clocks = $this->createMock(RetentionClockService::class);
-			$clocks->method('refusalFor')->willReturnCallback(
-				function (ObjectEntity $object) {
-					if ($object->getUuid() !== 'clocks') {
-						return null;
-					}
-
-					$refusal = $this->createMock(DestructionRefusedException::class);
-					$refusal->method('toResponseBody')->willReturn(['message' => 'keep', 'ground' => 'SELECTIELIJST']);
-					return $refusal;
-				}
+			$clocks = $this->createMock(RetentionClockRefusalInterface::class);
+			$clocks->method('refusalBodyFor')->willReturnCallback(
+				static fn (ObjectEntity $object): ?array => $object->getUuid() === 'clocks' ? ['message' => 'keep', 'ground' => 'SELECTIELIJST'] : null
 			);
 		}
 

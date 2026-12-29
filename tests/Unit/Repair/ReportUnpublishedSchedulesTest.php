@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\Repair\ReportUnpublishedSchedules;
+use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,7 +53,7 @@ class ReportUnpublishedSchedulesTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->exactly($warnings))->method('warning');
 
-		(new ReportUnpublishedSchedules($manifests, $store, $logger))->run($output);
+		(new ReportUnpublishedSchedules(new ScheduleSources($manifests, $store), $logger))->run($output);
 	}
 
 	public function testTheSchedulesOfAnAppNobodyPublishedAreLogged(): void {
