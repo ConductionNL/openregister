@@ -4865,7 +4865,7 @@ Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
 Listener/UniqueConstraintListenerInterface.php,,Listener,,,,,Core
 Listener/UniqueConstraintRun.php,,Listener,,,,,Core
-Listener/ValidatesPreWriteObject.php,,Listener,,,,,Core
+Listener/ValidatesPreWriteObject.php,,Listener,,,,,Kernel
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
 Listener/ViewAlertDeliveryRun.php,,Listener,,,,,Processes
 Listener/ViewAlertMail.php,,Listener,,,,,Processes
