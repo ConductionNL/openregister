@@ -29,17 +29,17 @@ use OCA\OpenRegister\Controller\Support\ArchivalAnswerRecorder;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerRequest;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
-use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
-use OCA\OpenRegister\Controller\Support\ArchivalReview;
 use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ArchivalOverriddenAnswer;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewEntry;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -50,8 +50,8 @@ use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
 use OCA\OpenRegister\Service\Archival\LegalHoldServiceInterface;
 use OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException;
-use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
+use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -60,6 +60,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 
 /**
  * A reviewer's answer is checked for acknowledged conflicts, carried out, saved on the list and audited;
@@ -242,8 +243,7 @@ final class ArchivalAnswerRecorderTest extends TestCase {
 			['objects' => [['uuid' => 'e-1']]],
 			'e-1',
 			$this->isInstanceOf(ReviewerAnswer::class),
-			null,
-			$overridden
+			$this->callback(static fn (AnswerOutcome $outcome): bool => $outcome->transferRef === null && $outcome->overriddenConflicts === $overridden)
 		)->willReturn($after);
 		$this->reviews->method('entry')->with($after, 'e-1')->willReturn(['uuid' => 'e-1', 'state' => 'answered']);
 		$this->lists->expects($this->once())->method('save')->with($this->list, $after);
