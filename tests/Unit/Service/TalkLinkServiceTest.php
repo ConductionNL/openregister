@@ -139,14 +139,13 @@ class TalkLinkServiceTest extends TestCase {
 
 		$this->service = new TalkLinkService(
 			$this->mapper,
-			$this->container,
-			$this->l10n,
-			$this->schemaMapper,
-			new LinkServiceRuntime(
+			new \OCA\OpenRegister\Service\TalkLink\TalkGateway($this->container, new LinkServiceRuntime(
 				$this->appManager,
 				$this->userSession,
 				$this->logger
-			)
+			)),
+			$this->l10n,
+			$this->schemaMapper
 		);
 	}
 

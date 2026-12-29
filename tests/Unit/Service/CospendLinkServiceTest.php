@@ -55,6 +55,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
  * @uses \OCA\OpenRegister\Service\LinkTarget
+ * @uses   \OCA\OpenRegister\Service\CospendTables
  * @uses \OCA\OpenRegister\Db\CospendEntryKey
  */
 #[Group('requires-app-cospend')]

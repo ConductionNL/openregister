@@ -1,0 +1,41 @@
+{
+    "added_columns": {
+        "openregister_schemas": {
+            "icon": [
+                "string",
+                {
+                    "notnull": false,
+                    "length": 255
+                }
+            ]
+        },
+        "openregister_objects": {
+            "size": [
+                "integer",
+                {
+                    "notnull": false
+                }
+            ],
+            "published": [
+                "datetime",
+                {
+                    "notnull": false
+                }
+            ],
+            "depublished": [
+                "datetime",
+                {
+                    "notnull": false
+                }
+            ]
+        },
+        "openregister_audit_trails": {
+            "size": [
+                "integer",
+                {
+                    "notnull": false
+                }
+            ]
+        }
+    }
+}

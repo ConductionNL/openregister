@@ -84,15 +84,17 @@ class FlowPinController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$user = $this->access->currentUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
-		}
+		return $this->accessRefusal() ?? $this->updatePins(id: $id);
+	}//end update()
 
-		if ($this->access->may(user: $user, action: self::UPDATE_RIGHT) === false) {
-			return new JSONResponse(['error' => sprintf('You do not have the "%s" right.', self::UPDATE_RIGHT)], Http::STATUS_FORBIDDEN);
-		}
-
+	/**
+	 * Store the request's pins on the flow and answer them, or the refusal the service gave.
+	 *
+	 * @param string $id The flow UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private function updatePins(string $id): JSONResponse {
 		try {
 			$flow = $this->flows->updatePins(uuid: $id, pins: $this->request->getParam('pins'));
 		} catch (DoesNotExistException $e) {
@@ -104,5 +106,23 @@ class FlowPinController extends Controller {
 		}
 
 		return new JSONResponse(['id' => $flow->getUuid(), 'pins' => (object)($flow->getPins() ?? [])]);
-	}//end update()
+	}//end updatePins()
+
+	/**
+	 * The 401 for a caller who is not signed in, the 403 for one without the update right, else null.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function accessRefusal(): ?JSONResponse {
+		$user = $this->access->currentUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->access->may(user: $user, action: self::UPDATE_RIGHT) === false) {
+			return new JSONResponse(['error' => sprintf('You do not have the "%s" right.', self::UPDATE_RIGHT)], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end accessRefusal()
 }//end class

@@ -104,7 +104,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 * @return string The interpolated string.
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	#[\Override]
 	public function render(string $template, PlaceholderValues $values): string {
@@ -234,7 +234,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 *
 	 * @return mixed The resolved string, or the value unchanged.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	public function translatedValue(mixed $value, array $languages): mixed {
 		if ($this->isLanguageMap(value: $value) === false) {
@@ -274,7 +274,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 *
 	 * @return bool True for a non-empty language map.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	private function isLanguageMap(mixed $value): bool {
 		// An empty array is a list, so this also refuses [].
@@ -310,7 +310,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 *
 	 * @return array<int, string> Codes to look up.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	private function languageCandidates(array $languages): array {
 		$candidates = [];

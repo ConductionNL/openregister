@@ -263,13 +263,17 @@ class MatrixRowConditionsBothPathsTest extends TestCase {
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		$search = new MagicSearchHandler(
-			$db,
-			new NullLogger(),
-			$rbac,
-			$organisation,
-			(new \PHPUnit\Framework\MockObject\MockBuilder($test, SchemaTypeConverter::class))->disableOriginalConstructor()->getMock(),
-			(new \PHPUnit\Framework\MockObject\MockBuilder($test, DateTimeNormalizer::class))->disableOriginalConstructor()->getMock(),
-			relatedRows: (new \PHPUnit\Framework\MockObject\MockBuilder($test, RelatedRowQueryApplier::class))->disableOriginalConstructor()->getMock()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: new NullLogger(),
+				schemaTypeConverter: (new \PHPUnit\Framework\MockObject\MockBuilder($test, SchemaTypeConverter::class))->disableOriginalConstructor()->getMock(),
+				dateTimeNormalizer: (new \PHPUnit\Framework\MockObject\MockBuilder($test, DateTimeNormalizer::class))->disableOriginalConstructor()->getMock()
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: (new \PHPUnit\Framework\MockObject\MockBuilder($test, RelatedRowQueryApplier::class))->disableOriginalConstructor()->getMock()
+			)
 		);
 		$conditions = $search->buildWhereClause(request: new WhereClauseRequest(query: [], table: new MagicReadTable(schema: $schema)));
 

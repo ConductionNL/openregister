@@ -25,7 +25,9 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerVisit;
 use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
+use OCA\OpenRegister\Service\Survey\SurveySubject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SurveyAnswerTable::class)]
 #[CoversClass(SurveyAnswerVisit::class)]
 #[CoversClass(SurveyInvitationRequest::class)]
+#[UsesClass(SurveySubject::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 final class SurveyCarrierValueObjectsTest extends TestCase {
@@ -57,9 +60,7 @@ final class SurveyCarrierValueObjectsTest extends TestCase {
 
 	public function testInvitationRequestCarriesEveryPart(): void {
 		$request = new SurveyInvitationRequest(
-			register: 'r',
-			survey: 's',
-			subjectObject: 'o',
+			subject: new SurveySubject(register: 'r', survey: 's', subjectObject: 'o'),
 			respondent: 'alice',
 			expiresAt: '2027-01-01T00:00:00Z',
 			minter: 'bob',

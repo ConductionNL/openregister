@@ -9,7 +9,9 @@ Total: 85 points over 13 lanes.
 Depends on: nothing.
 
 - [x] A.1 Tokeniser for the SPARQL 1.1 terminals (IRIs, prefixed names, literals with language and datatype, numerics, variables, blank node labels, comments). 2 pt
-- [ ] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
+- [x] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
+  - [x] A.2a The Query form: SELECT, ASK, CONSTRUCT and DESCRIBE, group graph patterns translated as SPARQL 1.1 section 18.2 (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Graph, Service, subquery), solution modifiers (Group, OrderBy, Project, Distinct, Reduced, Slice) and the expression grammar with aggregates (`QueryParser`).
+  - [x] A.2b Property paths (sequence, alternative, inverse, negated set, `*`, `+`, `?`) as `path` nodes, and the Update form (`QueryParser::parseUpdate`): InsertData, DeleteData, Modify with WITH and USING, DELETE WHERE, LOAD, CLEAR, DROP, CREATE, ADD, MOVE, COPY.
 - [ ] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
 - [ ] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
 
@@ -18,8 +20,8 @@ Depends on: nothing.
 Unlocks: bound-predicate patterns, `rdf:type`, typed literals, language tags, skolem IRIs. Depends on: nothing (uses the `json-ld-output` `@id` rule until `rdf-serialisation` lands).
 
 - [x] B.1 `PredicateMap::forSchema()` from `JsonLdContextService`: predicate IRI to column or JSON pointer and back, metadata allowlist, exclusions (encrypted, write-only, `x-openregister-sparql: false`), filtered per caller by `PropertyRbacHandler::couldReadProperty`, cached with the context (REQ-SEA-001, REQ-SAC-002). 3 pt
-- [ ] B.2 Typed term rendering from column type and JSON Schema format; `i18n` properties as `rdf:langString` (REQ-SEA-001). 1 pt
-- [ ] B.3 `IriResolver`: thing IRI to (register, schema, uuid) and back; skolem IRI to JSON pointer; register IRI `/api/ld/{register}` (REQ-SEA-002). 1 pt
+- [x] B.2 Typed term rendering from column type and JSON Schema format; `i18n` properties as `rdf:langString` (REQ-SEA-001). 1 pt
+- [x] B.3 `IriResolver`: thing IRI to (register, schema, uuid) and back; skolem IRI to JSON pointer; register IRI `/api/ld/{register}` (REQ-SEA-002). 1 pt
 - [ ] B.4 Unit tests per JSON Schema type and format, per RBAC case. 1 pt
 
 ## Lane C: engine extension X3, query plan with join steps (8 points)

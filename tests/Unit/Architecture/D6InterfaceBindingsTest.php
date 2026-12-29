@@ -137,7 +137,7 @@ final class D6InterfaceBindingsTest extends TestCase {
 	 */
 	public function testEachInterfaceIsBoundInItsRegistrar(): void {
 		foreach (self::HIDDEN as $class => [$interface, $registrar]) {
-			$bindings = constant($registrar . '::BINDINGS');
+			$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 			$this->assertSame($class, $bindings[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 		}
 	}//end testEachInterfaceIsBoundInItsRegistrar()

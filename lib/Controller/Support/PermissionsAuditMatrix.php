@@ -38,26 +38,64 @@ use OCP\Log\Audit\CriticalActionPerformedEvent;
  * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 final class PermissionsAuditMatrix {
+
+	/**
+	 * Generates and seals the rows.
+	 *
+	 * @var PermissionMatrixExporter
+	 */
+	public readonly PermissionMatrixExporter $exporter;
+
+	/**
+	 * The groups or users to list.
+	 *
+	 * @var PermissionMatrixSubjects
+	 */
+	public readonly PermissionMatrixSubjects $subjects;
+
+	/**
+	 * Carries the administrative audit row.
+	 *
+	 * @var IEventDispatcher
+	 */
+	public readonly IEventDispatcher $dispatcher;
+
+	/**
+	 * Who asked.
+	 *
+	 * @var IUserSession
+	 */
+	public readonly IUserSession $userSession;
+
+	/**
+	 * The instance id.
+	 *
+	 * @var IConfig
+	 */
+	public readonly IConfig $config;
+
+	/**
+	 * When.
+	 *
+	 * @var ITimeFactory
+	 */
+	public readonly ITimeFactory $time;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PermissionMatrixExporter $exporter    Generates and seals the rows.
-	 * @param PermissionMatrixSubjects $subjects    The groups or users to list.
-	 * @param IEventDispatcher         $dispatcher  Carries the administrative audit row.
-	 * @param IUserSession             $userSession Who asked.
-	 * @param IConfig                  $config      The instance id.
-	 * @param ITimeFactory             $time        When.
+	 * @param PermissionsAuditRows  $rows  The exporter and its subjects.
+	 * @param PermissionsAuditTrail $audit The audit row's dispatcher and context.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
-	public function __construct(
-		public readonly PermissionMatrixExporter $exporter,
-		public readonly PermissionMatrixSubjects $subjects,
-		public readonly IEventDispatcher $dispatcher,
-		public readonly IUserSession $userSession,
-		public readonly IConfig $config,
-		public readonly ITimeFactory $time,
-	) {
+	public function __construct(PermissionsAuditRows $rows, PermissionsAuditTrail $audit) {
+		$this->exporter    = $rows->exporter;
+		$this->subjects    = $rows->subjects;
+		$this->dispatcher  = $audit->dispatch->dispatcher;
+		$this->userSession = $audit->dispatch->userSession;
+		$this->config      = $audit->stamp->config;
+		$this->time        = $audit->stamp->time;
 	}//end __construct()
 
 	/**

@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
 use OCA\OpenRegister\Service\Export\ExportProfileCaller;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
-use OCA\OpenRegister\Service\Export\ExportProfileValidator;
 use OCA\OpenRegister\Service\Export\ExportProfileWriter;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRightService;
@@ -86,7 +85,6 @@ final class ExportProfileServiceTest extends TestCase {
 			new ExportProfileSteps(
 				$this->exportService,
 				$this->writer,
-				new ExportProfileValidator(),
 			),
 			$this->rights,
 			$this->recorder,

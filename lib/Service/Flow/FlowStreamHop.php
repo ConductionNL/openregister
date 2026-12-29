@@ -171,7 +171,7 @@ final class FlowStreamHop extends FlowHop {
 	 * and it has to be made in BOTH places or which walk happened to run
 	 * decides whether a wreck is queryable. The stream row already carries the
 	 * message; the RUN row is what a query reads, so the envelope carries it
-	 * too and `persistResult()` puts it on `error`.
+	 * too and `FlowRunResultWriter::persist()` puts it on `error`.
 	 *
 	 * @param array<string, mixed> $entry The failure's log entry, holding `error`.
 	 *

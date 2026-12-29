@@ -67,15 +67,29 @@ final class LifecycleActionInvoker {
 			return $action->execute($context->objectData, $context->previousData, $context->parameters, $context->actionName);
 		}
 
+		return $this->executeUndeclared(action: $action, context: $context);
+	}//end execute()
+
+	/**
+	 * Run the execute() of a handler that implements neither form's interface, in the form its signature takes.
+	 *
+	 * @param LifecycleActionInterface $action  The handler.
+	 * @param LifecycleActionContext   $context The context.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the handler declares no execute().
+	 */
+	private function executeUndeclared(LifecycleActionInterface $action, LifecycleActionContext $context): array {
 		if (method_exists($action, 'execute') === false) {
 			throw new RuntimeException(sprintf('Lifecycle action %s declares no execute().', $action::class));
 		}
 
 		$execute = [$action, 'execute'];
-		if ($this->form->takesObject(implementer: $action, method: 'execute', parameterClass: LifecycleActionContext::class) === true) {
+		if ($this->form->takesObject(target: [$action, 'execute'], parameterClass: LifecycleActionContext::class) === true) {
 			return $execute($context);
 		}
 
 		return $execute($context->objectData, $context->previousData, $context->parameters, $context->actionName);
-	}//end execute()
+	}//end executeUndeclared()
 }//end class
