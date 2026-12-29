@@ -277,4 +277,105 @@ final class SchemaMigrationSupportTest extends TestCase {
 
 		$this->assertSame(404, $answer->getStatus());
 	}//end testARollbackOfAnotherSchemasRunIsRefused()
+
+	/**
+	 * Build the actions with the given job list.
+	 *
+	 * @param IJobList $jobs The job list the run is queued on.
+	 *
+	 * @return SchemaMigrationActions The actions.
+	 */
+	private function actions(IJobList $jobs): SchemaMigrationActions {
+		return new SchemaMigrationActions(
+			domain: $this->domain(),
+			platform: new RetentionPlatform(
+				jobList: $jobs,
+				userSession: $this->createMock(IUserSession::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			input: $this->input(),
+			reads: new SchemaRunReads(mappers: $this->mappers(), request: $this->request)
+		);
+	}//end actions()
+
+	/**
+	 * Answer the plan parameter and nothing else.
+	 *
+	 * @return void
+	 */
+	private function sendPlan(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name) => (['plan' => [['op' => 'rename']]][$name] ?? null)
+		);
+	}//end sendPlan()
+
+	/**
+	 * A migration is queued and answered201.
+	 *
+	 * @return void
+	 */
+	public function testAMigrationIsQueuedAndAnswered201(): void {
+		$this->sendPlan();
+		$this->reader->method('resolveRegisterId')->willReturn(5);
+		$run = new SchemaRun();
+		$run->setId(7);
+		$this->migrations->method('startMigration')->willReturn($run);
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->once())->method('add')->with(\OCA\OpenRegister\BackgroundJob\JobHandles::SCHEMA_RUN, ['run_id' => 7]);
+
+		$answer = $this->actions($jobs)->migrate(id: 1);
+
+		$this->assertSame(201, $answer->getStatus());
+	}//end testAMigrationIsQueuedAndAnswered201()
+
+	/**
+	 * A migration already running answers409 and queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMigrationAlreadyRunningAnswers409AndQueuesNothing(): void {
+		$this->sendPlan();
+		$this->reader->method('resolveRegisterId')->willReturn(5);
+		$this->migrations->method('startMigration')->willThrowException(new \OCA\OpenRegister\Exception\SchemaRunConcurrencyException('A run is active'));
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->never())->method('add');
+
+		$answer = $this->actions($jobs)->migrate(id: 1);
+
+		$this->assertSame(409, $answer->getStatus());
+		$this->assertSame(['error' => 'A run is active'], $answer->getData());
+	}//end testAMigrationAlreadyRunningAnswers409AndQueuesNothing()
+
+	/**
+	 * A plan the service refuses answers422 with its reason.
+	 *
+	 * @return void
+	 */
+	public function testAPlanTheServiceRefusesAnswers422WithItsReason(): void {
+		$this->sendPlan();
+		$this->reader->method('resolveRegisterId')->willReturn(5);
+		$this->migrations->method('startMigration')->willThrowException(new \InvalidArgumentException('bad op'));
+
+		$answer = $this->actions($this->createMock(IJobList::class))->migrate(id: 1);
+
+		$this->assertSame(422, $answer->getStatus());
+		$this->assertSame(['error' => 'Invalid migration plan', 'problems' => ['bad op']], $answer->getData());
+	}//end testAPlanTheServiceRefusesAnswers422WithItsReason()
+
+	/**
+	 * A preview answers the sample without rename warnings.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewAnswersTheSampleWithoutRenameWarnings(): void {
+		$this->sendPlan();
+		$this->reader->method('resolveRegisterId')->willReturn(5);
+		$this->migrations->method('validatePlan')->willReturn([]);
+		$this->migrations->method('previewSample')->willReturn([['id' => 'a']]);
+
+		$answer = $this->actions($this->createMock(IJobList::class))->previewMigration(id: 1);
+
+		$this->assertSame(['results' => [['id' => 'a']], 'warnings' => []], $answer->getData());
+	}//end testAPreviewAnswersTheSampleWithoutRenameWarnings()
+
 }//end class
