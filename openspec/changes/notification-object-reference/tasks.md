@@ -1,5 +1,5 @@
 # Tasks: notification-object-reference
 
-- [ ] Find where object-triggered messages build `PlaceholderValues` (context) and add `_uuid` and `_reference` there, for every channel (mail, Nextcloud notification, flow message)
+- [x] Find where object-triggered messages build `PlaceholderValues` (context) and add `_uuid` and `_reference` there, for every channel (mail, Nextcloud notification, flow message)
 - [x] Keep them out of relation display-name lookup
-- [ ] Tests and docs
+- [x] Tests and docs
