@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
@@ -45,7 +45,7 @@ use Symfony\Component\Workflow\Workflow;
 /**
  * Decides whether an enabled join step has to wait for tokens upstream.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 final class FlowInclusiveJoin {
 
@@ -55,29 +55,39 @@ final class FlowInclusiveJoin {
 	public const NODE_TYPE = 'openregister.join';
 
 	/**
+	 * Reads the marking of one run's workflow.
+	 *
+	 * @param Workflow $workflow The run's workflow.
+	 * @param object   $subject  The subject holding the marking.
+	 */
+	public function __construct(
+		private readonly Workflow $workflow,
+		private readonly object $subject
+	) {
+	}//end __construct()
+
+	/**
 	 * The enabled transitions that may fire now: every one except a join step
 	 * that still has a token upstream.
 	 *
-	 * @param array<int, object> $enabled  The enabled transitions.
-	 * @param array              $flow     The flow document.
-	 * @param Workflow           $workflow The run's workflow.
-	 * @param object             $subject  The subject holding the marking.
+	 * @param array<int, object> $enabled The enabled transitions.
+	 * @param array              $flow    The flow document.
 	 *
 	 * @return array<int, object> The transitions that may fire, in their order.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
-	public function ready(array $enabled, array $flow, Workflow $workflow, object $subject): array {
+	public function ready(array $enabled, array $flow): array {
 		$joins = (new FlowMergeNodes())->waitingNodeIds(flow: $flow);
 		if ($joins === []) {
 			return $enabled;
 		}
 
-		$marked = array_map('strval', array_keys($workflow->getMarking(subject: $subject)->getPlaces()));
+		$marked = array_map('strval', array_keys($this->workflow->getMarking(subject: $this->subject)->getPlaces()));
 		$ready  = [];
 		foreach ($enabled as $transition) {
 			$isJoin = in_array((string)$transition->getName(), $joins, true);
-			if ($isJoin === false || $this->waits(transition: $transition, definition: $workflow->getDefinition(), marked: $marked) === false) {
+			if ($isJoin === false || $this->waits(transition: $transition, marked: $marked) === false) {
 				$ready[] = $transition;
 			}
 		}
@@ -89,14 +99,13 @@ final class FlowInclusiveJoin {
 	 * Whether a token on another place can still reach this join.
 	 *
 	 * @param object             $transition The join's transition.
-	 * @param Definition         $definition The Petri net.
 	 * @param array<int, string> $marked     The marked places.
 	 *
 	 * @return bool True when the join has to wait.
 	 */
-	private function waits(object $transition, Definition $definition, array $marked): bool {
+	private function waits(object $transition, array $marked): bool {
 		$own        = array_map('strval', $transition->getFroms());
-		$next       = $this->successors(definition: $definition);
+		$next       = $this->successors(definition: $this->workflow->getDefinition());
 		$downstream = $this->reachable(from: array_map('strval', $transition->getTos()), next: $next);
 		foreach ($marked as $place) {
 			if (in_array($place, $own, true) === true || isset($downstream[$place]) === true) {

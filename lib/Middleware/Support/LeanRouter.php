@@ -53,7 +53,7 @@ final class LeanRouter {
 	 *
 	 * @return LeanRoute|null The route, or null when the lean path does not serve the request.
 	 */
-	public function match(string $method, string $requestUri): ?LeanRoute {
+	public function match(string $method, string $requestUri): LeanRoute|null {
 		$path = (string)parse_url($requestUri, PHP_URL_PATH);
 		if (preg_match(self::PATTERN, $path, $parts) !== 1) {
 			return null;

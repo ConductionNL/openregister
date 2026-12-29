@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IAppConfig;
  * Whether folding actually happens also depends on availability
  * ({@see MagicUnaccentProbe}); this class only holds the wish.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  */
 final class AccentFoldingSetting {
 
@@ -55,7 +55,7 @@ final class AccentFoldingSetting {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function enabled(): bool {
 		return $this->appConfig->getValueString('openregister', self::KEY, 'true') !== 'false';
@@ -68,7 +68,7 @@ final class AccentFoldingSetting {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function store(bool $enabled): void {
 		$value = 'false';

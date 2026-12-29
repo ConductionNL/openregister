@@ -49,6 +49,6 @@ class ImplementationFormTest extends TestCase {
 
 	#[DataProvider('implementers')]
 	public function testTakesObject(object $implementer, bool $expected): void {
-		$this->assertSame($expected, (new ImplementationForm())->takesObject(implementer: $implementer, method: 'run', parameterClass: ArrayObject::class));
+		$this->assertSame($expected, (new ImplementationForm())->takesObject(target: [$implementer, 'run'], parameterClass: ArrayObject::class));
 	}
 }

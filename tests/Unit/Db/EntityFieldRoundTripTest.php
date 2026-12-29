@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\EntityFieldTables;
 use DateTime;
 use OCP\DB\Types;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -65,8 +66,10 @@ class EntityFieldRoundTripTest extends TestCase {
 	 */
 	public static function fields(): array {
 		$sets = [];
-		foreach (EntityFieldTypesTest::fieldTables() as $name => [$entity, $table]) {
-			foreach ($table::TYPES as $field => $type) {
+		foreach (EntityFieldTables::all() as $name => [$entity, $table]) {
+			// A table keeps its map as a TYPES constant or, once moved to a JSON file, behind types().
+			$types = method_exists($table, 'types') === true ? $table::types() : $table::TYPES;
+			foreach ($types as $field => $type) {
 				if ($type === Types::DATETIME || $type === 'datetime') {
 					$sets[$name.'::'.$field] = [$entity, $field, '2026-12-24 10:00:00', '2026-12-24 10:00:00', $type];
 					continue;

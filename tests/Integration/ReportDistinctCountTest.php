@@ -23,8 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Integration;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -48,7 +50,7 @@ use Symfony\Component\Uid\Uuid;
  * The reader may read only the completions whose `learner` is their account (`read` matches `learner` on `$userId`); one completion
  * belongs to another user and must not be counted.
  *
- * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md
  */
 class ReportDistinctCountTest extends TestCase {
 
@@ -155,7 +157,7 @@ class ReportDistinctCountTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGroupedDistinctCountCountsARepeatedLessonOnce(): void {
-		// GIVEN completions where the reader's first person completed lesson-a twice.
+		// GIVEN completions where the same person completed lesson-a twice.
 		[$register, $schema] = $this->completions();
 
 		// WHEN a grouped section by userId counts distinct lessonSlug, as the reader.
@@ -257,7 +259,10 @@ class ReportDistinctCountTest extends TestCase {
 			$entity->setObject(['userId' => $userId, 'lessonSlug' => $lesson, 'learner' => $this->users[$owner]->getUID()]);
 			$entity->setOwner($this->users[$owner]->getUID());
 			$entity->setOrganisation($organisation);
-			$mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$mapper->insertObjectIn(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				insert: new MagicObjectInsert(entity: $entity, dispatchEvents: false)
+			);
 		}
 
 		return [$register, $schema];

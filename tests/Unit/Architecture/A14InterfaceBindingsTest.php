@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
@@ -84,7 +84,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 			'Capabilities/CapabilityRegistrar.php',
 			'Capabilities/IntegrationsCapability.php',
 			'Controller/IntegrationsController.php',
-			'Controller/ObjectIntegrationsController.php',
+			'Controller/Support/IntegrationDispatch.php',
 			'Controller/Support/ObjectIntegrationsDomain.php',
 			'Mcp/BuiltIn/IntegrationsToolProvider.php',
 			'Settings/IntegrationRegistryRows.php',
@@ -101,11 +101,11 @@ final class A14InterfaceBindingsTest extends TestCase {
 		PageWidgetDeclarationInterface::class => ['Search/Service/MapsOverviewSources.php'],
 		PageWidgetRegistryInterface::class => ['Service/AnalyticsSeriesService.php'],
 		TablesCatalogueInterface::class => [
-			'Command/TablesSyncCommand.php',
+			'Command/TablesSyncServices.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
 		TablesSchemaReconcilerInterface::class => [
-			'Command/TablesSyncCommand.php',
+			'Command/TablesSyncServices.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
 		TablesSchemaRetirementInterface::class => ['Listener/TablesTableDeletedListener.php'],
@@ -166,7 +166,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 	#[DataProvider('contracts')]
 	public function testTheInterfaceIsBound(string $contract): void {
 		[$class, $registrar] = self::CONTRACTS[$contract];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

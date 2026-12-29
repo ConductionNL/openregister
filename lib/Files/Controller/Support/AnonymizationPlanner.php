@@ -86,10 +86,10 @@ class AnonymizationPlanner {
 		$this->profiles             = $services->domain->profiles;
 		$this->logger               = $services->session->logger;
 		$this->fileAccess           = new CallerFileAccess(
-			fileReadScope: $services->domain->fileReadScope,
+			fileReadScope: $services->domain->scopes->read,
 			userSession: $services->session->userSession,
 			rootFolder: $services->platform->rootFolder,
-			fileChangeScope: $services->domain->fileChangeScope
+			fileChangeScope: $services->domain->scopes->change
 		);
 	}//end __construct()
 

@@ -1,0 +1,19 @@
+{
+    "uuid": "string",
+    "activityId": "string",
+    "action": "string",
+    "actor": "string",
+    "channel": "string",
+    "registerId": "string",
+    "schemaId": "string",
+    "objectUuid": "string",
+    "subjectIdType": "string",
+    "subjectIdValue": "string",
+    "objectCount": "integer",
+    "objectUuids": "json",
+    "subjectIds": "json",
+    "queryParams": "json",
+    "confidential": "boolean",
+    "organisationId": "string",
+    "created": "datetime"
+}

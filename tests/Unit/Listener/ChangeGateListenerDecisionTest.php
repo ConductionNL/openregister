@@ -84,7 +84,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
  * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
  * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
- * @uses   \OCA\OpenRegister\Service\Object\NewDraft
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NewDraft
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 class ChangeGateListenerDecisionTest extends TestCase {

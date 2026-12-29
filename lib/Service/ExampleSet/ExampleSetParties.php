@@ -30,18 +30,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\ContactLink;
-use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
-use OCA\OpenRegister\Service\PersonLinkRef;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * Checks, writes, proves and unlinks the parties of an example set.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ContactLink::partyUid is the link table's own key for a party.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
  */
@@ -186,13 +183,11 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	#[\Override]
 	public function lost(array $entry): bool {
 		try {
-			return $this->links()->findByObjectContactAndRole(
-				ref: new PersonLinkRef(
-					objectUuid: (string) $entry['objectUuid'],
-					contactUid: ContactLink::partyUid(partyUuid: (string) $entry['partyUuid']),
-					role: (string) $entry['role']
-				)
-			) === null;
+			return $this->links()->isLinked(
+				objectUuid: (string) $entry['objectUuid'],
+				partyUuid: (string) $entry['partyUuid'],
+				role: (string) $entry['role']
+			) === false;
 		} catch (Throwable) {
 			return true;
 		}
@@ -235,11 +230,11 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	}//end seeds()
 
 	/**
-	 * The party link mapper.
+	 * The Integrations port that says whether a party link is there.
 	 *
-	 * @return ContactLinkMapperInterface
+	 * @return PartyLinkPresenceInterface
 	 */
-	private function links(): ContactLinkMapperInterface {
-		return $this->container->get(ContactLinkMapperInterface::class);
+	private function links(): PartyLinkPresenceInterface {
+		return $this->container->get(PartyLinkPresenceInterface::class);
 	}//end links()
 }//end class

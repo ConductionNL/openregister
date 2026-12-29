@@ -3,7 +3,7 @@
 /**
  * The tab badges: how much of each sub-resource arrived after you last looked.
  *
- * Split out of ReadStateService, which owns the permission rule and the writes.
+ * Split out of the read state service, which owns the permission rule and the writes.
  * Counting is a different job: it reads an object's body and its files and
  * answers a number per sub-resource, and it needs no session and no write path.
  * Keeping it here is what lets the service stay about who may do what.
@@ -33,7 +33,6 @@ namespace OCA\OpenRegister\Service\Interaction;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UnreadCountsInterface;
 use Psr\Log\LoggerInterface;
@@ -65,18 +64,19 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 * does not declare is absent from the map rather than zero, because "no
 	 * badge" and "a badge reading nought" are different claims.
 	 *
-	 * @param ObjectEntity $object The object being rendered.
-	 * @param ObjectReadState|null $state The reader's row, or null when never seen.
+	 * @param ObjectEntity         $object     The object being rendered.
+	 * @param DateTime|null        $lastSeenAt When the reader last saw the object, or null when never.
+	 * @param array<string, mixed> $subSeen    Per sub-resource, the moment the reader last saw it.
 	 *
 	 * @return array<string, int> Sub-resource name to its unread count.
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
 	#[\Override]
-	public function countsFor(ObjectEntity $object, ?ObjectReadState $state): array {
+	public function countsFor(ObjectEntity $object, ?DateTime $lastSeenAt, array $subSeen=[]): array {
 		$counts = [];
 		foreach ($this->evaluator->subResources(object: $object) as $name => $descriptor) {
-			$window        = new SubResourceWindow(descriptor: $descriptor, since: $this->seenMoment(name: $name, state: $state));
+			$window        = new SubResourceWindow(descriptor: $descriptor, since: $this->seenMoment(name: $name, lastSeenAt: $lastSeenAt, subSeen: $subSeen));
 			$counts[$name] = $this->countSince(object: $object, window: $window);
 		}
 
@@ -90,14 +90,14 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 * Falls back to the object's own seen moment, so opening a case before its
 	 * messages tab existed does not badge every historical message.
 	 *
-	 * @param string $name The sub-resource name.
-	 * @param ObjectReadState|null $state The read state row, when there is one; its stored per-sub-resource moments
-	 *                                    come first.
+	 * @param string               $name       The sub-resource name.
+	 * @param DateTime|null        $lastSeenAt When the reader last saw the object, or null when never.
+	 * @param array<string, mixed> $subSeen    The stored per-sub-resource moments; they come first.
 	 *
 	 * @return DateTime|null The moment, or null when the object was never seen.
 	 */
-	private function seenMoment(string $name, ?ObjectReadState $state): ?DateTime {
-		$stamp = (($state?->getSubSeen() ?? [])[$name] ?? null);
+	private function seenMoment(string $name, ?DateTime $lastSeenAt, array $subSeen): DateTime|null {
+		$stamp = ($subSeen[$name] ?? null);
 		if (is_string($stamp) === true && $stamp !== '') {
 			try {
 				return new DateTime($stamp);
@@ -108,7 +108,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			}
 		}
 
-		return $state?->getLastSeenAt();
+		return $lastSeenAt;
 
 	}//end seenMoment()
 
@@ -202,7 +202,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			// A folder lookup must never take out an object read. An absent
 			// count reads as nought, which under-badges rather than failing.
 			$this->logger->debug(
-				sprintf('[ReadStateService] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
+				sprintf('[UnreadCountCalculator] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
 			);
 			return null;
 		}
@@ -273,10 +273,32 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			return null;
 		}
 
-		if (is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true)) {
+		if (self::isTimestamp(value: $value) === true) {
 			return (new DateTime())->setTimestamp((int)$value);
 		}
 
+		return self::parsed(value: $value);
+	}//end toMoment()
+
+	/**
+	 * Whether a stored moment is a unix timestamp: an integer or a string of digits.
+	 *
+	 * @param mixed $value The entry's moment.
+	 *
+	 * @return bool
+	 */
+	private static function isTimestamp(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true);
+	}//end isTimestamp()
+
+	/**
+	 * An ISO or other date string as a moment, null when it is not a string or does not parse.
+	 *
+	 * @param mixed $value The entry's moment.
+	 *
+	 * @return DateTime|null
+	 */
+	private static function parsed(mixed $value): ?DateTime {
 		if (is_string($value) === false) {
 			return null;
 		}
@@ -286,7 +308,6 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 		} catch (\Throwable $e) {
 			return null;
 		}
-
-	}//end toMoment()
+	}//end parsed()
 
 }//end class

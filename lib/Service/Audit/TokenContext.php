@@ -128,12 +128,7 @@ class TokenContext implements CallingTokenInterface, TokenAttributionContextInte
 	 */
 	#[\Override]
 	public function callingToken(): ?array {
-		try {
-			$identity = $this->identity();
-		} catch (Throwable $unresolved) {
-			return null;
-		}
-
+		$identity = $this->identityOrNull();
 		if ($identity === null || $identity->isAttributable() === false) {
 			return null;
 		}
@@ -145,6 +140,19 @@ class TokenContext implements CallingTokenInterface, TokenAttributionContextInte
 			'consumerName' => $identity->consumerName(),
 		];
 	}//end callingToken()
+
+	/**
+	 * The calling token's identity, or null when there is none or it cannot be resolved.
+	 *
+	 * @return TokenIdentity|null The identity, or null.
+	 */
+	private function identityOrNull(): ?TokenIdentity {
+		try {
+			return $this->identity();
+		} catch (Throwable $unresolved) {
+			return null;
+		}
+	}//end identityOrNull()
 
 	/**
 	 * Forget both the claim and the cached resolution.

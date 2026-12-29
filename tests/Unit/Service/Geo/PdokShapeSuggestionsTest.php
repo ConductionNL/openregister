@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -39,10 +40,8 @@ final class PdokShapeSuggestionsTest extends TestCase {
 	 */
 	private function geocoder(): PdokGeocoder {
 		return new PdokGeocoder(
-			$this->createStub(IAppManager::class),
-			$this->createStub(ContainerInterface::class),
-			$this->createStub(LoggerInterface::class),
-			static fn (): array => []
+			(new PdokConnection(appManager: $this->createStub(IAppManager::class), container: $this->createStub(ContainerInterface::class)))->withTransport(static fn (): array => []),
+			$this->createStub(LoggerInterface::class)
 		);
 	}
 
