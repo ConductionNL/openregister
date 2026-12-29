@@ -404,6 +404,15 @@ class ReportTemplateGenerator {
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
 		$blocks  = [];
 		$periods = new ReportSectionPeriods();
+		if ($periods->listsMissingKeys(section: $section) === true) {
+			$previous = $this->resolvedSection(template: $template, section: $section, period: $period->previousPeriod());
+			$current['data']['groups'] = $periods->missingFromPeriod(
+				current: ($current['data']['groups'] ?? []),
+				previous: ($previous['data']['groups'] ?? [])
+			);
+			return [$current];
+		}
+
 		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}

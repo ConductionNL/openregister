@@ -106,4 +106,47 @@ final class ReportSectionPeriods {
 
 		return $compared;
 	}//end compared()
+
+	/**
+	 * Whether a section lists only the group keys that dropped out of the period:
+	 * `missingFromPeriod` together with `compareWithPreviousPeriod`.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 */
+	public function listsMissingKeys(array $section): bool {
+		return ($section['missingFromPeriod'] ?? false) === true && ($section['compareWithPreviousPeriod'] ?? false) === true;
+	}//end listsMissingKeys()
+
+	/**
+	 * The groups of the previous period whose key has no counted object in the period, with their previous value.
+	 *
+	 * @param array<int, array<string, mixed>> $current  The period's groups, `{key, value}`.
+	 * @param array<int, array<string, mixed>> $previous The previous period's groups, `{key, value}`.
+	 *
+	 * @return array<int, array<string, mixed>> The missing groups, in the previous period's order.
+	 *
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 */
+	public function missingFromPeriod(array $current, array $previous): array {
+		$present = [];
+		foreach ($current as $group) {
+			if (is_numeric($group['value'] ?? null) === true && (float) $group['value'] > 0) {
+				$present[(string) ($group['key'] ?? '')] = true;
+			}
+		}
+
+		$missing = [];
+		foreach ($previous as $group) {
+			$counted = is_numeric($group['value'] ?? null) === true && (float) $group['value'] > 0;
+			if ($counted === true && isset($present[(string) ($group['key'] ?? '')]) === false) {
+				$missing[] = $group;
+			}
+		}
+
+		return $missing;
+	}//end missingFromPeriod()
 }//end class
