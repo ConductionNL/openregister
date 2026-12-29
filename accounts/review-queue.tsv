@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T09:22:03Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/learniq#4082	79fe705b261281496b3b76f9b91b116388cbb79f	-	2026-12-29	feature/test-coverage<-feature/3614/attainment-evidence-test-cc3	test(competency): AttainmentEvidence has its own unit test (slice of 3614)	review
-ConductionNL/learniq#4083	0dd83c4a375f9997b0e19bebdb848ca9f331e5f3	-	2026-12-29	feature/test-coverage<-feature/3614/response-scoring-test-cc3	test(lifecycle): ResponseScoring has its own unit test (slice of 3614)	review
-ConductionNL/pipelinq#6469	393d1a0dcb4ac39c4613712e50200fde7f0d2374	-	2026-12-29	feature/test-coverage<-feature/5604/answers-portal-write-test-rc3	test(portal): AnswersPortalWrite has its own unit test (slice of 5604)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T10:21:11Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/opencatalogi#4114	fd3fa0bbf9c9bdd664c498c22a6405f76ac73744	-	2026-12-29	feature/test-coverage<-feature/3895/listing-query-test-cb3	test(listing): ListingQuery has its own unit test (slice of 3895)	review
+ConductionNL/openregister#21489	b5fdf8b9a70b2f64a8d6a26a5d9b5e023129e0c3	-	2026-12-29	feature/test-coverage<-feature/17037/unit-tests-ref-url-dd6	test(schema-import): RefUrl unit test (coverage slice)	review
+ConductionNL/versioniq#1484	08689aea1a55ef6413422731bd34f33a786f6a6e	-	2026-12-29	feature/test-coverage<-feature/1207/withdrawn-version-store-test-cc1	test(availability): WithdrawnVersionStore has its own unit test (slice of 1207)	review
