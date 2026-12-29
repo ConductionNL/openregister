@@ -866,7 +866,6 @@
 - 2026-12-26T15:13:44Z rc-3 run-end 35m reason:other: review queue empty and every ready story already built, assigned or blocked; tidied stale ready labels stories:ConductionNL/filinq#3184,ConductionNL/learniq#3650
 2026-12-26T20:42:03Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T20:56:40Z rc-3 end ConductionNL/shillinq#4223 seven slice PRs #4432 #4433 #4434 #4437 #4438 #4439 #4440, released
-- 2026-12-26T20:56:40Z rc-3 run-end 22m reason:context-full stories:ConductionNL/shillinq#4223
 - 2026-12-26T21:41:51Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T21:53:06Z rc-3 end ConductionNL/learniq#3614 slices in PR #3666 (cancel three weeks, standby scenario); closed integriq#5188 #5189 #5190 and portaliq#5348 (already built); labelled openregister#17792 in-review
@@ -920,4 +919,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T20:18:10Z rc-3 run-end 37m reason:other: review queue worked down, no story built; keepiq#2723 (429 test files) returned unreviewed for a worker with a fresh run stories:
 2026-12-29T05:42:04Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:50:37Z rc-3 end ConductionNL/stackiq#3284 opened #3552 (gate 122 + risky tests)
-- 2026-12-29T05:50:37Z rc-3 run-end 22m reason:other: stackiq#3552 pushed; ladder items after it not reached stories:ConductionNL/stackiq#3284
+2026-12-29T06:15:35Z rc-3 end ConductionNL/stackiq#3028 slices #3554 #3555 #3556 #3558 #3560 opened; reviews approved: openregister#21355 #21357 #21358, hermiq#2984, launchpad#5106 #5107, integriq#5801 #5802
+- 2026-12-29T06:15:35Z rc-3 run-end 33m reason:other: review queue listing timed out twice and the remaining queued reviews were held by siblings stories:ConductionNL/stackiq#3284,ConductionNL/stackiq#3028
