@@ -301,3 +301,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T06:59:05Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:37:39Z cb-4 end ConductionNL/launchpad#4810 4 refactoring slices: FirstPaintLayout #5118, MetadataService #5119, DashboardTreeService #5120, DashboardTranslationApiController #5121 (complexity entry); accepted handed-back openregister#20983 and #21029; released shillinq#4231 (waits on a person for the OECD XSDs)
 - 2026-12-29T07:37:39Z cb-4 run-end 45m reason:other: review post for planninq#1947 refused by the safety check (unclaimed, not retried); work went to refactoring slices stories:ConductionNL/launchpad#4810
+2026-12-29T09:58:45Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
