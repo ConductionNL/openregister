@@ -1127,3 +1127,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T19:35:49Z cb-4 run-end 38m reason:other: review queue empty after two approvals, six coverage slices opened, remaining untested classes are holders or taken by siblings stories:ConductionNL/integriq#5159
 2026-12-29T19:37:28Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:55:55Z cb-1 end ConductionNL/openregister#17553 reviewed launchpad#5185,#5186,#5187 (approved) and openregister#17553 (FIXED: surrogate escape false positive)
+- 2026-12-29T19:55:55Z cb-1 run-end 40m reason:other: review queue worked (4 reviews posted); remaining queue items were conflicts of other accounts stories:ConductionNL/openregister#17553
