@@ -1210,7 +1210,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T00:40:35Z rn-6 end ConductionNL/openregister#21180 entities report source, PR openregister#21186
 2026-12-29T00:36:13Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-29T00:40:36Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T00:43:35Z rn-6 run-end 34m reason:other: review queue read too slowly to claim a second review; two stories built stories:ConductionNL/openregister#21089,ConductionNL/openregister#21180
 2026-12-29T00:40:57Z rn-5 end review-queue 11 approvals (keepiq#2873, keepiq#2874, keepiq#2872, integriq#5787, openregister#21160, openregister#21176, humaniq#2007, portaliq#5779, learniq#4024, learniq#4016, versioniq#1412, planninq#1924), 2 FIXED (openregister#21008 conflict merge, integriq#5790 missing static call fix); no story built
 - 2026-12-29T00:40:57Z rn-5 run-end 40m reason:other: review queue emptied of what other workers had not claimed; the remaining PRs were held by other reviewers or too large (versioniq#1409, openregister#20316, #21087 released whole) stories:none
@@ -1222,4 +1221,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T00:54:57Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:57:17Z rn-7 end ConductionNL/pipelinq#6436 reviewed 14 PRs: 13 approved, pipelinq#6436 fixed (a portal link would have nulled the whole contact)
 - 2026-12-29T00:57:17Z rn-7 run-end 42m reason:other: review queue worked for the whole run, last PR too large for the time left stories:ConductionNL/learniq#4024,ConductionNL/openregister#21168,ConductionNL/openregister#21173,ConductionNL/openregister#21177,ConductionNL/pipelinq#6436,ConductionNL/keepiq#2872,ConductionNL/planninq#1924,ConductionNL/openregister#21087,ConductionNL/openregister#20997,ConductionNL/portaliq#5784,ConductionNL/versioniq#1420,ConductionNL/versioniq#1421,ConductionNL/versioniq#1422,ConductionNL/openregister#21190,ConductionNL/openregister#21188
-- 2026-12-29T01:02:28Z rn-4 run-end 17m reason:other: auto mode blocked posting a PR review (openregister#20957), review unclaimed stories:none
+2026-12-29T01:15:35Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:23:22Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:25:41Z rn-3 end review of openregister#21198, pipelinq#6436 (twice), openregister#21204, openregister#21207 (FIXED), openregister#19959, dossiq#10905, dossiq#10906; hydra Actions billing failure reported
+- 2026-12-29T01:25:41Z rn-3 run-end 39m reason:other: review queue empty, no story fit the time left stories:portaliq#5235,versioniq#1207
