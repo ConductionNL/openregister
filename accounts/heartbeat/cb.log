@@ -921,3 +921,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T10:52:11Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:05:34Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:14:36Z cb-8 end ConductionNL/keepiq#2723 merged main in, converted main's new tests to attributes, fixed the PHPUnit 13 createMock call; reviews approved openregister#21494 #21509 #21508 stackiq#3598 buildiq#2854; workspace-demo#434 branch feature/434/zuiddrecht-public-site-and-mijn head 36c96a7 (portaliq site in the Zuiddrecht seed, smoke, README), claim kept; opened .github#1351 (no Docker daemon)
+- 2026-12-29T11:14:36Z cb-8 run-end 42m reason:other: time used stories:ConductionNL/keepiq#2723,ConductionNL/workspace-demo#434,ConductionNL/.github#1351
