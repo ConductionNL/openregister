@@ -1646,6 +1646,7 @@ Listener/NativeShareTagDescriber.php,,Listener,,,,,Processes
 Listener/NotificationTrigger.php,13,Listener,Flows,Flows/Listener/NotificationTrigger.php,0,,Processes
 Listener/NotifyPushListener.php,251,Listener,Platform,Platform/Listener/NotifyPushListener.php,0,84,Platform
 Listener/ObjectChangeListener.php,162,Listener,Flows,Flows/Listener/ObjectChangeListener.php,0,,Processes
+Listener/ObjectChunksPruneListener.php,,Listener,,,,,Processes
 Listener/ObjectCleanupListener.php,39,Listener,Service,Service/Listener/ObjectCleanupListener.php,0,412,Core
 Listener/ObjectEventProxyListener.php,263,Listener,Service,Service/Listener/ObjectEventProxyListener.php,1,80,Core
 Listener/ObjectEventTrace.php,150,Listener,Service,Service/Listener/ObjectEventTrace.php,0,,Core
