@@ -8686,7 +8686,7 @@ deptrac:
         - type: directory
           value: 'lib/Repair/(CreateMissingRegisterFolders|RegisterRiskLevelMetadata)[.]php$'
         - type: directory
-          value: 'lib/Service/(FileAnonymizationInterface|FileAttachmentChangesInterface|FileContentInterface|FileFolderServiceInterface|FileHandlerAccessInterface|FileHandlerContextInterface|FileHandlerPublicationInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileShareLinksInterface|FileTaggingInterface|FileWriterInterface|FilesServiceBindings)[.]php$'
+          value: 'lib/Service/(FileActionHandlersInterface|FileAnonymizationInterface|FileAttachmentChangesInterface|FileContentInterface|FileFolderServiceInterface|FileHandlerAccessInterface|FileHandlerContextInterface|FileHandlerPublicationInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileShareLinksInterface|FileTaggingInterface|FileWriterInterface|FilesServiceBindings)[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/AnonymisedCopyName[.]php$'
         - type: directory

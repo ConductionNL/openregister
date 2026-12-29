@@ -4354,7 +4354,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/PatternSet/[^/]*"
       - ".*/lib/Formats/IdentifierFormats[.]php"
       - ".*/lib/Repair/(CreateMissingRegisterFolders|RegisterRiskLevelMetadata)[.]php"
-      - ".*/lib/Service/(FileAnonymizationInterface|FileAttachmentChangesInterface|FileContentInterface|FileFolderServiceInterface|FileHandlerAccessInterface|FileHandlerContextInterface|FileHandlerPublicationInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileShareLinksInterface|FileTaggingInterface|FileWriterInterface|FilesServiceBindings)[.]php"
+      - ".*/lib/Service/(FileActionHandlersInterface|FileAnonymizationInterface|FileAttachmentChangesInterface|FileContentInterface|FileFolderServiceInterface|FileHandlerAccessInterface|FileHandlerContextInterface|FileHandlerPublicationInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileShareLinksInterface|FileTaggingInterface|FileWriterInterface|FilesServiceBindings)[.]php"
       - ".*/lib/Service/Anonymisation/AnonymisedCopyName[.]php"
       - ".*/lib/Service/Anonymisation/CapacitySuggester[.]php"
       - ".*/lib/Service/Anonymisation/OfficialsDirectory[.]php"
