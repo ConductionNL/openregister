@@ -56,3 +56,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T19:50:13Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:01:32Z bb-2 end ConductionNL/dossiq#10818 PR 10890 opened
 - 2026-12-28T20:04:48Z bb-2 run-end 35m reason:other: auto-mode blocked a push to a review branch; stories:ConductionNL/dossiq#10818
+2026-12-28T23:50:32Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:07:07Z bb-2 end ConductionNL/portaliq#5380 fixed the two red gates on #5779; ConductionNL/versioniq#1207 slice platform-properties PR #1411; approved versioniq#1410
+- 2026-12-29T00:07:07Z bb-2 run-end 38m reason:other: review queue held by siblings; two PRs worked stories:ConductionNL/portaliq#5380,ConductionNL/versioniq#1207
