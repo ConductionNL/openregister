@@ -177,6 +177,7 @@ final class DbRegistrar {
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
 		RegisterMapperInterface::class => RegisterMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Registers\RegisterListReaderInterface::class => RegisterMapper::class,
 		RegistrySubscriptionMapperInterface::class => RegistrySubscriptionMapper::class,
 		RelatedRowRbacInterface::class => MagicRbacHandler::class,
 		\OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class => \OCA\OpenRegister\Db\SchemaChangelogMapper::class,
