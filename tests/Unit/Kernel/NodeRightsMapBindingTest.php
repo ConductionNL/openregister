@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 final class NodeRightsMapBindingTest extends TestCase {
 
 	public function testThePortAndTheGuardInterfaceResolveToTheSameGuard(): void {
-		$this->assertSame(FlowNodeRightsGuard::class, FlowWiring::BINDINGS[NodeRightsMapInterface::class] ?? null);
+		$this->assertSame(FlowNodeRightsGuard::class, FlowWiring::bindings()[NodeRightsMapInterface::class] ?? null);
 		$this->assertSame(FlowNodeRightsGuard::class, ProcessesServiceBindings::BINDINGS[FlowNodeRightsGuardInterface::class] ?? null);
 	}
 

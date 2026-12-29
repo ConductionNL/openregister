@@ -70,7 +70,7 @@ final class CasePlanSeedsTest extends TestCase {
 		$objects = $this->createMock(TrustedPartyReaderInterface::class);
 		$objects->method('findUnscoped')->with('case-1')->willReturn($object);
 		$plans = $this->createMock(CasePlanService::class);
-		$plans->expects($this->once())->method('ensureItems')->with('case-1', 4, 9, ['items' => [['key' => 'a']]], [['item' => 'a', 'to' => 'active']], 'zaak')
+		$plans->expects($this->once())->method('ensureItems')->with(new \OCA\OpenRegister\Service\Case\CaseAnchor(objectUuid: 'case-1', registerId: 4, schemaId: 9), ['items' => [['key' => 'a']]], [['item' => 'a', 'to' => 'active']], 'zaak')
 			->willReturn(['created' => ['a', 'b'], 'existing' => ['c'], 'items' => []]);
 		$items = $this->createMock(CaseItemMapperInterface::class);
 		$items->method('findByObject')->with('case-1')->willReturn(

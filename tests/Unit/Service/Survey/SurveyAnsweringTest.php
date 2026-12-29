@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Survey\InvitationVisit;
 use OCA\OpenRegister\Service\Survey\SurveyAnswering;
@@ -60,6 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(ObjectLinkUse::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
@@ -160,7 +162,6 @@ class SurveyAnsweringTest extends TestCase {
 
 		$this->answering = new SurveyAnswering(
 			records: $this->records,
-			rules: new SurveyRules(),
 			objects: $this->objects,
 			links: $this->links,
 			reader: $this->reader,
@@ -381,7 +382,6 @@ class SurveyAnsweringTest extends TestCase {
 
 		return new SurveyAnswering(
 			records: $records,
-			rules: new SurveyRules(),
 			objects: $this->objects,
 			links: $this->links,
 			reader: $this->reader,
@@ -439,7 +439,6 @@ class SurveyAnsweringTest extends TestCase {
 		$clock->method('now')->willReturn(new DateTimeImmutable(self::NOW));
 		$answering = new SurveyAnswering(
 			records: $this->records,
-			rules: new SurveyRules(),
 			objects: $objects,
 			links: $this->links,
 			reader: $this->reader,
@@ -463,7 +462,7 @@ class SurveyAnsweringTest extends TestCase {
 	public function testAUseIsRecordedOnTheInvitation(): void {
 		$visit = $this->visit();
 		$this->links->expects($this->once())->method('recordObjectUse')
-			->with($visit->link, $visit->invitation, SurveyAnswering::ACT_ANSWERED, '192.0.2.1', ['survey' => 's-1']);
+			->with($visit->link, $visit->invitation, new ObjectLinkUse(act: SurveyAnswering::ACT_ANSWERED, ipAddress: '192.0.2.1'), ['survey' => 's-1']);
 
 		$this->answering->recordUse(visit: $visit, act: SurveyAnswering::ACT_ANSWERED, ipAddress: '192.0.2.1');
 	}//end testAUseIsRecordedOnTheInvitation()

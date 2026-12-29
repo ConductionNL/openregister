@@ -24,16 +24,20 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Exception;
 
 use OCA\OpenRegister\Middleware\Exception\CallerRefusedException;
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
+use OCA\OpenRegister\Middleware\Exception\CeilingClock;
+use OCA\OpenRegister\Middleware\Exception\CeilingRate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Exception\CallerRefusedException
- * @uses \OCA\OpenRegister\Middleware\Exception\CeilingBreach
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\CallerRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\CeilingBreach::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\CeilingClock::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\CeilingRate::class)]
 class CallerRefusedExceptionTest extends TestCase {
 
 	public function testOverLimitAnswersWithTheCeilingInBodyAndHeaders(): void {
-		$refusal = CallerRefusedException::overCeiling(new CeilingBreach(5, 30, 1000, 990));
+		$refusal = CallerRefusedException::overCeiling(new CeilingBreach(new CeilingRate(5, 30), new CeilingClock(1000, 990)));
 		$response = $refusal->toResponse();
 
 		$this->assertSame(429, $refusal->getCode());
@@ -58,7 +62,7 @@ class CallerRefusedExceptionTest extends TestCase {
 	}
 
 	public function testOverLimitNeverAsksForLessThanOneSecond(): void {
-		$response = CallerRefusedException::overCeiling(new CeilingBreach(5, 60, 100, 200))->toResponse();
+		$response = CallerRefusedException::overCeiling(new CeilingBreach(new CeilingRate(5, 60), new CeilingClock(100, 200)))->toResponse();
 
 		$this->assertSame(1, $response->getData()['retryAfterSeconds']);
 		$this->assertSame('1', $response->getHeaders()['Retry-After']);

@@ -157,17 +157,16 @@ final class SearchTrailStatistics {
 	 * @return string|null
 	 */
 	private function datePeriodSelect(string $interval): ?string {
-		$platform = $this->db->getDatabasePlatform();
-		if ($platform instanceof AbstractMySQLPlatform) {
-			return "DATE_FORMAT(created, '" . (self::MYSQL_PERIODS[$interval] ?? '%Y-%m-%d') . "') AS date_period";
-		}
-
-		if ($platform instanceof PostgreSQLPlatform) {
-			return "TO_CHAR(created, '" . (self::POSTGRES_PERIODS[$interval] ?? 'YYYY-MM-DD') . "') AS date_period";
-		}
-
-		if ($platform instanceof SqlitePlatform) {
-			return "strftime('" . (self::SQLITE_PERIODS[$interval] ?? '%Y-%m-%d') . "', created) AS date_period";
+		$platform  = $this->db->getDatabasePlatform();
+		$platforms = [
+			[AbstractMySQLPlatform::class, "DATE_FORMAT(created, '%s') AS date_period", self::MYSQL_PERIODS, '%Y-%m-%d'],
+			[PostgreSQLPlatform::class, "TO_CHAR(created, '%s') AS date_period", self::POSTGRES_PERIODS, 'YYYY-MM-DD'],
+			[SqlitePlatform::class, "strftime('%s', created) AS date_period", self::SQLITE_PERIODS, '%Y-%m-%d'],
+		];
+		foreach ($platforms as [$class, $template, $periods, $fallback]) {
+			if ($platform instanceof $class) {
+				return sprintf($template, ($periods[$interval] ?? $fallback));
+			}
 		}
 
 		return null;

@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Aggregation;
 
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCP\ICache;
@@ -204,49 +203,6 @@ class AggregationCache implements AggregationCacheInterface {
 	}//end write()
 
 	/**
-	 * Look up a cached ad-hoc aggregation result.
-	 *
-	 * Mirrors {@see get()} but derives the name slot from the query value
-	 * object. The literal `adhoc:` prefix keeps ad-hoc entries visually
-	 * distinct from named-aggregation entries in cache dumps.
-	 *
-	 * @param string $registerSlug Register slug component of the cache key.
-	 * @param string $schemaSlug Schema slug component of the cache key.
-	 * @param AggregationQuery $query Query value object hashed into the cache key.
-	 *
-	 * @return array<string, mixed>|null Cached envelope or null on miss.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
-	 */
-	#[\Override]
-	public function getAdhoc(string $registerSlug, string $schemaSlug, AggregationQuery $query): ?array {
-		$table = new RegisterSchemaRef(register: $registerSlug, schema: $schemaSlug);
-		return $this->read(slot: AggregationSlot::fromAdhocQuery(table: $table, query: $query));
-	}//end getAdhoc()
-
-	/**
-	 * Store an ad-hoc aggregation result.
-	 *
-	 * Mirrors {@see set()} for the ad-hoc path. The stored envelope is
-	 * rewritten on read (`cached: true`) by callers — see
-	 * {@see \OCA\OpenRegister\Service\Aggregation\AggregationRunner::runAdhoc()}.
-	 *
-	 * @param string $registerSlug Register slug component of the cache key.
-	 * @param string $schemaSlug Schema slug component of the cache key.
-	 * @param AggregationQuery $query Query value object hashed into the cache key.
-	 * @param array<string, mixed> $result Result envelope to store.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregations-backend-native/spec.md
-	 */
-	#[\Override]
-	public function setAdhoc(string $registerSlug, string $schemaSlug, AggregationQuery $query, array $result): void {
-		$table = new RegisterSchemaRef(register: $registerSlug, schema: $schemaSlug);
-		$this->write(slot: AggregationSlot::fromAdhocQuery(table: $table, query: $query), result: $result);
-	}//end setAdhoc()
-
-	/**
 	 * Evict every cached aggregation for a (register, schema). Called by
 	 * the object-write listeners.
 	 *
@@ -313,14 +269,6 @@ class AggregationCache implements AggregationCacheInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
 	 */
 	private function key(AggregationSlot $slot): string {
-		$filter = $slot->filter;
-		ksort($filter);
-		$filterEncoded = json_encode($filter);
-		$filterStr = '';
-		if ($filterEncoded !== false) {
-			$filterStr = $filterEncoded;
-		}
-
 		// Fold the per-(register, schema) version into the key so eviction can be
 		// scoped by bumping that version (scope-cache-invalidation) rather than
 		// wiping the whole aggregation cache: after a bump, every key for the
@@ -333,11 +281,25 @@ class AggregationCache implements AggregationCacheInterface {
 			$slot->schemaSlug,
 			$version,
 			$slot->name,
-			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
-			sha1($filterStr),
+			self::filterHash(filter: $slot->filter),
 			$this->rbacScopeHash()
 		);
 	}//end key()
+
+	/**
+	 * The hash of a filter, the same for the same keys and values in any order.
+	 *
+	 * @param array<string, mixed> $filter The resolved filter.
+	 *
+	 * @return string The hash.
+	 */
+	private static function filterHash(array $filter): string {
+		ksort($filter);
+		$filterStr = (string)json_encode($filter);
+
+		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
+		return sha1($filterStr);
+	}//end filterHash()
 
 	/**
 	 * Version-counter cache key for a (register, schema) pair.

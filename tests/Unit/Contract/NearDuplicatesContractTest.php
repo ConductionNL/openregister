@@ -76,6 +76,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
@@ -171,11 +172,10 @@ final class NearDuplicatesContractTest extends TestCase {
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates, new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger()),
-				new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))
+				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}//end controller()

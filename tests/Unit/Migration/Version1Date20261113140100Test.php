@@ -30,6 +30,34 @@ use PHPUnit\Framework\TestCase;
 class Version1Date20261113140100Test extends TestCase {
 	use SchemaTableMockTrait;
 
+	public function testOnlyTheMissingCatalogueIsAddedAndReported(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(fn (string $column): bool => $column === 'classification');
+		$table->expects($this->once())->method('addColumn')->with('catalogue')->willReturn($this->createColumnMock());
+		$table->expects($this->never())->method('addIndex');
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->method('getTable')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info');
+
+		(new Version1Date20261113140100())->changeSchema($output, static fn () => $schema, []);
+	}
+
+	public function testAPresentTableReportsNothingWhenItHasBoth(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturn(true);
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->method('getTable')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+
+		(new Version1Date20261113140100())->changeSchema($output, static fn () => $schema, []);
+	}
+
 	private function change(ISchemaWrapper $schema): ?ISchemaWrapper {
 		return (new Version1Date20261113140100())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
 	}

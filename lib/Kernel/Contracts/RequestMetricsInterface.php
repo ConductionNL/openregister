@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Records request, error and cache-lookup counts for the metrics endpoint.
  *
  * Implemented by \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
- * and bound in IntegrationWiring::BINDINGS, so the request middleware (Platform)
+ * and bound in IntegrationWiring::bindings(), so the request middleware (Platform)
  * and the object cache (Core) do not name the Integrations class.
  *
  * @spec openspec/specs/production-observability/spec.md

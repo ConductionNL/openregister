@@ -29,54 +29,42 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Register access for the example-set loader.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The one adapter between the loader and ObjectService/ValidateObject:
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The one adapter between the loader and the object and validator ports:
  *                                                   every OpenRegister failure becomes a refusal or a reason here.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)     The loader's whole register surface (read, match, write, delete,
- *                                                   ids) in one adapter, so the loader never touches ObjectService.
+ *                                                   ids) in one adapter, so the loader never touches the object service.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
  */
 class ExampleSetStore {
 	/**
-	 * Reads, creates, updates and deletes rows.
+	 * The reads, writes, schema lookups, ownership and validation the store hands its calls to.
 	 *
-	 * @var ExampleSetRowChanges
+	 * @var ExampleSetStoreParts
 	 */
-	private readonly ExampleSetRowChanges $rows;
-
-	/**
-	 * Schema facts, owners and validation.
-	 *
-	 * @var ExampleSetSchemaQueries
-	 */
-	private readonly ExampleSetSchemaQueries $queries;
+	private readonly ExampleSetStoreParts $parts;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out ObjectOperationsInterface and ValidateObject.
+	 * @param ContainerInterface $container Hands out ObjectOperationsInterface, ObjectValidatorInterface and ObjectGrantsInterface.
 	 * @param LoggerInterface    $logger    Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
+		ContainerInterface $container,
+		LoggerInterface $logger,
 	) {
-		$service       = fn (): ?ObjectOperationsInterface => $this->objectService();
-		$this->rows    = new ExampleSetRowChanges(service: $service, wiring: new ExampleSetStoreWiring(container: $container, logger: $logger));
-		$this->queries = new ExampleSetSchemaQueries(service: $service, container: $container);
+		$this->parts = new ExampleSetStoreParts(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -93,7 +81,6 @@ class ExampleSetStore {
 		return $this->schemaId(register: $register, schema: $schema) !== null;
 	}//end offers()
 
-
 	/**
 	 * The rows of one schema that match the filters, as plain arrays.
 	 *
@@ -105,7 +92,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-every-placeholder-resolves-or-the-set-is-refused-req-exs-002
 	 */
 	public function find(RegisterSchemaRef $table, array $filters): array {
-		return $this->rows->reads->find(table: $table, filters: $filters);
+		return $this->parts->reads->find(table: $table, filters: $filters);
 	}//end find()
 
 	/**
@@ -166,7 +153,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
 	public function row(ObjectRef $ref): ?array {
-		return $this->rows->reads->row(ref: $ref);
+		return $this->parts->reads->row(ref: $ref);
 	}//end row()
 
 	/**
@@ -185,7 +172,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
 	public function readRow(ObjectRef $ref): array {
-		return $this->rows->reads->readRow(ref: $ref);
+		return $this->parts->reads->readRow(ref: $ref);
 	}//end readRow()
 
 	/**
@@ -201,23 +188,12 @@ class ExampleSetStore {
 		return (new ExampleSetRowValues())->idOf(row: $row);
 	}//end idOf()
 
-
 	/**
-	 * What the schema's validator says about an object, without writing it.
+	 * Write one row.
 	 *
-	 * @param RegisterSchemaRef $table The register slug and the schema slug.
-	 * @param ObjectCheck       $check The object and the account ids the set creates before it writes objects.
-	 *
-	 * @return array<int, string> The refusals; empty when the schema accepts the object.
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
-	 */
-	public function refusalsFor(RegisterSchemaRef $table, ObjectCheck $check): array {
-		return $this->queries->refusals->refusalsFor(table: $table, check: $check);
-	}//end refusalsFor()
-
-	/**
-	 * Write one row; a row that declares itself a draft is written in status draft for its scoped owner.
+	 * A row whose data declares `@self: {status: "draft", owner: "<scope>:<reference>"}`
+	 * is written in status draft for that scoped owner, as a saved portal form is. It
+	 * may not also name an account owner: the two owners would contradict each other.
 	 *
 	 * @param string               $register The register slug.
 	 * @param string               $schema   The schema slug.
@@ -229,7 +205,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
 	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
-		return $this->rows->create(table: new RegisterSchemaRef(register: $register, schema: $schema), row: ['data' => $data, 'owner' => $owner]);
+		return $this->parts->creates->create(register: $register, schema: $schema, data: $data, owner: $owner);
 	}//end create()
 
 	/**
@@ -243,7 +219,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 */
 	public function update(ObjectRef $ref, array $data): string {
-		return $this->rows->update(ref: $ref, data: $data);
+		return $this->parts->updates->update(ref: $ref, data: $data);
 	}//end update()
 
 	/**
@@ -264,11 +240,8 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function deleteRecorded(ObjectRef $ref): string {
-		return $this->rows->deleteRecorded(ref: $ref);
+		return $this->parts->deletes->deleteRecorded(ref: $ref);
 	}//end deleteRecorded()
-
-
-
 
 	/**
 	 * The owner of a stored object, or null when it cannot be read.
@@ -280,7 +253,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function ownerOf(ObjectRef $ref): ?string {
-		return $this->queries->ownership->ownerOf(ref: $ref);
+		return $this->parts->ownership->ownerOf(ref: $ref);
 	}//end ownerOf()
 
 	/**
@@ -294,8 +267,22 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function assignOwner(string $id, string $owner): string {
-		return $this->queries->ownership->assignOwner(id: $id, owner: $owner);
+		return $this->parts->ownership->assignOwner(id: $id, owner: $owner);
 	}//end assignOwner()
+
+	/**
+	 * What the schema's validator says about an object, without writing it.
+	 *
+	 * @param RegisterSchemaRef $table The register slug and the schema slug.
+	 * @param ObjectCheck       $check The object and the account ids the set creates before it writes objects.
+	 *
+	 * @return array<int, string> The refusals; empty when the schema accepts the object.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
+	 */
+	public function refusalsFor(RegisterSchemaRef $table, ObjectCheck $check): array {
+		return $this->parts->validation->refusalsFor(table: $table, check: $check);
+	}//end refusalsFor()
 
 	/**
 	 * The top-level properties a schema types as text only.
@@ -308,7 +295,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-sends-a-text-property-as-text
 	 */
 	public function textProperties(string $register, string $schema): array {
-		return $this->queries->facts->textProperties(register: $register, schema: $schema);
+		return $this->parts->schemas->textProperties(register: $register, schema: $schema);
 	}//end textProperties()
 
 	/**
@@ -317,13 +304,12 @@ class ExampleSetStore {
 	 * @param string $register The register slug.
 	 * @param string $schema   The schema slug.
 	 *
-	 * @return array{appendOnly: bool, kept: array<int, string>, lenses: array<int, string>} Whether rows are never
-	 *         updated, the fields kept as first written (readOnly, immutable), and the lens fields (never stored).
+	 * @return array{appendOnly: bool, kept: array<int, string>, lenses: array<int, string>}
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-sends-only-what-the-schema-lets-a-write-change
 	 */
 	public function writeRules(string $register, string $schema): array {
-		return $this->queries->facts->writeRules(register: $register, schema: $schema);
+		return $this->parts->schemas->writeRules(register: $register, schema: $schema);
 	}//end writeRules()
 
 	/**
@@ -336,7 +322,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-register-or-schema-is-named-by-slug-and-written-as-its-id-req-exs-021
 	 */
 	public function registerId(string $register): ?int {
-		return $this->queries->facts->registerId(register: $register);
+		return $this->parts->schemas->registerId(register: $register);
 	}//end registerId()
 
 	/**
@@ -350,25 +336,6 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-register-or-schema-is-named-by-slug-and-written-as-its-id-req-exs-021
 	 */
 	public function schemaId(string $register, string $schema): ?int {
-		return $this->queries->facts->schemaId(register: $register, schema: $schema);
+		return $this->parts->schemas->schemaId(register: $register, schema: $schema);
 	}//end schemaId()
-
-	/**
-	 * OpenRegister's ObjectService, or null when it cannot be built.
-	 *
-	 * @return ObjectOperationsInterface|null
-	 */
-	private function objectService(): ?ObjectOperationsInterface {
-		try {
-			$service = $this->container->get(ObjectOperationsInterface::class);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($service instanceof ObjectService) {
-			return $service;
-		}
-
-		return null;
-	}//end objectService()
 }//end class

@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The platform services a transfer attempt reschedules, configures and logs with.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferExecutionPlatform {
 	/**
@@ -39,7 +39,7 @@ final class TransferExecutionPlatform {
 	 * @param IAppConfig      $appConfig Transport and attempt-cap settings.
 	 * @param LoggerInterface $logger    PSR logger.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly IJobList $jobList,

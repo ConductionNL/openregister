@@ -51,29 +51,22 @@ class Version1Date20251107190000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$updated = false;
-
-		if ($schema->hasTable('openregister_organisations') === true) {
-			$table = $schema->getTable('openregister_organisations');
-
-			// Remove is_default column if it exists.
-			if ($table->hasColumn('is_default') === false) {
-				$output->info(message: 'ℹ️  is_default column does not exist in organisations table');
-				return $schema;
-			}
-
-			$table->dropColumn('is_default');
-			$output->info(message: '✅ Removed is_default column from organisations table');
-			$updated = true;
-		}
 
 		if ($schema->hasTable('openregister_organisations') === false) {
 			$output->warning(message: '⚠️  openregister_organisations table does not exist');
-		}
-
-		if ($updated === false) {
 			return $schema;
 		}
+
+		$table = $schema->getTable('openregister_organisations');
+
+		// Remove is_default column if it exists.
+		if ($table->hasColumn('is_default') === false) {
+			$output->info(message: 'ℹ️  is_default column does not exist in organisations table');
+			return $schema;
+		}
+
+		$table->dropColumn('is_default');
+		$output->info(message: '✅ Removed is_default column from organisations table');
 
 		return $schema;
 	}//end changeSchema()

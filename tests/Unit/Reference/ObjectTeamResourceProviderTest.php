@@ -73,6 +73,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourcePosition::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourceFound::class)]
 final class ObjectTeamResourceProviderTest extends TestCase {
 
 	/**
@@ -292,7 +294,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFullPageCarriesACursorIntoTheSameSchema(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', limit: 2);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['limit' => 2]);
 
 		$this->assertSame(['a', 'b'], self::ids($page->resources));
 		$this->assertSame('3:2', $page->nextCursor);
@@ -304,7 +306,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCursorResumesAndCrossesIntoTheNextSchema(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '3:2', limit: 2);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => '3:2', 'limit' => 2]);
 
 		$this->assertSame(['c', 'd'], self::ids($page->resources));
 		$this->assertNull($page->nextCursor);
@@ -323,7 +325,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '5:2', limit: 2);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => '5:2', 'limit' => 2]);
 
 		$this->assertSame(['d'], self::ids($page->resources));
 		$this->assertNull($page->nextCursor);
@@ -342,7 +344,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testACursorPastEverySchemaListsNothing(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '10:4');
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => '10:4']);
 
 		$this->assertSame([], $page->resources);
 		$this->assertNull($page->nextCursor);
@@ -355,12 +357,12 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPageEndingAtASchemaPointsToTheNextSchema(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', limit: 3);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['limit' => 3]);
 
 		$this->assertSame(['a', 'b', 'c'], self::ids($page->resources));
 		$this->assertSame('9:0', $page->nextCursor);
 
-		$last = $this->provider->listPage(teamId: 'wijkteam', cursor: $page->nextCursor, limit: 3);
+		$last = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => $page->nextCursor, 'limit' => 3]);
 		$this->assertSame(['d'], self::ids($last->resources));
 		$this->assertNull($last->nextCursor);
 	}//end testAPageEndingAtASchemaPointsToTheNextSchema()
@@ -441,7 +443,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	public function testThePageLimitCapsARequest(): void {
 		$this->stored[3] = array_map(static fn (int $n): array => self::row(id: 'o' . $n), range(1, 30));
 
-		$page = $this->provider->listPage(teamId: 'wijkteam', limit: 100);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['limit' => 100]);
 
 		$this->assertCount(ObjectTeamResourceProvider::PAGE_LIMIT, $page->resources);
 		$this->assertSame('3:25', $page->nextCursor);
@@ -453,7 +455,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testABadCursorRestartsAndAnEmptyTeamListsNothing(): void {
-		$this->assertSame(['a', 'b'], self::ids($this->provider->listPage(teamId: 'wijkteam', cursor: 'nonsense', limit: 2)->resources));
+		$this->assertSame(['a', 'b'], self::ids($this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => 'nonsense', 'limit' => 2])->resources));
 
 		$this->queries = [];
 		$empty = $this->provider->listPage(teamId: ' ');

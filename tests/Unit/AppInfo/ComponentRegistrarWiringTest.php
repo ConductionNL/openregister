@@ -92,11 +92,6 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationServiceWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationBootWiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\NotificationsServiceBindings::class)]
@@ -133,9 +128,9 @@ class ComponentRegistrarWiringTest extends TestCase
     public static function components(): array
     {
         return [
-            'files'         => [FilesRegistrar::BINDINGS],
+            'files'         => [FilesRegistrar::bindings()],
             'mcp'           => [McpRegistrar::BINDINGS],
-            'notifications' => [NotificationsRegistrar::BINDINGS],
+            'notifications' => [NotificationsRegistrar::bindings()],
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
             'platform mappers' => [PlatformMapperRegistrar::BINDINGS],
             'platform services' => [PlatformServiceRegistrar::BINDINGS],
@@ -145,7 +140,7 @@ class ComponentRegistrarWiringTest extends TestCase
             'files mappers' => [FilesMapperRegistrar::BINDINGS],
             'integrations mappers' => [IntegrationsMapperRegistrar::BINDINGS],
             'processes mappers' => [ProcessesMapperRegistrar::BINDINGS],
-            'search'        => [SearchRegistrar::BINDINGS],
+            'search'        => [SearchRegistrar::bindings()],
         ];
     }//end components()
 

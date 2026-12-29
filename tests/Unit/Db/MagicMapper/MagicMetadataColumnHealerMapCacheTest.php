@@ -1,8 +1,9 @@
 <?php
 
 /**
- * MagicMetadataColumnHealer: the healthy-table map without a cache, and a
- * cache that refuses the write.
+ * MagicMetadataColumnHealer: a degraded table whose columns cannot be read
+ * keeps its cached missing list. The healthy-table map itself is tested in
+ * MagicMetadataColumnCacheTest.
  *
  * @category  Test
  * @package   OCA\OpenRegister\Tests\Unit\Db\MagicMapper
@@ -81,37 +82,6 @@ class MagicMetadataColumnHealerMapCacheTest extends TestCase {
 			$cache
 		);
 	}//end healer()
-
-	/**
-	 * Without a cache the map is empty and nothing is stored.
-	 *
-	 * @return void
-	 */
-	public function testWithoutACacheTheMapIsEmptyAndNothingIsStored(): void {
-		$healer = $this->healer(cache: null);
-
-		$this->assertSame([], (new ReflectionMethod(MagicMetadataColumnHealer::class, 'readHealthyMap'))->invoke($healer));
-		(new ReflectionMethod(MagicMetadataColumnHealer::class, 'storeInMap'))->invoke($healer, 'openregister_table_1_2', time() + 60);
-		$this->assertFalse((new ReflectionMethod(MagicMetadataColumnHealer::class, 'healthyInMap'))->invoke($healer, 'openregister_table_1_2'));
-	}//end testWithoutACacheTheMapIsEmptyAndNothingIsStored()
-
-	/**
-	 * A cache that refuses the write is tolerated; the process map still vouches for the table.
-	 *
-	 * @return void
-	 */
-	public function testACacheThatRefusesTheWriteIsTolerated(): void {
-		$cache = $this->createMock(ICache::class);
-		$cache->method('get')->willReturn(null);
-		$cache->expects($this->once())->method('set')
-			->with($this->stringStartsWith('meta_ok_map_'), $this->arrayHasKey('openregister_table_1_2'), $this->greaterThan(0))
-			->willThrowException(new RuntimeException('cache down'));
-		$healer = $this->healer(cache: $cache);
-
-		(new ReflectionMethod(MagicMetadataColumnHealer::class, 'storeInMap'))->invoke($healer, 'openregister_table_1_2', time() + 60);
-
-		$this->assertTrue((new ReflectionMethod(MagicMetadataColumnHealer::class, 'healthyInMap'))->invoke($healer, 'openregister_table_1_2'));
-	}//end testACacheThatRefusesTheWriteIsTolerated()
 
 	/**
 	 * When the columns cannot be read now, the cached missing list stands.
