@@ -296,13 +296,19 @@
                   "description": "A histogram section buckets the difference between two date fields: `later` (a date field, or TODAY for the run's moment), `earlier` (a date field) and `unit` (seconds, minutes, hours, days or weeks; days when empty). Name `dates` or `field`.",
                   "properties": {
                     "later": {
-                      "type": "string"
+                      "type": "string",
+                      "title": "Later",
+                      "description": "The later date field, or TODAY for the run's moment."
                     },
                     "earlier": {
-                      "type": "string"
+                      "type": "string",
+                      "title": "Earlier",
+                      "description": "The earlier date field."
                     },
                     "unit": {
                       "type": "string",
+                      "title": "Unit",
+                      "description": "The unit the difference is read in; days when empty.",
                       "enum": [
                         "seconds",
                         "minutes",
