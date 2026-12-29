@@ -178,13 +178,17 @@ final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 		$db->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			$this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handler()
 
@@ -360,7 +364,7 @@ final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 		$recorded = $this->record(
 			static function (MagicSearchHandler $handler, array $query, Schema $schema): void {
 				$handler->applyAccessControlToQuery(
-					run: new TableFilterRun(qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(), query: [], table: new MagicReadTable(schema: $schema, registerId: 3, tableName: 'openregister_table_1_5')),
+					run: new TableFilterRun(qb: (new \ReflectionProperty($handler, 'core'))->getValue($handler)->db->getQueryBuilder(), query: [], table: new MagicReadTable(schema: $schema, registerId: 3, tableName: 'openregister_table_1_5')),
 					posture: new ReadPosture(rbac: (($query['_rbac'] ?? true) === true), multitenancy: (($query['_multitenancy'] ?? true) === true), multitenancyExplicit: false)
 				);
 			}

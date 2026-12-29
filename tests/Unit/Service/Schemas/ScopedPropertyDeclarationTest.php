@@ -198,4 +198,17 @@ class ScopedPropertyDeclarationTest extends TestCase {
 
 		$this->assertSame(count(ScopedPropertyDeclaration::ACTIONS), count($block));
 	}//end testEveryDeclaredActionIsCompiled()
+
+	/**
+	 * Reading a stored property never throws: a malformed scope reads as none.
+	 *
+	 * @return void
+	 */
+	public function testTheDeclaredScopeIsReadWithoutRefusing(): void {
+		$this->assertSame('team-a', ScopedPropertyDeclaration::declaredScope(['scope' => ' team-a ']));
+		$this->assertSame('', ScopedPropertyDeclaration::declaredScope(['scope' => '  ']));
+		$this->assertNull(ScopedPropertyDeclaration::declaredScope(['type' => 'string']));
+		$this->assertNull(ScopedPropertyDeclaration::declaredScope(['scope' => ['team-a']]));
+		$this->assertNull(ScopedPropertyDeclaration::declaredScope('team-a'));
+	}//end testTheDeclaredScopeIsReadWithoutRefusing()
 }//end class

@@ -73,7 +73,7 @@ final readonly class FlowViewer {
 			return true;
 		}
 
-		return FlowShares::grants(entries: $flow->getSharedWith(), uid: $this->uid, groupIds: $this->groupIds, permission: FlowShares::PERMISSION_READ);
+		return FlowShares::grants(entries: $flow->getSharedWith(), ask: $this->ask(permission: FlowShares::PERMISSION_READ));
 	}//end sees()
 
 	/**
@@ -97,6 +97,17 @@ final readonly class FlowViewer {
 	}//end mayEdit()
 
 	/**
+	 * The groups a share may name to reach this caller: their own groups plus everyone.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function sharingGroups(): array {
+		return FlowShares::withEveryone(groupIds: $this->groupIds);
+	}//end sharingGroups()
+
+	/**
 	 * Whether the caller may run this flow: owner, or a `run` share.
 	 *
 	 * @param Flow $flow The flow.
@@ -115,16 +126,17 @@ final readonly class FlowViewer {
 			return true;
 		}
 
-		return FlowShares::grants(entries: $flow->getSharedWith(), uid: $this->uid, groupIds: $this->groupIds, permission: FlowShares::PERMISSION_RUN);
+		return FlowShares::grants(entries: $flow->getSharedWith(), ask: $this->ask(permission: FlowShares::PERMISSION_RUN));
 	}//end mayRun()
+
 	/**
-	 * The caller's groups plus the everyone pseudo-group, as the share lists name them.
+	 * This viewer asking a share list for one permission.
 	 *
-	 * @return array<int, string> The group ids, each once, without blanks.
+	 * @param string $permission FlowShares::PERMISSION_READ or FlowShares::PERMISSION_RUN.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @return array{uid: string, groupIds: array<int, string>, permission: string}
 	 */
-	public function groupsWithEveryone(): array {
-		return FlowShares::withEveryone(groupIds: $this->groupIds);
-	}//end groupsWithEveryone()
+	private function ask(string $permission): array {
+		return ['uid' => $this->uid, 'groupIds' => $this->groupIds, 'permission' => $permission];
+	}//end ask()
 }//end class

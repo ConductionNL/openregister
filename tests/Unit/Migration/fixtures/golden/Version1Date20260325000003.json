@@ -1,0 +1,200 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_approval_chains": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 36
+                        }
+                    ],
+                    [
+                        "name",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "schema_id",
+                        "bigint",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "status_field",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "default": "status"
+                        }
+                    ],
+                    [
+                        "steps",
+                        "text",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "enabled",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": true
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": []
+            },
+            "openregister_approval_steps": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 36
+                        }
+                    ],
+                    [
+                        "chain_id",
+                        "bigint",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 36
+                        }
+                    ],
+                    [
+                        "step_order",
+                        "integer",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "role",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "status",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 20,
+                            "default": "pending"
+                        }
+                    ],
+                    [
+                        "decided_by",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "comment",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "decided_at",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_apstep_chain_obj": [
+                        [
+                            "chain_id",
+                            "object_uuid"
+                        ],
+                        false
+                    ],
+                    "or_apstep_status": [
+                        [
+                            "status"
+                        ],
+                        false
+                    ],
+                    "or_apstep_role": [
+                        [
+                            "role"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

@@ -1,0 +1,231 @@
+{
+    "table absent": [
+        [
+            "output",
+            "info",
+            "🔧 Creating views table..."
+        ],
+        [
+            "openregister_views",
+            "createTable"
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "id",
+            "integer",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true,
+                "comment": "Primary key"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "comment": "Unique identifier for external references"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Name of the view"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "description",
+            "text",
+            {
+                "notnull": false,
+                "comment": "Optional description of the view"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "owner",
+            "string",
+            {
+                "notnull": true,
+                "length": 64,
+                "comment": "User ID of the view owner"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "is_public",
+            "boolean",
+            {
+                "notnull": true,
+                "default": false,
+                "comment": "Whether the view is public and shareable"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "is_default",
+            "boolean",
+            {
+                "notnull": true,
+                "default": false,
+                "comment": "Whether this is the user's default view"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "query",
+            "json",
+            {
+                "notnull": true,
+                "comment": "Query parameters: registers, schemas, search terms, and facet filters"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "favored_by",
+            "json",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Array of user IDs who favorited this view"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Creation timestamp"
+            }
+        ],
+        [
+            "openregister_views",
+            "addColumn",
+            "updated",
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Last update timestamp"
+            }
+        ],
+        [
+            "openregister_views",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_views",
+            "addIndex",
+            [
+                "uuid"
+            ],
+            "views_uuid_index"
+        ],
+        [
+            "openregister_views",
+            "addIndex",
+            [
+                "owner"
+            ],
+            "views_owner_index"
+        ],
+        [
+            "openregister_views",
+            "addIndex",
+            [
+                "is_public"
+            ],
+            "views_public_index"
+        ],
+        [
+            "openregister_views",
+            "addIndex",
+            [
+                "is_default"
+            ],
+            "views_default_index"
+        ],
+        [
+            "openregister_views",
+            "addIndex",
+            [
+                "owner",
+                "is_default"
+            ],
+            "views_owner_default_index"
+        ],
+        [
+            "output",
+            "info",
+            "✅ Created openregister_views table"
+        ],
+        [
+            "output",
+            "info",
+            "🎯 Views system now supports:"
+        ],
+        [
+            "output",
+            "info",
+            "   • Saving reusable query filters"
+        ],
+        [
+            "output",
+            "info",
+            "   • Multi-register and multi-schema constraints"
+        ],
+        [
+            "output",
+            "info",
+            "   • Public and private views"
+        ],
+        [
+            "output",
+            "info",
+            "   • Favorite views per user"
+        ],
+        [
+            "output",
+            "info",
+            "   • Search terms, facets, and filters"
+        ],
+        [
+            "output",
+            "info",
+            "   • Future: Expose views as API endpoints"
+        ]
+    ],
+    "table present": [
+        [
+            "output",
+            "info",
+            "🔧 Creating views table..."
+        ],
+        [
+            "output",
+            "info",
+            "ℹ️  Views table already exists, skipping..."
+        ]
+    ]
+}

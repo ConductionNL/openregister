@@ -31,13 +31,13 @@ final class FileReadScopeRules {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ObjectFileAccess|null     $objectFileAccess The object read rule for an object's file.
+	 * @param ObjectFileAccessInterface|null     $objectFileAccess The object read rule for an object's file.
 	 * @param FileRestrictionGuard|null $restrictions     Refuses a restricted file the caller is not admitted to.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		public readonly ?ObjectFileAccess $objectFileAccess = null,
+		public readonly ?ObjectFileAccessInterface $objectFileAccess = null,
 		public readonly ?FileRestrictionGuard $restrictions = null,
 	) {
 	}//end __construct()

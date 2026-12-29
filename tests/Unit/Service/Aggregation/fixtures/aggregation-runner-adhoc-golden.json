@@ -16,16 +16,9 @@
                 "cacheGet": [
                     "reg",
                     "things",
+                    "adhoc:0fd426a98d72888f8084be168cba021cf8984f56",
                     {
-                        "metric": "avg",
-                        "field": "amount",
-                        "filter": {
-                            "status": "open"
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "status": "open"
                     }
                 ]
             },
@@ -40,16 +33,9 @@
                 "cacheSet": [
                     "reg",
                     "things",
+                    "adhoc:0fd426a98d72888f8084be168cba021cf8984f56",
                     {
-                        "metric": "avg",
-                        "field": "amount",
-                        "filter": {
-                            "status": "open"
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "status": "open"
                     },
                     {
                         "value": 15,
@@ -77,15 +63,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             }
         ]
@@ -112,17 +91,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "status"
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:df09e9ab8e806af14a17d64b4f0ebc121000572b",
+                    []
                 ]
             }
         ]
@@ -144,15 +114,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:a4f189936914541f28743de175c00f74bd8a448c",
+                    []
                 ]
             },
             {
@@ -166,15 +129,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:a4f189936914541f28743de175c00f74bd8a448c",
+                    [],
                     {
                         "value": 5,
                         "backend": "php-fallback",
@@ -201,16 +157,9 @@
                 "cacheGet": [
                     "reg",
                     "things",
+                    "adhoc:c633aa95597d912bd8b517b4783b6e9a6303e35a",
                     {
-                        "metric": "count",
-                        "field": null,
-                        "filter": {
-                            "owner": ""
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "owner": ""
                     }
                 ]
             },
@@ -225,16 +174,9 @@
                 "cacheSet": [
                     "reg",
                     "things",
+                    "adhoc:c633aa95597d912bd8b517b4783b6e9a6303e35a",
                     {
-                        "metric": "count",
-                        "field": null,
-                        "filter": {
-                            "owner": ""
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "owner": ""
                     },
                     {
                         "value": 0,
@@ -271,20 +213,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z",
-                            "gap": "day"
-                        },
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:183f919ed4110544b0080aa31d3b53f9727b617c",
+                    []
                 ]
             },
             {
@@ -298,20 +228,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z",
-                            "gap": "day"
-                        },
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:183f919ed4110544b0080aa31d3b53f9727b617c",
+                    [],
                     {
                         "groups": [
                             {
@@ -358,20 +276,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z",
-                            "gap": "day"
-                        },
-                        "metrics": null,
-                        "cumulative": true
-                    }
+                    "adhoc:a36d956c132ab5f4f0e086ad03cbb631312a5691",
+                    []
                 ]
             },
             {
@@ -385,20 +291,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z",
-                            "gap": "day"
-                        },
-                        "metrics": null,
-                        "cumulative": true
-                    },
+                    "adhoc:a36d956c132ab5f4f0e086ad03cbb631312a5691",
+                    [],
                     {
                         "groups": [
                             {
@@ -441,20 +335,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "gap": "month",
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z"
-                        },
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:daa790e951360f79f72e8a6d3854331539c93474",
+                    []
                 ]
             },
             {
@@ -468,20 +350,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "gap": "month",
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z"
-                        },
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:daa790e951360f79f72e8a6d3854331539c93474",
+                    [],
                     {
                         "groups": [
                             {
@@ -513,15 +383,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -664,15 +527,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "backend": "dbal-source",
                         "cached": false,
@@ -699,15 +555,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -721,15 +570,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -759,23 +601,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    }
+                    "adhoc:271dd6c69c89f123948e9412159508aa22725391",
+                    []
                 ]
             },
             {
@@ -789,23 +616,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    },
+                    "adhoc:271dd6c69c89f123948e9412159508aa22725391",
+                    [],
                     {
                         "values": {
                             "count": 5,
@@ -835,15 +647,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -981,15 +786,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "backend": "dbal-source",
                         "cached": false,
@@ -1016,15 +814,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -1174,15 +965,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -1209,15 +993,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -1231,15 +1008,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -1266,15 +1036,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -1288,15 +1051,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -1323,15 +1079,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -1481,15 +1230,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -1592,15 +1334,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -1614,15 +1349,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -1711,17 +1439,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "status"
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:df09e9ab8e806af14a17d64b4f0ebc121000572b",
+                    []
                 ]
             },
             {
@@ -1735,17 +1454,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "status"
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:df09e9ab8e806af14a17d64b4f0ebc121000572b",
+                    [],
                     {
                         "groups": [
                             {
@@ -1810,20 +1520,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": {
-                            "fields": [
-                                "status",
-                                "team"
-                            ]
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:9de2a8b8294c016b31a7d6968d9f0eeccbfbd233",
+                    []
                 ]
             },
             {
@@ -1837,20 +1535,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": {
-                            "fields": [
-                                "status",
-                                "team"
-                            ]
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:9de2a8b8294c016b31a7d6968d9f0eeccbfbd233",
+                    [],
                     {
                         "groups": [
                             {
@@ -1906,18 +1592,11 @@
                 "cacheGet": [
                     "reg",
                     "things",
+                    "adhoc:896419466c5cccc9c8d4f4ce4ec0e5c7d80688e8",
                     {
-                        "metric": "max",
-                        "field": "amount",
-                        "filter": {
-                            "amount": {
-                                "lt": 20
-                            }
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "amount": {
+                            "lt": 20
+                        }
                     }
                 ]
             },
@@ -1932,18 +1611,11 @@
                 "cacheSet": [
                     "reg",
                     "things",
+                    "adhoc:896419466c5cccc9c8d4f4ce4ec0e5c7d80688e8",
                     {
-                        "metric": "max",
-                        "field": "amount",
-                        "filter": {
-                            "amount": {
-                                "lt": 20
-                            }
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "amount": {
+                            "lt": 20
+                        }
                     },
                     {
                         "value": 10,
@@ -1986,25 +1658,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "team"
-                        },
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    }
+                    "adhoc:17fbfebd9103e108acb9cb23c80d25d0e01299be",
+                    []
                 ]
             },
             {
@@ -2018,25 +1673,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "team"
-                        },
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    },
+                    "adhoc:17fbfebd9103e108acb9cb23c80d25d0e01299be",
+                    [],
                     {
                         "groups": [
                             {
@@ -2078,20 +1716,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "min",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "max",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    }
+                    "adhoc:fd5b946da808308a8331d5de3aea8c32804f8b0d",
+                    []
                 ]
             },
             {
@@ -2105,20 +1731,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "min",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "max",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    },
+                    "adhoc:fd5b946da808308a8331d5de3aea8c32804f8b0d",
+                    [],
                     {
                         "value": 5,
                         "backend": "php-fallback",
@@ -2148,23 +1762,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    }
+                    "adhoc:271dd6c69c89f123948e9412159508aa22725391",
+                    []
                 ]
             },
             {
@@ -2178,23 +1777,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    },
+                    "adhoc:271dd6c69c89f123948e9412159508aa22725391",
+                    [],
                     {
                         "values": {
                             "count": 5,
@@ -2235,20 +1819,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z",
-                            "gap": "day"
-                        },
-                        "metrics": null,
-                        "cumulative": true
-                    }
+                    "adhoc:04898f13c62bb185a713b3195a9a3bccc52239cc",
+                    []
                 ]
             },
             {
@@ -2266,20 +1838,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": {
-                            "field": "created",
-                            "start": "2026-05-01T00:00:00Z",
-                            "end": "2026-05-31T00:00:00Z",
-                            "gap": "day"
-                        },
-                        "metrics": null,
-                        "cumulative": true
-                    },
+                    "adhoc:04898f13c62bb185a713b3195a9a3bccc52239cc",
+                    [],
                     {
                         "backend": "sqlite",
                         "cached": false,
@@ -2317,16 +1877,9 @@
                 "cacheGet": [
                     "reg",
                     "things",
+                    "adhoc:675ac6a7eb4792c6e7e1b9d958956ff9fff3afd5",
                     {
-                        "metric": "count",
-                        "field": null,
-                        "filter": {
-                            "team": "a"
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "team": "a"
                     }
                 ]
             },
@@ -2344,16 +1897,9 @@
                 "cacheSet": [
                     "reg",
                     "things",
+                    "adhoc:675ac6a7eb4792c6e7e1b9d958956ff9fff3afd5",
                     {
-                        "metric": "count",
-                        "field": null,
-                        "filter": {
-                            "team": "a"
-                        },
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
+                        "team": "a"
                     },
                     {
                         "backend": "sqlite",
@@ -2405,17 +1951,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "status"
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:df09e9ab8e806af14a17d64b4f0ebc121000572b",
+                    []
                 ]
             },
             {
@@ -2432,17 +1969,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": {
-                            "field": "status"
-                        },
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:df09e9ab8e806af14a17d64b4f0ebc121000572b",
+                    [],
                     {
                         "backend": "sqlite",
                         "cached": false,
@@ -2481,23 +2009,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    }
+                    "adhoc:271dd6c69c89f123948e9412159508aa22725391",
+                    []
                 ]
             },
             {
@@ -2522,23 +2035,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "count",
-                        "field": null,
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": [
-                            {
-                                "metric": "count"
-                            },
-                            {
-                                "metric": "sum",
-                                "field": "amount"
-                            }
-                        ],
-                        "cumulative": false
-                    },
+                    "adhoc:271dd6c69c89f123948e9412159508aa22725391",
+                    [],
                     {
                         "backend": "sqlite",
                         "cached": false,
@@ -2568,15 +2066,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -2590,15 +2081,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",
@@ -2625,15 +2109,8 @@
                 "cacheGet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    }
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    []
                 ]
             },
             {
@@ -2647,15 +2124,8 @@
                 "cacheSet": [
                     "reg",
                     "things",
-                    {
-                        "metric": "sum",
-                        "field": "amount",
-                        "filter": [],
-                        "groupBy": null,
-                        "dateBucket": null,
-                        "metrics": null,
-                        "cumulative": false
-                    },
+                    "adhoc:d3753bcf9a4b87fec869b063b1611fa486097eba",
+                    [],
                     {
                         "value": 51,
                         "backend": "php-fallback",

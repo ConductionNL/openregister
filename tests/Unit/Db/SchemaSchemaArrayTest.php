@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\SchemaDocumentMemo;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -190,8 +191,7 @@ class SchemaSchemaArrayTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFullMemoStartsOver(): void {
-		$memo = new \ReflectionProperty(Schema::class, 'schemaArrays');
-		$memo->setValue(null, []);
+		(new SchemaDocumentMemo())->forget();
 		$urls = $this->urls();
 
 		$first = $this->schema();
@@ -203,15 +203,16 @@ class SchemaSchemaArrayTest extends TestCase {
 			$schema->getSchemaArray($urls);
 		}
 
-		$this->assertCount(64, $memo->getValue());
+		$this->assertSame(SchemaDocumentMemo::LIMIT, (new SchemaDocumentMemo())->size());
 
 		$overflow = $this->schema();
 		$overflow->setTitle('Memo 64');
 		$document = $overflow->getSchemaArray($urls);
 
-		$this->assertSame([$document], array_values($memo->getValue()));
+		$this->assertSame(1, (new SchemaDocumentMemo())->size());
+		$this->assertSame('Memo 64', $document['title']);
 		$this->assertSame('Memo 0', $first->getSchemaArray($urls)['title']);
-		$this->assertCount(2, $memo->getValue());
-		$memo->setValue(null, []);
+		$this->assertSame(2, (new SchemaDocumentMemo())->size());
+		(new SchemaDocumentMemo())->forget();
 	}//end testAFullMemoStartsOver()
 }//end class

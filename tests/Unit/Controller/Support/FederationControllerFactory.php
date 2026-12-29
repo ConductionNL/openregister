@@ -45,12 +45,20 @@ final class FederationControllerFactory {
 			$appName,
 			$request,
 			new \OCA\OpenRegister\Controller\Support\FederationControllerServices(
-				shareMapper: $shareMapper,
-				objectService: $objectService,
-				shareService: $shareService,
-				throttler: $throttler,
-				creatorProperties: ($creatorProperties ?? self::servingEveryProperty()),
-				remoteRecipients: ($remoteRecipients ?? self::refusingNoRecipient()),
+				shares: new \OCA\OpenRegister\Controller\Support\FederationShares(
+					store: new \OCA\OpenRegister\Controller\Support\FederationShareStore(
+						shareMapper: $shareMapper,
+						shareService: $shareService
+					),
+					objectService: $objectService
+				),
+				limits: new \OCA\OpenRegister\Controller\Support\FederationShareLimits(
+					throttler: $throttler,
+					principals: new \OCA\OpenRegister\Controller\Support\FederationSharePrincipals(
+						creatorProperties: ($creatorProperties ?? self::servingEveryProperty()),
+						remoteRecipients: ($remoteRecipients ?? self::refusingNoRecipient())
+					)
+				)
 			),
 			$logger,
 		];

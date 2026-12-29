@@ -71,20 +71,8 @@ final class DetectorVersionReader {
 	 */
 	public function forMethod(string $method, ?string $exAppId=null): DetectorVersion {
 		return match ($method) {
-			BackendState::METHOD_REGEX => new DetectorVersion(
-				fields: [
-					'engine' => self::PATTERN_ENGINE,
-					'engineVersion' => $this->appVersion(appId: 'openregister'),
-					'patternSetVersion' => $this->patterns->patternsVersion(),
-					'changedAt' => $this->patterns->patternsChangedAt(),
-				]
-			),
-			BackendState::METHOD_OPENANONYMISER => new DetectorVersion(
-				fields: [
-					'engine' => ($exAppId ?? BackendState::METHOD_OPENANONYMISER),
-					'engineVersion' => $this->appVersion(appId: $exAppId),
-				]
-			),
+			BackendState::METHOD_REGEX => $this->patternEngineVersion(),
+			BackendState::METHOD_OPENANONYMISER => $this->exAppVersion(exAppId: $exAppId),
 			BackendState::METHOD_HYBRID => new DetectorVersion(
 				fields: ['engine' => BackendState::METHOD_HYBRID, 'patternSetVersion' => $this->patterns->patternsVersion()]
 			),
@@ -93,13 +81,45 @@ final class DetectorVersionReader {
 	}//end forMethod()
 
 	/**
+	 * The version record of the built-in pattern engine: this app's version and the pattern set's.
+	 *
+	 * @return DetectorVersion
+	 */
+	private function patternEngineVersion(): DetectorVersion {
+		return new DetectorVersion(
+			fields: [
+				'engine' => self::PATTERN_ENGINE,
+				'engineVersion' => $this->appVersion(appId: 'openregister'),
+				'patternSetVersion' => $this->patterns->patternsVersion(),
+				'changedAt' => $this->patterns->patternsChangedAt(),
+			]
+		);
+	}//end patternEngineVersion()
+
+	/**
+	 * The version record of the OpenAnonymiser ExApp in use.
+	 *
+	 * @param string|null $exAppId The ExApp, if any.
+	 *
+	 * @return DetectorVersion
+	 */
+	private function exAppVersion(?string $exAppId): DetectorVersion {
+		return new DetectorVersion(
+			fields: [
+				'engine' => ($exAppId ?? BackendState::METHOD_OPENANONYMISER),
+				'engineVersion' => $this->appVersion(appId: $exAppId),
+			]
+		);
+	}//end exAppVersion()
+
+	/**
 	 * The installed version of an app, or `unknown`.
 	 *
 	 * @param string|null $appId The app.
 	 *
 	 * @return string
 	 */
-	private function appVersion(?string $appId): string {
+	private function appVersion(string|null $appId): string {
 		if ($appId === null) {
 			return DetectorVersion::UNKNOWN;
 		}

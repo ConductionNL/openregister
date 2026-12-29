@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -69,9 +70,16 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 	/**
 	 * The export service over the mocked object service.
 	 *
+	 * @param bool $redacts Whether the container gave it the redaction port.
+	 *
 	 * @return ExportService
 	 */
-	private function service(): ExportService {
+	private function service(bool $redacts = true): ExportService {
+		$output = new ExportServiceOutput();
+		if ($redacts === true) {
+			$output = new ExportServiceOutput(redaction: new AnonymousEnvelope());
+		}
+
 		return new ExportService(
 			new ExportServiceReaders(
 				$this->createMock(RegisterMapper::class),
@@ -80,8 +88,10 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
-			)
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			),
+			$output
 		);
 	}//end service()
 
@@ -199,6 +209,22 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 		$this->assertSame(['id' => 'z1'], $rows[0]['zaak']['@self']);
 		$this->assertStringNotContainsString('alice', json_encode($rows));
 	}//end testAPublicJsonExportLeavesOutTheAdministration()
+
+	/**
+	 * Without the redaction port a public export fails closed: a nested `@self` is withheld whole.
+	 *
+	 * @return void
+	 */
+	public function testAPublicJsonExportWithoutTheRedactionWithholdsEveryNestedSelf(): void {
+		$this->objects->method('searchObjects')->willReturn([$this->decision()]);
+
+		$rows = json_decode($this->service(redacts: false)->jsonFor(request: $this->request(page: new ExportPage())->forThePublic()), true);
+
+		$this->assertArrayNotHasKey('@self', $rows[0]);
+		$this->assertSame(['naam' => 'Z1'], $rows[0]['zaak']);
+		$this->assertStringNotContainsString('alice', json_encode($rows));
+		$this->assertStringNotContainsString('bob', json_encode($rows));
+	}//end testAPublicJsonExportWithoutTheRedactionWithholdsEveryNestedSelf()
 
 	/**
 	 * A public XML export leaves out the owner too, and keeps the record id.

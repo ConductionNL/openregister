@@ -134,20 +134,13 @@ class ReportRowReader {
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->guard->assertReadable(schema: $schema, fields: $fields);
-		$params = ReportRowFields::searchParams(filter: $filter);
+		$scope = ['register' => $register, 'schema' => $schema, 'params' => ReportRowFields::searchParams(filter: $filter)];
 
 		$offset = 0;
 		do {
-			$this->objects->setRegister($register);
-			$this->objects->setSchema($schema);
-			$query = $this->objects->buildSearchQuery(
-				requestParams: $params + ['_limit' => self::PAGE, '_offset' => $offset, '_order' => ['@self.uuid' => 'ASC']],
-				register: $register->getId(),
-				schema: $schema->getId()
-			);
-			$page = $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+			$page  = $this->page(scope: $scope, offset: $offset);
 			$total = self::cappedTotal(page: $page);
-			$rows = ($page['results'] ?? []);
+			$rows  = ($page['results'] ?? []);
 			foreach (self::rowArrays(rows: $rows) as $row) {
 				yield $row;
 			}
@@ -155,6 +148,26 @@ class ReportRowReader {
 			$offset += self::PAGE;
 		} while (count($rows) === self::PAGE && $offset < $total);
 	}//end rows()
+
+	/**
+	 * One search page of the scope, from an offset, in uuid order.
+	 *
+	 * @param array{register: Register, schema: Schema, params: array<string, mixed>} $scope  The register, schema and search parameters.
+	 * @param int                                                                    $offset The first object of the page.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function page(array $scope, int $offset): array {
+		$this->objects->setRegister($scope['register']);
+		$this->objects->setSchema($scope['schema']);
+		$query = $this->objects->buildSearchQuery(
+			requestParams: $scope['params'] + ['_limit' => self::PAGE, '_offset' => $offset, '_order' => ['@self.uuid' => 'ASC']],
+			register: $scope['register']->getId(),
+			schema: $scope['schema']->getId()
+		);
+
+		return $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+	}//end page()
 
 	/**
 	 * The number of objects a search page says match, refused above the cap.

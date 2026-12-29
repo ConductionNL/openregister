@@ -142,22 +142,51 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 * @return array<mixed>|null The webhook block, or null when the notification declares none to install.
 	 */
 	private static function persistentHook(mixed $spec): ?array {
-		if (is_array($spec) === false || in_array('webhook', (array)($spec['channels'] ?? []), true) === false) {
+		if (self::declaresWebhookChannel(spec: $spec) === false) {
 			return null;
 		}
 
 		$hook = ($spec['webhook'] ?? null);
-		if (is_array($hook) === false || ($hook['persistent'] ?? false) !== true) {
-			return null;
-		}
-
-		$url = (string)($hook['url'] ?? '');
-		if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+		if (self::isPersistentWithUrl(hook: $hook) === false) {
 			return null;
 		}
 
 		return $hook;
 	}//end persistentHook()
+
+	/**
+	 * Whether a declared notification names the webhook channel.
+	 *
+	 * @param mixed $spec The declared notification.
+	 *
+	 * @return bool
+	 */
+	private static function declaresWebhookChannel(mixed $spec): bool {
+		return is_array($spec) === true && in_array('webhook', (array)($spec['channels'] ?? []), true) === true;
+	}//end declaresWebhookChannel()
+
+	/**
+	 * Whether a webhook block is marked persistent and carries a valid URL.
+	 *
+	 * @param mixed $hook The webhook block.
+	 *
+	 * @return bool
+	 */
+	private static function isPersistentWithUrl(mixed $hook): bool {
+		return is_array($hook) === true && ($hook['persistent'] ?? false) === true && self::hasValidUrl(hook: $hook) === true;
+	}//end isPersistentWithUrl()
+
+	/**
+	 * Whether a webhook block carries a valid URL.
+	 *
+	 * @param array<mixed> $hook The webhook block.
+	 *
+	 * @return bool
+	 */
+	private static function hasValidUrl(array $hook): bool {
+		$url = (string)($hook['url'] ?? '');
+		return $url !== '' && filter_var($url, FILTER_VALIDATE_URL) !== false;
+	}//end hasValidUrl()
 
 	/**
 	 * Whether this save may write instance webhooks: as an administrator, or without a signed-in user.

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Covers FlowSelection::fromRelease() and FlowViewer::groupsWithEveryone().
+ * Covers FlowSelection::fromRelease() and FlowViewer::sharingGroups().
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
@@ -110,12 +110,12 @@ class FlowSelectionFromReleaseTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAViewersGroupsComeWithEveryone(): void {
+	public function testAViewersSharingGroupsComeWithEveryone(): void {
 		$viewer = new FlowViewer(uid: 'alice', groupIds: ['finance', '', 'finance'], seesUnowned: false);
 
-		$this->assertSame(['finance', 'authenticated'], $viewer->groupsWithEveryone());
-		$this->assertSame(['authenticated'], (new FlowViewer(uid: 'bob', groupIds: [], seesUnowned: false))->groupsWithEveryone());
-	}//end testAViewersGroupsComeWithEveryone()
+		$this->assertSame(['finance', 'authenticated'], $viewer->sharingGroups());
+		$this->assertSame(['authenticated'], (new FlowViewer(uid: 'bob', groupIds: [], seesUnowned: false))->sharingGroups());
+	}//end testAViewersSharingGroupsComeWithEveryone()
 
 	/**
 	 * FlowMapper's released-argument list is the selection's own.

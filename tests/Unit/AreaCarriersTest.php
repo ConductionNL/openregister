@@ -29,6 +29,7 @@ use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\ToggleChange;
 use OCA\OpenRegister\AppHost\Service\ToggleSet;
+use OCA\OpenRegister\Contacts\ContactMatches;
 use OCA\OpenRegister\Contacts\ContactMenuRun;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\Chunk;
@@ -36,6 +37,7 @@ use OCA\OpenRegister\Files\Db\Chunk\ChunkFieldTypes;
 use OCA\OpenRegister\Files\Service\File\FolderCreation;
 use OCA\OpenRegister\Files\Service\File\NodeRename;
 use OCA\OpenRegister\Files\Service\FileReferenceSearch;
+use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCA\OpenRegister\Mcp\BuiltIn\CrudToolSchema;
 use OCA\OpenRegister\Notification\NotificationPrepareRun;
 use OCA\OpenRegister\Notifications\Service\Notification\HoldDecision;
@@ -115,7 +117,7 @@ class AreaCarriersTest extends TestCase
         self::assertSame('nieuw.pdf', $rename->name);
 
         $entry = $this->createStub(IEntry::class);
-        $run   = new ContactMenuRun($entry, [['uuid' => 'u-1']], 'jan@example.org', 'Jan Jansen');
+        $run   = new ContactMenuRun($entry, new ContactMatches(new ContactDetails('jan@example.org', 'Jan Jansen'), [['uuid' => 'u-1']]));
         self::assertSame($entry, $run->entry);
         self::assertSame([['uuid' => 'u-1']], $run->matches);
         self::assertSame('jan@example.org', $run->primaryEmail);
@@ -130,8 +132,8 @@ class AreaCarriersTest extends TestCase
     public function testChunkRegistersEveryColumnOfItsTable(): void
     {
         $registered = (new Chunk())->getFieldTypes();
-        self::assertNotEmpty(ChunkFieldTypes::TYPES);
-        foreach (ChunkFieldTypes::TYPES as $field => $type) {
+        self::assertNotEmpty(ChunkFieldTypes::types());
+        foreach (ChunkFieldTypes::types() as $field => $type) {
             self::assertTrue(property_exists(Chunk::class, $field), "Chunk declares $field");
             self::assertSame($type, $registered[$field] ?? null, "Chunk::$field");
         }

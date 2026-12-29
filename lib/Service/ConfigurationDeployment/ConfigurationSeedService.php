@@ -239,7 +239,7 @@ class ConfigurationSeedService {
 	 *
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
-	private function defaultFor(string $getter, ?string $section): ?array {
+	private function defaultFor(string $getter, string|null $section): array|null {
 		try {
 			$answer = $this->settings->{$getter}();
 		} catch (Throwable $exception) {

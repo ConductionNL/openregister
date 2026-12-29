@@ -128,3 +128,55 @@ describe('AddToConnectedItemDialog task', () => {
 		})
 	})
 })
+
+describe('AddToConnectedItemDialog save', () => {
+	const { save } = AddToConnectedItemDialog.methods
+	const { showError, showSuccess } = jest.requireMock('@nextcloud/dialogs')
+
+	/**
+	 * A dialog ready to add to an item.
+	 *
+	 * @param {object|null} request The computed request
+	 * @return {object} The dialog
+	 */
+	function dialog(request = { url: '/add', body: { a: 1 } }) {
+		return {
+			request,
+			name: 'Card 7',
+			kind: 'card',
+			saving: false,
+			$emit: jest.fn(),
+		}
+	}
+
+	beforeEach(() => {
+		axios.post.mockReset()
+		showError.mockReset()
+		showSuccess.mockReset()
+	})
+
+	it('posts the request, reports it and tells the parent', async () => {
+		axios.post.mockResolvedValue({})
+		const vm = dialog()
+		await save.call(vm)
+		expect(axios.post).toHaveBeenCalledWith('/add', { a: 1 })
+		expect(showSuccess).toHaveBeenCalledWith('Added to {title}')
+		expect(vm.$emit).toHaveBeenCalledWith('added', 'card')
+		expect(vm.saving).toBe(false)
+	})
+
+	it('reports a failure and does not tell the parent', async () => {
+		axios.post.mockRejectedValue(new Error('no'))
+		const vm = dialog()
+		await save.call(vm)
+		expect(showError).toHaveBeenCalledWith('Could not add to {title}')
+		expect(vm.$emit).not.toHaveBeenCalled()
+		expect(vm.saving).toBe(false)
+	})
+
+	it('does nothing without a request', async () => {
+		const vm = dialog(null)
+		await save.call(vm)
+		expect(axios.post).not.toHaveBeenCalled()
+	})
+})

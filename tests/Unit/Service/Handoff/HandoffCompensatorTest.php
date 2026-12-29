@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\HandoffQueueEntryMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -67,9 +67,9 @@ class HandoffCompensatorTest extends TestCase {
 	/**
 	 * The object mapper.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectRowStoreInterface&MockObject
 	 */
-	private MagicMapperInterface&MockObject $objectMapper;
+	private ObjectRowStoreInterface&MockObject $objectMapper;
 
 	/**
 	 * The semantic type resolver.
@@ -92,7 +92,7 @@ class HandoffCompensatorTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->objectService = $this->createMock(ObjectOperationsInterface::class);
-		$this->objectMapper  = $this->createMock(MagicMapperInterface::class);
+		$this->objectMapper  = $this->createMock(ObjectRowStoreInterface::class);
 		$this->resolver      = $this->createMock(SemanticTypeResolverInterface::class);
 		$this->logger        = $this->createMock(LoggerInterface::class);
 	}

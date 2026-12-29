@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object\Permission;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -34,7 +34,7 @@ final class PermissionRuleServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ConditionMatcher        $conditionMatcher Shared PHP-side match evaluator (ADR-011).
+	 * @param ConditionMatcherInterface $conditionMatcher Shared PHP-side match evaluator (ADR-011).
 	 * @param ?IEventDispatcher       $eventDispatcher  Optional dispatcher for custom-scope events.
 	 * @param PermissionScopeServices $scopes           Object scope, per-object grants and write elevation.
 	 * @param PermissionPartyServices $parties          Party role slots, break-glass and relationship grants.
@@ -42,7 +42,7 @@ final class PermissionRuleServices {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(
-		public readonly ConditionMatcher $conditionMatcher,
+		public readonly ConditionMatcherInterface $conditionMatcher,
 		public readonly ?IEventDispatcher $eventDispatcher = null,
 		public readonly PermissionScopeServices $scopes = new PermissionScopeServices(),
 		public readonly PermissionPartyServices $parties = new PermissionPartyServices(),

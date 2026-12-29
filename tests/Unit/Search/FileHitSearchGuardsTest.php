@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Search\FileHitQuery;
 use OCA\OpenRegister\Search\FileHitSearch;
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -68,7 +69,7 @@ final class FileHitSearchGuardsTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$this->assertSame([], $search->search(term: $term, schemaIds: $schemaIds, limit: $limit));
+		$this->assertSame([], $search->search(query: new FileHitQuery(term: $term, schemaIds: $schemaIds), limit: $limit));
 	}//end testNothingToSearchAsksTheIndexNothing()
 
 	public function testOnlyFileChunksOfAnOwnedFileAnswerAndAnUnreadableNameIsEmpty(): void {
@@ -92,7 +93,7 @@ final class FileHitSearchGuardsTest extends TestCase {
 		$objects->expects($this->once())->method('findSilent')->willReturn($owned);
 
 		$hits = (new FileHitSearch(chunks: $chunks, files: $files, container: new OneServiceContainer(ObjectOperationsInterface::class, $objects), logger: $this->createMock(LoggerInterface::class)))
-			->search(term: 'jansen', schemaIds: ['3'], limit: 10);
+			->search(query: new FileHitQuery(term: 'jansen', schemaIds: ['3']), limit: 10);
 
 		$this->assertCount(1, $hits);
 		$this->assertSame(72, $hits[0]['fileId']);
