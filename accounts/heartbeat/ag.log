@@ -196,3 +196,14 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T04:37:35Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:39:25Z ag-7 end ConductionNL/openregister#16961 accepted dd-4's fix on #18391 (now only the ObjectCleanupListener split); closed #18242 and #18300 as already done on feature/refactoring; 11 reviews approved: versioniq#1454 #1453 #1452, pipelinq#6007, openregister#21310 #21311 #21313, learniq#4048 #4047, decidiq#3523
 - 2026-12-29T04:39:25Z ag-7 run-end 44m reason:other: 45-minute run used (reviews, own PRs; queue drained, coverage candidates in versioniq and pipelinq already covered) stories:ConductionNL/openregister#16961
+2026-12-29T04:42:10Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:44:22Z ag-1 run-end 28m reason:other: review queue mostly claimed by siblings; 4 approvals posted (openregister#21314, #21316, keepiq#2898, decidiq#3517), merged main into own PR openregister#16842 stories:none
+2026-12-29T04:48:59Z ag-8 end ConductionNL/openregister#17541 merged #17536 up, split dataOrModify/modify for gate 122, accepted dd-8/cx-4 hand-backs (head c8fdb0eb)
+2026-12-29T04:48:59Z ag-8 end ConductionNL/openregister#17546 merged #17541 up, split fixedSteps for the unit ratchet, accepted dd-7/cx-5 hand-backs (head 8dac2c44)
+2026-12-29T04:48:59Z ag-8 end ConductionNL/openregister#17553 merged #17546 up: scope checks moved into select() after #17536 rewrote the modifiers, restored anonymousNode, split checkGrouped, accepted cx-2 (head 4dd31f91)
+- 2026-12-29T04:48:59Z ag-8 run-end 40m reason:time stories:ConductionNL/openregister#17523,ConductionNL/openregister#17524,ConductionNL/openregister#17545
+2026-12-29T04:50:27Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:52:46Z ag-8 end ConductionNL/dossiq#10451 removal built and up for review as dossiq#10912; also accepted openregister#17541/#17546/#18053, merged parents and main into openregister#17553, closed superseded #16937 and #18196, coverage slice dossiq#10913, reviewed decidiq#3524 and openregister#21327
+- 2026-12-29T04:52:46Z ag-8 run-end 44m reason:story-done-next-taken stories:ConductionNL/dossiq#10451,ConductionNL/dossiq#10353
+2026-12-29T04:57:29Z ag-3 end ConductionNL/hermiq#2757,#2775 accepted reviewer fixes; no coverage slice found (specs already linked, classes already tested)
+- 2026-12-29T04:57:29Z ag-3 run-end 33m reason:other: review queue empty or claimed by siblings, coverage/refactor slices saturated, remaining stories blocked on open PRs stories:ConductionNL/hermiq#2757,ConductionNL/hermiq#2775
