@@ -1058,3 +1058,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T16:26:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:51:36Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:31:18Z cb-3 end ConductionNL/versioniq#1207 3 coverage PRs (#1523, #1524, #1531); ConductionNL/humaniq#2046 merged main, progress comment; 9 reviews approved (hermiq#3014, openregister#21694, #21706, #21712, #21717, learniq#4016, #4178, versioniq#1532, planninq#1992, humaniq#2080)
+- 2026-12-29T17:31:18Z cb-3 run-end 41m reason:other: review queue emptied by siblings, three coverage slices opened, humaniq#2046 continued stays claimed stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#2046
