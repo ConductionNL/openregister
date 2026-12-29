@@ -415,7 +415,7 @@ class StoreManifest {
 	 *
 	 * @return StoreInstallTarget
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private static function installTargetOf(mixed $block): StoreInstallTarget {
 		$property = '';
