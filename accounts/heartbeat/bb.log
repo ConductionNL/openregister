@@ -1967,3 +1967,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T16:26:10Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:32:38Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:19:55Z bb-8 end ConductionNL/openregister#21587 ReportSectionRun test PR #21695; five duplicate slices dropped (rn-4 had them); pipelinq#5895 review in progress (lib/Listener read, claim kept)
+- 2026-12-29T17:19:55Z bb-8 run-end 47m reason:other: REST rate limit exhausted for the first 20 minutes, then the review queue was claimed out; partial review kept stories:ConductionNL/openregister#21587,ConductionNL/pipelinq#5895
