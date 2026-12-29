@@ -17,7 +17,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct;
 use OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSpan;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatusHistory;
 use PHPUnit\Framework\TestCase;
 
@@ -31,8 +33,9 @@ final class ReportObjectMetricsStatusHistoryTest extends TestCase {
 
 	public function testAStatusHistorySectionGoesToTheHistoryReader(): void {
 		$history = $this->createMock(ReportStatusHistory::class);
+		$span    = new ReportSectionSpan(source: self::source(), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'));
 		$history->expects($this->once())->method('groups')
-			->with(self::source(), ['groupBy' => 'status'], ['zaaktype' => 'melding'])
+			->with($span, ['groupBy' => 'status'])
 			->willReturn([['key' => 'nieuw', 'value' => 2]]);
 
 		$metrics = new ReportObjectMetrics(
@@ -43,7 +46,7 @@ final class ReportObjectMetricsStatusHistoryTest extends TestCase {
 
 		self::assertSame(
 			[['key' => 'nieuw', 'value' => 2]],
-			$metrics->statusHistory(source: self::source(), call: ['section' => ['groupBy' => 'status'], 'filter' => ['zaaktype' => 'melding']])
+			$metrics->statusHistory(span: $span, section: ['groupBy' => 'status'])
 		);
 	}
 
@@ -51,6 +54,6 @@ final class ReportObjectMetricsStatusHistoryTest extends TestCase {
 		$metrics = new ReportObjectMetrics($this->createMock(ReportDateDifference::class), $this->createMock(ReportFieldProduct::class));
 
 		$this->expectException(InvalidArgumentException::class);
-		$metrics->statusHistory(source: self::source(), call: ['section' => ['groupBy' => 'status'], 'filter' => []]);
+		$metrics->statusHistory(span: new ReportSectionSpan(source: self::source(), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31')), section: ['groupBy' => 'status']);
 	}
 }

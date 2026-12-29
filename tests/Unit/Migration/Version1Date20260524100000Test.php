@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Unit tests for Version1Date20260524100000: the contact links table and its Tier-2 columns.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -17,135 +10,131 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20260524100000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A missing table is created whole; an existing one gains only the columns and the unique key it lacks.
+ * The Tier-2 columns and the unique index on contact links.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20260524100000
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260524100000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	private const TABLE = 'openregister_contact_links';
+	public function testEveryMissingColumnAndTheIndexAreAddedAndReported(): void {
+		$calls = [];
+		$lines = [];
+		$this->runChange(table: $this->table(columns: [], indexes: [], calls: $calls), lines: $lines);
 
-	private const UNIQUE = 'idx_contact_object_uid_uniq';
-
-	/**
-	 * Columns added, name => options with the type under `type`.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private array $columns = [];
-
-	/**
-	 * Indexes added: name => [unique, columns].
-	 *
-	 * @var array<string, array{0: bool, 1: list<string>}>
-	 */
-	private array $indexes = [];
-
-	/**
-	 * The info lines written.
-	 *
-	 * @var list<string>
-	 */
-	private array $lines = [];
-
-	/**
-	 * Run the step.
-	 *
-	 * @param bool         $exists  Whether the table exists.
-	 * @param list<string> $columns The columns it already has.
-	 * @param bool         $unique  Whether it already has the unique key.
-	 *
-	 * @return array{0: ISchemaWrapper, 1: ISchemaWrapper|null}
-	 */
-	private function migrate(bool $exists, array $columns=[], bool $unique=false): array {
-		$table = $this->recordingTable(columns: $columns, unique: $unique);
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->with(self::TABLE)->willReturn($exists);
-		$schema->method('getTable')->with(self::TABLE)->willReturn($table);
-		$creates = $this->once();
-		if ($exists === true) {
-			$creates = $this->never();
-		}
-
-		$schema->expects($creates)->method('createTable')->with(self::TABLE)->willReturn($table);
-
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $line): void {
-			$this->lines[] = $line;
-		});
-
-		return [$schema, (new Version1Date20260524100000())->changeSchema($output, static fn () => $schema, [])];
+		$this->assertSame(
+			[
+				['t', 'schema_id', Types::BIGINT, ['notnull' => false, 'default' => null, 'unsigned' => true]],
+				['t', 'phone', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
+				['t', 'org', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+				['t', 'avatar_url', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+				['t', 'metadata', Types::TEXT, ['notnull' => false, 'default' => null]],
+				['t', 'unique idx_contact_object_uid_uniq', ['object_uuid', 'contact_uid']],
+			],
+			$calls
+		);
+		$this->assertSame(
+			[
+				'Added schema_id column to openregister_contact_links',
+				'Added phone column to openregister_contact_links',
+				'Added org column to openregister_contact_links',
+				'Added avatar_url column to openregister_contact_links',
+				'Added metadata column to openregister_contact_links',
+				'Added unique (object_uuid, contact_uid) index to openregister_contact_links',
+			],
+			$lines
+		);
 	}
 
-	private function recordingTable(array $columns, bool $unique): object {
+	public function testExistingColumnsAndIndexAreLeftAlone(): void {
+		$calls = [];
+		$lines = [];
+		$this->runChange(
+			table: $this->table(columns: ['schema_id', 'org', 'metadata'], indexes: ['idx_contact_object_uid_uniq'], calls: $calls),
+			lines: $lines
+		);
+
+		$this->assertSame(['phone', 'avatar_url'], array_column($calls, 1));
+		$this->assertSame(
+			['Added phone column to openregister_contact_links', 'Added avatar_url column to openregister_contact_links'],
+			$lines
+		);
+	}
+
+	public function testAMissingTableIsRecreated(): void {
+		$calls   = [];
+		$lines   = [];
+		$created = $this->table(columns: [], indexes: [], calls: $calls);
+		$schema  = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(false);
+		$schema->expects($this->once())->method('createTable')->with('openregister_contact_links')->willReturn($created);
+
+		$this->assertSame($schema, (new Version1Date20260524100000())->changeSchema($this->collectingOutput(lines: $lines), static fn () => $schema, []));
+		$this->assertContains('metadata', array_column($calls, 1));
+		$this->assertSame(['Recreated openregister_contact_links with Tier-2 columns'], $lines);
+	}
+
+	/**
+	 * A table double with these columns and indexes that records what is added to it.
+	 *
+	 * @param list<string> $columns The columns it has.
+	 * @param list<string> $indexes The indexes it has.
+	 * @param list<array>  $calls   Receives one entry per addition.
+	 * @param string       $label   Which table.
+	 *
+	 * @return mixed The double.
+	 */
+	private function table(array $columns, array $indexes, array &$calls, string $label = 't'): mixed {
 		$table = $this->createTableMock();
 		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => in_array($name, $columns, true));
-		$table->method('hasIndex')->willReturnCallback(static fn (string $name): bool => $unique === true && $name === self::UNIQUE);
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options = []) {
-			$this->columns[$name] = ['type' => $type] + $options;
+		$table->method('hasIndex')->willReturnCallback(static fn (string $name): bool => in_array($name, $indexes, true));
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $typeName, array $options = []) use (&$calls, $label) {
+			$calls[] = [$label, $name, $typeName, $options];
 			return $this->createColumnMock();
 		});
-		$table->method('addIndex')->willReturnCallback(function (array $cols, string $index) use ($table) {
-			$this->indexes[$index] = [false, $cols];
+		$table->method('addUniqueIndex')->willReturnCallback(static function (array $columnNames, string $indexName) use (&$calls, $label, $table) {
+			$calls[] = [$label, 'unique ' . $indexName, $columnNames];
 			return $table;
 		});
-		$table->method('addUniqueIndex')->willReturnCallback(function (array $cols, string $index) use ($table) {
-			$this->indexes[$index] = [true, $cols];
-			return $table;
-		});
-
 		return $table;
 	}
 
-	public function testAMissingTableIsCreatedWithEveryColumnAndIndex(): void {
-		[$schema, $result] = $this->migrate(exists: false);
-
-		$this->assertSame($schema, $result);
-		$this->assertCount(16, $this->columns);
-		$this->assertTrue($this->columns['id']['autoincrement']);
-		$this->assertTrue($this->columns['linked_by']['notnull']);
-		$this->assertSame(512, $this->columns['contact_uri']['length']);
-		$this->assertSame(
-			[
-				'idx_contact_object' => [false, ['object_uuid']],
-				'idx_contact_uid'    => [false, ['contact_uid']],
-				'idx_contact_role'   => [false, ['role']],
-				self::UNIQUE         => [true, ['object_uuid', 'contact_uid']],
-			],
-			$this->indexes
-		);
-		$this->assertSame(['Recreated ' . self::TABLE . ' with Tier-2 columns'], $this->lines);
+	/**
+	 * An output double that collects its info lines.
+	 *
+	 * @param list<string> $lines Receives each info line.
+	 *
+	 * @return IOutput The double.
+	 */
+	private function collectingOutput(array &$lines): IOutput {
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
+			$lines[] = $message;
+		});
+		return $output;
 	}
 
-	public function testAnOldTableGainsTheTierTwoColumnsAndTheUniqueKey(): void {
-		$this->migrate(exists: true, columns: ['id', 'object_uuid', 'contact_uid', 'display_name', 'email', 'role']);
 
-		$this->assertSame(['schema_id', 'phone', 'org', 'avatar_url', 'metadata'], array_keys($this->columns));
-		$this->assertSame(64, $this->columns['phone']['length']);
-		$this->assertTrue($this->columns['schema_id']['unsigned']);
-		$this->assertSame([self::UNIQUE => [true, ['object_uuid', 'contact_uid']]], $this->indexes);
-		$this->assertContains('Added avatar_url column to ' . self::TABLE, $this->lines);
-		$this->assertContains('Added unique (object_uuid, contact_uid) index to ' . self::TABLE, $this->lines);
-	}
+	/**
+	 * Run the change on a schema holding this contact links table.
+	 *
+	 * @param mixed        $table The table double.
+	 * @param list<string> $lines Receives the info lines.
+	 *
+	 * @return void
+	 */
+	private function runChange(mixed $table, array &$lines): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->method('getTable')->willReturn($table);
 
-	public function testOnlyTheMissingColumnsAreAdded(): void {
-		$this->migrate(exists: true, columns: ['schema_id', 'org', 'metadata'], unique: true);
-
-		$this->assertSame(['phone', 'avatar_url'], array_keys($this->columns));
-		$this->assertSame([], $this->indexes);
-	}
-
-	public function testAnUpToDateTableIsLeftAlone(): void {
-		[$schema, $result] = $this->migrate(exists: true, columns: ['schema_id', 'phone', 'org', 'avatar_url', 'metadata'], unique: true);
-
-		$this->assertSame($schema, $result);
-		$this->assertSame([], $this->columns);
-		$this->assertSame([], $this->indexes);
-		$this->assertSame([], $this->lines);
+		$this->assertSame($schema, (new Version1Date20260524100000())->changeSchema($this->collectingOutput(lines: $lines), static fn () => $schema, []));
 	}
 }

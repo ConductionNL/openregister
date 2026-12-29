@@ -30,25 +30,31 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone;
+use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone
- * @uses   \OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights
- * @uses   \OCA\OpenRegister\Db\Organisation
- *
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\SpecialRightsStore::class)]
 class OpenSpecialRightsToEveryoneTest extends TestCase {
 
 	/**
@@ -94,8 +100,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 
 		$this->rights = new OrganisationSpecialRights(
 			$this->organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$groupManager
 		);
@@ -128,7 +133,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 			}
 		);
 
-		$step = new $name($this->rights, $appConfig, new NullLogger());
+		$step = new $name(new SpecialRightsStore($this->rights, $appConfig), new NullLogger());
 		$this->assertInstanceOf(IRepairStep::class, $step);
 
 		return $step;
@@ -204,8 +209,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 		$organisations->method('findAll')->willThrowException(new RuntimeException('database away'));
 		$failing = new OrganisationSpecialRights(
 			$organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$this->createMock(IGroupManager::class)
 		);
@@ -215,6 +219,21 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 
-		(new OpenSpecialRightsToEveryone($failing, $appConfig, new NullLogger()))->run($output);
+		(new OpenSpecialRightsToEveryone(new SpecialRightsStore($failing, $appConfig), new NullLogger()))->run($output);
 	}//end testAFailureDoesNotAbortTheUpgradeAndIsFinishedNextTime()
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

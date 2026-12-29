@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Flow;
 
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
+
 /**
  * Which flows a listing or count covers. A null or empty field does not restrict.
  *
@@ -44,14 +47,14 @@ final class FlowSelection {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
-		public readonly ?string $app = null,
-		public readonly ?string $applicationSlug = null,
-		public readonly ?string $organisation = null,
-		public readonly ?bool $enabled = null,
-		public readonly ?FlowViewer $viewer = null,
+		public readonly string|null $app = null,
+		public readonly string|null $applicationSlug = null,
+		public readonly string|null $organisation = null,
+		public readonly bool|null $enabled = null,
+		public readonly FlowViewer|null $viewer = null,
 		public readonly bool $sharedOnly = false,
-		public readonly ?string $slug = null,
-		public readonly ?string $configuration = null,
+		public readonly string|null $slug = null,
+		public readonly string|null $configuration = null,
 	) {
 	}//end __construct()
 
@@ -73,4 +76,149 @@ final class FlowSelection {
 
 		return array_filter($values, static fn (?string $value): bool => $value !== null && $value !== '');
 	}//end columnValues()
+
+	/**
+	 * Restrict a query to the selected flows: app, slug and organisation, then enabled.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db  The connection, to escape the share patterns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-storage/spec.md
+	 */
+	public function restrict(IQueryBuilder $qb, IDBConnection $db): void {
+		foreach ($this->columnValues() as $column => $value) {
+			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+		}
+
+		if ($this->enabled !== null) {
+			$qb->andWhere(
+				$qb->expr()->eq(
+					'enabled',
+					$qb->createNamedParameter($this->enabled, IQueryBuilder::PARAM_BOOL)
+				)
+			);
+		}
+
+		$this->applyViewer(qb: $qb, db: $db);
+	}//end applySelection()
+
+	/**
+	 * Restrict a query to the flows one caller may see.
+	 *
+	 * The SQL form of {@see FlowViewer::sees()}: the caller's own flows, flows
+	 * whose `,a,b,` share columns name the caller or one of their groups, and,
+	 * for a caller who may adopt, flows nobody owns yet.
+	 *
+	 * No viewer on the selection leaves the query as it is; `sharedOnly` on the
+	 * selection leaves out the caller's own and the unowned flows.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db  The connection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	private function applyViewer(IQueryBuilder $qb, IDBConnection $db): void {
+		$viewer = $this->viewer;
+		if ($viewer === null) {
+			return;
+		}
+
+		if ($this->sharedOnly === true) {
+			$this->applySharedOnly(qb: $qb, db: $db);
+			return;
+		}
+
+		self::whereAny(qb: $qb, admits: $this->viewerAdmits(qb: $qb, db: $db));
+	}//end applyViewer()
+
+	/**
+	 * Restrict a query to the flows shared with the caller, leaving out the caller's own.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db The connection.
+	 *
+	 * @return void
+	 */
+	private function applySharedOnly(IQueryBuilder $qb, IDBConnection $db): void {
+		$viewer = $this->viewer;
+		if ($viewer === null) {
+			return;
+		}
+
+		$admits = $this->sharedAdmits(qb: $qb, db: $db);
+		self::whereAny(qb: $qb, admits: $admits);
+		if ($admits !== []) {
+			$qb->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter($viewer->uid)));
+		}
+	}//end applySharedOnly()
+
+	/**
+	 * The conditions that admit a flow the caller may see: shared with them, their own, and unowned when they may adopt.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db The connection.
+	 *
+	 * @return array<int, mixed> The conditions; none when the selection has no viewer.
+	 */
+	private function viewerAdmits(IQueryBuilder $qb, IDBConnection $db): array {
+		$viewer = $this->viewer;
+		if ($viewer === null) {
+			return [];
+		}
+
+		$admits = $this->sharedAdmits(qb: $qb, db: $db);
+		if ($viewer->uid !== '') {
+			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter($viewer->uid));
+		}
+
+		if ($viewer->seesUnowned === true) {
+			$admits[] = $qb->expr()->isNull('owner');
+			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter(''));
+		}
+
+		return $admits;
+	}//end viewerAdmits()
+
+	/**
+	 * Admit the rows any of the conditions admit; no condition admits no row.
+	 *
+	 * @param IQueryBuilder     $qb     The query.
+	 * @param array<int, mixed> $admits The conditions.
+	 *
+	 * @return void
+	 */
+	private static function whereAny(IQueryBuilder $qb, array $admits): void {
+		if ($admits === []) {
+			$qb->andWhere('1 = 0');
+			return;
+		}
+
+		$qb->andWhere($qb->expr()->orX(...$admits));
+	}//end whereAny()
+
+	/**
+	 * The conditions that admit a flow shared with the caller: by name, or with one of their groups or everyone.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db The connection.
+	 *
+	 * @return array<int, mixed> The conditions; none for a caller without a uid.
+	 */
+	private function sharedAdmits(IQueryBuilder $qb, IDBConnection $db): array {
+		$viewer = $this->viewer;
+		if ($viewer === null || $viewer->uid === '') {
+			return [];
+		}
+
+		$admits = [$qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $db->escapeLikeParameter($viewer->uid) . ',%'))];
+		foreach ($viewer->sharingGroups() as $group) {
+			$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $db->escapeLikeParameter($group) . ',%'));
+		}
+
+		return $admits;
+	}//end sharedAdmits()
 }//end class

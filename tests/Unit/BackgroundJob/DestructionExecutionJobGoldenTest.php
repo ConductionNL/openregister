@@ -16,6 +16,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Deletion\ApprovedObjectDeleter;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
@@ -179,8 +180,7 @@ class DestructionExecutionJobGoldenTest extends TestCase
                 recorder: $this->createMock(DestructionRecorder::class),
                 destroyRight: $this->createMock(DestroyRightService::class),
                 clocks: $this->createMock(RetentionClockService::class),
-                deleter: $this->deleter(),
-                retentionDestruction: new RetentionDestruction()
+                approvedDeleter: new ApprovedObjectDeleter(deleter: $this->deleter(), retentionDestruction: new RetentionDestruction())
             ),
             ObjectWriterInterface::class     => new ObjectWrites(
 mapper: $this->updater(),

@@ -64,7 +64,7 @@ final class NamedConditionGraph {
 	 */
 	public function firstTooDeep(): ?string {
 		foreach (array_keys($this->edges) as $name) {
-			if ($this->depthOf(name: (string)$name, depth: 0) > NamedConditionLibrary::MAX_DEPTH) {
+			if ($this->depthOf(name: (string)$name, depth: 0) > NamedConditionLibraryInterface::MAX_DEPTH) {
 				return (string)$name;
 			}
 		}
@@ -120,7 +120,7 @@ final class NamedConditionGraph {
 	 * @return int The depth.
 	 */
 	private function depthOf(string $name, int $depth): int {
-		if (array_key_exists($name, $this->edges) === false || $depth > NamedConditionLibrary::MAX_DEPTH) {
+		if (array_key_exists($name, $this->edges) === false || $depth > NamedConditionLibraryInterface::MAX_DEPTH) {
 			return $depth;
 		}
 

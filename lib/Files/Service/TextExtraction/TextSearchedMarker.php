@@ -70,7 +70,7 @@ class TextSearchedMarker {
 	 */
 	public function mark(array $results): array {
 		foreach ($results as $index => $hit) {
-			if (is_array($hit) === false || ($hit['entity_type'] ?? null) !== 'file' || isset($hit['entity_id']) === false) {
+			if ($this->isFileHit(hit: $hit) === false) {
 				continue;
 			}
 
@@ -79,6 +79,17 @@ class TextSearchedMarker {
 
 		return $results;
 	}//end mark()
+
+	/**
+	 * Whether a hit is a file hit that names its file.
+	 *
+	 * @param mixed $hit One search hit.
+	 *
+	 * @return bool
+	 */
+	private function isFileHit(mixed $hit): bool {
+		return is_array($hit) === true && ($hit['entity_type'] ?? null) === 'file' && isset($hit['entity_id']) === true;
+	}//end isFileHit()
 
 	/**
 	 * The ceiling that kept a file closed, from its chunks; null when its content was read.
@@ -107,6 +118,22 @@ class TextSearchedMarker {
 	 * @return int|null
 	 */
 	private static function ceilingInMetadata(mixed $text): ?int {
+		$summary = self::skippedSummary(text: $text);
+		if ($summary === null) {
+			return null;
+		}
+
+		return (int) ($summary['ceiling_bytes'] ?? 0);
+	}//end ceilingInMetadata()
+
+	/**
+	 * The decoded metadata summary when it records a file skipped as too large, else null.
+	 *
+	 * @param mixed $text The metadata chunk's text.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function skippedSummary(mixed $text): ?array {
 		if (is_string($text) === false) {
 			return null;
 		}
@@ -116,8 +143,8 @@ class TextSearchedMarker {
 			return null;
 		}
 
-		return (int) ($summary['ceiling_bytes'] ?? 0);
-	}//end ceilingInMetadata()
+		return $summary;
+	}//end skippedSummary()
 
 	/**
 	 * The ceiling that kept the hit's file closed, or null when its content was read.
@@ -129,18 +156,40 @@ class TextSearchedMarker {
 	private function ceilingOfHit(array $hit): ?int {
 		$chunkIndex = ($hit['chunk_index'] ?? null);
 		$chunkText  = ($hit['chunk_text'] ?? null);
-		if (is_int($chunkIndex) === true && is_string($chunkText) === true) {
-			if ($chunkIndex >= 0) {
-				return null;
-			}
+		if (self::isContentChunk(chunkIndex: $chunkIndex, chunkText: $chunkText) === true) {
+			return null;
+		}
 
-			if ($chunkIndex === -1 && is_array(json_decode($chunkText, true)) === true) {
-				return self::ceilingInMetadata(text: $chunkText);
-			}
+		if (self::isMetadataChunk(chunkIndex: $chunkIndex, chunkText: $chunkText) === true) {
+			return self::ceilingInMetadata(text: $chunkText);
 		}
 
 		return $this->lookedUpCeiling(fileId: (string) $hit['entity_id']);
 	}//end ceilingOfHit()
+
+	/**
+	 * Whether a hit's chunk is a chunk of read content, which means the file was opened.
+	 *
+	 * @param mixed $chunkIndex The hit's chunk index.
+	 * @param mixed $chunkText  The hit's chunk text.
+	 *
+	 * @return bool True for a non-negative index with text.
+	 */
+	private static function isContentChunk(mixed $chunkIndex, mixed $chunkText): bool {
+		return is_int($chunkIndex) === true && $chunkIndex >= 0 && is_string($chunkText) === true;
+	}//end isContentChunk()
+
+	/**
+	 * Whether a hit's chunk is the file's metadata chunk with its JSON readable.
+	 *
+	 * @param mixed $chunkIndex The hit's chunk index.
+	 * @param mixed $chunkText  The hit's chunk text.
+	 *
+	 * @return bool True for chunk -1 holding a JSON object.
+	 */
+	private static function isMetadataChunk(mixed $chunkIndex, mixed $chunkText): bool {
+		return $chunkIndex === -1 && is_string($chunkText) === true && is_array(json_decode($chunkText, true)) === true;
+	}//end isMetadataChunk()
 
 	/**
 	 * The ceiling read from the file's stored chunks, once per file; null when it was read or cannot be told.
@@ -151,17 +200,7 @@ class TextSearchedMarker {
 	 */
 	private function lookedUpCeiling(string $fileId): ?int {
 		if (array_key_exists($fileId, $this->looked) === false) {
-			$ceiling = null;
-			if (ctype_digit($fileId) === true) {
-				try {
-					$ceiling = self::skippedCeiling(chunks: $this->chunkMapper->findBySource('file', (int) $fileId));
-				} catch (Throwable) {
-					// A file whose chunks cannot be read is not marked as skipped: the hit itself shows text was found.
-					$ceiling = null;
-				}
-			}
-
-			$this->looked[$fileId] = ($ceiling ?? 0);
+			$this->looked[$fileId] = ($this->storedCeiling(fileId: $fileId) ?? 0);
 		}
 
 		if ($this->looked[$fileId] === 0) {
@@ -170,4 +209,24 @@ class TextSearchedMarker {
 
 		return $this->looked[$fileId];
 	}//end lookedUpCeiling()
+
+	/**
+	 * The ceiling read from the file's stored chunks; null when it was read or cannot be told.
+	 *
+	 * @param string $fileId The file id.
+	 *
+	 * @return int|null
+	 */
+	private function storedCeiling(string $fileId): ?int {
+		if (ctype_digit($fileId) === false) {
+			return null;
+		}
+
+		try {
+			return self::skippedCeiling(chunks: $this->chunkMapper->findBySource('file', (int) $fileId));
+		} catch (Throwable) {
+			// A file whose chunks cannot be read is not marked as skipped: the hit itself shows text was found.
+			return null;
+		}
+	}//end storedCeiling()
 }//end class
