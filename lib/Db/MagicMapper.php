@@ -205,6 +205,7 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception as DbException;
 use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -6331,7 +6332,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$keys = $this->identifierKeyParams(qb: $qb, identifier: $lookup->identifier);
 		$qb->where(
 			$qb->expr()->orX(
-				...array_map(static fn (string $column, string $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
+				...array_map(static fn (string $column, IParameter $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
 				...$this->identifierTextMatches(qb: $qb, identifier: $lookup->identifier)
 			)
 		);
@@ -6347,14 +6348,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param IQueryBuilder $qb         The query the parameters bind to.
 	 * @param string|int    $identifier The identifier to look up.
 	 *
-	 * @return array<string, string> Named parameter per qualified column name.
+	 * @return array<string, IParameter> Named parameter per qualified column name, kept as a
+	 *                                   parameter so the builder does not quote it as a column.
 	 */
 	private function identifierKeyParams(IQueryBuilder $qb, string|int $identifier): array {
 		$prefix = 't.' . self::METADATA_PREFIX;
 
 		return [
-			$prefix . 'id' => (string) $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
-			$prefix . 'uuid' => (string) $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
+			$prefix . 'id' => $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
+			$prefix . 'uuid' => $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
 		];
 	}//end identifierKeyParams()
 
