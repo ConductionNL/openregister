@@ -37,19 +37,19 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Listener\UniqueConstraintListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConflict
- */
+#[CoversClass(\OCA\OpenRegister\Listener\UniqueConstraintListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConflict::class)]
 class UniqueConstraintListenerDeleteTest extends TestCase {
 
 	/**

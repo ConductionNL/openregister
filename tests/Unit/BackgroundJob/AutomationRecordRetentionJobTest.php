@@ -27,6 +27,7 @@ use OCA\OpenRegister\BackgroundJob\AutomationRecordRetentionJob;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Records older than the configured days (default 90) go; a failing sweep is logged.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\AutomationRecordRetentionJob
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\AutomationRecordRetentionJob::class)]
 final class AutomationRecordRetentionJobTest extends TestCase {
 
 	private const NOW = 1_800_000_000;
