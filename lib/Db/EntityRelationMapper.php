@@ -82,20 +82,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationRows $rows;
 
 	/**
-	 * Fetches rows and builds the mention conditions of the reads.
-	 *
-	 * @var EntityRelationQueries
-	 */
-	private readonly EntityRelationQueries $queries;
-
-	/**
-	 * Guards the compare-and-swap of a relation's decision link.
-	 *
-	 * @var EntityRelationLinkSwap
-	 */
-	private readonly EntityRelationLinkSwap $linkSwap;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection                 $db          Database connection.
@@ -113,8 +99,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
-		$this->queries        = new EntityRelationQueries();
-		$this->linkSwap       = new EntityRelationLinkSwap(db: $db, tableName: 'openregister_entity_relations');
 		$this->decisionWriter = new EntityRelationDecisionWriter(
 			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
 			notices: $notices,
@@ -192,7 +176,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return array_map(
 			static fn (array $row): int => (int) ($row['file_id'] ?? 0),
-			$this->queries->allRows(qb: $qb)
+			$this->queries()->allRows(qb: $qb)
 		);
 	}//end findFileIdsWithEntities()
 
@@ -311,7 +295,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
 			fn (array $row): array => $this->rows->normaliseAnonymised(row: $row),
-			$this->queries->allRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
+			$this->queries()->allRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
 		);
 	}//end findAnonymisedEntitiesWithBasesForFile()
 
@@ -368,7 +352,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
-		return $this->rows->entityIdsByValue(rows: $this->queries->allRows(qb: $qb));
+		return $this->rows->entityIdsByValue(rows: $this->queries()->allRows(qb: $qb));
 	}//end findEntityIdsByValueForFile()
 
 	/**
@@ -430,7 +414,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				)
 			);
 
-		return $this->queries->allRows(qb: $qb);
+		return $this->queries()->allRows(qb: $qb);
 	}//end relationPositionRows()
 
 	/**
@@ -458,12 +442,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->where(
 				$qb->expr()->andX(
 					$qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					...$this->queries->mentionConditions(qb: $qb, mention: $mention)
+					...$this->queries()->mentionConditions(qb: $qb, mention: $mention)
 				)
 			)
 			->setMaxResults(1);
 
-		return $this->queries->anyRow(qb: $qb);
+		return $this->queries()->anyRow(qb: $qb);
 	}//end existsForFileAtPosition()
 
 	/**
@@ -659,7 +643,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return array_values(
 			array_filter(
-				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->queries->allRows(qb: $qb)),
+				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->queries()->allRows(qb: $qb)),
 				static fn (string $value): bool => $value !== ''
 			)
 		);
@@ -760,7 +744,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$this->linkSwap->swap(relation: $relation, link: ['decisionUuid' => $decisionUuid, 'expectedUuid' => $expectedUuid]);
+			(new EntityRelationLinkSwap(db: $this->db, tableName: $this->getTableName()))->swap(relation: $relation, link: ['decisionUuid' => $decisionUuid, 'expectedUuid' => $expectedUuid]);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
@@ -784,6 +768,15 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $this->find(id: (int)$relation->getId());
 	}//end storedRow()
+
+	/**
+	 * The query helpers of the reads: fetching rows and the mention conditions.
+	 *
+	 * @return EntityRelationQueries
+	 */
+	private function queries(): EntityRelationQueries {
+		return new EntityRelationQueries();
+	}//end queries()
 
 	/**
 	 * One column list of entity-relation-columns.json beside this class, read once
