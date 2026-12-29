@@ -233,7 +233,6 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function create(): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -265,7 +264,6 @@ class SourcesController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function update(int $id): JSONResponse {
@@ -318,7 +316,6 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200, array<never, never>, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function destroy(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -361,7 +358,6 @@ class SourcesController extends Controller {
 	 *   tenant's id, so a caller cannot trigger sync on an object outside
 	 *   their organisation.
 	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function syncNow(int $id): JSONResponse {
