@@ -172,6 +172,7 @@ final class QueryParser {
 		$this->prefixes   = [];
 		$this->fresh      = 0;
 		$this->labels     = [];
+		$this->pendingLabels = [];
 		$this->aggregated = false;
 		$operations       = $this->updateOperations();
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
