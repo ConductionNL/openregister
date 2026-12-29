@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport;
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;

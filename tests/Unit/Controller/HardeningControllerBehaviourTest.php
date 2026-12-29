@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\HardeningController;
 use OCA\OpenRegister\Controller\Support\HardeningControllerServices;
-use OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport;
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;

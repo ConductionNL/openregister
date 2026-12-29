@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControlsSource;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
@@ -184,6 +185,7 @@ use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
+use OCA\OpenRegister\Service\Hardening\ReportHardeningControls;
 use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCA\OpenRegister\Service\Hardening\StatementServiceInterface;
 use OCA\OpenRegister\Service\Object\CorrectionService;
@@ -302,6 +304,7 @@ final class ComplianceServiceBindings {
 		AllowedOriginsInterface::class => HardeningPolicy::class,
 		HardeningFloorsInterface::class => HardeningPolicy::class,
 		HardeningReportServiceInterface::class => HardeningReportService::class,
+		ReportHardeningControlsSource::class => ReportHardeningControls::class,
 		HardeningSettingsServiceInterface::class => HardeningSettingsService::class,
 		StatementServiceInterface::class => StatementService::class,
 		GrantHoldInterface::class => GrantHold::class,

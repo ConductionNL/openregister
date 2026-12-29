@@ -17,11 +17,11 @@ declare(strict_types=1);
  * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControls;
+use OCA\OpenRegister\Service\Hardening\ReportHardeningControls;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;

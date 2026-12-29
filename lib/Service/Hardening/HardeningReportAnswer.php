@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Search\Service\Reporting
+ * @package  OCA\OpenRegister\Service\Hardening
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,11 +20,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Search\Service\Reporting;
+namespace OCA\OpenRegister\Service\Hardening;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 
 /**
  * Builds `{generated, meetsAllFloors, failing, controls, observed}` from the template's `controls` and `failing` sections.

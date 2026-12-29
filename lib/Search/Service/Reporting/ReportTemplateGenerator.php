@@ -93,7 +93,7 @@ class ReportTemplateGenerator {
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
-	 * @param ReportHardeningControls|null $hardeningControls Lists or counts the hardening controls; without it a
+	 * @param ReportHardeningControlsSource|null $hardeningControls Lists or counts the hardening controls; without it a
 	 *                                                       `hardeningControls` template is refused.
 	 */
 	public function __construct(
@@ -103,7 +103,7 @@ class ReportTemplateGenerator {
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
-		private readonly ?ReportHardeningControls $hardeningControls = null,
+		private readonly ?ReportHardeningControlsSource $hardeningControls = null,
 	) {
 	}//end __construct()
 

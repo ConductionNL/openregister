@@ -592,7 +592,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template = ['name' => 'Hardening', 'dataSource' => ['type' => 'hardeningControls'], 'sections' => [['type' => 'total', 'filters' => ['meetsFloor' => false]]]];
 		$objects = $this->createMock(ReportSectionQuery::class);
 		$objects->expects($this->never())->method('data');
-		$controls = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControls::class);
+		$controls = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControlsSource::class);
 		$controls->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'Total', 'value' => 2]]]);
 		$render = $this->createMock(ReportRenderService::class);
 		$render->expects($this->once())->method('renderContent')->willReturnCallback(

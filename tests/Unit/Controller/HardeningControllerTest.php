@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport;
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\HardeningController;
 use OCA\OpenRegister\Controller\HardeningStatementController;

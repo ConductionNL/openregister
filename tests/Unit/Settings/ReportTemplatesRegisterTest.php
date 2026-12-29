@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportClassifier;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
-use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControls;
+use OCA\OpenRegister\Service\Hardening\ReportHardeningControls;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowList;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;

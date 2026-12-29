@@ -22,7 +22,7 @@ final class HardeningControllerFactory {
 	 * @param HardeningSettingsService $settingsService Constructor argument.
 	 * @param HardeningPolicy $policy Constructor argument.
 	 * @param ElevationService $elevation Constructor argument.
-	 * @param \OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport|null $templateReport Constructor argument; a double when null.
+	 * @param \OCA\OpenRegister\Service\Hardening\HardeningTemplateReport|null $templateReport Constructor argument; a double when null.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -31,10 +31,10 @@ final class HardeningControllerFactory {
 		\OCA\OpenRegister\Service\Hardening\HardeningSettingsService $settingsService,
 		\OCA\OpenRegister\Service\Hardening\HardeningPolicy $policy,
 		\OCA\OpenRegister\Service\Hardening\ElevationService $elevation,
-		?\OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport $templateReport = null,
+		?\OCA\OpenRegister\Service\Hardening\HardeningTemplateReport $templateReport = null,
 	): array {
 		if ($templateReport === null) {
-			$templateReport = (new \ReflectionClass(\OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport::class))
+			$templateReport = (new \ReflectionClass(\OCA\OpenRegister\Service\Hardening\HardeningTemplateReport::class))
 				->newInstanceWithoutConstructor();
 		}
 

@@ -20,17 +20,17 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Search\Service\Reporting\HardeningReportAnswer;
-use OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport;
+use OCA\OpenRegister\Service\Hardening\HardeningReportAnswer;
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport
+ * @covers \OCA\OpenRegister\Service\Hardening\HardeningTemplateReport
  */
 final class HardeningTemplateReportTest extends TestCase {
 

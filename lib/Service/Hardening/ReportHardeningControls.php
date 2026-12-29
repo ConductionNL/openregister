@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Search\Service\Reporting
+ * @package  OCA\OpenRegister\Service\Hardening
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,12 +20,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Search\Service\Reporting;
+namespace OCA\OpenRegister\Service\Hardening;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Hardening\HardeningControl;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControlsSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -38,7 +38,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
  */
-class ReportHardeningControls {
+class ReportHardeningControls implements ReportHardeningControlsSource {
 	/**
 	 * The control fields a section may filter on.
 	 *
