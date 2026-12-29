@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Generator;
 use OCP\IConfig;
 use Throwable;
 
@@ -185,16 +184,43 @@ class ReportConditionCount {
 	 * @param ReportReadScope    $scope  Where and when to read.
 	 * @param array<int, string> $fields The fields to read.
 	 *
-	 * @return Generator<int, array<string, mixed>>
+	 * @return iterable<int, array<string, mixed>>
 	 */
-	private function rowsOf(ReportReadScope $scope, array $fields): Generator {
+	private function rowsOf(ReportReadScope $scope, array $fields): iterable {
 		[$register, $schema] = $this->reader->pair(registerRef: $scope->source->register, schemaRef: $scope->source->schema);
 		if ($scope->groupBy() !== null) {
 			$fields[] = $scope->groupBy();
 		}
 
-		return $this->reader->rows(register: $register, schema: $schema, filter: $scope->filter(), fields: $fields);
+		$read = ['filter' => $scope->filter(), 'fields' => $fields];
+
+		return $this->readRows(source: new ReportRelationSource(register: $register, schema: $schema), read: $read);
 	}//end rowsOf()
+
+	/**
+	 * The objects of a source, with any `<relation>.<field>` they are asked for filled in.
+	 *
+	 * The related objects are read once, with the reader's rights; a relation that is
+	 * empty or not readable leaves its fields empty. Without relation paths nothing is
+	 * buffered.
+	 *
+	 * @param ReportRelationSource                               $source The register and schema.
+	 * @param array{filter: array<string, mixed>, fields: array<int, string>} $read   The filter and the fields to read.
+	 *
+	 * @return iterable<int, array<string, mixed>>
+	 */
+	private function readRows(ReportRelationSource $source, array $read): iterable {
+		// Built from the reader alone, so the constructor stays within the parameter limit.
+		$paths = new ReportRelationPaths(reader: $this->reader);
+		$own = $paths->sourceFields(fields: $read['fields']);
+		$rows = $this->reader->rows(register: $source->register, schema: $source->schema, filter: $read['filter'], fields: $own);
+		$reading = $source->reading(fields: $read['fields']);
+		if ($reading->paths() === []) {
+			return $rows;
+		}
+
+		return $paths->fill(source: $reading, rows: iterator_to_array($rows, false));
+	}//end readRows()
 
 	/**
 	 * The group key of one object: its value of the group field, or empty text.
