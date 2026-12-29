@@ -81,6 +81,7 @@ class StandingGrantTest extends TestCase {
 				return $grant;
 			}
 		);
+		$mapper->method('findFor')->willReturnCallback(fn (): array => $this->inserted);
 		$mapper->method('update')->willReturnCallback(static fn (DelegationGrant $grant): DelegationGrant => $grant);
 
 		$clock = $this->createMock(ITimeFactory::class);
@@ -219,4 +220,31 @@ class StandingGrantTest extends TestCase {
 		$this->assertSame('2027-01-23', $granted->getExpiresAt()?->format('Y-m-d'));
 		$this->assertFalse($service->describe($granted)['standing']);
 	}//end testAPersonsGrantKeepsItsThirtyDayDefault()
+
+	/**
+	 * A standing grant without a scope is refused: it would cover every action.
+	 *
+	 * @return void
+	 */
+	public function testAnUnscopedStandingGrantIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('needs a scope');
+
+		$ask = new ConsentRequest(principal: 'cluade', actingAs: 'integriq-sync', scope: [], reason: 'Jira sync');
+		$this->service()->grantStanding($ask, new DelegationCaller('cluade', true));
+	}//end testAnUnscopedStandingGrantIsRefused()
+
+	/**
+	 * Granting the same standing grant again returns the live one instead of storing a second.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedStandingGrantReusesTheLiveOne(): void {
+		$service = $this->service();
+		$first   = $service->grantStanding($this->ask(actingAs: 'integriq-sync'), new DelegationCaller('cluade', true));
+		$second  = $service->grantStanding($this->ask(actingAs: 'integriq-sync'), new DelegationCaller('cluade', true));
+
+		$this->assertSame($first, $second);
+		$this->assertCount(1, $this->inserted);
+	}//end testARepeatedStandingGrantReusesTheLiveOne()
 }//end class

@@ -686,4 +686,22 @@ class DelegationControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}
+
+	/**
+	 * A non-boolean `standing` is refused with 400 rather than becoming a consent request.
+	 *
+	 * @return void
+	 */
+	public function testANonBooleanStandingIsABadRequest(): void {
+		$this->isAdmin = true;
+		$this->body    = ['actingAs' => 'mayor', 'standing' => 'true'];
+
+		$consent = $this->createMock(DelegationConsentService::class);
+		$consent->expects($this->never())->method('request');
+		$consent->expects($this->never())->method('grantStanding');
+
+		$response = $this->controller($consent)->request();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
 }

@@ -169,6 +169,7 @@ class DelegationResolverResolveGoldenTest extends TestCase {
 	public function testFoundGrantsAreJudgedWithTheTrimmedRequest(): void {
 		$live = new DelegationGrant();
 		$live->setStatus(DelegationGrant::STATUS_GRANTED);
+		$live->setExpiresAt(new \DateTime('2099-01-01'));
 		$live->setScope([]);
 		$this->assertTrue($this->resolver([$live])->resolve($this->request())->permitted);
 

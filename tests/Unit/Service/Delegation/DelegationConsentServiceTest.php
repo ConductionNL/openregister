@@ -388,7 +388,7 @@ class DelegationConsentServiceTest extends TestCase {
 		$this->assertNull($described['answeredAt']);
 		$this->assertNull($described['revokedAt']);
 		$this->assertSame(
-			['uuid', 'status', 'principal', 'actingAs', 'scope', 'expiresAt', 'requestedAt', 'answeredAt', 'revokedAt', 'grantedBy', 'statedReason', 'summary'],
+			['uuid', 'status', 'principal', 'actingAs', 'scope', 'expiresAt', 'requestedAt', 'answeredAt', 'revokedAt', 'standing', 'grantedBy', 'statedReason', 'summary'],
 			array_keys($described)
 		);
 	}

@@ -63,6 +63,8 @@ class DelegationResolverScopeTest extends TestCase {
 		$grant = new DelegationGrant();
 		$grant->setStatus($status);
 		$grant->setScope($scope);
+		// An answered consent request: it always carries an expiry.
+		$grant->setExpiresAt(new \DateTime('2099-01-01'));
 		return $grant;
 	}//end grant()
 

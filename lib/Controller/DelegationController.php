@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Delegation\ConsentRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationConsentServiceInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationNotifierInterface;
+use OCA\OpenRegister\Service\Delegation\StandingGrantAudit;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -139,6 +140,13 @@ class DelegationController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Writes standing grants to the admin audit, when wired.
+	 *
+	 * @var StandingGrantAudit|null
+	 */
+	private readonly ?StandingGrantAudit $audit;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request      The request.
@@ -154,6 +162,7 @@ class DelegationController extends Controller {
 		$this->notifier = $services->domain->notifier;
 		$this->userSession = $services->session->userSession;
 		$this->userManager = $services->platform->userManager;
+		$this->audit = $services->platform->audit;
 		$this->groupManager = $services->session->groupManager;
 		$this->organisations = $services->domain->organisations;
 		$this->logger = $services->session->logger;
@@ -281,7 +290,12 @@ class DelegationController extends Controller {
 	 * @return JSONResponse The request, the grant, or the refusal.
 	 */
 	private function askOrGrant(string $caller, string $actingAs): JSONResponse {
-		if (($this->request->getParams()['standing'] ?? false) === true) {
+		$standing = ($this->request->getParams()['standing'] ?? false);
+		if (is_bool($standing) === false) {
+			return new JSONResponse(['error' => '"standing" must be a JSON boolean.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($standing === true) {
 			return $this->standingGrant(caller: $caller, actingAs: $actingAs);
 		}
 
@@ -312,33 +326,10 @@ class DelegationController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 
-		$this->auditStanding(event: 'created', grant: $grant);
+		$this->audit?->record(grant: $grant, event: 'created by ' . $caller);
 
 		return new JSONResponse($this->consent->describe($grant), Http::STATUS_CREATED);
 	}//end standingGrant()
-
-	/**
-	 * Write a standing grant's creation or withdrawal to the audit log.
-	 *
-	 * The signed-in user is the one who did it.
-	 *
-	 * @param string          $event What happened: created or revoked.
-	 * @param DelegationGrant $grant The standing grant.
-	 *
-	 * @return void
-	 */
-	private function auditStanding(string $event, DelegationGrant $grant): void {
-		$this->logger->info(
-			message: '[DelegationController] Standing grant ' . $event,
-			context: [
-				'grant' => $grant->getUuid(),
-				'principal' => $grant->getPrincipal(),
-				'actingAs' => $grant->getActingAs(),
-				'grantedBy' => $grant->getGrantedBy(),
-				'by' => (string)$this->callerUid(),
-			]
-		);
-	}//end auditStanding()
 
 	/**
 	 * Store the delegation request with the body's scope and reason, then notify.
@@ -436,7 +427,7 @@ class DelegationController extends Controller {
 			act: fn (mixed $caller): DelegationGrant => $this->consent->revoke(grant: $grant, caller: $caller)
 		);
 		if ($standing === true && $response->getStatus() === Http::STATUS_OK) {
-			$this->auditStanding(event: 'revoked', grant: $grant);
+			$this->audit?->record(grant: $grant, event: 'revoked by ' . (string)$this->callerUid());
 		}
 
 		return $response;

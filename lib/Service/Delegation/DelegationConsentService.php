@@ -172,8 +172,38 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 		$this->assertAskable(ask: $ask);
 		$this->assertMayGrantStanding(ask: $ask, caller: $caller);
 
-		return $this->grants->insert($this->standingGrant(ask: $ask, grantedBy: trim($caller->uid)));
+		return ($this->liveStandingGrant(ask: $ask) ?? $this->grants->insert($this->standingGrant(ask: $ask, grantedBy: trim($caller->uid))));
 	}//end grantStanding()
+
+	/**
+	 * The live standing grant that already says the same, so a repeated save does not pile up grants.
+	 *
+	 * @param ConsentRequest $ask The trimmed request.
+	 *
+	 * @return DelegationGrant|null The existing grant, or null.
+	 */
+	private function liveStandingGrant(ConsentRequest $ask): ?DelegationGrant {
+		$now = $this->environment->clock->getDateTime();
+		foreach ($this->grants->findFor(principal: $ask->principal, actingAs: $ask->actingAs) as $grant) {
+			if (self::saysTheSame(grant: $grant, ask: $ask) === true && $grant->isLiveAt($now) === true) {
+				return $grant;
+			}
+		}
+
+		return null;
+	}//end liveStandingGrant()
+
+	/**
+	 * Whether a grant is a standing grant on exactly the asked scope.
+	 *
+	 * @param DelegationGrant $grant The stored grant.
+	 * @param ConsentRequest  $ask   The trimmed request.
+	 *
+	 * @return boolean Whether they say the same.
+	 */
+	private static function saysTheSame(DelegationGrant $grant, ConsentRequest $ask): bool {
+		return $grant->getExpiresAt() === null && ($grant->getScope() ?? []) === $ask->scope;
+	}//end saysTheSame()
 
 	/**
 	 * Refuse a standing grant from a non-administrator, or over an account that is not a service account.
@@ -188,6 +218,10 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	private function assertMayGrantStanding(ConsentRequest $ask, DelegationCaller $caller): void {
 		if ($caller->isAdmin === false) {
 			throw new InvalidArgumentException('Only an administrator may give a standing grant.');
+		}
+
+		if ($ask->scope === []) {
+			throw new InvalidArgumentException('A standing grant needs a scope; an unscoped one would cover every action.');
 		}
 
 		if ($this->environment->serviceAccounts?->contains($ask->actingAs) !== true) {
