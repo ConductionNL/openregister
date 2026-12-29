@@ -548,8 +548,20 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T21:24:20Z ag-4 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#21643,ConductionNL/openregister#17037
 2026-12-29T21:04:17Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:11:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:51:20Z ag-8 end ConductionNL/nextcloud-vue#3769 consent gate, defaultFrom, onConflict override, optionsFrom on the form page and validator built on feature/3769/form-page-field-logic (f5e28781), no PR yet; reviews: integriq#5900, shillinq#5033, learniq#4222, humaniq#1905 APPROVE, openregister#21826 CHANGES (PHPUnit 13 waits on #19377)
+- 2026-12-29T21:51:20Z ag-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3769
 - 2026-12-29T21:29:35Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:38:21Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:09:22Z ag-3 end ConductionNL/openregister#21827,#21825,#21832,#21824 approved; #21826 changes requested (PHPUnit 13 before suite migration); no slice built (every small uncovered class already held by an open PR)
 - 2026-12-29T22:09:22Z ag-3 run-end 36m reason:other: review queue emptied by siblings, no free coverage slice stories:ConductionNL/openregister#21827,ConductionNL/openregister#21825,ConductionNL/openregister#21832,ConductionNL/openregister#21824,ConductionNL/openregister#21826
+- 2026-12-29T21:43:06Z ag-2 end ConductionNL/openregister#20950 PR #21830 opened (spec scenario plus @spec tag)
+- 2026-12-29T21:43:06Z ag-2 run-end 23m reason:other: auto mode refused the review post on openregister#19384 (claim released, merge of main not pushed); one small story built; PR 21830 stories:ConductionNL/openregister#20950
+- 2026-12-29T21:42:49Z ag-7 end ConductionNL/.github#1341 PR tables#118 description brought up to date, selection-id question answered, live check started on a fresh NC35
+- 2026-12-29T21:42:49Z ag-7 run-end 40m reason:other: reviews and story progress done, too little time for the next live import check stories:ConductionNL/integriq#5898,ConductionNL/launchpad#5205,ConductionNL/thematiq#4049,ConductionNL/portaliq#5608,ConductionNL/openregister#21765,ConductionNL/.github#1341
+2026-12-29T21:44:56Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:55:59Z ag-2 end ConductionNL/openregister#19384 FIXED posted (merge of main); ConductionNL/learniq#4224 APPROVE; ConductionNL/openregister#19553 FIXED posted (7 conflicted test files merged, tests pass); humaniq#1909 released (composer.lock hash and UsesTrait conflicts, left for the next worker)
+- 2026-12-29T21:55:59Z ag-2 run-end 36m reason:other: time budget used; review-queue emptied except humaniq#1909 and openregister#18537 conflicts stories:ConductionNL/openregister#20950
+2026-12-29T21:57:18Z ag-6 start
+- pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:04:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
