@@ -1395,9 +1395,6 @@
   "lib/Service/TextExtraction/EntityRecognitionBackends.php -> lib/Service/Anonymisation/AnonymiserRequestInterface.php",
   "lib/Service/TmloService.php -> lib/Service/TmloServiceInterface.php",
   "lib/Service/TranslationStores.php -> lib/Db/TranslationMapperInterface.php",
-  "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/View.php",
-  "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/ViewMapperInterface.php",
-  "lib/Service/UserMigration/PersonalStateReader.php -> lib/Search/Db/View.php",
   "lib/Service/VocabularyImportService.php -> lib/Service/WriteCause.php"
  ],
  "appinfo_naming": [

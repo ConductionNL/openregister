@@ -1035,8 +1035,6 @@
   "lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/SchemaListing.php",
   "lib/Repair/Support/RepairPlatform.php",
-  "lib/Search/Db/View.php",
-  "lib/Search/Db/ViewMapperInterface.php",
   "lib/Search/Listener/Registrar/SearchListenerRegistrar.php",
   "lib/Search/SearchRegistrar.php",
   "lib/Search/Service/Aggregation/AggregationLayout.php",
@@ -1330,7 +1328,7 @@
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
-  "Search": 353
+  "Search": 181
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
