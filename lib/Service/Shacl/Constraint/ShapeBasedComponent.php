@@ -55,7 +55,7 @@ interface ShapeBasedComponent extends ConstraintComponent {
 	 * @param list<Resource|Literal>                      $values     The value nodes.
 	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
 	 *
-	 * @return list<Resource|Literal|null>
+	 * @return list<Resource|Literal|PathedValue|null>
 	 */
 	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array;
 }//end interface

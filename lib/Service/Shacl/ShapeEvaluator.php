@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
-use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintComponent;
+use OCA\OpenRegister\Service\Shacl\Constraint\PathedValue;
 use OCA\OpenRegister\Service\Shacl\Constraint\NestedShapes;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
 
@@ -109,9 +109,8 @@ final class ShapeEvaluator {
 
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			$component = $this->registry->component(iri: $iri);
-			$failing   = $this->failing(
-				component: $component,
+			$failing = $this->failing(
+				iri: $iri,
 				compiled: $compiled,
 				data: $data,
 				focus: $focus,
@@ -121,14 +120,7 @@ final class ShapeEvaluator {
 			);
 
 			foreach ($failing as $value) {
-				$results[] = new ShaclResult(
-					focusNode: $focus->toRdfPhp(),
-					component: $iri,
-					shape: $shape['id'],
-					severity: $shape['targets']['severity'],
-					path: $shape['path'],
-					value: $value?->toRdfPhp(),
-				);
+				$results[] = $this->result(focus: $focus, component: $iri, shape: $shape, value: $value);
 			}
 		}
 
@@ -145,7 +137,7 @@ final class ShapeEvaluator {
 	/**
 	 * The value nodes one component reports; a shape-based component gets the nested shapes one level deeper.
 	 *
-	 * @param ConstraintComponent                                 $component  The component.
+	 * @param string                                              $iri        The component IRI.
 	 * @param array{shapes: array<string, array<string, mixed>>}  $compiled   The compiled shapes.
 	 * @param Graph                                               $data       The data graph.
 	 * @param Resource|Literal                                    $focus      The focus node.
@@ -153,12 +145,12 @@ final class ShapeEvaluator {
 	 * @param array<string, list<array<string, string>>>         $parameters The parameter values.
 	 * @param int                                                 $depth      The current nesting level.
 	 *
-	 * @return array<int, Resource|Literal|null>
+	 * @return array<int, Resource|Literal|PathedValue|null>
 	 *
 	 * @throws PathLimitExceededException When the nesting depth trips the cap.
 	 */
 	private function failing(
-		ConstraintComponent $component,
+		string $iri,
 		array $compiled,
 		Graph $data,
 		Resource|Literal $focus,
@@ -166,6 +158,7 @@ final class ShapeEvaluator {
 		array $parameters,
 		int $depth
 	): array {
+		$component = $this->registry->component(iri: $iri);
 		if ($component instanceof ShapeBasedComponent) {
 			$nested = $this->nested(compiled: $compiled, data: $data, depth: ($depth + 1));
 			return $component->validateWithShapes($nested, $data, $focus, $values, $parameters);
@@ -173,6 +166,33 @@ final class ShapeEvaluator {
 
 		return $component->validate($data, $focus, $values, $parameters);
 	}//end failing()
+
+	/**
+	 * The result for one value a component reported; a PathedValue carries its own path.
+	 *
+	 * @param Resource|Literal                  $focus     The focus node.
+	 * @param string                            $component The component IRI.
+	 * @param array<string, mixed>              $shape     The compiled shape.
+	 * @param Resource|Literal|PathedValue|null $value     What the component reported.
+	 *
+	 * @return ShaclResult
+	 */
+	private function result(Resource|Literal $focus, string $component, array $shape, Resource|Literal|PathedValue|null $value): ShaclResult {
+		$path = $shape['path'];
+		if ($value instanceof PathedValue) {
+			$path  = $value->path;
+			$value = $value->value;
+		}
+
+		return new ShaclResult(
+			focusNode: $focus->toRdfPhp(),
+			component: $component,
+			shape: $shape['id'],
+			severity: $shape['targets']['severity'],
+			path: $path,
+			value: $value?->toRdfPhp(),
+		);
+	}//end result()
 
 	/**
 	 * Conformance of a node to a compiled shape, one nesting level deeper.

@@ -32,7 +32,8 @@ use EasyRdf\Resource;
  * One SHACL constraint component: its IRI, its parameters, and the check.
  *
  * `validate()` returns one entry per result: the offending value node, or
- * null for a result without `sh:value` (as a cardinality result has).
+ * null for a result without `sh:value` (as a cardinality result has), or a
+ * PathedValue when the result names a path of its own (as sh:closed does).
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
@@ -60,7 +61,7 @@ interface ConstraintComponent {
 	 * @param array<int, Resource|Literal>              $values     The value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values as RDF/PHP terms, by parameter IRI.
 	 *
-	 * @return array<int, Resource|Literal|null>
+	 * @return array<int, Resource|Literal|PathedValue|null>
 	 */
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array;
 }//end interface

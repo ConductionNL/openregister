@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ClosedConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\QualifiedCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
 
@@ -85,7 +86,7 @@ final class ShapeCompiler {
 			);
 		}
 
-		return ['shapes' => $this->withQualifiedSiblings(compiled: $compiled)];
+		return ['shapes' => $this->withClosedProperties(compiled: $this->withQualifiedSiblings(compiled: $compiled))];
 	}//end compile()
 
 	/**
@@ -128,6 +129,36 @@ final class ShapeCompiler {
 
 		return $compiled;
 	}//end withQualifiedSiblings()
+
+	/**
+	 * Give each sh:closed constraint the predicate paths of its shape's property shapes.
+	 *
+	 * @param array<string, array<string, mixed>> $compiled The compiled shapes by id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function withClosedProperties(array $compiled): array {
+		foreach ($compiled as $id => $shape) {
+			foreach ($shape['constraints'] as $index => [$iri, $parameters]) {
+				if ($iri !== 'http://www.w3.org/ns/shacl#ClosedConstraintComponent') {
+					continue;
+				}
+
+				$allowed = [];
+				foreach ($shape['properties'] as $property) {
+					$predicate = ($compiled[$property]['path']['predicate'] ?? null);
+					if (is_string($predicate) === true) {
+						$allowed[] = ['type' => 'uri', 'value' => $predicate];
+					}
+				}
+
+				$parameters[ClosedConstraint::ALLOWED]   = $allowed;
+				$compiled[$id]['constraints'][$index] = [$iri, $parameters];
+			}
+		}
+
+		return $compiled;
+	}//end withClosedProperties()
 
 	/**
 	 * The qualified value shapes a shape's constraints declare.

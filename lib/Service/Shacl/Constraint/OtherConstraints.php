@@ -3,7 +3,7 @@
 /**
  * OpenRegister OtherConstraints
  *
- * The SHACL Core property pair, sh:hasValue, sh:in, logical and shape-based components.
+ * The SHACL Core property pair, sh:hasValue, sh:in, sh:closed, logical and shape-based components.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 /**
  * The SHACL Core components that compare the value nodes with other terms:
- * the property pair components, sh:hasValue, sh:in, the logical and the
+ * the property pair components, sh:hasValue, sh:in, sh:closed, the logical and the
  * shape-based components (lane L3).
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
@@ -46,6 +46,7 @@ final class OtherConstraints {
 			new PropertyPairConstraint(parameter: 'lessThanOrEquals'),
 			new HasValueConstraint(),
 			new InConstraint(),
+			new ClosedConstraint(),
 			new LogicalConstraint(parameter: 'not'),
 			new LogicalConstraint(parameter: 'and'),
 			new LogicalConstraint(parameter: 'or'),
