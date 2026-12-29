@@ -16615,6 +16615,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-of-selected-ids-holds-only-those-objects
+	 *
+	 * @deprecated Since this release; removed in the next major. Call MagicMapper::countBy() with a MagicSearchRequest instead.
 	 */
 	#[\Override]
 	public function countSearchObjects(
@@ -16638,6 +16640,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return int The count.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function countBy(MagicSearchRequest $search, bool $_rbac=true, bool $_multitenancy=true): int {
 		$query = $this->preparedQuery(search: $search);
 		if ($query === null) {
@@ -16934,6 +16937,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call MagicMapper::searchPaginatedBy() with a MagicPaginatedSearch instead.
 	 */
 	#[\Override]
 	public function searchObjectsPaginated(
@@ -16960,6 +16965,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array<string, mixed>
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function searchPaginatedBy(MagicPaginatedSearch $search, bool $_rbac=true, bool $_multitenancy=true, ?string $_activeOrgUuid=null): array {
 		$request = $this->paginatedRequest(
 			search: $search,
