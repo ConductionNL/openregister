@@ -23,12 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Controller\Support;
 
 use OCA\OpenRegister\Search\Controller\Support\ViewPaging;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
 class ViewPagingStartTest extends TestCase {
 
