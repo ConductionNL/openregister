@@ -727,7 +727,7 @@ Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/Tm
 Controller/Trait/HandlesExceptionsTrait.php,117,Controller,Service,Service/Controller/Trait/HandlesExceptionsTrait.php,0,237,Kernel
 Controller/Trait/ObjectLinkActionsTrait.php,66,Controller,Service,Service/Controller/Trait/ObjectLinkActionsTrait.php,0,,Integrations
 Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Kernel
-Controller/Trait/ChecksObjectUpdateRight.php,,Controller,,,,,Kernel
+Controller/Trait/ChecksObjectUpdateRight.php,,Controller,,,,,Integrations
 Controller/Trait/ResolvesLinkedObjectTrait.php,14,Controller,Service,Service/Controller/Trait/ResolvesLinkedObjectTrait.php,0,,Integrations
 Controller/Trait/ResolvesRegisterAndSchemaTrait.php,41,Controller,Service,Service/Controller/Trait/ResolvesRegisterAndSchemaTrait.php,0,409,Core
 Controller/TransferController.php,150,Controller,Access,Access/Controller/TransferController.php,0,,Compliance
