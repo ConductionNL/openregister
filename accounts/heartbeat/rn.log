@@ -1428,3 +1428,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T09:38:11Z rn-8 run-end 20m reason:other: review queue fully claimed by siblings, cleanup slices taken; promotion stories handled stories:ConductionNL/filinq#3361,ConductionNL/larpinq#1616,ConductionNL/planninq#1874
 - 2026-12-29T09:29:12Z rn-5 run-end 30m reason:other: review queue fully claimed by siblings, story groundwork needs a stub antivirus stories:ConductionNL/openregister#21438
 2026-12-29T09:34:19Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T09:42:55Z rn-1 run-end 40m reason:other: review post refused by auto mode (keepiq#2908 unclaimed); built part of integriq#5595 stories:ConductionNL/integriq#5595
