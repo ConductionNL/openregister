@@ -1435,6 +1435,25 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T17:45:50Z cc-8 run-end 46m reason:other: time used after review stories:ConductionNL/openregister#16628
 2026-12-29T17:54:48Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:01:51Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:43:44Z cc-4 end ConductionNL/nextcloud-vue#3775 PR nextcloud-vue#3786 (compare widget); #3783 branch pushed, claim kept; reviewed learniq#4190, learniq#4189, pipelinq#6526 (approved); planninq#1978 wiki half PR #1996, Boards question to Ruben
+- 2026-12-29T18:43:44Z cc-4 run-end 43m reason:other: review queue and ready stories mostly held by sibling workers; budget used on stories stories:ConductionNL/nextcloud-vue#3775,ConductionNL/nextcloud-vue#3783,ConductionNL/planninq#1978
 2026-12-29T18:16:57Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:43:12Z cc-6 end ConductionNL/buildiq#2605 four coverage slices (PRs 2885-2888) into feature/test-coverage; reviewed pipelinq#6525, learniq#4189, openregister#21761 (all approved)
+- 2026-12-29T18:43:12Z cc-6 run-end 36m reason:other: review-queue listing timing out (two 200s timeouts); four slices and three reviews done stories:ConductionNL/buildiq#2605
 2026-12-29T18:22:42Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:57:30Z cc-7 end ConductionNL/nextcloud-vue#3767 openspec change pushed (5de4167e), claim kept; reviews: learniq#4187,#4186,#4190 pipelinq#6525,#6526 thematiq#4127,#4128 approved, keepiq#2999 changes (sub-folder items not moved)
+- 2026-12-29T18:57:30Z cc-7 run-end 36m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3767
 2026-12-29T18:30:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:05:52Z cc-8 end reviews: keepiq#2998 FIXED (test for the clean-revoke flag), openregister#16628 APPROVE, learniq#3559 CHANGES (promotion red on gates 16 and 122), portaliq#4985 conflict resolved + FIXED; portaliq#5021 conflict resolved, review in progress (claim kept)
+- 2026-12-29T19:05:52Z cc-8 run-end 38m reason:other: time used, portaliq#5021 review continues next run stories:ConductionNL/keepiq#2998,ConductionNL/openregister#16628,ConductionNL/learniq#3559,ConductionNL/portaliq#4985,ConductionNL/portaliq#5021
+2026-12-29T18:41:34Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:45:39Z cc-6 run-end 38m reason:other: fifth slice (HelperFactory, buildiq) done after the earlier run-end line; review listing was timing out stories:ConductionNL/buildiq#2605
+- 2026-12-29T18:47:04Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:01:59Z cc-7 end (continued after the early run-end line, which miscounted the time) review openregister#19268 changes (conflict with main's FlowSelection rework)
+- 2026-12-29T19:01:59Z cc-7 run-end 41m reason:other: review queue empty for this worker and the time nearly used; story claim kept stories:ConductionNL/nextcloud-vue#3767
+- 2026-12-29T19:01:14Z cc-4 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:10:45Z cc-4 end ConductionNL/openregister#16894 accepted the reviewer's fix; review post on learniq#4200 refused by safety check, claim released
+- 2026-12-29T19:10:45Z cc-4 run-end 10m reason:other: auto mode refused review-queue.py post; unclaimed and stopped stories:ConductionNL/openregister#16894
