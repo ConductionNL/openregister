@@ -1889,3 +1889,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:58:47Z bb-9 run-end 46m reason:other: run time used; account rate limit paused GitHub calls 14:45-14:52 stories:ConductionNL/openregister#16979
 - 2026-12-29T14:57:14Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:04:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:52:22Z bb-4 end ConductionNL/versioniq#1207 PRs versioniq#1512, #1513, larpinq slice PR; reviews: keepiq#2970, versioniq#1511, learniq#4145, #4142 approved; openregister#16611 changes; #17296 fixed
+- 2026-12-29T15:52:22Z bb-4 run-end 53m reason:other: github api quota spent 15:42-15:51, auto mode refused the FIXED post on openregister#17366 (unclaimed, merge fix pushed) stories:ConductionNL/versioniq#1207,ConductionNL/larpinq#1453
