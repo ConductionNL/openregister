@@ -2077,3 +2077,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:55:06Z bb-9 end ConductionNL/thematiq#3758 app id moved to Kernel AppIdentity (PR thematiq#4129, AppInfo dependents 101 to 2); openregister#17011 recorded as fully covered by open PRs and unassigned; reviewed launchpad#5176 (APPROVE)
 - 2026-12-29T18:55:06Z bb-9 run-end 44m reason:other: run time used (account REST limit hit 18:46-18:52) stories:ConductionNL/thematiq#3758,ConductionNL/openregister#17011,ConductionNL/launchpad#5176
+2026-12-29T18:55:53Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:53:30Z bb-15 end thematiq#3758 PR #4133; keepiq#2458 PR #3005; buildiq#2746 PR #2895
+- 2026-12-29T19:53:30Z bb-15 run-end 58m reason:other: GitHub API rate limit hit at 19:37 (waited for the 19:52 reset); every review in the queue was already claimed stories:ConductionNL/thematiq#3758,ConductionNL/keepiq#2458,ConductionNL/buildiq#2746
