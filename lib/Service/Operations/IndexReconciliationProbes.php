@@ -94,59 +94,6 @@ class IndexReconciliationProbes {
 	];
 
 	/**
-	 * The five probes, keyed by slug, each naming the static method that builds its query.
-	 *
-	 * The embedding probe's `skip` is filled in by probes() from the file settings.
-	 *
-	 * @var array<string, array<string, string|null>>
-	 */
-	private const PROBES = [
-		'index-file-missing' => [
-			'title' => 'Files the index never read',
-			'description' => 'A file in extraction scope with no chunks and no recorded skip.',
-			'repair' => 'Queue a text extraction for each file.',
-			'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
-			'repairColumn' => 'fileid',
-			'table' => 'filecache',
-			'query' => 'missingFilesQuery',
-		],
-		'index-chunk-orphaned' => [
-			'title' => 'Chunks of a file that is gone',
-			'description' => 'A chunk whose source file no longer exists.',
-			'repair' => 'Delete the chunks.',
-			'repairKind' => self::REPAIR_DELETE,
-			'table' => self::CHUNKS,
-			'query' => 'orphanedChunksQuery',
-		],
-		'index-chunk-stale' => [
-			'title' => 'Chunks older than their file',
-			'description' => 'A chunk written before its source file last changed.',
-			'repair' => 'Queue a text extraction for each file.',
-			'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
-			'repairColumn' => 'source_id',
-			'table' => self::CHUNKS,
-			'query' => 'staleChunksQuery',
-		],
-		'index-embedding-missing' => [
-			'title' => 'Chunks marked embedded without an embedding',
-			'description' => 'A content chunk recorded as vectorised while no embedding exists for it, with vectorisation on.',
-			'repair' => 'Mark the chunks for vectorisation again.',
-			'repairKind' => self::REPAIR_MARK_FOR_VECTORISATION,
-			'table' => self::CHUNKS,
-			'skip' => null,
-			'query' => 'missingEmbeddingsQuery',
-		],
-		'index-embedding-orphaned' => [
-			'title' => 'Embeddings of a chunk that is gone',
-			'description' => 'An embedding of a file chunk that no longer exists.',
-			'repair' => 'Delete the embeddings.',
-			'repairKind' => self::REPAIR_DELETE,
-			'table' => self::VECTORS,
-			'query' => 'orphanedEmbeddingsQuery',
-		],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig Where the file settings say whether vectorisation is on.
@@ -165,7 +112,7 @@ class IndexReconciliationProbes {
 	 */
 	public function probes(): array {
 		$probes = [];
-		foreach (self::PROBES as $slug => $probe) {
+		foreach (self::definitions() as $slug => $probe) {
 			$probe['query'] = [self::class, (string) $probe['query']](...);
 			$probes[$slug]  = $probe;
 		}
@@ -174,6 +121,23 @@ class IndexReconciliationProbes {
 
 		return $probes;
 	}//end probes()
+
+	/**
+	 * The five probes, keyed by slug, each naming the static method that builds its query.
+	 *
+	 * Read once per process from index-reconciliation-probes.json beside this class. The
+	 * embedding probe's `skip` is filled in by probes() from the file settings.
+	 *
+	 * @return array<string, array<string, string|null>> The probe definitions.
+	 */
+	private static function definitions(): array {
+		static $definitions = null;
+		if ($definitions === null) {
+			$definitions = json_decode((string) file_get_contents(__DIR__ . '/index-reconciliation-probes.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $definitions;
+	}//end definitions()
 
 	/**
 	 * Why the missing-embedding probe does not run, or null when it does.

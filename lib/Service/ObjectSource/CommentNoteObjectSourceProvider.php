@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -213,16 +214,33 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 
 		$userId = $user->getUID();
 		if (isset($this->commentsByUser[$userId]) === false) {
-			try {
-				$this->commentsByUser[$userId] = $this->ownComments(userId: $userId);
-			} catch (Throwable $e) {
-				$this->logger->warning('[ObjectSource:notes-source] could not read notes: ' . $e->getMessage());
+			$rows = $this->readOwnComments(userId: $userId);
+			if ($rows === null) {
 				return [];
 			}
+
+			$this->commentsByUser[$userId] = $rows;
 		}
 
 		return $this->commentsByUser[$userId];
 	}//end comments()
+
+	/**
+	 * The user's own comments, or null when the read fails (logged).
+	 *
+	 * @param string $userId The acting user's uid.
+	 *
+	 * @return array<int, array<string, mixed>>|null The comment rows, or null on failure.
+	 */
+	private function readOwnComments(string $userId): ?array {
+		try {
+			return $this->ownComments(userId: $userId);
+		} catch (Throwable $e) {
+			$this->logger->warning('[ObjectSource:notes-source] could not read notes: ' . $e->getMessage());
+			return null;
+		}
+
+	}//end readOwnComments()
 
 	/**
 	 * The user's comments on OpenRegister objects, newest first.
@@ -232,6 +250,21 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	 * @return array<int, array<string, mixed>> The comment rows.
 	 */
 	private function ownComments(string $userId): array {
+		$result = $this->ownCommentsQuery(userId: $userId)->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end ownComments()
+
+	/**
+	 * The query for the user's comments on OpenRegister objects, newest first, capped.
+	 *
+	 * @param string $userId The acting user's uid.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function ownCommentsQuery(string $userId): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'message', 'object_id', 'creation_timestamp')
 			->from('comments')
@@ -243,12 +276,9 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 			->addOrderBy('id', 'DESC')
 			->setMaxResults(self::READ_CAP);
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
+		return $qb;
 
-		return $rows;
-	}//end ownComments()
+	}//end ownCommentsQuery()
 
 	/**
 	 * The noted objects by uuid; a chunk that cannot be read is left out.

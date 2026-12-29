@@ -37,12 +37,14 @@ use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim;
 use OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper;
 use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
+use OCA\OpenRegister\BackgroundJob\Support\FlowRunWorkerLog;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
@@ -108,7 +110,7 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * The instance-wide runtime ceiling this reaper must not undercut.
 	 *
-	 * Kept in step with FlowRunService::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
+	 * Kept in step with FlowRunGuardFactory::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
 	 * reads the same setting so its patience is derived from what runs are
 	 * actually allowed, rather than being a second, contradictory number.
 	 *
@@ -184,6 +186,13 @@ class FlowRunWorker extends TimedJob {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * What this worker writes to the log about the runs it settled, expired, failed and swept.
+	 *
+	 * @var FlowRunWorkerLog
+	 */
+	private readonly FlowRunWorkerLog $log;
+
+	/**
 	 * Place claims, for the abandoned-claim reaper.
 	 *
 	 * @var FlowClaimMapperInterface|null
@@ -207,9 +216,9 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * Run-held object locks, for the orphaned-lock sweep.
 	 *
-	 * @var ObjectWriterInterface|null
+	 * @var ObjectRunLocksInterface|null
 	 */
-	private readonly ?ObjectWriterInterface $locks;
+	private readonly ?ObjectRunLocksInterface $locks;
 
 	/**
 	 * Constructor.
@@ -233,10 +242,8 @@ class FlowRunWorker extends TimedJob {
 		$this->advancer = $services->advancer;
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
-		$this->claims = $recovery->claims;
-		$this->streams = $recovery->streams;
-		$this->flows = $recovery->flows;
-		$this->locks = $recovery->locks;
+		$this->log = new FlowRunWorkerLog(logger: $services->logger);
+		$this->adoptRecovery(recovery: $recovery);
 		parent::__construct(time: $time);
 		// A FLOOR, not a schedule. `setInterval` says "not more often than
 		// this"; how often the job actually runs is how often Nextcloud's cron
@@ -250,6 +257,20 @@ class FlowRunWorker extends TimedJob {
 		$this->setInterval(seconds: 60);
 
 	}//end __construct()
+
+	/**
+	 * Take the claims, streams, flows and locks the recovery of a dead pass works with.
+	 *
+	 * @param FlowRunRecoveryServices $recovery Claims, streams, flows and locks for recovering a dead pass.
+	 *
+	 * @return void
+	 */
+	private function adoptRecovery(FlowRunRecoveryServices $recovery): void {
+		$this->claims  = $recovery->claims;
+		$this->streams = $recovery->streams;
+		$this->flows   = $recovery->flows;
+		$this->locks   = $recovery->locks;
+	}//end adoptRecovery()
 
 	/**
 	 * One pass: start what is queued, resume what is due, prune what is old.
@@ -271,7 +292,19 @@ class FlowRunWorker extends TimedJob {
 		$this->expireStaleQueued(now: $now);
 		$this->expireAbandonedSignals(now: $now);
 		$this->settleConsent(now: $now);
+		$this->advanceQueue(now: $now);
+		$this->sweepOrphanedLocks(now: $now);
+		$this->prune(now: $now);
+	}//end run()
 
+	/**
+	 * Advance one batch of queued runs, then one batch of runs that are due.
+	 *
+	 * @param DateTime $now The current time.
+	 *
+	 * @return void
+	 */
+	private function advanceQueue(DateTime $now): void {
 		foreach ($this->mapper->findQueued(limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
 		}
@@ -279,11 +312,7 @@ class FlowRunWorker extends TimedJob {
 		foreach ($this->mapper->findDue(now: $now, limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
 		}
-
-		$this->sweepOrphanedLocks(now: $now);
-		$this->prune(now: $now);
-
-	}//end run()
+	}//end advanceQueue()
 
 	/**
 	 * Fail runs abandoned in `running` by a pass that never came back.
@@ -364,7 +393,7 @@ class FlowRunWorker extends TimedJob {
 			$run->setUpdated($reap->now);
 			$this->mapper->update($run);
 
-			$this->logFailedRun(message: '[FlowRunWorker] Failed a run abandoned in `running`', run: $run);
+			$this->log->failedRun(message: '[FlowRunWorker] Failed a run abandoned in `running`', run: $run);
 		}
 	}//end failStaleRuns()
 
@@ -449,7 +478,7 @@ class FlowRunWorker extends TimedJob {
 			$run->setUpdated($now);
 			$this->mapper->update($run);
 
-			$this->logFailedRun(message: '[FlowRunWorker] Failed a run whose signal never arrived', run: $run);
+			$this->log->failedRun(message: '[FlowRunWorker] Failed a run whose signal never arrived', run: $run);
 		}
 	}//end failSignalRuns()
 
@@ -468,26 +497,6 @@ class FlowRunWorker extends TimedJob {
 			$days
 		);
 	}//end signalRunError()
-
-	/**
-	 * Log a run the worker failed.
-	 *
-	 * @param string  $message The log message.
-	 * @param FlowRun $run     The failed run.
-	 *
-	 * @return void
-	 */
-	private function logFailedRun(string $message, FlowRun $run): void {
-		$this->logger->warning(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $run->getUuid(),
-				'flow' => $run->getFlowId(),
-			]
-		);
-	}//end logFailedRun()
 
 	/**
 	 * Release or fail runs parked waiting for somebody to allow a delegation.
@@ -518,28 +527,9 @@ class FlowRunWorker extends TimedJob {
 			return;
 		}
 
-		$this->logSettled(outcome: $outcome);
+		$this->log->settled(outcome: $outcome);
 
 	}//end settleConsent()
-
-	/**
-	 * Log how many parked runs a consent sweep released and failed.
-	 *
-	 * @param array{released: int, failed: int} $outcome The sweep outcome.
-	 *
-	 * @return void
-	 */
-	private function logSettled(array $outcome): void {
-		$this->logger->info(
-			message: '[FlowRunWorker] Settled parked runs',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'released' => $outcome['released'],
-				'failed' => $outcome['failed'],
-			]
-		);
-	}//end logSettled()
 
 	/**
 	 * Report runs parked awaiting consent while no sweep can settle them.
@@ -611,6 +601,9 @@ class FlowRunWorker extends TimedJob {
 	 * Expiry is what breaks that deadlock — fairness alone would not, because
 	 * a flow whose only run is stuck never gets a second one to be fair to.
 	 *
+	 * Expiry is housekeeping; a failing pass is logged and never costs the
+	 * worker its ability to actually run the queue.
+	 *
 	 * @param DateTime $now The current time.
 	 *
 	 * @return void
@@ -619,23 +612,17 @@ class FlowRunWorker extends TimedJob {
 	 */
 	private function expireStaleQueued(DateTime $now): void {
 		$hours = $this->intSetting(key: 'flow_run_queued_ttl_hours', default: self::DEFAULT_QUEUED_TTL_HOURS);
-
 		if ($hours <= 0) {
 			return;
 		}
 
 		try {
-			$expired = $this->mapper->expireQueuedBefore(expiry: $this->queuedExpiry(now: $now, hours: $hours));
-			$this->logExpiredQueued(expired: $expired, hours: $hours);
+			$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
+			$this->log->expiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
-			// Expiry is housekeeping; it must never cost the pass its ability
-			// to actually run the queue.
-			$this->logger->error(
-				message: '[FlowRunWorker] Queued-run expiry pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: '[FlowRunWorker] Queued-run expiry pass failed', context: $context);
+		}
 	}//end expireStaleQueued()
 
 	/**
@@ -656,28 +643,6 @@ class FlowRunWorker extends TimedJob {
 		$cutoff = (clone $now)->modify('-' . $hours . ' hours');
 		return new FlowRunQueueExpiry(before: $cutoff, reason: $reason, limit: self::EXPIRE_BATCH);
 	}//end queuedExpiry()
-
-	/**
-	 * Log the queued runs an expiry pass expired, if any.
-	 *
-	 * @param array<int, mixed> $expired The expired runs.
-	 * @param int               $hours   The queued TTL in hours.
-	 *
-	 * @return void
-	 */
-	private function logExpiredQueued(array $expired, int $hours): void {
-		if ($expired !== []) {
-			$this->logger->warning(
-				message: '[FlowRunWorker] Expired queued runs that waited past their TTL',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'expired' => count($expired),
-					'ttlHours' => $hours,
-				]
-			);
-		}
-	}//end logExpiredQueued()
 
 	/**
 	 * Advance one run, never letting its failure stop the batch.
@@ -721,12 +686,9 @@ class FlowRunWorker extends TimedJob {
 		try {
 			$this->pruneRunsOlderThan(now: $now, days: $days);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunWorker] Retention pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: '[FlowRunWorker] Retention pass failed', context: $context);
+		}
 	}//end prune()
 
 	/**
@@ -795,17 +757,9 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$released = $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH);
-			if ($released > 0) {
-				$this->logger->info(
-					sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released)
-				);
-			}
+			$this->log->sweptLocks(released: $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH));
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-		}//end try
+			$this->logger->warning('[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(), ['exception' => $e]);
+		}
 	}//end sweepOrphanedLocks()
 }//end class

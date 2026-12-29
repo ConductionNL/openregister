@@ -27,6 +27,7 @@ use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease;
 use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
+use OCA\OpenRegister\AppHost\Service\StoreSearchKey;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -95,12 +96,12 @@ class AppHostSmallCarriersDirectTest extends TestCase
         };
 
         $kept = new StoreSearchCache($factory);
-        self::assertSame(['outcome' => 'ok', 'cards' => [['id' => 'a']]], $kept->remember('appstore', ['q', 'zaak'], $fetch));
-        self::assertSame(['outcome' => 'ok', 'cards' => [['id' => 'a']]], $kept->remember('appstore', ['q', 'zaak'], $fetch));
+        self::assertSame(['outcome' => 'ok', 'cards' => [['id' => 'a']]], $kept->remember(new StoreSearchKey('appstore', ['q', 'zaak']), $fetch));
+        self::assertSame(['outcome' => 'ok', 'cards' => [['id' => 'a']]], $kept->remember(new StoreSearchKey('appstore', ['q', 'zaak']), $fetch));
         self::assertSame(1, $fetches);
         self::assertSame(['appstore:'.hash('xxh128', 'q|zaak')], array_keys($store));
 
-        $kept->remember('appstore', ['q', 'besluit'], $fetch);
+        $kept->remember(new StoreSearchKey('appstore', ['q', 'besluit']), $fetch);
         self::assertSame(2, $fetches);
     }//end testStoreSearchCacheKeepsTheAnswer()
 
@@ -118,7 +119,7 @@ class AppHostSmallCarriersDirectTest extends TestCase
         $factory->method('createDistributed')->willReturn($cache);
 
         $answer = ['outcome' => 'fresh', 'cards' => []];
-        self::assertSame($answer, (new StoreSearchCache($factory))->remember('a', [], static fn (): array => $answer));
+        self::assertSame($answer, (new StoreSearchCache($factory))->remember(new StoreSearchKey('a'), static fn (): array => $answer));
     }//end testStoreSearchCacheRefetchesBrokenEntries()
 
     /**
@@ -138,8 +139,8 @@ class AppHostSmallCarriersDirectTest extends TestCase
                 $fetches++;
                 return ['outcome' => 'ok', 'cards' => []];
             };
-            $kept->remember('a', ['x'], $fetch);
-            $kept->remember('a', ['x'], $fetch);
+            $kept->remember(new StoreSearchKey('a', ['x']), $fetch);
+            $kept->remember(new StoreSearchKey('a', ['x']), $fetch);
             self::assertSame(2, $fetches);
         }
     }//end testStoreSearchCacheWithoutCacheAlwaysFetches()

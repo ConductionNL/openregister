@@ -1,0 +1,123 @@
+{
+    "_about": {
+        "jsonTypeOfPhpType": "The JSON Schema type of each non-string PHP type, by lower-case name. JSON Schema standard types are preserved as-is.",
+        "requiredWithNullsSuggestion": "The suggestion for a required property whose data contains null values.",
+        "numericRangeTypes": "gettype() names that carry a numeric range, and the range type they get.",
+        "internalPropertyNames": "Property names that are internal or metadata, never suggested (compared lower-case).",
+        "formatPatterns": "Simple string formats, in detection order, after dates and identifiers. time is HH:MM:SS, duration an ISO 8601 duration such as PT1H30M, color a hex colour.",
+        "stringPatterns": "Naming-convention and filename patterns, in the order they are reported. The filename pattern uses ~ as the delimiter: the class contains a literal \"/\", which would prematurely close a /…/ pattern (PCRE delimiter scanning is naive), making preg_match error with \"Unknown modifier '\\'\" and silently never match.",
+        "undiscoveredProperty": "A property's discovery record before its first value; `name` goes in front.",
+        "emptyValueAnalysis": "The analysis of one value before its type is looked at; `examples` is set to the value.",
+        "formatPriority": "How specific a detected format is: when two values disagree, the more specific format wins.",
+        "stringFormats": "Formats that are string-based in JSON Schema (most are).",
+        "itemSchemaTypes": "The JSON Schema type of an array's items, by the gettype() name of its first item type; anything else is a string."
+    },
+    "jsonTypeOfPhpType": {
+        "integer": "integer",
+        "double": "number",
+        "float": "number",
+        "boolean": "boolean",
+        "array": "array",
+        "object": "object",
+        "null": "null",
+        "number": "number"
+    },
+    "requiredWithNullsSuggestion": {
+        "type": "behavior",
+        "field": "required",
+        "current": "true",
+        "recommended": "false",
+        "description": "Some objects have null values for this property"
+    },
+    "numericRangeTypes": {
+        "integer": "integer",
+        "double": "number"
+    },
+    "internalPropertyNames": [
+        "id",
+        "uuid",
+        "_id",
+        "_uuid",
+        "created",
+        "updated",
+        "created_at",
+        "updated_at",
+        "deleted",
+        "deleted_at",
+        "@self",
+        "$schema",
+        "$id"
+    ],
+    "formatPatterns": {
+        "time": "/^\\d{2}:\\d{2}:\\d{2}$/",
+        "duration": "/^P(\\d+Y)?(\\d+M)?(\\d+D)?(T(\\d+H)?(\\d+M)?(\\d+S)?)?$/",
+        "color": "/^#[0-9a-fA-F]{6}$/",
+        "hostname": "/^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/"
+    },
+    "stringPatterns": {
+        "camelCase": "/^[a-z]+[A-Z][a-zA-Z]*$/",
+        "PascalCase": "/^[A-Z][a-z]*([A-Z][a-z]*)*$/",
+        "snake_case": "/^[a-z]+(_[a-z]+)*$/",
+        "SCREAMING_SNAKE_CASE": "/^[A-Z]+(_[A-Z]+)*$/",
+        "filename": "~^[^<>:\"/\\|?*]+\\.[a-zA-Z0-9]+$~"
+    },
+    "undiscoveredProperty": {
+        "types": [],
+        "examples": [],
+        "nullable": true,
+        "enum_values": [],
+        "max_length": 0,
+        "min_length": 9223372036854775807,
+        "object_structure": null,
+        "array_structure": null,
+        "detected_format": null,
+        "string_patterns": [],
+        "numeric_range": null,
+        "usage_count": 0
+    },
+    "emptyValueAnalysis": {
+        "types": [],
+        "examples": [],
+        "max_length": 0,
+        "min_length": 9223372036854775807,
+        "object_structure": null,
+        "array_structure": null,
+        "detected_format": null,
+        "numeric_range": null,
+        "string_patterns": []
+    },
+    "formatPriority": {
+        "date-time": 10,
+        "date": 9,
+        "time": 8,
+        "uuid": 7,
+        "email": 6,
+        "url": 5,
+        "hostname": 4,
+        "ipv4": 3,
+        "ipv6": 3,
+        "color": 2,
+        "duration": 1
+    },
+    "stringFormats": [
+        "date",
+        "date-time",
+        "time",
+        "email",
+        "url",
+        "hostname",
+        "ipv4",
+        "ipv6",
+        "uuid",
+        "color",
+        "duration"
+    ],
+    "itemSchemaTypes": {
+        "string": "string",
+        "integer": "integer",
+        "double": "number",
+        "float": "number",
+        "boolean": "boolean",
+        "array": "array"
+    }
+}

@@ -39,10 +39,16 @@ use Psr\Log\LoggerInterface;
  */
 final class McpAgentScopeServices {
 	/**
+	 * Grant grammar (shared with the chat). It holds no state, so the bundle builds it itself.
+	 *
+	 * @var ToolGrantResolver
+	 */
+	public readonly ToolGrantResolver $grantResolver;
+
+	/**
 	 * Constructor
 	 *
 	 * @param AgentMapperInterface      $agentMapper   Agent lookup
-	 * @param ToolGrantResolver         $grantResolver Grant grammar (shared with the chat)
 	 * @param McpToolCatalogueInterface $toolsService  The MCP tool catalogue
 	 * @param ICacheFactory             $cacheFactory  Cache factory, for the session's agent
 	 * @param LoggerInterface           $logger        Logger
@@ -50,11 +56,11 @@ final class McpAgentScopeServices {
 	 */
 	public function __construct(
 		public readonly AgentMapperInterface $agentMapper,
-		public readonly ToolGrantResolver $grantResolver,
 		public readonly McpToolCatalogueInterface $toolsService,
 		public readonly ICacheFactory $cacheFactory,
 		public readonly LoggerInterface $logger,
 		public readonly ToolCallAuditInterface $toolCallAudit,
 	) {
+		$this->grantResolver = new ToolGrantResolver();
 	}//end __construct()
 }//end class

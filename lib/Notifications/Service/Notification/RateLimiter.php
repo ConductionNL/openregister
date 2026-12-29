@@ -456,7 +456,7 @@ class RateLimiter implements RateLimiterInterface {
 	 *
 	 * @return int|null Null when the value does not override.
 	 */
-	private function overrideValue(mixed $raw): ?int {
+	private function overrideValue(mixed $raw): int|null {
 		if (is_string($raw) === true && ctype_digit($raw) === true) {
 			$raw = (int)$raw;
 		}

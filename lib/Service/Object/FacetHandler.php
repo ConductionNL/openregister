@@ -35,10 +35,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\FacetWeekNumberingInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekRelabelInterface;
-use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -61,11 +58,12 @@ use Psr\Log\LoggerInterface;
  * @link     https://OpenRegister.app
  * @version  2.0.0
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex faceting logic with multiple strategies
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+ *
+ * @spec openspec/specs/faceting-configuration/spec.md
  */
 class FacetHandler {
 
@@ -89,11 +87,8 @@ class FacetHandler {
 	 * @param FacetLookups $lookups The object and schema lookups facets are computed from.
 	 * @param FacetResponseCache $responseCache The response cache in front of facet computation.
 	 * @param LoggerInterface $logger Logger for debugging and monitoring.
-	 * @param PropertySearchProfileInterface $searchProfile What a property declares about being searched.
-	 * @param PropertyRbacHandlerInterface|null $propertyRbac Withholds a facet over a property the caller may not read.
-	 *                                               Nullable and last so no construction site shifts; absent, a
-	 *                                               governed property is withheld, which is the safe direction.
-	 * @param FacetWeekNumberingInterface|null $weekNumbering Which calendar's first week the week buckets follow; null keeps ISO weeks.
+	 * @param FacetPolicies $policies What a property declares about being searched, whether the caller may read it,
+	 *                               and which calendar's weeks the week buckets follow.
 	 *
 	 * @return void
 	 *
@@ -103,12 +98,7 @@ class FacetHandler {
 		FacetLookups $lookups,
 		private readonly FacetResponseCache $responseCache,
 		private readonly LoggerInterface $logger,
-		private readonly PropertySearchProfileInterface $searchProfile,
-		// LAST AND NULLABLE so every existing construction keeps working. The
-		// container always supplies it; null happens only in a hand-built test,
-		// and then a GOVERNED property is withheld, which is the safe direction.
-		private readonly ?PropertyRbacHandlerInterface $propertyRbac = null,
-		private readonly ?FacetWeekNumberingInterface $weekNumbering = null,
+		private readonly FacetPolicies $policies,
 	) {
 		$this->unifiedObjectMapper = $lookups->unifiedObjectMapper;
 		$this->schemaScope         = new FacetSchemaScope(lookups: $lookups);
@@ -173,7 +163,7 @@ class FacetHandler {
 		$result = $this->calculateFacets(
 			facetQuery: $run->query,
 			facetableConfig: $facetableConfig,
-			weeks: $this->weekNumbering?->labelsFor(schemas: $schemas)
+			weeks: $this->policies->weekNumbering?->labelsFor(schemas: $schemas)
 		);
 		$result['performance_metadata']['total_execution_time_ms'] = $run->elapsedMs();
 		$this->responseCache->put(cacheKey: $cacheKey, result: $result);
@@ -322,7 +312,11 @@ class FacetHandler {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
 	 */
 	private function getFacetableFieldsFromSchemas(array $schemas): array {
-		$discovery = new FacetableFieldDiscovery(logger: $this->logger, searchProfile: $this->searchProfile, propertyRbac: $this->propertyRbac);
+		$discovery = new FacetableFieldDiscovery(
+			logger: $this->logger,
+			searchProfile: $this->policies->searchProfile,
+			propertyRbac: $this->policies->propertyRbac
+		);
 		return $discovery->fieldsOf(schemas: $schemas);
 	}//end getFacetableFieldsFromSchemas()
 

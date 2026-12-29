@@ -45,12 +45,12 @@ final class MailTableQueries {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
+	 * @param IDBConnection $db Database connection; EmailLinkReconciler builds its own Mail queries on it.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
+		public readonly IDBConnection $db,
 	) {
 	}//end __construct()
 

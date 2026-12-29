@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 
 /**
  * The collection hints that name no reader groups: an open object's create or
@@ -41,11 +42,13 @@ class CollectionHint {
 	 * Constructor.
 	 *
 	 * @param RecentlyActiveUsers|null $audience Who the hints go to; null sends no open hint.
+	 * @param string                   $prefix   The collection channel prefix the hints are sent on.
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function __construct(
 		private readonly ?RecentlyActiveUsers $audience=null,
+		private readonly string $prefix=MessageChannelsInterface::PUSH_COLLECTION,
 	) {
 	}//end __construct()
 
@@ -74,49 +77,48 @@ class CollectionHint {
 	}//end channelFor()
 
 	/**
-	 * Hint an open object's collection after a create or delete.
+	 * Hint an open object's collection after a create or delete, on this hint's collection channel.
 	 *
-	 * An empty reader list means an open schema, a schema that cannot be found, or an
-	 * authorization that cannot be resolved; only the first is hinted, the other two
-	 * stay silent (fail-closed). The per-object channel is never used here.
+	 * The caller decides that the collection is open: an empty reader list means an open schema,
+	 * a schema that cannot be found, or an authorization that cannot be resolved, and only the
+	 * first is hinted, the other two stay silent (fail-closed). The per-object channel is never
+	 * used here.
 	 *
 	 * @param object                                                            $queue   The notify_push queue.
-	 * @param bool                                                              $open    Whether the object's schema names no reader groups.
-	 * @param string|null                                                       $channel The collection channel, null when the action has none.
 	 * @param array{action: string, register: string|null, schema: string|null} $payload The lifecycle payload.
 	 *
 	 * @return bool True when at least one push was queued.
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
-	public function toOpenCollection(object $queue, bool $open, ?string $channel, array $payload): bool {
-		if ($open === false || $channel === null || $this->audience === null) {
+	public function toOpenCollection(object $queue, array $payload): bool {
+		$channel = $this->channelFor(prefix: $this->prefix, payload: $payload);
+		if ($channel === null || $this->audience === null) {
 			return false;
 		}
 
 		$body = ['action' => $payload['action'], 'register' => $payload['register'], 'schema' => $payload['schema']];
-		return $this->send(queue: $queue, users: $this->audience->userIds(), channel: $channel, body: $body);
+		return $this->send(queue: $queue, push: ['users' => $this->audience->userIds(), 'message' => $channel, 'body' => $body]);
 	}//end toOpenCollection()
 
 	/**
-	 * Flush accumulated import collections, one `batch` hint per (register, schema) pair.
+	 * Flush accumulated import collections, one `batch` hint per (register, schema) pair, on this hint's prefix.
 	 *
 	 * @param object                                          $queue   The notify_push queue.
-	 * @param string                                          $prefix  The collection channel prefix.
 	 * @param array<array{register: string, schema: string}> $entries The accumulated pairs.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
-	public function flush(object $queue, string $prefix, array $entries): void {
+	public function flush(object $queue, array $entries): void {
 		$users = [];
 		if ($this->audience !== null) {
 			$users = $this->audience->userIds();
 		}
 
 		foreach ($entries as $entry) {
-			$channel = $prefix . '-' . $entry['register'] . '-' . $entry['schema'];
+			$channel = $this->prefix . '-' . $entry['register'] . '-' . $entry['schema'];
 			$body    = ['action' => 'batch', 'register' => $entry['register'], 'schema' => $entry['schema']];
 			if ($users === []) {
 				// Legacy user-less push; the push server drops it, kept for an instance without an audience.
@@ -124,25 +126,23 @@ class CollectionHint {
 				continue;
 			}
 
-			$this->send(queue: $queue, users: $users, channel: $channel, body: $body);
+			$this->send(queue: $queue, push: ['users' => $users, 'message' => $channel, 'body' => $body]);
 		}
 	}//end flush()
 
 	/**
 	 * Push one message to each user.
 	 *
-	 * @param object               $queue   The notify_push queue.
-	 * @param array<string>        $users   The recipients.
-	 * @param string               $channel The channel.
-	 * @param array<string, mixed> $body    The body.
+	 * @param object                                                                   $queue The notify_push queue.
+	 * @param array{users: array<string>, message: string, body: array<string, mixed>} $push  The recipients, the channel and the body.
 	 *
 	 * @return bool True when at least one push was queued.
 	 */
-	private function send(object $queue, array $users, string $channel, array $body): bool {
-		foreach ($users as $userId) {
-			$queue->push('notify_custom', ['user' => $userId, 'message' => $channel, 'body' => $body]);
+	private function send(object $queue, array $push): bool {
+		foreach ($push['users'] as $userId) {
+			$queue->push('notify_custom', ['user' => $userId, 'message' => $push['message'], 'body' => $push['body']]);
 		}
 
-		return $users !== [];
+		return $push['users'] !== [];
 	}//end send()
 }//end class

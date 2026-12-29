@@ -91,7 +91,7 @@ class FlowTriggerIndexBehaviourTest extends TestCase {
 
 		return new FlowTriggerIndex(
 			mapper: $this->mapper,
-			sources: new FlowTriggerSources(derivation: new FlowTriggerDerivation(), slugs: $this->slugs, published: $published),
+			sources: new FlowTriggerSources(slugs: $this->slugs, published: $published),
 			logger: $this->logger
 		);
 	}//end index()

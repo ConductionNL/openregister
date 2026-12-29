@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ResetSchemaToShippedCommand;
+use OCA\OpenRegister\Command\Support\OccActor;
+use OCA\OpenRegister\Command\Support\OccAdministrators;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -31,7 +33,9 @@ use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -109,14 +113,7 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$guard = new ShippedConfigurationGuard(
-			baselines: $store,
-			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$resets = new ShippedPartReset(baselines: $store, comparator: $comparator, trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class)));
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->schema);
@@ -143,10 +140,11 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => ($uid === 'admin'));
 
 		$command = new ResetSchemaToShippedCommand(
-			reset: new ShippedBaselineResetService(schemas: $schemas, guard: $guard),
-			users: $users,
-			groups: $groups,
-			session: $session
+			reset: new ShippedBaselineResetService(schemas: $schemas, resets: $resets),
+			actor: new OccActor(
+				administrators: new OccAdministrators(users: $users, groups: $groups),
+				session: $session
+			)
 		);
 
 		return new CommandTester($command);

@@ -88,9 +88,27 @@ class UnsubscribeHeaders {
 			return false;
 		}
 
+		return $this->setHeaders(message: $message, url: $url);
+	}//end apply()
+
+	/**
+	 * Set the one-click pair on the message's mail object; a failure is logged
+	 * at debug level and answered false, so the message still goes out.
+	 *
+	 * @param IMessage $message The message, whose mailer exposes the mail object.
+	 * @param string   $url     The one-click unsubscribe url.
+	 *
+	 * @return bool True when both headers are set.
+	 *
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-openregister-owns-one-shared-list-unsubscribe-helper-req-ero-005
+	 */
+	private function setHeaders(IMessage $message, string $url): bool {
+		if (method_exists($message, 'getSymfonyEmail') === false) {
+			return false;
+		}
+
 		try {
-			$email = $message->getSymfonyEmail();
-			$this->replaceHeaders(headers: $email->getHeaders(), url: $url);
+			$this->replaceHeaders(headers: $message->getSymfonyEmail()->getHeaders(), url: $url);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[UnsubscribeHeaders] could not set the headers; sending with the body link only',
@@ -100,7 +118,7 @@ class UnsubscribeHeaders {
 		}
 
 		return true;
-	}//end apply()
+	}//end setHeaders()
 
 	/**
 	 * Replace any List-Unsubscribe headers in a header set with the one-click pair.

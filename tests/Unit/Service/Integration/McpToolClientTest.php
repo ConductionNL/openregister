@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
  * @uses \OCA\OpenRegister\Kernel\Contracts\McpToolCall
  * @uses \OCA\OpenRegister\Service\Integration\McpPost
+ * @uses \OCA\OpenRegister\Service\Integration\McpAnswer
  */
 class McpToolClientTest extends TestCase {
 

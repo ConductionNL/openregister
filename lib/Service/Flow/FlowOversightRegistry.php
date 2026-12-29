@@ -153,7 +153,7 @@ class FlowOversightRegistry {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
-	public function firstRefusal(array $context): ?array {
+	public function firstRefusal(array $context): array|null {
 		$this->discover();
 
 		foreach ($this->checks as $id => $check) {

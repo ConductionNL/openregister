@@ -132,16 +132,16 @@ final class FlowSharesTest extends TestCase {
 	public function testWhatTheListGrants(): void {
 		$entries = FlowShares::normalise(entries: [['type' => 'user', 'id' => 'bram'], ['type' => 'group', 'id' => 'finance', 'permission' => 'run']]);
 
-		$this->assertTrue(FlowShares::grants(entries: $entries, uid: 'bram', groupIds: [], permission: 'read'));
-		$this->assertFalse(FlowShares::grants(entries: $entries, uid: 'bram', groupIds: [], permission: 'run'));
-		$this->assertTrue(FlowShares::grants(entries: $entries, uid: 'carla', groupIds: ['finance'], permission: 'run'));
-		$this->assertFalse(FlowShares::grants(entries: $entries, uid: 'dirk', groupIds: ['sales'], permission: 'read'));
-		$this->assertFalse(FlowShares::grants(entries: $entries, uid: '', groupIds: ['finance'], permission: 'read'), 'no caller, no grant');
-		$this->assertFalse(FlowShares::grants(entries: null, uid: 'bram', groupIds: [], permission: 'read'));
-		$this->assertFalse(FlowShares::grants(entries: [['type' => 'user']], uid: 'bram', groupIds: [], permission: 'read'), 'a broken stored entry grants nothing');
+		$this->assertTrue(FlowShares::grants(entries: $entries, ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'read']));
+		$this->assertFalse(FlowShares::grants(entries: $entries, ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'run']));
+		$this->assertTrue(FlowShares::grants(entries: $entries, ask: ['uid' => 'carla', 'groupIds' => ['finance'], 'permission' => 'run']));
+		$this->assertFalse(FlowShares::grants(entries: $entries, ask: ['uid' => 'dirk', 'groupIds' => ['sales'], 'permission' => 'read']));
+		$this->assertFalse(FlowShares::grants(entries: $entries, ask: ['uid' => '', 'groupIds' => ['finance'], 'permission' => 'read']), 'no caller, no grant');
+		$this->assertFalse(FlowShares::grants(entries: null, ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'read']));
+		$this->assertFalse(FlowShares::grants(entries: [['type' => 'user']], ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'read']), 'a broken stored entry grants nothing');
 
 		$everyone = FlowShares::normalise(entries: [['type' => 'group', 'id' => 'authenticated', 'permission' => 'run']]);
-		$this->assertTrue(FlowShares::grants(entries: $everyone, uid: 'dirk', groupIds: [], permission: 'run'));
+		$this->assertTrue(FlowShares::grants(entries: $everyone, ask: ['uid' => 'dirk', 'groupIds' => [], 'permission' => 'run']));
 	}//end testWhatTheListGrants()
 
 	/**

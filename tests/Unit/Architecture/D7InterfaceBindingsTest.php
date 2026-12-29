@@ -185,7 +185,7 @@ final class D7InterfaceBindingsTest extends TestCase {
 	#[DataProvider('hiddenClasses')]
 	public function testInterfaceIsBound(string $class): void {
 		[$interface, $registrar] = self::HIDDEN[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertSame($class, ($bindings[$interface] ?? null), $interface . ' is bound in ' . $registrar);
 	}//end testInterfaceIsBound()
 

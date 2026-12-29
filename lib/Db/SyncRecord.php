@@ -205,27 +205,12 @@ class SyncRecord extends Entity implements JsonSerializable {
 	protected ?DateTime $created = null;
 
 	/**
-	 * Constructor: register field types.
+	 * Constructor: register field types from sync-record-field-types.json beside this class.
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'uuid', type: 'string');
-		$this->addType(fieldName: 'sourceId', type: 'integer');
-		$this->addType(fieldName: 'executionId', type: 'string');
-		$this->addType(fieldName: 'externalId', type: 'string');
-		$this->addType(fieldName: 'status', type: 'string');
-		$this->addType(fieldName: 'objectUuid', type: 'string');
-		$this->addType(fieldName: 'contentHash', type: 'string');
-		$this->addType(fieldName: 'rawData', type: 'json');
-		$this->addType(fieldName: 'errorMessage', type: 'string');
-		$this->addType(fieldName: 'attempts', type: 'integer');
-		$this->addType(fieldName: 'organisation', type: 'string');
-		$this->addType(fieldName: 'conflictReason', type: 'string');
-		$this->addType(fieldName: 'tombstoned', type: 'boolean');
-		$this->addType(fieldName: 'tombstonedAt', type: 'datetime');
-		$this->addType(fieldName: 'lastAppliedAt', type: 'datetime');
-		$this->addType(fieldName: 'resolutions', type: 'json');
-		$this->addType(fieldName: 'updated', type: 'datetime');
-		$this->addType(fieldName: 'created', type: 'datetime');
+		foreach (FieldTypesFile::read(path: __DIR__ . '/sync-record-field-types.json') as $fieldName => $type) {
+			$this->addType(fieldName: $fieldName, type: $type);
+		}
 	}//end __construct()
 
 }//end class

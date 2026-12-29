@@ -456,6 +456,17 @@ export default {
 				return
 			}
 			this.pendingBreaking = null
+			this.showSaveError(error)
+		},
+
+		/**
+		 * Show a failed save's message in the schema dialog.
+		 *
+		 * @param {Error} error - Why the save failed.
+		 * @return {void}
+		 * @spec exclude modal submit handler delegating to schemaStore.saveSchema
+		 */
+		showSaveError(error) {
 			this.$refs.schemaFormDialog.setResult({
 				error:
 					error.message

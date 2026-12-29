@@ -42,9 +42,10 @@ final class MagicUpsertStatement {
 	/**
 	 * The upsert statement of the chunk, in the dialect of its database.
 	 *
+	 * A managed slug ({@see MagicUpsertChunkRun::$freezeSlug}) is never rewritten on conflict.
+	 *
 	 * @param MagicUpsertChunkRun $run          The chunk being upserted.
 	 * @param string              $valuesClause The VALUES rows of the chunk.
-	 * @param bool                $freezeSlug   Whether the table's slug is managed and never rewritten on conflict.
 	 *
 	 * An identical row is left unwritten on PostgreSQL and unstamped on MySQL, so
 	 * it reads back as unchanged.
@@ -56,14 +57,13 @@ final class MagicUpsertStatement {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
 	 */
-	public function sql(MagicUpsertChunkRun $run, string $valuesClause, bool $freezeSlug): string {
+	public function sql(MagicUpsertChunkRun $run, string $valuesClause): string {
 		if ($run->isSqlite === true) {
-			return (new MagicSqliteUpsertStatement(run: $run, freezeSlug: $freezeSlug))->sql(valuesClause: $valuesClause);
+			return (new MagicSqliteUpsertStatement(run: $run, freezeSlug: $run->freezeSlug))->sql(valuesClause: $valuesClause);
 		}
-
 		$sql = $this->upsertHead(run: $run, valuesClause: $valuesClause);
-		$changed = $this->changedPredicate(run: $run, freezeSlug: $freezeSlug);
-		$sql .= implode(', ', $this->buildUpsertUpdateClauses(run: $run, freezeSlug: $freezeSlug, changed: $changed));
+		$changed = $this->changedPredicate(run: $run);
+		$sql .= implode(', ', $this->buildUpsertUpdateClauses(run: $run, changed: $changed));
 		if ($run->isPostgres === true && $changed !== '') {
 			// An identical row is not rewritten, so it keeps its `_updated` and reads back as unchanged.
 			$sql .= ' WHERE ' . $changed;
@@ -91,19 +91,18 @@ final class MagicUpsertStatement {
 	/**
 	 * The predicate that tells a changed row from an identical one.
 	 *
-	 * @param MagicUpsertChunkRun $run        The chunk being upserted.
-	 * @param bool                $freezeSlug Whether the table's slug is managed.
+	 * @param MagicUpsertChunkRun $run The chunk being upserted; its freezeSlug says whether the table's slug is managed.
 	 *
 	 * @return string The predicate, or '' when there is nothing to compare.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
 	 */
-	private function changedPredicate(MagicUpsertChunkRun $run, bool $freezeSlug): string {
+	private function changedPredicate(MagicUpsertChunkRun $run): string {
 		return MagicBulkUpsertSql::changedPredicate(
 			columns: array_values(array_diff($run->columns, ['_updated', ...self::COLUMNS_KEPT_ON_UPDATE])),
 			isPostgres: $run->isPostgres,
 			fullTableName: $run->fullTableName,
-			freezeSlug: $freezeSlug
+			freezeSlug: $run->freezeSlug
 		);
 	}//end changedPredicate()
 	/**
@@ -114,7 +113,6 @@ final class MagicUpsertStatement {
 	 * INSERT half stamps on a new row, and it keeps its owner and organisation.
 	 *
 	 * @param MagicUpsertChunkRun $run     The chunk being upserted.
-	 * @param bool                $freezeSlug Whether the table's slug is managed.
 	 * @param string              $changed The row-changed predicate; guards the MySQL `_updated` stamp.
 	 *
 	 * @return array<int, string> The clauses.
@@ -123,7 +121,7 @@ final class MagicUpsertStatement {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
-	private function buildUpsertUpdateClauses(MagicUpsertChunkRun $run, bool $freezeSlug, string $changed=''): array {
+	private function buildUpsertUpdateClauses(MagicUpsertChunkRun $run, string $changed=''): array {
 		$updateClauses = [];
 		if ($run->isPostgres === false && in_array('_updated', $run->columns, true) === true) {
 			// First, so it compares against the stored values before they are overwritten.
@@ -132,7 +130,7 @@ final class MagicUpsertStatement {
 
 		foreach ($run->columns as $column) {
 			if ($this->isUpdatedOnConflict(run: $run, column: $column) === true) {
-				$updateClauses[] = $this->updateClauseFor(run: $run, column: $column, freezeSlug: $freezeSlug);
+				$updateClauses[] = $this->updateClauseFor(run: $run, column: $column);
 			}
 		}
 
@@ -157,16 +155,15 @@ final class MagicUpsertStatement {
 	/**
 	 * The SET clause of one column; a managed slug stays frozen.
 	 *
-	 * @param MagicUpsertChunkRun $run        The chunk being upserted.
-	 * @param string              $column     The column.
-	 * @param bool                $freezeSlug Whether the table's slug is managed.
+	 * @param MagicUpsertChunkRun $run    The chunk being upserted; its freezeSlug says whether the slug is managed.
+	 * @param string              $column The column.
 	 *
 	 * @return string The clause.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
 	 */
-	private function updateClauseFor(MagicUpsertChunkRun $run, string $column, bool $freezeSlug): string {
-		return match ($column === '_slug' && $freezeSlug === true) {
+	private function updateClauseFor(MagicUpsertChunkRun $run, string $column): string {
+		return match ($column === '_slug' && $run->freezeSlug === true) {
 			true => MagicBulkUpsertSql::frozenSlugClause(isPostgres: $run->isPostgres, fullTableName: $run->fullTableName),
 			false => MagicBulkUpsertSql::updateClause(column: $column, isPostgres: $run->isPostgres),
 		};

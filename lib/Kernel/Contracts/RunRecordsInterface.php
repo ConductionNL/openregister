@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  *
  * Bound to \OCA\OpenRegister\Service\BulkJob\BulkJobRunRecords.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 interface RunRecordsInterface {
 

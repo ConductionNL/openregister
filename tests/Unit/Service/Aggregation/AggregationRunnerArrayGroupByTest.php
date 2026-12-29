@@ -161,7 +161,7 @@ class AggregationRunnerArrayGroupByTest extends TestCase {
 		$permissionHandler = $this->createMock(PermissionHandler::class);
 		$permissionHandler->method('hasPermission')->willReturn(true);
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->method('getAdhoc')->willReturn(null);
+		$cache->method('get')->willReturn(null);
 		$translationHandler = $this->createMock(TranslationHandler::class);
 		$translationHandler->method('getTranslatableProperties')->willReturn([]);
 		$languageService = $this->createMock(LanguageService::class);

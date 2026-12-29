@@ -53,6 +53,6 @@ final class MigrationPackDefinitionsTest extends TestCase {
 	}//end testAnUnknownSlugThrowsDoesNotExist()
 
 	public function testThePortIsBoundToTheAdapterInConfigurationsBindings(): void {
-		$this->assertSame(MigrationPackDefinitions::class, ContractBindings::BINDINGS[MigrationPackDefinitionsInterface::class]);
+		$this->assertSame(MigrationPackDefinitions::class, ContractBindings::bindings()[MigrationPackDefinitionsInterface::class]);
 	}//end testThePortIsBoundToTheAdapterInConfigurationsBindings()
 }//end class

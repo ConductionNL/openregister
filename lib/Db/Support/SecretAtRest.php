@@ -88,7 +88,7 @@ final class SecretAtRest {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
-	public function seal(?string $value): ?string {
+	public function seal(string|null $value): string|null {
 		if ($value === null || $value === '' || SealedSecret::isSealed(value: $value) === true) {
 			return $value;
 		}

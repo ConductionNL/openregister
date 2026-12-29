@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
@@ -41,7 +41,7 @@ final class RetentionStores {
 	 * @param ObjectReaderInterface   $objectMapper   Lists the objects of a magic table.
 	 * @param SchemaMapperInterface   $schemaMapper   Schema mapper.
 	 * @param RegisterMapperInterface $registerMapper Register mapper.
-	 * @param AuditTrailMapper        $auditMapper    Audit trail mapper.
+	 * @param AuditTrailMapperInterface $auditMapper    Audit trail mapper.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
@@ -49,7 +49,7 @@ final class RetentionStores {
 		public readonly ObjectReaderInterface $objectMapper,
 		public readonly SchemaMapperInterface $schemaMapper,
 		public readonly RegisterMapperInterface $registerMapper,
-		public readonly AuditTrailMapper $auditMapper,
+		public readonly AuditTrailMapperInterface $auditMapper,
 	) {
 	}//end __construct()
 }//end class
