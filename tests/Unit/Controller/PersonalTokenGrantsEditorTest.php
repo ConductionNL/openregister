@@ -59,6 +59,11 @@ use PHPUnit\Framework\TestCase;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCeilingCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantView::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenPasswordResolver::class)]
 #[UsesClass(PersonalTokenGrantsServices::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
 #[UsesClass(TokenGrant::class)]

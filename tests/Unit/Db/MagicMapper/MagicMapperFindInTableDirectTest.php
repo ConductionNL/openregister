@@ -33,6 +33,7 @@ use OCP\DB\Exception as DbException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -85,7 +86,7 @@ class MagicMapperFindInTableDirectTest extends TestCase {
 		}
 
 		$qb->method('expr')->willReturn($expr);
-		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('createNamedParameter')->willReturnCallback(fn (): IParameter => $this->boundParameter(placeholder: ':p'));
 		$qb->method('createFunction')->willReturnCallback(static fn (string $sql) => $sql);
 		$qb->method('from')->willReturnCallback(function (string $table) use ($qb): IQueryBuilder {
 			$this->from = $table;
@@ -230,4 +231,18 @@ class MagicMapperFindInTableDirectTest extends TestCase {
 
 		$this->find($mapper, new MagicIdentifierFind(identifier: 'kademuur'));
 	}//end testAnotherDatabaseErrorIsNotAnAbsentObject()
+
+	/**
+	 * A bound parameter that prints as the given placeholder, as the real builder's do.
+	 *
+	 * @param string $placeholder The placeholder text.
+	 *
+	 * @return IParameter The parameter double.
+	 */
+	private function boundParameter(string $placeholder): IParameter {
+		$parameter = $this->createMock(IParameter::class);
+		$parameter->method('__toString')->willReturn($placeholder);
+
+		return $parameter;
+	}//end boundParameter()
 }//end class

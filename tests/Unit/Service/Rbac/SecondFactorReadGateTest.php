@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
@@ -222,7 +223,7 @@ final class SecondFactorReadGateTest extends TestCase {
 			}
 		);
 
-		return new SecondFactorReadGate($registry, $users, $session, $registers, $this->createMock(LoggerInterface::class));
+		return new SecondFactorReadGate(new SecondFactorProviders(registry: $registry, users: $users), $session, $registers, $this->createMock(LoggerInterface::class));
 	}//end gate()
 
 	private function schema(bool $declares): Schema {

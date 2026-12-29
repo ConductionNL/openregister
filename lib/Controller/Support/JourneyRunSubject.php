@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * The journey run service and the subject who runs it.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
  */
 final class JourneyRunSubject {
 	/**
@@ -37,7 +37,7 @@ final class JourneyRunSubject {
 	 * @param JourneyRunService $runs        Drives the run.
 	 * @param IUserSession      $userSession The signed-in subject, when there is one.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
 	 */
 	public function __construct(
 		public readonly JourneyRunService $runs,

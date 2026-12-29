@@ -50,6 +50,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -192,7 +193,7 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
 		$qb->method('andWhere')->willReturnSelf();
-		$qb->method('createNamedParameter')->willReturn(':param');
+		$qb->method('createNamedParameter')->willReturnCallback(fn (): IParameter => $this->boundParameter(placeholder: ':param'));
 		$qb->method('addOrderBy')->willReturnSelf();
 		$qb->method('createFunction')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
 
@@ -379,4 +380,18 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 
 		$this->assertSame([4], $asked, 'only the unscoped read asks for the administrator classification');
 	}//end testFullBypassAsksForTheAdministratorClassification()
+
+	/**
+	 * A bound parameter that prints as the given placeholder, as the real builder's do.
+	 *
+	 * @param string $placeholder The placeholder text.
+	 *
+	 * @return IParameter The parameter double.
+	 */
+	private function boundParameter(string $placeholder): IParameter {
+		$parameter = $this->createMock(IParameter::class);
+		$parameter->method('__toString')->willReturn($placeholder);
+
+		return $parameter;
+	}//end boundParameter()
 }//end class

@@ -38,7 +38,7 @@ use OCP\Migration\IOutput;
  * keeps the accent-sensitive comparison and the setting reports why.
  * MariaDB and MySQL fold through a collation and need nothing here.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class Version1Date20261113140300 extends TargetedMigrationStep {
 
