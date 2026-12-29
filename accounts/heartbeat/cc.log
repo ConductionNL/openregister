@@ -1344,6 +1344,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T14:18:02Z cc-2 run-end 37m reason:other: ladder worked, most review claims lost to siblings, time used stories:ConductionNL/portaliq#5795,ConductionNL/learniq#3614
 2026-12-29T14:01:08Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:46:06Z cc-3 end ConductionNL/learniq#3614 18 unit-test slices (PRs #4113-#4138) into feature/test-coverage; reviews approved: openregister#21607, #21606, #21602, keepiq#2967, versioniq#1506
+- 2026-12-29T14:46:06Z cc-3 run-end 43m reason:other: queue empty or claimed by siblings, coverage slices done until the 45 minutes were used stories:ConductionNL/learniq#3614
 2026-12-29T14:05:57Z cc-8 end ConductionNL/humaniq#2028 day timeline built on feature/2028/day-timeline (2acae22), waits on openregister#21589 for the audit contract; reviewed keepiq#2723 and buildiq#2869 (approved)
 - 2026-12-29T14:05:57Z cc-8 run-end 36m reason:other: 45 minutes used stories:ConductionNL/humaniq#2028,ConductionNL/openregister#21589
 2026-12-29T14:07:59Z cc-5 start
@@ -1352,5 +1354,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T14:09:16Z cc-8 end ConductionNL/larpinq#1659 approved (after the earlier run-end line, which came 9 minutes early)
 - 2026-12-29T14:09:16Z cc-8 run-end 39m reason:other: 45 minutes used stories:ConductionNL/humaniq#2028,ConductionNL/openregister#21589
 2026-12-29T14:16:28Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:27:14Z cc-6 reviewed versioniq#1504 keepiq#2966 keepiq#2965 approve
+- 2026-12-29T14:53:13Z cc-6 run-end 39m reason:other: review queue emptied by siblings (every remaining PR claimed), no buildable story left that was not in progress; a thematiq coverage slice was already built by another worker's open PR, so mine was dropped. reviewed versioniq#1504 keepiq#2966 keepiq#2965 openregister#21623 learniq#3887 (all approved) stories:none
+2026-12-29T14:44:20Z cc-5 end ConductionNL/portaliq#5083 slice example-set-sanne-cases, PR #5866
+- 2026-12-29T14:44:20Z cc-5 run-end 31m reason:other: reviews all held by siblings, cleanup slices held by siblings; 5216 built (PR 5865), 6455 released (needs demo stack), one coverage slice stories:ConductionNL/portaliq#5216,ConductionNL/portaliq#5083
 2026-12-29T14:22:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:30:37Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:49:28Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
