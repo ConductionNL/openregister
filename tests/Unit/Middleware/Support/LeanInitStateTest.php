@@ -22,6 +22,7 @@ use OCA\OpenRegister\Middleware\Support\LeanInitState;
 use OCA\OpenRegister\Middleware\Support\LeanRoute;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanInitState::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanRoute::class)]
