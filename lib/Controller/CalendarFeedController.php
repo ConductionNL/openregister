@@ -376,6 +376,8 @@ class CalendarFeedController extends Controller {
 	 * @param string $name The parameter name.
 	 *
 	 * @return string|null The value, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TrimmedRequestParam is a stateless function class of the Core contracts.
 	 */
 	private function stringParam(string $name): ?string {
 		return TrimmedRequestParam::read(request: $this->request, name: $name);
