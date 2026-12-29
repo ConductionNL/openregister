@@ -1944,3 +1944,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T15:58:30Z bb-6 run-end 47m reason:other: ran out of buildable work at ladder step 6, priority PRs and own PRs already approved stories:ConductionNL/workspace-demo#432,ConductionNL/hermiq#2604
 2026-12-29T15:59:52Z bb-9 end ConductionNL/openregister#18596,#18646,#18650,#18546 CHANGES (each superseded by an already merged slice); learniq#4148 APPROVE
 - 2026-12-29T15:59:52Z bb-9 run-end 49m reason:other: time used; reviews and conflicts, API rate limit 15:40-15:52 stories:ConductionNL/openregister#18596,ConductionNL/openregister#18646,ConductionNL/openregister#18650,ConductionNL/openregister#18546,ConductionNL/learniq#4148
+- 2026-12-29T16:04:59Z bb-8 end ConductionNL/opencatalogi#3934 template sections and OpenSpec change pushed on feature/3934/woo-annual-report-timeliness (2fc72321); dependency openregister#21679 opened; parity test next, claim kept
+- 2026-12-29T16:04:59Z bb-8 run-end 50m reason:other: 55-minute window used (start lost ~10 min to the account's exhausted API quota) stories:ConductionNL/opencatalogi#3934,ConductionNL/openregister#21679
