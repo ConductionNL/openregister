@@ -59,6 +59,13 @@ final class BaseImportFilesTest extends TestCase {
 		}
 	}
 
+	/**
+	 * An attachment the archive holds is scanned, written into its object's folder, and its scan verdict is kept.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-attachments-in-a-base-become-files-on-the-imported-objects
+	 *
+	 * @return void
+	 */
 	public function testAFileTheArchiveHoldsIsScannedWrittenOnItsObjectAndItsVerdictKept(): void {
 		$archive = $this->archive(['export/files/Zx81_abc.pdf' => '%PDF-1.7 begroting']);
 		$table   = $this->table([['name' => 'begroting.pdf', 'size' => 18, 'mime' => 'application/pdf', 'url' => '', 'entry' => 'Zx81_abc.pdf']]);
@@ -81,6 +88,13 @@ final class BaseImportFilesTest extends TestCase {
 		$this->assertSame('bytes of https://dl.example.org/plan.pdf', $this->written[0]['content']);
 	}
 
+	/**
+	 * An attachment larger than 100 MB is skipped and named, without being read, and the next one is still written.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-attachments-in-a-base-become-files-on-the-imported-objects
+	 *
+	 * @return void
+	 */
 	public function testAFileDeclaredTooLargeIsSkippedWithoutReadingIt(): void {
 		$table = $this->table([
 			['name' => 'film.mp4', 'size' => BaseImportFiles::MAX_BYTES + 1, 'mime' => 'video/mp4', 'url' => 'https://dl.example.org/film.mp4', 'entry' => ''],
@@ -95,6 +109,13 @@ final class BaseImportFilesTest extends TestCase {
 		$this->assertSame(['https://dl.example.org/plan.pdf'], $this->fetched);
 	}
 
+	/**
+	 * An attachment the scan refuses is skipped and named, and the next one is still written.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-attachments-in-a-base-become-files-on-the-imported-objects
+	 *
+	 * @return void
+	 */
 	public function testAFileTheScanRefusesIsSkippedAndTheNextOneStillWritten(): void {
 		$table = $this->table([
 			['name' => 'eicar.com', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/eicar.com', 'entry' => ''],
