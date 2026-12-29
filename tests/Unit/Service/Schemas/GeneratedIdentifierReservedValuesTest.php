@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReservedValues;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**

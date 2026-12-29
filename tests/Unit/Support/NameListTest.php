@@ -10,7 +10,6 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use PHPUnit\Framework\Attributes\DataProvider;
 use JsonException;
 use OCA\OpenRegister\Support\NameList;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
