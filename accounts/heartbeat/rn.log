@@ -1309,3 +1309,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T03:57:18Z rn-8 run-end 41m reason:other: 45-minute budget nearly used after slices and reviews stories:ConductionNL/openregister#16962,ConductionNL/openregister#17037,ConductionNL/pipelinq#5824
 - 2026-12-29T03:58:48Z rn-2 end ConductionNL/versioniq#1207 5 unit-test slice PRs (#1445,#1447,#1449,#1450,#1451); reviews: stackiq#3537, keepiq#2892 approved; openregister#21285 review post refused by auto mode, unclaimed
 - 2026-12-29T03:58:48Z rn-2 run-end 28m reason:other: review post refused by auto mode, then coverage slices; no further work started stories:ConductionNL/versioniq#1207
+- 2026-12-29T04:02:32Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:34:31Z rn-5 end reviews: keepiq#2896, openregister#21295, #21299, #21300, #21307 approved; slice and review claims for larpinq, planninq, humaniq, openregister#21309/#21314/#17553 all held by siblings
+- 2026-12-29T04:34:31Z rn-5 run-end 32m reason:other: 5 reviews approved; every coverage slice and the remaining review claims were held by siblings stories:ConductionNL/larpinq#1453,ConductionNL/planninq#1741,ConductionNL/humaniq#1748
