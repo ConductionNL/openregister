@@ -837,3 +837,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T06:55:25Z cb-7 run-end 41m reason:other: review queue and cleanup slice locks all held by siblings; remaining time too short to refine buildiq#314 against current code stories:ConductionNL/openregister#16986,ConductionNL/planninq#1741,ConductionNL/dossiq#10899
 2026-12-29T07:02:36Z cb-1 end ConductionNL/versioniq#1207 two coverage slices, PRs #1479 and #1480; reviews: opencatalogi#4108, #4107, learniq#4065, stackiq#3567 approved; openregister#17324 review in progress
 - 2026-12-29T07:02:36Z cb-1 run-end 36m reason:other: ladder worked, then wall clock; openregister#17324 review kept claimed for the next run stories:ConductionNL/versioniq#1207
+2026-12-29T07:03:09Z cb-8 end ConductionNL/openregister#17011 slice SemanticRoleHandlerInterface PR #21393; reviewed dossiq#10916; QUESTION on dossiq#10899
+- 2026-12-29T07:03:09Z cb-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/dossiq#10916,ConductionNL/dossiq#10899,ConductionNL/openregister#17011
+- 2026-12-29T07:13:28Z cb-2 end ConductionNL/filinq#3085 two refactoring slices, PRs #3407 #3408
+- 2026-12-29T07:13:28Z cb-2 run-end 28m reason:other: review queue all claimed by siblings or red promotions; two filinq slices built stories:ConductionNL/filinq#3085
+- 2026-12-29T07:14:48Z cb-2 end ConductionNL/filinq#3085 third slice, PR #3409
+2026-12-29T07:20:18Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
