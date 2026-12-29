@@ -1047,3 +1047,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T16:17:37Z cb-3 end ConductionNL/buildiq#2874 PR opened
 2026-12-29T16:18:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:26:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:07:13Z cb-8 end reviews: APPROVE learniq#4171 stackiq#3631 portaliq#5727 larpinq#1639 integriq#5876 openregister#21204 versioniq#1519; FIXED stackiq#3264 (merged base, combined annotations) openregister#20607 (restored base test plus index check); CHANGES keepiq#2855 openregister#20863 openregister#20858 (duplicate slices, see hydra#983) portaliq#5676 (UI scenarios without tests)
+- 2026-12-29T17:07:13Z cb-8 run-end 41m reason:other: review queue worked for the whole run, time used stories:none
