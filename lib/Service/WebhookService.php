@@ -506,7 +506,7 @@ class WebhookService {
 	 * @return bool True to queue no job.
 	 */
 	private function broadcastSkips(Webhook $webhook, WebhookEvent $event): bool {
-		if ($this->ownedWebhookSkipsEvent(webhook: $webhook, eventName: $event->name, payload: $event->payload) === true) {
+		if ($this->ownedWebhookSkipsEvent(webhook: $webhook, event: $event) === true) {
 			return true;
 		}
 
@@ -634,9 +634,8 @@ class WebhookService {
 	 * Whether an owned webhook would refuse this event anyway: an event it never
 	 * delivers, or a payload outside its register and schema scope.
 	 *
-	 * @param Webhook              $webhook   The webhook.
-	 * @param string               $eventName The event class.
-	 * @param array<string, mixed> $payload   The event payload.
+	 * @param Webhook      $webhook The webhook.
+	 * @param WebhookEvent $event   The event class and its payload.
 	 *
 	 * @return bool True to queue no job; always false for an administrator's webhook.
 	 *
@@ -644,13 +643,13 @@ class WebhookService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OwnedWebhookView is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function ownedWebhookSkipsEvent(Webhook $webhook, string $eventName, array $payload): bool {
+	private function ownedWebhookSkipsEvent(Webhook $webhook, WebhookEvent $event): bool {
 		if (trim((string)$webhook->getOwner()) === '') {
 			return false;
 		}
 
-		return OwnedWebhookView::mayQueue(webhook: $webhook, eventName: $eventName) === false
-			|| $this->passesFilters(webhook: $webhook, payload: $payload) === false;
+		return OwnedWebhookView::mayQueue(webhook: $webhook, eventName: $event->name) === false
+			|| $this->passesFilters(webhook: $webhook, payload: $event->payload) === false;
 	}//end ownedWebhookSkipsEvent()
 
 	/**
