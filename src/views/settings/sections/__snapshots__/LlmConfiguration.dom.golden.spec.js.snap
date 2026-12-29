@@ -79,18 +79,6 @@ exports[`LLM settings section DOM golden LLM off 1`] = `
     <div class="stats-grid">
       <div class="stat-tile">
         <div class="stat-value">0</div>
-        <div class="stat-label">Agents</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Conversations</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Messages</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-value">0</div>
         <div class="stat-label">Total vectors</div>
       </div>
       <div class="stat-tile">
@@ -185,18 +173,6 @@ exports[`LLM settings section DOM golden LLM on 1`] = `
       </div>
     </div>
     <div class="stats-grid">
-      <div class="stat-tile">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Agents</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Conversations</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Messages</div>
-      </div>
       <div class="stat-tile">
         <div class="stat-value">0</div>
         <div class="stat-label">Total vectors</div>

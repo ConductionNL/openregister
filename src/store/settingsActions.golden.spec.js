@@ -129,7 +129,6 @@ const ACTIONS = [
 	['loadAvailableOptions', [[]]],
 	['loadStats', [[]]],
 	['loadCacheStats', [[]]],
-	['getChatStats', [[]]],
 	['clearSpecificCache', [['names']]],
 	['clearAllCaches', [[]]],
 	['warmupNamesCache', [[]]],

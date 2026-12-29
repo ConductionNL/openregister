@@ -196,14 +196,13 @@ describe('LlmConfiguration', () => {
 		)
 	})
 
-	it('sends the chat and extraction stats at mount, and the vector stats and database info after the settings', async () => {
+	it('sends the extraction stats at mount, and the vector stats and database info after the settings', async () => {
 		const settings = deferred()
 		const order = []
 		const vm = {
 			settingsStore: {
 				getExtractionStats: jest.fn(async () => order.push('extraction')),
 			},
-			loadChatStats: jest.fn(async () => order.push('chat')),
 			loadSettings: jest.fn(() => settings.promise),
 			loadVectorStats: jest.fn(async () => order.push('vector')),
 			loadDatabaseInfo: jest.fn(async () => order.push('database')),
@@ -211,11 +210,11 @@ describe('LlmConfiguration', () => {
 
 		const mounting = LlmConfiguration.mounted.call(vm)
 		await settle()
-		expect(order).toEqual(['chat', 'extraction'])
+		expect(order).toEqual(['extraction'])
 		expect(vm.loadVectorStats).not.toHaveBeenCalled()
 
 		settings.resolve()
 		await mounting
-		expect(order).toEqual(['chat', 'extraction', 'vector', 'database'])
+		expect(order).toEqual(['extraction', 'vector', 'database'])
 	})
 })

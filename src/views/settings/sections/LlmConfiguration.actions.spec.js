@@ -57,7 +57,6 @@ function context(settingsStore) {
  */
 function store(overrides = {}) {
 	return {
-		getChatStats: jest.fn(() => Promise.resolve(null)),
 		getVectorStats: jest.fn(() => Promise.resolve(null)),
 		getExtractionStats: jest.fn(() => Promise.resolve()),
 		saveLlmSettings: jest.fn(() => Promise.resolve()),
@@ -90,7 +89,6 @@ describe('LlmConfiguration.retryConnection', () => {
 		})
 		await ctx.retryConnection()
 		expect(loadingDuring).toBe(true)
-		expect(settingsStore.getChatStats).toHaveBeenCalledTimes(1)
 		expect(settingsStore.getExtractionStats).toHaveBeenCalledTimes(1)
 		expect(axios.get).toHaveBeenCalledWith(
 			'/apps/openregister/api/v1/settings/database',
@@ -187,7 +185,6 @@ describe('LlmConfiguration dialogs', () => {
 		ctx.showLLMConfigDialog = true
 		ctx.onLLMConfigClosed()
 		expect(ctx.showLLMConfigDialog).toBe(false)
-		expect(settingsStore.getChatStats).toHaveBeenCalledTimes(1)
 		expect(settingsStore.getExtractionStats).toHaveBeenCalledTimes(1)
 	})
 

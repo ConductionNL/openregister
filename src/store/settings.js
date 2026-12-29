@@ -1496,24 +1496,6 @@ export const useSettingsStore = defineStore('settings', {
 		},
 
 		/**
-		 * Get chat and agent statistics
-		 *
-		 * @return {Promise<object>} Chat statistics including agents, conversations, and messages
-		 * @spec exclude API passthrough to GET /api/chat/stats
-		 */
-		async getChatStats() {
-			return attempt(() => dataOf(axios.get(api('chat/stats'))), {
-				log: 'Failed to load chat statistics:',
-				// Empty stats while the chat API is not available.
-				fallback: () => ({
-					total_agents: 0,
-					total_conversations: 0,
-					total_messages: 0,
-				}),
-			})
-		},
-
-		/**
 		 * Clear specific cache type
 		 *
 		 * @param {string} cacheType - The type of cache to clear
