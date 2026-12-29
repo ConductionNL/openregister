@@ -813,3 +813,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T05:40:54Z cb-6 end ConductionNL/filinq#3085 PRs #3404 and #3405 open (7 units under the length threshold); reviewed hermiq#2976 and openregister#21340 (approved)
 - 2026-12-29T05:40:54Z cb-6 run-end 34m reason:other: review queue empty, every flagged filinq unit and untested class already locked or covered by siblings stories:ConductionNL/filinq#3085
 2026-12-29T05:38:01Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:45:16Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:00:21Z cb-2 end dossiq#10899 waits on openregister#21292 and dossiq#10906; progress comment posted
+- 2026-12-29T06:00:21Z cb-2 run-end 15m reason:other: one review done (openregister#21353 approved), queue empty, ready stories blocked or exhausted; context for the rest not started stories:ConductionNL/dossiq#10899,ConductionNL/openregister#21353
