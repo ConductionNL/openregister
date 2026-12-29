@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Interface => mapper map of the Files area, behind FilesMapperRegistrar.
@@ -41,6 +42,7 @@ final class FilesMapperBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
-		EntityRelationMapperInterface::class => EntityRelationMapper::class,
+		EntityRelationMapperInterface::class         => EntityRelationMapper::class,
+		EntityRelationRedactionReadsInterface::class => EntityRelationRedactionReads::class,
 	];
 }//end class

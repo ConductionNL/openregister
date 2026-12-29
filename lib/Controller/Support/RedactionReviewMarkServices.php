@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 
 /**
@@ -40,14 +40,14 @@ final class RedactionReviewMarkServices {
 	 * Constructor.
 	 *
 	 * @param CallerFileAccess              $fileAccess Whether the caller may read the file.
-	 * @param EntityRelationMapperInterface $relations  The file's detections.
+	 * @param EntityRelationRedactionReadsInterface $relations  The file's detections.
 	 * @param RedactionReviewMarkMapper     $marks      Where marks are kept.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
 	public function __construct(
 		public readonly CallerFileAccess $fileAccess,
-		public readonly EntityRelationMapperInterface $relations,
+		public readonly EntityRelationRedactionReadsInterface $relations,
 		public readonly RedactionReviewMarkMapper $marks,
 	) {
 	}//end __construct()

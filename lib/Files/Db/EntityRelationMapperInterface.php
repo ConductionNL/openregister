@@ -39,7 +39,6 @@ use OCP\IUser;
  */
 interface EntityRelationMapperInterface extends
 	EntityRelationLookupInterface,
-	EntityRelationRedactionReadsInterface,
 	EntityRelationWritesInterface,
 	EntityMentionDecisionsInterface
 {

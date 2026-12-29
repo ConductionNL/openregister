@@ -26,7 +26,8 @@ namespace OCA\OpenRegister\Files\Db;
 /**
  * The per-file reads anonymisation, its report and the detection review make.
  *
- * A role of {@see EntityRelationMapperInterface}, which extends it.
+ * Implemented by {@see \OCA\OpenRegister\Db\EntityRelationRedactionReads}, apart from the
+ * mapper, so the mapper keeps the writes and the lookups.
  */
 interface EntityRelationRedactionReadsInterface {
 
