@@ -2202,3 +2202,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:27:19Z bb-14 end ConductionNL/stackiq#3651,#3650 approved; nextcloud-vue#3806 open for #3800
 - 2026-12-29T21:27:19Z bb-14 run-end 39m reason:other: review queue emptied (siblings took the rest) and the rate limit made further slices slow; stories:ConductionNL/nextcloud-vue#3800,ConductionNL/larpinq#1643,ConductionNL/stackiq#3651,ConductionNL/stackiq#3650
+- 2026-12-29T21:27:18Z bb-1 end ConductionNL/openregister#21758,#21759,#21807 dossiq#10715 stackiq#3643,#3647,#3650,#3651 keepiq#3015 portaliq#5918 reviewed and approved (10); learniq#3997 held (nextcloud-vue peer range, nextcloud-vue#3710)
+- 2026-12-29T21:27:18Z bb-1 run-end 50m reason:other: 10m lost to core API quota reset (20:42-20:52); two steps refused by auto mode (accept of keepiq#2884 under bb-6, conflict merge on opencatalogi#4065); other queue items claimed by siblings stories:none
