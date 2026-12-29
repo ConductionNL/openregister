@@ -5068,7 +5068,7 @@
   "lib/Service/Anonymisation/AnonymisedCopyName.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 23, "s": [0, 0, 0], "sha": "18bcd3a8cad2"},
   "lib/Service/Anonymisation/AnonymiserCall.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "816510fdd863"},
   "lib/Service/Anonymisation/AnonymiserRequestInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "827acd7220a7"},
-  "lib/Service/Anonymisation/BackendInfo.php": {"c": [0, 0, 0], "i": [12, 12, 0], "lang": "php", "loc": 31, "s": [19, 0, 0], "sha": "162df294fb84"},
+  "lib/Service/Anonymisation/BackendInfo.php": {"c": [0, 0, 0], "i": [12, 12, 0], "lang": "php", "loc": 35, "s": [0, 0, 0], "sha": "db5cea7d6696"},
   "lib/Service/Anonymisation/BackendMethodsInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "88d8245607ff"},
   "lib/Service/Anonymisation/BackendState.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 19, "s": [0, 0, 0], "sha": "5b59045fde55"},
   "lib/Service/Anonymisation/CapacitySuggester.php": {"c": [13, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 32, "s": [0, 0, 0], "sha": "6609ecf10543"},
