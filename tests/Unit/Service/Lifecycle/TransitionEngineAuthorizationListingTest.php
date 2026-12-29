@@ -44,42 +44,14 @@ final class TransitionEngineAuthorizationListingTest extends TestCase {
 	private const CASE = '00000000-0000-0000-0000-0000000000cc';
 
 	private function engine(bool $authorized, ?array &$gate): TransitionEngine {
-		$case = new ObjectEntity();
-		$case->setUuid(self::CASE);
-		$case->setSchema('case');
-		$case->setRegister('1');
-		$case->setObject(['status' => 'open']);
-
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('find')->willReturn($case);
-		$schema = new Schema();
-		$schema->setConfiguration(['x-openregister-lifecycle' => [
-			'field' => 'status',
-			'transitions' => [
-				'merge' => ['from' => ['open'], 'to' => 'merged', 'authorization' => ['hr', 'compliance-officers']],
-				'close' => ['from' => ['open'], 'to' => 'closed'],
-				'lock' => ['from' => ['open'], 'to' => 'locked', 'authorization' => []],
-			],
-		]]);
+		$objects->method('find')->willReturn($this->caseObject());
 		$schemas = $this->createMock(SchemaMapper::class);
-		$schemas->method('find')->willReturn($schema);
+		$schemas->method('find')->willReturn($this->schema());
 
-		$permission = $this->createMock(PermissionHandler::class);
-		$permission->method('hasPermission')->willReturn(true);
-		$permission->method('isTransitionAuthorized')->willReturnCallback(
-			static function (TransitionGate $asked, ?string $userId) use ($authorized, &$gate): bool {
-				$gate = $asked->authorizationList;
-				self::assertSame('teacher', $userId);
-
-				return $authorized;
-			}
-		);
+		$session = $this->sessionOf(uid: 'teacher');
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('teacher');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
 
 		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new TransitionSubjects(
@@ -94,9 +66,57 @@ final class TransitionEngineAuthorizationListingTest extends TestCase {
 				null
 			),
 			new TransitionPlatform($session, $appConfig, $this->createMock(LoggerInterface::class)),
-			$permission
+			$this->permission(authorized: $authorized, gate: $gate)
 		));
 	}//end engine()
+
+	private function caseObject(): ObjectEntity {
+		$case = new ObjectEntity();
+		$case->setUuid(self::CASE);
+		$case->setSchema('case');
+		$case->setRegister('1');
+		$case->setObject(['status' => 'open']);
+
+		return $case;
+	}//end caseObject()
+
+	private function schema(): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => [
+			'field' => 'status',
+			'transitions' => [
+				'merge' => ['from' => ['open'], 'to' => 'merged', 'authorization' => ['hr', 'compliance-officers']],
+				'close' => ['from' => ['open'], 'to' => 'closed'],
+				'lock' => ['from' => ['open'], 'to' => 'locked', 'authorization' => []],
+			],
+		]]);
+
+		return $schema;
+	}//end schema()
+
+	private function sessionOf(string $uid): IUserSession {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return $session;
+	}//end sessionOf()
+
+	private function permission(bool $authorized, ?array &$gate): PermissionHandler {
+		$permission = $this->createMock(PermissionHandler::class);
+		$permission->method('hasPermission')->willReturn(true);
+		$permission->method('isTransitionAuthorized')->willReturnCallback(
+			static function (TransitionGate $asked, ?string $userId) use ($authorized, &$gate): bool {
+				$gate = $asked->authorizationList;
+				self::assertSame('teacher', $userId);
+
+				return $authorized;
+			}
+		);
+
+		return $permission;
+	}//end permission()
 
 	public function testACallerOutsideTheAuthorizationListIsNotOfferedTheMove(): void {
 		$gate = null;
