@@ -543,25 +543,15 @@ class ComputedFieldHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function buildTwigContext(array $data, ComputedExpression $computed): array {
-		$context = $data;
-		$refs    = $this->resolveReferences(data: $data, schema: $computed->schema);
-		if (empty($refs) === false) {
-			$context['_ref'] = $refs;
+		$schema = $computed->schema;
+		$lists  = [];
+		if (str_contains($computed->expression, '_ref_list') === true) {
+			$shape = new ReferenceShape(lookup: $this->referencedData(...));
+			$lists = $shape->referenceLists(data: $data, properties: $schema->getProperties());
 		}
 
-		if (str_contains($computed->expression, '_ref_list') === false) {
-			return $context;
-		}
-
-		$lists = (new ReferenceShape(lookup: $this->referencedData(...)))->referenceLists(
-			data: $data,
-			properties: $computed->schema->getProperties()
-		);
-		if (empty($lists) === false) {
-			$context['_ref_list'] = $lists;
-		}
-
-		return $context;
+		// An empty `_ref` or `_ref_list` is left out of the context.
+		return array_merge($data, array_filter(['_ref' => $this->resolveReferences(data: $data, schema: $schema), '_ref_list' => $lists]));
 	}//end buildTwigContext()
 
 	/**
