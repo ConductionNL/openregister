@@ -105,11 +105,7 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 			$found[] = $path.(string)json_encode($this->canonical(value: $block));
 		}
 
-		$context = '';
-		if ($path !== '' && array_is_list($block) === false) {
-			$context = (string)json_encode($this->canonical(value: array_filter($block, static fn (mixed $value): bool => is_array($value) === false)));
-		}
-
+		$context = $this->scalarContext(block: $block, path: $path);
 		foreach ($block as $key => $value) {
 			$below = $path;
 			if (is_string($key) === true) {
@@ -121,6 +117,22 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 
 		return $found;
 	}//end markedRules()
+
+	/**
+	 * The scalar values beside a nested associative block's keys, as text; '' at the top level or for a list.
+	 *
+	 * @param array  $block The block.
+	 * @param string $path  The associative keys above the block.
+	 *
+	 * @return string The canonical JSON of the block's scalar values, or ''.
+	 */
+	private function scalarContext(array $block, string $path): string {
+		if ($path === '' || array_is_list($block) === true) {
+			return '';
+		}
+
+		return (string)json_encode($this->canonical(value: array_filter($block, static fn (mixed $value): bool => is_array($value) === false)));
+	}//end scalarContext()
 
 	/**
 	 * The value with the keys of every associative array sorted.

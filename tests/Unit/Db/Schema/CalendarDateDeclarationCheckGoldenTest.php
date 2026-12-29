@@ -42,6 +42,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Calendar\DateDeclarationRun
  * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
  * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateLayout
+ * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateExtent
  * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateTerm
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

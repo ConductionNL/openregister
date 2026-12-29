@@ -52,7 +52,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 class PropertyReadGuardFilterValueTest extends TestCase {
 
 	/**

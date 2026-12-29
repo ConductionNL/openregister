@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Portal;
 
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
@@ -37,13 +37,13 @@ final class PortalTaskSources {
 	 * Bundle the collaborators.
 	 *
 	 * @param TaskServiceInterface   $tasks    The authorized lifecycle.
-	 * @param TaskMapper             $mapper   The subject-scoped finders.
+	 * @param TaskMapperInterface    $mapper   The subject-scoped finders.
 	 * @param TaskInboxService       $inbox    Row shaping and case context.
 	 * @param TaskTemporalProjection $temporal The clock for the row projection.
 	 */
 	public function __construct(
 		public readonly TaskServiceInterface $tasks,
-		public readonly TaskMapper $mapper,
+		public readonly TaskMapperInterface $mapper,
 		public readonly TaskInboxService $inbox,
 		public readonly TaskTemporalProjection $temporal,
 	) {

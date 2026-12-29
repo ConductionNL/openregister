@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\EntityRelationDecisionRules;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -112,7 +114,8 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testBasesAreEqual(): void {
-		$equal = new ReflectionMethod(EntityRelationMapper::class, 'basesAreEqual');
+		$equal = new ReflectionMethod(EntityRelationDecisionRules::class, 'basesAreEqual');
+		$rules = new EntityRelationDecisionRules();
 		$cases = [
 			[null, null, true],
 			[null, [], false],
@@ -128,7 +131,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 			[['a', 'B'], ['b', 'A'], false],
 		];
 		foreach ($cases as $i => [$a, $b, $expected]) {
-			$this->assertSame($expected, $equal->invoke(null, $a, $b), 'case ' . $i);
+			$this->assertSame($expected, $equal->invoke($rules, $a, $b), 'case ' . $i);
 		}
 	}//end testBasesAreEqual()
 
@@ -143,9 +146,8 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 
 		return new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new NullLogger()
 		);
 	}//end mapper()

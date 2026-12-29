@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\OwnerVaultSecretReader;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
@@ -90,6 +91,18 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		);
 
 		$this->assertSame(200, $response['status']);
+	}
+
+	/**
+	 * Without a share-list reader the share guard admits nobody: it fails closed.
+	 */
+	public function testWithoutAShareReaderANamedUserIsDenied(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->brokerCall(
+			sessionUid: self::RECIPIENT,
+			sharedWith: [['type' => 'user', 'id' => self::RECIPIENT, 'permission' => 'use']],
+			wireSharePrincipals: false
+		);
 	}
 
 	public function testMemberOfNamedGroupIsAdmitted(): void {
@@ -372,6 +385,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 	 * @param CredentialStore|null $ownerVaultStore A store replacing the default one.
 	 * @param string $scope The credential's scope (empty = none).
 	 * @param LoggerInterface|null $logger The outbound logger (a mock when null).
+	 * @param bool $wireSharePrincipals Whether the share-list reader is injected.
 	 *
 	 * @return array<string, mixed> The broker result.
 	 */
@@ -386,6 +400,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		?CredentialStore $ownerVaultStore = null,
 		string $scope = '',
 		?LoggerInterface $logger = null,
+		bool $wireSharePrincipals = true,
 	): array {
 		$data = [
 			'name' => 'shared credential',
@@ -470,7 +485,8 @@ class CredentialBrokerShareGuardTest extends TestCase {
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
 				logger: ($logger ?? $this->createMock(LoggerInterface::class))
-			)
+			),
+			sharePrincipals: ($wireSharePrincipals === true ? new SharePrincipalDeriver() : null)
 		);
 
 		return $broker->request(

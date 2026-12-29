@@ -45,8 +45,12 @@ use Psr\Log\LoggerInterface;
 class PermissionHandlerAppPrincipalTest extends TestCase {
 	private PermissionHandler $handler;
 
+	private LoggerInterface&\PHPUnit\Framework\MockObject\MockObject $logger;
+
 	protected function setUp(): void {
 		(new AuthorizationRuleEvaluator())->forgetRecordedRefusals();
+
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
@@ -83,7 +87,7 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 			$this->createMock(MagicMapper::class),
 			$this->createMock(ConditionMatcher::class),
 			$appConfig,
-			$this->createMock(LoggerInterface::class),
+			$this->logger,
 			$container
 		);
 	}
@@ -106,6 +110,20 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 
 	public function testTheGrantedAppMayCreateWhileItActs(): void {
 		$schema = $this->schema(1, ['create' => ['app:portaliq'], 'read' => ['behandelaars']]);
+
+		$this->assertTrue(AppPrincipalContext::run('portaliq', fn (): bool => $this->may($schema, 'create')));
+	}
+
+	public function testAnAdmittedAppIsLoggedWithItsSchemaAndPrincipal(): void {
+		$schema = $this->schema(1, ['create' => ['app:portaliq']]);
+
+		$this->logger->expects($this->once())->method('info')->with(
+			'[PermissionHandler] An app principal acting for an organisation was admitted',
+			$this->callback(
+				static fn (array $context): bool => $context['schemaId'] === 1
+					&& str_contains((string) $context['principal'], 'portaliq') === true
+			)
+		);
 
 		$this->assertTrue(AppPrincipalContext::run('portaliq', fn (): bool => $this->may($schema, 'create')));
 	}

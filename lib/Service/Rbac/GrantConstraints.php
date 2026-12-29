@@ -101,7 +101,21 @@ class GrantConstraints {
 			return false;
 		}
 
-		$encoded = json_encode($authorization);
+		return $this->namesConstraintKey(encoded: json_encode($authorization));
+	}//end declaresAnyConstraint()
+
+	/**
+	 * Whether the encoded block names an ending or a scope.
+	 *
+	 * A block that cannot be encoded is read in full, so it counts as naming one.
+	 *
+	 * @param string|false $encoded The block as JSON, or false when it could not be encoded.
+	 *
+	 * @return bool True when the block has to be read entry by entry.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function namesConstraintKey(string|false $encoded): bool {
 		if (is_string($encoded) === false) {
 			return true;
 		}
@@ -110,7 +124,7 @@ class GrantConstraints {
 			str_contains($encoded, '"' . self::UNTIL_KEY . '"') === true
 			|| str_contains($encoded, '"' . self::SCOPED_TO_KEY . '"') === true
 		);
-	}//end declaresAnyConstraint()
+	}//end namesConstraintKey()
 
 	/**
 	 * The block with every entry that cannot answer here and now removed.
@@ -147,23 +161,39 @@ class GrantConstraints {
 
 		$filtered = [];
 		foreach ($authorization as $key => $value) {
-			// A key that is a setting rather than a list of entries comes back
-			// untouched, and so does a value that is not a list at all: this
-			// reader narrows rules, and anything it does not recognise is not a rule.
-			$filtered[$key] = $value;
-			if ($this->isRuleKey(key: $key, value: $value) === false) {
-				continue;
-			}
-
-			$filtered[$key] = match ($key) {
-				DenyResolverInterface::DENY_KEY => $this->applyAt(authorization: $value, point: $point),
-				self::ROLES_KEY => $this->applyToRoleAssignments(assignments: $value, point: $point),
-				default => $this->reachingEntries(entries: $value, point: $point),
-			};
+			$filtered[$key] = $this->narrowValue(entry: [$key => $value], point: $point);
 		}
 
 		return $filtered;
 	}//end applyAt()
+
+	/**
+	 * One key of the block, narrowed to what reaches the point.
+	 *
+	 * A key that is a setting rather than a list of entries comes back
+	 * untouched, and so does a value that is not a list at all: this
+	 * reader narrows rules, and anything it does not recognise is not a rule.
+	 *
+	 * @param array<int|string, mixed> $entry The key in the block and its value as written, as one pair.
+	 * @param ConstraintPoint          $point Where and when the question is asked.
+	 *
+	 * @return mixed The value, narrowed when it is a rule list.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function narrowValue(array $entry, ConstraintPoint $point): mixed {
+		$key   = array_key_first($entry);
+		$value = $entry[$key];
+		if ($this->isRuleKey(key: $key, value: $value) === false) {
+			return $value;
+		}
+
+		return match ($key) {
+			DenyResolverInterface::DENY_KEY => $this->applyAt(authorization: $value, point: $point),
+			self::ROLES_KEY => $this->applyToRoleAssignments(assignments: $value, point: $point),
+			default => $this->reachingEntries(entries: $value, point: $point),
+		};
+	}//end narrowValue()
 
 	/**
 	 * The entries of one rule list that still reach the point's area at its moment.
@@ -233,6 +263,18 @@ class GrantConstraints {
 			return true;
 		}
 
+		return $this->endsAfter(until: $until, now: $now);
+	}//end stillRunning()
+
+	/**
+	 * Whether a stated end lies after the given moment; an unreadable end never does.
+	 *
+	 * @param mixed             $until The entry's `until` value.
+	 * @param DateTimeInterface $now   The moment the question is asked.
+	 *
+	 * @return bool True when the end parses and is still ahead.
+	 */
+	private function endsAfter(mixed $until, DateTimeInterface $now): bool {
 		if (is_string($until) === false || trim($until) === '') {
 			return false;
 		}
@@ -243,7 +285,7 @@ class GrantConstraints {
 		}
 
 		return $ends > $now->getTimestamp();
-	}//end stillRunning()
+	}//end endsAfter()
 
 	/**
 	 * Whether an entry's area covers the place the question is asked.
@@ -281,8 +323,8 @@ class GrantConstraints {
 	private function areaCovered(array $scopedTo, array $area): bool {
 		$named = false;
 		foreach (['registers' => 'register', 'schemas' => 'schema'] as $listKey => $areaKey) {
-			$list = ($scopedTo[$listKey] ?? null);
-			if (is_array($list) === false || $list === []) {
+			$list = $this->listOf(source: $scopedTo, key: $listKey);
+			if ($list === []) {
 				continue;
 			}
 
@@ -294,6 +336,23 @@ class GrantConstraints {
 
 		return $named;
 	}//end areaCovered()
+
+	/**
+	 * The list under a key, or an empty list when it is missing or not a list.
+	 *
+	 * @param array<string, mixed> $source The array to read.
+	 * @param string               $key    The key.
+	 *
+	 * @return array<int|string, mixed> The list.
+	 */
+	private function listOf(array $source, string $key): array {
+		$list = ($source[$key] ?? null);
+		if (is_array($list) === false) {
+			return [];
+		}
+
+		return $list;
+	}//end listOf()
 
 	/**
 	 * Whether a list names one area, by slug or by id.

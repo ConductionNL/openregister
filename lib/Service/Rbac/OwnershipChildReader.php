@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -88,7 +89,7 @@ final class OwnershipChildReader {
 		}
 
 		try {
-			$found = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: (string)$child->getUuid());
+			$found = $this->sources->lookup->magicMapper->findAcross(find: new MagicIdentifierFind(identifier: (string)$child->getUuid()));
 		} catch (Throwable $e) {
 			$this->log->logger->warning(
 				message: '[ObjectOwnershipService] Could not read a child record',
@@ -244,7 +245,7 @@ final class OwnershipChildReader {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordNamed(string $identifier): ?OwnedRecord {
-		$context  = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: $identifier);
+		$context  = $this->sources->lookup->magicMapper->findAcross(find: new MagicIdentifierFind(identifier: $identifier));
 		$register = $context['register'];
 		$schema   = $context['schema'];
 		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
