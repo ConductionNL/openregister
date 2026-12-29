@@ -2185,3 +2185,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:03:12Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:11:11Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:02:20Z bb-9 end reviews: APPROVE integriq#5900, stackiq#3647, openregister#21809, shillinq#5039, openregister#19384, integriq#5803; FIXED openregister#21767 (main merged into feature/refactoring at cc03ad7)
+- 2026-12-29T22:02:20Z bb-9 run-end 52m reason:other: 55-minute window used (lost ~20m to the account API rate limit) stories:ConductionNL/openregister#21767
