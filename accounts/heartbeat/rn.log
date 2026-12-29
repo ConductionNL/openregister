@@ -1728,6 +1728,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T22:41:06Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:46:04Z rn-2 run-end 12m reason:other: auto mode refused the review post twice-safe (one refusal on openregister#18444, claim released); no work left unrecorded stories:none
+2026-12-29T22:47:49Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:18:55Z rn-3 end review round: FIXED openregister#20659 #20691 #20696 #20706; CHANGES #20807; APPROVE #21844; auto mode refused 3 APPROVE posts (#21847, learniq#4247, #20801), unclaimed
+- 2026-12-29T23:18:55Z rn-3 run-end 36m reason:other: auto mode refused three review approvals, claims released stories:none
 2026-12-29T22:52:53Z rn-8 end ConductionNL/portaliq#5268 signed-in render of the invoices page at 1440 and 390, findings posted, claim kept; six conflict resolutions handed back; filinq#3361 and opencatalogi#4094 closed as delivered
 - 2026-12-29T22:52:53Z rn-8 run-end 35m reason:other: 45 minutes used stories:ConductionNL/portaliq#5268,ConductionNL/filinq#3361,ConductionNL/opencatalogi#4094
 2026-12-29T22:54:45Z rn-4 start
