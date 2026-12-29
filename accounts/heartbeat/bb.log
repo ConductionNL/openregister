@@ -2280,3 +2280,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:04:35Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:32:45Z bb-4 end ConductionNL/larpinq#1453 PRs versioniq#1545, larpinq#1674, larpinq#1675 (scenario links), approved portaliq#5810
+- 2026-12-29T23:32:45Z bb-4 run-end 29m reason:tool-limit (GitHub API rate limit exceeded for bb's PAT) stories:ConductionNL/versioniq#1207,ConductionNL/larpinq#1453
