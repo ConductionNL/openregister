@@ -94,12 +94,8 @@ final class FlowRunQueuer {
 			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
 		);
 
-		$run = (new FlowQueuedRow(container: $this->container))->build(
-			flowId: $flowId,
-			options: $options,
-			attribution: $attribution,
-			version: $version?->getVersion()
-		);
+		$stamp = new FlowRunStamp(attribution: $attribution, version: $version?->getVersion());
+		$run   = (new FlowQueuedRow(container: $this->container, stamp: $stamp))->build(flowId: $flowId, options: $options);
 
 		return $consent->parkIfAwaiting(run: $this->runs->insert($run), park: $park);
 	}//end queue()
