@@ -1,1 +1,3 @@
 2026-12-29T16:11:24Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:03:09Z bb-9 end ConductionNL/versioniq#1207 two coverage slices (versioniq#1516 InstanceConnection, #1517 InstallRun); approved hermiq#2989
+- 2026-12-29T17:03:09Z bb-9 run-end 51m reason:other: time used; account bb REST limit exhausted 16:21-16:52, worked offline through git meanwhile stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2989
