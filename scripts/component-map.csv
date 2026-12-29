@@ -412,7 +412,7 @@ Controller/PrincipalReachController.php,44,Controller,Access,Access/Controller/P
 Controller/ProcessingLogController.php,185,Controller,Compliance,Compliance/Controller/ProcessingLogController.php,0,,Compliance
 Controller/ProcessingPurposeController.php,225,Controller,Compliance,Compliance/Controller/ProcessingPurposeController.php,0,,Compliance
 Controller/PropertyVocabularyController.php,52,Controller,Service,Service/Controller/PropertyVocabularyController.php,0,,Core
-Controller/QualityController.php,61,Controller,Compliance,Compliance/Controller/QualityController.php,0,,Compliance
+Controller/QualityController.php,61,Controller,Compliance,Compliance/Controller/QualityController.php,0,,Core
 Controller/RecordPdfController.php,72,Controller,Configuration,Configuration/Controller/RecordPdfController.php,0,,Configuration
 Controller/Support/RecordPdfServices.php,20,Controller,Configuration,Configuration/Controller/RecordPdfServices.php,0,,Configuration
 Controller/Support/RecordPdfRendering.php,12,Controller,Configuration,Configuration/Controller/RecordPdfRendering.php,0,,Configuration
