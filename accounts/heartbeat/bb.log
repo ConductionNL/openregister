@@ -1984,3 +1984,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T17:04:22Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:10:43Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:12:20Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:14:03Z bb-7 end ConductionNL/versioniq#1207 three coverage PRs (#1519 #1520 #1521); approved openregister#21687; closed duplicate PRs keepiq#2855 versioniq#1396 versioniq#1408; ReportAuditUser test pushed unrun for openregister#21587
+- 2026-12-29T17:14:03Z bb-7 run-end 52m reason:other: REST quota of account bb exhausted 16:26-16:52, worked locally meanwhile; time used stories:ConductionNL/versioniq#1207,ConductionNL/openregister#21587
