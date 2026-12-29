@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDeclaredInputs
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionRequest

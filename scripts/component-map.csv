@@ -7208,3 +7208,6 @@ Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
 Search/Service/Reporting/TransparencyAnnualTables.php,,Search,,,,,Search
 Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
 Service/Lifecycle/TransitionDeclaredInputs.php,,Service,,,,,Processes
+Service/Lifecycle/LifecycleGraphCandidates.php,,Service,,,,,Processes
+Service/Lifecycle/LifecycleGraphSiblings.php,,Service,,,,,Processes
+Service/Lifecycle/GraphReopenRight.php,,Service,,,,,Processes

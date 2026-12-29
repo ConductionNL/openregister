@@ -44,6 +44,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
+ * @uses \OCA\OpenRegister\Service\Lifecycle\GraphReopenRight
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphSiblings
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary

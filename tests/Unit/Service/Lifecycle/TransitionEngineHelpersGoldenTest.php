@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
@@ -60,6 +61,10 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphSiblings
+ * @uses \OCA\OpenRegister\Service\Lifecycle\GraphReopenRight
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDeclaredInputs
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
 final class TransitionEngineHelpersGoldenTest extends TestCase {
@@ -146,6 +151,22 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	}//end call()
 
 	/**
+	 * Read the ordered siblings the engine's graph-mode candidates read.
+	 *
+	 * @param TransitionEngine     $engine The engine.
+	 * @param array<string, mixed> $graph  The graph block.
+	 * @param ObjectEntity         $object The transitioning object.
+	 *
+	 * @return list<ObjectEntity> The siblings.
+	 */
+	private static function siblings(TransitionEngine $engine, array $graph, ObjectEntity $object): array {
+		$candidates = (new ReflectionProperty(TransitionEngine::class, 'graphCandidates'))->getValue($engine);
+		$siblings   = (new ReflectionProperty(LifecycleGraphCandidates::class, 'siblings'))->getValue($candidates);
+
+		return $siblings->fetchOrderedSiblings(graph: $graph, object: $object);
+	}//end siblings()
+
+	/**
 	 * A transitioning object under parent p-1, in no register.
 	 *
 	 * @return ObjectEntity The object.
@@ -217,11 +238,11 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 
 		$noParentField = ['schema' => 'step', 'orderField' => 'pos', 'parentFrom' => 'case'];
 		$noSchema      = ['parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case'];
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [$noParentField, self::child()]));
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [$noSchema, self::child()]));
+		$this->assertSame([], self::siblings(engine: $engine, graph: $noParentField, object: self::child()));
+		$this->assertSame([], self::siblings(engine: $engine, graph: $noSchema, object: self::child()));
 		$this->assertSame([], $this->reads);
 
-		self::call($engine, 'fetchOrderedSiblings', [self::GRAPH, self::child()]);
+		self::siblings(engine: $engine, graph: self::GRAPH, object: self::child());
 		$this->assertSame([['filters' => ['schema' => 'step', 'case' => 'p-1'], 'sort' => ['pos' => 'ASC']]], $this->reads);
 	}//end testTheSiblingReadNeedsSchemaAndParentField()
 
@@ -233,7 +254,7 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	public function testSiblingsAreEntitiesOrderedWithAUuidTiebreak(): void {
 		$engine = $this->engine(rows: [self::sibling('c', 2), ['uuid' => 'array-row'], self::sibling('b', 1), self::sibling('a', 2), 'text-row']);
 
-		$siblings = self::call($engine, 'fetchOrderedSiblings', [self::GRAPH, self::child()]);
+		$siblings = self::siblings(engine: $engine, graph: self::GRAPH, object: self::child());
 
 		$this->assertSame(['b', 'a', 'c'], array_map(static fn (ObjectEntity $o): ?string => $o->getUuid(), $siblings));
 		$this->assertSame([0, 1, 2], array_keys($siblings));
