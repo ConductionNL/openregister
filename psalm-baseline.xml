@@ -15,17 +15,6 @@
       <code><![CDATA[isset($this->groupManager) === false]]></code>
     </RedundantPropertyInitializationCheck>
   </file>
-  <file src="lib/Db/Tenancy/OrganisationFilterTrait.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->groupManager) === false]]></code>
-      <code><![CDATA[isset($this->userSession) === false]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
-  <file src="lib/Db/Tenancy/OrganisationWriteGuardTrait.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->userSession) === false]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
   <file src="lib/Db/Tenancy/TenancyIdentityTrait.php">
     <RedundantPropertyInitializationCheck>
       <code><![CDATA[isset($this->groupManager) === false]]></code>
