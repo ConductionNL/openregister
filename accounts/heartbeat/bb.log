@@ -2289,6 +2289,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:32:58Z bb-15 end ConductionNL/thematiq#3758 five units under the limit in PRs #4157, #4159, #4162, #4163; branch feature/3758/theming-sync-bb15 pushed, its PR waits for the API limit; conflicts resolved on openregister#19573, #19576 and pipelinq#6406; approved openregister#21841
 2026-12-29T22:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:02:47Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:34:35Z bb-16 end ConductionNL/openregister#20726 conflict resolved and FIXED review posted; #21874 and #21876 coverage PRs opened for #21587
+- 2026-12-29T23:34:35Z bb-16 run-end 32m reason:other: GitHub API rate limit exhausted until 23:53Z stories:ConductionNL/openregister#20726,ConductionNL/openregister#21587
 2026-12-29T23:25:22Z bb-3 end ConductionNL/thematiq#3758 four units under 15 lines, PRs 4156/4158/4160; pipelinq#6392 conflict resolved (FIXED)
 - 2026-12-29T23:25:22Z bb-3 run-end 36m reason:other: review queue held by siblings, refactor slices done, tool slowness stories:ConductionNL/thematiq#3758,ConductionNL/pipelinq#6392
 2026-12-29T23:13:04Z bb-12 end ConductionNL/launchpad#5001 FIXED promotion (PHPUnit strict-coverage attributes, three @spec targets); pushed a binding-count fix to openregister feature/refactoring for #21767; closed duplicate versioniq#1459; REST quota was exhausted for the first 20 minutes
@@ -2305,3 +2308,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T23:26:05Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:33:37Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:33:32Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:33:58Z bb-12 end - GitHub core API limit for bobdebouwer-conduction exhausted (15000/15000, resets 23:53Z); no GitHub work possible
+- 2026-12-29T23:33:58Z bb-12 run-end 4m reason:tool-limit stories:-
+- 2026-12-29T23:40:10Z bb-13 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
