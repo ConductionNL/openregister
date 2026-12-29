@@ -2306,3 +2306,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T23:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:03:22Z dd-3 end ConductionNL/openregister#16986 approved #17493; TaskSubstitutionPages slice already open as #21014 (duplicate dropped); candidate analysis posted; partial review of #20247 up to cd5017ce
 - 2026-12-29T00:03:22Z dd-3 run-end 41m reason:other: review queue empty for me, remaining cheap independence slices all taken stories:ConductionNL/openregister#17484,ConductionNL/openregister#16986
+2026-12-29T00:03:21Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
