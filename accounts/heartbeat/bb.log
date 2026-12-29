@@ -1615,3 +1615,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T04:32:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:48:08Z bb-6 end ConductionNL/openregister#19377 slice tests/Unit/Kernel PR 21326
 - 2026-12-29T04:48:08Z bb-6 run-end 42m reason:other: review queue claims all lost to siblings, coverage slices found only defensive lines, built one phpunit-13 slice stories:ConductionNL/openregister#19377,ConductionNL/openregister#21237
+2026-12-29T04:49:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:06:37Z bb-2 run-end 25m reason:other: every review claim (4 of 4) and every refactor/coverage slice tried (dossiq 6, planninq 1) was already held by sibling workers; own PRs only waiting on reviewers stories:none
