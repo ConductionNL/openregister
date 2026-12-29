@@ -7333,6 +7333,7 @@ Service/Object/DraftBaseAndLive.php,,Service,,,,,Core
 Service/Object/ObjectPreloadScope.php,,Service,,,,,Core
 Service/Search/SearchFieldSchema.php,,Service,,,,,Core
 Service/Organisation/PromotionTransport.php,,Service,,,,,Core
+Listener/Support/StateFieldRequired.php,,Listener,,,,,Processes
 Command/EncryptedColumns.php,,Command,,,,,Core
 Command/FieldKeyRewrap.php,,Command,,,,,Core
 Command/LeafOrganisationStores.php,,Command,,,,,Core
