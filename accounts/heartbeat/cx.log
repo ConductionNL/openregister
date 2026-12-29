@@ -1953,3 +1953,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-29T00:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T00:33:03Z cx-2 budget-stop n/a/98
 - 2026-12-29T00:33:03Z cx-2 run-end 1m reason:other: budget-stop week 98% (USAGE row 00:07Z) stories:
+2026-12-29T00:40:03Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T00:40:03Z cx-3 budget-stop n/a/98
+- 2026-12-29T00:40:03Z cx-3 run-end 1m reason:other: budget-stop week 98% (USAGE row 00:07Z) stories:
