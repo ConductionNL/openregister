@@ -2423,3 +2423,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T04:38:31Z dd-8 run-end 40m reason:other: run time used after one review and one coverage slice stories:ConductionNL/openregister#17037,ConductionNL/openregister#21300
 2026-12-29T04:40:42Z dd-7 end ConductionNL/openregister#17037 four coverage slices PR'd into feature/test-coverage (#21304 ExplicitRevealMasks, #21315 SearchPaging, #21316 RegisterNameReader, #21321 DependencyCycleFinder); reviewed and approved #21303 and #21302
 - 2026-12-29T04:40:42Z dd-7 run-end 46m reason:other: run time used stories:ConductionNL/openregister#17037
+2026-12-29T04:49:15Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:56:21Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
