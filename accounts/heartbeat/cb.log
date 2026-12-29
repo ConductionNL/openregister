@@ -1058,3 +1058,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T16:26:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:51:36Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:00:04Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:37:03Z cb-4 end openregister#21700,decidiq#3549,thematiq#4117 approved reviews; thematiq#4116 review post refused by auto mode, claim released
+- 2026-12-29T17:37:03Z cb-4 run-end 38m reason:other: review queue claims mostly lost to siblings; list slow; one review post refused by safety check stories:none
