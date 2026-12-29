@@ -60,3 +60,7 @@ Environment: throwaway SQLite Nextcloud 35.0.4 (PHP 8.4), server tests/ from nex
 - Not in proto/base (issue lanes build on these themselves): feat/3093/row-uuid (superseded by #3229), feat/3094/1-technical-names, feat/3094/2-row-routes-by-name, feat/aggregation/3-timeseries, feat/3351/nested-schema-import, feat/3350/1-relation-delete-behaviour.
 
 STATUS: ready
+
+## Robert's stack, step 1: feat/3094/1-technical-names (rc-7, 2026-12-29)
+Merged into proto/base through ConductionNL/tables#150 (merge 392f1733), from branch `proto/base-robert-stack`. 15 conflicting files, all resolved. The plan above was written before search-index and tag columns landed, so it no longer matched exactly. ContextService: importContext keeps proto/base's owner and node-id maps and adds the scheme slugs through addNodeToContext; importScheme keeps proto/base's resolve/pages/menu body and calls update(..., slugsFromScheme: true). Row2Mapper: upstream's invalid-filter guard (#3533) sits in addFilterToQuery, and findAll has `$search` then `$viewId`. UserDeletedListener: proto/base's version. info.xml 3.0.0-dev.8. Lock file, openapi.json and openapi.ts are regenerated.
+Verified on a throwaway Nextcloud 35 (SQLite, app enabled, server tests/ from stable35, scoped vendor): full PHP unit suite OK (1975 tests), psalm 0 errors, php-cs-fixer clean, `npm run build` OK. Not run: npm lint, live check. Next: fork #62 (feat/3094/2-row-routes-by-name), then #90 to #92, on a new branch from proto/base.
