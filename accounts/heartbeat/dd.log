@@ -2664,3 +2664,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T14:36:39Z dd-8 run-end 41m reason:other: story continued, claim kept, review queue items all claimed by siblings stories:ConductionNL/openregister#21506,ConductionNL/openregister#21634
 - 2026-12-29T14:38:25Z dd-8 run-end 38m reason:other: correction of the line above (minutes were overstated); three review claims lost to siblings, story claim kept with progress comment stories:ConductionNL/openregister#21506,ConductionNL/openregister#21634
 2026-12-29T14:45:31Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:20:27Z dd-5 end ConductionNL/openregister#16492 merged main in, fixed golden and added ImportedHistoryWriterTest; review post refused, progress comment left, unclaimed
+2026-12-29T15:20:27Z dd-5 end ConductionNL/openregister#21654 approved; #20505 conflict resolved FIXED; #19614 CHANGES (superseded by c18650bfe)
+- 2026-12-29T15:20:27Z dd-5 run-end 37m reason:other: time used up after four PRs (one review refused by auto mode) stories:ConductionNL/openregister#16492,ConductionNL/openregister#21654,ConductionNL/openregister#20505,ConductionNL/openregister#19614
