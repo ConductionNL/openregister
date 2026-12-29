@@ -1561,3 +1561,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T15:19:23Z rn-5 run-end 25m reason:other: no further ready item fitted; two slices (thematiq PRs 4110, 4111) and one review (learniq#4140) done stories:ConductionNL/thematiq#3757
 2026-12-29T15:18:45Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:24:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:48:19Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:06:40Z rn-3 end ConductionNL/thematiq#3757 slice token-set-apply-dialog, PR 4114; reviews humaniq#2067 launchpad#5152 portaliq#5871 approved
+- 2026-12-29T16:06:40Z rn-3 run-end 45m reason:other: review queue emptied by siblings, one coverage slice pushed; stopped after 3 reviews and 1 slice stories:ConductionNL/thematiq#3757
