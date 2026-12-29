@@ -1493,3 +1493,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T12:16:43Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:35:46Z rn-7 end ConductionNL/openregister#21438 reviews: integriq#5862 APPROVE, openregister#21543 APPROVE, dossiq#10970 FIXED, portaliq#5841 APPROVE; 21438 exact tag lookup on branch de9b30eb, TaggingHandlerTest next
 - 2026-12-29T12:35:46Z rn-7 run-end 45m reason:other: 45 minutes used, story continued next run stories:ConductionNL/openregister#21438
+- 2026-12-29T12:22:27Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:34:30Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
