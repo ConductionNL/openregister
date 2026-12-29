@@ -53,29 +53,18 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20251110000000 extends SimpleMigrationStep {
 
 	/**
-	 * The lines written after a change, in order.
-	 *
-	 * @var list<string>
+	 * The JSON file beside this migration that holds the summary lines printed once the column is in place.
 	 */
-	private const SUMMARY = [
-		'',
-		'🎉 Organisation hierarchy support added successfully!',
-		'',
-		'📊 Summary:',
-		'   • Parent column added to organisations table',
-		'   • Index created for efficient parent lookups',
-		'   • Foreign key constraint will be handled at application level',
-		'',
-		'✨ Features enabled:',
-		'   • Parent-child organisation relationships',
-		'   • Children inherit parent resource access',
-		'   • Recursive parent chain lookups',
-		'   • Support for multi-level hierarchies (max 10 levels)',
-		'',
-		'📖 Use Case Example:',
-		'   VNG (root) → Amsterdam → Deelgemeente Noord',
-		'   → Noord sees schemas from Amsterdam and VNG',
-		'',
+	private const DATA_FILE = __DIR__ . '/organisation-hierarchy-summary.json';
+
+	/**
+	 * The column options of organisations.parent.
+	 */
+	private const PARENT_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'default' => null,
+		'comment' => 'Parent organisation UUID for hierarchical relationships',
 	];
 
 	/**
@@ -98,22 +87,42 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_organisations');
-		$updated = $this->addColumn(table: $table, output: $output);
-		$updated = $this->addIndex(table: $table, output: $output) || $updated;
-
-		if ($updated === false) {
+		if ($this->addColumnAndIndex(table: $schema->getTable('openregister_organisations'), output: $output) === false) {
 			$output->info(message: '');
 			$output->info(message: 'ℹ️  No changes needed - organisation hierarchy already configured');
 			return $schema;
 		}
 
-		foreach (self::SUMMARY as $line) {
-			$output->info(message: $line);
-		}
+		$this->printSummary(output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the column and then the index; both are attempted whatever the first answers.
+	 *
+	 * @param mixed   $table  The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput $output Migration output
+	 *
+	 * @return bool True when either one changed the table.
+	 */
+	private function addColumnAndIndex($table, IOutput $output): bool {
+		$added = $this->addColumn(table: $table, output: $output);
+		return $this->addIndex(table: $table, output: $output) || $added;
+	}//end addColumnAndIndex()
+
+	/**
+	 * Print the migration's summary lines.
+	 *
+	 * @param IOutput $output Migration output
+	 *
+	 * @return void
+	 */
+	private function printSummary(IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
+			$output->info(message: $line);
+		}
+	}//end printSummary()
 
 	/**
 	 * Add the parent column (parent organisation UUID for hierarchy support), or report that it exists.
@@ -130,16 +139,7 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 		}
 
 		$output->info(message: '  📝 Adding organisations.parent column for hierarchy support');
-		$table->addColumn(
-			'parent',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-				'default' => null,
-				'comment' => 'Parent organisation UUID for hierarchical relationships',
-			]
-		);
+		$table->addColumn('parent', Types::STRING, self::PARENT_OPTIONS);
 		$output->info(message: '    ✅ organisations.parent column added');
 
 		return true;

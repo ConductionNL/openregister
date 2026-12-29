@@ -99,7 +99,8 @@ class ResolverListCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		self::writeKeys(output: $output, appId: $appId, map: $map);
+		$output->writeln(sprintf('<info>Resolver keys for app "%s":</info>', $appId));
+		self::writeKeys(output: $output, map: $map);
 
 		return Command::SUCCESS;
 	}//end execute()
@@ -108,13 +109,11 @@ class ResolverListCommand extends Command {
 	 * Print the resolver keys of one app, one per line.
 	 *
 	 * @param OutputInterface       $output Console output stream.
-	 * @param string                $appId  The app whose keys are listed.
 	 * @param array<string, string> $map    The resolver keys and their values.
 	 *
 	 * @return void
 	 */
-	private static function writeKeys(OutputInterface $output, string $appId, array $map): void {
-		$output->writeln(sprintf('<info>Resolver keys for app "%s":</info>', $appId));
+	private static function writeKeys(OutputInterface $output, array $map): void {
 		foreach ($map as $key => $value) {
 			$output->writeln(sprintf('  <info>%s</info> = %s', $key, $value));
 		}

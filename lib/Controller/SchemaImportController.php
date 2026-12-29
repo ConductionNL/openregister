@@ -281,7 +281,7 @@ class SchemaImportController extends Controller {
 	 *
 	 * @return JSONResponse The error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failPersist(\Throwable $e): JSONResponse {
 		if ($this->exceptionStatus(e: $e) !== null) {

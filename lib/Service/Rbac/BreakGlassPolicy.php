@@ -92,9 +92,7 @@ final class BreakGlassPolicy {
 		return new BreakGlassTake(
 			grantee: $history->grantee,
 			verbs: $declaration->verbs,
-			takenAt: $history->now,
-			until: $history->now + $declaration->durationSeconds,
-			chainStart: $history->now
+			moments: new BreakGlassMoments(takenAt: $history->now, until: $history->now + $declaration->durationSeconds, chainStart: $history->now)
 		);
 	}//end freshTake()
 
@@ -121,9 +119,7 @@ final class BreakGlassPolicy {
 		return new BreakGlassTake(
 			grantee: $fresh->grantee,
 			verbs: $fresh->verbs,
-			takenAt: $fresh->takenAt,
-			until: $until,
-			chainStart: $current->chainStart
+			moments: new BreakGlassMoments(takenAt: $fresh->takenAt, until: $until, chainStart: $current->chainStart)
 		);
 	}//end extended()
 

@@ -42,6 +42,32 @@ use OCP\Migration\IOutput;
  */
 class Version1Date20260916111500 extends TargetedMigrationStep {
 	/**
+	 * The columns of openregister_subject_exports, in order: name => [type, options].
+	 *
+	 * `expires_at` is the moment the delivery stops working. Not decoration: the download asks this column before it
+	 * assembles anything.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'uuid'         => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'subject'      => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'subject_type' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'status'       => [Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'pending']],
+		'requested_by' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'request_id'   => [Types::STRING, ['notnull' => false, 'length' => 128]],
+		'object_count' => [Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+		'content_hash' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'error'        => [Types::TEXT, ['notnull' => false]],
+		'ready_at'     => [Types::DATETIME, ['notnull' => false]],
+		'expires_at'   => [Types::DATETIME, ['notnull' => false]],
+		'delivered_at' => [Types::DATETIME, ['notnull' => false]],
+		'created'      => [Types::DATETIME, ['notnull' => false]],
+		'updated'      => [Types::DATETIME, ['notnull' => false]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -62,33 +88,30 @@ class Version1Date20260916111500 extends TargetedMigrationStep {
 
 		if ($schema->hasTable('openregister_subject_exports') === false) {
 			$table = $schema->createTable('openregister_subject_exports');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addColumn('subject', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('subject_type', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'pending']);
-			$table->addColumn('requested_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('request_id', Types::STRING, ['notnull' => false, 'length' => 128]);
-			$table->addColumn('object_count', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('content_hash', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('error', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('ready_at', Types::DATETIME, ['notnull' => false]);
-			// The moment the delivery stops working. Not decoration: the
-			// download asks this column before it assembles anything.
-			$table->addColumn('expires_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('delivered_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
+			foreach (self::COLUMNS as $name => [$type, $columnOptions]) {
+				$table->addColumn($name, $type, $columnOptions);
+			}
 
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_subjexp_uuid');
-			$table->addIndex(['subject'], 'idx_or_subjexp_subject');
-			$table->addIndex(['requested_by', 'status'], 'idx_or_subjexp_actor');
-			$table->addIndex(['status', 'expires_at'], 'idx_or_subjexp_expiry');
+			$this->addKeys(table: $table);
 
 			$output->info('Created openregister_subject_exports table');
 		}//end if
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the primary key and the indexes of openregister_subject_exports.
+	 *
+	 * @param mixed $table The new table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 *
+	 * @return void
+	 */
+	private function addKeys($table): void {
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['uuid'], 'idx_or_subjexp_uuid');
+		$table->addIndex(['subject'], 'idx_or_subjexp_subject');
+		$table->addIndex(['requested_by', 'status'], 'idx_or_subjexp_actor');
+		$table->addIndex(['status', 'expires_at'], 'idx_or_subjexp_expiry');
+	}//end addKeys()
 }//end class

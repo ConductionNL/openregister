@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
 use OCA\OpenRegister\Service\Geo\GeocodeOptions;
+use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -53,10 +54,8 @@ class PdokGeocoderRequestGoldenTest extends TestCase {
 		$appManager->method('isInstalled')->willReturn(true);
 
 		return new PdokGeocoder(
-			appManager: $appManager,
-			container: $this->createMock(ContainerInterface::class),
-			logger: $logger,
-			transport: $transport
+			connection: (new PdokConnection(appManager: $appManager, container: $this->createMock(ContainerInterface::class)))->withTransport($transport),
+			logger: $logger
 		);
 	}//end geocoder()
 
@@ -124,8 +123,7 @@ class PdokGeocoderRequestGoldenTest extends TestCase {
 		$logger->expects($this->once())->method('info')->with('PDOK geocoding skipped: OpenConnector not available');
 
 		$geocoder = new PdokGeocoder(
-			appManager: $appManager,
-			container: $this->createMock(ContainerInterface::class),
+			connection: new PdokConnection(appManager: $appManager, container: $this->createMock(ContainerInterface::class)),
 			logger: $logger
 		);
 
@@ -146,7 +144,7 @@ class PdokGeocoderRequestGoldenTest extends TestCase {
 		$logger->expects($this->once())->method('info')->with('PDOK geocoding skipped: OpenConnector CallService not loadable');
 		$logger->expects($this->never())->method('warning');
 
-		$geocoder = new PdokGeocoder(appManager: $appManager, container: $container, logger: $logger);
+		$geocoder = new PdokGeocoder(connection: new PdokConnection(appManager: $appManager, container: $container), logger: $logger);
 
 		$this->assertSame([], $geocoder->geocodeFree('Markt 1'));
 	}//end testAnUnloadableCallServiceSkipsWithAnInfoLine()

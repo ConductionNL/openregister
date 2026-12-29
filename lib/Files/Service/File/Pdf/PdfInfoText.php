@@ -116,7 +116,7 @@ final class PdfInfoText {
 				continue;
 			}
 
-			[$decoded, $i] = self::escapeAt(literal: $literal, pos: ($i + 1), length: $length);
+			[$decoded, $i] = self::escapeAt(literal: $literal, pos: ($i + 1));
 			$bytes .= $decoded;
 		}
 
@@ -128,23 +128,22 @@ final class PdfInfoText {
 	 *
 	 * @param string $literal The literal string body.
 	 * @param int    $pos     The position of the character after the backslash.
-	 * @param int    $length  The body's length.
 	 *
 	 * @return array{0: string, 1: int}
 	 */
-	private static function escapeAt(string $literal, int $pos, int $length): array {
+	private static function escapeAt(string $literal, int $pos): array {
 		$next = $literal[$pos];
 		if (isset(self::ESCAPES[$next]) === true) {
 			return [self::ESCAPES[$next], $pos];
 		}
 
 		if ($next >= '0' && $next <= '7') {
-			return self::octalAt(literal: $literal, pos: $pos, length: $length);
+			return self::octalAt(literal: $literal, pos: $pos);
 		}
 
 		// A backslash before a line end continues the line; before any
 		// other character it is ignored.
-		return self::lineEndAt(literal: $literal, pos: $pos, length: $length) ?? [$next, $pos];
+		return self::lineEndAt(literal: $literal, pos: $pos) ?? [$next, $pos];
 	}//end escapeAt()
 
 	/**
@@ -152,11 +151,10 @@ final class PdfInfoText {
 	 *
 	 * @param string $literal The literal string body.
 	 * @param int    $pos     The position of the character after the backslash.
-	 * @param int    $length  The body's length.
 	 *
 	 * @return array{0: string, 1: int}|null
 	 */
-	private static function lineEndAt(string $literal, int $pos, int $length): ?array {
+	private static function lineEndAt(string $literal, int $pos): ?array {
 		if ($literal[$pos] === "\n") {
 			return ['', $pos];
 		}
@@ -165,7 +163,7 @@ final class PdfInfoText {
 			return null;
 		}
 
-		if (self::lineFeedFollows(literal: $literal, pos: $pos, length: $length) === true) {
+		if (self::lineFeedFollows(literal: $literal, pos: $pos) === true) {
 			return ['', ($pos + 1)];
 		}
 
@@ -177,12 +175,11 @@ final class PdfInfoText {
 	 *
 	 * @param string $literal The literal string body.
 	 * @param int    $pos     The position of the character before it.
-	 * @param int    $length  The body's length.
 	 *
 	 * @return bool
 	 */
-	private static function lineFeedFollows(string $literal, int $pos, int $length): bool {
-		return $pos + 1 < $length && $literal[$pos + 1] === "\n";
+	private static function lineFeedFollows(string $literal, int $pos): bool {
+		return ($literal[$pos + 1] ?? '') === "\n";
 	}//end lineFeedFollows()
 
 	/**
@@ -190,13 +187,12 @@ final class PdfInfoText {
 	 *
 	 * @param string $literal The literal string body.
 	 * @param int    $pos     The position of the first digit.
-	 * @param int    $length  The body's length.
 	 *
 	 * @return array{0: string, 1: int}
 	 */
-	private static function octalAt(string $literal, int $pos, int $length): array {
+	private static function octalAt(string $literal, int $pos): array {
 		$octal = $literal[$pos];
-		while (strlen($octal) < 3 && $pos + 1 < $length && $literal[$pos + 1] >= '0' && $literal[$pos + 1] <= '7') {
+		while (strlen($octal) < 3 && isset($literal[$pos + 1]) === true && $literal[$pos + 1] >= '0' && $literal[$pos + 1] <= '7') {
 			$octal .= $literal[++$pos];
 		}
 

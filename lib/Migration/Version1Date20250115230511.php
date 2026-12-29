@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -33,32 +32,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20250115230511 extends SimpleMigrationStep {
 
 	/**
-	 * The options of a Nextcloud folder path column.
-	 *
-	 * @var array<string, mixed>
+	 * The JSON file beside this migration that holds the object and register columns it adds.
 	 */
-	private const FOLDER_OPTIONS = ['notnull' => false, 'length' => 4000, 'default' => ''];
-
-	/**
-	 * The objects columns, in order: lock tokens (JSON), owner user ID, access permissions and folder path.
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
-	 */
-	private const OBJECT_COLUMNS = [
-		'locked'        => [Types::JSON, ['notnull' => false, 'default' => null]],
-		'owner'         => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => '']],
-		'authorization' => [Types::TEXT, ['notnull' => false, 'default' => null]],
-		'folder'        => [Types::STRING, self::FOLDER_OPTIONS],
-	];
-
-	/**
-	 * The registers columns: the folder path.
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
-	 */
-	private const REGISTER_COLUMNS = [
-		'folder' => [Types::STRING, self::FOLDER_OPTIONS],
-	];
+	private const DATA_FILE = __DIR__ . '/object-register-columns.json';
 
 	/**
 	 * Execute actions before schema changes
@@ -90,8 +66,9 @@ class Version1Date20250115230511 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		$this->addMissingColumns(table: $schema->getTable('openregister_objects'), columns: self::OBJECT_COLUMNS);
-		$this->addMissingColumns(table: $schema->getTable('openregister_registers'), columns: self::REGISTER_COLUMNS);
+		$data = (new MigrationData())->read(file: self::DATA_FILE);
+		$this->addMissingColumns(table: $schema->getTable('openregister_objects'), columns: $data['object_columns']);
+		$this->addMissingColumns(table: $schema->getTable('openregister_registers'), columns: $data['register_columns']);
 
 		return $schema;
 	}//end changeSchema()

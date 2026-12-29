@@ -99,8 +99,8 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 			return sprintf('unknown layer "%s"', $layer);
 		}
 
-		if (isset(self::tables()['reserved'][$configKey]) === true) {
-			return sprintf('"%s" is reserved: %s', $configKey, self::tables()['reserved'][$configKey]);
+		if (isset(self::keys(table: 'reserved')[$configKey]) === true) {
+			return sprintf('"%s" is reserved: %s', $configKey, self::keys(table: 'reserved')[$configKey]);
 		}
 
 		if ($this->isOpenKey(configKey: $configKey) === true) {
@@ -120,7 +120,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 * @return string|null The refusal, or null when the address may be set.
 	 */
 	private function declaredKeyRefusal(string $layer, string $configKey): ?string {
-		if (isset(self::tables()['declared'][$configKey]) === false) {
+		if (isset(self::keys(table: 'declared')[$configKey]) === false) {
 			return sprintf(
 				'"%s" is not a declared configuration key and matches no open prefix',
 				$configKey
@@ -162,7 +162,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function typeOf(string $configKey): string {
-		return (self::tables()['declared'][$configKey] ?? self::TYPE_ANY);
+		return (self::keys(table: 'declared')[$configKey] ?? self::TYPE_ANY);
 
 	}//end typeOf()
 
@@ -230,9 +230,9 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	#[\Override]
 	public function vocabulary(): array {
 		return [
-			'instanceKeys' => self::tables()['declared'],
-			'openPrefixes' => self::tables()['openPrefixes'],
-			'reserved' => self::tables()['reserved'],
+			'instanceKeys' => self::keys(table: 'declared'),
+			'openPrefixes' => self::keys(table: 'openPrefixes'),
+			'reserved' => self::keys(table: 'reserved'),
 			'layers' => ConfigurationLayer::ORDER,
 		];
 
@@ -248,7 +248,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function isOpenKey(string $configKey): bool {
-		foreach (self::tables()['openPrefixes'] as $prefix) {
+		foreach (self::keys(table: 'openPrefixes') as $prefix) {
 			if (str_starts_with($configKey, $prefix) === true) {
 				return true;
 			}
@@ -257,23 +257,27 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 		return false;
 
 	}//end isOpenKey()
-
 	/**
-	 * The key tables, read once per process from configuration-keys.json beside this class.
+	 * One of the key tables, read once per process from configuration-keys.json
+	 * beside this class.
 	 *
-	 * `declared` names the instance-layer keys the settings surface writes today, spelled exactly as
-	 * the app config key, with the shape each one is stored in (one of the TYPE_ values); `reserved`
-	 * names the keys that may never travel inside a deployment, and why; `openPrefixes` lists the
-	 * prefixes whose keys are accepted at any layer with no type constraint.
+	 * - `declared`: the instance-layer keys the settings surface writes today,
+	 *   with the shape each one is stored in (a TYPE_* value). Spelled exactly
+	 *   as the app config key, so a deployment writes where every existing
+	 *   reader already looks.
+	 * - `reserved`: keys that may never travel inside a deployment, and why.
+	 * - `openPrefixes`: prefixes whose keys are accepted at any layer with no
+	 *   type constraint.
 	 *
-	 * @return array{declared: array<string, string>, reserved: array<string, string>, openPrefixes: list<string>} The tables.
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<int|string, string> The table
 	 */
-	private static function tables(): array {
+	private static function keys(string $table): array {
 		static $tables = null;
-		if ($tables === null) {
-			$tables = json_decode((string) file_get_contents(__DIR__ . '/configuration-keys.json'), true, 3, JSON_THROW_ON_ERROR);
-		}
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/configuration-keys.json'), true, 3, JSON_THROW_ON_ERROR);
 
-		return $tables;
-	}//end tables()
+		return $tables[$table];
+	}//end keys()
+
 }//end class

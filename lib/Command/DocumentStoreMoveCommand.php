@@ -27,12 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -41,28 +41,6 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStoreMoveCommand extends Command {
-	/**
-	 * The options: name => [mode, description].
-	 *
-	 * @var array<string, array{0: int, 1: string}>
-	 */
-	private const OPTIONS = [
-		'to'                       => [
-			InputOption::VALUE_REQUIRED,
-			'The target folder in the openregister account\'s home, on the new storage.',
-		],
-		'register'                 => [InputOption::VALUE_REQUIRED, 'Move only this register (its id).'],
-		'dry-run'                  => [InputOption::VALUE_NONE, 'Report what would be moved and what would stop it; change nothing.'],
-		'without-earlier-versions' => [
-			InputOption::VALUE_NONE,
-			'Move files with earlier versions to a target that keeps none, recording it per file.',
-		],
-		'purge-source'             => [
-			InputOption::VALUE_NONE,
-			'Delete the old tree, only when every file in it has a verified copy.',
-		],
-	];
-
 	/**
 	 * Constructor.
 	 *
@@ -87,9 +65,7 @@ class DocumentStoreMoveCommand extends Command {
 	protected function configure(): void {
 		$this->setName(name: 'openregister:document-store:move')
 			->setDescription(description: 'Move OpenRegister\'s documents to a folder on another storage, or purge the old one.');
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/document-store-move-options.json');
 	}//end configure()
 
 	/**

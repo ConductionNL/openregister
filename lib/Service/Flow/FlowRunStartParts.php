@@ -109,6 +109,7 @@ final class FlowRunStartParts {
 		$guard = $this->records->guards()->guardFor(run: $pass->run, flow: $pass->flow);
 		$context = $this->nodeContext()->forNode(run: $pass->run, guard: $guard);
 		$context['resuming'] = $resuming;
+		(new FlowRunEvents())->seed(context: $context, flow: $pass->flow);
 
 		return $this->starts()->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
 	}//end contextualStart()

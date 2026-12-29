@@ -36,7 +36,7 @@ interface MatchLookupInterface {
 	 *
 	 * @throws MatchLookupFailedException When the lookup cannot run.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function matchesOf(MatchQuery $query): array;
 }//end interface

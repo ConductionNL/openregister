@@ -1,0 +1,46 @@
+{
+    "permitDefaults": {
+        "objectUuid": "00000000-0000-0000-0000-0000000000aa",
+        "registerId": 1,
+        "schemaId": 1,
+        "origin": "defined",
+        "required": true,
+        "discretionary": false,
+        "realisationCount": 1,
+        "planSettings": {
+            "authorization": ["demo-behandelaars"],
+            "results": ["verleend", "geweigerd"],
+            "writeThrough": {
+                "statusField": "status",
+                "statusAtField": "statusReachedAt",
+                "resultField": "resultaat",
+                "resultAtField": "resultaatReachedAt"
+            }
+        },
+        "createdBy": "demo-seed"
+    },
+    "zaaktype": {
+        "url": "https://ztc.demo.invalid/api/v1/zaaktypen/00000000-0000-0000-0000-0000000000d1",
+        "identificatie": "DEMO-OMGEVINGSVERGUNNING",
+        "omschrijving": "Omgevingsvergunning (demo)",
+        "doorlooptijd": "P8W",
+        "servicenorm": "P6W",
+        "statustypen": [
+            {"volgnummer": 3, "omschrijving": "In behandeling"},
+            {"volgnummer": 1, "omschrijving": "Ontvangen"},
+            {"volgnummer": 4, "omschrijving": "Afgehandeld"},
+            {"volgnummer": 2, "omschrijving": "Volledig"}
+        ],
+        "roltypen": [
+            {"omschrijving": "Aanvrager", "omschrijvingGeneriek": "initiator"},
+            {"omschrijving": "Vergunningverlener", "omschrijvingGeneriek": "behandelaar"},
+            {"omschrijving": "Welstandscommissie", "omschrijvingGeneriek": "adviseur"}
+        ],
+        "resultaattypen": [
+            {"omschrijving": "Verleend", "archiefnominatie": "blijvend_bewaren"},
+            {"omschrijving": "Geweigerd", "archiefnominatie": "vernietigen", "archiefactietermijn": "P10Y"}
+        ],
+        "publicatieIndicatie": true,
+        "verlengingMogelijk": true
+    }
+}

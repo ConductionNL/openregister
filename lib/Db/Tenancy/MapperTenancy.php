@@ -58,18 +58,18 @@ final class MapperTenancy implements MapperTenancyInterface {
 	private string $tableName = '';
 
 	/**
-	 * The bound mapper's app config; unset when it has none (the trait probes it with isset()).
+	 * The bound mapper's app config; null when it has none (the trait probes it with isset()).
 	 *
-	 * @var IAppConfig
+	 * @var IAppConfig|null
 	 */
-	protected IAppConfig $appConfig;
+	protected ?IAppConfig $appConfig = null;
 
 	/**
-	 * The bound mapper's logger; unset when it has none (the trait probes it with isset()).
+	 * The bound mapper's logger; null when it has none (the trait probes it with isset()).
 	 *
-	 * @var LoggerInterface
+	 * @var LoggerInterface|null
 	 */
-	protected LoggerInterface $logger;
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * Constructor.

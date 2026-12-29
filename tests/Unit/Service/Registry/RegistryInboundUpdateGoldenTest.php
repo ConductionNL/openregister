@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
@@ -111,8 +112,7 @@ class RegistryInboundUpdateGoldenTest extends TestCase {
 		$service = new RegistrySubscriptionService(
 			$mapper,
 			$notifier,
-			new RegistryInboundServices(objectService: $objects, updateTargetGuard: $guard),
-			$logger,
+			new RegistryInboundUpdateApplier($mapper, $notifier, new RegistryInboundServices(objectService: $objects, updateTargetGuard: $guard), $logger),
 		);
 
 		$result = $service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), ['address' => 'Dam 1', 'givenNames' => 'S'], 'evt-2'));

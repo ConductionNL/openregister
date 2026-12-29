@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
-use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -50,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUser;
 use Throwable;
 
 /**
@@ -60,10 +60,9 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                $time     Clock for the job base class.
-	 * @param DeferredObjectEventLookup   $lookup   Object, register and schema mappers for the scoped re-read.
+	 * @param DeferredObjectEventLookup   $lookup   Mappers for the scoped re-read, and the state from before an update or delete.
 	 * @param DeferredObjectEventActor    $actor    Session and user manager that restore the acting user.
 	 * @param DeferredObjectEventPlatform $platform Event dispatcher and logger.
-	 * @param DeferredEventSnapshots      $snapshots The state from before an update or delete.
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
@@ -72,7 +71,6 @@ class DeferredObjectEventJob extends QueuedJob {
 		private readonly DeferredObjectEventLookup $lookup,
 		private readonly DeferredObjectEventActor $actor,
 		private readonly DeferredObjectEventPlatform $platform,
-		private readonly DeferredEventSnapshots $snapshots,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -88,7 +86,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	#[\Override]
 	protected function run($argument): void {
@@ -99,7 +97,11 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
 		try {
-			$this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
+			// A quiet write's event stays quiet when it is dispatched here, outside the write.
+			$this->platform->dispatching(
+				quiet: (((array)$argument)['quiet'] ?? false) === true,
+				dispatch: fn () => $this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid))
+			);
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
@@ -115,7 +117,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function releaseActingUser(bool $restored): void {
 		if ($restored === true) {
@@ -192,14 +194,10 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return bool Whether a user was set on the session.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function restoreActingUser(string $uid, string $uuid): bool {
-		$actingUser = null;
-		if ($uid !== '') {
-			$actingUser = $this->actor->userManager->get($uid);
-		}
-
+		$actingUser = $this->actingUser(uid: $uid);
 		if ($actingUser === null) {
 			$this->warnNoActingUser(uid: $uid, uuid: $uuid);
 			return false;
@@ -210,6 +208,21 @@ class DeferredObjectEventJob extends QueuedJob {
 	}//end restoreActingUser()
 
 	/**
+	 * The user the job acts for, or null when none was captured or the account is gone.
+	 *
+	 * @param string $uid The acting user's uid, empty when none was captured.
+	 *
+	 * @return IUser|null
+	 */
+	private function actingUser(string $uid): ?IUser {
+		if ($uid === '') {
+			return null;
+		}
+
+		return $this->actor->userManager->get($uid);
+	}//end actingUser()
+
+	/**
 	 * Log that no acting user could be restored for an object.
 	 *
 	 * @param string $uid  The captured uid, empty when none was captured.
@@ -217,7 +230,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function warnNoActingUser(string $uid, string $uuid): void {
 		$this->platform->logger->warning(
@@ -270,7 +283,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	private function dispatchUpdated(ObjectRef $ref, int $snapshotId): void {
-		$old = $this->snapshots->take(snapshotId: $snapshotId);
+		$old = $this->lookup->snapshots->take(snapshotId: $snapshotId);
 		if ($old === null) {
 			$this->logUnkept(uuid: $ref->id, why: 'the state before the update is not kept (snapshot ' . $snapshotId . ')');
 			return;
@@ -291,7 +304,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	private function dispatchDeleted(ObjectRef $ref, int $snapshotId): void {
-		$deleted = $this->snapshots->take(snapshotId: $snapshotId);
+		$deleted = $this->lookup->snapshots->take(snapshotId: $snapshotId);
 		if ($deleted === null) {
 			$this->logUnkept(uuid: $ref->id, why: 'the deleted object is not kept (snapshot ' . $snapshotId . ')');
 			return;
@@ -307,7 +320,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function dispatchCreated(ObjectRef $ref): void {
 		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref, includeDeleted: false));

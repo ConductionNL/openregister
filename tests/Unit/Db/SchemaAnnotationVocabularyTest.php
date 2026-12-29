@@ -155,7 +155,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 	 * it — shillinq's BcfClaim declaration never reached the configuration
 	 * column and no gate listener could ever read it, however it was wired.
 	 *
-	 * @spec openspec/changes/approval-chains-declarative/specs/approval-workflow/spec.md
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	public function testApprovalChainsAnnotationSurvivesRoundTrip(): void {
 		$chains = [

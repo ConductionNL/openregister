@@ -56,7 +56,7 @@ class FactoryTablesMatchConstructorsTest extends TestCase {
 	 */
 	private const KNOWN_TABLES = [
 		BuiltinIntegrationServices::class . '::factories()',
-		ObjectSourceWiring::class . '::SERVICES',
+		ObjectSourceWiring::class . '::services()',
 	];
 
 	/**
@@ -178,8 +178,9 @@ class FactoryTablesMatchConstructorsTest extends TestCase {
 			$tables += $found;
 		}
 
-		// The built-in integration table lives in a JSON file, so no source text names it.
+		// These tables live in JSON files, so no source text names them.
 		$tables[BuiltinIntegrationServices::class . '::factories()'] = BuiltinIntegrationServices::factories();
+		$tables[ObjectSourceWiring::class . '::services()']         = ObjectSourceWiring::services();
 
 		return $tables;
 	}//end discoverTables()

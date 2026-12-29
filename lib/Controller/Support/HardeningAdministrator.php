@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * The administrator who changes a hardening control and the fresh sign-in that guards it.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class HardeningAdministrator {
 	/**
@@ -37,7 +37,7 @@ final class HardeningAdministrator {
 	 * @param IUserSession              $userSession The administrator.
 	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

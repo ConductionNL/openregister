@@ -52,6 +52,9 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\Exception\ReviewRequiredException
  * @covers \OCA\OpenRegister\Service\FileService
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

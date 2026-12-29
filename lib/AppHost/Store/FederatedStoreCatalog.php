@@ -171,8 +171,7 @@ class FederatedStoreCatalog {
 		// paths every page load reads, such as a setup wizard's status. The
 		// answer is kept for a minute, keyed by app, types and terms.
 		return $this->searchCache->remember(
-			appId: $descriptor->appId,
-			parts: ['federated', implode(',', $descriptor->types), (string)$search->query, (string)$search->kind],
+			key: $descriptor->searchKey(parts: ['federated', implode(',', $descriptor->types), (string)$search->query, (string)$search->kind]),
 			fetch: fn (): array => $this->searchLive(descriptor: $descriptor, search: $search)
 		);
 	}//end search()
@@ -362,7 +361,7 @@ class FederatedStoreCatalog {
 	 * @return array{success: bool, components: array<int, array<string, string>>} The install report.
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-an-untrusted-publisher-is-refused
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function install(array $ref, ?BundleObjectStamp $stamp=null): array {
 		$source = (string)($ref['source'] ?? '');
@@ -375,7 +374,7 @@ class FederatedStoreCatalog {
 		}
 
 		try {
-			$result = $this->installThroughType(ref: $ref, source: $source, stamp: $stamp);
+			$result = $this->installThroughType(ref: $ref, stamp: $stamp);
 		} catch (Throwable $e) {
 			return $this->failedReport(typeId: (string)$ref['typeId'], error: $e);
 		}
@@ -418,17 +417,16 @@ class FederatedStoreCatalog {
 	/**
 	 * Install the bundle through the shareable type that owns it.
 	 *
-	 * @param array  $ref    The resolved bundle.
-	 * @param string $source The bundle's (trusted) source.
+	 * @param array                  $ref   The resolved bundle, from a source already checked as trusted.
 	 * @param BundleObjectStamp|null $stamp The install target's stamp.
 	 *
 	 * @return array The type's install result.
 	 */
-	private function installThroughType(array $ref, string $source, ?BundleObjectStamp $stamp): array {
+	private function installThroughType(array $ref, ?BundleObjectStamp $stamp): array {
 		return $this->catalogue->install(
 			typeId: (string)$ref['typeId'],
 			bundle: (array)$ref['bundle'],
-			source: $source,
+			source: (string)($ref['source'] ?? ''),
 			stamp: $stamp
 		);
 	}//end installThroughType()

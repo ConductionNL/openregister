@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages;
 use OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
@@ -72,9 +73,8 @@ class TaskSubstitutionJobTest extends TestCase {
 	private function job(): TaskSubstitutionJob {
 		return new TaskSubstitutionJob(
 			time: $this->createMock(ITimeFactory::class),
-			tasks: $this->tasks,
+			pages: new TaskSubstitutionPages(tasks: $this->tasks, jobs: $this->jobs),
 			tasker: $this->tasker,
-			jobs: $this->jobs,
 			logger: $this->logger
 		);
 	}//end job()
