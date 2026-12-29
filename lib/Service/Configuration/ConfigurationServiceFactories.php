@@ -74,6 +74,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
@@ -149,7 +150,7 @@ final class ConfigurationServiceFactories {
 		// Decides the slug of a seed object, so a seed cannot take a slug another
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [
-			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class,
+			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class,
 			'ObjectSlugHandler',
 		],
 		// Imports `components.flows` through the flow engine's port; without it
@@ -319,13 +320,17 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return new GitHubHandler(
-			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
-			appConfig: $container->get('OCP\IAppConfig'),
-			config: $container->get('OCP\IConfig'),
-			cacheFactory: $container->get('OCP\ICacheFactory'),
-			attributionFormatter: $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+		$client       = $container->get('OCP\Http\Client\IClientService')->newClient();
+		$appConfig    = $container->get('OCP\IAppConfig');
+		$config       = $container->get('OCP\IConfig');
+		$cacheFactory = $container->get('OCP\ICacheFactory');
+		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
+		$logger       = $container->get('Psr\Log\LoggerInterface');
+
+		return (new GitHubHandlerFactory(client: $client, logger: $logger))->build(
+			tokens: new GitHubTokens(client: $client, appConfig: $appConfig, config: $config, logger: $logger),
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $attribution
 		);
 	}//end buildGitHubHandler()
 
@@ -434,11 +439,11 @@ final class ConfigurationServiceFactories {
 	 *
 	 * @param ImportHandlerBuildRun $run The build.
 	 *
-	 * @return ShippedConfigurationGuard|null The guard, or null when it is not there.
+	 * @return ShippedConfigurationGuardInterface|null The guard, or null when it is not there.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuard {
+	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuardInterface {
 		try {
 			return $run->container->get(ShippedConfigurationGuard::class);
 		} catch (\Throwable $e) {
@@ -543,11 +548,15 @@ final class ConfigurationServiceFactories {
 				objects: $container->get(ObjectReaderInterface::class),
 				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
 			),
-			mappingMapper: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
-			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(
+				mappings: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
+				flows: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)
+			),
 			logger: $container->get('Psr\Log\LoggerInterface'),
-			readableObjects: $container->get(ReadableExportObjects::class),
-			groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			scoping: new ExportHandlerScoping(
+				readableObjects: $container->get(ReadableExportObjects::class),
+				groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			)
 		);
 
 		return $exportHandler;
@@ -734,8 +743,7 @@ final class ConfigurationServiceFactories {
 			sets: $container->get(ConfigurationDraftSetMapperInterface::class),
 			drafts: $container->get(ConfigurationDraftMapperInterface::class),
 			store: $container->get(ConfigurationValueStore::class),
-			session: $container->get('OCP\IUserSession'),
-			appConfig: $container->get('OCP\IAppConfig')
+			session: $container->get('OCP\IUserSession')
 		);
 	}//end buildConfigurationDraftService()
 

@@ -89,8 +89,10 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 		$tracked->setLastAppliedAt(new \DateTime('2026-01-01T00:00:00Z'));
 		$item = new HarvestedRecord(record: $record, mapped: ['a' => 1], hash: 'h1', tracked: $tracked);
 
-		$settle = new ReflectionMethod(HarvestPipelineService::class, 'settleCollision');
-		$result = $settle->invoke($pipeline, new Source(), $item, $decision, 'local-uuid');
+		$record->setObjectUuid('local-uuid');
+
+		$settle = new ReflectionMethod(HarvestPipelineService::class, 'settleByDecision');
+		$result = $settle->invoke($pipeline, $item, $decision);
 
 		self::assertSame($counter, $result);
 		self::assertSame([$status], $this->transitions);

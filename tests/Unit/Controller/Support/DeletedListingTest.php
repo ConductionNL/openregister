@@ -214,7 +214,8 @@ class DeletedListingTest extends TestCase {
 		$this->windows->method('windowOf')->willReturnCallback(
 			static fn (DeletionWindowQuery $query): ?DeletionWindow => ($query->object->getUuid() === 'a' && $query->schema === $schema) ? $window : null
 		);
-		$page = $this->listing()->listing(['limit' => 10, 'offset' => 20, 'page' => 3], $filter, false);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(true);
+		$page = $this->listing()->listing(['limit' => 10, 'offset' => 20, 'page' => 3], $filter);
 		$this->assertSame(25, $page['total']);
 		$this->assertSame([3, 3.0, 10, 20], [$page['page'], $page['pages'], $page['limit'], $page['offset']]);
 		$this->assertSame($window->toArray(), $page['results'][0]['deletionWindow']);
@@ -229,7 +230,8 @@ class DeletedListingTest extends TestCase {
 	 */
 	public function testAnUnlimitedPage(): void {
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturn(['objects' => [], 'total' => 7]);
-		$page = $this->listing()->listing(['limit' => null, 'offset' => null], new DeletedFilter(), true);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(false);
+		$page = $this->listing()->listing(['limit' => null, 'offset' => null], new DeletedFilter());
 		$this->assertSame([1, 1, null, null], [$page['page'], $page['pages'], $page['limit'], $page['offset']]);
 	}
 
@@ -250,7 +252,8 @@ class DeletedListingTest extends TestCase {
 				return 2;
 			}
 		);
-		$page = $this->listing(['_includeDestroyed' => true])->listing(['limit' => 10, 'offset' => 0], $filter, true);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(false);
+		$page = $this->listing(['_includeDestroyed' => true])->listing(['limit' => 10, 'offset' => 0], $filter);
 		$this->assertSame(5, $page['total']);
 		$this->assertSame('2026-11-01T00:00:00+00:00', $page['destroyedCoverageFrom']);
 	}
@@ -271,7 +274,8 @@ class DeletedListingTest extends TestCase {
 				return 0;
 			}
 		);
-		$this->listing(['_includeDestroyed' => 1])->listing(['limit' => 10, 'offset' => 0], $filter, false);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(true);
+		$this->listing(['_includeDestroyed' => 1])->listing(['limit' => 10, 'offset' => 0], $filter);
 		$this->assertSame([null], $actors);
 	}
 }

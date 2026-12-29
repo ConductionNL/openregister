@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
-use OCA\OpenRegister\Service\LogService;
+use OCA\OpenRegister\Service\LogServiceInterface;
 
 /**
  * The log service of the audit trail API and the hash service that checks its chain.
@@ -34,13 +34,13 @@ final class AuditTrailLogHashing {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param LogService                $logService       The log service
+	 * @param LogServiceInterface                $logService       The log service
 	 * @param AuditHashServiceInterface $auditHashService The audit hash chain service
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
 	public function __construct(
-		public readonly LogService $logService,
+		public readonly LogServiceInterface $logService,
 		public readonly AuditHashServiceInterface $auditHashService,
 	) {
 	}//end __construct()

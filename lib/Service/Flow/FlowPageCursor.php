@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+ * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ final class FlowPageCursor {
 	 *
 	 * @param mixed $current Where the page starts; null for the first page.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function __construct(private readonly mixed $current=null) {
 	}//end __construct()
@@ -72,7 +72,7 @@ final class FlowPageCursor {
 	 *
 	 * @return self|null The cursor.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public static function fromContext(array $context): ?self {
 		$cursor = ($context[self::CONTEXT_KEY] ?? null);
@@ -88,7 +88,7 @@ final class FlowPageCursor {
 	 *
 	 * @return mixed The cursor.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function current(): mixed {
 		return $this->current;
@@ -101,7 +101,7 @@ final class FlowPageCursor {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function next(mixed $cursor): void {
 		$this->answered = true;
@@ -113,7 +113,7 @@ final class FlowPageCursor {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function last(): void {
 		$this->next(cursor: null);
@@ -124,7 +124,7 @@ final class FlowPageCursor {
 	 *
 	 * @return bool True once answered.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function answered(): bool {
 		return $this->answered;
@@ -135,7 +135,7 @@ final class FlowPageCursor {
 	 *
 	 * @return bool True when the source named one.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function hasNext(): bool {
 		return $this->next !== null;
@@ -146,7 +146,7 @@ final class FlowPageCursor {
 	 *
 	 * @return mixed The next cursor.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function nextCursor(): mixed {
 		return $this->next;

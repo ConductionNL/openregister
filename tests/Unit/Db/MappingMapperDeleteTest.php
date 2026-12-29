@@ -89,17 +89,12 @@ class MappingMapperDeleteTest extends TestCase {
 			$factory->method('createDistributed')->willReturn($cache);
 		}
 
-		return new MappingMapper(
-			$db,
-			new MapperTenancy(
+		return new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy(
 				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)
-			),
-			$factory,
-			$this->createMock(LoggerInterface::class)
-		);
+			)), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $this->createMock(LoggerInterface::class)));
 	}//end mapper()
 
 	/**

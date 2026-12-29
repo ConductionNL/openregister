@@ -61,19 +61,13 @@ final class OrganisationControllerFactory {
 					tenantUsageMapper: $tenantUsageMapper,
 				),
 				domain: new \OCA\OpenRegister\Controller\Support\OrganisationDomain(
-					tenants: new \OCA\OpenRegister\Controller\Support\OrganisationTenants(
-						lifecycle: new \OCA\OpenRegister\Controller\Support\OrganisationLifecycle(
-							organisationService: $organisationService,
-							tenantLifecycle: $tenantLifecycleService
-						),
-						usageService: $usageService
-					),
-					grants: new \OCA\OpenRegister\Controller\Support\OrganisationGrants(
-						grantAuditor: $grantAuditor
-					)
+					organisationService: $organisationService,
+					tenantLifecycle: $tenantLifecycleService,
+					usageService: $usageService,
 				),
 				auditing: new \OCA\OpenRegister\Controller\Support\OrganisationAuditing(
 					lifecycleAuditor: $lifecycleAuditor,
+					grantAuditor: $grantAuditor,
 				),
 			),
 		];

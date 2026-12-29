@@ -180,7 +180,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	public function getDestructionList(string $id): JSONResponse {
 		$authCheck = $this->desks->access->checkArchivistRole();
@@ -584,7 +584,7 @@ class ArchivalController extends Controller {
 	 * @return JSONResponse The caller's pending entries.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	#[NoAdminRequired]
 	public function myPendingReviews(): JSONResponse {
@@ -657,7 +657,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failedWrite(string $action, \Exception $e, array $context = []): JSONResponse {
 		if ($this->exceptionStatus(e: $e) !== null) {

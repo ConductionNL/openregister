@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use Exception;
+use OCA\OpenRegister\Support\NameList;
 
 /**
  * Merges a child schema's properties over its resolved parent's.
@@ -33,81 +34,24 @@ final class SchemaPropertyInheritance {
 
 	/**
 	 * Fields a child may override freely.
+	 *
+	 * The names are in schema-property-metadata-fields.json, beside this class, read through NameList.
 	 */
-	private const METADATA_FIELDS = [
-		'title',
-		'description',
-		'order',
-		'icon',
-		'placeholder',
-		'help',
-		'example',
-		'examples',
-		'$comment',
-		'deprecated',
-		'readOnly',
-		'writeOnly',
-		'default',
-		'x-order',
-		'x-display',
-		'x-tabName',
-		'x-section',
-		'ui:order',
-		'ui:widget',
-		'ui:options',
-	];
+	private const METADATA_FIELDS_FILE = __DIR__ . '/schema-property-metadata-fields.json';
 
 	/**
 	 * Fields whose change is checked against the parent's value.
+	 *
+	 * The names are in schema-property-validation-fields.json, beside this class, read through NameList.
 	 */
-	private const VALIDATION_FIELDS = [
-		'type',
-		'format',
-		'pattern',
-		'enum',
-		'const',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-		'minLength',
-		'maxLength',
-		'minItems',
-		'maxItems',
-		'minProperties',
-		'maxProperties',
-		'multipleOf',
-		'uniqueItems',
-		'required',
-		'additionalProperties',
-		'patternProperties',
-		'dependencies',
-		'if',
-		'then',
-		'else',
-	];
+	private const VALIDATION_FIELDS_FILE = __DIR__ . '/schema-property-validation-fields.json';
 
 	/**
-	 * Constraints a child may not change once the parent sets them, with their violation message.
+	 * The constraints a child may not change and the bounds it may not relax.
+	 *
+	 * @var SchemaPropertyConstraintRules
 	 */
-	private const FIXED_VALUE_MESSAGES = [
-		'format' => "Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
-		'pattern' => "Schema '%s': Property '%s' pattern cannot be changed from '%s' to '%s'",
-	];
-
-	/**
-	 * Numeric bounds, with the direction in which a child would relax them and its comparison sign.
-	 */
-	private const BOUND_RELAXATIONS = [
-		'minimum' => ['decreased', -1],
-		'minLength' => ['decreased', -1],
-		'minItems' => ['decreased', -1],
-		'minProperties' => ['decreased', -1],
-		'maximum' => ['increased', 1],
-		'maxLength' => ['increased', 1],
-		'maxItems' => ['increased', 1],
-		'maxProperties' => ['increased', 1],
-	];
+	private readonly SchemaPropertyConstraintRules $rules;
 
 	/**
 	 * Constructor.
@@ -121,6 +65,7 @@ final class SchemaPropertyInheritance {
 		private readonly string $schemaId,
 		private readonly string $path = '',
 	) {
+		$this->rules = new SchemaPropertyConstraintRules();
 	}//end __construct()
 
 	/**
@@ -223,7 +168,7 @@ final class SchemaPropertyInheritance {
 	private function mergeValue(int|string $key, array $pair): mixed {
 		[$parentValue, $childValue] = $pair;
 
-		if (in_array($key, self::METADATA_FIELDS) === true) {
+		if (in_array($key, NameList::read(file: self::METADATA_FIELDS_FILE)) === true) {
 			return $childValue;
 		}
 
@@ -246,7 +191,7 @@ final class SchemaPropertyInheritance {
 	 */
 	private function mergeConstraintOrObject(int|string $key, array $pair): mixed {
 		[$parentValue, $childValue] = $pair;
-		if (in_array($key, self::VALIDATION_FIELDS) === true) {
+		if (in_array($key, NameList::read(file: self::VALIDATION_FIELDS_FILE)) === true) {
 			$this->assertNotRelaxed(constraint: (string) $key, pair: $pair);
 			return $childValue;
 		}
@@ -340,8 +285,8 @@ final class SchemaPropertyInheritance {
 		match (true) {
 			$constraint === 'type' => $this->assertTypeNotWidened(pair: $pair),
 			$constraint === 'enum' => $this->assertEnumNotWidened(pair: $pair),
-			isset(self::FIXED_VALUE_MESSAGES[$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
-			isset(self::BOUND_RELAXATIONS[$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
+			isset($this->rules->read()['fixedValueMessages'][$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
+			isset($this->rules->read()['boundRelaxations'][$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
 			default => null,
 		};
 	}//end assertNotRelaxed()
@@ -415,7 +360,7 @@ final class SchemaPropertyInheritance {
 	/**
 	 * Reject a change of a format or pattern the parent sets.
 	 *
-	 * @param string $constraint The constraint, a key of FIXED_VALUE_MESSAGES.
+	 * @param string $constraint The constraint, a key of the fixed-value messages.
 	 * @param array  $pair       The parent's value and the child's value.
 	 *
 	 * @throws Exception If the child changes the parent's value.
@@ -425,14 +370,14 @@ final class SchemaPropertyInheritance {
 	private function assertFixedValueKept(string $constraint, array $pair): void {
 		[$parentValue, $childValue] = $pair;
 		if ($parentValue !== null && $parentValue !== $childValue) {
-			$this->refuse(format: self::FIXED_VALUE_MESSAGES[$constraint], args: [$parentValue, $childValue]);
+			$this->refuse(format: $this->rules->read()['fixedValueMessages'][$constraint], args: [$parentValue, $childValue]);
 		}
 	}//end assertFixedValueKept()
 
 	/**
 	 * Reject a numeric bound moved in the direction that relaxes it.
 	 *
-	 * @param string $constraint The bound, a key of BOUND_RELAXATIONS.
+	 * @param string $constraint The bound, a key of the bound relaxations.
 	 * @param array  $pair       The parent's bound and the child's bound.
 	 *
 	 * @throws Exception If the child relaxes the bound.
@@ -445,7 +390,7 @@ final class SchemaPropertyInheritance {
 			return;
 		}
 
-		[$direction, $sign] = self::BOUND_RELAXATIONS[$constraint];
+		[$direction, $sign] = $this->rules->read()['boundRelaxations'][$constraint];
 		if (($childValue <=> $parentValue) === $sign) {
 			$format = "Schema '%s': Property '%s' %s cannot be %s from %s to %s (relaxes constraint)";
 			$this->refuse(format: $format, args: [$constraint, $direction, $parentValue, $childValue]);

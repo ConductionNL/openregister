@@ -196,7 +196,11 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 *
 	 * @param array<int, array<string, mixed>> $rows The readable schema rows.
 	 *
-	 * @return array{app: array<string, array<string, string>>, register: array<string, array<string, string>>, schema: array<string, array<string, string>>}
+	 * @return array{
+	 *     app: array<string, array<string, string>>,
+	 *     register: array<string, array<string, string>>,
+	 *     schema: array<string, array<string, string>>
+	 * }
 	 */
 	private static function foundScopes(array $rows): array {
 		$found = ['app' => [], 'register' => [], 'schema' => []];
@@ -217,17 +221,17 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 */
 	private static function withRow(array $found, array $row): array {
 		foreach ($row['apps'] as $app) {
-			$found['app'][$app] = ($found['app'][$app] ?? self::scope(type: 'app', value: $app, label: $app));
+			$found['app'][$app] = ($found['app'][$app] ?? self::scope(type: 'app', named: [$app, $app]));
 		}
 
 		$register = strtolower($row['register']);
 		if ($register !== '') {
-			$found['register'][$register] = ($found['register'][$register] ?? self::scope(type: 'register', value: $register, label: $row['registerTitle']));
+			$found['register'][$register] = ($found['register'][$register] ?? self::scope(type: 'register', named: [$register, $row['registerTitle']]));
 		}
 
 		$schema = strtolower($row['slug']);
 		if ($schema !== '') {
-			$found['schema'][$schema] = ($found['schema'][$schema] ?? self::scope(type: 'schema', value: $schema, label: $row['title']));
+			$found['schema'][$schema] = ($found['schema'][$schema] ?? self::scope(type: 'schema', named: [$schema, $row['title']]));
 		}
 
 		return $found;
@@ -258,13 +262,16 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	/**
 	 * One advertised scope.
 	 *
-	 * @param string $type  `app`, `register` or `schema`.
-	 * @param string $value The app id or slug, in lower case as the provider reads it.
-	 * @param string $label What a chip shows; the value when nothing better is known.
+	 * @param string        $type  `app`, `register` or `schema`.
+	 * @param array<string> $named The value (the app id or slug, in lower case as the provider reads it) and
+	 *                             its label (what a chip shows; the value when nothing better is known).
+	 *
+	 * @psalm-param array{0: string, 1: string} $named
 	 *
 	 * @return array<string, string> The scope.
 	 */
-	private static function scope(string $type, string $value, string $label): array {
+	private static function scope(string $type, array $named): array {
+		[$value, $label] = $named;
 		if ($label === '') {
 			$label = $value;
 		}

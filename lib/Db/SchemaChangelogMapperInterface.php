@@ -60,7 +60,7 @@ interface SchemaChangelogMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is none.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function find(int $id): SchemaChangelog;
 
@@ -72,7 +72,7 @@ interface SchemaChangelogMapperInterface {
 	 *
 	 * @return SchemaChangelog|null The entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	public function findLatestBreakingSince(int $schemaId, \DateTime $since): ?SchemaChangelog;
 
@@ -84,7 +84,7 @@ interface SchemaChangelogMapperInterface {
 	 *
 	 * @return SchemaChangelog The updated entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function recordNotice(SchemaChangelog $entry, int $count): SchemaChangelog;
 }//end interface

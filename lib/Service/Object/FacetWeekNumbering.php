@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\FacetWeekRelabelInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering;
 use OCA\OpenRegister\Service\Flow\Timer\RecordTypeCalendars;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -73,9 +74,26 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	 */
 	#[\Override]
 	public function labelsFor(array $schemas): ?FacetWeekRelabelInterface {
-		$slug = self::sharedCalendar(schemas: $schemas);
+		$calendar = $this->resolved(slug: self::sharedCalendar(schemas: $schemas));
+		if ($calendar === null || $calendar->getFirstWeekOfYear() === CalendarWeekNumbering::ISO) {
+			return null;
+		}
+
+		return new FacetWeekLabels(calendar: $calendar);
+	}//end labelsFor()
+
+	/**
+	 * The working calendar of a slug, or the instance calendar; null when none resolves.
+	 *
+	 * @param string|null $slug The calendar slug the schemas share, or null.
+	 *
+	 * @return WorkingCalendar|null
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 */
+	private function resolved(?string $slug): ?WorkingCalendar {
 		try {
-			$calendar = $this->calendars->resolve(calendarSlug: $slug, organisation: null);
+			return $this->calendars->resolve(calendarSlug: $slug, organisation: null);
 		} catch (Throwable $e) {
 			$this->logger->info(
 				message: '[FacetWeekNumbering] No working calendar resolved; week buckets stay ISO weeks.',
@@ -83,13 +101,7 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 			);
 			return null;
 		}
-
-		if ($calendar->getFirstWeekOfYear() === CalendarWeekNumbering::ISO) {
-			return null;
-		}
-
-		return new FacetWeekLabels(calendar: $calendar);
-	}//end labelsFor()
+	}//end resolved()
 
 	/**
 	 * The calendar slug every schema names, or null when one names none or they differ.

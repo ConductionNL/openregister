@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -44,9 +45,8 @@ final class EntityRelationMapperFileReadsTest extends TestCase {
 	private function mapper(): EntityRelationMapper {
 		return new EntityRelationMapper(
 			$this->recordingDb(),
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->createMock(EntityEventsInterface::class)),
 			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
 			new NullLogger()
 		);
 	}//end mapper()

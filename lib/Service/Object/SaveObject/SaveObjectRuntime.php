@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use Psr\Container\ContainerInterface;
 
@@ -37,7 +37,7 @@ final class SaveObjectRuntime {
 	 * Bundle the collaborators.
 	 *
 	 * @param CacheHandlerInterface    $cacheHandler         Object entity and query cache.
-	 * @param ?ObjectSourceRegistry    $objectSourceRegistry Writable object-source provider registry.
+	 * @param ?ObjectSourceRegistryInterface    $objectSourceRegistry Writable object-source provider registry.
 	 * @param ?CurrentFlowRunInterface $runContext           Which flow run is writing, so the lock guard admits the run that took a lock.
 	 * @param ?ContainerInterface      $container            App container, consulted lazily for optional services.
 	 *
@@ -45,7 +45,7 @@ final class SaveObjectRuntime {
 	 */
 	public function __construct(
 		public readonly CacheHandlerInterface $cacheHandler,
-		public readonly ?ObjectSourceRegistry $objectSourceRegistry = null,
+		public readonly ?ObjectSourceRegistryInterface $objectSourceRegistry = null,
 		public readonly ?CurrentFlowRunInterface $runContext = null,
 		public readonly ?ContainerInterface $container = null,
 	) {

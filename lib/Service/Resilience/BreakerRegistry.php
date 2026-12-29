@@ -26,9 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
-use OCP\IMemcache;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The one place breaker keys are spelled and thresholds are read (design D-1, D-8).
@@ -221,17 +219,13 @@ class BreakerRegistry {
 	 * @return CircuitBreaker The breaker.
 	 */
 	private function buildBreaker(): CircuitBreaker {
-		[$cache, $shared] = $this->resolveCache();
-
 		return new CircuitBreaker(
-			cache: $cache,
+			store: (new BreakerCacheResolver(cacheFactory: $this->cacheFactory, logger: $this->logger))->store(),
 			thresholds: $this->thresholds(),
 			clock: $this->clock,
-			logger: $this->logger,
-			shared: $shared,
-			onChange: function (string $key, bool $open, int $coolDown): void {
+			reporting: new BreakerReporting(logger: $this->logger, onChange: function (string $key, bool $open, int $coolDown): void {
 				$this->reportTransition(key: $key, open: $open, coolDown: $coolDown);
-			}
+			})
 		);
 	}//end buildBreaker()
 
@@ -245,29 +239,4 @@ class BreakerRegistry {
 	public function thresholds(): BreakerThresholds {
 		return (new BreakerThresholdReader(appConfig: $this->appConfig, logger: $this->logger))->thresholds();
 	}//end thresholds()
-
-	/**
-	 * The breaker state store: the distributed memcache, else a local one.
-	 *
-	 * @return array{0: IMemcache|null, 1: bool} The store (null lets calls through) and whether it is shared.
-	 */
-	private function resolveCache(): array {
-		try {
-			if ($this->cacheFactory->isAvailable() === true) {
-				$distributed = $this->cacheFactory->createDistributed('openregister_breakers');
-				if ($distributed instanceof IMemcache) {
-					return [$distributed, true];
-				}
-			}
-
-			$local = $this->cacheFactory->createLocal('openregister_breakers');
-			if ($local instanceof IMemcache) {
-				return [$local, false];
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning('[BreakerRegistry] no breaker cache, every call passes: ' . $e->getMessage());
-		}
-
-		return [null, false];
-	}//end resolveCache()
 }//end class

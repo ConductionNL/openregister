@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
@@ -98,7 +97,7 @@ class TransitionEngineEdgesTest extends TestCase {
 		$container->method('get')->willReturn($store);
 		$edges = null;
 		if ($resolver === true) {
-			$edges = new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class));
+			$edges = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class));
 		}
 
 		$permission = $this->createMock(PermissionHandler::class);

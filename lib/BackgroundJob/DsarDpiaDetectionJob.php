@@ -38,7 +38,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -72,7 +72,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  *   store, the pack resolver, the pure detection service, the audit mapper,
  *   and the object write path — each a distinct shipped collaborator.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  *   (Requirement: DPIA pattern detection over DSAR cases)
  */
 class DsarDpiaDetectionJob extends TimedJob {
@@ -177,7 +177,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
 	#[\Override]
@@ -249,7 +249,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *
 	 * @return array{cases: int, partitions: int, groupsTriggered: int, flagged: int, errors: int} Detection summary.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Re-runs are idempotent)
 	 */
 	private function detect(): array {
@@ -351,7 +351,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *
 	 * @return array{flagged: int, errors: int} How many cases were flagged and how many failed.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
 	private function flagGroup(array $group, array $config): array {

@@ -175,8 +175,8 @@ final class ObjectDateDeclaration {
 		$this->kind = $kind;
 		$this->summaryTemplate = $layout->summaryTemplate;
 		$this->alarmOffsetDays = $term->alarmOffsetDays;
-		$this->endProperty = $layout->endProperty;
-		$this->durationMinutes = $layout->durationMinutes;
+		$this->endProperty = $layout->extent->endProperty;
+		$this->durationMinutes = $layout->extent->durationMinutes;
 		$this->timerPurpose = $term->timerPurpose;
 		$this->calendarSlug = $term->calendarSlug;
 		$this->attendeesProperty = $layout->attendeesProperty;
@@ -295,8 +295,7 @@ final class ObjectDateDeclaration {
 
 		return new ObjectDateLayout(
 			summaryTemplate: self::stringOrNull(value: ($run->config['summaryTemplate'] ?? null)),
-			endProperty: $endProperty,
-			durationMinutes: $duration,
+			extent: new ObjectDateExtent(endProperty: $endProperty, durationMinutes: $duration),
 			attendeesProperty: self::stringOrNull(value: ($run->config['attendeesProperty'] ?? null)),
 			locationProperty: self::stringOrNull(value: ($run->config['locationField'] ?? null)),
 		);

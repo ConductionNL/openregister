@@ -29,9 +29,6 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\OrganisationAuditing;
 use OCA\OpenRegister\Controller\Support\OrganisationControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationDomain;
-use OCA\OpenRegister\Controller\Support\OrganisationGrants;
-use OCA\OpenRegister\Controller\Support\OrganisationLifecycle;
-use OCA\OpenRegister\Controller\Support\OrganisationTenants;
 use OCA\OpenRegister\Controller\Support\OrganisationMappers;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\TenantUsageMapper;
@@ -79,16 +76,10 @@ final class OrganisationControllerPromoteTest extends TestCase {
 					tenantUsageMapper: $this->createMock(TenantUsageMapper::class),
 				),
 				domain: new OrganisationDomain(
-					tenants: new OrganisationTenants(
-						lifecycle: new OrganisationLifecycle(
-							organisationService: $this->createMock(OrganisationService::class),
-							tenantLifecycle: $this->createMock(TenantLifecycleService::class)
-						),
-						usageService: $this->createMock(OrganisationUsageService::class)
-					),
-					grants: new OrganisationGrants(
-						promotion: $promotion
-					)
+					organisationService: $this->createMock(OrganisationService::class),
+					tenantLifecycle: $this->createMock(TenantLifecycleService::class),
+					usageService: $this->createMock(OrganisationUsageService::class),
+					promotion: $promotion,
 				),
 				auditing: new OrganisationAuditing(lifecycleAuditor: null),
 			)

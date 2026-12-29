@@ -565,15 +565,30 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []),
 			_multitenancy: $_multitenancy
 		);
-		if (empty($searchConditions) === false) {
-			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
-			foreach ($searchParams ?? [] as $param => $value) {
-				$qb->setParameter($param, $value);
-			}
-		}
+		self::applySearchConditions(qb: $qb, search: ['conditions' => ($searchConditions ?? []), 'params' => ($searchParams ?? [])]);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * OR the search conditions together onto a listing and bind their parameters; no conditions, no change.
+	 *
+	 * @param IQueryBuilder                                                   $qb     The listing query.
+	 * @param array{conditions: array<int, string>, params: array<string, mixed>} $search The SQL conditions, ORed together, and the named
+	 *                                                                             parameters they use.
+	 *
+	 * @return void
+	 */
+	private static function applySearchConditions(IQueryBuilder $qb, array $search): void {
+		if (empty($search['conditions']) === true) {
+			return;
+		}
+
+		$qb->andWhere('(' . implode(' OR ', $search['conditions']) . ')');
+		foreach ($search['params'] as $param => $value) {
+			$qb->setParameter($param, $value);
+		}
+	}//end applySearchConditions()
 
 	/**
 	 * The configurations of one listing, newest first.
