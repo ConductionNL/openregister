@@ -7063,6 +7063,8 @@ Controller/Support/IntegrationDispatch.php,,Controller,,,,,Integrations
 Controller/Support/NewConversationRequest.php,,Controller,,,,,Platform
 Controller/Support/RequestIntParam.php,,Controller,,,,,Core
 Controller/Support/SchemaConversionPreview.php,,Controller,,,,,Core
+Controller/Support/SchemaMigrationRuns.php,,Controller,,,,,Core
+Controller/Support/SchemaRunHistory.php,,Controller,,,,,Core
 Db/MagicMapper/ArchivedLens.php,,Db,,,,,Core
 Db/MagicMapper/OrganisationBoundaryRules.php,,Db,,,,,Core
 Files/Service/TextExtraction/EntityVocabulary.php,,Files,,,,,Files
