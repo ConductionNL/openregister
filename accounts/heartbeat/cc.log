@@ -1237,4 +1237,3 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T09:16:13Z cc-1 end ConductionNL/stackiq#3403 built, PR stackiq#3596 open; keepiq#2908 fixed and handed back; reviewed hermiq#2993, hermiq#2992
 - 2026-12-29T09:16:13Z cc-1 run-end 39m reason:other: every queued PR was claimed by a sibling and the free coverage slices were value holders, so no further item fit stories:ConductionNL/stackiq#3403,ConductionNL/pipelinq#5824(released)
 2026-12-29T09:14:08Z cc-3 end ConductionNL/learniq#3614 slice ConflictScan test PR #4080
-- 2026-12-29T09:14:08Z cc-3 run-end 33m reason:other: review claims all lost to siblings; hermiq#2911 approved, learniq slice PR #4080 stories:ConductionNL/learniq#3614
