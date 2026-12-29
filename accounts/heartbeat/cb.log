@@ -909,3 +909,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:23:30Z cb-6 end ConductionNL/launchpad#4810 slice PermissionService, PR #5128
 - 2026-12-29T10:23:30Z cb-6 run-end 40m reason:other: review post refused by auto mode (buildiq#2847 approval, unclaimed); built one phpmd slice instead stories:ConductionNL/launchpad#4810
 2026-12-29T10:32:46Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:40:57Z cb-7 end ConductionNL/portaliq#5796 signed-in render check done, result on the story; reviewed openregister#21490 and shillinq#4980
+- 2026-12-29T10:40:57Z cb-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/portaliq#5796
