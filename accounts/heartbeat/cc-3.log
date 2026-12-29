@@ -272,3 +272,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:16:57Z cc-3 end ConductionNL/learniq#3614 survey only, no slice buildable (data holders)
 - 2026-12-28T22:16:57Z cc-3 run-end 35m reason:other: review queue already covered by siblings, #21086 taken by Ruben, learniq coverage had no logic-bearing untested class stories:ConductionNL/learniq#3614
+2026-12-28T23:54:48Z cc-3 start
+pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
+2026-12-29T00:04:45Z cc-3 end ConductionNL/learniq#3614 two coverage slices (PRs 4017, 4019)
+- 2026-12-29T00:04:45Z cc-3 run-end 17m reason:other: ladder runs out of buildable work for sonnet; priority PRs already approved, review queue claimed by a sibling, own claimed stories wait on open PRs stories:ConductionNL/learniq#3614

@@ -707,3 +707,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T23:40:35Z cb-6 end ConductionNL/openregister#21128 approved (schema versioning via Kernel contract); coverage measurements posted on stackiq#3027, larpinq#1453, planninq#1741
 - 2026-12-28T23:40:35Z cb-6 run-end 25m reason:other: review queue and priority PRs all claimed by other workers, coverage slices need a live stack; no buildable item left within reach stories:ConductionNL/openregister#21128,ConductionNL/stackiq#3027
 2026-12-28T23:45:00Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:00:07Z cb-7 end ConductionNL/humaniq#1833 payroll audit report on the report engine, PR humaniq#2007; reviewed keepiq#2867 (approve), hermiq#2939 (changes: superseded); filinq#3361 promotion #3342 base merged in; coverage slices humaniq#2008, #2009, #2010 (Refs #1748)
+- 2026-12-29T00:00:07Z cb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/humaniq#1833,ConductionNL/filinq#3361,ConductionNL/hermiq#2940,ConductionNL/humaniq#1748,ConductionNL/keepiq#2867,ConductionNL/hermiq#2939
+2026-12-29T00:06:50Z cb-8 end ConductionNL/openregister#17011 four slices up (#21146 #21150 #21157 #21161); reviewed openregister#21137 #21158 #21154 and stackiq#3522
+- 2026-12-29T00:06:50Z cb-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
