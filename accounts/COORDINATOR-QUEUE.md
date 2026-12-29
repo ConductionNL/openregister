@@ -1,0 +1,1 @@
+- 2026-12-29T16:39:33Z or-phpmd-coupling (pool cc-7) WITHDRAWN openregister#16624 superseded by b1113e492/8db7244e0 (ViewPresentationRules), 8a52cc4e3 (CalendarEventScan/DeepLinks), 034a7087c (FileOrMetadata); PR closed, phpmd clean on main for all three classes
