@@ -1398,3 +1398,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T16:24:36Z cc-1 run-end 43m reason:other: review queue worked to the time limit, most claims lost to siblings, no story built stories:none
 2026-12-29T16:21:30Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:28:52Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:04:42Z cc-8 end reviews: keepiq#2832 FIXED (conflict), versioniq#1411 APPROVE, CHANGES on duplicate coverage slices thematiq#4046 versioniq#1408 versioniq#1410 openregister#20858 openregister#20863; accepted shillinq#4641 for cc-1
+- 2026-12-29T17:04:42Z cc-8 run-end 39m reason:other: review queue left only claimed or closed rows, learniq#3614 has no logic-bearing small class left, time used stories:ConductionNL/learniq#3614
