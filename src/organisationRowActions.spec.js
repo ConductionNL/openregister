@@ -6,17 +6,22 @@
  */
 import {
 	addUserToOrganisation,
+	canEditOrganisation,
+	createOrganisation,
+	editOrganisation,
 	goToOrganisation,
 	organisationWebsite,
 	setActiveOrganisation,
 } from './organisationRowActions.js'
 
-const mockOrganisation = { setActiveOrganisationById: jest.fn() }
+const mockOrganisation = { setActiveOrganisationById: jest.fn(), setOrganisationItem: jest.fn() }
+let mockUser = null
 const mockNavigation = { setTransferData: jest.fn(), setModal: jest.fn() }
 const mockReload = jest.fn()
 const mockShowError = jest.fn()
 
 jest.mock('./pinia.js', () => ({}))
+jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => mockUser }))
 jest.mock('./store/modules/organisation.js', () => ({ useOrganisationStore: () => mockOrganisation }))
 jest.mock('./store/modules/navigation.js', () => ({ useNavigationStore: () => mockNavigation }))
 jest.mock('./services/AppInitializationService.js', () => ({ reloadAppData: () => mockReload() }))
@@ -61,5 +66,30 @@ describe('organisation row actions', () => {
 		expect(open).toHaveBeenCalledTimes(1)
 		expect(open).toHaveBeenCalledWith('https://acme.nl', '_blank')
 		open.mockRestore()
+	})
+
+	it('offers Edit to an admin and to the owner only', () => {
+		mockUser = { uid: 'anna', isAdmin: false }
+		expect(canEditOrganisation({ owner: 'anna' })).toBe(true)
+		expect(canEditOrganisation({ owner: 'bob' })).toBe(false)
+		mockUser = { uid: 'root', isAdmin: true }
+		expect(canEditOrganisation({ owner: 'bob' })).toBe(true)
+		mockUser = null
+		expect(canEditOrganisation({ owner: undefined })).toBe(false)
+	})
+
+	it('opens the form for an organisation the user may edit, and not for another', () => {
+		mockUser = { uid: 'anna', isAdmin: false }
+		editOrganisation({ uuid: 'u3', owner: 'bob' })
+		expect(mockNavigation.setModal).not.toHaveBeenCalled()
+		editOrganisation({ uuid: 'u3', owner: 'anna' })
+		expect(mockOrganisation.setOrganisationItem).toHaveBeenCalledWith({ uuid: 'u3', owner: 'anna' })
+		expect(mockNavigation.setModal).toHaveBeenCalledWith('editOrganisation')
+	})
+
+	it('opens an empty form to create an organisation', () => {
+		createOrganisation()
+		expect(mockOrganisation.setOrganisationItem).toHaveBeenCalledWith(null)
+		expect(mockNavigation.setModal).toHaveBeenCalledWith('editOrganisation')
 	})
 })

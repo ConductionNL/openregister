@@ -1,3 +1,4 @@
+import { getCurrentUser } from '@nextcloud/auth'
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -74,8 +75,46 @@ export function goToOrganisation(organisation) {
 	}
 }
 
+/**
+ * Whether the current user may edit the organisation: an admin, or its owner.
+ * The server checks again; this only decides whether Edit is offered.
+ *
+ * @param {object} organisation The row
+ * @return {boolean} True when Edit is offered
+ */
+export function canEditOrganisation(organisation) {
+	const user = getCurrentUser()
+	return user?.isAdmin === true || (Boolean(user?.uid) && organisation?.owner === user.uid)
+}
+
+/**
+ * Open the organisation form for the row, when the user may edit it.
+ *
+ * @param {object} organisation The row
+ * @return {void}
+ */
+export function editOrganisation(organisation) {
+	if (!canEditOrganisation(organisation)) {
+		return
+	}
+	useOrganisationStore(pinia).setOrganisationItem(organisation)
+	useNavigationStore(pinia).setModal('editOrganisation')
+}
+
+/**
+ * Open an empty organisation form (the page's Create organisation action).
+ *
+ * @return {void}
+ */
+export function createOrganisation() {
+	useOrganisationStore(pinia).setOrganisationItem(null)
+	useNavigationStore(pinia).setModal('editOrganisation')
+}
+
 export default {
 	setActiveOrganisation,
+	editOrganisation,
+	createOrganisation,
 	addUserToOrganisation,
 	goToOrganisation,
 }
