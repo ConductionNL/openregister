@@ -5208,6 +5208,7 @@ Listener/PlatformShareRoutingListener.php,,Listener,,,,,Core
 Listener/ObjectFolderReshareGuard.php,,Listener,,,,,Core
 Repair/KeyAuditHashChain.php,,Repair,,,,,Compliance
 Service/AuditChainKey.php,,Service,,,,,Compliance
+Service/AuditSessionDigest.php,,Service,,,,,Compliance
 Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
 Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
