@@ -115,7 +115,7 @@ final class FlowVersionPreviewTest extends TestCase {
 
 		return new FlowVersionService(
 			new FlowVersionRows($versions, $this->createMock(FlowMapper::class), $this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class)),
-			new FlowVersionGraphs($pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class), new FlowSemanticVersion())
+			new FlowVersionGraphs($pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class))
 		);
 	}//end service()
 

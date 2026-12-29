@@ -33,9 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
-use OCA\OpenRegister\Service\Object\ValidateObject;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -196,11 +196,11 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('getSchema')->willReturn(7);
 		$result = $this->createMock(ValidationResult::class);
 		$result->method('isValid')->willReturn(false);
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->method('validateWithPlannedAccounts')->willReturn($result);
 		$validator->expects($this->once())->method('generateErrorMessage')->with($result)->willReturn('title is required');
 
-		$refusals = $this->store(services: [ValidateObject::class => $validator])
+		$refusals = $this->store(services: [ObjectValidatorInterface::class => $validator])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['title is required'], $refusals);
@@ -208,10 +208,10 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 
 	public function testAValidatorThatThrowsIsARefusal(): void {
 		$this->objects->method('getSchema')->willReturn(7);
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->method('validateWithPlannedAccounts')->willThrowException(new RuntimeException('schema is broken'));
 
-		$refusals = $this->store(services: [ValidateObject::class => $validator])
+		$refusals = $this->store(services: [ObjectValidatorInterface::class => $validator])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['the validator could not run: schema is broken'], $refusals);
@@ -383,13 +383,13 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testAHandOverThatThrowsOrFailsSeveralTimesNamesEveryReason(): void {
-		$ownership = $this->createMock(ObjectOwnershipService::class);
+		$ownership = $this->createMock(ObjectGrantsInterface::class);
 		$ownership->method('reassign')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('not an admin')),
 			['failed' => [['reason' => 'a'], ['reason' => 'b']]],
 			[]
 		);
-		$store = $this->store(services: [ObjectOwnershipService::class => $ownership]);
+		$store = $this->store(services: [ObjectGrantsInterface::class => $ownership]);
 
 		$this->assertSame('not an admin', $store->assignOwner(id: 'x', owner: 'u'));
 		$this->assertSame('a; b', $store->assignOwner(id: 'x', owner: 'u'));
@@ -481,9 +481,9 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 
 	public function testAValidObjectHasNoRefusalAndAFaultyDraftIsRefusedBeforeValidating(): void {
 		$this->objects->method('getSchema')->willReturn(7);
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())->method('validateWithPlannedAccounts')->with(['title' => 'T'])->willReturn(new ValidationResult(null));
-		$store = $this->store(services: [ValidateObject::class => $validator]);
+		$store = $this->store(services: [ObjectValidatorInterface::class => $validator]);
 		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
 
 		$this->assertSame([], $store->refusalsFor(table: $table, check: new ObjectCheck(object: ['title' => 'T'])));

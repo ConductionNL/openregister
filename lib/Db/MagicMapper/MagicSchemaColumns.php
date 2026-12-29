@@ -121,7 +121,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function forSchema(Schema $schema): array {
-		$columns = array_merge(MagicMetadataColumns::ALL, $this->linkedTypeColumns(schema: $schema));
+		$columns = array_merge(MagicMetadataColumns::all(), $this->linkedTypeColumns(schema: $schema));
 		$claims = new MagicColumnNameClaims(columns: $columns, logger: $this->logger);
 
 		foreach ($schema->getProperties() as $key => $propertyConfig) {
@@ -405,16 +405,44 @@ final class MagicSchemaColumns {
 	 * @return array Shape without name.
 	 */
 	private function plainStringShape(mixed $maxLength): array {
-		if (is_string($maxLength) === true && preg_match('/^[0-9]{1,3}$/', $maxLength) === 1) {
-			$maxLength = (int)$maxLength;
-		}
-
-		if (is_int($maxLength) === false || $maxLength < 1 || $maxLength > 255) {
+		$length = self::varcharLength(maxLength: $maxLength);
+		if ($length === null) {
 			return ['type' => 'text', 'nullable' => true];
 		}
 
-		return ['type' => 'string', 'length' => $maxLength, 'nullable' => true, 'index' => $maxLength <= 100];
+		return ['type' => 'string', 'length' => $length, 'nullable' => true, 'index' => $length <= 100];
 	}//end plainStringShape()
+
+	/**
+	 * The varchar length a maxLength asks for: an int (or up to three digits) from 1 to 255, else null.
+	 *
+	 * @param mixed $maxLength The property's maxLength.
+	 *
+	 * @return int|null The length, or null when the column should be text.
+	 */
+	private static function varcharLength(mixed $maxLength): int|null {
+		$length = self::digitsAsInt(value: $maxLength);
+		if (is_int($length) === true && $length >= 1 && $length <= 255) {
+			return $length;
+		}
+
+		return null;
+	}//end varcharLength()
+
+	/**
+	 * A string of up to three digits as an int; any other value unchanged.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed The int, or the value as given.
+	 */
+	private static function digitsAsInt(mixed $value): mixed {
+		if (is_string($value) === true && preg_match('/^[0-9]{1,3}$/', $value) === 1) {
+			return (int)$value;
+		}
+
+		return $value;
+	}//end digitsAsInt()
 
 	/**
 	 * The column of an integer property.

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowVersion;
+use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\SubjectRunsMigration;
@@ -167,7 +168,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		return new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: ($timerService ?? $this->createMock(FlowTimerService::class))),
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: ($timerService ?? $this->createMock(FlowTimerService::class))), logger: new NullLogger()),
 			new NullLogger()
 		);
 	}
@@ -287,10 +288,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
-			new NullLogger(),
-			$tasks,
-			$streams
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)), logger: new NullLogger(), tasks: $tasks, streams: $streams),
+			new NullLogger()
 		);
 		$service->migrate(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess']));
 
@@ -318,10 +317,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
-			new NullLogger(),
-			$tasks,
-			$streams
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)), logger: new NullLogger(), tasks: $tasks, streams: $streams),
+			new NullLogger()
 		);
 		$service->preview(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: '', actor: 'anna', mapping: ['review' => 'assess']));
 	}
@@ -680,10 +677,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
-			$logger,
-			$tasks,
-			$streams
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)), logger: $logger, tasks: $tasks, streams: $streams),
+			$logger
 		);
 		$service->migrate(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess', 'intake' => 'intake']));
 

@@ -774,9 +774,7 @@ class CasePlanServiceTest extends TestCase {
 	 */
 	public function testEnsureItemsBringsAPlanOverAsTheApp(): void {
 		$result = $this->service()->ensureItems(
-			objectUuid: CaseFixtures::OBJECT,
-			registerId: 1,
-			schemaId: 1,
+			anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1),
 			definition: CasePlanEnsurerTest::migrated(),
 			history: [],
 			app: 'dossiq'
@@ -788,7 +786,7 @@ class CasePlanServiceTest extends TestCase {
 		$this->assertSame('system:dossiq', $this->audits->findForItem(1)[0]->getActor());
 
 		$this->expectException(CaseValidationException::class);
-		$this->service()->ensureItems(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1, definition: CasePlanEnsurerTest::migrated(), history: [], app: 'Not An App');
+		$this->service()->ensureItems(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanEnsurerTest::migrated(), history: [], app: 'Not An App');
 	}//end testEnsureItemsBringsAPlanOverAsTheApp()
 	/**
 	 * An enforcing expiry terminates the item through the one transition

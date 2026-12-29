@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentMoveTarget;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
 use OCP\Files\Node;
@@ -73,7 +74,10 @@ final class DocumentStoreMoveResumeTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function copy(DocumentMoveOutcome $outcome): array {
-		return $this->move()->copyRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
+		return $this->move()->copyRegister(
+			move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome),
+			target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options())
+		);
 	}//end copy()
 
 	/**
@@ -242,9 +246,8 @@ final class DocumentStoreMoveResumeTest extends TestCase {
 		$outcome = new DocumentMoveOutcome(5, 'Woo');
 
 		$changed = $this->move()->rewriteReferences(
-			$this->registers[0],
-			['moved' => [101 => 9002], 'kinds' => [101 => DocumentMove::KIND_FILE], 'pairs' => [], 'withoutVersions' => []],
-			$outcome
+			new DocumentRegisterMove($this->registers[0], $outcome),
+			['moved' => [101 => 9002], 'kinds' => [101 => DocumentMove::KIND_FILE], 'pairs' => [], 'withoutVersions' => []]
 		);
 
 		$this->assertSame(4, $changed);

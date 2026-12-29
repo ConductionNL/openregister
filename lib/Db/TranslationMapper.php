@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use DateTime;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
@@ -191,13 +192,7 @@ class TranslationMapper extends QBMapper implements
 	public function rowStatusesFor(array $objectUuids, string $language): array {
 		$statuses = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('object_uuid', 'property', 'status')
-				->from('openregister_translations')
-				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-				->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language)));
-
-			$result = $qb->executeQuery();
+			$result = $this->rowStatusQuery(chunk: $chunk, language: $language)->executeQuery();
 			while (($row = $result->fetch()) !== false) {
 				$statuses[(string) $row['object_uuid']][(string) $row['property']] ??= (string) ($row['status'] ?? Translation::STATUS_DRAFT);
 			}
@@ -207,6 +202,24 @@ class TranslationMapper extends QBMapper implements
 
 		return $statuses;
 	}//end rowStatusesFor()
+
+	/**
+	 * The select of the status of every translation row of some objects in one language.
+	 *
+	 * @param array<int, string> $chunk    The object uuids, at most 500.
+	 * @param string             $language The language.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function rowStatusQuery(array $chunk, string $language): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('object_uuid', 'property', 'status')
+			->from('openregister_translations')
+			->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language)));
+
+		return $qb;
+	}//end rowStatusQuery()
 
 	/**
 	 * The one translation the query selects, or null when there is none.
@@ -298,21 +311,32 @@ class TranslationMapper extends QBMapper implements
 	public function getCompletenessByObjects(array $objectUuids): array {
 		$out = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('object_uuid', 'language')
-				->selectAlias($qb->createFunction('COUNT(*)'), 'count')
-				->from('openregister_translations')
-				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			$this->whereValuePresent(qb: $qb);
-			$qb->groupBy('object_uuid', 'language');
-
-			foreach ($this->fetchRows(qb: $qb) as $row) {
+			foreach ($this->fetchRows(qb: $this->completenessQuery(chunk: $chunk)) as $row) {
 				$out[(string)$row['object_uuid']][(string)$row['language']] = (int)$row['count'];
 			}
 		}
 
 		return $out;
 	}//end getCompletenessByObjects()
+
+	/**
+	 * The count of value-holding translations per object and language, for some objects.
+	 *
+	 * @param array<int, string> $chunk The object uuids, at most 1000.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function completenessQuery(array $chunk): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('object_uuid', 'language')
+			->selectAlias($qb->createFunction('COUNT(*)'), 'count')
+			->from('openregister_translations')
+			->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+		$this->whereValuePresent(qb: $qb);
+		$qb->groupBy('object_uuid', 'language');
+
+		return $qb;
+	}//end completenessQuery()
 
 	/**
 	 * Search translations by content + optional filters.
@@ -418,28 +442,41 @@ class TranslationMapper extends QBMapper implements
 	 * @param LanguageCoverageCheck $check The language, the required properties and the candidate uuids.
 	 *
 	 * @return string[] List of object_uuids missing at least one translation
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	#[\Override]
 	public function findObjectsMissingLanguage(LanguageCoverageCheck $check): array {
-		$language = $check->language;
-		$properties = $check->properties;
+		$properties     = $check->properties;
 		$candidateUuids = $check->candidateUuids;
 		if (count($properties) === 0 || count($candidateUuids) === 0) {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('object_uuid', 'property')->from('openregister_translations')
-			->where($qb->expr()->eq('language', $qb->createNamedParameter($language)))
-			->andWhere($qb->expr()->in('object_uuid', $qb->createNamedParameter($candidateUuids, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($qb->expr()->in('property', $qb->createNamedParameter($properties, IQueryBuilder::PARAM_STR_ARRAY)));
-		$this->whereValuePresent(qb: $qb);
-		$present = $this->presentSlots(qb: $qb);
+		$present = $this->presentSlots(qb: $this->presentSlotsQuery(check: $check));
 
 		return array_values(
 			array_filter($candidateUuids, fn (string $uuid): bool => $this->lacksAnyProperty(present: ($present[$uuid] ?? []), properties: $properties))
 		);
 	}//end findObjectsMissingLanguage()
+
+	/**
+	 * The select of the candidates' (object, property) slots that hold a value in the check's language.
+	 *
+	 * @param LanguageCoverageCheck $check The language, the properties and the candidate uuids.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function presentSlotsQuery(LanguageCoverageCheck $check): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('object_uuid', 'property')->from('openregister_translations')
+			->where($qb->expr()->eq('language', $qb->createNamedParameter($check->language)))
+			->andWhere($qb->expr()->in('object_uuid', $qb->createNamedParameter($check->candidateUuids, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->in('property', $qb->createNamedParameter($check->properties, IQueryBuilder::PARAM_STR_ARRAY)));
+		$this->whereValuePresent(qb: $qb);
+
+		return $qb;
+	}//end presentSlotsQuery()
 
 	/**
 	 * Index the (object, property) slots a query returns.

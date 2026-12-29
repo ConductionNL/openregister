@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
 use OCA\OpenRegister\Repair\FillCalendarTimeZones;
+use OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources;
 use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
 use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
 use OCA\OpenRegister\Service\File\ArchiveListing;
@@ -60,14 +61,14 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\WorkingCalendarStore::class)]
 class RepairReportsAndListingTest extends TestCase {
 
 	private function zones(string $configured, ?IOutput $output=null, ?LoggerInterface $logger=null): string {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('default_timezone', '')->willReturn($configured);
 		$step = new FillCalendarTimeZones(
-			$this->createMock(ObjectOperationsInterface::class),
-			$config,
+			new CalendarTimeZoneSources($this->createMock(ObjectOperationsInterface::class), $config),
 			$logger ?? $this->createMock(LoggerInterface::class)
 		);
 

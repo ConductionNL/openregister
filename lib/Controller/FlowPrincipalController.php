@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ class FlowPrincipalController extends Controller {
 	 * @param PrincipalResolverRegistryInterface $principals Says which kinds of principal
 	 *                                              this instance understands.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -78,7 +78,7 @@ class FlowPrincipalController extends Controller {
 	 * set of principal types this instance's installed apps provide, which is
 	 * the same for every caller.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[NoAdminRequired]
 	public function types(): JSONResponse {

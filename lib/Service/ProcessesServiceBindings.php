@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
@@ -261,6 +263,8 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaRollInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaUnitsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarInterface;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuard;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuardInterface;
 use OCA\OpenRegister\Service\Form\FormDefinitionResolver;
@@ -340,6 +344,8 @@ use OCA\OpenRegister\Service\Rules\DependentValueTable;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface;
 use OCA\OpenRegister\Service\Rules\RuleEnablementService;
 use OCA\OpenRegister\Service\Rules\RuleEnablementServiceInterface;
 use OCA\OpenRegister\Service\Rules\RuleInventoryService;
@@ -350,6 +356,8 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorder;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleTrialService;
 use OCA\OpenRegister\Service\Rules\RuleTrialServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use OCA\OpenRegister\Service\Task\TaskFormCompletionInterface;
 use OCA\OpenRegister\Service\Task\TaskFormResolver;
@@ -394,6 +402,7 @@ final class ProcessesServiceBindings {
 		AggregateReferenceResolverInterface::class       => AggregateReferenceResolver::class,
 		AppointmentAttendeeServiceInterface::class       => AppointmentAttendeeService::class,
 		FlowRunSubjectsInterface::class                  => FlowRunSubjects::class,
+		RegisterFlowWriteThroughInterface::class         => RegisterFlowWriteThroughListener::class,
 		FlowDryRunServiceInterface::class                => FlowDryRunService::class,
 		FlowPublishedGraphInterface::class               => FlowPublishedGraph::class,
 		WorkingCalendarInterface::class                  => WorkingCalendar::class,
@@ -480,6 +489,7 @@ final class ProcessesServiceBindings {
 		IdempotentAnswerStoreInterface::class            => IdempotentAnswerStore::class,
 		FormSubmitServiceInterface::class                => FormSubmitService::class,
 		FormUploadStoreInterface::class                  => FormUploadStore::class,
+		NamedConditionLibraryInterface::class           => NamedConditionLibrary::class,
 		OrganisationHaltServiceInterface::class          => OrganisationHaltService::class,
 		TaskInboxServiceInterface::class                 => TaskInboxService::class,
 		LifecycleActionExecutorInterface::class          => LifecycleActionExecutor::class,
@@ -524,6 +534,7 @@ final class ProcessesServiceBindings {
 		StateConditionEvaluatorInterface::class          => StateConditionEvaluator::class,
 		StateFieldRuleResolverInterface::class           => StateFieldRuleResolver::class,
 		SubstantiveChangeEvaluatorInterface::class       => SubstantiveChangeEvaluator::class,
+		TaskAuthorizationServiceInterface::class         => TaskAuthorizationService::class,
 		TaskFormCompletionInterface::class               => TaskFormCompletion::class,
 		TaskFormResolverInterface::class                 => TaskFormResolver::class,
 		TaskManagerInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
@@ -546,16 +557,20 @@ final class ProcessesServiceBindings {
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
+		\OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface::class => \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class,
 		FlowTaskBridgeInterface::class                   => FlowTaskBridge::class,
+		\OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class => FlowTaskBridge::class,
 		GroupPrincipalResolverInterface::class           => GroupPrincipalResolver::class,
 		KillSwitchCheckInterface::class                  => KillSwitchCheck::class,
 		ObjectQuotaServiceInterface::class               => ObjectQuotaService::class,
 		OrganisationHaltCheckInterface::class            => OrganisationHaltCheck::class,
 		UserPrincipalResolverInterface::class            => UserPrincipalResolver::class,
+		WorkingCalendarServiceInterface::class           => WorkingCalendarService::class,
 		WorkingCalendarWriteGuardInterface::class        => WorkingCalendarWriteGuard::class,
 		ActionInputsNodeInterface::class                 => ActionInputsNode::class,
 		FlowAccessInterface::class                       => FlowAccess::class,
 		FlowNodeRightsGuardInterface::class              => FlowNodeRightsGuard::class,
+		\OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface::class => FlowNodeRightsGuard::class,
 		FlowDefinitionPinInterface::class                => FlowDefinitionPin::class,
 		FlowRunAdvancerInterface::class                  => FlowRunAdvancer::class,
 		FlowSemanticVersionInterface::class              => FlowSemanticVersion::class,

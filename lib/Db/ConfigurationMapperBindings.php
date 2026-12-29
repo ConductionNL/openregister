@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 
 /**
@@ -59,6 +58,5 @@ final class ConfigurationMapperBindings {
 		JobRunWriterInterface::class                      => JobRunMapper::class,
 		MigrationPackMapperInterface::class               => MigrationPackMapper::class,
 		RecordTemplateMapperInterface::class              => RecordTemplateMapper::class,
-		TranslationRowStatusInterface::class              => TranslationMapper::class,
 	];
 }//end class

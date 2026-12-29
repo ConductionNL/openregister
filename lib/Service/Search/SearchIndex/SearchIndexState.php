@@ -75,6 +75,13 @@ class SearchIndexState {
 	public const KEY_CURSOR = 'search_index_cursor';
 
 	/**
+	 * The keys stored lazy: Nextcloud loads them only when they are read, not with every request.
+	 *
+	 * @var list<string>
+	 */
+	private const LAZY_KEYS = [self::KEY_SYNCED, self::KEY_CURSOR];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig The app config.
@@ -110,7 +117,7 @@ class SearchIndexState {
 	 * @return void
 	 */
 	public function setCoveredSchemas(array $schemaIds): void {
-		$this->setJson(key: self::KEY_COVERED, value: array_values(array_unique(array_map('intval', $schemaIds))), lazy: false);
+		$this->setJson(key: self::KEY_COVERED, value: array_values(array_unique(array_map('intval', $schemaIds))));
 	}//end setCoveredSchemas()
 
 	/**
@@ -136,7 +143,7 @@ class SearchIndexState {
 		}
 
 		$cut[] = $schemaId;
-		$this->setJson(key: self::KEY_CUT, value: $cut, lazy: false);
+		$this->setJson(key: self::KEY_CUT, value: $cut);
 	}//end markCut()
 
 	/**
@@ -156,7 +163,7 @@ class SearchIndexState {
 	 * @return void
 	 */
 	public function setSyncedTables(array $synced): void {
-		$this->setJson(key: self::KEY_SYNCED, value: $synced, lazy: true);
+		$this->setJson(key: self::KEY_SYNCED, value: $synced);
 	}//end setSyncedTables()
 
 	/**
@@ -181,7 +188,7 @@ class SearchIndexState {
 	 * @return void
 	 */
 	public function setCursor(?array $cursor): void {
-		$this->setJson(key: self::KEY_CURSOR, value: ($cursor ?? []), lazy: true);
+		$this->setJson(key: self::KEY_CURSOR, value: ($cursor ?? []));
 	}//end setCursor()
 
 	/**
@@ -205,13 +212,15 @@ class SearchIndexState {
 	/**
 	 * Write a JSON value.
 	 *
+	 * A key in LAZY_KEYS is stored lazy, every other one eagerly.
+	 *
 	 * @param string                  $key   The key.
 	 * @param array<array-key, mixed> $value The value.
-	 * @param bool                    $lazy  Whether to store the key lazy.
 	 *
 	 * @return void
 	 */
-	private function setJson(string $key, array $value, bool $lazy): void {
+	private function setJson(string $key, array $value): void {
+		$lazy = in_array($key, self::LAZY_KEYS, true);
 		$this->appConfig->setValueString(self::APP, $key, (string) json_encode($value), lazy: $lazy);
 	}//end setJson()
 }//end class

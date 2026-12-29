@@ -121,10 +121,10 @@ class ODataService {
 	/**
 	 * One page of an entity set.
 	 *
-	 * @param string               $registerRef The register's slug or id.
-	 * @param string               $schemaRef   The schema's slug or id.
-	 * @param array<string, mixed> $params      The request parameters (`$filter`, `$top`, ...).
-	 * @param string               $serviceRoot The service root URL, ending in `/`.
+	 * @param array{root: string, register: string, schema: string} $address The entity set's address: the service
+	 *                                                                       root URL (ending in `/`) and the register's
+	 *                                                                       and schema's slug or id.
+	 * @param array<string, mixed>                                  $params  The request parameters (`$filter`, `$top`, ...).
 	 *
 	 * @return array<string, mixed> The OData collection: `@odata.context`, `@odata.count`, `value`, and
 	 *                              `@odata.nextLink` when the server cut the page.
@@ -133,8 +133,9 @@ class ODataService {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public function entitySet(string $registerRef, string $schemaRef, array $params, string $serviceRoot): array {
-		[$register, $schema] = $this->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
+	public function entitySet(array $address, array $params): array {
+		$serviceRoot         = $address['root'];
+		[$register, $schema] = $this->readablePair(registerRef: $address['register'], schemaRef: $address['schema']);
 
 		$properties = array_values(array_map('strval', array_keys(($schema->getProperties() ?? []))));
 		$translator = new ODataQueryTranslator(properties: $properties);
@@ -151,7 +152,7 @@ class ODataService {
 		$total   = (int)($result['total'] ?? count($rows));
 		$page    = ['@odata.context' => $context, '@odata.count' => $total, 'value' => $rows];
 
-		$next = self::nextLink(options: $options, total: $total, params: $params);
+		$next = self::nextLink(options: ['total' => $total] + $options, params: $params);
 		if ($next !== null) {
 			$page['@odata.nextLink'] = $serviceRoot.self::ref(register: $register).'/'.self::schemaRef(schema: $schema).'?'.$next;
 		}
@@ -180,17 +181,16 @@ class ODataService {
 	 * Without `$top` the server pages through everything; with a `$top` above
 	 * the largest page, it pages through that many.
 	 *
-	 * @param array{top: int|null, skip: int, limit: int} $options The translated options.
-	 * @param int                                         $total   The matching row count.
-	 * @param array<string, mixed>                        $params  The request parameters.
+	 * @param array{top: int|null, skip: int, limit: int, total: int} $options The translated options and the matching row count.
+	 * @param array<string, mixed>                                    $params  The request parameters.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public static function nextLink(array $options, int $total, array $params): ?string {
+	public static function nextLink(array $options, array $params): ?string {
 		$nextSkip = ($options['skip'] + $options['limit']);
-		if ($nextSkip >= $total) {
+		if ($nextSkip >= $options['total']) {
 			return null;
 		}
 

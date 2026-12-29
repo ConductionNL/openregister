@@ -1,0 +1,69 @@
+##
+# shacl-conformance.yml: the W3C data-shapes Core manifests through the SHACL engine.
+#
+# openspec/changes/shacl-validation task 2.6. The suite is not shipped in this
+# repository: this job checks out w3c/data-shapes at the commit pinned in
+# tests/Unit/Service/Shacl/W3cConformanceTest.php (PINNED_COMMIT) and runs that
+# test with SHACL_TEST_SUITE pointing at it. Without the variable the test
+# skips, so the regular unit job does not fail for want of the suite.
+##
+
+name: SHACL conformance
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths: ['lib/Service/Shacl/**', 'tests/Unit/Service/Shacl/**', '.github/workflows/shacl-conformance.yml']
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths: ['lib/Service/Shacl/**', 'tests/Unit/Service/Shacl/**', '.github/workflows/shacl-conformance.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: shacl-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  w3c:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: "W3C SHACL Core manifests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Pinned suite commit
+        id: pin
+        run: |
+          commit=$(grep -oE "PINNED_COMMIT = '[0-9a-f]{40}'" tests/Unit/Service/Shacl/W3cConformanceTest.php | grep -oE '[0-9a-f]{40}')
+          test -n "$commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout w3c/data-shapes at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: w3c/data-shapes
+          ref: ${{ steps.pin.outputs.commit }}
+          path: data-shapes
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-progress --prefer-dist --no-scripts
+
+      - name: Run the conformance test
+        env:
+          SHACL_TEST_SUITE: ${{ github.workspace }}/data-shapes/data-shapes-test-suite/tests/core
+        run: |
+          vendor/bin/phpunit --no-configuration --no-coverage --fail-on-skipped \
+            --bootstrap vendor/autoload.php tests/Unit/Service/Shacl/W3cConformanceTest.php

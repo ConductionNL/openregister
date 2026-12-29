@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
+use OCA\OpenRegister\Service\Survivorship\SourceSchemaIds;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -39,6 +40,7 @@ use ReflectionProperty;
  * Two registers carry a source schema with one slug; the source register decides the schema id the reverse-FK query uses.
  *
  * @covers \OCA\OpenRegister\Service\Survivorship\SourceRecordResolver
+ * @uses   \OCA\OpenRegister\Service\Survivorship\SourceSchemaIds
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -61,13 +63,13 @@ final class SourceRecordResolverSchemaSlugScopeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		// The memo is static and lives across requests; start every case from empty.
-		(new ReflectionProperty(SourceRecordResolver::class, 'schemaIdCache'))->setValue(null, []);
+		(new ReflectionProperty(SourceSchemaIds::class, 'schemaIdCache'))->setValue(null, []);
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 	}
 
 	protected function tearDown(): void {
-		(new ReflectionProperty(SourceRecordResolver::class, 'schemaIdCache'))->setValue(null, []);
+		(new ReflectionProperty(SourceSchemaIds::class, 'schemaIdCache'))->setValue(null, []);
 		parent::tearDown();
 	}
 

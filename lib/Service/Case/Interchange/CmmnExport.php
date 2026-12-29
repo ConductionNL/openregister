@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Case\Interchange;
 
 use DOMDocument;
+use DOMElement;
 
 /**
  * A case plan (stages, human and process tasks, milestones) as CMMN 1.1 XML.
@@ -75,6 +76,44 @@ final class CmmnExport {
 			$name = $anchor;
 		}
 
+		$model  = $this->planModel(anchor: $anchor, name: $name);
+		$writer = new CmmnPlanWriter(items: (array)($plan['items'] ?? []));
+		$writer->writeStage(stage: $model, children: $writer->childrenOf(parent: null));
+
+		return (string)$model->ownerDocument?->saveXML();
+	}//end export()
+
+	/**
+	 * The empty case plan model of a new document: definitions, its case and the case's plan model.
+	 *
+	 * @param string $anchor The anchoring object's uuid, or 'plan'.
+	 * @param string $name   The case's name.
+	 *
+	 * @return DOMElement The casePlanModel, in its document.
+	 */
+	private function planModel(string $anchor, string $name): DOMElement {
+		$root = $this->definitions(anchor: $anchor, name: $name);
+
+		$case = CmmnPlanWriter::element(name: 'case', parent: $root);
+		$case->setAttribute('id', CmmnPlanWriter::identifier(value: 'case-' . $anchor));
+		$case->setAttribute('name', $name);
+
+		$model = CmmnPlanWriter::element(name: 'casePlanModel', parent: $case);
+		$model->setAttribute('id', CmmnPlanWriter::identifier(value: 'plan-' . $anchor));
+		$model->setAttribute('name', $name);
+
+		return $model;
+	}//end planModel()
+
+	/**
+	 * The definitions element of a new CMMN document.
+	 *
+	 * @param string $anchor The anchoring object's uuid, or 'plan'.
+	 * @param string $name   The case's name.
+	 *
+	 * @return DOMElement The root element, appended to its document.
+	 */
+	private function definitions(string $anchor, string $name): DOMElement {
 		$doc = new DOMDocument(version: '1.0', encoding: 'UTF-8');
 		$doc->formatOutput = true;
 
@@ -85,17 +124,6 @@ final class CmmnExport {
 		$root->setAttribute('targetNamespace', self::NS_EXTENSION . '/' . rawurlencode($anchor));
 		$doc->appendChild($root);
 
-		$case = CmmnPlanWriter::element(name: 'case', parent: $root);
-		$case->setAttribute('id', CmmnPlanWriter::identifier(value: 'case-' . $anchor));
-		$case->setAttribute('name', $name);
-
-		$model = CmmnPlanWriter::element(name: 'casePlanModel', parent: $case);
-		$model->setAttribute('id', CmmnPlanWriter::identifier(value: 'plan-' . $anchor));
-		$model->setAttribute('name', $name);
-
-		$writer = new CmmnPlanWriter(items: (array)($plan['items'] ?? []));
-		$writer->writeStage(stage: $model, children: $writer->childrenOf(parent: null));
-
-		return (string)$doc->saveXML();
-	}//end export()
+		return $root;
+	}//end definitions()
 }//end class
