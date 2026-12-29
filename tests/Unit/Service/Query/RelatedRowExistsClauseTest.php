@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowClauseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
 class RelatedRowExistsClauseTest extends TestCase {
 
 	/**
