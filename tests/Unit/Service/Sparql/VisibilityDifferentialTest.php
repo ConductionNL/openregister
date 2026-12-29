@@ -250,4 +250,45 @@ final class VisibilityDifferentialTest extends TestCase {
 
 		$this->assertSame(['p1'], self::sorted(values: array_column($rows, '_uuid')));
 	}//end testAFilterComparisonRunsOnItsColumn()
+	/**
+	 * A union over schemas that map one predicate to different columns returns each side's own
+	 * values under the first side's column name, and a FILTER on the variable reads each side's
+	 * own column.
+	 *
+	 * @return void
+	 */
+	public function testAUnionOverDifferentColumnsReturnsEverySidesValues(): void {
+		$pdo     = new PDO('sqlite::memory:');
+		$schemas = [];
+		foreach (['a_x' => ['naam', ['1', 'n1', 'jan']], 'b_y' => ['volledige_naam', ['2', 'n2', 'jan']]] as $table => [$column, $row]) {
+			$pdo->exec('CREATE TABLE '.$table.' (_uuid TEXT, '.$column.' TEXT, readers TEXT)');
+			$pdo->prepare('INSERT INTO '.$table.' VALUES (?, ?, ?)')->execute($row);
+			[$register, $schema] = explode('_', $table);
+			$schemas[]           = new PlannerSchema(
+				table: new SchemaRef(register: $register, schema: $schema),
+				predicates: new PredicateMap(typeIri: 'http://ex/'.$schema, columns: ['http://ex/naam' => $column])
+			);
+		}
+
+		$all  = $this->planAndRun(pdo: $pdo, query: 'SELECT ?s ?n WHERE { ?s ex:naam ?n }', principal: 'jan', schemas: $schemas);
+		$some = $this->planAndRun(pdo: $pdo, query: 'SELECT ?s ?n WHERE { ?s ex:naam ?n FILTER(?n != "n1") }', principal: 'jan', schemas: $schemas);
+
+		$this->assertSame(['n1', 'n2'], self::sorted(values: array_column($all, 'naam')));
+		$this->assertSame(['n2'], self::sorted(values: array_column($some, 'naam')));
+	}//end testAUnionOverDifferentColumnsReturnsEverySidesValues()
+
+	/**
+	 * Selecting only a variable the pattern does not bind runs, one row per visible match, and
+	 * DISTINCT leaves one.
+	 *
+	 * @return void
+	 */
+	public function testSelectingOnlyUnboundVariablesRunsOneRowPerMatch(): void {
+		$pdo      = self::database();
+		$rows     = $this->sparql(pdo: $pdo, query: 'SELECT ?z WHERE { ?s a ex:Pand }', principal: 'els');
+		$distinct = $this->sparql(pdo: $pdo, query: 'SELECT DISTINCT ?z WHERE { ?s a ex:Pand }', principal: 'els');
+
+		$this->assertCount(count(self::listed(pdo: $pdo, table: 'bag_pand', principal: 'els')), $rows);
+		$this->assertCount(1, $distinct);
+	}//end testSelectingOnlyUnboundVariablesRunsOneRowPerMatch()
 }//end class

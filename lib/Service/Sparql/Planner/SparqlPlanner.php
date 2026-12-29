@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sparql\Planner;
 
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
@@ -105,7 +104,7 @@ final class SparqlPlanner {
 	private function node(array $algebra, array $schemas): PlannedQuery {
 		return match ($algebra['op'] ?? '') {
 			'project' => $this->projected(algebra: $algebra, schemas: $schemas),
-			'distinct' => self::distinct(planned: $this->node(algebra: $algebra['pattern'], schemas: $schemas)),
+			'distinct' => $this->node(algebra: $algebra['pattern'], schemas: $schemas)->distinct(),
 			'reduced' => $this->node(algebra: $algebra['pattern'], schemas: $schemas),
 			'filter', 'bgp' => $this->pattern(algebra: $algebra, schemas: $schemas),
 			default => throw new SparqlPlanningException(
@@ -210,21 +209,6 @@ final class SparqlPlanner {
 
 		return $kept;
 	}//end kept()
-
-	/**
-	 * A planned query under DISTINCT.
-	 *
-	 * @param PlannedQuery $planned The query.
-	 *
-	 * @return PlannedQuery
-	 */
-	private static function distinct(PlannedQuery $planned): PlannedQuery {
-		if ($planned->plan === null) {
-			return $planned;
-		}
-
-		return new PlannedQuery(plan: new MagicQueryPlan(root: new Distinct(input: $planned->plan->root)), variables: $planned->variables);
-	}//end distinct()
 
 	/**
 	 * The named variables, without their `?`; blank nodes are not visible in results.
