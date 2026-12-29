@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Retention {
+	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 	interface JurisdictionPatternSet extends \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSet {
 	}

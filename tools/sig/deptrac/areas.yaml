@@ -331,8 +331,6 @@ deptrac:
             - type: directory
               value: 'lib/Service/Resolver/Exception/[^/]*$'
             - type: directory
-              value: 'lib/Service/Retention/ExpiredObjectStoreInterface[.]php$'
-            - type: directory
               value: 'lib/Service/Retention/ExpiryDeclaration[.]php$'
             - type: directory
               value: 'lib/Service/Schema/IncomingDefinition[.]php$'
