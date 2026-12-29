@@ -52,7 +52,7 @@
 							],
 							"rowActionsLabel": "Actions for this grant",
 							"rowActions": [
-								{ "label": "Revoke", "endpoint": "/apps/openregister/api/delegations/{uuid}/revoke", "visibleWhen": { "field": "status", "value": "granted" } }
+								{ "label": "Revoke", "ariaLabel": "Revoke this grant", "endpoint": "/apps/openregister/api/delegations/{uuid}/revoke", "visibleWhen": { "field": "status", "value": "granted" } }
 							],
 							"emptyText": "Nobody may act on your behalf",
 							"errorText": "The grants over you could not be read"

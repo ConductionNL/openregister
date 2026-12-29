@@ -4956,19 +4956,7 @@
         "Since": "Sinds",
         "Transfer": "Overbrenging",
         "Transfer to e-Depot": "Overbrengen naar e-Depot",
-        "e-Depot": "e-Depot",
-        "Acts as me": "Handelt als ik",
-        "Answer requests to act on your behalf and withdraw the grants you gave": "Beantwoord verzoeken om namens jou te handelen en trek de machtigingen in die je gaf",
-        "Awaiting my answer": "Wacht op mijn antwoord",
-        "Delegations": "Machtigingen",
-        "Held by me": "Door mij gehouden",
-        "I act as": "Ik handel als",
-        "No request waits for your answer": "Geen verzoek wacht op jouw antwoord",
-        "Nobody may act on your behalf": "Niemand mag namens jou handelen",
-        "Over me": "Over mij",
-        "Requested": "Aangevraagd",
-        "Revoke this grant": "Deze machtiging intrekken",
-        "You do not act on behalf of anyone": "Je handelt niet namens iemand"
+        "e-Depot": "e-Depot"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

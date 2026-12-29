@@ -339,6 +339,7 @@
 		"Filter audit trails": "TITLE-CASE + BUTTON FORM: 'Filter Audittrails' carried the old Title Case; now the infinitive the bundle uses for actions ('Audittrails wissen'). or-x12 7 Dec 2026.",
 		"Filter search trails": "TITLE-CASE + BUTTON FORM: 'Filter Audittrails' carried the old Title Case; now the infinitive the bundle uses for actions ('Audittrails wissen'). or-x12 7 Dec 2026.",
 		"Active organisation:": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
-		"GDPR / AVG processing register": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
+		"GDPR / AVG processing register": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Over me": "MEANING: \"Over mij\" reads as \"about me\"; the list holds the grants that let someone act as the reader. Now \"Namens mij\" (on my behalf). or-17195 29 Dec 2026."
 	}
 }
