@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCP\Migration\IOutput;
@@ -40,17 +41,31 @@ use Psr\Log\LoggerInterface;
  */
 class ReportUnpublishedSchedules implements IRepairStep {
 	/**
+	 * The schedules the on-disk manifests declare.
+	 *
+	 * @var OnDiskSchedulesInterface
+	 */
+	private readonly OnDiskSchedulesInterface $manifests;
+
+	/**
+	 * The compiled flows.
+	 *
+	 * @var ScheduleFlowStoreInterface
+	 */
+	private readonly ScheduleFlowStoreInterface $flows;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OnDiskSchedulesInterface $manifests The schedules the on-disk manifests declare.
-	 * @param ScheduleFlowStoreInterface $flows The compiled flows.
+	 * @param ScheduleSources $pair The schedules the on-disk manifests declare and the compiled flows.
 	 * @param LoggerInterface $logger Refusals.
 	 */
 	public function __construct(
-		private readonly OnDiskSchedulesInterface $manifests,
-		private readonly ScheduleFlowStoreInterface $flows,
+		ScheduleSources $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->manifests = $pair->manifests;
+		$this->flows = $pair->flows;
 	}//end __construct()
 
 	/**
@@ -78,29 +93,44 @@ class ReportUnpublishedSchedules implements IRepairStep {
 	public function run(IOutput $output): void {
 		foreach ($this->manifests->scheduleIdsByApp() as $applicationId => $scheduleIds) {
 			if ($this->flows->hasFlowsNamedFor(slug: (string)$applicationId) === false) {
-				$this->refuse(applicationId: (string)$applicationId, scheduleIds: $scheduleIds, output: $output);
+				$this->refuse(messages: $this->refusals(applicationId: (string)$applicationId, scheduleIds: $scheduleIds), output: $output);
 			}
 		}
 	}//end run()
 
 	/**
-	 * Log one app's schedules as refused.
+	 * The refusal message of each of one app's schedules.
 	 *
-	 * @param string  $applicationId The app whose schedules nobody published.
-	 * @param array   $scheduleIds   The ids of its schedules.
-	 * @param IOutput $output        The repair output.
+	 * @param string $applicationId The app whose schedules nobody published.
+	 * @param array  $scheduleIds   The ids of its schedules.
 	 *
-	 * @return void
+	 * @return list<string> One message per schedule.
 	 *
 	 * @psalm-param list<string> $scheduleIds
 	 */
-	private function refuse(string $applicationId, array $scheduleIds, IOutput $output): void {
+	private function refusals(string $applicationId, array $scheduleIds): array {
+		$messages = [];
 		foreach ($scheduleIds as $scheduleId) {
-			$message = sprintf(
+			$messages[] = sprintf(
 				'Schedule "%s" of app "%s" refused: nobody published it, so it has no identity to run as.',
 				$scheduleId,
 				$applicationId
 			);
+		}
+
+		return $messages;
+	}//end refusals()
+
+	/**
+	 * Log refusal messages, to the log and to the repair output.
+	 *
+	 * @param list<string> $messages The refusal messages.
+	 * @param IOutput      $output   The repair output.
+	 *
+	 * @return void
+	 */
+	private function refuse(array $messages, IOutput $output): void {
+		foreach ($messages as $message) {
 			$this->logger->warning(message: '[AppHost\\Scheduling] ' . $message);
 			$output->warning($message);
 		}

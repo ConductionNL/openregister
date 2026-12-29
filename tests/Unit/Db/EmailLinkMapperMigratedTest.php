@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\MailMessageKey;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
@@ -108,9 +109,9 @@ class EmailLinkMapperMigratedTest extends TestCase {
 	 */
 	public function testObjectMailsNewestFirst(): void {
 		$this->assertTrue($this->mapper->tableExists());
-		$this->assertSame(['m-2', 'm-4', 'm-1'], self::subjects($this->mapper->findByObjectUuid(objectUuid: 'obj-a')));
-		$this->assertSame(['m-4'], self::subjects($this->mapper->findByObjectUuid(objectUuid: 'obj-a', limit: 1, offset: 1)));
-		$this->assertSame([], $this->mapper->findByObjectUuid(objectUuid: 'obj-none'));
+		$this->assertSame(['m-2', 'm-4', 'm-1'], self::subjects($this->mapper->findByObject(objectUuid: 'obj-a', query: new ListQuery(limit: ListQuery::UNBOUNDED))));
+		$this->assertSame(['m-4'], self::subjects($this->mapper->findByObject(objectUuid: 'obj-a', query: new ListQuery(limit: 1, offset: 1))));
+		$this->assertSame([], $this->mapper->findByObject(objectUuid: 'obj-none', query: new ListQuery(limit: ListQuery::UNBOUNDED)));
 		$this->assertSame('m-3', $this->mapper->find(id: $this->ids['m-3'])->getSubject());
 	}//end testObjectMailsNewestFirst()
 

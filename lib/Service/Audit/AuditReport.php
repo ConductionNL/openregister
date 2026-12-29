@@ -104,7 +104,7 @@ final class AuditReport {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
 	 */
-	public function build(?int $registerId, ?string $userId, ?string $from, ?string $to): array {
+	public function build(int|null $registerId, string|null $userId, string|null $from, string|null $to): array {
 		$register = null;
 		if ($registerId !== null) {
 			$register = (string)$registerId;

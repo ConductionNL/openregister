@@ -144,13 +144,17 @@ final class MagicSearchHandlerDeletedLensTest extends TestCase {
 		);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handlerWithDb()
 

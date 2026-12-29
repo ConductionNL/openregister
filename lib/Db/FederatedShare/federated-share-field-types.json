@@ -1,0 +1,22 @@
+{
+    "uuid": "string",
+    "direction": "string",
+    "remoteInstanceUrl": "string",
+    "remoteProviderId": "string",
+    "shareToken": "string",
+    "scope": "string",
+    "register": "string",
+    "schema": "string",
+    "objectUri": "string",
+    "queryFilter": "json",
+    "permissions": "string",
+    "organisation": "string",
+    "sharedWith": "string",
+    "status": "string",
+    "owner": "string",
+    "created": "datetime",
+    "updated": "datetime",
+    "expiresAt": "datetime",
+    "crosses": "json",
+    "fields": "json"
+}

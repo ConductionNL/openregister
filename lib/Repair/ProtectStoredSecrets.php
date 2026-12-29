@@ -117,7 +117,8 @@ class ProtectStoredSecrets implements IRepairStep {
 				continue;
 			}
 
-			$this->updateRow(table: 'openregister_webhooks', id: (int)$row['id'], values: ['secret' => $this->secrets->seal(value: $secret)]);
+			$sealedSecret = $this->secrets->seal(value: $secret);
+			$this->updateRow(table: 'openregister_webhooks', change: ['id' => (int)$row['id'], 'values' => ['secret' => $sealedSecret]]);
 			$sealed++;
 		}
 
@@ -132,22 +133,38 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function sealConsumerConfigurations(): int {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_consumers', columns: ['id', 'authorization_configuration']) as $row) {
-			$configuration = json_decode((string)($row['authorization_configuration'] ?? ''), true);
-			if (is_array($configuration) === false) {
+			$sealedJson = $this->sealedConfiguration(stored: ($row['authorization_configuration'] ?? null));
+			if ($sealedJson === null) {
 				continue;
 			}
 
-			$protected = $this->secrets->sealConfiguration(configuration: $configuration);
-			if ($protected === $configuration) {
-				continue;
-			}
-
-			$this->updateRow(table: 'openregister_consumers', id: (int)$row['id'], values: ['authorization_configuration' => json_encode($protected)]);
+			$this->updateRow(table: 'openregister_consumers', change: ['id' => (int)$row['id'], 'values' => ['authorization_configuration' => $sealedJson]]);
 			$sealed++;
 		}
 
 		return $sealed;
 	}//end sealConsumerConfigurations()
+
+	/**
+	 * A stored consumer configuration with its secret values sealed, as JSON.
+	 *
+	 * @param mixed $stored The stored JSON.
+	 *
+	 * @return string|null The sealed JSON, or null when it is no configuration or holds nothing in clear.
+	 */
+	private function sealedConfiguration(mixed $stored): ?string {
+		$configuration = json_decode((string)($stored ?? ''), true);
+		if (is_array($configuration) === false) {
+			return null;
+		}
+
+		$protected = $this->secrets->sealConfiguration(configuration: $configuration);
+		if ($protected === $configuration) {
+			return null;
+		}
+
+		return json_encode($protected);
+	}//end sealedConfiguration()
 
 	/**
 	 * Replace every feed token still stored in clear by its hash, and give a never-expiring one the default lifetime.
@@ -158,22 +175,51 @@ class ProtectStoredSecrets implements IRepairStep {
 		$hashed = 0;
 		$expiry = $this->defaultExpiry();
 		foreach ($this->rows(table: 'openregister_calendar_feeds', columns: ['id', 'token', 'expires_at']) as $row) {
-			$token = (string)$row['token'];
-			if (self::isStoredForm(token: $token) === true) {
+			$values = self::hashedFeedValues(row: $row, expiry: $expiry);
+			if ($values === null) {
 				continue;
 			}
 
-			$values = ['token' => hash('sha256', $token)];
-			if ($row['expires_at'] === null && $expiry !== null) {
-				$values['expires_at'] = $expiry;
-			}
-
-			$this->updateRow(table: 'openregister_calendar_feeds', id: (int)$row['id'], values: $values);
+			$this->updateRow(table: 'openregister_calendar_feeds', change: ['id' => (int)$row['id'], 'values' => $values]);
 			$hashed++;
 		}
 
 		return $hashed;
 	}//end hashFeedTokens()
+
+	/**
+	 * The new values of a feed whose token is still in clear: the token's hash, and the default
+	 * expiry when the feed never expires.
+	 *
+	 * @param array<string, mixed> $row    The feed's id, token and expiry.
+	 * @param string|null          $expiry The default expiry, or null for none.
+	 *
+	 * @return array<string, string>|null The values, or null when the token is already stored hashed.
+	 */
+	private static function hashedFeedValues(array $row, ?string $expiry): ?array {
+		$token = (string)$row['token'];
+		if (self::isStoredForm(token: $token) === true) {
+			return null;
+		}
+
+		return ['token' => hash('sha256', $token)] + self::defaultedExpiry(current: $row['expires_at'], expiry: $expiry);
+	}//end hashedFeedValues()
+
+	/**
+	 * The expiry to set on a feed: the default when the feed never expires, otherwise nothing.
+	 *
+	 * @param mixed       $current The feed's stored expiry, null when it never expires.
+	 * @param string|null $expiry  The default expiry, or null for none.
+	 *
+	 * @return array<string, string> The `expires_at` value to write, or an empty array.
+	 */
+	private static function defaultedExpiry(mixed $current, ?string $expiry): array {
+		if ($current === null && $expiry !== null) {
+			return ['expires_at' => $expiry];
+		}
+
+		return [];
+	}//end defaultedExpiry()
 
 	/**
 	 * Whether a stored feed token is already a SHA-256 hex digest (a minted token is 43 characters).
@@ -229,20 +275,19 @@ class ProtectStoredSecrets implements IRepairStep {
 	/**
 	 * Write values to one row.
 	 *
-	 * @param string                $table  The table.
-	 * @param int                   $id     The row id.
-	 * @param array<string, string> $values Column => value.
+	 * @param string                                             $table  The table.
+	 * @param array{id: int, values: array<string, string>} $change The row id and its new values, column => value.
 	 *
 	 * @return void
 	 */
-	private function updateRow(string $table, int $id, array $values): void {
+	private function updateRow(string $table, array $change): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($table);
-		foreach ($values as $column => $value) {
+		foreach ($change['values'] as $column => $value) {
 			$qb->set($column, $qb->createNamedParameter($value));
 		}
 
-		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($change['id'], IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
 	}//end updateRow()
 }//end class

@@ -40,17 +40,23 @@ use Throwable;
  */
 class ReplyThreadService implements ReplyThreadResolutionInterface {
 	/**
+	 * The header rules. Stateless, so this class builds it itself.
+	 *
+	 * @var ReplyThreadResolver
+	 */
+	private readonly ReplyThreadResolver $resolver;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMessageIdsInterface $links    The recorded links.
-	 * @param ObjectOperationsInterface    $objects  Reads an object under the caller's rights.
-	 * @param ReplyThreadResolver          $resolver The header rules.
+	 * @param EmailLinkMessageIdsInterface $links   The recorded links.
+	 * @param ObjectOperationsInterface    $objects Reads an object under the caller's rights.
 	 */
 	public function __construct(
 		private readonly EmailLinkMessageIdsInterface $links,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly ReplyThreadResolver $resolver,
 	) {
+		$this->resolver = new ReplyThreadResolver();
 	}//end __construct()
 
 	/**

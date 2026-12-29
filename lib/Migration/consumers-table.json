@@ -1,0 +1,89 @@
+{
+    "columns": {
+        "id": [
+            "integer",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "description": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "domains": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "ips": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "authorization_type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 50
+            }
+        ],
+        "authorization_configuration": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "user_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ]
+    },
+    "indexes": {
+        "or_consumers_uuid_idx": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "or_consumers_name_idx": [
+            [
+                "name"
+            ],
+            false
+        ]
+    }
+}

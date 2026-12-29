@@ -84,6 +84,17 @@ class IdentifierMatchAudit {
 			registerId: self::idOf(value: ($provider['register'] ?? null))
 		);
 
+		return $this->flushed(provider: $provider);
+	}//end record()
+
+	/**
+	 * Write the recorded match now, logging a failed write.
+	 *
+	 * @param array<string, mixed> $provider The provider row, for the schema slug in the log.
+	 *
+	 * @return bool True when the row was written; false means the match must not be answered.
+	 */
+	private function flushed(array $provider): bool {
 		// The flusher reports a failed write as zero rows, never as an exception.
 		try {
 			$written = $this->flusher->flush();
@@ -100,7 +111,7 @@ class IdentifierMatchAudit {
 			context: ['schema' => ($provider['schemaSlug'] ?? null)]
 		);
 		return false;
-	}//end record()
+	}//end flushed()
 
 	/**
 	 * A numeric register or schema id, or null.

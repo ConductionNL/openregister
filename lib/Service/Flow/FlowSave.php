@@ -49,12 +49,12 @@ final class FlowSave {
 	 *
 	 * @param FlowDefinitionStore $definitions The flow table and the trigger index derived from its nodes.
 	 * @param FlowServicePlatform $platform    The acting user, the log and the lazy service lookup.
-	 * @param FlowService         $flows       Finds a flow in the caller's scope and checks who may edit or author it.
+	 * @param FlowServiceInterface $flows       Finds a flow in the caller's scope and checks who may edit or author it.
 	 */
 	public function __construct(
 		private readonly FlowDefinitionStore $definitions,
 		private readonly FlowServicePlatform $platform,
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 	) {
 		$this->target = new FlowSaveTarget(definitions: $definitions, platform: $platform, flows: $flows);
 	}//end __construct()

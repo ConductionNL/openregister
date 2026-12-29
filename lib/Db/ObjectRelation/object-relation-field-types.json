@@ -1,0 +1,23 @@
+{
+    "uuid": "string",
+    "sourceUuid": "string",
+    "sourceRegister": "integer",
+    "sourceSchema": "integer",
+    "targetUuid": "string",
+    "targetRegister": "integer",
+    "targetSchema": "integer",
+    "targetUrl": "string",
+    "targetTitle": "string",
+    "kind": "string",
+    "relationType": "string",
+    "label": "string",
+    "inverseLabel": "string",
+    "symmetric": "boolean",
+    "origin": "string",
+    "sourceEntry": "string",
+    "inherited": "json",
+    "anchor": "string",
+    "createdBy": "string",
+    "created": "datetime",
+    "updated": "datetime"
+}

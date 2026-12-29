@@ -42,8 +42,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -63,6 +61,13 @@ use OCP\AppFramework\Utility\ITimeFactory;
 class DestructionReviewService implements DestructionReviewServiceInterface, DestructionReviewReminderInterface {
 
 	/**
+	 * Selects the entries still waiting on their reviewer, and names an entry's reviewer.
+	 *
+	 * @var PendingReviewSelection
+	 */
+	private readonly PendingReviewSelection $pendingReviews;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory|null                   $clock     Tells the moment a decision is recorded; the system clock when null.
@@ -72,6 +77,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		private readonly ?ITimeFactory $clock = null,
 		private readonly ?DestructionListConflictRefresh $conflicts = null,
 	) {
+		$this->pendingReviews = new PendingReviewSelection();
 	}//end __construct()
 
 	/**
@@ -131,7 +137,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	public function unassignedEntries(array $listData): array {
 		$unassigned = [];
 		foreach ($this->entries(listData: $listData) as $entry) {
-			if ($this->reviewerOf(entry: $entry) !== null) {
+			if ($this->pendingReviews->reviewerOf(entry: $entry) !== null) {
 				continue;
 			}
 
@@ -229,9 +235,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @param ReviewerAnswer       $given       The answer (one of ANSWERS), its reason (required for every
 	 *                                          answer), the new archiefactiedatum a retention requires, and
 	 *                                          the reviewer, who must be the one assigned.
-	 * @param string|null          $transferRef The transfer list this entry was handed to, if any.
-	 * @param array<int, array<string, mixed>> $overriddenConflicts The link conflicts an acknowledged destroy
-	 *                                          overrides; recorded on the decision when not empty.
+	 * @param AnswerOutcome        $outcome     The transfer list this entry was handed to, if any, and the
+	 *                                          link conflicts an acknowledged destroy overrides; those are
+	 *                                          recorded on the decision when not empty.
 	 *
 	 * @return array<string, mixed> The list data, with the entry decided and the history appended.
 	 *
@@ -245,17 +251,16 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		array $listData,
 		string $entryUuid,
 		ReviewerAnswer $given,
-		?string $transferRef = null,
-		array $overriddenConflicts = []
+		AnswerOutcome $outcome = new AnswerOutcome()
 	): array {
-		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $transferRef);
+		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $outcome->transferRef);
 		$listData = $this->record(listData: $listData, decided: new DecidedEntry(entryUuid: $entryUuid, given: $given, answer: $answer));
-		if ($overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
+		if ($outcome->overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
 			return $listData;
 		}
 
 		$last = (count($listData['decisions']) - 1);
-		$listData['decisions'][$last]['overriddenConflicts'] = array_values($overriddenConflicts);
+		$listData['decisions'][$last]['overriddenConflicts'] = array_values($outcome->overriddenConflicts);
 
 		return $listData;
 	}//end recordAnswer()
@@ -285,7 +290,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		}
 
 		$found = $this->conflicts->forEntry(entryUuid: $entryUuid);
-		if ($found['conflicts'] === [] && $found['truncated'] === false) {
+		if (self::hasConflicts(found: $found) === false) {
 			return [];
 		}
 
@@ -295,6 +300,17 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 
 		return $found['conflicts'];
 	}//end assertConflictsAcknowledged()
+
+	/**
+	 * Whether a conflict lookup found any conflict, or more than it listed.
+	 *
+	 * @param array{conflicts: array, truncated: bool} $found The lookup result.
+	 *
+	 * @return bool
+	 */
+	private static function hasConflicts(array $found): bool {
+		return $found['conflicts'] !== [] || $found['truncated'] !== false;
+	}//end hasConflicts()
 
 	/**
 	 * Record one decided entry in the list's one decision history.
@@ -314,7 +330,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		$index = $this->indexOf(listData: $listData, entryUuid: $entryUuid);
 		$this->guardReviewer(entry: $listData['objects'][$index], reviewer: $reviewer);
 
-		$moment = $this->now()->format('c');
+		$moment = $this->nowIso();
 		$decision = ['entry' => $entryUuid, 'answer' => $given->answer, 'reviewer' => $reviewer, 'decidedAt' => $moment, 'reason' => $given->reason];
 		$listData['objects'][$index] = $this->decidedEntry(entry: $listData['objects'][$index], decision: $decision);
 		$decision = $this->withAnswerFacts(decision: $decision, given: $answer);
@@ -340,17 +356,17 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	}//end reviewerAnswer()
 
 	/**
-	 * The current moment, from the injected clock when there is one.
+	 * The current moment in ISO 8601, from the injected clock when there is one.
 	 *
-	 * @return DateTimeInterface Now.
+	 * @return string Now, formatted as `c`.
 	 */
-	private function now(): DateTimeInterface {
+	private function nowIso(): string {
 		if ($this->clock === null) {
-			return new DateTimeImmutable();
+			return date('c');
 		}
 
-		return $this->clock->now();
-	}//end now()
+		return $this->clock->now()->format('c');
+	}//end nowIso()
 
 	/**
 	 * An entry, stamped with the answer it was given.
@@ -421,87 +437,12 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 */
 	#[\Override]
 	public function pendingEntries(array $listData, PendingReviewQuery $query): array {
-		return $this->pending(listData: $listData, query: $query);
+		return $this->pendingReviews->select(
+			entries: $this->entries(listData: $listData),
+			query: $query,
+			listStatus: ($listData['status'] ?? null)
+		);
 	}//end pendingEntries()
-
-	/**
-	 * The entries of one list that match a pending-review query.
-	 *
-	 * @param array<string, mixed> $listData The destruction list's own data.
-	 * @param PendingReviewQuery   $query    The list's uuid, the reviewer, and how long an entry must have waited.
-	 *
-	 * @return array<int, array<string, mixed>> The pending entries, each naming its list.
-	 */
-	private function pending(array $listData, PendingReviewQuery $query): array {
-		$list    = ['list' => $query->listUuid, 'listStatus' => ($listData['status'] ?? null)];
-		$pending = [];
-		foreach ($this->openEntries(listData: $listData, reviewer: $query->reviewer) as $entry) {
-			if ($this->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
-				$pending[] = $this->pendingRow(list: $list, entry: $entry);
-			}
-		}
-
-		return $pending;
-	}//end pendingEntries()
-
-	/**
-	 * The entries that are assigned, unanswered and this reviewer's, in list order.
-	 *
-	 * @param array<string, mixed> $listData The destruction list's own data.
-	 * @param string|null          $reviewer Only this reviewer's entries, or every assigned entry when null.
-	 *
-	 * @return array<int, array<string, mixed>> The open entries.
-	 */
-	private function openEntries(array $listData, string|null $reviewer): array {
-		$open = [];
-		foreach ($this->entries(listData: $listData) as $entry) {
-			if ($this->isOpenFor(entry: $entry, reviewer: $reviewer) === true) {
-				$open[] = $entry;
-			}
-		}
-
-		return $open;
-	}//end openEntries()
-
-	/**
-	 * Is this entry assigned, unanswered and this reviewer's?
-	 *
-	 * Whether it has waited long enough is asked separately, and only of an open entry.
-	 *
-	 * @param array<string, mixed> $entry    The entry.
-	 * @param string|null          $reviewer Only this reviewer's entries, or every assigned entry when null.
-	 *
-	 * @return bool True when the entry is open for the reviewer.
-	 */
-	private function isOpenFor(array $entry, string|null $reviewer): bool {
-		$assigned = $this->reviewerOf(entry: $entry);
-		if ($assigned === null || ($entry['decision'] ?? null) !== null) {
-			return false;
-		}
-
-		return ($reviewer === null || $assigned === $reviewer);
-	}//end isOpenFor()
-
-	/**
-	 * One pending entry, naming its list.
-	 *
-	 * @param array{list: string, listStatus: mixed} $list  The list's uuid and status.
-	 * @param array<string, mixed>                   $entry The pending entry.
-	 *
-	 * @return array<string, mixed> The pending row.
-	 */
-	private function pendingRow(array $list, array $entry): array {
-		$uuid = (string)($entry['uuid'] ?? '');
-
-		return $list + [
-			'uuid' => $uuid,
-			'title' => (string)($entry['title'] ?? $uuid),
-			'reviewer' => $this->reviewerOf(entry: $entry),
-			'assignedAt' => ($entry['assignedAt'] ?? null),
-			'archiefactiedatum' => ($entry['archiefactiedatum'] ?? null),
-			'classification' => ($entry['classification'] ?? null),
-		];
-	}//end pendingRow()
 
 	/**
 	 * How many entries each reviewer is holding.
@@ -526,69 +467,6 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 
 		return $counts;
 	}//end countByReviewer()
-
-	/**
-	 * The reviewer named on an entry, or null when nobody is.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return string|null The reviewer's user id.
-	 */
-	private function reviewerOf(array $entry): ?string {
-		$reviewer = ($entry['reviewer'] ?? null);
-		if (is_string($reviewer) === false || trim($reviewer) === '') {
-			return null;
-		}
-
-		return $reviewer;
-	}//end reviewerOf()
-
-	/**
-	 * Has this entry been waiting since before the cutoff?
-	 *
-	 * AN ENTRY WITH NO ASSIGNMENT TIME COUNTS AS WAITING. Lists written before
-	 * assignment existed carry entries with a reviewer and no `assignedAt`, and
-	 * treating those as freshly assigned would mean the reminder for the oldest
-	 * work on the instance never fires.
-	 *
-	 * @param array<string, mixed>   $entry        The entry.
-	 * @param DateTimeInterface|null $waitingSince The cutoff, or null for no cutoff.
-	 *
-	 * @return bool True when the entry counts as waiting.
-	 */
-	private function waitedLongEnough(array $entry, ?DateTimeInterface $waitingSince): bool {
-		if ($waitingSince === null) {
-			return true;
-		}
-
-		$moment = $this->assignedMoment(entry: $entry);
-		if ($moment === null) {
-			return true;
-		}
-
-		return ($moment->getTimestamp() <= $waitingSince->getTimestamp());
-	}//end waitedLongEnough()
-
-	/**
-	 * When this entry was assigned, or null when that is not recorded readably.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return DateTimeImmutable|null The moment of assignment.
-	 */
-	private function assignedMoment(array $entry): ?DateTimeImmutable {
-		$assignedAt = ($entry['assignedAt'] ?? null);
-		if (is_string($assignedAt) === false || $assignedAt === '') {
-			return null;
-		}
-
-		$moment = date_create_immutable($assignedAt);
-		if ($moment === false) {
-			return null;
-		}
-
-		return $moment;
-	}//end assignedMoment()
 
 	/**
 	 * Where this entry sits in the list's own array.
@@ -677,7 +555,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 */
 	private function guardReviewer(array $entry, string $reviewer): void {
 		$entryUuid = (string)$entry['uuid'];
-		$assigned = $this->reviewerOf(entry: $entry);
+		$assigned = $this->pendingReviews->reviewerOf(entry: $entry);
 		if ($assigned === null) {
 			throw new InvalidArgumentException(sprintf('Entry %s has no reviewer; assign one before it can be answered', $entryUuid));
 		}

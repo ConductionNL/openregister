@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use DateTime;
 /**
  * The time range of an {@see AutomationRecordFilter}; a null end is open.
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class AutomationRecordWindow {
 
@@ -41,7 +41,7 @@ final class AutomationRecordWindow {
 	 * @param DateTime|null $since The earliest moment (inclusive).
 	 * @param DateTime|null $until The latest moment (inclusive).
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
 		public readonly ?DateTime $since = null,

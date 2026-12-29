@@ -220,13 +220,26 @@ class PersonalTokenGrantStore {
 
 		$tokens = [];
 		foreach ($entries as $entry) {
-			if (is_array($entry) === true && is_string(($entry['uid'] ?? null)) === true && is_string(($entry['tokenId'] ?? null)) === true) {
+			if (self::isTokenEntry(entry: $entry) === true) {
 				$tokens[] = ['uid' => $entry['uid'], 'tokenId' => $entry['tokenId']];
 			}
 		}
 
 		return $tokens;
 	}//end all()
+
+	/**
+	 * Whether a stored index entry names a token: an owner and an id, both strings.
+	 *
+	 * @param mixed $entry One decoded entry of the index.
+	 *
+	 * @return bool True when the entry carries a string uid and tokenId.
+	 *
+	 * @psalm-assert-if-true array{uid: string, tokenId: string} $entry
+	 */
+	private static function isTokenEntry(mixed $entry): bool {
+		return is_array($entry) === true && is_string(($entry['uid'] ?? null)) === true && is_string(($entry['tokenId'] ?? null)) === true;
+	}//end isTokenEntry()
 
 	/**
 	 * Add a token to, or drop it from, the index.

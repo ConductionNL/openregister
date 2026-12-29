@@ -44,6 +44,17 @@ use Throwable;
 final class ReportMoment {
 
 	/**
+	 * The current moment.
+	 *
+	 * @return DateTimeInterface
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public static function now(): DateTimeInterface {
+		return new DateTimeImmutable('now');
+	}//end now()
+
+	/**
 	 * A date value as a moment, or null.
 	 *
 	 * @param mixed $value The value.
@@ -53,7 +64,7 @@ final class ReportMoment {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public static function of(mixed $value): ?DateTimeInterface {
+	public static function of(mixed $value): DateTimeInterface|null {
 		if ($value instanceof DateTimeInterface) {
 			return $value;
 		}

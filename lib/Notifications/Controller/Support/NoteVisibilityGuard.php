@@ -56,7 +56,7 @@ final class NoteVisibilityGuard {
 	 *
 	 * @return JSONResponse|null A 400 or 403 response, or null when the write is allowed
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function refusal(ObjectEntity $object, mixed $requested): ?JSONResponse {
 		$value = null;

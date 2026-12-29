@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sync\ConflictResolution;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncLocalObjects;
 use OCA\OpenRegister\Service\Sync\SyncMappedItem;
@@ -148,7 +149,7 @@ class SyncRecordsControllerTest extends TestCase {
 			mappingMapper: $this->mappings,
 			mappingService: $this->createMock(MappingService::class),
 			objectService: $this->objects,
-			conflictResolver: new SyncConflictResolver()
+			conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 		);
 		$locals = new SyncLocalObjects(import: $import, rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas));
 		$mapped = new SyncMappedItem(import: $import, pipeline: $this->pipeline);

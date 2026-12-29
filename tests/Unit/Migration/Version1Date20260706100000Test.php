@@ -93,6 +93,37 @@ class Version1Date20260706100000Test extends TestCase {
 		return $result;
 	}//end makeResult()
 
+	/**
+	 * The dimension the migration resolves, read through its private resolver.
+	 */
+	private function resolvedDimension(): int {
+		$resolve = new \ReflectionMethod(Version1Date20260706100000::class, 'resolveConfiguredDimension');
+
+		return $resolve->invoke($this->migration);
+	}//end resolvedDimension()
+
+	public function testWithoutAConfiguredModelTheMostCommonRowDimensionIsUsed(): void {
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn('768');
+		$this->connection->method('executeQuery')->willReturn($result);
+
+		$this->assertSame(768, $this->resolvedDimension());
+	}//end testWithoutAConfiguredModelTheMostCommonRowDimensionIsUsed()
+
+	public function testWithoutRowsOrAModelTheDefaultDimensionIsUsed(): void {
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn(false);
+		$this->connection->method('executeQuery')->willReturn($result);
+
+		$this->assertSame(1536, $this->resolvedDimension());
+	}//end testWithoutRowsOrAModelTheDefaultDimensionIsUsed()
+
+	public function testAFailingRowQueryFallsBackToTheDefaultDimension(): void {
+		$this->connection->method('executeQuery')->willThrowException(new \Exception('no table'));
+
+		$this->assertSame(1536, $this->resolvedDimension());
+	}//end testAFailingRowQueryFallsBackToTheDefaultDimension()
+
 	public function testPostSchemaChangeNoOpWhenTableMissing(): void {
 		$output = $this->createMock(IOutput::class);
 		$schema = $this->makeSchema(false);

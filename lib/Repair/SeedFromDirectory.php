@@ -87,6 +87,18 @@ class SeedFromDirectory implements IRepairStep {
 			return;
 		}
 
+		$this->report(output: $output, report: $report);
+	}//end run()
+
+	/**
+	 * Write the outcome of an import: its summary, and each failure when it did not succeed.
+	 *
+	 * @param IOutput               $output The repair output.
+	 * @param SeedOutcomeInterface $report The outcome of the import.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, SeedOutcomeInterface $report): void {
 		if ($report->status() === SeedOutcomeInterface::STATUS_SUCCESS) {
 			$output->info($report->summary());
 			return;
@@ -96,5 +108,5 @@ class SeedFromDirectory implements IRepairStep {
 		foreach ($report->failures() as $failure) {
 			$output->warning('  ' . $failure['reason']);
 		}
-	}//end run()
+	}//end report()
 }//end class

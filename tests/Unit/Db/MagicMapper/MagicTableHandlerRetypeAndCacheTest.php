@@ -20,10 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableSync;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +31,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableSync
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableCache
  * @uses   \OCA\OpenRegister\Db\MagicMapper
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
@@ -53,23 +54,22 @@ class MagicTableHandlerRetypeAndCacheTest extends TestCase {
 	}//end tearDown()
 
 	/**
-	 * A handler on the given mapper.
+	 * The sync step on the given mapper.
 	 *
 	 * @param MagicMapperInterface $mapper The mapper.
 	 *
-	 * @return MagicTableHandler
+	 * @return MagicTableSync
 	 */
-	private function handler(MagicMapperInterface $mapper): MagicTableHandler {
-		return new MagicTableHandler(
+	private function tableSync(MagicMapperInterface $mapper): MagicTableSync {
+		return new MagicTableSync(
 			sql: new MagicTableSql(
 				db: $this->createMock(IDBConnection::class),
 				config: $this->createMock(IConfig::class),
 				logger: $this->createMock(LoggerInterface::class)
 			),
-			appConfig: $this->createMock(IAppConfig::class),
 			magicMapper: $mapper
 		);
-	}//end handler()
+	}//end tableSync()
 
 	/**
 	 * Relation columns needing a retype are migrated to varchar and reported with the JSONB ones.
@@ -86,8 +86,8 @@ class MagicTableHandlerRetypeAndCacheTest extends TestCase {
 			$this->callback(static fn (MagicColumnDrift $drift): bool => $drift->current === $columns['current'] && $drift->required === $columns['required'])
 		);
 
-		$result = (new ReflectionMethod(MagicTableHandler::class, 'retypeColumns'))
-			->invoke($this->handler(mapper: $mapper), 'oc_openregister_table_1_2', $columns);
+		$result = (new ReflectionMethod(MagicTableSync::class, 'retypeColumns'))
+			->invoke($this->tableSync(mapper: $mapper), 'oc_openregister_table_1_2', $columns);
 
 		$this->assertSame(['tags', 'owner'], $result);
 	}//end testRelationColumnsAreMigratedAndReported()
@@ -103,8 +103,8 @@ class MagicTableHandlerRetypeAndCacheTest extends TestCase {
 		$mapper->method('findRelationColumnsNeedingRetype')->willReturn([]);
 		$mapper->expects($this->never())->method('migrateRelationColumnsToVarchar');
 
-		$result = (new ReflectionMethod(MagicTableHandler::class, 'retypeColumns'))
-			->invoke($this->handler(mapper: $mapper), 't', ['current' => [], 'required' => []]);
+		$result = (new ReflectionMethod(MagicTableSync::class, 'retypeColumns'))
+			->invoke($this->tableSync(mapper: $mapper), 't', ['current' => [], 'required' => []]);
 
 		$this->assertSame(['tags'], $result);
 	}//end testNoRelationColumnsMeansNoMigration()
@@ -115,14 +115,13 @@ class MagicTableHandlerRetypeAndCacheTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExpiredExistsEntryIsDropped(): void {
-		$handler = $this->handler(mapper: $this->createMock(MagicMapperInterface::class));
-		$fresh = new ReflectionMethod(MagicTableHandler::class, 'hasFreshExistsCache');
+		$cache = new MagicTableCache();
 
 		MagicMapper::setTableExistsCache(key: self::CACHE_KEY, value: time());
-		$this->assertTrue($fresh->invoke($handler, self::CACHE_KEY));
+		$this->assertTrue($cache->existsWithin(key: self::CACHE_KEY, timeout: MagicMapper::TABLE_CACHE_TIMEOUT));
 
 		MagicMapper::setTableExistsCache(key: self::CACHE_KEY, value: time() - MagicMapper::TABLE_CACHE_TIMEOUT - 1);
-		$this->assertFalse($fresh->invoke($handler, self::CACHE_KEY));
+		$this->assertFalse($cache->existsWithin(key: self::CACHE_KEY, timeout: MagicMapper::TABLE_CACHE_TIMEOUT));
 		$this->assertNull(MagicMapper::getTableExistsCache(key: self::CACHE_KEY));
 	}//end testAnExpiredExistsEntryIsDropped()
 }//end class

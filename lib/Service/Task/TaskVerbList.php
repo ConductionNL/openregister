@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
  * Builds a task row's `can` list (record-tasks-tab design D-4).
  *
  * A verb is listed only when the very check its endpoint runs,
- * {@see TaskAuthorizationService::assertMay()}, passes for the caller, and the
+ * {@see TaskAuthorizationServiceInterface::assertMay()}, passes for the caller, and the
  * task's state allows it: a terminal task lists nothing, `claim` and `offer`
  * need no assignee, `unclaim` and `delegate` need one. The list is advice for
  * the screen, never a grant: every verb's endpoint still asks the same service
@@ -78,10 +78,10 @@ class TaskVerbList {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskAuthorizationService $authorization The one authority on every verb.
+	 * @param TaskAuthorizationServiceInterface $authorization The one authority on every verb.
 	 */
 	public function __construct(
-		private readonly TaskAuthorizationService $authorization,
+		private readonly TaskAuthorizationServiceInterface $authorization,
 	) {
 	}//end __construct()
 
@@ -96,20 +96,31 @@ class TaskVerbList {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-verb-is-listed-only-when-the-caller-and-the-tasks-state-admit-it
 	 */
 	public function for(TaskInterface $task, ?string $caller): array {
-		if ($caller === null || trim($caller) === '' || ($task instanceof Task) === false || $task->isInTerminalState() === true) {
+		if (($task instanceof Task) === false || $this->lists(task: $task, caller: $caller) === false) {
 			return [];
 		}
 
 		$assigned = (trim((string)$task->getAssignee()) !== '');
-		$verbs    = [];
-		foreach (self::VERBS as $verb) {
-			if ($this->stateAllows(verb: $verb, assigned: $assigned) === true && $this->may(verb: $verb, task: $task, caller: $caller) === true) {
-				$verbs[] = $verb;
-			}
-		}
-
-		return $verbs;
+		return array_values(
+			array_filter(
+				self::VERBS,
+				fn (string $verb): bool => $this->stateAllows(verb: $verb, assigned: $assigned) === true
+					&& $this->may(verb: $verb, task: $task, caller: (string)$caller) === true
+			)
+		);
 	}//end for()
+
+	/**
+	 * Whether the task lists verbs for this caller at all: a named caller and a task still open.
+	 *
+	 * @param Task        $task   The task.
+	 * @param string|null $caller The caller's uid.
+	 *
+	 * @return bool
+	 */
+	private function lists(Task $task, ?string $caller): bool {
+		return $caller !== null && trim($caller) !== '' && $task->isInTerminalState() === false;
+	}//end lists()
 
 	/**
 	 * Whether the task's assignment allows the verb at all.

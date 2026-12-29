@@ -1,0 +1,113 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "engine": [
+            "string",
+            {
+                "notnull": true,
+                "length": 50
+            }
+        ],
+        "engine_workflow_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "source_hash": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "attached_schema": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "attached_event": [
+            "string",
+            {
+                "notnull": false,
+                "length": 50
+            }
+        ],
+        "import_source": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512
+            }
+        ],
+        "version": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 1
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "openreg_dwf_name_engine_idx": [
+            [
+                "name",
+                "engine"
+            ],
+            true
+        ],
+        "openreg_dwf_uuid_idx": [
+            [
+                "uuid"
+            ],
+            false
+        ],
+        "openreg_dwf_schema_idx": [
+            [
+                "attached_schema"
+            ],
+            false
+        ],
+        "openreg_dwf_source_idx": [
+            [
+                "import_source"
+            ],
+            false
+        ]
+    }
+}
