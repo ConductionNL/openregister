@@ -202,7 +202,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		$root    = (string)realpath($directory);
 		$entries = [];
 		foreach ($this->jsonNames(directory: $directory) as $name) {
-			$entries[] = $this->entry(root: $root, path: $directory . '/' . $name, name: $name);
+			$entries[] = $this->entry(root: $root, name: $name);
 		}
 
 		return $entries;
@@ -237,13 +237,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * One file, read, or refused with the reason.
 	 *
 	 * @param string $root The directory's real path.
-	 * @param string $path The file's path.
-	 * @param string $name The file's name.
+	 * @param string $name The file's name, directly in that directory.
 	 *
 	 * @return array{name: string, refused: string|null, content: string|null}
 	 */
-	private function entry(string $root, string $path, string $name): array {
-		$real    = (string)realpath($path);
+	private function entry(string $root, string $name): array {
+		$real    = (string)realpath($root . '/' . $name);
 		$refused = $this->refusal(root: $root, real: $real);
 		if ($refused !== null) {
 			return ['name' => $name, 'refused' => $refused, 'content' => null];
