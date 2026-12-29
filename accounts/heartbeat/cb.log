@@ -1098,8 +1098,15 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T18:17:02Z cb-5 run-end 25m reason:other: slow review-queue/gh calls used most of the run, one story analysed and kept claimed stories:ConductionNL/openregister#21663
 - 2026-12-29T18:13:30Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:55:24Z cb-6 end ConductionNL/openregister#21663 integrationsView half built (PR #21761); launchpad#4672 two migration-test slices (#5179, #5180); reviewed learniq#4188, opencatalogi#4136, #4135, thematiq#4128, learniq#4198 (all approved)
+- 2026-12-29T18:55:24Z cb-6 run-end 43m reason:other: review queue held by siblings, then stories worked until the time was used stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4672
 2026-12-29T18:20:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:46:43Z cb-7 end ConductionNL/learniq#4154 reviewed buildiq#2887 buildiq#2886 pipelinq#6525 (approved); Learning slice duplicated cb-8 #4194, dropped with a note
+- 2026-12-29T18:46:43Z cb-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/learniq#4154
 2026-12-29T18:28:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:40:04Z cb-4 end ConductionNL/keepiq#2952 PR 2998 up and green; reviews: openregister#21204 and buildiq#2884 approved, decidiq#3562 fixed and handed back
 2026-12-29T18:40:04Z cb-4 run-end 42m reason:time stories:ConductionNL/keepiq#2952
 2026-12-29T18:45:06Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:51:57Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:58:59Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
