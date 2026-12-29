@@ -61,6 +61,8 @@ final class TermConverterTest extends TestCase {
 		$c = $this->converter();
 		$this->assertSame(1950, $c->convert(property: new PropertyShape(definition: ['type' => 'integer']), term: ['type' => 'literal', 'value' => '1950'], subject: 's'));
 		$this->assertSame(2.5, $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: ['type' => 'literal', 'value' => '2.5'], subject: 's'));
+		$this->assertSame(7, $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: ['type' => 'literal', 'value' => '7'], subject: 's'));
+		$this->assertSame(1000.0, $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: ['type' => 'literal', 'value' => '1e3'], subject: 's'));
 		$this->assertFalse($c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: ['type' => 'literal', 'value' => 'false'], subject: 's'));
 		$this->assertSame('2026-12-29', $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'date']), term: ['type' => 'literal', 'value' => '2026-12-29'], subject: 's'));
 		$this->assertSame(['nl' => 'Huis'], $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'translatable' => true]), term: ['type' => 'literal', 'value' => 'Huis', 'lang' => 'nl'], subject: 's'));

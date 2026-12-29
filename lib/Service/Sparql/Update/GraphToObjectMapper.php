@@ -24,10 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sparql\Update;
 
-use RuntimeException;
 use Closure;
-use OCA\OpenRegister\Db\MagicMapper\PredicateMap;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
+use OCA\OpenRegister\Service\Sparql\IriTarget;
 use OCA\OpenRegister\Service\Sparql\ObjectRef;
 use Symfony\Component\Uid\Uuid;
 
@@ -51,15 +50,12 @@ use Symfony\Component\Uid\Uuid;
  */
 final class GraphToObjectMapper {
 
+	use TermKeys;
+
 	/**
 	 * The most objects one request may touch.
 	 */
 	public const MAX_OBJECTS = 500;
-
-	/**
-	 * Metadata properties: they have a predicate but are never written.
-	 */
-	private const METADATA_PREFIX = '_';
 
 	/**
 	 * Makes the uuid of an object created from a blank node.
@@ -67,6 +63,13 @@ final class GraphToObjectMapper {
 	 * @var Closure():string
 	 */
 	private readonly Closure $mint;
+
+	/**
+	 * Adds a node's triples to its object's patch.
+	 *
+	 * @var TripleApplier
+	 */
+	private readonly TripleApplier $applier;
 
 	/**
 	 * The patches of the request being mapped, by object key.
@@ -89,7 +92,8 @@ final class GraphToObjectMapper {
 		private readonly UpdateCatalogue $catalogue,
 		?Closure $mint=null,
 	) {
-		$this->mint = ($mint ?? static fn (): string => Uuid::v4()->toRfc4122());
+		$this->mint    = ($mint ?? static fn (): string => Uuid::v4()->toRfc4122());
+		$this->applier = new TripleApplier(iris: $iris, terms: $terms);
 	}//end __construct()
 
 	/**
@@ -178,14 +182,18 @@ final class GraphToObjectMapper {
 
 		$top = array_diff_key($subjects, $held);
 		if (count($this->patches) + count($top) > self::MAX_OBJECTS) {
-			throw new UpdateRefusal(refusal: 'too_many_objects', iri: $this->iris->registerIri(register: $register), detail: 'one update touches at most ' . self::MAX_OBJECTS . ' objects');
+			throw new UpdateRefusal(
+				refusal: 'too_many_objects',
+				iri: $this->iris->registerIri(register: $register),
+				detail: 'one update touches at most ' . self::MAX_OBJECTS . ' objects'
+			);
 		}
 
 		$schemas = $this->catalogue->schemas(register: $register);
 		foreach ($top as $own) {
 			$subject = $own[0][0];
 			[$patch, $node, $pointer] = $this->classify(insert: $insert, register: $register, schemas: $schemas, subject: $subject, triples: $own);
-			$this->applyTriples(insert: $insert, patch: $patch, node: $node, pointer: $pointer, triples: $own, subjects: $subjects, seen: []);
+			$this->applier->apply(insert: $insert, patch: $patch, node: $node, pointer: $pointer, triples: $own, subjects: $subjects, seen: []);
 		}
 	}//end mapGraph()
 
@@ -203,13 +211,7 @@ final class GraphToObjectMapper {
 	private function classify(bool $insert, string $register, array $schemas, array $subject, array $triples): array {
 		$label = self::label(term: $subject);
 		if (($subject['type'] ?? '') === 'bnode') {
-			$schema = $this->typedSchema(schemas: $schemas, triples: $triples, label: $label);
-			if ($insert === false) {
-				throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'a blank node names no stored object to delete from');
-			}
-
-			$ref = new ObjectRef(table: $schema->table, uuid: ($this->mint)());
-			return [$this->patchFor(ref: $ref, create: true), $schema->shape, ''];
+			return $this->classifyBlank(insert: $insert, schemas: $schemas, triples: $triples, label: $label);
 		}
 
 		$target = null;
@@ -231,14 +233,55 @@ final class GraphToObjectMapper {
 		}
 
 		$exists = $this->catalogue->exists(object: $target->object);
-		$node   = $schema->shape->at(pointer: $target->pointer);
-		if ($node === null || ($exists === false && ($target->isSkolem() === true || $insert === false))) {
-			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'the subject names no node of a stored object');
-		}
+		$node   = $this->storedNode(insert: $insert, schema: $schema, target: $target, exists: $exists, label: $label);
 
 		$this->checkType(schema: $schema, triples: $triples, label: $label, nested: $target->isSkolem());
 		return [$this->patchFor(ref: $target->object, create: $exists === false), $node, $target->pointer];
 	}//end classify()
+
+	/**
+	 * The shape of the node an IRI subject names; only an insert at the object itself may create it.
+	 *
+	 * @param bool         $insert Insert or delete.
+	 * @param SchemaTarget $schema The object's schema.
+	 * @param IriTarget    $target The resolved subject.
+	 * @param bool         $exists Whether the object is stored.
+	 * @param string       $label  The subject label.
+	 *
+	 * @return NodeShape
+	 *
+	 * @throws UpdateRefusal When the subject names no node of a stored object.
+	 */
+	private function storedNode(bool $insert, SchemaTarget $schema, IriTarget $target, bool $exists, string $label): NodeShape {
+		$node = $schema->shape->at(pointer: $target->pointer);
+		if ($node === null || ($exists === false && ($target->isSkolem() === true || $insert === false))) {
+			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'the subject names no node of a stored object');
+		}
+
+		return $node;
+	}//end storedNode()
+
+	/**
+	 * A typed blank-node subject: a create with a minted uuid.
+	 *
+	 * @param bool                                 $insert  Insert or delete.
+	 * @param array<string,SchemaTarget>           $schemas The register's schemas.
+	 * @param list<array<int,array<string,mixed>>> $triples The node's triples.
+	 * @param string                               $label   The node label.
+	 *
+	 * @return array{0: ObjectPatch, 1: NodeShape, 2: string}
+	 *
+	 * @throws UpdateRefusal On a delete, which a blank node cannot name.
+	 */
+	private function classifyBlank(bool $insert, array $schemas, array $triples, string $label): array {
+		$schema = $this->typedSchema(schemas: $schemas, triples: $triples, label: $label);
+		if ($insert === false) {
+			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'a blank node names no stored object to delete from');
+		}
+
+		$ref = new ObjectRef(table: $schema->table, uuid: ($this->mint)());
+		return [$this->patchFor(ref: $ref, create: true), $schema->shape, ''];
+	}//end classifyBlank()
 
 	/**
 	 * The schema a blank node's `rdf:type` names.
@@ -261,7 +304,11 @@ final class GraphToObjectMapper {
 				}
 			}
 
-			throw new UpdateRefusal(refusal: 'schema_not_in_register', iri: $label, detail: 'no schema of the register has type ' . self::label(term: $triple[2]));
+			throw new UpdateRefusal(
+				refusal: 'schema_not_in_register',
+				iri: $label,
+				detail: 'no schema of the register has type ' . self::label(term: $triple[2])
+			);
 		}
 
 		throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'a blank node without rdf:type names no object');
@@ -286,99 +333,6 @@ final class GraphToObjectMapper {
 	}//end checkType()
 
 	/**
-	 * Add a node's triples to a patch, following blank nodes into nested nodes.
-	 *
-	 * @param bool                                               $insert   Insert or delete.
-	 * @param ObjectPatch                                        $patch    The object's patch.
-	 * @param NodeShape                                          $node     The node's shape.
-	 * @param string                                             $pointer  The node's JSON pointer in the object.
-	 * @param list<array<int,array<string,mixed>>>               $triples  The node's triples.
-	 * @param array<string,list<array<int,array<string,mixed>>>> $subjects Every subject's triples in the graph.
-	 * @param array<string,bool>                                 $seen     Blank nodes already followed.
-	 *
-	 * @return void
-	 */
-	private function applyTriples(bool $insert, ObjectPatch $patch, NodeShape $node, string $pointer, array $triples, array $subjects, array $seen): void {
-		foreach ($triples as $triple) {
-			if (self::isType(triple: $triple) === true) {
-				continue;
-			}
-
-			$label     = self::label(term: $triple[0]);
-			$predicate = (string)($triple[1]['value'] ?? '');
-			$property  = $node->propertyFor(predicate: $predicate);
-			if ($property !== null && str_starts_with($property, self::METADATA_PREFIX) === true) {
-				throw new UpdateRefusal(refusal: 'metadata_readonly', iri: $label, detail: 'metadata ' . $predicate . ' is read-only');
-			}
-
-			$shape = ($property === null ? null : ($node->properties[$property] ?? null));
-			if ($property === null || $shape === null || ($triple[1]['type'] ?? '') !== 'iri') {
-				throw new UpdateRefusal(refusal: 'unknown_predicate', iri: $label, detail: 'no property maps ' . $predicate);
-			}
-
-			$path  = $pointer . '/' . $property;
-			$list  = $shape->get(key: 'type') === 'array';
-			$child = ($node->nested[$property] ?? null);
-			if ($child !== null) {
-				$this->applyNested(insert: $insert, patch: $patch, child: $child, path: $path, list: $list, triple: $triple, subjects: $subjects, seen: $seen);
-				continue;
-			}
-
-			$value = $this->terms->convert(property: $list === true ? $shape->items() : $shape, term: $triple[2], subject: $label);
-			if (isset($triple[2]['lang']) === true && is_array($value) === true) {
-				$patch->add(op: $insert === true ? 'set' : 'unset', path: $path . '/' . array_key_first($value), value: reset($value));
-				continue;
-			}
-
-			$op = match (true) {
-				$insert === true && $list === true => 'append',
-				$insert === true => 'set',
-				$list === true => 'pull',
-				default => 'unset',
-			};
-			$patch->add(op: $op, path: $path, value: $value);
-		}
-	}//end applyTriples()
-
-	/**
-	 * A nested-object property's value: a blank node to follow, or a skolem IRI.
-	 *
-	 * @param bool                                               $insert   Insert or delete.
-	 * @param ObjectPatch                                        $patch    The object's patch.
-	 * @param NodeShape                                          $child    The nested node's shape.
-	 * @param string                                             $path     The property's JSON pointer.
-	 * @param bool                                               $list     Whether the property is a list of nodes.
-	 * @param array<int,array<string,mixed>>                     $triple   The triple linking the node.
-	 * @param array<string,list<array<int,array<string,mixed>>>> $subjects Every subject's triples in the graph.
-	 * @param array<string,bool>                                 $seen     Blank nodes already followed.
-	 *
-	 * @return void
-	 */
-	private function applyNested(bool $insert, ObjectPatch $patch, NodeShape $child, string $path, bool $list, array $triple, array $subjects, array $seen): void {
-		$object = $triple[2];
-		if (($object['type'] ?? '') === 'iri' && $this->iris->resolveObject(iri: (string)$object['value'])?->isSkolem() === true) {
-			// The link to an existing nested node: its values come with its own subject.
-			return;
-		}
-
-		$key = self::key(term: $object);
-		if (($object['type'] ?? '') !== 'bnode' || isset($seen[$key]) === true) {
-			throw new UpdateRefusal(refusal: 'datatype_mismatch', iri: self::label(term: $triple[0]), detail: 'a nested node is a blank node or a skolem IRI');
-		}
-
-		$seen[$key] = true;
-		$triples    = ($subjects[$key] ?? []);
-		if ($list === false) {
-			$this->applyTriples(insert: $insert, patch: $patch, node: $child, pointer: $path, triples: $triples, subjects: $subjects, seen: $seen);
-			return;
-		}
-
-		$element = new ObjectPatch(target: $patch->target, create: true);
-		$this->applyTriples(insert: true, patch: $element, node: $child, pointer: '', triples: $triples, subjects: $subjects, seen: $seen);
-		$patch->add(op: $insert === true ? 'append' : 'pull', path: $path, value: $element->applyTo(data: []));
-	}//end applyNested()
-
-	/**
 	 * The patch of an object, shared by its thing IRI and its skolem IRIs.
 	 *
 	 * @param ObjectRef $ref    The object.
@@ -394,41 +348,4 @@ final class GraphToObjectMapper {
 
 		return $this->patches[$key];
 	}//end patchFor()
-
-	/**
-	 * Whether a triple is an `rdf:type` statement.
-	 *
-	 * @param array<int,array<string,mixed>> $triple The triple.
-	 *
-	 * @return bool
-	 */
-	private static function isType(array $triple): bool {
-		return ($triple[1]['value'] ?? null) === PredicateMap::RDF_TYPE;
-	}//end isType()
-
-	/**
-	 * A term's grouping key.
-	 *
-	 * @param array<string,mixed> $term The term.
-	 *
-	 * @return string
-	 */
-	private static function key(array $term): string {
-		return ($term['type'] ?? '') . ' ' . ($term['value'] ?? '');
-	}//end key()
-
-	/**
-	 * A term as named in a refusal: the IRI, or `_:label` for a blank node.
-	 *
-	 * @param array<string,mixed> $term The term.
-	 *
-	 * @return string
-	 */
-	private static function label(array $term): string {
-		if (($term['type'] ?? '') === 'bnode') {
-			return '_:' . ($term['value'] ?? '');
-		}
-
-		return (string)($term['value'] ?? '');
-	}//end label()
 }//end class

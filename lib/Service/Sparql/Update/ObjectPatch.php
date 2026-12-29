@@ -130,11 +130,28 @@ final class ObjectPatch {
 			return $data;
 		}
 
+		return self::applyLeaf(data: $data, key: $key, operation: $operation);
+	}//end applyAt()
+
+	/**
+	 * Apply one operation to the last segment of its path.
+	 *
+	 * @param array<int|string,mixed>                       $data      The node holding the value.
+	 * @param string                                        $key       The value's key.
+	 * @param array{op: string, path: string, value: mixed} $operation The operation.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private static function applyLeaf(array $data, string $key, array $operation): array {
 		$current = ($data[$key] ?? null);
 		$value   = $operation['value'];
 		switch ($operation['op']) {
 			case 'append':
-				$list   = is_array($current) === true ? array_values($current) : [];
+				$list = [];
+				if (is_array($current) === true) {
+					$list = array_values($current);
+				}
+
 				$list[] = $value;
 				$data[$key] = $list;
 				break;
@@ -153,5 +170,5 @@ final class ObjectPatch {
 		}
 
 		return $data;
-	}//end applyAt()
+	}//end applyLeaf()
 }//end class

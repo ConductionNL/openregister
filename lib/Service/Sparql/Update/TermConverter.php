@@ -133,20 +133,61 @@ final class TermConverter {
 	 * @return bool|int|float|string|null Null when it does not convert.
 	 */
 	private static function literalValue(mixed $type, mixed $format, string $lexical): bool|int|float|string|null {
-		return match (true) {
-			$type === 'integer' => preg_match('/^[+-]?\d+$/', $lexical) === 1 ? (int)$lexical : null,
-			$type === 'number' => is_numeric($lexical) === true ? $lexical + 0 : null,
-			$type === 'boolean' => match ($lexical) {
+		if ($type === 'integer') {
+			return self::matchedOrNull(pattern: '/^[+-]?\d+$/', lexical: $lexical, value: (int) $lexical);
+		}
+
+		if ($type === 'number') {
+			if (is_numeric($lexical) === false) {
+				return null;
+			}
+
+			if (preg_match('/^[+-]?\d+$/', $lexical) === 1) {
+				return (int) $lexical;
+			}
+
+			return (float) $lexical;
+		}
+
+		if ($type === 'boolean') {
+			return match ($lexical) {
 				'true', '1' => true,
 				'false', '0' => false,
 				default => null,
-			},
-			$format === 'date' => preg_match(self::DATE, $lexical) === 1 ? $lexical : null,
-			$format === 'date-time' => preg_match(self::DATE_TIME, $lexical) === 1 ? $lexical : null,
-			in_array($type, ['object', 'array'], true) === true => null,
-			default => $lexical,
-		};
+			};
+		}
+
+		if ($format === 'date') {
+			return self::matchedOrNull(pattern: self::DATE, lexical: $lexical, value: $lexical);
+		}
+
+		if ($format === 'date-time') {
+			return self::matchedOrNull(pattern: self::DATE_TIME, lexical: $lexical, value: $lexical);
+		}
+
+		if (in_array($type, ['object', 'array'], true) === true) {
+			return null;
+		}
+
+		return $lexical;
 	}//end literalValue()
+
+	/**
+	 * The value when the lexical form matches the pattern, null otherwise.
+	 *
+	 * @param string          $pattern The regular expression.
+	 * @param string          $lexical The lexical form.
+	 * @param int|string      $value   The converted value.
+	 *
+	 * @return int|string|null
+	 */
+	private static function matchedOrNull(string $pattern, string $lexical, int|string $value): int|string|null {
+		if (preg_match($pattern, $lexical) !== 1) {
+			return null;
+		}
+
+		return $value;
+	}//end matchedOrNull()
 
 	/**
 	 * The refusal for a term that does not fit.

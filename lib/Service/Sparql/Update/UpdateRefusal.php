@@ -51,7 +51,7 @@ final class UpdateRefusal extends RuntimeException {
 		public readonly string $iri,
 		string $detail,
 	) {
-		parent::__construct($refusal . ': ' . $detail . ' (' . $iri . ')');
+		parent::__construct(message: $refusal . ': ' . $detail . ' (' . $iri . ')');
 	}//end __construct()
 
 	/**
