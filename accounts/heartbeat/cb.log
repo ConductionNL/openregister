@@ -936,3 +936,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T11:44:45Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:56:49Z cb-7 end ConductionNL/integriq#5783 opened integriq#5844 (api_product lookup filtered in the query, SQLite fallback, per-endpoint memo; claim kept) and story integriq#5842 (execution-trace save); fixed four test doubles on openregister#21475 (e677396c, rest waits on #21499); reviews approved portaliq#5832 larpinq#1655 dossiq#10954 pipelinq#6475; dossiq#10949 review in progress (comment posted, claim kept)
 - 2026-12-29T11:56:49Z cb-7 run-end 40m reason:other: time used stories:ConductionNL/integriq#5783,ConductionNL/integriq#5842,ConductionNL/openregister#21465
+2026-12-29T11:51:53Z cb-3 start
+- pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
