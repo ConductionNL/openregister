@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -46,7 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @covers \OCA\OpenRegister\Service\Object\DraftAccess
- * @covers \OCA\OpenRegister\Service\Object\NewDraft
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Value\NewDraft
  */
 final class DraftServiceTest extends TestCase {
 

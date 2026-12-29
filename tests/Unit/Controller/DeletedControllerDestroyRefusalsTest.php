@@ -176,7 +176,7 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 		$this->recorder->expects($this->never())->method('recordDestruction');
 		$this->objectMapper->expects($this->never())->method('delete');
 
-		$response = $this->controller->destroy('trash-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-1');
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('destroy-right-missing', $response->getData()['rule']);
@@ -194,7 +194,7 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 		$this->recorder->expects($this->never())->method('recordDestruction');
 		$this->objectMapper->expects($this->never())->method('delete');
 
-		$response = $this->controller->destroy('trash-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-1');
 
 		$this->assertSame(423, $response->getStatus());
 		$this->assertSame('legal-hold', $response->getData()['rule']);
@@ -212,7 +212,7 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 		);
 		$this->objectMapper->expects($this->never())->method('delete');
 
-		$response = $this->controller->destroy('trash-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-1');
 
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame('destruction-unrecordable', $response->getData()['rule']);
@@ -238,7 +238,7 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller->destroy('trash-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-1');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['record', 'delete'], $order);

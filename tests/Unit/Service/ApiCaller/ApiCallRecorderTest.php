@@ -26,7 +26,9 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -39,6 +41,7 @@ use RuntimeException;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 
 #[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
 #[CoversClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
@@ -46,6 +49,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 #[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallObservation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiClientName::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 class ApiCallRecorderTest extends TestCase {
 
 	/**
@@ -73,8 +77,7 @@ class ApiCallRecorderTest extends TestCase {
 
 		$recorder = new ApiCallRecorder(
 			$mapper,
-			$session,
-			$appConfig,
+			new ApiCallRecordingContext($session, $appConfig),
 			$this->createMock(\Psr\Log\LoggerInterface::class),
 		);
 
@@ -137,7 +140,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('leverancier', '/apps/openregister/api/objects/zaken/melding/{id}', 'GET', '1')),
+				$this->equalTo(new ApiCallKey('leverancier', new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), '1')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
@@ -153,7 +156,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('', '/apps/openregister/api/capabilities', 'POST', '2')),
+				$this->equalTo(new ApiCallKey('', new ApiCallRoute('/apps/openregister/api/capabilities', 'POST'), '2')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);

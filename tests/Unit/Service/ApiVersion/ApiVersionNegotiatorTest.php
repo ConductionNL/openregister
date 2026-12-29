@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 class ApiVersionNegotiatorTest extends TestCase {
 
 	/**

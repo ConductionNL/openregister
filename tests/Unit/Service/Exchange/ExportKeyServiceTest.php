@@ -33,8 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
@@ -57,8 +57,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMint::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome::class)]

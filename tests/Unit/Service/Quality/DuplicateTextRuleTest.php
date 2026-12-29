@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\DuplicateController::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRun::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
@@ -229,7 +230,7 @@ final class DuplicateTextRuleTest extends TestCase {
 		$controller = new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$service,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($service),
 				$dismissals,
 				$objectService,
 				new ControllerSession($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), new NullLogger())

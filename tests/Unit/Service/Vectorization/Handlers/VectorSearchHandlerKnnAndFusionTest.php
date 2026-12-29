@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement::class)]

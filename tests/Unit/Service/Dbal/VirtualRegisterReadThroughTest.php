@@ -46,7 +46,6 @@ use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -80,7 +79,6 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalIdShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaDiffService::class)]
 class VirtualRegisterReadThroughTest extends TestCase {
 
 	/**
@@ -183,8 +181,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 		$service = new DatabaseIntrospectionService(
 			tools: new IntrospectionTools(
 				connectionFactory: $this->connectionFactory(),
-				typeMapper: new SqlTypeMapper(logger: new NullLogger()),
-				diffService: new SchemaDiffService()
+				typeMapper: new SqlTypeMapper(logger: new NullLogger())
 			),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),

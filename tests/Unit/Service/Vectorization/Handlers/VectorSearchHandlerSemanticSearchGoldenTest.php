@@ -30,6 +30,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
  * fixtures/vector-semantic-search-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 class VectorSearchHandlerSemanticSearchGoldenTest extends TestCase {

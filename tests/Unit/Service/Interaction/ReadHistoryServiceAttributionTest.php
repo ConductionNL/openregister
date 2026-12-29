@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadHistoryService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\ProcessingListRead::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ProcessingRead::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 class ReadHistoryServiceAttributionTest extends TestCase {
 
 	/**

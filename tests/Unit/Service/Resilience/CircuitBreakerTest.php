@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Resilience;
 
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,6 +44,8 @@ require_once __DIR__ . '/FakeMemcache.php';
 #[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class CircuitBreakerTest extends TestCase {
 
 	private FakeMemcache $cache;
@@ -71,11 +75,10 @@ class CircuitBreakerTest extends TestCase {
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
 		return new CircuitBreaker(
-			cache: $this->cache,
+			store: new BreakerStore(cache: $this->cache, shared: $shared),
 			thresholds: new BreakerThresholds(),
 			clock: $clock,
-			logger: new NullLogger(),
-			shared: $shared
+			reporting: new BreakerReporting(logger: new NullLogger())
 		);
 	}//end breaker()
 

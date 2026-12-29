@@ -126,13 +126,37 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 * @return array<string, mixed> The column values.
 	 */
 	private function rowValues(IQueryBuilder $qb, StoredVector $vector): array {
-		$chunkText = $this->sanitizedChunkText(vector: $vector);
+		return $this->chunkValues(qb: $qb, vector: $vector) + $this->embeddingValues(qb: $qb, vector: $vector);
+	}//end rowValues()
+
+	/**
+	 * The bound columns that say which chunk of which entity the row holds.
+	 *
+	 * @param IQueryBuilder $qb     The insert being built.
+	 * @param StoredVector  $vector The vector to insert.
+	 *
+	 * @return array<string, mixed> entity_type, entity_id, chunk_index, total_chunks and chunk_text.
+	 */
+	private function chunkValues(IQueryBuilder $qb, StoredVector $vector): array {
 		return [
 			'entity_type' => $qb->createNamedParameter($vector->entityType),
 			'entity_id' => $qb->createNamedParameter($vector->entityId),
 			'chunk_index' => $qb->createNamedParameter($vector->chunkIndex, \PDO::PARAM_INT),
 			'total_chunks' => $qb->createNamedParameter($vector->totalChunks, \PDO::PARAM_INT),
-			'chunk_text' => $qb->createNamedParameter($chunkText),
+			'chunk_text' => $qb->createNamedParameter($this->sanitizedChunkText(vector: $vector)),
+		];
+	}//end chunkValues()
+
+	/**
+	 * The bound columns of the embedding itself, its metadata and the row's timestamps.
+	 *
+	 * @param IQueryBuilder $qb     The insert being built.
+	 * @param StoredVector  $vector The vector to insert.
+	 *
+	 * @return array<string, mixed> embedding, embedding_model, embedding_dimensions, metadata, created_at and updated_at.
+	 */
+	private function embeddingValues(IQueryBuilder $qb, StoredVector $vector): array {
+		return [
 			'embedding' => $qb->createNamedParameter(EmbeddingCodec::encode(embedding: $vector->embedding), \PDO::PARAM_LOB),
 			'embedding_model' => $qb->createNamedParameter($vector->model),
 			'embedding_dimensions' => $qb->createNamedParameter($vector->dimensions, \PDO::PARAM_INT),
@@ -140,7 +164,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 			'created_at' => $qb->createNamedParameter(date('Y-m-d H:i:s')),
 			'updated_at' => $qb->createNamedParameter(date('Y-m-d H:i:s')),
 		];
-	}//end rowValues()
+	}//end embeddingValues()
 
 	/**
 	 * The metadata as JSON, or null when there is none.
@@ -349,20 +373,49 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 		}
 
 		try {
-			foreach ($this->selectBackfillRows(batchSize: $batchSize, afterId: $afterId) as $row) {
-				$tally['last_id'] = (int)$row['id'];
-				$tally[$this->backfillRow(row: $row, columnDimension: $columnDimension)]++;
-			}
-
+			$rows  = $this->selectBackfillRows(batchSize: $batchSize, afterId: $afterId);
+			$tally = array_replace($tally, $this->tallyRows(rows: $rows, columnDimension: $columnDimension));
 			$tally['remaining'] = $this->countRemainingBackfill(columnDimension: $columnDimension);
+			return $tally;
 		} catch (Exception $e) {
-			$this->logBackfillFailure(error: $e);
-
-			$tally['remaining'] = 0;
+			return $this->failedBatch(tally: $tally, error: $e);
 		}//end try
+	}//end backfillEmbeddingVectors()
+
+	/**
+	 * The tally of a batch the database failed on: logged, and nothing counted as remaining.
+	 *
+	 * @param array{converted: int, failed: int, last_id: int, remaining: int} $tally The tally so far.
+	 * @param Exception                                                         $error The failure.
+	 *
+	 * @return array{converted: int, failed: int, last_id: int, remaining: int} The tally with `remaining` 0.
+	 */
+	private function failedBatch(array $tally, Exception $error): array {
+		$this->logBackfillFailure(error: $error);
+		$tally['remaining'] = 0;
 
 		return $tally;
-	}//end backfillEmbeddingVectors()
+	}//end failedBatch()
+
+	/**
+	 * Convert a batch of BLOB rows and count the outcomes.
+	 *
+	 * Never throws: backfillRow() logs and counts a row it cannot convert.
+	 *
+	 * @param array<int, array<string, mixed>> $rows            The selected vector rows, in id order.
+	 * @param int                              $columnDimension Sidecar column dimension.
+	 *
+	 * @return array{converted: int, failed: int, last_id?: int} The counts, and the last row's id when there was a row.
+	 */
+	private function tallyRows(array $rows, int $columnDimension): array {
+		$tally = ['converted' => 0, 'failed' => 0];
+		foreach ($rows as $row) {
+			$tally['last_id'] = (int)$row['id'];
+			$tally[$this->backfillRow(row: $row, columnDimension: $columnDimension)]++;
+		}
+
+		return $tally;
+	}//end tallyRows()
 
 	/**
 	 * The tally of a backfill batch before any row is processed.

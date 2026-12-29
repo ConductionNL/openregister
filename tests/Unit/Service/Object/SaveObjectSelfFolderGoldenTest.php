@@ -28,6 +28,10 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -76,15 +80,17 @@ final class SaveObjectSelfFolderGoldenTest extends TestCase {
 
 		$guard = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $root,
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: new NullLogger(),
-				eventDispatcher: $this->createMock(IEventDispatcher::class),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree($root, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapperInterface::class),
+					$this->createMock(RegisterMapperInterface::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(new NullLogger(), $this->createMock(IEventDispatcher::class))
 			)
 		);
 

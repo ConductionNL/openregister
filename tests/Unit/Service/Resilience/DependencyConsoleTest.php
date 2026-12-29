@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Audit\OperatorActionAudit;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\DatabasePressureMeter;
 use OCA\OpenRegister\Service\Resilience\DependencyConsole;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -62,6 +64,8 @@ require_once __DIR__ . '/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class DependencyConsoleTest extends TestCase {
 
 	private int $now = 1_000_000;
@@ -77,7 +81,7 @@ class DependencyConsoleTest extends TestCase {
 		parent::setUp();
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
-		$this->breaker = new CircuitBreaker(cache: new FakeMemcache(), thresholds: new BreakerThresholds(), clock: $clock, logger: new NullLogger(), shared: true);
+		$this->breaker = new CircuitBreaker(store: new BreakerStore(cache: new FakeMemcache(), shared: true), thresholds: new BreakerThresholds(), clock: $clock, reporting: new BreakerReporting(logger: new NullLogger()));
 	}
 
 	private function console(?LoggerInterface $logger = null): DependencyConsole {

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
+use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
 #[RunTestsInSeparateProcesses]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\PdokConnection::class)]
 class PdokGeocoderCallServiceTest extends TestCase {
 
 	/**
@@ -68,8 +70,7 @@ class PdokGeocoderCallServiceTest extends TestCase {
 	 */
 	private function request(ContainerInterface $container, LoggerInterface $logger): ?array {
 		$geocoder = new PdokGeocoder(
-			appManager: $this->createMock(IAppManager::class),
-			container: $container,
+			connection: new PdokConnection(appManager: $this->createMock(IAppManager::class), container: $container),
 			logger: $logger
 		);
 		$method = new ReflectionMethod(PdokGeocoder::class, 'requestViaOpenConnector');

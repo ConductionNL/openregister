@@ -37,6 +37,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCapabilitiesServiceBehaviourTest extends TestCase
 {

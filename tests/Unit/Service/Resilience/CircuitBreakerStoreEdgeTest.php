@@ -13,6 +13,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Resilience;
 
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IMemcache;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,6 +28,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 final class CircuitBreakerStoreEdgeTest extends TestCase {
 
 	/**
@@ -38,11 +42,10 @@ final class CircuitBreakerStoreEdgeTest extends TestCase {
 	 */
 	private function breaker(IMemcache $cache, LoggerInterface $logger): CircuitBreaker {
 		return new CircuitBreaker(
-			cache: $cache,
+			store: new BreakerStore(cache: $cache, shared: true),
 			thresholds: new BreakerThresholds(),
 			clock: $this->createMock(ITimeFactory::class),
-			logger: $logger,
-			shared: true
+			reporting: new BreakerReporting(logger: $logger)
 		);
 	}//end breaker()
 

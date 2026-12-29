@@ -49,6 +49,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceContext;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
@@ -111,8 +112,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 					logger: $this->createMock(LoggerInterface::class),
 					serverContainer: $this->createMock(IServerContainer::class)
 				),
-				registerMapper: $registers,
-				config: $config
+				context: new AudienceContext(registerMapper: $registers, config: $config)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: $this->createMock(LoggerInterface::class))

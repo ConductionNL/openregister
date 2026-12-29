@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
+use OCA\OpenRegister\Repair\MigrateRegisterFlowsRun;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
 use OCP\EventDispatcher\Event;
 use Psr\Log\LoggerInterface;
@@ -52,7 +53,7 @@ use Throwable;
  *
  * @spec openspec/specs/register-descriptor-admin/spec.md#requirement-a-flow-authored-in-the-flows-register-reaches-the-flow-table-when-it-is-written-req-rda-013
  *
- * @psalm-suppress UnusedClass Bound to RegisterFlowWriteThroughInterface in PlatformListenerBindings.
+ * @psalm-suppress UnusedClass Bound to RegisterFlowWriteThroughInterface in ProcessesServiceBindings.
  */
 class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterface {
 	/**
@@ -89,20 +90,30 @@ class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterf
 			return;
 		}
 
-		try {
-			$tally = $this->copier->copyOne(object: $object);
-		} catch (Throwable $e) {
-			$this->logger->warning('[RegisterFlowWriteThroughListener] copy of ' . $object->getUuid() . ' failed: ' . $e->getMessage());
-			return;
-		}
-
-		if ($tally->failed > 0) {
+		$tally = $this->copy(object: $object);
+		if ($tally !== null && $tally->failed > 0) {
 			$this->logger->warning(
 				'[RegisterFlowWriteThroughListener] flow ' . $object->getUuid()
 				. ' is in the register but not in the flow table; the next upgrade retries it.'
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Copy the flow into the flow table; a copy that throws is logged and gives null.
+	 *
+	 * @param ObjectEntity $object The written register flow.
+	 *
+	 * @return MigrateRegisterFlowsRun|null The tally, or null when the copy threw.
+	 */
+	private function copy(ObjectEntity $object): ?MigrateRegisterFlowsRun {
+		try {
+			return $this->copier->copyOne(object: $object);
+		} catch (Throwable $e) {
+			$this->logger->warning('[RegisterFlowWriteThroughListener] copy of ' . $object->getUuid() . ' failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end copy()
 
 	/**
 	 * The object the event wrote, or null for any other event.

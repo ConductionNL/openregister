@@ -41,7 +41,7 @@ interface NoteReaderInterface {
 	 *
 	 * @return array Array of note arrays in JSON-friendly format
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function getNotesForObject(string $objectUuid): array;
 
@@ -68,7 +68,7 @@ interface NoteReaderInterface {
 	 *
 	 * @throws Exception If the note is not found
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function getNote(int $noteId): array;
 
