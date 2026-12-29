@@ -2000,3 +2000,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T09:17:25Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:36:39Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:42:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:54:30Z rc-2 end ConductionNL/openregister#21409 PR 21468 opened (reference scope built)
+- 2026-12-29T10:10:23Z rc-2 run-end 37m reason:other: 45-minute budget used; the review queue was taken by sibling workers; stories:ConductionNL/openregister#21409,ConductionNL/stackiq#3132,ConductionNL/openregister#20360
