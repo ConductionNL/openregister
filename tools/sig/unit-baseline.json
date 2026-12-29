@@ -5101,7 +5101,7 @@
   "lib/Service/Anonymisation/RedactionRegionCutter.php": {"c": [0, 0, 0], "i": [18, 0, 0], "lang": "php", "loc": 24, "s": [18, 0, 0], "sha": "b33341083f83"},
   "lib/Service/Anonymisation/RedactionReviewGate.php": {"c": [12, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 89, "s": [0, 0, 0], "sha": "ebc27ffa24b0"},
   "lib/Service/Anonymisation/RedactionRunFingerprint.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 16, "s": [16, 0, 0], "sha": "12763823a595"},
-  "lib/Service/Anonymisation/RedactionVerdictStore.php": {"c": [27, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 92, "s": [62, 0, 0], "sha": "c024534651e7"},
+  "lib/Service/Anonymisation/RedactionVerdictStore.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 104, "s": [0, 0, 0], "sha": "d8a85ce82db3"},
   "lib/Service/Anonymisation/RegisterNameReader.php": {"c": [16, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 53, "s": [42, 0, 0], "sha": "35840cc75596"},
   "lib/Service/Anonymisation/TextDisclosureRecorder.php": {"c": [0, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 30, "s": [0, 0, 0], "sha": "7f6b6940715b"},
   "lib/Service/Anonymisation/TextDisclosureSource.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 11, "s": [0, 0, 0], "sha": "2a11c7a610a1"},
