@@ -738,11 +738,6 @@ exports[`initial component data golden LLMConfigModal starts from the recorded s
 
 exports[`initial component data golden LlmConfiguration starts from the recorded state 1`] = `
 {
-  "chatStats": {
-    "totalAgents": 0,
-    "totalConversations": 0,
-    "totalMessages": 0,
-  },
   "databaseInfo": {
     "extensions": [],
     "hybridSearch": null,

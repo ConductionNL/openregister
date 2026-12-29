@@ -31,6 +31,9 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * registration order, so the order below is part of their behaviour.
  *
  * Application::register() calls register() once.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The wiring names every middleware it registers, so
+ * its coupling is the number of middlewares; splitting it would split the one ordered list.
  */
 final class MiddlewareWiring {
 
