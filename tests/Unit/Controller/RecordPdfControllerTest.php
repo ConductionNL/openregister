@@ -62,6 +62,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfServices::class)]
 final class RecordPdfControllerTest extends TestCase {
 
 	/**

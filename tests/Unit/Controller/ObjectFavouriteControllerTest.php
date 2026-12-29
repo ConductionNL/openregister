@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints::class)]
 class ObjectFavouriteControllerTest extends TestCase {
 
 	/**

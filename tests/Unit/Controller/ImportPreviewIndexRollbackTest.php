@@ -61,6 +61,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBasePlanning::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBaseRunning::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBases::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewFiles::class)]
 class ImportPreviewIndexRollbackTest extends TestCase {
 	/**
 	 * The preview mapper double.

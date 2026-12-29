@@ -50,6 +50,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
 class InboundMessageControllerReadTest extends TestCase {
 
 	/**

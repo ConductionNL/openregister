@@ -68,6 +68,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareTargetLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	private const SHARES = [['group' => 'sales', 'mode' => 'write'], ['group' => 'audit', 'mode' => 'read']];

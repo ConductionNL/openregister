@@ -139,6 +139,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileProvenance::class)]
 class FilesCreateFromUrlTest extends TestCase {
 
 	/**

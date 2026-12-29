@@ -114,7 +114,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class VersionsControllerTest extends TestCase {

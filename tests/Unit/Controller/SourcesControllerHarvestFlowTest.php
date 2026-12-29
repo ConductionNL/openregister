@@ -80,6 +80,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabase::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabaseReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesFetching::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesHarvesting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesWriting::class)]
 class SourcesControllerHarvestFlowTest extends TestCase {
 
 	/** @var IRequest&MockObject */

@@ -76,6 +76,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
 class ArchivalControllerLinkConflictsTest extends TestCase {
 
 	private const CASE_UUID = 'zaak-2019-0042';

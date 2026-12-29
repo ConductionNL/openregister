@@ -47,6 +47,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
 class InboundMessageControllerTest extends TestCase {
 
 	/**

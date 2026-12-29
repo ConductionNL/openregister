@@ -72,6 +72,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingGranter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingReads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingStores::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingWrites::class)]
 final class ObjectShareGrantCeilingTest extends TestCase {
 
 	/**

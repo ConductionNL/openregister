@@ -78,6 +78,9 @@ use OCA\OpenRegister\Service\Export\ExportCompletion;
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportServices::class)]
 class ObjectExportControllerFailClosedTest extends TestCase {
 
 	/**

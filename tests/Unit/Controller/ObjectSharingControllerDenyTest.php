@@ -78,6 +78,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingContext::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingGranter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingReads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingStores::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingWrites::class)]
 final class ObjectSharingControllerDenyTest extends TestCase {
 
 	private const UUID = '11111111-1111-4111-8111-111111111111';

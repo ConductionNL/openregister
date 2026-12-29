@@ -41,6 +41,7 @@ use ReflectionClass;
 #[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
 class ControllerAdminCheckGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/controller-admin-check-golden.json';
 

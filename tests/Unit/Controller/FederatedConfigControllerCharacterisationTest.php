@@ -54,6 +54,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
 class FederatedConfigControllerCharacterisationTest extends TestCase {
 
 	/**

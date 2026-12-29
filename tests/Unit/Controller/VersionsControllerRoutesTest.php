@@ -100,7 +100,6 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsObjectLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class VersionsControllerRoutesTest extends TestCase {
 

@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SurveyCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SurveyReadGate::class)]
 class SurveyResultsControllerTest extends TestCase {
 
 	/**

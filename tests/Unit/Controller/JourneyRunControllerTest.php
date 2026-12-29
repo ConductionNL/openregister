@@ -89,6 +89,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
 class JourneyRunControllerTest extends TestCase {
 
 	/**
