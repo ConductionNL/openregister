@@ -1230,3 +1230,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T09:04:12Z cc-2 start (reclone)
 2026-12-29T09:07:54Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:18:07Z cc-5 end ConductionNL/integriq#5160 slice PRs integriq#5830 (MarkdownTable), #5831 (AdfBlockRules)
+- 2026-12-29T09:18:07Z cc-5 run-end 22m reason:other: the session's tool permission checks refused and delayed calls; review queue PRs were all held by siblings; two coverage slices done stories:ConductionNL/integriq#5160
