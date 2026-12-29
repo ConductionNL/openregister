@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
  * The RRULE itself stays unchanged. With one recurrence property the list is
  * `_occurrences`; with several, each is `<prop>_occurrences`.
  *
- * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class RecurrenceOccurrences {
 
@@ -45,7 +45,7 @@ final class RecurrenceOccurrences {
 	 *
 	 * @param IRequest|null $request The request, for `?recurrenceOccurrences=N`.
 	 *
-	 * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function __construct(private readonly ?IRequest $request) {
 	}//end __construct()
@@ -58,7 +58,7 @@ final class RecurrenceOccurrences {
 	 *
 	 * @return array The object data, possibly enriched.
 	 *
-	 * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function enrich(array $objectData, Schema $schema): array {
 		$rules = self::rules(objectData: $objectData, schema: $schema);
@@ -84,7 +84,7 @@ final class RecurrenceOccurrences {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private static function occurrencesKey(string $propertyName, int $ruleCount): string {
 		if ($ruleCount === 1) {
@@ -102,7 +102,7 @@ final class RecurrenceOccurrences {
 	 *
 	 * @return array<string, string> The RRULEs by property.
 	 *
-	 * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private static function rules(array $objectData, Schema $schema): array {
 		$rules = [];
@@ -121,7 +121,7 @@ final class RecurrenceOccurrences {
 	 *
 	 * @return int The occurrence count.
 	 *
-	 * @spec openspec/changes/add-openregister-discovered-capabilities/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function requestedCount(): int {
 		$raw = $this->request?->getParam('recurrenceOccurrences', null);

@@ -37,14 +37,14 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCP\Files\IRootFolder;
 use Throwable;
 
 /**
  * Export a selection or a filtered set into one CSV file per job.
  *
- * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 class ExportSelectionAction implements SelectionExportActionInterface {
 
@@ -75,7 +75,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * Wire the collaborators.
 	 *
 	 * @param ExportProfileWriterInterface $writer       Projection and CSV lines.
-	 * @param ExportRightService           $rightService The export verb.
+	 * @param ExportRightServiceInterface           $rightService The export verb.
 	 * @param SchemaMapperInterface        $schemaMapper Schema lookups for the columns.
 	 * @param IRootFolder                  $rootFolder   The actor's Files folder.
 	 *
@@ -83,7 +83,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 */
 	public function __construct(
 		private readonly ExportProfileWriterInterface $writer,
-		private readonly ExportRightService $rightService,
+		private readonly ExportRightServiceInterface $rightService,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IRootFolder $rootFolder,
 	) {
@@ -94,7 +94,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return string The action id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -106,7 +106,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -118,7 +118,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -130,7 +130,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function requiresJustification(): bool {
@@ -142,7 +142,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return array<int, string> No guards.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getGuards(): array {
@@ -158,7 +158,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @throws InvalidArgumentException When no usable file name is given.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
@@ -175,7 +175,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function apply(BulkStep $step): BulkActionResult {

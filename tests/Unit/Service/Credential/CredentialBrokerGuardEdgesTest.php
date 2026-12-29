@@ -184,6 +184,14 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		);
 	}
 
+	public function testFieldsOfAnInjectOnlyCredentialWithNoFieldsStoredAreRefused(): void {
+		$this->assertInjectOnlyFieldsDenied(read: []);
+	}
+
+	public function testFieldsOfAnInjectOnlyCredentialTheStoreCannotReadAreRefused(): void {
+		$this->assertInjectOnlyFieldsDenied(read: null);
+	}
+
 	public function testAnOrganisationCredentialWithoutAnOrganisationIsRefused(): void {
 		$broker = $this->broker(provider: $this->secretProvider(), credData: ['scope' => 'organisation']);
 
@@ -250,6 +258,24 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		$broker->mintCredential(
 			mint: new CredentialMint(name: 'Vaulted', provider: 'api', owner: 'alice', metadata: ['custody' => 'outside', 'vaultRef' => 'kv/api#token']),
 			options: new CredentialMintOptions(secret: '')
+		);
+	}
+
+	/**
+	 * An inject-only credential whose field store reads `$read` is refused, naming that nothing is stored.
+	 *
+	 * @param array<string, mixed>|null $read What the store's getFields() answers.
+	 *
+	 * @return void
+	 */
+	private function assertInjectOnlyFieldsDenied(?array $read): void {
+		$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
+		$store->method('getFields')->willReturn($read);
+		$broker = $this->broker(provider: ($this->secretProvider() + ['inject_only' => true]), store: $store);
+
+		$this->assertDenied(
+			fn () => $broker->resolveInjectableFields(new InjectableSecretRequest(credentialId: 'cred-1', appId: 'dossiq')),
+			'no secret stored for inject-only credential'
 		);
 	}
 

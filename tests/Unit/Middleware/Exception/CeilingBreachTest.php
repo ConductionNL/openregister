@@ -23,13 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Exception;
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
 use OCA\OpenRegister\Middleware\Exception\CeilingClock;
 use OCA\OpenRegister\Middleware\Exception\CeilingRate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Exception\CeilingBreach
- * @covers \OCA\OpenRegister\Middleware\Exception\CeilingClock
- * @covers \OCA\OpenRegister\Middleware\Exception\CeilingRate
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\CeilingBreach::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\CeilingClock::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\CeilingRate::class)]
 class CeilingBreachTest extends TestCase {
 
 	public function testRetryAfterIsTheSecondsUntilTheWindowRolls(): void {
