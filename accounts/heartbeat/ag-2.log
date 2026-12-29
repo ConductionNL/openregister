@@ -277,3 +277,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T11:40:42Z ag-2 end ConductionNL/larpinq#1653 read in full and verified, review post refused by the safety check, unclaimed; integriq#5610 and humaniq#1915 slices all covered by open PRs or empty
 - 2026-12-29T11:40:42Z ag-2 run-end 11m reason:other: tool-limit, safety check refused review post on larpinq#1653; sibling workers hold the other queued reviews and every checked cleanup slice stories:none
 - 2026-12-29T15:29:54Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:37:46Z ag-2 end ConductionNL/portaliq#5788 progress comment only; review fix on openregister#19642 refused by auto mode, unclaimed
+- 2026-12-29T15:37:46Z ag-2 run-end 20m reason:other: auto mode refused a fetch and merge of another worker's PR branch, no reference stack for the story stories:ConductionNL/portaliq#5788
