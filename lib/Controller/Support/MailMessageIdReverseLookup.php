@@ -103,6 +103,20 @@ final class MailMessageIdReverseLookup {
 			return new JSONResponse(['error' => 'The mail links could not be read'], 500);
 		}
 
+		$results = $this->readableRows(uuids: $uuids, messageId: $messageId);
+
+		return new JSONResponse(['results' => $results, 'total' => count($results)]);
+	}//end answer()
+
+	/**
+	 * One result row per linked object the caller may read, in link order.
+	 *
+	 * @param array<int, string> $uuids     The linked object uuids.
+	 * @param string             $messageId The `Message-ID` the rows matched on.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 */
+	private function readableRows(array $uuids, string $messageId): array {
 		$results = [];
 		foreach ($uuids as $uuid) {
 			$object = $this->readable(uuid: $uuid);
@@ -111,8 +125,8 @@ final class MailMessageIdReverseLookup {
 			}
 		}
 
-		return new JSONResponse(['results' => $results, 'total' => count($results)]);
-	}//end answer()
+		return $results;
+	}//end readableRows()
 
 	/**
 	 * The object when the caller may read it, else null; a failed read is no read.

@@ -23,12 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
-use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IAppConfig;
-use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -62,7 +60,7 @@ use Throwable;
  *   the file id survives; a move that still yields a new id is counted and
  *   logged with both ids, so a stored reference can be repaired by hand.
  * - Only a storage it cannot read at all refuses the run, and says why.
- * - {@see plan()} is the dry run: what a run would move, and on which storage.
+ * - {@see ObjectFileMovePlanner::plan()} is the dry run: what a run would move, and on which storage.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -108,53 +106,11 @@ class ObjectFileMigration {
 	private array $tally = self::EMPTY_TALLY;
 
 	/**
-	 * The file tree.
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $rootFolder;
-
-	/**
-	 * Walks the people whose homes may hold managed folders.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
-	 * Resolves the openregister account.
-	 *
-	 * @var FileOwnershipHandlerInterface
-	 */
-	private readonly FileOwnershipHandlerInterface $ownership;
-
-	/**
-	 * Re-owns the shares of moved files.
-	 *
-	 * @var ObjectFileShareReowner
-	 */
-	private readonly ObjectFileShareReowner $shareReowner;
-
-	/**
 	 * Recognises a file an earlier, interrupted run already moved.
 	 *
 	 * @var ObjectFileMovedCopy
 	 */
 	private readonly ObjectFileMovedCopy $movedCopy;
-
-	/**
-	 * Keeps the refusal message for the admin.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
-	 * Tells whether server-side encryption is on.
-	 *
-	 * @var IEncryptionManager
-	 */
-	private readonly IEncryptionManager $encryptionManager;
 
 	/**
 	 * Records every folder left behind.
@@ -164,18 +120,39 @@ class ObjectFileMigration {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Reads whether an admin set the account's quota.
+	 * Sets the quota of the openregister account and notes encryption.
 	 *
-	 * @var IConfig
+	 * @var ObjectFileMoveAccountPreparer
 	 */
-	private readonly IConfig $config;
+	private readonly ObjectFileMoveAccountPreparer $accountPreparer;
 
 	/**
-	 * Names the configured root of the managed document store.
+	 * Finds the managed trees and answers the dry run.
 	 *
-	 * @var DocumentStoreInterface
+	 * @var ObjectFileMovePlanner
 	 */
-	private readonly DocumentStoreInterface $documentStore;
+	private readonly ObjectFileMovePlanner $planner;
+
+	/**
+	 * Picks a free name when two homes hold a file of the same name. It holds no state, so the migration builds it itself.
+	 *
+	 * @var ObjectFileNameClash
+	 */
+	private readonly ObjectFileNameClash $nameClash;
+
+	/**
+	 * The file tree, user manager, openregister account and share re-owner.
+	 *
+	 * @var ObjectFileMigrationFiles
+	 */
+	private readonly ObjectFileMigrationFiles $files;
+
+	/**
+	 * The app config and the document store.
+	 *
+	 * @var ObjectFileMigrationSettings
+	 */
+	private readonly ObjectFileMigrationSettings $settings;
 
 	/**
 	 * Constructor.
@@ -183,21 +160,22 @@ class ObjectFileMigration {
 	 * @param ObjectFileMigrationFiles    $files    The file tree, the user manager, the openregister account and the share re-owner
 	 * @param ObjectFileMigrationSettings $settings The app config, the server config, the encryption manager and the document store
 	 * @param LoggerInterface             $logger   Records every folder left behind.
+	 * @param ObjectFileMovePlanner       $planner  Finds the managed trees and answers the dry run.
+	 * @param ObjectFileMoveAccountPreparer $accountPreparer Sets the quota of the openregister account and notes encryption.
 	 */
 	public function __construct(
 		ObjectFileMigrationFiles $files,
 		ObjectFileMigrationSettings $settings,
 		LoggerInterface $logger,
+		ObjectFileMovePlanner $planner,
+		ObjectFileMoveAccountPreparer $accountPreparer,
 	) {
-		$this->rootFolder = $files->rootFolder;
-		$this->userManager = $files->userManager;
-		$this->ownership = $files->ownership;
-		$this->shareReowner = $files->shareReowner;
-		$this->appConfig = $settings->appConfig;
-		$this->encryptionManager = $settings->encryptionManager;
+		$this->nameClash = new ObjectFileNameClash();
+		$this->accountPreparer = $accountPreparer;
+		$this->planner = $planner;
+		$this->files = $files;
+		$this->settings = $settings;
 		$this->logger = $logger;
-		$this->config = $settings->config;
-		$this->documentStore = $settings->documentStore;
 		$this->movedCopy = new ObjectFileMovedCopy(shareReowner: $files->shareReowner, logger: $logger);
 	}//end __construct()
 
@@ -212,12 +190,11 @@ class ObjectFileMigration {
 	public function run(): array {
 		$this->tally = self::EMPTY_TALLY;
 
-		$account = $this->ownership->getUser();
-		$this->ensureUnlimitedQuota(account: $account);
-		$this->noteEncryption();
+		$account = $this->files->ownership->getUser();
+		$this->accountPreparer->prepare(account: $account);
 
-		$systemHome = $this->rootFolder->getUserFolder($account->getUID());
-		if ($this->storageKind(node: $systemHome) === null) {
+		$systemHome = $this->files->rootFolder->getUserFolder($account->getUID());
+		if ($this->planner->storageKind(node: $systemHome) === null) {
 			return $this->refuse(reason: 'the storage of the openregister home cannot be read');
 		}
 
@@ -228,20 +205,6 @@ class ObjectFileMigration {
 	}//end run()
 
 	/**
-	 * Log that moved files are re-encrypted, when server-side encryption is on.
-	 *
-	 * @return void
-	 */
-	private function noteEncryption(): void {
-		if ($this->encryptionManager->isEnabled() === true) {
-			$this->logger->info(
-				message: '[ObjectFileMigration] Server-side encryption is on: moved files are re-encrypted for the openregister account.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end noteEncryption()
-
-	/**
 	 * Move the managed tree of every person other than the openregister account.
 	 *
 	 * @param string $systemUid  The openregister account.
@@ -250,7 +213,7 @@ class ObjectFileMigration {
 	 * @return void
 	 */
 	private function moveEveryHome(string $systemUid, Folder $systemHome): void {
-		$this->userManager->callForSeenUsers(
+		$this->files->userManager->callForSeenUsers(
 			function (IUser $user) use ($systemUid, $systemHome): bool {
 				if ($user->getUID() !== $systemUid) {
 					$this->moveHome(uid: $user->getUID(), systemHome: $systemHome);
@@ -268,12 +231,12 @@ class ObjectFileMigration {
 	 */
 	private function recordOutcome(): void {
 		if ($this->tally['refused'] === false) {
-			$this->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
+			$this->settings->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
 		}
 
 		// Done once nothing was left and no home was refused: managed paths then narrow to the openregister home.
 		$done = ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0;
-		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, $done);
+		$this->settings->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, $done);
 	}//end recordOutcome()
 
 	/**
@@ -285,12 +248,12 @@ class ObjectFileMigration {
 	 * @return void
 	 */
 	private function moveHome(string $uid, Folder $systemHome): void {
-		$source = $this->managedTreeOf(uid: $uid);
+		$source = $this->planner->managedTreeOf(uid: $uid);
 		if ($source === null) {
 			return;
 		}
 
-		if ($this->storageKind(node: $source) === null) {
+		if ($this->planner->storageKind(node: $source) === null) {
 			$this->tally['foldersLeft']++;
 			$this->refuse(reason: 'the storage of the home of ' . $uid . ' cannot be read');
 			return;
@@ -298,37 +261,11 @@ class ObjectFileMigration {
 
 		// A person's legacy tree was always made under the default root, so that
 		// is where it is looked for (below); it lands under the configured root.
-		$root = $this->documentStore->root();
+		$root = $this->settings->documentStore->root();
 		$target = $this->folderIn(parent: $systemHome, name: $root);
 		$this->mergeInto(source: $source, target: $target);
 		$this->removeIfEmpty(folder: $source);
 	}//end moveHome()
-
-	/**
-	 * One person's `Open Registers` folder; null when they have none, it is not a folder, or it cannot be read.
-	 *
-	 * @param string $uid The person.
-	 *
-	 * @return Folder|null
-	 */
-	private function managedTreeOf(string $uid): ?Folder {
-		try {
-			$home = $this->rootFolder->getUserFolder($uid);
-			if ($home->nodeExists(DocumentStoreInterface::DEFAULT_ROOT) === false) {
-				return null;
-			}
-
-			$source = $home->get(DocumentStoreInterface::DEFAULT_ROOT);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($source instanceof Folder === false) {
-			return null;
-		}
-
-		return $source;
-	}//end managedTreeOf()
 
 	/**
 	 * Move a folder into a target parent, merging with a folder of the same name.
@@ -446,7 +383,7 @@ class ObjectFileMigration {
 				return;
 			}
 
-			$name = $this->freeName(folder: $target, desired: $file->getName());
+			$name = $this->nameClash->freeName(folder: $target, desired: $file->getName());
 			$fileId = (int)$file->getId();
 			$moved = $file->move($target->getPath() . '/' . $name);
 			$this->tally['filesMoved']++;
@@ -492,46 +429,6 @@ class ObjectFileMigration {
 
 		$this->reownShares(fileIds: [$fileId]);
 	}//end afterFileMove()
-
-	/**
-	 * A name not yet taken in a folder: `name.ext`, then `name (1).ext`, and so on.
-	 *
-	 * @param Folder $folder  The folder.
-	 * @param string $desired The name wanted.
-	 *
-	 * @return string A free name.
-	 */
-	private function freeName(Folder $folder, string $desired): string {
-		if ($folder->nodeExists($desired) === false) {
-			return $desired;
-		}
-
-		[$base, $extension] = self::splitExtension(name: $desired);
-		for ($i = 1; $i < 1000; $i++) {
-			$candidate = $base . ' (' . $i . ')' . $extension;
-			if ($folder->nodeExists($candidate) === false) {
-				return $candidate;
-			}
-		}
-
-		return $base . ' (' . bin2hex(random_bytes(4)) . ')' . $extension;
-	}//end freeName()
-
-	/**
-	 * A file name split into its base and its extension (with the dot); a leading dot is part of the base.
-	 *
-	 * @param string $name The file name.
-	 *
-	 * @return array{0: string, 1: string} Base, extension.
-	 */
-	private static function splitExtension(string $name): array {
-		$dot = strrpos($name, '.');
-		if ($dot === false || $dot === 0) {
-			return [$name, ''];
-		}
-
-		return [substr($name, 0, $dot), substr($name, $dot)];
-	}//end splitExtension()
 
 	/**
 	 * A child folder, made when it is missing.
@@ -585,8 +482,8 @@ class ObjectFileMigration {
 			return;
 		}
 
-		$owner = $this->ownership->getUser()->getUID();
-		$this->tally['sharesReowned'] += $this->shareReowner->reown(fileIds: $fileIds, owner: $owner);
+		$owner = $this->files->ownership->getUser()->getUID();
+		$this->tally['sharesReowned'] += $this->files->shareReowner->reown(fileIds: $fileIds, owner: $owner);
 	}//end reownShares()
 
 	/**
@@ -659,145 +556,13 @@ class ObjectFileMigration {
 	/**
 	 * What a run would do now, without moving anything: the dry run.
 	 *
-	 * Counts the managed trees still in people's homes, the folders and files
-	 * under them, and the storage each home is on.
-	 *
 	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function plan(): array {
-		$plan = [
-			'homes'      => 0,
-			'folders'    => 0,
-			'files'      => 0,
-			'storages'   => [],
-			'encrypted'  => $this->encryptionManager->isEnabled() === true,
-			'unreadable' => 0,
-		];
-		$systemUid = $this->ownership->getUser()->getUID();
-
-		$this->userManager->callForSeenUsers(
-			function (IUser $user) use ($systemUid, &$plan): bool {
-				if ($user->getUID() !== $systemUid) {
-					$plan = $this->planHome(plan: $plan, uid: $user->getUID());
-				}
-
-				return true;
-			}
-		);
-
-		ksort($plan['storages']);
-		return $plan;
+		return $this->planner->plan();
 	}//end plan()
-
-	/**
-	 * Add one person's managed tree to the dry run.
-	 *
-	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan The dry run so far.
-	 * @param string                                                                                                     $uid  The person.
-	 *
-	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
-	 */
-	private function planHome(array $plan, string $uid): array {
-		$source = $this->managedTreeOf(uid: $uid);
-		if ($source === null) {
-			return $plan;
-		}
-
-		$measured = $this->measure(source: $source);
-		if ($measured === null) {
-			$plan['unreadable']++;
-			return $plan;
-		}
-
-		return self::withHome(plan: $plan, measured: $measured);
-	}//end planHome()
-
-	/**
-	 * The dry run with one readable home counted in.
-	 *
-	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan     The dry run so far.
-	 * @param array{0: string, 1: int, 2: int}                                                                            $measured Kind, folders, files.
-	 *
-	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
-	 */
-	private static function withHome(array $plan, array $measured): array {
-		[$kind, $folders, $files] = $measured;
-		$plan['homes']++;
-		$plan['folders'] += $folders;
-		$plan['files'] += $files;
-		$plan['storages'][$kind] = ($plan['storages'][$kind] ?? 0) + 1;
-		return $plan;
-	}//end withHome()
-
-	/**
-	 * The storage kind of a managed tree and the folders and files under it; null when it cannot be read.
-	 *
-	 * @param Folder $source The managed tree.
-	 *
-	 * @return array{0: string, 1: int, 2: int}|null Kind, folders, files.
-	 */
-	private function measure(Folder $source): ?array {
-		$kind = $this->storageKind(node: $source);
-		if ($kind === null) {
-			return null;
-		}
-
-		try {
-			return [$kind, ...$this->countIn(folder: $source)];
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end measure()
-
-	/**
-	 * The folders and files under a folder.
-	 *
-	 * @param Folder $folder The folder.
-	 *
-	 * @return array{0: int, 1: int} Folders, files.
-	 */
-	private function countIn(Folder $folder): array {
-		$folders = 0;
-		$files = 0;
-		foreach ($folder->getDirectoryListing() as $child) {
-			if ($child instanceof Folder) {
-				[$subFolders, $subFiles] = $this->countIn(folder: $child);
-				$folders += 1 + $subFolders;
-				$files += $subFiles;
-				continue;
-			}
-
-			$files++;
-		}
-
-		return [$folders, $files];
-	}//end countIn()
-
-	/**
-	 * Which kind of storage holds a node: local, object store or other; null when it cannot be read.
-	 *
-	 * @param Node $node The node.
-	 *
-	 * @return string|null The kind.
-	 */
-	private function storageKind(Node $node): ?string {
-		try {
-			$storage = $node->getStorage();
-			if ($storage->instanceOfStorage('OC\\Files\\ObjectStore\\ObjectStoreStorage') === true) {
-				return 'object store';
-			}
-
-			if ($storage->isLocal() === true) {
-				return 'local';
-			}
-
-			return 'other';
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end storageKind()
 
 	/**
 	 * Refuse the move, and tell the admin why.
@@ -809,8 +574,8 @@ class ObjectFileMigration {
 	 */
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;
-		$this->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
-		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, false);
+		$this->settings->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
+		$this->settings->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, false);
 		$this->logger->warning(
 			message: '[ObjectFileMigration] ' . self::REFUSAL_MESSAGE . ' Reason: ' . $reason,
 			context: ['file' => __FILE__, 'line' => __LINE__]
@@ -818,26 +583,4 @@ class ObjectFileMigration {
 
 		return $this->tally;
 	}//end refuse()
-
-	/**
-	 * Give the openregister account an unlimited quota, unless an admin set one.
-	 *
-	 * @param IUser $account The openregister account.
-	 *
-	 * @return void
-	 */
-	private function ensureUnlimitedQuota(IUser $account): void {
-		try {
-			// The raw value: IUser::getQuota() resolves `default` to the
-			// instance default, which would hide whether an admin set one.
-			if ($this->config->getUserValue($account->getUID(), 'files', 'quota', 'default') === 'default') {
-				$account->setQuota('none');
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ObjectFileMigration] Could not set the openregister quota: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end ensureUnlimitedQuota()
 }//end class

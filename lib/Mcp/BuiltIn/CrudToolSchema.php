@@ -26,7 +26,8 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 /**
  * The `action` property and the `limit`/`offset` paging properties of the
- * registers, schemas and objects tools, spread into their input schemas.
+ * registers, schemas and objects tools. Their JSON tool files carry these
+ * properties; CrudToolFilesTest holds the files to this declaration.
  */
 final class CrudToolSchema {
 

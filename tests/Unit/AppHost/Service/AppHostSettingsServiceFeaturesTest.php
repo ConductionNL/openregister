@@ -249,7 +249,7 @@ class AppHostSettingsServiceFeaturesTest extends TestCase {
 				return [];
 			}
 		};
-		$this->container->method('get')->with('OCA\OpenRegister\Service\AppConfigurationImporterInterface')
+		$this->container->method('get')->with('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface')
 			->willReturn($configuration);
 
 		$result = $this->service([['info' => ['title' => 'x']], '2.0.0', true])->loadConfiguration(force: true);

@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
@@ -43,22 +44,11 @@ use Throwable;
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
  */
-class ExampleSetInstance {
+class ExampleSetInstance implements ExampleOrganisationsInterface {
 	/**
 	 * The most organisations one lookup reads.
 	 */
 	private const LIMIT = 1000;
-
-	/**
-	 * What delete() reports.
-	 */
-	public const DELETED = 'deleted';
-
-	public const LEFT = 'left';
-
-	public const IN_USE = 'in use';
-
-	public const FAILED = 'failed';
 
 	/**
 	 * The quota a set may declare, with the organisation's getter and setter of each.

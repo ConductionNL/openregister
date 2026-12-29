@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StateHistoryPruningInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
@@ -36,7 +36,7 @@ final readonly class LogCleanUpTrails {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param AuditTrailMapper             $auditTrailMapper  The audit trail mapper, Compliance's own.
+	 * @param AuditTrailMapperInterface    $auditTrailMapper  The audit trail mapper, Compliance's own.
 	 * @param SearchTrailCleanupInterface  $searchTrailMapper The search trail mapper.
 	 * @param ?StateHistoryPruningInterface $stateHistory      The derived state-history projection, pruned with the trail.
 	 * @param ?MetricsRetentionInterface   $metrics           The operational metrics, cut to their retention.
@@ -44,7 +44,7 @@ final readonly class LogCleanUpTrails {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-must-enforce-the-configured-search-trail-retention
 	 */
 	public function __construct(
-		public AuditTrailMapper $auditTrailMapper,
+		public AuditTrailMapperInterface $auditTrailMapper,
 		public SearchTrailCleanupInterface $searchTrailMapper,
 		public ?StateHistoryPruningInterface $stateHistory = null,
 		public ?MetricsRetentionInterface $metrics = null,

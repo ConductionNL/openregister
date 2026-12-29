@@ -31,14 +31,13 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogEntryInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
  * Class SchemaChangelog
  *
- * @method int getSchemaId()
  * @method void setSchemaId(int $schemaId)
- * @method string|null getVersion()
  * @method void setVersion(?string $version)
  * @method string|null getClassification()
  * @method void setClassification(?string $classification)
@@ -54,12 +53,11 @@ use OCP\AppFramework\Db\Entity;
  * @method void setNoticeSentTo(?int $noticeSentTo)
  * @method DateTime|null getNoticeSentAt()
  * @method void setNoticeSentAt(?DateTime $noticeSentAt)
- * @method DateTime|null getCreated()
  * @method void setCreated(?DateTime $created)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  */
-class SchemaChangelog extends Entity implements JsonSerializable {
+class SchemaChangelog extends Entity implements JsonSerializable, SchemaChangelogEntryInterface {
 	use JsonFieldsTrait;
 	use HydrateEmptyJsonAsNullTrait;
 	use TypedFieldsJsonTrait;
@@ -150,6 +148,42 @@ class SchemaChangelog extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'created', type: 'datetime');
 
 	}//end __construct()
+
+	/**
+	 * The schema this entry belongs to.
+	 *
+	 * @return int|null The schema id.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	#[\Override]
+	public function getSchemaId(): ?int {
+		return $this->schemaId;
+	}//end getSchemaId()
+
+	/**
+	 * The schema version the change produced.
+	 *
+	 * @return string|null The version.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	#[\Override]
+	public function getVersion(): ?string {
+		return $this->version;
+	}//end getVersion()
+
+	/**
+	 * When the change was recorded.
+	 *
+	 * @return DateTime|null The moment.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	#[\Override]
+	public function getCreated(): ?DateTime {
+		return $this->created;
+	}//end getCreated()
 
 	/**
 	 * The serialised values that differ from the stored ones, by field name.

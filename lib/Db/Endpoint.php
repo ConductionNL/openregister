@@ -225,7 +225,7 @@ class Endpoint extends Entity implements JsonSerializable {
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {
-		foreach (EndpointFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EndpointFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

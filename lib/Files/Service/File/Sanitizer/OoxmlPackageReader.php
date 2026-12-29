@@ -59,6 +59,29 @@ final class OoxmlPackageReader {
 			throw new SanitizationException(reason: SanitizationException::REASON_CORRUPT_ZIP, message: 'Document is not a valid zip package');
 		}
 
+		$parts = self::partsOf(zip: $zip);
+		$zip->close();
+
+		$package = new OoxmlPackage(parts: $parts);
+		if ($package->has(name: self::CONTENT_TYPES) === false) {
+			throw new SanitizationException(reason: SanitizationException::REASON_ENCRYPTED, message: 'Document is encrypted or not a valid OOXML package');
+		}
+
+		return $package;
+	}//end read()
+
+	/**
+	 * Every part of an open package by name; the package is closed before an unreadable part is refused.
+	 *
+	 * @param ZipArchive $zip The open package.
+	 *
+	 * @return array<string, string> The part bytes by part name.
+	 *
+	 * @throws SanitizationException When a part cannot be read.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 */
+	private static function partsOf(ZipArchive $zip): array {
 		$parts = [];
 		for ($index = 0; $index < $zip->numFiles; $index++) {
 			$name  = $zip->getNameIndex($index);
@@ -71,13 +94,6 @@ final class OoxmlPackageReader {
 			$parts[$name] = $bytes;
 		}
 
-		$zip->close();
-
-		$package = new OoxmlPackage(parts: $parts);
-		if ($package->has(name: self::CONTENT_TYPES) === false) {
-			throw new SanitizationException(reason: SanitizationException::REASON_ENCRYPTED, message: 'Document is encrypted or not a valid OOXML package');
-		}
-
-		return $package;
-	}//end read()
+		return $parts;
+	}//end partsOf()
 }//end class

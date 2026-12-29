@@ -20,8 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\WebhookMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -64,7 +64,7 @@ class MultiTenancyTraitSetOwnerOnCreateTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
 
-	private WebhookMapper $mapper;
+	private MapperTenancyInterface $mapper;
 
 	/**
 	 * Build a mapper that uses the trait, with a logged-in user.
@@ -81,11 +81,8 @@ class MultiTenancyTraitSetOwnerOnCreateTest extends TestCase {
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$this->mapper = new WebhookMapper(
-			$this->db,
-			new TenancyServices($this->createMock(OrganisationMapper::class), $this->userSession, $this->groupManager),
-			$this->appConfig
-		);
+		// Core's tenancy port hosts MultiTenancyTrait since the mappers outside Core take it as a port (Y51).
+		$this->mapper = (new MapperTenancy($this->db, $this->createMock(OrganisationMapper::class), $this->userSession, $this->groupManager))->forTable(tableName: 'openregister_webhooks', appConfig: $this->appConfig);
 	}//end setUp()
 
 	/**

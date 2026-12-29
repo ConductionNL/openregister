@@ -116,12 +116,8 @@ class AutomationRecordService {
 		$visible = [];
 		$offset  = $filter->offset;
 		for ($page = 0; $page < self::MAX_SCANNED_PAGES && count($visible) < $filter->limit; $page++) {
-			$stored = $this->mapper->findFiltered($filter->page(limit: $filter->limit, offset: $offset));
-			foreach ($stored as $record) {
-				if (count($visible) < $filter->limit && $this->mayRead(record: $record) === true) {
-					$visible[] = $record;
-				}
-			}
+			$stored  = $this->mapper->findFiltered($filter->page(limit: $filter->limit, offset: $offset));
+			$visible = $this->withReadable(visible: $visible, stored: $stored, limit: $filter->limit);
 
 			if (count($stored) < $filter->limit) {
 				break;
@@ -132,6 +128,27 @@ class AutomationRecordService {
 
 		return $visible;
 	}//end visiblePage()
+
+	/**
+	 * The visible list with the readable records of one stored page added, up to the limit.
+	 *
+	 * @param array<int, AutomationRecord> $visible The records visible so far.
+	 * @param array<int, AutomationRecord> $stored  One page of stored records.
+	 * @param int                          $limit   The page size asked for.
+	 *
+	 * @return array<int, AutomationRecord>
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list grows on every pass, so the count cannot be hoisted.
+	 */
+	private function withReadable(array $visible, array $stored, int $limit): array {
+		foreach ($stored as $record) {
+			if (count($visible) < $limit && $this->mayRead(record: $record) === true) {
+				$visible[] = $record;
+			}
+		}
+
+		return $visible;
+	}//end withReadable()
 
 	/**
 	 * Whether the caller may read a record's object.

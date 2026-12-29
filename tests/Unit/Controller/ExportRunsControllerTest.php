@@ -25,9 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use DateTime;
 use OCA\OpenRegister\Controller\ExportRunsController;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Db\ExportRun;
+use OCA\OpenRegister\Service\Export\ExportRunViewer;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\Files\File;
@@ -42,6 +44,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\ExportRunsController
  * @uses \OCA\OpenRegister\Db\ExportRun
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Export\ExportRunViewer
  * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
  */
 class ExportRunsControllerTest extends TestCase {
@@ -77,19 +81,19 @@ class ExportRunsControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ExportRunsController('openregister', $request, $this->runs, $session, $this->rights, new DateTimeNormalizer($this->createMock(LoggerInterface::class)));
+		return new ExportRunsController($request, $this->runs, $session, $this->rights, new DateTimeNormalizer($this->createMock(LoggerInterface::class)));
 	}//end controller()
 
 	/**
 	 * The scope comes from the authorization layer, not from a rule written
-	 * for this page: what ExportRightService answers is what listFor gets.
+	 * for this page: what ExportRightService answers is what the listing gets.
 	 */
 	#[DataProvider('scopes')]
 	public function testTheScopeIsAnsweredByTheExportRight(bool $seesAll): void {
 		$this->rights->expects($this->once())->method('seesEveryExportRun')->with('alice')->willReturn($seesAll);
 		$this->runs->expects($this->once())
-			->method('listFor')
-			->with('alice', $seesAll, $this->anything(), 50, 0)
+			->method('listVisible')
+			->with($this->callback(static fn (ExportRunViewer $viewer): bool => $viewer->actor === 'alice' && $viewer->seesEveryRun === $seesAll), $this->callback(static fn (ListQuery $query): bool => $query->limit === 50 && $query->offset === 0))
 			->willReturn([]);
 
 		$this->assertSame(200, $this->controller([])->index()->getStatus());
@@ -108,12 +112,12 @@ class ExportRunsControllerTest extends TestCase {
 	public function testThePeriodAndTheActorAreFilters(): void {
 		$this->rights->method('seesEveryExportRun')->willReturn(true);
 		$this->runs->expects($this->once())
-			->method('listFor')
+			->method('listVisible')
 			->with(
-				'alice',
-				true,
+				$this->callback(static fn (ExportRunViewer $viewer): bool => $viewer->actor === 'alice' && $viewer->seesEveryRun === true),
 				$this->callback(
-					function (array $filters): bool {
+					function (ListQuery $query): bool {
+						$filters = $query->filters;
 						$this->assertSame('bob', $filters['actor']);
 						$this->assertSame('5', $filters['register']);
 						$this->assertInstanceOf(DateTime::class, $filters['from']);
@@ -136,7 +140,7 @@ class ExportRunsControllerTest extends TestCase {
 	 * A date that does not parse is refused: dropping it would widen the list.
 	 */
 	public function testADateThatDoesNotParseIsRefused(): void {
-		$this->runs->expects($this->never())->method('listFor');
+		$this->runs->expects($this->never())->method('listVisible');
 
 		$response = $this->controller(['from' => 'last tuesday-ish!!'])->index();
 
@@ -144,7 +148,7 @@ class ExportRunsControllerTest extends TestCase {
 	}//end testADateThatDoesNotParseIsRefused()
 
 	public function testAnAnonymousCallerIsRefused(): void {
-		$this->runs->expects($this->never())->method('listFor');
+		$this->runs->expects($this->never())->method('listVisible');
 
 		$this->assertSame(401, $this->controller([], null)->index()->getStatus());
 	}//end testAnAnonymousCallerIsRefused()
@@ -155,11 +159,11 @@ class ExportRunsControllerTest extends TestCase {
 		$this->rights->method('seesEveryExportRun')->willReturn(false);
 		$seen = null;
 		$this->runs->expects($this->once())
-			->method('listFor')
-			->with('alice', false, $this->anything(), 200, 0)
+			->method('listVisible')
+			->with($this->callback(static fn (ExportRunViewer $viewer): bool => $viewer->actor === 'alice' && $viewer->seesEveryRun === false), $this->callback(static fn (ListQuery $query): bool => $query->limit === 200 && $query->offset === 0))
 			->willReturnCallback(
-				static function (string $actor, bool $isAdmin, array $filters) use (&$seen): array {
-					$seen = $filters;
+				static function (ExportRunViewer $viewer, ListQuery $query) use (&$seen): array {
+					$seen = $query->filters;
 					return [['id' => 1]];
 				}
 			);
@@ -183,10 +187,10 @@ class ExportRunsControllerTest extends TestCase {
 		$this->rights->method('seesEveryExportRun')->willReturn(false);
 		$seen = null;
 		$this->runs->expects($this->once())
-			->method('listFor')
+			->method('listVisible')
 			->willReturnCallback(
-				static function (string $actor, bool $isAdmin, array $filters) use (&$seen): array {
-					$seen = $filters;
+				static function (ExportRunViewer $viewer, ListQuery $query) use (&$seen): array {
+					$seen = $query->filters;
 					return [];
 				}
 			);
@@ -200,7 +204,7 @@ class ExportRunsControllerTest extends TestCase {
 	 * Characterisation: the refusals answer exact bodies.
 	 */
 	public function testTheRefusalsAnswerExactBodies(): void {
-		$this->runs->expects($this->never())->method('listFor');
+		$this->runs->expects($this->never())->method('listVisible');
 
 		$response = $this->controller(['from' => '2026-10-01', 'until' => 'soon'])->index();
 		$this->assertSame([400, ['error' => 'The until date "soon" is not a date.']], [$response->getStatus(), $response->getData()]);
@@ -216,7 +220,7 @@ class ExportRunsControllerTest extends TestCase {
 	 * Characterisation: the page size floor is 1.
 	 */
 	public function testThePageSizeHasAFloorOfOne(): void {
-		$this->runs->expects($this->once())->method('listFor')->with('alice', false, [], 1, 4)->willReturn([]);
+		$this->runs->expects($this->once())->method('listVisible')->with($this->callback(static fn (ExportRunViewer $viewer): bool => $viewer->actor === 'alice' && $viewer->seesEveryRun === false), $this->callback(static fn (ListQuery $query): bool => [$query->limit, $query->offset, $query->filters] === [1, 4, []]))->willReturn([]);
 
 		$data = $this->controller(['limit' => '0', 'offset' => '4'])->index()->getData();
 

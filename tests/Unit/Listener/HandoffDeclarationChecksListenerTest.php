@@ -87,6 +87,18 @@ class HandoffDeclarationChecksListenerTest extends TestCase {
 			public function addAt(int $position, Closure $check): void {
 				$this->positions[] = $position;
 			}
+
+			public function addContributedAt(int $position, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule, \Psr\Log\LoggerInterface $logger): void {
+				$this->positions[] = $position;
+			}
+
+			public function storedSchema(): ?Schema {
+				return null;
+			}
+
+			public function warnsOnUnlinkableNotificationActions(): bool {
+				return false;
+			}
 		};
 
 		(new HandoffDeclarationChecksListener())->handle(event: $port);

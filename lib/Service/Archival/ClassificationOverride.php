@@ -87,22 +87,33 @@ class ClassificationOverride {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
-	public function requested(?string $property, array $data): mixed {
+	public function requested(string|null $property, array $data): mixed {
 		if ($property === null || array_key_exists($property, $data) === false) {
 			return null;
 		}
 
-		$value = $data[$property];
-		if ($value === null || (is_string($value) === true && trim($value) === '')) {
+		return self::trimmedValue(value: $data[$property]);
+	}//end requested()
+
+	/**
+	 * A requested value with a string trimmed; a blank string counts as not given.
+	 *
+	 * @param mixed $value The value as sent.
+	 *
+	 * @return mixed The trimmed string, the value as given, or null.
+	 */
+	private static function trimmedValue(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$trimmed = trim($value);
+		if ($trimmed === '') {
 			return null;
 		}
 
-		if (is_string($value) === true) {
-			return trim($value);
-		}
-
-		return $value;
-	}//end requested()
+		return $trimmed;
+	}//end trimmedValue()
 
 	/**
 	 * The category that applies: the record's override, else the schema's.

@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -76,7 +76,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
  * @uses \OCA\OpenRegister\Controller\Support\VersionsObjectLookup
  * @uses \OCA\OpenRegister\Controller\Support\VersionsTarget
  * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- * @uses   \OCA\OpenRegister\Service\Object\NewDraft
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NewDraft
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)

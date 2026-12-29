@@ -78,6 +78,19 @@ class UndeclaredPropertyConditions {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function refuses(array $match, array $object): bool {
+		return $this->refusesNestedCondition(match: $match, object: $object) === true
+			|| $this->refusesUndeclaredRoot(match: $match, object: $object) === true;
+	}//end refuses()
+
+	/**
+	 * Whether a nested condition can never match, logging the first that cannot.
+	 *
+	 * @param array $match  The match conditions.
+	 * @param array $object The object envelope.
+	 *
+	 * @return bool True when a nested condition is refused.
+	 */
+	private function refusesNestedCondition(array $match, array $object): bool {
 		$schemaId = $this->schemaOf(object: $object);
 		foreach ($match as $key => $value) {
 			if (NestedMatchPath::isNested(key: (string)$key) === true
@@ -88,29 +101,50 @@ class UndeclaredPropertyConditions {
 			}
 		}
 
+		return false;
+	}//end refusesNestedCondition()
+
+	/**
+	 * Whether a condition names a root property the schema does not declare, logging the first.
+	 *
+	 * @param array $match  The match conditions.
+	 * @param array $object The object envelope.
+	 *
+	 * @return bool True when an undeclared root is named.
+	 */
+	private function refusesUndeclaredRoot(array $match, array $object): bool {
+		$schemaId = $this->schemaOf(object: $object);
 		if ($schemaId === '') {
 			return false;
 		}
 
 		foreach (array_keys($match) as $key) {
-			$root = explode('.', (string)$key)[0];
-			if ($this->isJudged(root: $root, object: $object) === false) {
-				continue;
-			}
-
-			$declared = $this->declaredProperties(schemaId: $schemaId);
-			if ($declared === null) {
-				return false;
-			}
-
-			if (array_key_exists($root, $declared) === false) {
+			if ($this->isUndeclared(key: (string)$key, object: $object) === true) {
 				$this->logOnce(schemaId: $schemaId, key: (string)$key);
 				return true;
 			}
 		}
 
 		return false;
-	}//end refuses()
+	}//end refusesUndeclaredRoot()
+
+	/**
+	 * Whether a condition key names a root property the object's schema does not declare.
+	 *
+	 * @param string $key    The condition key.
+	 * @param array  $object The object envelope.
+	 *
+	 * @return bool True when the root is judged and undeclared.
+	 */
+	private function isUndeclared(string $key, array $object): bool {
+		$root = explode('.', $key)[0];
+		if ($this->isJudged(root: $root, object: $object) === false) {
+			return false;
+		}
+
+		$declared = $this->declaredProperties(schemaId: $this->schemaOf(object: $object));
+		return $declared !== null && array_key_exists($root, $declared) === false;
+	}//end isUndeclared()
 
 	/**
 	 * Whether a nested key's condition must fail closed (openregister#1472).

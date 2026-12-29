@@ -753,9 +753,9 @@ derived-field maintenance) belong on `ObjectTransitionedEvent` listeners.
 
 ### Requirement: The delete pipeline MUST honour register/schema scope when both are supplied
 
-When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcrossAllSources()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
+When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcross()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
 
-When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcrossAllSources`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
+When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcross`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
 
 `ObjectServiceMapperAdapter::delete(array $criteria)` MUST forward the adapter's own bound `(register, schema)` to `ObjectService::deleteObject()`. The array form MUST NOT collapse to an unscoped delete when the adapter itself is scoped.
 
@@ -788,7 +788,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 #### Scenario: Legacy unscoped delete remains unchanged
 - **GIVEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123')` with no register/schema (the pre-existing form)
 - **WHEN** the pipeline runs
-- **THEN** the legacy `findAcrossAllSources()` lookup MUST be used (preserves backward compatibility)
+- **THEN** the legacy `findAcross()` lookup MUST be used (preserves backward compatibility)
 - **AND** the row MUST be deleted if found in any magic table
 - **AND** the docblock `@deprecated` notice MUST point callers at the scoped form
 

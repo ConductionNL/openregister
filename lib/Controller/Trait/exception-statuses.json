@@ -1,0 +1,28 @@
+{
+    "_about": [
+        "The typed exception to HTTP status map of HandlesExceptionsTrait (ADR-051), matched with instanceof in this order: a subclass maps like its parent unless it is listed before it with its own status.",
+        "Not found 404; forbidden 403; locked 423 (a lock refusal from the service layer used to reach the generic 500); validation 422, InvalidArgumentException 400; conflict 409; append-only 405 (the resource type supports no such operation at all); foundation or configuration unavailable 503 (ADR-049 fail-closed, implemented by the AppHost FoundationUnavailableException and ConfigurationMissingException).",
+        "ArchivalImmutableException is 403, not 405: the archival spec says 403 and every controller that catches it explicitly answers 403. The operation exists and is allowed in general; it is refused for this record because the law keeps it, and the body's hint says how deletion lawfully happens instead.",
+        "Anything not listed falls through to a generic 500 whose detail is written to the server log only."
+    ],
+    "statuses": {
+        "OCP\\AppFramework\\Db\\DoesNotExistException": 404,
+        "OCA\\OpenRegister\\Exception\\RegisterNotFoundException": 404,
+        "OCA\\OpenRegister\\Exception\\SchemaNotFoundException": 404,
+        "OCA\\OpenRegister\\Service\\Resolver\\Exception\\RegisterNotFoundException": 404,
+        "OCA\\OpenRegister\\Service\\Resolver\\Exception\\SchemaNotFoundException": 404,
+        "OCA\\OpenRegister\\Service\\Resolver\\Exception\\PropertyNotFoundException": 404,
+        "OCA\\OpenRegister\\Exception\\NotAuthorizedException": 403,
+        "OCA\\OpenRegister\\Exception\\FolderAccessDeniedException": 403,
+        "OCA\\OpenRegister\\Exception\\LockedException": 423,
+        "OCA\\OpenRegister\\Exception\\ValidationException": 422,
+        "OCA\\OpenRegister\\Exception\\CustomValidationException": 422,
+        "InvalidArgumentException": 400,
+        "OCP\\AppFramework\\Db\\MultipleObjectsReturnedException": 409,
+        "OCA\\OpenRegister\\Exception\\DatabaseConstraintException": 409,
+        "OCA\\OpenRegister\\Exception\\AppendOnlyException": 405,
+        "OCA\\OpenRegister\\Exception\\ArchivalImmutableException": 403,
+        "OCA\\OpenRegister\\Kernel\\Contracts\\UnavailableServiceExceptionInterface": 503,
+        "OCA\\OpenRegister\\Service\\Resolver\\Exception\\MissingConfigException": 503
+    }
+}

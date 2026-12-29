@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure;
-use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard;
 use PHPUnit\Framework\TestCase;
 
 /**
