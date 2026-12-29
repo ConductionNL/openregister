@@ -135,7 +135,6 @@ final class BagBulkLoaderTest extends TestCase {
 
 		return new BagBulkLoader(
 			$objects,
-			new BagExtractReader(),
 			($source ?? $this->createMock(BagExtractSource::class)),
 			$audit,
 			$this->createMock(LoggerInterface::class)

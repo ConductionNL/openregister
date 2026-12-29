@@ -82,7 +82,7 @@ final class MapsOverviewServicePointsGoldenTest extends TestCase {
 		$groups->method('isAdmin')->willReturnCallback(fn (string $id): bool => $isAdmin && $id === $uid);
 
 		return new MapsOverviewService(
-			new MapsOverviewSources($objects, new GeoFeatureCollectionBuilder(), new IntegrationRegistry($this->createMock(LoggerInterface::class))),
+			new MapsOverviewSources($objects, new IntegrationRegistry($this->createMock(LoggerInterface::class))),
 			$session, $groups
 		);
 	}//end service()

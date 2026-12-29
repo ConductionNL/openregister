@@ -252,7 +252,7 @@ class EmlParserGoldenTest extends TestCase {
 			$structure = $this->structureFor(parser: $parser, scenario: $scenario);
 			$out['structure'] = $this->normalise(value: json_decode((string)json_encode($structure, JSON_INVALID_UTF8_SUBSTITUTE), true));
 			if (($scenario['flatten'] ?? true) === true) {
-				$out['flat'] = $this->attempt(fn () => $parser->flatten(structure: $structure));
+				$out['flat'] = $this->attemptCall(fn () => $parser->flatten(structure: $structure));
 			}
 		} catch (Throwable $e) {
 			$out['threw'] = get_class($e) . ': ' . $e->getMessage();
@@ -308,13 +308,13 @@ class EmlParserGoldenTest extends TestCase {
 	/**
 	 * @return array<string, string>
 	 */
-	private function attempt(callable $call): array {
+	private function attemptCall(callable $call): array {
 		try {
 			return ['returned' => (string)json_encode($call(), JSON_INVALID_UTF8_SUBSTITUTE)];
 		} catch (Throwable $e) {
 			return ['threw' => get_class($e) . ': ' . $e->getMessage()];
 		}
-	}//end attempt()
+	}//end attemptCall()
 
 	/**
 	 * Attachment bytes are recorded by length and hash so the fixture stays readable.

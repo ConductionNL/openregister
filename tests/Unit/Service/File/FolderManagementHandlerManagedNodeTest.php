@@ -23,6 +23,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -79,15 +83,20 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 	private function handler(?FileAccountInterface $fileService, ?ContainerInterface $container = null, ?DocumentStore $documentStore = null): FolderManagementHandler {
 		return new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->logger,
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree($this->rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapperInterface::class),
+					$this->createMock(RegisterMapperInterface::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger)
+				)
 			),
 			fileService: $fileService,
 			container: $container,

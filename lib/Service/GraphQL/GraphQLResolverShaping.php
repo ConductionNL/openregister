@@ -33,11 +33,11 @@ final class GraphQLResolverShaping {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param \OCA\OpenRegister\Service\Object\TranslationHandler $translationHandler Translation handler
+	 * @param \OCA\OpenRegister\Service\Object\TranslationHandlerInterface $translationHandler Translation handler
 	 * @param ListAggregations                                    $aggregations       Runs a list query's `groupBy` and declared aggregation.
 	 */
 	public function __construct(
-		public readonly \OCA\OpenRegister\Service\Object\TranslationHandler $translationHandler,
+		public readonly \OCA\OpenRegister\Service\Object\TranslationHandlerInterface $translationHandler,
 		public readonly ListAggregations $aggregations,
 	) {
 	}//end __construct()

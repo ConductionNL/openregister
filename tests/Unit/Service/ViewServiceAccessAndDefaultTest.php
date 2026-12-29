@@ -95,13 +95,7 @@ final class ViewServiceAccessAndDefaultTest extends TestCase {
 			}
 		);
 
-		return new ViewService(
-			$mapper,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SchemaMapperInterface::class),
-			objectAccess: new HierarchyOnlyAccess(),
-			viewAlerts: new ViewAlertDeclarations()
-		);
+		return new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->createMock(SchemaMapperInterface::class), objectAccess: new HierarchyOnlyAccess())));
 	}//end service()
 
 	/**

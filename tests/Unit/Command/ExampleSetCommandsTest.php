@@ -22,7 +22,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Command\ExampleSetListCommand;
+use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Command\ExampleSetRemoveCommand;
 use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -34,6 +36,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
@@ -46,6 +49,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
@@ -71,6 +75,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
@@ -136,6 +141,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Command\ExampleSetAdminBusy
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  */
 class ExampleSetCommandsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
@@ -154,7 +160,7 @@ class ExampleSetCommandsTest extends ExampleSetTestCase {
 	}
 
 	private function install(): CommandTester {
-		return new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer));
+		return new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer)));
 	}
 
 	public function testACompleteInstallExitsZeroAndShowsEachPasswordOnce(): void {
@@ -259,7 +265,7 @@ class ExampleSetCommandsTest extends ExampleSetTestCase {
 	}
 
 	public function testListShowsTheSetsAndWhetherTheyAreInstalled(): void {
-		$list = new CommandTester(new ExampleSetListCommand(catalogue: $this->catalogue, record: $this->record));
+		$list = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $this->catalogue, record: $this->record)));
 
 		$this->assertSame(0, $list->execute([]));
 		$this->assertStringContainsString('demo (not installed): alpha, openregister', $list->getDisplay());

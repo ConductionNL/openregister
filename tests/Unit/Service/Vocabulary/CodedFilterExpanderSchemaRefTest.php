@@ -71,7 +71,7 @@ class CodedFilterExpanderSchemaRefTest extends TestCase {
 		$lifecycle = new ConceptLifecycle();
 		$this->expander = new CodedFilterExpander(
 			new \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess($concepts, new ConceptHierarchy($lifecycle), $lifecycle),
-			new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables($this->schemas, new CodedPropertyDeclarationFactory(), $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))
+			new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables($this->schemas,  $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))
 		);
 	}
 

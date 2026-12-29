@@ -129,13 +129,9 @@ final class BoundedRun implements BoundedQueryRunInterface {
 
 		if ($now > $this->deadline) {
 			throw new Error(
-				'The query exceeded its time limit before this part could run.',
-				null,
-				null,
-				[],
-				null,
-				null,
-				['code' => self::TIMEOUT_CODE]
+				message: 'The query exceeded its time limit before this part could run.',
+				positions: [],
+				extensions: ['code' => self::TIMEOUT_CODE]
 			);
 		}
 	}//end assertWithinDeadline()

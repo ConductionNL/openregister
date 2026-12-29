@@ -225,7 +225,7 @@ final class LeafRegistration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function registerSettingsServices(string $serviceNs): void {
 		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
@@ -543,19 +543,30 @@ final class LeafRegistration {
 	private static function initializeSettingsFactory(string $appId): \Closure {
 		return static function (ContainerInterface $c) use ($appId) {
 			$class = self::GENERIC_INITIALIZE_SETTINGS;
-			$onboarding = self::CREDENTIAL_ONBOARDING;
 			return new $class(
 				appId: $appId,
 				settingsService: $c->get(self::GENERIC_SETTINGS_SERVICE),
 				logger: $c->get('Psr\\Log\\LoggerInterface'),
-				onboarding: new $onboarding(
-					appManager: $c->get('OCP\\App\\IAppManager'),
-					tokenService: $c->get('OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenService'),
-					applicationRegistrar: $c->get('OCA\\OpenRegister\\Service\\Credential\\DoriathApplicationRegistrar')
-				)
+				onboarding: self::credentialOnboarding(c: $c)
 			);
 		};
 	}//end initializeSettingsFactory()
+
+	/**
+	 * The credential onboarding the InitializeSettings repair step of a leaf app runs.
+	 *
+	 * @param ContainerInterface $c The container.
+	 *
+	 * @return object The onboarding.
+	 */
+	private static function credentialOnboarding(ContainerInterface $c): object {
+		$onboarding = self::CREDENTIAL_ONBOARDING;
+		return new $onboarding(
+			appManager: $c->get('OCP\\App\\IAppManager'),
+			tokenService: $c->get('OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenService'),
+			applicationRegistrar: $c->get('OCA\\OpenRegister\\Service\\Credential\\DoriathApplicationRegistrar')
+		);
+	}//end credentialOnboarding()
 
 	/**
 	 * Factory for the generic InitializeActions repair step of a leaf app.
@@ -591,17 +602,28 @@ final class LeafRegistration {
 		return static function (ContainerInterface $c) use ($appId, $sectionId, $adminPriority) {
 			$class = self::GENERIC_ADMIN_SETTINGS;
 			$placement = self::SETTINGS_PLACEMENT;
-			$services = self::ADMIN_FORM_SERVICES;
 			return new $class(
 				placement: new $placement(appId: $appId, sectionId: $sectionId, priority: $adminPriority),
-				services: new $services(
-					appManager: $c->get('OCP\\App\\IAppManager'),
-					initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
-					appConfig: $c->get('OCP\\IAppConfig')
-				)
+				services: self::adminFormServices(c: $c)
 			);
 		};
 	}//end adminSettingsFactory()
+
+	/**
+	 * The services the generic admin settings form of a leaf app reads.
+	 *
+	 * @param ContainerInterface $c The container.
+	 *
+	 * @return object The form's services.
+	 */
+	private static function adminFormServices(ContainerInterface $c): object {
+		$services = self::ADMIN_FORM_SERVICES;
+		return new $services(
+			appManager: $c->get('OCP\\App\\IAppManager'),
+			initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
+			appConfig: $c->get('OCP\\IAppConfig')
+		);
+	}//end adminFormServices()
 
 	/**
 	 * Factory for the generic settings section of a leaf app.

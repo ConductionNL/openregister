@@ -84,12 +84,7 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 	protected function setUp(): void {
 		$this->sequences    = $this->createMock(SequenceService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->listener     = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener     = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 	}//end setUp()
 
 	/**

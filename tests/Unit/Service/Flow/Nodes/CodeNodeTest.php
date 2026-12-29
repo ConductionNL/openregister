@@ -35,6 +35,7 @@ use UnexpectedValueException;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunLimits
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
@@ -195,9 +196,9 @@ final class CodeNodeTest extends TestCase {
 
 		self::assertSame([['json' => ['naam' => 'a']], ['json' => ['naam' => 'b']]], $sent->items);
 		self::assertSame('perItem', $sent->mode);
-		self::assertSame(1000, $sent->timeoutMs);
-		self::assertSame(CodeNode::DEFAULT_MEMORY_MB, $sent->memoryMb);
-		self::assertSame(['api.example.org'], $sent->egress);
+		self::assertSame(1000, $sent->limits->timeoutMs);
+		self::assertSame(CodeNode::DEFAULT_MEMORY_MB, $sent->limits->memoryMb);
+		self::assertSame(['api.example.org'], $sent->limits->egress);
 		self::assertSame(['naam' => 'A'], $out[0][FlowItems::JSON]);
 		self::assertSame(['naam' => 'B'], $out[1][FlowItems::JSON]);
 		self::assertSame([FlowItems::item(json: ['naam' => 'A'], options: new \OCA\OpenRegister\Service\Flow\FlowItemOptions(fromItemIndex: 0)), FlowItems::item(json: ['naam' => 'B'], options: new \OCA\OpenRegister\Service\Flow\FlowItemOptions(fromItemIndex: 1))], $out);

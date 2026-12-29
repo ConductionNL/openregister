@@ -218,7 +218,7 @@ class HandoffQueueEntry extends Entity implements JsonSerializable {
 	 * @return void
 	 */
 	public function __construct() {
-		foreach (HandoffQueueEntryFieldTypes::TYPES as $fieldName => $type) {
+		foreach (HandoffQueueEntryFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 
