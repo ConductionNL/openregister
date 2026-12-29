@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper\Plan;
 
 /**
- * The column, the variable and the fields of an Expand, each checked as a plain identifier.
+ * The array column of an Expand and how its element is named, the column checked as a plain identifier.
  *
  * @category Db
  * @package  OCA\OpenRegister\Db\MagicMapper\Plan
@@ -37,25 +37,17 @@ final class ExpandTarget {
 	/**
 	 * Name what an expand reads.
 	 *
-	 * @param string       $column   The array column of the input's first scan.
-	 * @param string       $variable The name of the element column; the position column is `<variable>_index`.
-	 * @param list<string> $fields   Fields of an element to read as columns `<variable>_<field>`.
+	 * @param string        $column  The array column of the input's first scan.
+	 * @param ExpandElement $element The element's variable and the fields to read.
 	 *
-	 * @throws InvalidPlan When the column, the variable or a field is not a plain identifier.
+	 * @throws InvalidPlan When the column is not a plain identifier.
 	 */
 	public function __construct(
 		public readonly string $column,
-		public readonly string $variable,
-		public readonly array $fields = [],
+		public readonly ExpandElement $element,
 	) {
-		foreach ([$column, $variable, ...$fields] as $name) {
-			if (is_string($name) === false) {
-				throw new InvalidPlan('An expand names plain identifiers');
-			}
-
-			if (preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,57}$/', $name) !== 1) {
-				throw new InvalidPlan('An expand names plain identifiers: '.$name);
-			}
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,57}$/', $column) !== 1) {
+			throw new InvalidPlan('An expand names plain identifiers: '.$column);
 		}
 	}//end __construct()
 }//end class

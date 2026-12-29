@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\CompiledScan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Expand;
+use OCA\OpenRegister\Db\MagicMapper\Plan\ExpandElement;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ExpandTarget;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
@@ -69,7 +70,7 @@ class PlanComposerExpandTest extends TestCase {
 	private static function expand(): Expand {
 		return new Expand(
 			input: new Scan(target: new ScanTarget(register: 'zaken', schema: 'zaak'), alias: 'z'),
-			target: new ExpandTarget(column: 'contacten', variable: 'c')
+			target: new ExpandTarget(column: 'contacten', element: new ExpandElement(variable: 'c'))
 		);
 	}
 
@@ -152,7 +153,7 @@ class PlanComposerExpandTest extends TestCase {
 		$refused = 0;
 		foreach ([['contacten" --', 'c'], ['contacten', 'c" --'], ['', 'c']] as [$column, $variable]) {
 			try {
-				new Expand(input: $scan, target: new ExpandTarget(column: $column, variable: $variable));
+				new Expand(input: $scan, target: new ExpandTarget(column: $column, element: new ExpandElement(variable: $variable)));
 			} catch (InvalidPlan) {
 				$refused++;
 			}
@@ -172,7 +173,7 @@ class PlanComposerExpandTest extends TestCase {
 	public function testAPatternIntoAnArrayOfContactsBindsEachEmailAndSubject(): void {
 		$expand    = new Expand(
 			input: new Scan(target: new ScanTarget(register: 'zaken', schema: 'zaak'), alias: 'z'),
-			target: new ExpandTarget(column: 'contacten', variable: 'c', fields: ['email'])
+			target: new ExpandTarget(column: 'contacten', element: new ExpandElement(variable: 'c', fields: ['email']))
 		);
 		$plan      = new Project(input: $expand, columns: [new ColumnRef('z', 'c_index'), new ColumnRef('z', 'c_email')]);
 		$statement = $this->composer('sqlite')->compose($plan);
@@ -203,7 +204,7 @@ class PlanComposerExpandTest extends TestCase {
 	public function testAFilterOnANestedFieldKeepsOnlyMatchingElements(): void {
 		$expand    = new Expand(
 			input: new Scan(target: new ScanTarget(register: 'zaken', schema: 'zaak'), alias: 'z'),
-			target: new ExpandTarget(column: 'contacten', variable: 'c', fields: ['email', 'role'])
+			target: new ExpandTarget(column: 'contacten', element: new ExpandElement(variable: 'c', fields: ['email', 'role']))
 		);
 		$plan      = new Project(
 			input: new Filter(input: $expand, condition: ['z.c_role' => 'owner']),
@@ -230,7 +231,7 @@ class PlanComposerExpandTest extends TestCase {
 		];
 		$expand   = new Expand(
 			input: new Scan(target: new ScanTarget(register: 'zaken', schema: 'zaak'), alias: 'z'),
-			target: new ExpandTarget(column: 'contacten', variable: 'c', fields: ['email'])
+			target: new ExpandTarget(column: 'contacten', element: new ExpandElement(variable: 'c', fields: ['email']))
 		);
 		foreach ($expected as $platform => $fragment) {
 			$statement = $this->composer($platform)->compose($expand);
@@ -250,7 +251,7 @@ class PlanComposerExpandTest extends TestCase {
 
 		new Expand(
 			input: new Scan(target: new ScanTarget(register: 'zaken', schema: 'zaak'), alias: 'z'),
-			target: new ExpandTarget(column: 'contacten', variable: 'c', fields: ["email') --"])
+			target: new ExpandTarget(column: 'contacten', element: new ExpandElement(variable: 'c', fields: ["email') --"]))
 		);
 	}
 

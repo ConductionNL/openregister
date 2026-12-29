@@ -73,8 +73,8 @@ final class Expand implements PlanNode {
 		ExpandTarget $target,
 	) {
 		$this->column   = $target->column;
-		$this->variable = $target->variable;
-		$this->fields   = $target->fields;
+		$this->variable = $target->element->variable;
+		$this->fields   = $target->element->fields;
 	}//end __construct()
 
 	/**
