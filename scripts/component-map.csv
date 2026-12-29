@@ -4360,6 +4360,7 @@ Service/Form/PublicFormDefinition.php,,Service,,,,,Processes
 Service/Gdpr/,,Service,,,,,Compliance
 Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,249,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,0,,Compliance
 Service/Gdpr/Subject/SubjectTextMatch.php,20,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectTextMatch.php,0,,Compliance
+Service/Gdpr/Subject/SubjectReadScope.php,8,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectReadScope.php,0,,Compliance
 Service/Geo/,,Service,,,,,Core
 Service/GraphQL/,,Service,,,,,Core
 Service/Handoff/,,Service,,,,,Integrations
