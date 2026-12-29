@@ -1927,3 +1927,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T15:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:47:09Z bb-14 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:22:13Z bb-14 end openregister#20268 PR openregister#21682 (classify reads relation target); hermiq#2604 slice TalkTurn PR hermiq#3012; reviews approved humaniq#2068, humaniq#2072, openregister#21677; accepted keepiq#2817
+- 2026-12-29T16:22:13Z bb-14 run-end 37m reason:other: GitHub core rate limit exhausted (shared by the account's 16 workers, reset 16:52Z); progress comment on hermiq#2604 not posted stories:ConductionNL/openregister#20268,ConductionNL/hermiq#2604
