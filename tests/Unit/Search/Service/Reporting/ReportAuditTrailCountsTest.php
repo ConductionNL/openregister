@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -68,6 +69,7 @@ final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader
  */
 class ReportAuditTrailCountsTest extends TestCase {
 
@@ -98,7 +100,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($identity);
 
-		return new ReportAuditTrailCounts($this->trail, new ReportAuditTrailScope($lookup), $session);
+		return new ReportAuditTrailCounts(new ReportAuditTrailReader($this->trail, $session), new ReportAuditTrailScope($lookup));
 	}
 
 	private static function source(array $dataSource = ['register' => 'zaken', 'schema' => 'meldingen']): ReportSectionSource {
@@ -229,7 +231,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$lookup->method('resolvePair')->willThrowException(new \Exception('Register "zaken" not found.'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->signedIn());
-		$counts = new ReportAuditTrailCounts(new FakeReadableAuditTrail([], []), new ReportAuditTrailScope($lookup), $session);
+		$counts = new ReportAuditTrailCounts(new ReportAuditTrailReader(new FakeReadableAuditTrail([], []), $session), new ReportAuditTrailScope($lookup));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Register "zaken" not found.');
@@ -240,7 +242,8 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$trail = new FakeReadableAuditTrail(self::ENTRIES, []);
-		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
+		$scope  = new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class));
+		$counts = new ReportAuditTrailCounts(new ReportAuditTrailReader($trail, $session), $scope);
 
 		try {
 			$counts->data(new ReportSectionRun(self::source([]), ['type' => 'total'], self::quarter()));
@@ -255,7 +258,8 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$trail->method('readable')->willThrowException(new \LengthException('narrow the period'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->signedIn());
-		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
+		$scope  = new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class));
+		$counts = new ReportAuditTrailCounts(new ReportAuditTrailReader($trail, $session), $scope);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('narrow the period');
