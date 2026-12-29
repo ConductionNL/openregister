@@ -28,6 +28,46 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 class ReportReferenceScope {
 
 	/**
+	 * The recorded paths a scoped section may read besides its scope field.
+	 *
+	 * An entry of a scoped section is read without the redaction of its own object, so a template
+	 * author MUST NOT choose which payload property becomes a filter, a group label or a figure.
+	 *
+	 * @var array<int, string>
+	 */
+	public const ALLOWED_PATHS = [
+		'changed.status',
+		'changed.durationMs',
+		'changed.dryRun',
+		'changed.usage.promptTokens',
+		'changed.usage.completionTokens',
+		'changed.usage.totalTokens',
+	];
+
+	/**
+	 * Refuse a recorded path a scoped section may not read.
+	 *
+	 * @param array<int, string> $paths      The `changed.<path>` fields the section filters, groups or aggregates on.
+	 * @param string             $scopeField The scope's own recorded field, which is always allowed.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When a path is outside the scope field and ALLOWED_PATHS.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	public function assertReadable(array $paths, string $scopeField): void {
+		$open = array_merge([$scopeField], self::ALLOWED_PATHS);
+		foreach ($paths as $path) {
+			if (in_array($path, $open, true) === false) {
+				throw new \InvalidArgumentException(
+					sprintf('A section with a reference scope can read only %s, not %s', implode(', ', $open), $path)
+				);
+			}
+		}
+	}//end assertReadable()
+
+	/**
 	 * The entries whose referenced object the reader may read, in their order.
 	 *
 	 * An entry that records no reference is left out. When the readable set cannot be

@@ -25,12 +25,12 @@
     {
       "id": 4,
       "title": "The reference scope",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "id": 5,
       "title": "Tests",
-      "status": "pending"
+      "status": "completed"
     }
   ]
 }

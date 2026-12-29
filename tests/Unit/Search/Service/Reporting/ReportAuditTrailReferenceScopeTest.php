@@ -108,4 +108,30 @@ final class ReportAuditTrailReferenceScopeTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->counts(readable: ['agent-1'], withScopeCheck: false)->data($this->section());
 	}
+
+	public function testAScopedSectionCannotGroupFilterOrAggregateOnAnArbitraryPayloadProperty(): void {
+		$source = new ReportSectionSource(template: ['dataSource' => ['type' => 'auditTrail', 'filters' => ['changed.secret' => 'x']]], section: ['scope' => self::SCOPE]);
+		$period = new ReportPeriod('2026-01-01', '2026-03-31');
+		$cases  = [
+			['type' => 'grouped', 'groupBy' => 'changed.secret'],
+			['type' => 'total', 'metric' => 'sum', 'field' => 'changed.salary'],
+		];
+		foreach ($cases as $section) {
+			try {
+				$this->counts(readable: ['agent-1'])->data(new ReportSectionRun($source, $section, $period));
+				$this->fail('The section should be refused: ' . json_encode($section));
+			} catch (\InvalidArgumentException $e) {
+				$this->assertStringContainsString('reference scope', $e->getMessage());
+			}
+		}
+	}
+
+	public function testAScopedSectionMayReadTheScopeFieldAndTheAllowedRunPaths(): void {
+		$source = new ReportSectionSource(template: ['dataSource' => ['type' => 'auditTrail']], section: ['scope' => self::SCOPE]);
+		$data   = $this->counts(readable: ['agent-1'])->data(
+			new ReportSectionRun($source, ['type' => 'grouped', 'groupBy' => 'changed.status'], new ReportPeriod('2026-01-01', '2026-03-31'))
+		);
+
+		$this->assertSame([['key' => '', 'value' => 2]], $data['groups']);
+	}
 }

@@ -13,7 +13,7 @@ An app that records its work in the audit trail cannot report on it through the 
 - A source may filter on a recorded field, written `changed.<path>`: a single value, a list (one of) or `{"ne": value}` (anything else, including no value). These filters apply to each entry after the trail is read; the column filters still go to the trail.
 - A grouped section may group by a recorded field. A missing value groups under an empty key.
 - A total or grouped section may compute `sum`, `avg`, `MEDIAN` or `P<n>` over a recorded number named in `field`; an entry without that number is left out of the figure, and a group with no such number shows null.
-- Next slice of this change: a source that counts an entry only when the object a recorded field references is readable by the reader.
+- A source that counts an entry only when the object a recorded field references is readable by the reader.
 
 ## Out of scope
 

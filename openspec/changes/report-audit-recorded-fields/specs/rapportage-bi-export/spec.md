@@ -27,3 +27,9 @@ A report template's audit trail source MUST be able to filter on, group by and a
 - **WHEN** a reader who is neither administrator nor auditor renders the template
 - **THEN** only entries whose referenced object that reader may read are counted, and the render is not refused
 - @e2e exclude {a report data contract with no screen of its own; asserted by the unit tests ReportAuditTrailReferenceScopeTest, ReportReferenceScopeTest, ReferencedAuditTrailEntriesTest and ReportSectionSourceTest}
+
+#### Scenario: A scoped section reads only a closed set of recorded paths
+- **GIVEN** a source with a reference scope
+- **WHEN** a section filters, groups or aggregates on a `changed.<path>` other than the scope field and the run paths the engine allows (status, duration, dry run, token usage)
+- **THEN** the render is refused with a 400, so a template author cannot read a payload property the reader could not see
+- @e2e exclude {a report data contract with no screen of its own; asserted by ReportAuditTrailReferenceScopeTest}

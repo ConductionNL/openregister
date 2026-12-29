@@ -87,6 +87,7 @@ class ReportAuditTrailCounts {
 	 */
 	public function data(ReportSectionRun $run): array {
 		$metric = (new ReportRecordedMetric())->of(section: $run->section);
+		$this->assertScopedPaths(run: $run);
 		if ($metric !== null && $run->type() === 'series') {
 			throw new InvalidArgumentException('An audit trail metric MUST be on a total or grouped section');
 		}
@@ -346,6 +347,32 @@ class ReportAuditTrailCounts {
 			ARRAY_FILTER_USE_KEY
 		);
 	}//end columnFilters()
+
+	/**
+	 * A section with a reference scope reads only the recorded paths the scope allows.
+	 *
+	 * @param ReportSectionRun $run The section run.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section reads another recorded path.
+	 */
+	private function assertScopedPaths(ReportSectionRun $run): void {
+		$reference = $run->source->reference;
+		if ($reference === null) {
+			return;
+		}
+
+		$recorded = new ReportRecordedFields();
+		$named    = array_merge(
+			array_keys($this->recordedFilters(run: $run)),
+			[(string)($run->section['groupBy'] ?? ''), (string)($run->section['field'] ?? '')]
+		);
+		(new ReportReferenceScope())->assertReadable(
+			paths: array_values(array_filter($named, static fn (string $name): bool => $recorded->names(field: $name))),
+			scopeField: $reference['field']
+		);
+	}//end assertScopedPaths()
 
 	/**
 	 * The source's filters on recorded fields, applied to each entry after the walk.
