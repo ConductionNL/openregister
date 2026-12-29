@@ -1178,6 +1178,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T21:48:21Z cb-5 run-end 43m reason:other: review queue held by sibling claims after 8 reviews, one coverage slice opened, remaining story work waits on open PRs stories:ConductionNL/launchpad#4672
 2026-12-29T21:07:12Z cb-8 end ConductionNL/stackiq#3641 reviews learniq#4212 approve, humaniq#2104 fixed, portaliq#5898 approve, stackiq#3584 approve; red-main fix stackiq#3642; coverage PRs learniq#4217 #4219 #4220
 - 2026-12-29T21:07:12Z cb-8 run-end 41m reason:other: time used, reviews then red-main fix then coverage slices stories:ConductionNL/stackiq#3641,ConductionNL/learniq#3614
+2026-12-29T21:12:28Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:49:14Z cb-6 end ConductionNL/launchpad#4672 two coverage slices (#5212, #5213); reviewed planninq#1997, openregister#21811, learniq#4222, shillinq#5035 (changes), shillinq#5036
+- 2026-12-29T21:53:12Z cb-6 run-end 42m reason:other: review queue held by siblings after 5 reviews, two coverage slices opened stories:ConductionNL/launchpad#4672
 2026-12-29T21:21:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:26:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:48:17Z cb-8 end ConductionNL/nextcloud-vue#3788 CnPageRenderer lookupField wiring done, PR nextcloud-vue#3813 up for review
