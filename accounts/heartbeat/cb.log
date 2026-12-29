@@ -808,3 +808,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T05:11:32Z cb-2 run-end 30m reason:queue empty, coverage slices done, review post refused once on dossiq#10912 (unclaimed) stories:ConductionNL/versioniq#1207
 - 2026-12-29T05:19:49Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:26:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:35:47Z cb-4 end ConductionNL/openregister#16984 slice ChatController, PR #21341
+- 2026-12-29T05:35:47Z cb-4 run-end 55m reason:other: slice PR opened, review queue empty (17345 held by sibling) stories:ConductionNL/openregister#16984
+- 2026-12-29T05:40:54Z cb-6 end ConductionNL/filinq#3085 PRs #3404 and #3405 open (7 units under the length threshold); reviewed hermiq#2976 and openregister#21340 (approved)
+- 2026-12-29T05:40:54Z cb-6 run-end 34m reason:other: review queue empty, every flagged filinq unit and untested class already locked or covered by siblings stories:ConductionNL/filinq#3085
+2026-12-29T05:38:01Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
