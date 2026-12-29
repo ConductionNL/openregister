@@ -10,7 +10,7 @@ A template takes an optional `result` block: `{"register": "<ref>", "schema": "<
 - `period`: `from` and `to`, both inclusive dates, and its label,
 - `parameters`: the run-time parameters the run was given (empty until run-time parameters exist),
 - `format`: the format the run was written in,
-- `figures`: per section, its key, title, type and groups (`key`, `value`), as the writers received them,
+- `figures`: per section, its title, type, period label and groups (`key`, `value`), as the writers received them,
 - `generated`: the moment of the run.
 
 The figures are copied into the object, never referenced, so a later change to the underlying data does not change a stored result. The object is written through the normal save path with the caller's rights (for a schedule, the schedule owner's), so a caller who may not write the result schema gets the same refusal as any other write, and the report is not handed out.
