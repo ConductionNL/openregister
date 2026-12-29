@@ -18,15 +18,15 @@ use OCA\OpenRegister\Service\File\FilePropertyRules;
 use OCA\OpenRegister\Service\Form\FormUploadIntake;
 use OCA\OpenRegister\Service\Form\FormUploadTarget;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\FormUploadIntake
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
- * @uses \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
 class FormUploadIntakeTest extends TestCase {
 
 	private FormUploadIntake $intake;

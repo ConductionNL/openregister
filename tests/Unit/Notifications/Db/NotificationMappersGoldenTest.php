@@ -30,15 +30,15 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationReadStateMapper
- * @covers \OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper
- * @uses   \OCA\OpenRegister\Notifications\Db\NotificationReadStateEntity
- * @uses   \OCA\OpenRegister\Notifications\Db\QueuedNotification
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationReadStateEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\QueuedNotification::class)]
 class NotificationMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

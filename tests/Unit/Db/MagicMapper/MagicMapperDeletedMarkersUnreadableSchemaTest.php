@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -68,7 +69,7 @@ class MagicMapperDeletedMarkersUnreadableSchemaTest extends TestCase {
 
 		$mapper = (new ReflectionClass(MagicMapper::class))->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'schemaMapper' => $schemas, 'searchHandler' => $search] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		$markers = (new ReflectionMethod(MagicMapper::class, 'deletedMarkersInTable'))->invoke(

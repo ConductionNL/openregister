@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShippedConstraints;
 use OCA\OpenRegister\Service\Shacl\ConstraintRegistry;
+use OCA\OpenRegister\Service\Shacl\PathLimitExceededException;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
 use OCA\OpenRegister\Service\Shacl\ShaclReport;
 use OCA\OpenRegister\Service\Shacl\ShaclResult;
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MaxCountConstraint::class)]
 #[CoversClass(TargetResolver::class)]
 #[CoversClass(PropertyPath::class)]
+#[CoversClass(PathLimitExceededException::class)]
 final class ShapeEvaluatorTest extends TestCase {
 
 	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://example.org/> .\n";
@@ -181,4 +183,56 @@ TTL;
 		$this->expectException(InvalidArgumentException::class);
 		$registry->component('http://www.w3.org/ns/shacl#SparqlConstraintComponent');
 	}//end testTheRegistryTable()
+	/**
+	 * Two property shapes that refer to each other, over cyclic data, stop at
+	 * the nesting cap instead of recursing until the process dies.
+	 *
+	 * @return void
+	 */
+	public function testRecursiveShapesStopAtTheDepthCap(): void {
+		$shapes = self::PREFIXES.<<<'TTL'
+ex:A a sh:NodeShape ; sh:targetClass ex:Node ; sh:property ex:B .
+ex:B sh:path ex:next ; sh:property ex:A .
+TTL;
+		$data   = self::PREFIXES.'ex:x a ex:Node ; ex:next ex:y . ex:y ex:next ex:x .';
+		try {
+			(new ShapeEvaluator())->validate((new ShapeCompiler())->compile($this->graph($shapes)), $this->graph($data));
+			$this->fail('Recursive shapes over cyclic data were evaluated to the end.');
+		} catch (PathLimitExceededException $limit) {
+			$this->assertSame('nested shapes', $limit->limit);
+			$this->assertSame(ShapeEvaluator::DEPTH_CAP, $limit->cap);
+			$this->assertSame('shacl_limits_exceeded', PathLimitExceededException::ERROR_CODE);
+		}
+	}//end testRecursiveShapesStopAtTheDepthCap()
+
+	/**
+	 * The number of shape evaluations is capped over the whole validation, not
+	 * per path: 100 focus nodes with 101 values each under a nested property
+	 * shape is more than 10,000 evaluations, and a second validation starts
+	 * counting afresh.
+	 *
+	 * @return void
+	 */
+	public function testTheEvaluationCapSpansOneValidation(): void {
+		$shapeTtl = 'ex:A a sh:NodeShape ; sh:targetClass ex:Node ; sh:property ex:B .'
+			.' ex:B sh:path ex:p ; sh:property ex:C . ex:C sh:path ex:q .';
+		$shapes   = (new ShapeCompiler())->compile($this->graph(self::PREFIXES.$shapeTtl));
+		$values   = implode(' , ', array_map(static fn (int $n): string => 'ex:v'.$n, range(0, 100)));
+		$turtle   = '';
+		foreach (range(1, 100) as $n) {
+			$turtle .= 'ex:n'.$n.' a ex:Node ; ex:p '.$values." .\n";
+		}
+
+		$evaluator = new ShapeEvaluator();
+		try {
+			$evaluator->validate($shapes, $this->graph(self::PREFIXES.$turtle));
+			$this->fail('More than '.ShapeEvaluator::EVALUATION_CAP.' shape evaluations ran.');
+		} catch (PathLimitExceededException $limit) {
+			$this->assertSame('shape evaluations', $limit->limit);
+			$this->assertSame(ShapeEvaluator::EVALUATION_CAP, $limit->cap);
+		}
+
+		$small = $evaluator->validate($shapes, $this->graph(self::PREFIXES.'ex:n1 a ex:Node ; ex:p ex:v1 .'));
+		$this->assertTrue($small->conforms(), 'the count starts again for the next validation');
+	}//end testTheEvaluationCapSpansOneValidation()
 }//end class
