@@ -6130,6 +6130,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/SeedDirectoryImporter[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/SeedFileEntry[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/SeedImport[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/SeedImportLog[.]php$'

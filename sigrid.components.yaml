@@ -3073,6 +3073,7 @@ components:
       - ".*/lib/Service/Configuration/SchemaImportSteps[.]php"
       - ".*/lib/Service/Configuration/SeedDataObject[.]php"
       - ".*/lib/Service/Configuration/SeedDirectoryImporter[.]php"
+      - ".*/lib/Service/Configuration/SeedFileEntry[.]php"
       - ".*/lib/Service/Configuration/SeedImport[.]php"
       - ".*/lib/Service/Configuration/SeedImportLog[.]php"
       - ".*/lib/Service/Configuration/SeedReferenceIndex[.]php"
