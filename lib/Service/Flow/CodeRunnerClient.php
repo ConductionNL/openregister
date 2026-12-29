@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use Closure;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
@@ -145,7 +146,11 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 		// AppAPI cuts a request at 3 s unless told otherwise; the runner itself
 		// stops the code at its limit, so wait that long plus a margin.
 		$timeout = ((int)ceil($run->limits->timeoutMs / 1000) + self::RUN_TIMEOUT_MARGIN_SECONDS);
-		$response = $this->request(route: '/run', method: 'POST', params: $run->toRequest(), options: ['timeout' => $timeout]);
+		$params   = $run->toRequest();
+		$response = $this->request(
+			route: '/run',
+			send: static fn (object $api): mixed => $api->exAppRequest(self::APP_ID, '/run', null, 'POST', $params, ['timeout' => $timeout])
+		);
 		if ($response === null) {
 			throw CodeRunFailedException::withLogs(
 				message: sprintf('The code step needs the %s ExApp, which is not installed, not enabled or not answering.', self::APP_ID)
@@ -162,7 +167,10 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 * @return bool Whether it answered 2xx.
 	 */
 	private function probe(): bool {
-		$response = $this->request(route: '/health', method: 'GET', params: []);
+		$response = $this->request(
+			route: '/health',
+			send: static fn (object $api): mixed => $api->exAppRequest(self::APP_ID, '/health', null, 'GET', [])
+		);
 		if ($response === null) {
 			return false;
 		}
@@ -176,14 +184,15 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	/**
 	 * Send one signed request to the runner, or null when it cannot be reached.
 	 *
-	 * @param string               $route   The runner route.
-	 * @param string               $method  The HTTP method.
-	 * @param array<string, mixed> $params  The request parameters.
-	 * @param array<string, mixed> $options AppAPI's request options, such as `timeout` in seconds.
+	 * The caller makes the call itself, so the method, parameters and AppAPI options
+	 * (such as `timeout` in seconds) stay where they are chosen.
+	 *
+	 * @param string  $route The runner route, for the log lines.
+	 * @param Closure $send  Makes the call on AppAPI's public functions and returns what it answered.
 	 *
 	 * @return IResponse|null The response, or null when AppAPI, the runner or the request is not there.
 	 */
-	private function request(string $route, string $method, array $params, array $options=[]): ?IResponse {
+	private function request(string $route, Closure $send): ?IResponse {
 		if ($this->appApiPresent() === false) {
 			return null;
 		}
@@ -194,7 +203,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 				return null;
 			}
 
-			$response = $publicFunctions->exAppRequest(self::APP_ID, $route, null, $method, $params, $options);
+			$response = $send($publicFunctions);
 		} catch (Throwable $e) {
 			$this->logger->error('[CodeRunnerClient] request to ' . self::APP_ID . $route . ' failed: ' . $e->getMessage());
 			return null;
