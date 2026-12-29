@@ -1399,6 +1399,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T16:24:36Z cc-1 end humaniq#2076 APPROVE (final)
 - 2026-12-29T16:24:36Z cc-1 run-end 43m reason:other: review queue worked to the time limit, most claims lost to siblings, no story built stories:none
 2026-12-29T16:21:30Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:56:17Z cc-7 end reviews: approved openregister#21688, hermiq#3012, portaliq#5727, keepiq#2832, portaliq#5874, openregister#21692, stackiq#3439; changes on openregister#19612 (superseded by #19595); fixed promotion conflict hermiq#2912 (1c8d90b7)
+- 2026-12-29T16:56:17Z cc-7 run-end 41m reason:other: review queue left only PRs too large for the minutes left stories:none
 2026-12-29T16:28:52Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:43:29Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:52:51Z cc-1 run-end 12m reason:other: auto mode refused the review post on shillinq#4753 (I had not read the removed 223-line schema block in full); unclaimed, no verdict posted stories:none
