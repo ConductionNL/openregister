@@ -11,6 +11,13 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               `orderBy` (`value` or `key`), `direction` (`asc`, `desc`)
+ *               and `limit` keep the first N groups and sum the rest into
+ *               one row labelled `other` (a label, or false to leave the
+ *               rest out). Equal values keep a stable order by key. Top
+ *               five subjects:
+ *               `{"type": "grouped", "groupBy": "onderwerp", "orderBy":
+ *               "value", "direction": "desc", "limit": 5, "other": "Overig"}`;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -79,7 +86,8 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
+	 *                                         a template that names an audience is refused, without a renderer a package format is.
 	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
@@ -88,7 +96,7 @@ class ReportTemplateGenerator {
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
-		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
@@ -118,6 +126,11 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
+		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
+			$render = $this->packageRender(format: $format);
+			return $render($template, $period);
+		}
+
 		$sections = $this->sections(template: $template);
 		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
@@ -137,6 +150,31 @@ class ReportTemplateGenerator {
 	}//end generate()
 
 	/**
+	 * The export package render for a package format: `(template, period) => {mime, filename, bytes}`.
+	 *
+	 * @param string $format `package-json` or `package-xml`.
+	 *
+	 * @return \Closure The renderer's `render` or `renderXml`, called with `template` and `period`.
+	 *
+	 * @throws InvalidArgumentException When no package renderer is wired.
+	 *
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-render-its-export-package-as-xml
+	 */
+	private function packageRender(string $format): \Closure {
+		$package = $this->services->package;
+		if ($package === null) {
+			throw new InvalidArgumentException('An export package is not available here');
+		}
+
+		if ($format === ReportExportPackageRender::FORMAT_XML) {
+			return $package->renderXml(...);
+		}
+
+		return $package->render(...);
+	}//end packageRender()
+
+	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -151,11 +189,11 @@ class ReportTemplateGenerator {
 			return;
 		}
 
-		if ($this->audience === null) {
+		if ($this->services->audience === null) {
 			throw new NotAuthorizedException(message: 'You may not render this report template.');
 		}
 
-		$this->audience->assertAllowed(template: $template);
+		$this->services->audience->assertAllowed(template: $template);
 	}//end assertAudience()
 
 	/**
@@ -226,7 +264,7 @@ class ReportTemplateGenerator {
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
-			$this->assertYears(section: $section, index: $index);
+			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
 		}
@@ -288,29 +326,8 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		$this->sectionQuery->assertGrouped(section: $section);
+		$this->sectionQuery->assertGrouped(section: $section, index: $index);
 	}//end assertGroupedSection()
-
-	/**
-	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param int|string $index Its position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `years` is out of range or not a whole number.
-	 */
-	private function assertYears(array $section, int|string $index): void {
-		if (array_key_exists('years', $section) === false) {
-			return;
-		}
-
-		$years = $section['years'];
-		if (is_int($years) === false || $years < 1 || $years > self::MAX_YEARS) {
-			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
-		}
-	}//end assertYears()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
@@ -364,15 +381,9 @@ class ReportTemplateGenerator {
 			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $subtitle,
-				'type' => (string)($section['type'] ?? 'grouped'),
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
-		];
+		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
+		$widget['subtitle'] = $subtitle;
+		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
 
 	/**

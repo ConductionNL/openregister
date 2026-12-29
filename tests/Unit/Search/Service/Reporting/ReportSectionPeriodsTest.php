@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods;
 use PHPUnit\Framework\TestCase;
@@ -65,5 +66,25 @@ class ReportSectionPeriodsTest extends TestCase {
 		$compared = (new ReportSectionPeriods())->compared(['compareWithPreviousYear' => true, 'compareWithPreviousPeriod' => 'yes'], $quarter);
 
 		$this->assertSame(['2025-04-01..2025-06-30'], self::labels($compared));
+	}
+
+	public function testYearsFromOneToTheMostAreAcceptedAndAMissingYearsIsFine(): void {
+		$periods = new ReportSectionPeriods(mostYears: 5);
+		$periods->assertYears([], 0);
+		$periods->assertYears(['years' => 1], 0);
+		$periods->assertYears(['years' => 5], 0);
+
+		$this->addToAssertionCount(3);
+	}
+
+	public function testYearsOutsideTheRangeOrNotAWholeNumberAreRefusedNamingTheSection(): void {
+		foreach ([0, 6, '3', 2.5] as $years) {
+			try {
+				(new ReportSectionPeriods(mostYears: 5))->assertYears(['years' => $years], 'trend');
+				$this->fail('years '.var_export($years, true).' must be refused');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame('Section trend: `years` MUST be a whole number from 1 to 5', $e->getMessage());
+			}
+		}
 	}
 }
