@@ -1985,5 +1985,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T16:40:00Z rc-6 run-end 38m reason:other: ten refactoring slice PRs on stackiq#3028 done, tool-limit/time budget used stories:ConductionNL/stackiq#3028
 - 2026-12-29T16:50:24Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:30:40Z rc-4 end reviews: shillinq#4513, keepiq#2987, openregister#21707, decidiq#3549, pipelinq#6521, openregister#21716 approved; openregister#20162 gate 122 already fixed by a sibling; re-ran cancelled checks on openregister#17318
+- 2026-12-29T17:30:40Z rc-4 run-end 43m reason:other: review ladder worked until siblings took every remaining review (lost claims) and the 45 minutes were nearly used stories:ConductionNL/shillinq#4513,ConductionNL/keepiq#2987,ConductionNL/openregister#21707,ConductionNL/decidiq#3549,ConductionNL/pipelinq#6521,ConductionNL/openregister#21716
 - 2026-12-29T16:57:05Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:33:20Z rc-5 run-end 42m reason:other: review queue emptied by siblings claiming faster; reviewed larpinq#1668, versioniq#1521, planninq#1987, openregister#21705, thematiq#4119 (approve), thematiq#4120 (changes); no story built stories:none
+2026-12-29T17:10:30Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:17:40Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:36:16Z rc-2 start
