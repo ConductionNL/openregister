@@ -30,17 +30,17 @@ use OCA\OpenRegister\Service\Object\UniqueFieldScope;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Rules\RuleAttachment;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\UniqueFieldScope
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsPlan
- * @covers \OCA\OpenRegister\Service\Rules\RuleAttachment
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\UniqueFieldScope::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SetFieldsPlan::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 final class ScopeFiringAndPlanObjectsTest extends TestCase {
 
 	private const OFF = ['_rbac' => false, '_multitenancy' => false];

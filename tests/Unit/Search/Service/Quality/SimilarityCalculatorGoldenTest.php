@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Quality;
 
 use OCA\OpenRegister\Search\Service\Quality\ComparedValues;
 use OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +34,9 @@ use PHPUnit\Framework\TestCase;
  * blockingToken() for every value. Scores are compared as exact floats.
  * Compared with fixtures/similarity-golden.json; set UPDATE_GOLDEN=1 to
  * rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses \OCA\OpenRegister\Search\Service\Quality\ComparedValues
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ComparedValues::class)]
 class SimilarityCalculatorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/similarity-golden.json';
