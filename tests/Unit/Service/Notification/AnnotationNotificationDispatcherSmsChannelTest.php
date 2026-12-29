@@ -36,6 +36,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery;
@@ -74,7 +75,7 @@ class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 	 */
 	private array $mailSent = [];
 
-	private function dispatcher(string $smsOutcome = SmsSender::OUTCOME_DISPATCHED, bool $withSender = true): AnnotationNotificationDispatcher {
+	private function dispatcher(string $smsOutcome = SmsSender::OUTCOME_DISPATCHED, bool $withSender = true, ?NotificationPreferenceService $preferences = null): AnnotationNotificationDispatcher {
 		$this->smsSent = [];
 		$this->mailSent = [];
 
@@ -108,7 +109,7 @@ class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 				activityManager: $this->createMock(IActivityManager::class),
 				smsSender: ($withSender === true) ? $sms : null
 			),
-			gates: new DispatchGates(throttle: new DispatchThrottle(), deliveryHold: new DeliveryHold()),
+			gates: new DispatchGates(throttle: new DispatchThrottle(), deliveryHold: new DeliveryHold(), preferenceService: $preferences),
 			integrations: new AppIntegrations(
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
@@ -218,4 +219,25 @@ class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 
 		$this->assertSame(['nc-notification', 'email', 'activity', 'sms'], $kept);
 	}//end testTheSmsIsSentLastAmongThePersonalChannels()
+	public function testAResolvedSchemaDefaultDoesNotSwitchTheSmsOn(): void {
+		$preferences = $this->createMock(NotificationPreferenceService::class);
+		$preferences->method('resolve')->willReturn(['enabled' => true, 'channels' => ['email', 'sms'], 'source' => 'schema-default']);
+		$dispatcher = $this->dispatcher(preferences: $preferences);
+		$delivery = new RecipientDelivery('alice');
+
+		$this->call($dispatcher, 'applyPreference', $this->firing(['phone' => '+31612345678'], ['email', 'sms']), $delivery);
+
+		$this->assertSame(['email'], $delivery->channels, 'a rule default that names sms is not an opt-in');
+	}//end testAResolvedSchemaDefaultDoesNotSwitchTheSmsOn()
+
+	public function testARecipientsOwnChoiceOfSmsKeepsIt(): void {
+		$preferences = $this->createMock(NotificationPreferenceService::class);
+		$preferences->method('resolve')->willReturn(['enabled' => true, 'channels' => ['email', 'sms'], 'source' => 'user-override']);
+		$dispatcher = $this->dispatcher(preferences: $preferences);
+		$delivery = new RecipientDelivery('alice');
+
+		$this->call($dispatcher, 'applyPreference', $this->firing(['phone' => '+31612345678'], ['email', 'sms']), $delivery);
+
+		$this->assertSame(['email', 'sms'], $delivery->channels);
+	}//end testARecipientsOwnChoiceOfSmsKeepsIt()
 }//end class

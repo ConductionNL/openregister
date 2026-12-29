@@ -1025,6 +1025,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			$delivery->channels = array_values(
 				array_intersect(NotificationPreferenceService::availableChannelsOf(spec: $firing->spec), $pref['channels'])
 			);
+			// The resolved channels start from the rule's own, which name `sms`; only a stored choice keeps it.
+			if (($pref['source'] ?? 'schema-default') === 'schema-default') {
+				$delivery->channels = array_values(array_diff($delivery->channels, ['sms']));
+			}
 		}
 
 		return true;
@@ -1039,7 +1043,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RuleFiring $firing The rule and the event.
 	 * @param string     $uid    The recipient.
 	 *
-	 * @return array{enabled: bool, channels: array<int, string>|null} The preference as the preference service resolves it.
+	 * @return array{enabled: bool, channels: array<int, string>|null, source?: string} The preference as the preference service resolves it.
 	 */
 	private function storedPreference(RuleFiring $firing, string $uid): array {
 		if ($this->gates->preferenceService === null) {
