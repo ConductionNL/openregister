@@ -217,7 +217,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 	}//end testTheRoleIsBound()
 
 	/**
-	 * Every method of MagicMapperInterface is declared by exactly one role, and by none of its own.
+	 * Every method of MagicMapperInterface is declared by exactly one role, and by none of its own;
+	 * methods only a Core contract under Kernel\Contracts declares are left out.
 	 *
 	 * @return void
 	 */
@@ -234,6 +235,23 @@ final class A03InterfaceBindingsTest extends TestCase {
 			static fn (ReflectionMethod $method): string => $method->getName(),
 			(new ReflectionClass(MagicMapperInterface::class))->getMethods()
 		);
+
+		// The Core contracts under Kernel\Contracts (ObjectReaderFindInterface and its kin)
+		// are not mapper roles: a method only they declare is not part of the partition.
+		$contractOnly = [];
+		foreach ((new ReflectionClass(MagicMapperInterface::class))->getInterfaceNames() as $interface) {
+			if (str_starts_with($interface, 'OCA\\OpenRegister\\Kernel\\Contracts\\') === false) {
+				continue;
+			}
+
+			foreach ((new ReflectionClass($interface))->getMethods() as $method) {
+				if (in_array($method->getName(), $declared, true) === false) {
+					$contractOnly[] = $method->getName();
+				}
+			}
+		}
+
+		$all = array_values(array_diff($all, $contractOnly));
 		sort($declared);
 		sort($all);
 		$this->assertSame($all, $declared);
