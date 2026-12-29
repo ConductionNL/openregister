@@ -6777,3 +6777,7 @@ Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
+Kernel/Contracts/Core/RegisterServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceListInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceReaderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceWriterInterface.php,,Kernel,,,,,Core

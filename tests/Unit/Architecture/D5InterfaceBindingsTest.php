@@ -56,7 +56,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 			'OCA\OpenRegister\Service\RegisterSchemaLinkageRepairServiceInterface',
 			CoreServiceBindings::class,
 		],
-		'OCA\OpenRegister\Service\RegisterService' => ['OCA\OpenRegister\Service\RegisterServiceInterface', CoreServiceBindings::class],
+		'OCA\OpenRegister\Service\RegisterService' => ['OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface', CoreServiceBindings::class],
 		'OCA\OpenRegister\Service\SchemaApplicationMigrator' => [
 			'OCA\OpenRegister\Service\SchemaApplicationMigratorInterface',
 			ContractBindings::class,

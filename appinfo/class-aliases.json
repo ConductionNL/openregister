@@ -1855,6 +1855,26 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceListInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceListInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceReaderInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceReaderInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceWriterInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceWriterInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

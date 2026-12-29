@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
 use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 
 /**
  * RegisterService manages registers in the OpenRegister application

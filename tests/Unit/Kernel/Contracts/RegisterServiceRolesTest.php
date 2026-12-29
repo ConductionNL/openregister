@@ -24,10 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Service\RegisterService;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
-use OCA\OpenRegister\Service\RegisterServiceListInterface;
-use OCA\OpenRegister\Service\RegisterServiceReaderInterface;
-use OCA\OpenRegister\Service\RegisterServiceWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceListInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 

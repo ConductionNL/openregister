@@ -51,6 +51,26 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceListInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceListInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceReaderInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceWriterInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 	interface JurisdictionPatternSet extends \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSet {
 	}
