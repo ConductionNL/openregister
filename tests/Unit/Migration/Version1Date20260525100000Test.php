@@ -50,20 +50,19 @@ class Version1Date20260525100000Test extends TestCase {
 	private array $addedIndexes = [];
 
 	/**
+	 * Columns of each index added, as name => columns.
+	 *
+	 * @var array<string, list<string>>
+	 */
+	private array $indexColumns = [];
+
+	/**
 	 * Output lines, in call order.
 	 *
 	 * @var array<int, string>
 	 */
 	private array $messages = [];
 
-	/**
-	 * Run the step on an existing table that already holds the given columns and indexes.
-	 *
-	 * @param array<int, string> $columns Columns the table has.
-	 * @param array<int, string> $indexes Indexes the table has.
-	 *
-	 * @return ISchemaWrapper|null What the step returned.
-	 */
 	/**
 	 * A table mock that holds the given columns and indexes and records what is added to it.
 	 *
@@ -89,12 +88,14 @@ class Version1Date20260525100000Test extends TestCase {
 		$table->method('addIndex')->willReturnCallback(
 			function (array $cols, ?string $name = null) use ($table) {
 				$this->addedIndexes[] = (string) $name;
+				$this->indexColumns[(string) $name] = $cols;
 				return $table;
 			}
 		);
 		$table->method('addUniqueIndex')->willReturnCallback(
 			function (array $cols, ?string $name = null) use ($table) {
 				$this->addedIndexes[] = (string) $name;
+				$this->indexColumns[(string) $name] = $cols;
 				return $table;
 			}
 		);
@@ -102,6 +103,14 @@ class Version1Date20260525100000Test extends TestCase {
 		return $table;
 	}//end recordingTable()
 
+	/**
+	 * Run the step on an existing table that already holds the given columns and indexes.
+	 *
+	 * @param array<int, string> $columns Columns the table has.
+	 * @param array<int, string> $indexes Indexes the table has.
+	 *
+	 * @return ISchemaWrapper|null What the step returned.
+	 */
 	private function runOnExistingTable(array $columns, array $indexes): ?ISchemaWrapper {
 		$table = $this->recordingTable(columns: $columns, indexes: $indexes);
 
@@ -177,6 +186,11 @@ class Version1Date20260525100000Test extends TestCase {
 		$this->assertSame(['idx_email_object_message'], $this->addedIndexes);
 	}
 
+	/**
+	 * A missing table is created with every column, the primary key and every index on its columns.
+	 *
+	 * @return void
+	 */
 	public function testAMissingTableIsCreatedWithEveryColumnAndIndex(): void {
 		$table = $this->recordingTable(columns: [], indexes: []);
 		$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
@@ -217,6 +231,16 @@ class Version1Date20260525100000Test extends TestCase {
 		$this->assertSame(
 			['idx_email_object_message', 'idx_email_object', 'idx_email_account_message', 'idx_email_sender', 'idx_email_schema'],
 			$this->addedIndexes
+		);
+		$this->assertSame(
+			[
+				'idx_email_object_message'  => ['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'],
+				'idx_email_object'          => ['object_uuid'],
+				'idx_email_account_message' => ['mail_account_id', 'mail_message_id'],
+				'idx_email_sender'          => ['sender'],
+				'idx_email_schema'          => ['schema_id'],
+			],
+			$this->indexColumns
 		);
 		$this->assertSame(['Created openregister_email_links table (Tier-2 schema)'], $this->messages);
 	}
