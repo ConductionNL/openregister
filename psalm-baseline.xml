@@ -10,11 +10,6 @@
       <code><![CDATA[isset($this->userSession) === true]]></code>
     </RedundantPropertyInitializationCheck>
   </file>
-  <file src="lib/Db/Tenancy/EntityRbacTrait.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->groupManager) === false]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
   <file src="lib/Db/Tenancy/OrganisationFilterTrait.php">
     <RedundantPropertyInitializationCheck>
       <code><![CDATA[isset($this->groupManager) === false]]></code>
