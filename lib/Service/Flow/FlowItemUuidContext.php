@@ -60,9 +60,8 @@ final class FlowItemUuidContext {
 		$envelope   = (array)($json['@self'] ?? []);
 		$candidates = [($json['uuid'] ?? null), ($envelope['id'] ?? null)];
 		foreach ($candidates as $candidate) {
-			$text = is_scalar($candidate) === true ? trim((string)$candidate) : '';
-			if ($text !== '') {
-				return $text;
+			if (is_scalar($candidate) === true && trim((string)$candidate) !== '') {
+				return trim((string)$candidate);
 			}
 		}
 
