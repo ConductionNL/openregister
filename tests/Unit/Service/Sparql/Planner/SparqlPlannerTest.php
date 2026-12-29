@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\PredicateMap;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
@@ -330,4 +331,68 @@ final class SparqlPlannerTest extends TestCase {
 			}
 		}
 	}//end testWhatTheEngineCannotRunYetIsUnsupported()
+	/**
+	 * FROM NAMED without FROM has an empty default graph; until GRAPH patterns land (F.3) it is
+	 * `unsupported_feature`, never a read over every register.
+	 *
+	 * @return void
+	 */
+	public function testFromNamedIsUnsupportedUntilGraphPatternsLand(): void {
+		foreach (['FROM NAMED <'.self::BASE.'/api/ld/bag>', 'FROM <'.self::BASE.'/api/ld/bag> FROM NAMED <'.self::BASE.'/api/ld/bag>'] as $dataset) {
+			try {
+				$this->plan(query: 'SELECT ?s '.$dataset.' WHERE { ?s ex:naam ?n }');
+				$this->fail('Expected unsupported_feature for '.$dataset);
+			} catch (SparqlPlanningException $exception) {
+				$this->assertSame(SparqlPlanningException::UNSUPPORTED_FEATURE, $exception->errorCode, $dataset);
+			}
+		}
+	}//end testFromNamedIsUnsupportedUntilGraphPatternsLand()
+
+	/**
+	 * A SELECT list that names no variable the pattern binds keeps one solution per match, with
+	 * no bindings: no projection of zero columns; under DISTINCT at most one row.
+	 *
+	 * @return void
+	 */
+	public function testSelectingOnlyUnboundVariablesKeepsTheRowsWithoutBindings(): void {
+		$planned = $this->plan(query: 'SELECT ?z WHERE { ?s a ex:Pand }');
+
+		$this->assertSame([], $planned->variables);
+		$this->assertNotInstanceOf(Project::class, $planned->plan->root);
+		$this->assertSame(['bag/pand'], self::registers(planned: $planned));
+
+		$distinct = $this->plan(query: 'SELECT DISTINCT ?z WHERE { ?s a ex:Pand }');
+		$this->assertSame([], $distinct->variables);
+		$this->assertInstanceOf(Slice::class, $distinct->plan->root);
+		$this->assertSame(1, $distinct->plan->root->limit);
+	}//end testSelectingOnlyUnboundVariablesKeepsTheRowsWithoutBindings()
+
+	/**
+	 * A union over schemas that map one predicate to different columns projects each side's own
+	 * column, and names the output after the first side, as SQL names a UNION's columns.
+	 *
+	 * @return void
+	 */
+	public function testAUnionProjectsEachSidesOwnColumnUnderTheFirstSidesName(): void {
+		$schemas = [
+			new PlannerSchema(
+				table: new SchemaRef(register: 'bag', schema: 'pand'),
+				predicates: new PredicateMap(typeIri: 'http://ex/Pand', columns: ['http://ex/naam' => 'naam'])
+			),
+			new PlannerSchema(
+				table: new SchemaRef(register: 'hr', schema: 'medewerker'),
+				predicates: new PredicateMap(typeIri: 'http://ex/Medewerker', columns: ['http://ex/naam' => 'volledige_naam'])
+			),
+		];
+		$planned = (new SparqlPlanner(iris: $this->iris()))->plan(
+			query: (new QueryParser())->parse(text: self::PREFIX.'SELECT ?s ?n WHERE { ?s ex:naam ?n }'),
+			schemas: $schemas
+		);
+		$union   = $planned->plan->root->input;
+
+		$this->assertInstanceOf(Union::class, $union);
+		$this->assertSame('naam', $planned->variables['n']->column);
+		$this->assertSame(['_uuid', 'naam'], array_map(static fn ($ref): string => $ref->column, $union->left->columns));
+		$this->assertSame(['_uuid', 'volledige_naam'], array_map(static fn ($ref): string => $ref->column, $union->right->columns));
+	}//end testAUnionProjectsEachSidesOwnColumnUnderTheFirstSidesName()
 }//end class
