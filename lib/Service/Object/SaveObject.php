@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\WritePhaseProbe;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use OCA\OpenRegister\Service\RecordUpdate;
@@ -139,7 +140,7 @@ use OCA\OpenRegister\Kernel\Contracts\CreateGuardInterface;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
@@ -447,8 +448,8 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws SharedMasterDataWriteException When the acting organisation only consumes the resource.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function refuseSharedMasterDataWrite(ObjectWriteTarget $target): void {
 		$resolver = $this->resolveSharedMasterDataService();
@@ -489,7 +490,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return array The active organisation uuids, or an empty list.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function shareGuardOrganisations(): array {
 		try {
@@ -507,7 +508,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function recordSharedMasterDataRefusal(
 		SharedMasterDataWriteException $refusal,
@@ -778,8 +779,7 @@ class SaveObject implements SaveObjectInterface {
 			objects: $this->objectEntityMapper,
 			saver: $this,
 			lookups: $this->lookups(),
-			urls: $this->urlGenerator,
-			guard: $this
+			urls: $this->urlGenerator
 		);
 	}//end inverseWriteBack()
 
@@ -2102,7 +2102,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->writing->ownId->split($data, $schema, fn (array $d) => self::splitSelfData(data: $d, uuid: $options->uuid));
+		[\$uuid, \$selfData, \$data] = \$this->writing->ownId->splitFor(schema: \$schema)(\$data, fn (array \$d): array => self::splitSelfData(data: \$d, uuid: \$options->uuid));
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
@@ -2322,7 +2322,8 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$healed = [];
-		$this->healNestedSaveTable(target: new NestedHealTarget(register: $call->register, schema: $call->schema), healed: $healed);
+		$target = new NestedHealTarget(table: new RegisterSchema(register: $call->register, schema: $call->schema));
+		$this->healNestedSaveTable(target: $target, healed: $healed);
 	}//end healNestedSaveTables()
 
 	/**
@@ -2646,7 +2647,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return array The stored data, or an empty array.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
 		if ($this->hasTranslatableTarget(call: $call) === false) {
@@ -4349,6 +4350,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
+		$cleared = $this->propertyDefaults()->clearedRequired(schema: $preparation->schema, data: $preparation->payload->data);
+		if ($cleared !== []) {
+			throw new ValidationException(message: 'A required property cannot be cleared: '.implode(separator: ', ', array: $cleared));
+		}
+
 		$existingObject = $preparation->existingObject;
 		$preparedData   = $this->preparedUpdateData(preparation: $preparation);
 		$existingObject->setObject($preparedData);
@@ -5910,7 +5916,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$old = $provider->find(source: $source, id: $call->uuid);
-		$entity = $provider->update(source: $source, id: $call->uuid, data: $call->data);
+		$entity = $provider->update(source: $source, update: new SourcedObjectUpdate(id: $call->uuid, data: $call->data));
 		$this->recordObjectSourceAudit(change: new ObjectSourceChange(action: 'update', old: $old, new: $entity), silent: $call->flags->silent);
 
 		return $entity;

@@ -34,16 +34,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Controller\Support\PersonalTokenGrantDescription;
-use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewRun;
-use OCA\OpenRegister\Controller\Support\PersonalTokenGrantUpdateRun;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantCeilingCheck;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewer;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantView;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
+use OCA\OpenRegister\Controller\Support\PersonalTokenPasswordResolver;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantWriter;
 use OCP\AppFramework\Controller;
 use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Authentication\Token\IToken;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -57,6 +58,41 @@ use OCP\IUserSession;
 class PersonalTokenGrantsController extends Controller {
 
 	/**
+	 * Answers the grant preview.
+	 *
+	 * @var PersonalTokenGrantPreviewer
+	 */
+	private readonly PersonalTokenGrantPreviewer $previewer;
+
+	/**
+	 * Names an app password's token.
+	 *
+	 * @var PersonalTokenPasswordResolver
+	 */
+	private readonly PersonalTokenPasswordResolver $passwords;
+
+	/**
+	 * Describes a stored grant.
+	 *
+	 * @var PersonalTokenGrantView
+	 */
+	private readonly PersonalTokenGrantView $view;
+
+	/**
+	 * Checks and stores a grant.
+	 *
+	 * @var PersonalTokenGrantWriter
+	 */
+	private readonly PersonalTokenGrantWriter $writer;
+
+	/**
+	 * Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
+	 *
+	 * @var PersonalTokenGrantCeilingCheck
+	 */
+	private readonly PersonalTokenGrantCeilingCheck $ceilingCheck;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request     The request.
@@ -68,9 +104,14 @@ class PersonalTokenGrantsController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly PersonalTokenGrantsServices $services,
-		private readonly ?TokenGrantCeiling $ceiling=null,
+		?TokenGrantCeiling $ceiling=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->view      = new PersonalTokenGrantView();
+		$this->previewer = new PersonalTokenGrantPreviewer(request: $request, services: $services);
+		$this->passwords = new PersonalTokenPasswordResolver(request: $request, services: $services);
+		$this->ceilingCheck = new PersonalTokenGrantCeilingCheck(userSession: $userSession, ceiling: $ceiling);
+		$this->writer       = new PersonalTokenGrantWriter(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -96,7 +137,7 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'This token carries no grant');
 		}
 
-		return new JSONResponse(data: (new PersonalTokenGrantDescription())->describe(tokenId: $tokenId, record: $record));
+		return new JSONResponse(data: $this->view->describe(tokenId: $tokenId, record: $record));
 	}//end show()
 
 	/**
@@ -114,13 +155,16 @@ class PersonalTokenGrantsController extends Controller {
 	#[NoAdminRequired]
 	public function update(string $tokenId): JSONResponse {
 		$uid = $this->uid();
-		$refusal = $this->changeRefusal(uid: $uid);
+		$refusal = ($this->changeRefusal(uid: $uid) ?? $this->writer->refusal());
+		if ($refusal === null) {
+			$refusal = $this->ceilingCheck->refusal(grant: (array) $this->writer->sentGrant());
+		}
+
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return (new PersonalTokenGrantUpdateRun(services: $this->services, user: $this->userSession->getUser(), ceiling: $this->ceiling))
-			->answer(request: $this->request, uid: (string) $uid, tokenId: $tokenId);
+		return $this->writer->write(uid: (string) $uid, tokenId: $tokenId);
 	}//end update()
 
 	/**
@@ -197,7 +241,7 @@ class PersonalTokenGrantsController extends Controller {
 
 			$record = $this->services->store->read(uid: $uid, tokenId: $entry['tokenId']);
 			if ($record !== null) {
-				$results[] = (new PersonalTokenGrantDescription())->describe(tokenId: $entry['tokenId'], record: $record);
+				$results[] = $this->view->describe(tokenId: $entry['tokenId'], record: $record);
 			}
 		}
 
@@ -225,72 +269,8 @@ class PersonalTokenGrantsController extends Controller {
 			return $refusal;
 		}
 
-		$token = $this->requestedToken(uid: (string) $uid);
-		if ($token instanceof JSONResponse) {
-			return $token;
-		}
-
-		return new JSONResponse(data: $this->resolved(uid: (string) $uid, token: $token));
+		return $this->passwords->respond(uid: (string) $uid);
 	}//end resolve()
-
-	/**
-	 * The caller's token named by the pasted app password.
-	 *
-	 * @param string $uid The caller.
-	 *
-	 * @return IToken|JSONResponse The token; 422 without a password, 404 when it is not one of the caller's.
-	 */
-	private function requestedToken(string $uid): IToken|JSONResponse {
-		$password = $this->request->getParam('password');
-		if (is_string($password) === false || trim($password) === '') {
-			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'an app password is required');
-		}
-
-		$token = $this->tokenOf(password: trim($password));
-		if ($token === null || $token->getUID() !== $uid) {
-			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'This is not one of your app passwords');
-		}
-
-		return $token;
-	}//end requestedToken()
-
-	/**
-	 * The app password's token, or null when it is not one.
-	 *
-	 * @param string $password The pasted app password, trimmed.
-	 *
-	 * @return IToken|null The token.
-	 */
-	private function tokenOf(string $password): ?IToken {
-		try {
-			return $this->services->callers->tokenProvider?->getToken($password);
-		} catch (\Throwable $unknown) {
-			return null;
-		}
-	}//end tokenOf()
-
-	/**
-	 * The answer naming one of the caller's tokens and its grant.
-	 *
-	 * @param string $uid   The caller.
-	 * @param IToken $token The caller's token.
-	 *
-	 * @return array<string, mixed> `{tokenId, name, grant}`.
-	 */
-	private function resolved(string $uid, IToken $token): array {
-		$tokenId   = (string) $token->getId();
-		$record    = $this->services->store->read(uid: $uid, tokenId: $tokenId);
-		$described = null;
-		if ($record !== null) {
-			$described = (new PersonalTokenGrantDescription())->describe(tokenId: $tokenId, record: $record);
-		}
-
-		return [
-			'tokenId' => $tokenId,
-			'name'    => $token->getName(),
-			'grant'   => $described,
-		];
-	}//end resolved()
 
 	/**
 	 * What a grant would let its token do on one object the caller can read.
@@ -312,7 +292,7 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNAUTHORIZED, message: 'not-logged-in');
 		}
 
-		return (new PersonalTokenGrantPreviewRun(services: $this->services))->answer(request: $this->request);
+		return $this->previewer->respond();
 	}//end preview()
 
 	/**

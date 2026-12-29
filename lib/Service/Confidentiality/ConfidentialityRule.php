@@ -208,17 +208,16 @@ final class ConfidentialityRule {
 	}//end clearanceRules()
 
 	/**
-	 * Whether a caller holding these groups may read this object.
+	 * Whether this reader may read this object now.
 	 *
-	 * @param array<string, mixed> $object The object's data.
-	 * @param array<int, string>   $groups The caller's groups.
-	 * @param DateTimeInterface    $now    The current moment.
+	 * @param array<string, mixed>  $object The object's data.
+	 * @param ConfidentialityReader $reader The caller's groups and the moment of the read.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
-	public function admits(array $object, array $groups, DateTimeInterface $now): bool {
+	public function admits(array $object, ConfidentialityReader $reader): bool {
 		$tier = $this->tierOf(object: $object);
 		if ($tier === null) {
 			return $this->properties->tier !== null;
@@ -229,11 +228,11 @@ final class ConfidentialityRule {
 		}
 
 		$group = $this->requiredGroup(tier: $tier);
-		if ($group === null || in_array($group, $groups, true) === true) {
+		if ($group === null || $reader->holds(group: $group) === true) {
 			return true;
 		}
 
-		return $this->isReleased(object: $object, now: $now);
+		return $this->isReleased(object: $object, now: $reader->now);
 	}//end admits()
 
 	/**

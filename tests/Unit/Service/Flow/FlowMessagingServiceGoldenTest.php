@@ -71,6 +71,10 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
  * @uses \OCA\OpenRegister\Event\FlowEmailItem
  * @uses \OCA\OpenRegister\Event\FlowEmailMessage
  * @uses \OCA\OpenRegister\Event\FlowEmailOrigin
+ * @uses \OCA\OpenRegister\Event\FlowEmailContent
+ * @uses \OCA\OpenRegister\Event\FlowEmailRecipient
+ * @uses \OCA\OpenRegister\Event\FlowEmailRunRef
+ * @uses \OCA\OpenRegister\Event\FlowEmailSender
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\InAppNotice
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent

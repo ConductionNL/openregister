@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 /**
  * One table being swept page by page, with the counters it adds to the summary.
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 final class SweepRun {
 
@@ -70,7 +70,7 @@ final class SweepRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function count(string $counter): void {
 		$this->counts[$counter] = (($this->counts[$counter] ?? 0) + 1);
