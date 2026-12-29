@@ -1439,3 +1439,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T18:22:42Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:30:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:41:34Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:18:15Z cc-1 end ConductionNL/learniq#3614 six coverage slices as PRs into feature/test-coverage (#4199, #4201, #4202, #4203, #4204, #4205, #4206); reviewed opencatalogi#4136 and #4135 (approved)
+- 2026-12-29T19:18:15Z cc-1 run-end 37m reason:other: review queue and slice-lock pushes timed out repeatedly, auto mode refused two promotion approvals (openregister#21767, launchpad#5181, claims released), no time left for another full item stories:ConductionNL/learniq#3614
