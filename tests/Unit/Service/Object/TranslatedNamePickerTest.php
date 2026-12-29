@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\TranslatedNamePicker;
+use OCA\OpenRegister\Service\Object\TranslatedNameSource;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,6 +47,27 @@ class TranslatedNamePickerTest extends TestCase {
 	}//end schema()
 
 	/**
+	 * Picks through a source built the way TranslationHandler builds it: one entry per property, in order.
+	 *
+	 * @param array<string, mixed> $stored   The stored object data.
+	 * @param array<string, mixed> $resolved The data after resolving translations.
+	 * @param array<int, string>   $order    The properties, in the order a name is looked for.
+	 * @param Schema               $schema   The schema.
+	 * @param string               $name     The stored name.
+	 *
+	 * @return string|null
+	 */
+	private function pick(array $stored, array $resolved, array $order, Schema $schema, string $name): ?string {
+		$keyed  = array_combine($order, $order);
+		$source = new TranslatedNameSource(
+			maps: array_map(static fn (string $prop): mixed => ($stored[$prop] ?? null), $keyed),
+			texts: array_map(static fn (string $prop): mixed => ($resolved[$prop] ?? null), $keyed)
+		);
+
+		return (new TranslatedNamePicker())->pick(source: $source, schema: $schema, name: $name);
+	}//end pick()
+
+	/**
 	 * The translation of the property whose language map carries the name is picked.
 	 *
 	 * @return void
@@ -56,7 +78,7 @@ class TranslatedNamePickerTest extends TestCase {
 
 		$this->assertSame(
 			'House',
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['title', 'code'], $this->schema(), 'Huis')
+			$this->pick($stored, $resolved, ['title', 'code'], $this->schema(), 'Huis')
 		);
 	}//end testPicksTheTranslationOfTheNameProperty()
 
@@ -75,7 +97,7 @@ class TranslatedNamePickerTest extends TestCase {
 		$resolved = ['subject' => 'Something else', 'address' => 'Main street', 'label' => 'House'];
 
 		$this->assertNull(
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['subject', 'address', 'label'], $this->schema(), 'Huis')
+			$this->pick($stored, $resolved, ['subject', 'address', 'label'], $this->schema(), 'Huis')
 		);
 	}//end testOnlyMapsCarryingTheNameCount()
 
@@ -88,7 +110,7 @@ class TranslatedNamePickerTest extends TestCase {
 		$stored = ['title' => ['nl' => 'Huis'], 'name' => ['nl' => 'Huis']];
 
 		$this->assertNull(
-			(new TranslatedNamePicker())->pick($stored, ['title' => ''], ['title', 'name'], $this->schema(), 'Huis')
+			$this->pick($stored, ['title' => ''], ['title', 'name'], $this->schema(), 'Huis')
 		);
 	}//end testBlankTranslationIsIgnored()
 
@@ -103,7 +125,7 @@ class TranslatedNamePickerTest extends TestCase {
 
 		$this->assertSame(
 			'House',
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['subject', 'title'], $this->schema(['objectNameField' => 'title']), 'Huis')
+			$this->pick($stored, $resolved, ['subject', 'title'], $this->schema(['objectNameField' => 'title']), 'Huis')
 		);
 	}//end testConfiguredNameFieldWins()
 
@@ -118,7 +140,7 @@ class TranslatedNamePickerTest extends TestCase {
 
 		$this->assertSame(
 			'House',
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['subject', 'title'], $this->schema(), 'Huis')
+			$this->pick($stored, $resolved, ['subject', 'title'], $this->schema(), 'Huis')
 		);
 	}//end testUntranslatedPropertyIsSkipped()
 
@@ -129,7 +151,7 @@ class TranslatedNamePickerTest extends TestCase {
 	 */
 	public function testNoOtherTextKeepsTheStoredName(): void {
 		$this->assertNull(
-			(new TranslatedNamePicker())->pick(['title' => ['nl' => 'Huis']], ['title' => 'Huis'], ['title'], $this->schema(), 'Huis')
+			$this->pick(['title' => ['nl' => 'Huis']], ['title' => 'Huis'], ['title'], $this->schema(), 'Huis')
 		);
 	}//end testNoOtherTextKeepsTheStoredName()
 }//end class
