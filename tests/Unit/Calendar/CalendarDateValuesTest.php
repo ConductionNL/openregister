@@ -24,16 +24,18 @@ namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 
 use OCA\OpenRegister\Calendar\CalendarDateValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * DTSTART and the default DTEND of a calendar event.
  *
- * @covers \OCA\OpenRegister\Calendar\CalendarDateValues
- * @uses \OCA\OpenRegister\Calendar\SourceTimezoneDesignator
  *
  * @spec openspec/specs/calendar-integration/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Calendar\CalendarDateValues::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\SourceTimezoneDesignator::class)]
 class CalendarDateValuesTest extends TestCase {
 
 	/**
