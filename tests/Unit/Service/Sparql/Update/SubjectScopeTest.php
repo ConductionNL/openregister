@@ -92,7 +92,7 @@ class SubjectScopeTest extends TestCase {
 		$blank = ['type' => 'bnode', 'value' => 'b0'];
 		$type  = ['type' => 'iri', 'value' => self::RDF_TYPE];
 		$this->assertSame('pand', self::scope(triples: [[$blank, $type, ['type' => 'iri', 'value' => 'https://t.example/Pand']]])->typedSchema()->table->schema);
-		foreach (['schema_not_in_register' => [[$blank, $type, ['type' => 'iri', 'value' => 'https://t.example/Weg']]], 'foreign_subject' => [[$blank, ['type' => 'iri', 'value' => 'p'], $blank]]] as $refusal => $triples) {
+		foreach (['schema_not_in_register' => [[$blank, $type, ['type' => 'iri', 'value' => 'https://t.example/Weg']]], 'type_required' => [[$blank, ['type' => 'iri', 'value' => 'p'], $blank]]] as $refusal => $triples) {
 			try {
 				self::scope(triples: $triples)->typedSchema();
 				$this->fail('expected ' . $refusal);

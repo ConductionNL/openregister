@@ -136,7 +136,7 @@ final class SubjectScope {
 			}
 		}
 
-		throw new UpdateRefusal(refusal: 'foreign_subject', iri: $this->iri(), detail: 'a blank node without rdf:type names no object');
+		throw new UpdateRefusal(refusal: 'type_required', iri: $this->iri(), detail: 'a create from a blank node needs an rdf:type');
 	}//end typedSchema()
 
 

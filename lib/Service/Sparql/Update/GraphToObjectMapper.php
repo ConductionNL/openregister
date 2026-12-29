@@ -326,13 +326,14 @@ final class GraphToObjectMapper {
 	 *
 	 * @return array{0: ObjectPatch, 1: NodeShape, 2: string}
 	 *
-	 * @throws UpdateRefusal On delete, or when the type names no schema.
+	 * @throws UpdateRefusal On delete, without a type, or when the type names no schema.
 	 */
 	private function classifyBlank(SubjectScope $subject): array {
-		$schema = $subject->typedSchema();
 		if ($subject->graph->insert === false) {
 			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $subject->iri(), detail: 'a blank node names no stored object to delete from');
 		}
+
+		$schema = $subject->typedSchema();
 
 		$ref = new ObjectRef(table: $schema->table, uuid: ($this->mint)());
 		return [$this->patchFor(ref: $ref, create: true), $schema->shape, ''];

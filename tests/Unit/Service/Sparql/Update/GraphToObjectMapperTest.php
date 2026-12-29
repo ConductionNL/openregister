@@ -323,7 +323,8 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->assertRefused(code: 'foreign_subject', iri: 'https://elsewhere.example/x', update: $graph . '<https://elsewhere.example/x> ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'cross_graph_subject', iri: self::iri(register: 'brk'), update: $graph . '<' . self::iri(register: 'brk') . '> ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'schema_not_in_register', iri: self::iri(schema: 'perceel'), update: $graph . '<' . self::iri(schema: 'perceel') . '> ggm:bouwjaar 1 } }');
-		$this->assertRefused(code: 'foreign_subject', iri: '_:x', update: $graph . '_:x ggm:bouwjaar 1 } }');
+		$this->assertRefused(code: 'type_required', iri: '_:x', update: $graph . '_:x ggm:bouwjaar 1 } }');
+		$this->assertRefused(code: 'foreign_subject', iri: '_:x', update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { _:x ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'schema_not_in_register', iri: '_:x', update: $graph . '_:x a ggm:Adres } }');
 	}//end testUnmappableTriplesAreRefused()
 
