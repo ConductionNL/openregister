@@ -2053,3 +2053,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:10:37Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:17:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:27:04Z rc-8 end ConductionNL/nextcloud-vue#3771 fill tabs done, tabRoutes in progress on feature/3771/page-shell-custom-widget (da0c1ca)
+- 2026-12-29T20:27:04Z rc-8 run-end 43m reason:other: 45-minute run used, story continues next run stories:ConductionNL/nextcloud-vue#3771
