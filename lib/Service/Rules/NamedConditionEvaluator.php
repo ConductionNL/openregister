@@ -172,7 +172,7 @@ class NamedConditionEvaluator {
 			);
 		}
 
-		return $this->time->holds(node: $node, document: $evaluation->document, organisation: $evaluation->organisation);
+		return $this->time->holds(node: $node, evaluation: $evaluation);
 	}//end holdsRelativeTime()
 
 	/**
