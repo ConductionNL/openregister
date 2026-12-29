@@ -85,6 +85,7 @@ final class ReportDistribution {
 	/**
 	 * Refuse a histogram section that cannot be counted: its `buckets` are not ascending
 	 * numbers, or it names neither a numeric `field` nor `dates` with `later` and `earlier`.
+	 * A section of any other type passes.
 	 *
 	 * Checked before anything is read, so a typo is a 400 rather than half a report.
 	 *
@@ -97,6 +98,10 @@ final class ReportDistribution {
 	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
 	 */
 	public function assertHistogram(array $section): void {
+		if (($section['type'] ?? null) !== 'histogram') {
+			return;
+		}
+
 		$this->bounds(bounds: ($section['buckets'] ?? null));
 
 		if (self::namesValue(section: $section) === true) {

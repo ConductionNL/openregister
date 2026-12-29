@@ -190,4 +190,32 @@ final class ReportDistributionTest extends TestCase {
 		$this->assertSame(4.0, (new ReportDistribution())->percentile([4.0], 90));
 		$this->assertNull((new ReportDistribution())->percentile([], 50));
 	}//end testThePercentileOfOneValueIsThatValue()
+
+	/**
+	 * The early histogram check refuses what cannot be counted and lets every other section type pass.
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testTheEarlyCheckRefusesOnlyMalformedHistograms(): void {
+		$distribution = new ReportDistribution();
+		$refused      = [
+			['type' => 'histogram', 'field' => 'a', 'buckets' => [30, 7]],
+			['type' => 'histogram', 'buckets' => [7]],
+			['type' => 'histogram', 'field' => '', 'buckets' => [7]],
+			['type' => 'histogram', 'dates' => 'TODAY', 'buckets' => [7]],
+		];
+		foreach ($refused as $section) {
+			try {
+				$distribution->assertHistogram($section);
+				$this->fail('accepted: '.json_encode($section));
+			} catch (InvalidArgumentException $refusal) {
+				$this->assertNotSame('', $refusal->getMessage());
+			}
+		}
+
+		$distribution->assertHistogram(['type' => 'histogram', 'field' => 'a', 'buckets' => [7, 30]]);
+		$distribution->assertHistogram(['type' => 'histogram', 'dates' => ['later' => 'TODAY', 'earlier' => 'startedAt'], 'buckets' => [7]]);
+		$distribution->assertHistogram(['type' => 'metric', 'expression' => 'COUNT(*)']);
+		$distribution->assertHistogram(['groupBy' => 'x']);
+	}//end testTheEarlyCheckRefusesOnlyMalformedHistograms()
 }//end class
