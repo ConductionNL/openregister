@@ -15,21 +15,19 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
-use Throwable;
 
 /**
  * `POST /api/objects/reads`: each read answered by ObjectsController::index().
@@ -50,7 +48,7 @@ use Throwable;
  * is not batched: its result is a 422 marked `batchable: false`, and the
  * client sends that read as its GET.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 final class ObjectReadBatch {
 
@@ -60,6 +58,13 @@ final class ObjectReadBatch {
 	 * @var ObjectReadList
 	 */
 	private readonly ObjectReadList $list;
+
+	/**
+	 * Runs each read and hands its outcome through the middlewares; built on first use.
+	 *
+	 * @var ObjectReadRun|null
+	 */
+	private ?ObjectReadRun $runner = null;
 
 
 	/**
@@ -71,7 +76,7 @@ final class ObjectReadBatch {
 	 * @param ControllerMiddlewareReplayInterface $replay      The dispatcher's after-action steps over OpenRegister's middlewares.
 	 * @param ObjectReadResult                    $results     Shapes each result (and logs an unanswered read).
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -90,7 +95,7 @@ final class ObjectReadBatch {
 	 *
 	 * @return JSONResponse `{results: [{status, data, headers}]}`, or a 400 for a malformed batch.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function respond(mixed $reads): JSONResponse {
 		if ($reads === null || $reads === []) {
@@ -136,7 +141,7 @@ final class ObjectReadBatch {
 	 *
 	 * @return array{status: int, data: mixed, headers: array<string, string>} The result.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private function answer(array $read): array {
 		$register    = (string)$read['register'];
@@ -151,72 +156,25 @@ final class ObjectReadBatch {
 		}
 
 		$controller = $this->controllers->controllerFor(readRequest: $readRequest);
-		$table      = new RegisterSchemaRef(register: $register, schema: $schema);
-		$response   = ($this->rateLimit->refusal() ?? $this->run(controller: $controller, table: $table));
+		$response   = $this->outcome(controller: $controller, table: new RegisterSchemaRef(register: $register, schema: $schema));
 
-		return $this->results->fromResponse(response: $this->shaped(controller: $controller, response: $response), uri: $readRequest->getRequestUri());
+		return $this->results->fromResponse(response: $response, uri: $readRequest->getRequestUri());
 	}//end answer()
 
 	/**
-	 * The read's response, or what OpenRegister's middlewares make of its exception.
+	 * A read's shaped response: its rate-limit refusal or its index() answer, through the middlewares.
 	 *
 	 * @param Controller        $controller The read's controller.
 	 * @param RegisterSchemaRef $table      The register and the schema the read names.
 	 *
-	 * @return Response The response.
+	 * @return Response The response as its GET would have it.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
-	private function run(Controller $controller, RegisterSchemaRef $table): Response {
-		try {
-			return $this->controllers->index(controller: $controller, register: (string)$table->register, schema: (string)$table->schema);
-		} catch (Exception $e) {
-			return $this->mapException(controller: $controller, exception: $e);
-		} catch (Throwable $e) {
-			return $this->results->serverError(exception: $e);
-		}
-	}//end run()
+	private function outcome(Controller $controller, RegisterSchemaRef $table): Response {
+		$this->runner ??= new ObjectReadRun(controllers: $this->controllers, replay: $this->replay, results: $this->results);
+		$response       = ($this->rateLimit->refusal() ?? $this->runner->run(controller: $controller, table: $table));
 
-	/**
-	 * Hand a read's exception through OpenRegister's middlewares, as the dispatcher would.
-	 *
-	 * @param Controller $controller The read's controller.
-	 * @param Exception  $exception  What index() threw.
-	 *
-	 * @return Response The response a middleware made of it, or a logged 500.
-	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
-	 */
-	private function mapException(Controller $controller, Exception $exception): Response {
-		try {
-			$response = $this->replay->afterException(controller: $controller, methodName: 'index', exception: $exception);
-		} catch (Throwable $e) {
-			return $this->results->serverError(exception: $e);
-		}
-
-		return ($response ?? $this->results->serverError(exception: $exception));
-	}//end mapException()
-
-	/**
-	 * Hand a read's response through OpenRegister's middlewares, as the dispatcher would.
-	 *
-	 * Nextcloud passes every response, also one made of an exception, through
-	 * afterController() in reverse registration order: that is where a refusal
-	 * becomes problem+json, a portal or anonymous read is redacted and the
-	 * version and language headers are set.
-	 *
-	 * @param Controller $controller The read's controller.
-	 * @param Response   $response   The read's response.
-	 *
-	 * @return Response The shaped response, or a logged 500 when a middleware fails.
-	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
-	 */
-	private function shaped(Controller $controller, Response $response): Response {
-		try {
-			return $this->replay->afterController(controller: $controller, methodName: 'index', response: $response);
-		} catch (Throwable $e) {
-			return $this->results->serverError(exception: $e);
-		}
-	}//end shaped()
+		return $this->runner->shaped(controller: $controller, response: $response);
+	}//end outcome()
 }//end class

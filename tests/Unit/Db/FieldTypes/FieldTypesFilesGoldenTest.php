@@ -53,7 +53,7 @@ final class FieldTypesFilesGoldenTest extends TestCase {
 		'Db\\ErasurePreview\\ErasurePreviewFieldTypes' => 'f69e85c56efa4dac9bc9f416b37b139a',
 		'Db\\ExportProfile\\ExportProfileFieldTypes' => '747d6675fc1f4ac294430dff801be100',
 		'Db\\ExportRun\\ExportRunFieldTypes' => '837f082730e4059b1c7f810c9c4a4161',
-		'Db\\FederatedShare\\FederatedShareFieldTypes' => '0ce6410b6ddd1dd454d8315250e6f237',
+		'Db\\FederatedShare\\FederatedShareFieldTypes' => 'b80c50f91c01bd9ab8fc865dec5839e6',
 		'Db\\FlowRun\\FlowRunFieldTypes' => '0e4705d626b8d8b054297838ad7d1b2b',
 		'Db\\FlowTimer\\FlowTimerFieldTypes' => '3b28da823112a4068c50802b2072c53c',
 		'Db\\FlowVersion\\FlowVersionFieldTypes' => 'cce59f8b6fbce41eab336e7134854231',
@@ -77,7 +77,7 @@ final class FieldTypesFilesGoldenTest extends TestCase {
 		'Db\\Verwerkingsactiviteit\\VerwerkingsactiviteitFieldTypes' => '85ac714dd3a372a39bd6d6ff85c1dc86',
 		'Db\\WebhookLog\\WebhookLogFieldTypes' => 'ca475b597b181e7f7d796f03a3db50e4',
 		'Db\\Webhook\\WebhookFieldTypes' => '28bc0d2e384dc807cb71c8e674c18556',
-		'Files\\Db\\Chunk\\ChunkFieldTypes' => '66254798d8690a1450a4a7a6514dfd0e',
+		'Files\\Db\\Chunk\\ChunkFieldTypes' => 'b490458aae8b4d5f35c6d8cf6989561e',
 	];
 
 	/**

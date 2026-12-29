@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Migration\Version1Date20261114100100;
@@ -77,9 +78,8 @@ class EntityRelationDecisionTest extends TestCase {
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
 			->setConstructorArgs([
 				$this->createMock(IDBConnection::class),
-				$this->createMock(AuditTrailMapper::class),
+				new EntityRelationDecisionNotices($this->createMock(AuditTrailMapper::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 				$session,
-				new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 				$this->createMock(LoggerInterface::class),
 			])
 			->onlyMethods(['update'])

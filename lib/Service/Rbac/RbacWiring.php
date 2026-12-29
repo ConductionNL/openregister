@@ -31,9 +31,12 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  *
  * RbacRegistrar keeps the public entry points and delegates each of them here.
  *
- * Registers the shared grant, hierarchy and reveal services that the permission path reads.
+ * Registers the shared grant, hierarchy and reveal services that the permission path reads;
+ * the three hierarchy registrations sit in RbacHierarchyWiring, built here with new.
  *
  * Application::register() calls register() once.
+ *
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 final class RbacWiring {
 
@@ -48,7 +51,10 @@ final class RbacWiring {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		self::registerTokenGrants(context: $context);
-		RbacHierarchyWiring::register(context: $context);
+		$hierarchy = new RbacHierarchyWiring();
+		$hierarchy->registerHierarchyDescender(context: $context);
+		$hierarchy->registerHierarchyGrantExpander(context: $context);
+		$hierarchy->registerObjectGrantResolver(context: $context);
 		self::registerReveals(context: $context);
 		self::registerReadRuleResolver(context: $context);
 	}//end register()
@@ -63,7 +69,7 @@ final class RbacWiring {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	private static function registerReadRuleResolver(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->alias(context: $context, alias: ReadRuleResolverInterface::class, target: ReadRuleResolver::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [ReadRuleResolverInterface::class => ReadRuleResolver::class]);
 	}//end registerReadRuleResolver()
 
 	/**

@@ -58,6 +58,16 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 	private const DATA_FILE = __DIR__ . '/organisation-hierarchy-summary.json';
 
 	/**
+	 * The column options of organisations.parent.
+	 */
+	private const PARENT_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'default' => null,
+		'comment' => 'Parent organisation UUID for hierarchical relationships',
+	];
+
+	/**
 	 * Add parent column and constraints to organisations table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -77,8 +87,7 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_organisations');
-		if ($this->addColumnAndIndex(table: $table, output: $output) === false) {
+		if ($this->addColumnAndIndex(table: $schema->getTable('openregister_organisations'), output: $output) === false) {
 			$output->info(message: '');
 			$output->info(message: 'ℹ️  No changes needed - organisation hierarchy already configured');
 			return $schema;
@@ -130,16 +139,7 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 		}
 
 		$output->info(message: '  📝 Adding organisations.parent column for hierarchy support');
-		$table->addColumn(
-			'parent',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-				'default' => null,
-				'comment' => 'Parent organisation UUID for hierarchical relationships',
-			]
-		);
+		$table->addColumn('parent', Types::STRING, self::PARENT_OPTIONS);
 		$output->info(message: '    ✅ organisations.parent column added');
 
 		return true;

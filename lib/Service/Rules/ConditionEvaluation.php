@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * The evaluation document, the named conditions in scope and the composition depth.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class ConditionEvaluation {
 
@@ -50,7 +50,7 @@ final class ConditionEvaluation {
 	 *
 	 * @return self The deeper evaluation.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function deeper(): self {
 		return new self(document: $this->document, library: $this->library, depth: ($this->depth + 1), organisation: $this->organisation);

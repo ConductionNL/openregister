@@ -214,6 +214,17 @@ class DeletionWindowService {
 			return null;
 		}
 
+		return $this->windowOfDeleted(query: $query);
+	}//end windowOf()
+
+	/**
+	 * The deletion window of a soft-deleted object: from its recorded deletion and retention.
+	 *
+	 * @param DeletionWindowQuery $query The soft-deleted object, its schema and the moment.
+	 *
+	 * @return DeletionWindow The window.
+	 */
+	private function windowOfDeleted(DeletionWindowQuery $query): DeletionWindow {
 		$metadata  = ($query->object->getDeleted() ?? []);
 		$moment    = $this->momentOf(query: $query);
 		$deletedAt = $this->deletedAtOf(metadata: $metadata, moment: $moment);
@@ -227,7 +238,7 @@ class DeletionWindowService {
 			retention: $retention,
 			deletedAt: $deletedAt
 		);
-	}//end windowOf()
+	}//end windowOfDeleted()
 
 	/**
 	 * The moment the question is asked: the query's own, else now.

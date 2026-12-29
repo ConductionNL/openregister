@@ -56,21 +56,39 @@ class MdtoSupplements {
 	private const SINGLE = ['aggregatieniveau', 'activiteit'];
 
 	/**
+	 * The XSD validation run after each supplement.
+	 *
+	 * @var MdtoSchemaCheck
+	 */
+	private readonly MdtoSchemaCheck $schemaCheck;
+
+	/**
+	 * Where a supplement goes in the informatieobject sequence.
+	 *
+	 * @var MdtoSequencePlacement
+	 */
+	private readonly MdtoSequencePlacement $placement;
+
+	/**
+	 * The XML primitives. Stateless, so this class builds it itself.
+	 *
+	 * @var MdtoDocumentWriter
+	 */
+	private readonly MdtoDocumentWriter $writer;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IEventDispatcher      $dispatcher  The dispatcher the listeners hang on.
-	 * @param MdtoDocumentWriter    $writer      The XML primitives.
-	 * @param LoggerInterface       $logger      Where dropped supplements are reported.
-	 * @param MdtoSchemaCheck       $schemaCheck The XSD validation run after each supplement.
-	 * @param MdtoSequencePlacement $placement   Where a supplement goes in the informatieobject sequence.
+	 * @param IEventDispatcher   $dispatcher The dispatcher the listeners hang on.
+	 * @param LoggerInterface    $logger     Where dropped supplements are reported.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
-		private readonly MdtoDocumentWriter $writer,
 		private readonly LoggerInterface $logger,
-		private readonly MdtoSchemaCheck $schemaCheck=new MdtoSchemaCheck(),
-		private readonly MdtoSequencePlacement $placement=new MdtoSequencePlacement(),
 	) {
+		$this->writer = new MdtoDocumentWriter();
+		$this->schemaCheck = new MdtoSchemaCheck();
+		$this->placement   = new MdtoSequencePlacement();
 	}//end __construct()
 
 	/**
@@ -96,25 +114,24 @@ class MdtoSupplements {
 		}
 
 		foreach ($event->getElements() as $supplement) {
-			$this->applyOne(object: $object, root: $root, supplement: $supplement);
+			$this->applyOne(root: $root, supplement: $supplement + ['uuid' => $object->getUuid()]);
 		}
 	}//end apply()
 
 	/**
 	 * Write one supplement, and take it out again when the document stops validating.
 	 *
-	 * @param ObjectEntity                                                        $object     The record.
-	 * @param DOMElement                                                          $root       The informatieobject element.
-	 * @param array{name: string, value: string|array<string, mixed>, source: string} $supplement The supplement.
+	 * @param DOMElement                                                                           $root       The informatieobject element.
+	 * @param array{name: string, value: string|array<string, mixed>, source: string, uuid: ?string} $supplement The supplement and the record's uuid.
 	 *
 	 * @return void
 	 */
-	private function applyOne(ObjectEntity $object, DOMElement $root, array $supplement): void {
+	private function applyOne(DOMElement $root, array $supplement): void {
 		$name = $supplement['name'];
 		if (in_array($name, self::SINGLE, true) === true && $this->hasChild(root: $root, name: $name) === true) {
 			$this->logger->info(
 				'[MdtoSupplements] Kept the record\'s own {element}; the supplement from {source} was not added',
-				['element' => $name, 'source' => $supplement['source'], 'uuid' => $object->getUuid()]
+				['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid']]
 			);
 			return;
 		}
@@ -131,7 +148,7 @@ class MdtoSupplements {
 		$root->removeChild($element);
 		$this->logger->warning(
 			'[MdtoSupplements] Dropped the {element} supplement from {source}: the MDTO document would not validate ({errors})',
-			['element' => $name, 'source' => $supplement['source'], 'uuid' => $object->getUuid(), 'errors' => implode('; ', $errors)]
+			['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid'], 'errors' => implode('; ', $errors)]
 		);
 	}//end applyOne()
 

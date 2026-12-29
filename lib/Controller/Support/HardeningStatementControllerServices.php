@@ -29,7 +29,7 @@ use OCP\IUserSession;
 /**
  * The collaborators of HardeningStatementController, wired by DI autowiring.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 final class HardeningStatementControllerServices {
 	/**
@@ -39,7 +39,7 @@ final class HardeningStatementControllerServices {
 	 * @param ElevationServiceInterface $elevation Guards the administration writes with a fresh sign-in.
 	 * @param IUserSession $userSession Names the account, which is never read from the request.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
 	public function __construct(
 		public readonly StatementServiceInterface $statements,

@@ -770,7 +770,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$burned = $this->burnedFindings()->rows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
 			foreach ($burned as $row) {
-				$this->placeholderRun()->record(id: (string)$row['entity_id'], placeholder: '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']');
+				$placeholder = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
+				$this->placeholderRun()->record(id: (string)$row['entity_id'], placeholder: $placeholder);
 			}
 
 			$this->markAnonymized(fileId: $fileId);
@@ -1296,7 +1297,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return string|null The JSON record, or null.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	private function detectorRecord(): ?string {
 		if ($this->redaction->records->detectors === null) {

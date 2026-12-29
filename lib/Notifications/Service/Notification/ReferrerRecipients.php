@@ -322,7 +322,7 @@ class ReferrerRecipients {
 			return [];
 		}
 
-		return $this->readable->filter(uids: $uids, object: $object, schema: $schema);
+		return $this->readable->filter(uids: $uids, target: new ReadTarget(object: $object, schema: $schema));
 	}//end readers()
 
 	/**

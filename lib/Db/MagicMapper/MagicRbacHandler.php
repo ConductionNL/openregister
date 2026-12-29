@@ -78,7 +78,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -170,16 +169,19 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private readonly ?DenyEnforcementModeInterface $denyEnforcementMode;
 
 	/**
-	 * Knows which metadata columns a table that could not be healed still lacks.
+	 * What the handler knows of a table's columns: which metadata columns a
+	 * table that could not be healed still lacks, and the columns a table has,
+	 * so a match rule on a column a diverged table lacks compiles to nothing
+	 * (openregister#11364).
 	 *
-	 * @var MagicMetadataColumnHealer|null
+	 * @var MagicRbacSettings
 	 */
-	private readonly ?MagicMetadataColumnHealer $metadataColumns;
+	private readonly MagicRbacSettings $columnSettings;
 
 	/**
 	 * Shared PHP-side match evaluator (ADR-011; SQL emitter stays here).
 	 *
-	 * @var ConditionMatcher
+	 * @var ConditionMatcherInterface
 	 */
 	private readonly ConditionMatcherInterface $conditionMatcher;
 
@@ -215,7 +217,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		$this->groupManager = $identity->groupManager;
 		$this->appConfig = $settings->appConfig;
 		$this->denyEnforcementMode = $settings->denyEnforcementMode;
-		$this->metadataColumns = $settings->metadataColumns;
+		$this->columnSettings = $settings;
 		$this->conditionMatcher = $support->conditionMatcher;
 		$this->container = $support->container;
 		$this->logger = $support->logger;
@@ -398,7 +400,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			'groups'            => $call->userGroups,
 			'userId'            => $call->userId,
 			'inheritFromPublic' => $this->authenticatedInheritsPublic(schema: $call->schema),
-			'columns'           => $call->columns(),
+			'columns'           => $call->columns(tableColumns: $this->columnSettings->tableColumns),
 		];
 	}//end ruleCaller()
 
@@ -561,7 +563,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return string The predicate.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function reachableRowSqlFor(RbacAccessCall $call): string {
 		$reachable = $this->objectScope()->notPrivateOrGrantedSql(
@@ -619,11 +621,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
 	 */
 	private function statusColumnMissing(?string $tableName): bool {
-		if ($this->metadataColumns === null || $tableName === null || $tableName === '') {
+		if ($this->columnSettings->metadataColumns === null || $tableName === null || $tableName === '') {
 			return false;
 		}
 
-		return in_array('_status', $this->metadataColumns->missingFor(tableName: $tableName), true);
+		return in_array('_status', $this->columnSettings->metadataColumns->missingFor(tableName: $tableName), true);
 	}//end statusColumnMissing()
 
 	/**
@@ -740,7 +742,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return array<int, string>|false The negated predicates, or false when one will not compile.
 	 */
 	private function negatedConditionalDenials(RbacAccessCall $call, array $principals): array|false {
-		$columns = $call->columns();
+		$columns = $call->columns(tableColumns: $this->columnSettings->tableColumns);
 		$negated = [];
 		foreach ($this->conditionalDenialsFor(call: $call, principals: $principals) as $denial) {
 			$compiled = $this->denialPredicateSql(rule: $denial['rule'], columns: $columns);
@@ -1064,7 +1066,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return string|null The predicate, or null when no read grant is in play.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmitSqlFor(RbacAccessCall $call): ?string {
 		if ($call->action !== 'read') {
@@ -1189,7 +1191,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorRefuses(RbacAccessCall $call): bool {
 		if ($call->action !== 'read') {
@@ -1220,7 +1222,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
@@ -2078,7 +2080,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller holds a read grant on this object.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmits(RbacPermissionCheck $check): bool {
 		if ($check->action !== 'read' || $check->objectData === null || $check->objectUuid === null || $check->objectUuid === '') {
@@ -2572,7 +2574,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return TokenCeiling The ceiling.
 	 */
 	private function tokenCeiling(): TokenCeiling {
-		return new TokenCeiling(narrower: new TokenGrantNarrower(), compiler: $this->matchSql(), matcher: $this->conditionMatcher);
+		return new TokenCeiling(
+			compiler: $this->matchSql(),
+			matcher: $this->conditionMatcher,
+			tableColumns: $this->columnSettings->tableColumns
+		);
 	}//end tokenCeiling()
 
 	/**

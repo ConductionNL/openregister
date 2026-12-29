@@ -1,0 +1,122 @@
+{
+    "columns": {
+        "id": [
+            "integer",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true,
+                "comment": "Primary key"
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "comment": "Unique identifier for external references"
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Name of the view"
+            }
+        ],
+        "description": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "Optional description of the view"
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64,
+                "comment": "User ID of the view owner"
+            }
+        ],
+        "is_public": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false,
+                "comment": "Whether the view is public and shareable"
+            }
+        ],
+        "is_default": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false,
+                "comment": "Whether this is the user's default view"
+            }
+        ],
+        "query": [
+            "json",
+            {
+                "notnull": true,
+                "comment": "Query parameters: registers, schemas, search terms, and facet filters"
+            }
+        ],
+        "favored_by": [
+            "json",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Array of user IDs who favorited this view"
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Creation timestamp"
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Last update timestamp"
+            }
+        ]
+    },
+    "indexes": {
+        "views_uuid_index": [
+            [
+                "uuid"
+            ],
+            false
+        ],
+        "views_owner_index": [
+            [
+                "owner"
+            ],
+            false
+        ],
+        "views_public_index": [
+            [
+                "is_public"
+            ],
+            false
+        ],
+        "views_default_index": [
+            [
+                "is_default"
+            ],
+            false
+        ],
+        "views_owner_default_index": [
+            [
+                "owner",
+                "is_default"
+            ],
+            false
+        ]
+    }
+}

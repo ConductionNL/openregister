@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 /**
  * The transfer lists: their approval and the records due for and already on one.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferLists {
 	/**
@@ -36,7 +36,7 @@ final class TransferLists {
 	 * @param TransferListServiceInterface $transferListService Approves and rejects transfer lists.
 	 * @param TransferDueRecords           $due                 The due and listed records.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly TransferListServiceInterface $transferListService,

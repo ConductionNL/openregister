@@ -33,6 +33,7 @@ use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymousEnvelopeConfigurationTest extends TestCase {
 

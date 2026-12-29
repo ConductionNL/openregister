@@ -115,9 +115,10 @@ class StateEntryFreezeListener implements IEventListener {
 	 * @return void
 	 */
 	private function reportMissedFreeze(ObjectTransitionedEvent $event, Throwable $failure): void {
+		$uuid = (string)$event->getObject()->getUuid();
 		$this->lookup->logger->error(
 			message: '[StateEntryFreezeListener] Could not freeze '
-				. (string)$event->getObject()->getUuid() . ' on entering "' . $event->getTo() . '": ' . $failure->getMessage(),
+				. $uuid . ' on entering "' . $event->getTo() . '": ' . $failure->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 	}//end reportMissedFreeze()

@@ -30,7 +30,7 @@ use OCP\IUserSession;
 /**
  * The services of the principal bars API.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class HardeningBarServices {
 
@@ -68,7 +68,7 @@ final class HardeningBarServices {
 	 * @param HardeningBarStore      $bars  The bars and the accounts.
 	 * @param HardeningAdministrator $admin The administrator and the elevation guard.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function __construct(HardeningBarStore $bars, HardeningAdministrator $admin) {
 		$this->bars        = $bars->bars;

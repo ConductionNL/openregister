@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
+use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -44,7 +44,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator
  * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
+ * @covers \OCA\OpenRegister\Service\Query\RelatedRowColumnSql
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -81,7 +81,7 @@ class MagicColumnNameTest extends TestCase {
 			'search'                 => [MagicSearchHandler::class, 'sanitizeColumnName'],
 			'facet'                  => [MagicFacetHandler::class, 'sanitizeColumnName'],
 			'aggregation'            => [AggregationRunner::class, 'sanitizeColumnName'],
-			'related-row filter'     => [RelatedRowExistsClause::class, 'sanitizeColumnName'],
+			'related-row filter'     => [RelatedRowColumnSql::class, 'sanitizeColumnName'],
 		];
 	}//end readers()
 

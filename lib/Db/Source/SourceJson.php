@@ -136,7 +136,7 @@ final class SourceJson {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	private function harvest(array $fields): array {
 		$harvest = [];

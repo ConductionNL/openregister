@@ -56,6 +56,11 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 	private const DATA_FILE = __DIR__ . '/organisation-uuid-columns.json';
 
 	/**
+	 * The options of the organisation column a table gets.
+	 */
+	private const ORGANISATION_OPTIONS = ['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'Organisation UUID for multi-tenancy'];
+
+	/**
 	 * Tables that get an organisation column when they have none.
 	 */
 	private const ADDED_TABLES = ['view', 'sources', 'registers'];
@@ -80,10 +85,7 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 
 		$changes = [];
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['integer_tables'] as $name => $length) {
-			$changes[] = $this->integerToUuid(
-				output: $output,
-				target: ['schema' => $schema, 'name' => $name, 'length' => $length]
-			);
+			$changes[] = $this->integerToUuid(output: $output, target: ['schema' => $schema, 'name' => $name, 'length' => $length]);
 		}
 
 		foreach (self::ADDED_TABLES as $name) {
@@ -182,11 +184,7 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 		}
 
 		$output->info(message: '  📝 Adding '.$name.'.organisation column');
-		$table->addColumn(
-			'organisation',
-			Types::STRING,
-			['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'Organisation UUID for multi-tenancy']
-		);
+		$table->addColumn('organisation', Types::STRING, self::ORGANISATION_OPTIONS);
 		$table->addIndex(['organisation'], $name.'_organisation_idx');
 		$output->info(message: '    ✅ '.$name.'.organisation added');
 

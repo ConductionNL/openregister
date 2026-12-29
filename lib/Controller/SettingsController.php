@@ -346,7 +346,7 @@ class SettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array, array{}>
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
@@ -395,7 +395,14 @@ class SettingsController extends Controller {
 	 */
 	private function storedSearchBackend(bool $enabled): array {
 		$handler = $this->container->get(SearchBackendSettingsInterface::class);
-		$handler->setAccentInsensitive(enabled: $enabled);
+		if ($enabled === true) {
+			$handler->enableAccentInsensitive();
+		}
+
+		if ($enabled === false) {
+			$handler->disableAccentInsensitive();
+		}
+
 		return $handler->getSearchBackendConfig();
 	}//end storedSearchBackend()
 

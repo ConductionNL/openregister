@@ -44,7 +44,7 @@ final class NoteReplies {
 	 *
 	 * @var string
 	 */
-	private const OBJECT_TYPE = 'openregister';
+	public const OBJECT_TYPE = 'openregister';
 
 	/**
 	 * Constructor.
@@ -195,4 +195,30 @@ final class NoteReplies {
 
 		return true;
 	}//end exists()
+	/**
+	 * The groups a new note is restricted to: the ones named, else its parent's.
+	 *
+	 * A reply to a note for named groups stays inside those groups, so a
+	 * conversation never leaks out of its audience one reply at a time.
+	 *
+	 * @param NoteDraft    $draft    The note being written.
+	 * @param NoteMetadata $metadata Reads the parent's audience.
+	 *
+	 * @return array<int, string> The groups, empty for none.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function audienceOf(NoteDraft $draft, NoteMetadata $metadata): array {
+		if ($draft->audienceGroups !== [] || $draft->parentId === null) {
+			return $draft->audienceGroups;
+		}
+
+		try {
+			$parent = $this->commentsManager->get((string)$draft->parentId);
+		} catch (CommentsNotFoundException $e) {
+			return [];
+		}
+
+		return $metadata->readAudience(comment: $parent);
+	}//end audienceOf()
 }//end class

@@ -55,6 +55,7 @@ require_once __DIR__ . '/../Service/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement
  * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LoadSheddingSheddableTest extends TestCase {
 
