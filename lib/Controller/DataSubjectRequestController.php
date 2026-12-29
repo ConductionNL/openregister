@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Event\DataSubjectErasedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 
 /**
@@ -48,10 +50,12 @@ class DataSubjectRequestController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param DataSubjectRequestServiceInterface $service The consumable DSR service.
+	 * @param IEventDispatcher $dispatcher Announces a carried-out erasure to leaf apps.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly DataSubjectRequestServiceInterface $service,
+		private readonly IEventDispatcher $dispatcher,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -170,19 +174,26 @@ class DataSubjectRequestController extends Controller {
 	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.5
 	 */
 	public function erase(): JSONResponse {
-		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
+		$subject = trim((string)($this->request->getParam(key: 'subject') ?? ''));
 		if ($subject === '') {
 			return $this->missingSubject();
 		}
 
-		$summary = $this->service->erase(
-			request: new ErasureRequest(
-				subjectId: $subject,
-				type: $this->optionalType(),
-				eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
-				dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
-			)
+		$erasure = new ErasureRequest(
+			subjectId: $subject,
+			type: $this->optionalType(),
+			eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
+			dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
 		);
+		$summary = $this->service->erase(request: $erasure);
+
+		if ($erasure->dryRun === false) {
+			// The service pseudonymises on an unknown mode; announce the mode it carried out.
+			$eraseMode = (string)($summary['eraseMode'] ?? $erasure->eraseMode);
+			$this->dispatcher->dispatchTyped(
+				new DataSubjectErasedEvent(subjectId: $subject, type: $erasure->type, eraseMode: $eraseMode, summary: $summary)
+			);
+		}
 
 		return new JSONResponse(data: $summary);
 	}//end erase()

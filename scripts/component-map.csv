@@ -1091,6 +1091,7 @@ Event/CredentialReferencesEvent.php,,Event,,,,,Integrations
 Event/CredentialRelinkRequiredEvent.php,26,Event,Event,Event/CredentialRelinkRequiredEvent.php,0,,Integrations
 Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEvent.php,0,,Core
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
+Event/DataSubjectErasedEvent.php,85,Event,Event,Event/DataSubjectErasedEvent.php,0,,Compliance
 Event/DecisionChangeRequestedEvent.php,49,Event,Event,Event/DecisionChangeRequestedEvent.php,10,,Processes
 Event/DecisionVisibilityRequestedEvent.php,35,Event,Event,Event/DecisionVisibilityRequestedEvent.php,11,,Processes
 Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance

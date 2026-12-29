@@ -6386,7 +6386,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/Verwerkingsactiviteit/[^/]*$'
         - type: directory
-          value: 'lib/Event/(MdtoInformatieobjectSupplementEvent)[.]php$'
+          value: 'lib/Event/(DataSubjectErasedEvent|MdtoInformatieobjectSupplementEvent)[.]php$'
         - type: directory
           value: 'lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|EntityEditAuditListener|FolderAccessDeniedAuditListener|QualityScoreOnSaveListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php$'
         - type: directory
