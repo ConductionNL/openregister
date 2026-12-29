@@ -1921,6 +1921,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T15:21:11Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:26:34Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:17:12Z bb-7 end ConductionNL/humaniq#1748 reviewed keepiq#2972, openregister#21661, thematiq#4100 (FIXED), humaniq#2069, shillinq#5027, keepiq#2915, openregister#16515; coverage slices humaniq#2074, humaniq#2076
+- 2026-12-29T16:17:12Z bb-7 run-end 52m reason:other: run time used stories:ConductionNL/humaniq#1748
 2026-12-29T15:27:22Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:32:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:33:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
