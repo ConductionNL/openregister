@@ -1930,5 +1930,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T15:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:47:09Z bb-14 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-29T15:54:52Z bb-15 start
-pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:11:31Z bb-11 end ConductionNL/workspace-demo#432 side-by-side check of pieter, marieke and sanne against cloud.zuiddrecht.nl, README differences in 54054e0, hosted firstrunwizard defect as .github#1357; reviews: FIXED opencatalogi#4056, humaniq#1956, openregister#18813; APPROVE humaniq#2069
+- 2026-12-29T16:11:31Z bb-11 run-end 44m reason:other: time used; review queue claimed by siblings, story continued stories:ConductionNL/workspace-demo#432,ConductionNL/.github#1357
+2026-12-29T16:11:24Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
