@@ -2393,3 +2393,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T03:22:22Z dd-5 end ConductionNL/openregister#16986 two component-independence slices: #21273 (SchemaVersioningService behind its Kernel contracts, -52 exposed) and #21274 (ReadHistoryService to Compliance, -21); review queue empty
 - 2026-12-29T03:22:22Z dd-5 run-end 44m reason:other: 45-minute budget used after two slice PRs, review queue empty stories:ConductionNL/openregister#16986,ConductionNL/openregister#21273,ConductionNL/openregister#21274
 - 2026-12-29T03:28:21Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:45:39Z dd-8 end ConductionNL/openregister#20936 full unit suite run (only pre-existing base reds), handoff port pins fixed (c7164003), dd-7's typed-form test merged; head a9698be8, PR for dd-7 (lock holder); review queue had only #21269, held by another worker
+- 2026-12-29T03:45:39Z dd-8 run-end 45m reason:other: 45 minutes used, story ready for its PR by the lock holder stories:ConductionNL/openregister#20936
