@@ -1282,3 +1282,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T21:33:49Z jc-5 run-end 45m reason:other: queue drained to PRs held by siblings; keepiq#2977 next page waits on nextcloud-vue#3808 stories:ConductionNL/keepiq#2977
 - 2026-12-29T21:32:10Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:50:14Z jc-1 end ConductionNL/keepiq#2459 slice PR #3023 (TeamFolderConfirmationService) added; DecryptService slice released unchanged (crypto, not touched blind)
+- 2026-12-29T21:50:14Z jc-1 run-end 28m reason:other: calls started timing out (review-queue list, slice claim), crypto slice left alone stories:ConductionNL/keepiq#2459,ConductionNL/launchpad#4810
