@@ -414,20 +414,31 @@ class ReportTemplateGenerator {
 		$blocks  = [];
 		$periods = new ReportSectionPeriods();
 		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
-			$block = $this->resolvedSection(template: $template, section: $section, period: $earlier);
-			$block['widget']['comparison'] = ReportSectionPeriods::EARLIER_YEAR;
-			$blocks[] = $block;
+			$block    = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$blocks[] = self::marked(block: $block, comparison: ReportSectionPeriods::EARLIER_YEAR);
 		}
 
 		$blocks[] = $current;
 		foreach ($periods->comparisons(section: $section, period: $period) as $comparison => $compared) {
-			$block = $this->resolvedSection(template: $template, section: $section, period: $compared);
-			$block['widget']['comparison'] = $comparison;
-			$blocks[] = $block;
+			$block    = $this->resolvedSection(template: $template, section: $section, period: $compared);
+			$blocks[] = self::marked(block: $block, comparison: $comparison);
 		}
 
 		return $blocks;
 	}//end periodBlocks()
+
+	/**
+	 * A resolved block marked with the comparison it is.
+	 *
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $block      The resolved block.
+	 * @param string                                                          $comparison The comparison.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 */
+	private static function marked(array $block, string $comparison): array {
+		$block['widget']['comparison'] = $comparison;
+		return $block;
+	}//end marked()
 
 	/**
 	 * The report's own payload as the writers read it.

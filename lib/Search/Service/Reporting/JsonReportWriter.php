@@ -113,18 +113,29 @@ final class JsonReportWriter {
 			'groups' => array_values((array)($data['groups'] ?? [])),
 		];
 
-		// A comparison block says which comparison it is, so a widget can pick it by key and period.
-		$comparison = (string)($widget['comparison'] ?? '');
-		if ($comparison !== '') {
-			$section['comparison'] = $comparison;
-		}
-
 		foreach (['table', 'metric', 'forecast', 'auditChain'] as $extra) {
 			if (is_array($data[$extra] ?? null) === true) {
 				$section[$extra] = $data[$extra];
 			}
 		}
 
-		return $section;
+		return $this->withComparison(section: $section, widget: $widget);
 	}//end section()
+
+	/**
+	 * The section with the comparison its block is, so a widget can pick it by key and period.
+	 *
+	 * @param array<string, mixed> $section The built section.
+	 * @param array<string, mixed> $widget  The section's widget.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withComparison(array $section, array $widget): array {
+		$comparison = (string)($widget['comparison'] ?? '');
+		if ($comparison !== '') {
+			$section['comparison'] = $comparison;
+		}
+
+		return $section;
+	}//end withComparison()
 }//end class

@@ -170,18 +170,29 @@ class ReportTemplateController extends Controller {
 		}
 
 		$period  = trim((string)$this->request->getParam(key: 'period', default: ''));
-		$section = (new ReportJsonSection())->pick(document: $document, wanted: $wanted, period: $period);
+		$section = (new ReportJsonSection(period: $period))->pick(document: $document, wanted: $wanted);
 		if ($section === null) {
-			$missing = 'The report has no section ' . $wanted;
-			if ($period !== '') {
-				$missing .= ' for the period ' . $period;
-			}
-
-			return new JSONResponse(data: ['error' => $missing], statusCode: Http::STATUS_NOT_FOUND);
+			return new JSONResponse(data: ['error' => $this->missingSection(wanted: $wanted, period: $period)], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $section);
 	}//end sectionAnswer()
+
+	/**
+	 * The 404 message for a section the report does not have, naming the period when one was asked.
+	 *
+	 * @param string $wanted The section key or position.
+	 * @param string $period The comparison asked for, or ''.
+	 *
+	 * @return string
+	 */
+	private function missingSection(string $wanted, string $period): string {
+		if ($period === '') {
+			return 'The report has no section ' . $wanted;
+		}
+
+		return 'The report has no section ' . $wanted . ' for the period ' . $period;
+	}//end missingSection()
 
 	/**
 	 * The template with the sent parameter values bound into its filters.

@@ -36,26 +36,35 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
  */
 final class ReportJsonSection {
 	/**
+	 * Constructor.
+	 *
+	 * @param string $period A comparison (`previous-period`, `previous-year`, `earlier-year`), or '' for the requested period.
+	 */
+	public function __construct(
+		private readonly string $period='',
+	) {
+	}//end __construct()
+
+	/**
 	 * The section the widget asked for, or null when the report has none by that name and period.
 	 *
 	 * @param array<string, mixed> $document The json report.
 	 * @param string               $wanted   A section key, or its position counted from 0.
-	 * @param string               $period   A comparison (`previous-period`, `previous-year`), or '' for the requested period.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/report-section-comparison-period/specs/rapportage-bi-export/spec.md#requirement-a-widget-reads-a-report-section-of-a-chosen-comparison-period
 	 */
-	public function pick(array $document, string $wanted, string $period=''): ?array {
+	public function pick(array $document, string $wanted): ?array {
 		$sections = array_values(array_filter((array)($document['sections'] ?? []), 'is_array'));
 		$keyed    = array_values(
 			array_filter($sections, static fn (array $section): bool => ($section['key'] ?? '') === $wanted)
 		);
 		if ($keyed !== []) {
-			return $this->block(blocks: $keyed, period: $period);
+			return $this->block(blocks: $keyed);
 		}
 
-		if (ctype_digit($wanted) === false || $period !== '') {
+		if (ctype_digit($wanted) === false || $this->period !== '') {
 			return null;
 		}
 
@@ -67,18 +76,17 @@ final class ReportJsonSection {
 	 * block that is no comparison (else the first block, for a document without marks).
 	 *
 	 * @param array<int, array<string, mixed>> $blocks The section's blocks, in document order.
-	 * @param string                           $period The comparison, or ''.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function block(array $blocks, string $period): ?array {
+	private function block(array $blocks): ?array {
 		foreach ($blocks as $block) {
-			if ((string)($block['comparison'] ?? '') === $period) {
+			if ((string)($block['comparison'] ?? '') === $this->period) {
 				return $block;
 			}
 		}
 
-		if ($period !== '') {
+		if ($this->period !== '') {
 			return null;
 		}
 
