@@ -33,17 +33,7 @@ class ManualEntityServiceConstructorGoldenTest extends TestCase {
 	public function testEveryDependencyLandsInTheSameProperty(): void {
 		$service = new ManualEntityService(...$this->argumentsFor(ManualEntityService::class));
 
-		$landed = [];
-		foreach ((new ReflectionClass(ManualEntityService::class))->getProperties() as $property) {
-			if ($property->isStatic() === true || $property->isInitialized($service) === false) {
-				continue;
-			}
-
-			$source = array_search($property->getValue($service), $this->doubles, true);
-			if ($source !== false) {
-				$landed[$property->getName()] = $source;
-			}
-		}
+		$landed = $this->landedIn(object: $service, prefix: '');
 
 		ksort($landed);
 		if (getenv('UPDATE_GOLDEN') === '1') {
@@ -54,6 +44,36 @@ class ManualEntityServiceConstructorGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string)file_get_contents(self::FIXTURE), true), $landed);
 	}//end testEveryDependencyLandsInTheSameProperty()
+
+	/**
+	 * Which double each property holds, following the flow's own collaborators by their property path.
+	 *
+	 * @param object $object The object to read.
+	 * @param string $prefix The property path of the object.
+	 *
+	 * @return array<string, string>
+	 */
+	private function landedIn(object $object, string $prefix): array {
+		$landed = [];
+		foreach ((new ReflectionClass($object))->getProperties() as $property) {
+			if ($property->isStatic() === true || $property->isInitialized($object) === false) {
+				continue;
+			}
+
+			$value  = $property->getValue($object);
+			$source = array_search($value, $this->doubles, true);
+			if ($source !== false) {
+				$landed[$prefix . $property->getName()] = $source;
+				continue;
+			}
+
+			if (is_object($value) === true && str_starts_with($value::class, 'OCA\\OpenRegister\\Files\\Service\\File\\ManualEntity') === true) {
+				$landed += $this->landedIn(object: $value, prefix: $prefix . $property->getName() . '.');
+			}
+		}
+
+		return $landed;
+	}//end landedIn()
 
 	/**
 	 * The constructor arguments of a class, bundles built for real and the rest doubled.

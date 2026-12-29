@@ -1,11 +1,16 @@
 {
-    "auditTrailMapper": "auditTrailMapper",
-    "chunkMapper": "chunkMapper",
-    "db": "db",
-    "entityOrganisation": "entityOrganisation",
-    "entityRelationMapper": "entityRelationMapper",
-    "gdprEntityMapper": "gdprEntityMapper",
-    "logger": "logger",
-    "matcher": "matcher",
-    "personCapacity": "personCapacity"
+    "chunkFinder.chunkMapper": "chunkMapper",
+    "chunkFinder.entityOrganisation": "entityOrganisation",
+    "chunkFinder.matcher": "matcher",
+    "fileAccess.logger": "logger",
+    "fileAccess.recording.auditTrailMapper": "auditTrailMapper",
+    "fileAccess.recording.db": "db",
+    "fileAccess.recording.objectFileAccess": "objectFileAccess",
+    "fileAccess.recording.rootFolder": "rootFolder",
+    "writer.auditLog.auditTrailMapper": "auditTrailMapper",
+    "writer.db": "db",
+    "writer.entries.gdprEntityMapper": "gdprEntityMapper",
+    "writer.logger": "logger",
+    "writer.relations.entityRelationMapper": "entityRelationMapper",
+    "writer.relations.personCapacity": "personCapacity"
 }

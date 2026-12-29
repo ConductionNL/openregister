@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
-use OCA\OpenRegister\Files\Service\File\ManualEntityService;
+use OCA\OpenRegister\Files\Service\File\ManualEntityAuditLog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -54,8 +54,8 @@ final class AuditRowInsertPortTest extends TestCase {
 		$this->assertSame(['insert'], $names);
 	}
 
-	public function testTheManualEntityServiceTypesAgainstThePort(): void {
-		$type = (new ReflectionProperty(ManualEntityService::class, 'auditTrailMapper'))->getType();
+	public function testTheManualEntityAuditLogTypesAgainstThePort(): void {
+		$type = (new ReflectionProperty(ManualEntityAuditLog::class, 'auditTrailMapper'))->getType();
 		$this->assertInstanceOf(ReflectionNamedType::class, $type);
 		$this->assertSame(AuditRowInsertInterface::class, $type->getName());
 	}
