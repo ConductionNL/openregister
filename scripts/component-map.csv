@@ -4976,7 +4976,7 @@ Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
 Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
 Repair/FlowVersionNumbering.php,,Repair,,,,,Processes
-Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Core
+Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Platform
 Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
 Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Processes
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Processes
@@ -7343,6 +7343,7 @@ Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Service/Retention/ExpiryRequest.php,,Service,,,,,Compliance
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
+Service/FileActionHandlersInterface.php,,Service,,,,,Files
 Service/Form/ConditionOperatorComparer.php,,Service,,,,,Processes
 Service/Import/MatchKey.php,,Service,,,,,Configuration
 Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
