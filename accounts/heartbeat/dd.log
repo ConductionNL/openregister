@@ -2657,3 +2657,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T14:21:15Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:28:18Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:59:32Z dd-2 end ConductionNL/openregister#21506 PR #21641 (ObjectActionShape and ReportMetricExpression under the class complexity limit), branch feature/21506/aggregation-controller-length pushed for the next run; reviewed #21649 (approve); promotion #19871 released, its CI never finishes on a moving head
+- 2026-12-29T14:59:32Z dd-2 run-end 40m reason:other: time nearly used, story continues stories:ConductionNL/openregister#21506
