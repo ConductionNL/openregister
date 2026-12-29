@@ -1437,3 +1437,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:16:57Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:22:42Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:57:30Z cc-7 end ConductionNL/nextcloud-vue#3767 openspec change pushed (5de4167e), claim kept; reviews: learniq#4187,#4186,#4190 pipelinq#6525,#6526 thematiq#4127,#4128 approved, keepiq#2999 changes (sub-folder items not moved)
+- 2026-12-29T18:57:30Z cc-7 run-end 36m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3767
