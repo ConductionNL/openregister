@@ -475,6 +475,7 @@ Controller/Support/AuditTrailMappers.php,10,Controller,Compliance,Compliance/Con
 Controller/Support/AuditTrailPlatform.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailPlatform.php,0,,Compliance
 Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailReaders.php,0,,Compliance
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
+Controller/Support/BulkBatchWriter.php,,Controller,,,,,Core
 Controller/Support/BulkRefusals.php,,Controller,,,,,Core
 Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
@@ -2161,8 +2162,11 @@ Search/Service/Reporting/PdfReportWriter.php,21,Search,Search,Search/Service/Rep
 Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Service/Reporting/ReportRenderService.php,0,,Search
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailEntries.php,95,Search,Search,Search/Service/Reporting/ReportAuditTrailEntries.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailReader.php,20,Search,Search,Search/Service/Reporting/ReportAuditTrailReader.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
 Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search
+Search/Service/Reporting/ReportSectionPeriods.php,25,Search,Search,Search/Service/Reporting/ReportSectionPeriods.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
 Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/Reporting/ReportSectionQuery.php,0,,Search
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
