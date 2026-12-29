@@ -209,7 +209,31 @@
           "url": "/apps/openregister/api/deleted",
           "rowsPath": "results",
           "totalPath": "total",
-          "searchParam": "_search"
+          "searchParam": "_search",
+          "searchFields": {
+            "register": {
+              "param": "register",
+              "single": true
+            },
+            "schema": {
+              "param": "schema",
+              "single": true
+            }
+          },
+          "facets": [
+            {
+              "field": "register",
+              "path": "facets.register",
+              "label": "Register",
+              "allLabel": "All registers"
+            },
+            {
+              "field": "schema",
+              "path": "facets.schema",
+              "label": "Schema",
+              "allLabel": "All schemas"
+            }
+          ]
         },
         "showAdd": false,
         "description": "Soft deleted items",

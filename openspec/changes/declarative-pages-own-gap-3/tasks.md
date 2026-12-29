@@ -7,6 +7,8 @@
   - [x] 1.4a The manifest entry over `/apps/openregister/api/deleted`, with the title, register, schema, deleted date, deleted by and destroyable-from columns.
   - [x] 1.4b Restore, Delete permanently and Restore with related records as row actions, Restore and Purge as bulk actions (`src/deletedRowActions.js`), opening the old page's review dialogs; a finished dialog triggers `cn:page:refresh`.
   - [ ] 1.4c The sidebar's filters (register, schema, deleted by, deleted since) and search reach the endpoint from the declared page (`sourceConfig.searchFields`, or DeletedSideBar publishing to the page), and its statistics stay.
+    - Done: register and schema. The deleted endpoint answers `facets.register` and `facets.schema` (`DeletedFacetTally`), and the page declares them as source facets with `searchFields`. The pickers show ids with counts until nextcloud-vue can label a source facet through a formatter.
+    - Open: deleted since (a `date-range` field needs a `deletedUntil` bound in `DeletedListFilter`), deleted by (no endpoint parameter yet), and the sidebar's statistics on the declared page.
   - [x] 1.4d Register and schema names instead of ids, and the title fallback the old page had, as column formatters (`src/deletedCellFormatters.js`, passed to CnAppRoot as `formatters`).
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
 - [ ] 1.6 Delete `DeletedIndex`, `AvgIndex` and their CSS, or reduce them to the widgets a tab mounts; update registry entries and specs.

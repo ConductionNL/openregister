@@ -65,6 +65,19 @@ describe('deletedCellFormatters', () => {
 		expect(deletedTitle(undefined, { '@self': { id: 'self-1' } })).toBe('self-1')
 	})
 
+	it('lets the deleted page filter by the registers and schemas the bin holds', () => {
+		const source = manifest.pages.find((entry) => entry.id === 'deleted').config.sourceConfig
+
+		expect(source.searchFields).toEqual({
+			register: { param: 'register', single: true },
+			schema: { param: 'schema', single: true },
+		})
+		expect(source.facets.map((facet) => [facet.field, facet.path])).toEqual([
+			['register', 'facets.register'],
+			['schema', 'facets.schema'],
+		])
+	})
+
 	it('is what the deleted page columns name', () => {
 		const page = manifest.pages.find((entry) => entry.id === 'deleted')
 		const byKey = Object.fromEntries(page.config.columns.map((column) => [column.key, column.formatter]))
