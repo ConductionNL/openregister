@@ -1331,3 +1331,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:16:43Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:23:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:57:04Z cc-6 end reviews approved: openregister#21574 #21583, portaliq#5853, planninq#1972, hermiq#3003, filinq#3419; learniq coverage slices checked (already covered) and released
+- 2026-12-29T13:57:04Z cc-6 run-end 44m reason:other: review queue contested by faster workers, remaining time spent on 6 reviews and slice checks stories:ConductionNL/learniq#3614
