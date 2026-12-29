@@ -1025,6 +1025,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T15:25:45Z cb-3 run-end 42m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories (also approved learniq#4150, #4149) stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
 - 2026-12-29T15:25:45Z cb-3 run-end 36m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
 2026-12-29T15:27:49Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:37:04Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:58:56Z cb-1 review-post refused by safety check on integriq#5876 (claimed a full read of test diffs I had only sampled); unclaimed
+- 2026-12-29T16:01:15Z cb-1 end ConductionNL/keepiq#2952 progress pushed cd8eb2f (worded password-confirmation failure, 36 locales); dialogs next
+- 2026-12-29T16:17:23Z cb-1 run-end 40m reason:other: 45-minute budget used; reviews posted (openregister#20600, openregister#16515, decidiq#3545, thematiq#4114, learniq#4167 approved; portaliq#5039 fixed and handed back), keepiq#2952 progress pushed, pipelinq#6341 closed as superseded; one review post (integriq#5876) was refused by the safety check and unclaimed stories:ConductionNL/keepiq#2952
 - 2026-12-29T15:48:48Z cb-5 end reviews: keepiq#2969, learniq#4149, hermiq#3006, hermiq#3007, openregister#20600, versioniq#1513, pipelinq#6506, dossiq#10988 approved; openregister#16871 superseded comment
 - 2026-12-29T15:48:48Z cb-5 run-end 43m reason:other: review queue left only conflicts; one review post (humaniq#1905) refused by auto mode and unclaimed stories:none
 2026-12-29T15:55:56Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
