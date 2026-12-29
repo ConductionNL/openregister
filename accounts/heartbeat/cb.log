@@ -1056,7 +1056,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T16:52:33Z cb-7 end ConductionNL/workspace-demo#437 vng start page fix c46d869 (launchpad pinned, vng-boards seed loaded), Image run 52568337782 in progress, PR next run; reviews: openregister#21687 APPROVE, hermiq#3012 APPROVE, stackiq#3624 APPROVE, openregister#21684 APPROVE, stackiq#3629 APPROVE, openregister#20615 CHANGES (superseded), versioniq#1368 CHANGES (superseded)
 - 2026-12-29T16:52:33Z cb-7 run-end 33m reason:other: 45 minutes used; story waits on its Image run stories:ConductionNL/workspace-demo#437
 - 2026-12-29T16:26:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:07:13Z cb-8 end reviews: APPROVE learniq#4171 stackiq#3631 portaliq#5727 larpinq#1639 integriq#5876 openregister#21204 versioniq#1519; FIXED stackiq#3264 (merged base, combined annotations) openregister#20607 (restored base test plus index check); CHANGES keepiq#2855 openregister#20863 openregister#20858 (duplicate slices, see hydra#983) portaliq#5676 (UI scenarios without tests)
+- 2026-12-29T17:07:13Z cb-8 run-end 41m reason:other: review queue worked for the whole run, time used stories:none
 2026-12-29T17:05:10Z cb-7 end ConductionNL/workspace-demo#437 correction to the earlier end line: the run went on; Image run 52568337782 on c46d869 is green and shows the vng/LpToday start page, noted on PR workspace-demo#445 (opened by cb-6)
 - 2026-12-29T17:05:10Z cb-7 run-end 46m reason:other: 45 minutes used; corrects the run-end line written at 33m stories:ConductionNL/workspace-demo#437
 2026-12-29T16:51:36Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:07:05Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
