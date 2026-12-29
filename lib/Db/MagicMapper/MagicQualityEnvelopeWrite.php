@@ -33,7 +33,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
  */
-final class MagicQualityEnvelopeWrite {
+class MagicQualityEnvelopeWrite {
 	/**
 	 * The quality envelope's column.
 	 *
