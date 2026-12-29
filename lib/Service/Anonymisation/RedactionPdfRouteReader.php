@@ -168,7 +168,7 @@ final class RedactionPdfRouteReader {
 	 * @return string The thumbnail objects.
 	 */
 	private function previews(string $lower, array $objects): string {
-		return $this->referenced(lower: $lower, objects: $objects, key: '/thumb');
+		return self::objectsAt(objects: $objects, ids: self::referenceIds(lower: $lower, key: '/thumb'));
 	}//end previews()
 
 	/**
@@ -180,31 +180,47 @@ final class RedactionPdfRouteReader {
 	 * @return string The properties.
 	 */
 	private function properties(string $lower, array $objects): string {
-		return $this->referenced(lower: $lower, objects: $objects, key: '/info')
+		return self::objectsAt(objects: $objects, ids: self::referenceIds(lower: $lower, key: '/info'))
 			. $this->between(haystack: $lower, markers: ['/info <<', '>>'])
 			. $this->between(haystack: $lower, markers: ['/info<<', '>>'])
 			. $this->between(haystack: $lower, markers: ["exif\x00", 'endstream']);
 	}//end properties()
 
 	/**
-	 * The objects an indirect reference under a key points at.
+	 * The ids (`<number> <generation>`) of the objects an indirect reference under a key points at.
 	 *
-	 * @param string                $lower   The lower-cased file.
-	 * @param array<string, string> $objects The objects.
-	 * @param string                $key     The key, such as `/thumb`.
+	 * @param string $lower The lower-cased file.
+	 * @param string $key   The key, such as `/thumb`.
 	 *
-	 * @return string The referenced objects.
+	 * @return list<string> The object ids, in file order.
 	 */
-	private function referenced(string $lower, array $objects, string $key): string {
-		$out = '';
+	private static function referenceIds(string $lower, string $key): array {
+		$ids = [];
 		if (preg_match_all('#' . preg_quote($key, '#') . '\s*(\d+)\s+(\d+)\s+r\b#', $lower, $matches, PREG_SET_ORDER) > 0) {
 			foreach ($matches as $match) {
-				$out .= ($objects[$match[1] . ' ' . $match[2]] ?? '');
+				$ids[] = $match[1] . ' ' . $match[2];
 			}
 		}
 
+		return $ids;
+	}//end referenceIds()
+
+	/**
+	 * The objects with these ids, joined; an id the file does not hold adds nothing.
+	 *
+	 * @param array<string, string> $objects The objects, by id.
+	 * @param list<string>          $ids     The object ids.
+	 *
+	 * @return string The objects.
+	 */
+	private static function objectsAt(array $objects, array $ids): string {
+		$out = '';
+		foreach ($ids as $id) {
+			$out .= ($objects[$id] ?? '');
+		}
+
 		return $out;
-	}//end referenced()
+	}//end objectsAt()
 
 	/**
 	 * Everything before the last end-of-file marker, when there is more than one.
