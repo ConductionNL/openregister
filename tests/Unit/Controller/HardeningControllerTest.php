@@ -50,7 +50,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\ElevationRequiredException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorException::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningStatementControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorBreach::class)]
 class HardeningControllerTest extends TestCase {
