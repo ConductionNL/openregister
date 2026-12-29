@@ -37,6 +37,7 @@ final class AuditTrailReaders {
 	 *
 	 * @param ObjectHistoryForReadersInterface    $historyForReaders One object's history for a non-admin reader of it.
 	 * @param ?ExplicitRevealTrailMaskerInterface $revealMasker      Masks explicit-reveal values in the admin lists.
+	 * @param ?AuditArchiveStore                  $archive           Reads the audit archive; null where it is not wired.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
