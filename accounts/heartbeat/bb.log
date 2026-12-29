@@ -2125,3 +2125,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:58:55Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:31:12Z bb-15 end ConductionNL/stackiq#3494 PR #3640 built; ConductionNL/humaniq#2093 PR #2102 built; filinq#3166 needs-ruben question; launchpad#4881 conflict fixed and handed back; openregister#19243 and #19424 updated
+- 2026-12-29T20:31:12Z bb-15 run-end 32m reason:other: account bb GitHub REST rate limit exhausted (0/15000, resets 20:52 UTC), ladder could not continue stories:ConductionNL/stackiq#3494,ConductionNL/humaniq#2093,ConductionNL/filinq#3166
