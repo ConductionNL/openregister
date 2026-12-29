@@ -63,7 +63,7 @@ final class SchemaConfigurationEntry {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
-	public static function is(mixed $name, mixed $config): bool {
+	public static function matches(mixed $name, mixed $config): bool {
 		if (in_array($name, self::FIELDS, true) === false) {
 			return false;
 		}
@@ -73,5 +73,5 @@ final class SchemaConfigurationEntry {
 		}
 
 		return is_array($config) === false || array_is_list($config) === true;
-	}//end is()
+	}//end matches()
 }//end class
