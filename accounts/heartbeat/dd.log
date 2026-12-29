@@ -2389,3 +2389,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T03:17:45Z dd-3 run-end 48m reason:other: time used, after a review and one refactoring slice stories:ConductionNL/openregister#18065,ConductionNL/openregister#21254
 2026-12-29T03:19:29Z dd-6 end ConductionNL/thematiq#3742 three two-set moves: #4057 open (widget card flat), detail-header-card 945162e and widget-list-rule 35dfb18 pushed for PRs next run; review queue empty except #21269 (held by another worker)
 - 2026-12-29T03:19:29Z dd-6 run-end 30m reason:other: three slices built, review queue empty, login move needs a rendered stack stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#4057
+- 2026-12-29T03:21:01Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:22:22Z dd-5 end ConductionNL/openregister#16986 two component-independence slices: #21273 (SchemaVersioningService behind its Kernel contracts, -52 exposed) and #21274 (ReadHistoryService to Compliance, -21); review queue empty
+- 2026-12-29T03:22:22Z dd-5 run-end 44m reason:other: 45-minute budget used after two slice PRs, review queue empty stories:ConductionNL/openregister#16986,ConductionNL/openregister#21273,ConductionNL/openregister#21274
+- 2026-12-29T03:28:21Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:35:09Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
