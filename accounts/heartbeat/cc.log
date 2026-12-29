@@ -1516,8 +1516,17 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T21:33:17Z cc-5 run-end 28m reason:other: every open review and conflict was claimed by sibling workers, cleanup slice candidates already taken stories:ConductionNL/openregister#16894
 2026-12-29T21:14:57Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:49:47Z cc-6 end ConductionNL/learniq#3614 reviews approved: shillinq#5042, opencatalogi#4104, planninq#1998, thematiq#4151; coverage slices PR learniq#4223 and #4225
+- 2026-12-29T21:49:47Z cc-6 run-end 36m reason:other: review queue emptied (rest claimed by siblings), two coverage slices opened, stopped at tool pacing stories:ConductionNL/learniq#3614
 2026-12-29T21:22:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:30:10Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:35:56Z cc-4 end ConductionNL/openregister#21817 reviewed, approved
 - 2026-12-29T21:35:56Z cc-4 run-end 40m reason:other: budget of the run used after two built stories and one review stories:ConductionNL/nextcloud-vue#3767,ConductionNL/nextcloud-vue#3805
 2026-12-29T21:47:25Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:04:59Z cc-2 end ConductionNL/learniq#3614 slice PortalForwardFailure test, PR #4231
+- 2026-12-29T22:04:59Z cc-2 run-end 36m reason:other: review claims lost to siblings, promotion approval refused by safety check, one coverage slice built stories:ConductionNL/learniq#3614
+2026-12-29T21:59:08Z cc-7 end ConductionNL/learniq#3614 three test slices (learniq#4224 #4226 #4228); reviews thematiq#4151 approve, humaniq#1905 fixed, openregister#21819 approve; workspace-demo#405 remeasured
+- 2026-12-29T21:59:08Z cc-7 run-end 40m reason:other: time used stories:ConductionNL/learniq#3614,ConductionNL/workspace-demo#405
+2026-12-29T21:54:58Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:01:00Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

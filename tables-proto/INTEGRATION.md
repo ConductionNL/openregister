@@ -1,6 +1,6 @@
 # proto/integration
 
-Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head 36bef520.
+Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head 82940bfb.
 
 ## Merged
 
@@ -44,6 +44,7 @@ Every prototype whose insight note says `STATE: done` (on the state branch, tabl
 - `proto/3459-buildiq-manifest`
 - `proto/3461-application-app-zip`
 - `proto/3470-data-adapter-utilities` (AddWidget ported to useWidgetForm, keeping groups, source columns and the row guard)
+- `proto/3470-save-schema`
 - `proto/3473-stages`
 
 ## Not merged yet
@@ -52,7 +53,6 @@ Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with
 
 - `proto/3465-rename-context-to-application`: the rename touches the Application entity, mapper and service, ContextController, ShareService, the user migrator and fourteen unit tests; it needs a real merge with page groups, detail pages and forms, not a union
 - `proto/3466-application-routes` (on 3465): the same files plus appinfo/routes.php, ContextPageController and src/store/store.js
-- `proto/3470-save-schema`: the same plus lib/Db/ColumnMapper.php lib/Service/ColumnService.php and two more unit tests
 - `proto/3479-widget-form-helpers`: not a union. It defines the `column` and `filter` setting types differently from what is merged: its `filter` is the rows listing's filter groups (`[[{columnId, operator, value}]]`), the stat widgets' `filter` is a flat list of `{field, operator, value}`, and its `column` picker asks the server for the source's columns while the stages widget lists them from AddWidget. It also adds widget styles next to the widget groups (Widget, WidgetService, GridPage, AddWidget). Merging it means choosing one filter shape for every widget that filters (stat widgets and 3479's), then one column picker; tried and aborted at 339108e3.
 - `proto/3473-week-strip`: left out on purpose. Its insight covers the stages part only; the week strip declares a server type and has no widget to show it.
 
@@ -60,7 +60,7 @@ Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with
 
 Run with tables-proto/tools/unit-bootstrap.php (state branch) pointed at the checkout, adding `OCA\Tables\Tests\Unit\ => tests/unit/` to its prefixes. At c93edadf these pass: PageFilterServiceTest, and at 339108e3 and since: GridWidgetTypesTest, ContextPageControllerTest, PageServiceTest, AggregateServiceTest, RowLockServiceTest, RowAuditServiceTest, CellChangesTest, PageSidebarServiceTest, PageSidebarTest, PublicFormServiceTest, FormConfigTest, FormPageShareControllerTest, PublicRowOCSControllerPageShareTest, FileBusinessTest, MapTileServiceTest, RelationCellServiceTest, ManifestControllerTest, ApplicationArchiveServiceTest, ApplicationArchiveLayoutTest, ColumnServiceAuditLogTest and ColumnServiceCreatePermissionTest. RowOCSControllerTest passes apart from its ten tests that need `\OC`. Tests that extend Nextcloud's `Test\TestCase` or need `\OC` (ContextServiceTest, ContextPagesRoundTripTest, ContextMapperTest, PageTest, the repair-step tests) need a server checkout and are not run in this sandbox; ColumnServiceJsonSchemaTest and ApplicationTemplateServiceTest need the scoped vendor build (php-scoper). `npm run build` passes at every merge commit from db45b41e on.
 
-Whole suite at 47ab6a0f, file by file, without the files that extend `Test\TestCase` (161 files): every file passes except tests that need `\OC` (AppPackageControllerTest, MenuControllerTest, PublicSharePageControllerTest, LegacyRowMapperTest, UuidBackfillOnSqliteTest), tests that need the scoped vendor build (Symfony Uid, Opis JSON Schema, PhpSpreadsheet: RowSleeveTest, FederationProviderTest, SelectionOptionUuidTest, JsonBusinessTest, JsonSchemaCheckTest, ColumnServiceJsonSchemaTest, ImportServiceAuditLogTest, ImportServiceUpsertRowTest, ManifestServiceTest, RowServiceUuidTest, TableServiceAuditLogTest, ViewServiceAuditLogTest). At 11de6ee5 the three tests that built PageService, ImportService and RowService with too few arguments are fixed: PageServiceGroupsTest and RowServiceUpdateAliasTest pass, and ImportServiceInlineStringTest now needs only the scoped vendor build.
+Whole suite at 47ab6a0f, file by file, without the files that extend `Test\TestCase` (161 files): every file passes except tests that need `\OC` (AppPackageControllerTest, MenuControllerTest, PublicSharePageControllerTest, LegacyRowMapperTest, UuidBackfillOnSqliteTest), tests that need the scoped vendor build (Symfony Uid, Opis JSON Schema, PhpSpreadsheet: RowSleeveTest, FederationProviderTest, SelectionOptionUuidTest, JsonBusinessTest, JsonSchemaCheckTest, ColumnServiceJsonSchemaTest, ImportServiceAuditLogTest, ImportServiceUpsertRowTest, ManifestServiceTest, RowServiceUuidTest, TableServiceAuditLogTest, ViewServiceAuditLogTest). At 11de6ee5 the three tests that built PageService, ImportService and RowService with too few arguments are fixed: PageServiceGroupsTest and RowServiceUpdateAliasTest pass (and at 82940bfb PermissionMiddlewareTest, whose ContextPageController lacked the permission and sidebar services), and ImportServiceInlineStringTest now needs only the scoped vendor build.
 
 openapi.json and src/types/openapi are regenerated with the openapi extractor from 48680e9b on (`cd vendor-bin/openapi-extractor && composer install`, then `vendor-bin/openapi-extractor/vendor/bin/generate-spec` and `npm run typescript:generate`), which replaced the earlier hand-merged unions.
 
