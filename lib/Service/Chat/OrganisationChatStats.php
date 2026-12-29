@@ -44,6 +44,8 @@ class OrganisationChatStats {
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -56,6 +58,8 @@ class OrganisationChatStats {
 	 * @param string $organisationUuid The organisation
 	 *
 	 * @return array{total_agents: int, total_conversations: int, total_messages: int}
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function forOrganisation(string $organisationUuid): array {
 		return [

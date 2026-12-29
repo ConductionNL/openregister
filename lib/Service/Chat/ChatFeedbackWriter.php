@@ -48,6 +48,8 @@ class ChatFeedbackWriter {
 	 * @param FeedbackMapperInterface $feedbackMapper Feedback persistence.
 	 * @param MessageMapperInterface  $messageMapper  Message persistence.
 	 * @param LoggerInterface         $logger         Logger.
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		private readonly FeedbackMapperInterface $feedbackMapper,
@@ -63,6 +65,8 @@ class ChatFeedbackWriter {
 	 * @param int                          $messageId    The message id.
 	 *
 	 * @return bool True when the message exists and belongs to the conversation.
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function messageInConversation(Entity&ConversationInterface $conversation, int $messageId): bool {
 		try {
@@ -80,6 +84,8 @@ class ChatFeedbackWriter {
 	 * @param array                        $input        messageId, type, comment and organisation.
 	 *
 	 * @return Feedback The stored feedback.
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function save(Entity&ConversationInterface $conversation, string $userId, array $input): Feedback {
 		$existing = $this->feedbackMapper->findByMessage(messageId: $input['messageId'], userId: $userId);
