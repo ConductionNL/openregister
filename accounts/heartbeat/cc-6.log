@@ -220,3 +220,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:56:08Z cc-6 end ConductionNL/learniq#3614 reviews only: approved learniq#4238, workspace-demo#444, openregister#19384, #19556; fixed+handed back pipelinq#6355; openregister#19560 verdict refused by auto mode, unclaimed
 - 2026-12-29T22:56:08Z cc-6 run-end 43m reason:other: queue mostly claimed by siblings; one review post refused by auto mode stories:ConductionNL/learniq#3614
+2026-12-29T23:15:48Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
