@@ -1902,3 +1902,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T05:35:15Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:38:02Z rc-7 end ConductionNL/portaliq#5264 stack set up, render not reached, claim kept; reviewed openregister#21336, stackiq#3210, openregister#17831
 - 2026-12-29T05:38:02Z rc-7 run-end 45m reason:other: time used, story continued next run stories:ConductionNL/portaliq#5264,ConductionNL/openregister#21336,ConductionNL/stackiq#3210,ConductionNL/openregister#17831
+2026-12-29T05:52:37Z rc-8 end ConductionNL/stackiq#3028 nine refactoring slices (#3544-#3551, #3553)
+2026-12-29T05:52:37Z rc-8 end ConductionNL/stackiq#3284 promotion re-checked: #3539 covers every red check, waits for merge
+- 2026-12-29T05:52:37Z rc-8 run-end 36m reason:other: nine cleanup PRs opened, review queue fully claimed by others, portaliq#5264 claimed by rc-7 first, Nextcloud-base and tables fork not reachable stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3284,ConductionNL/.github#1183
+2026-12-29T06:02:35Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

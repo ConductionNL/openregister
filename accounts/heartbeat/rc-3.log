@@ -919,3 +919,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T20:18:10Z rc-3 end review-queue: 12 approvals (buildiq#2826, versioniq#1383, openregister#20941 #20946 #20944 #17414 #17404 #17382, larpinq#1634, shillinq#4956 #4753, integriq#5764, decidiq#3461, dossiq#10889, launchpad#5081), FIXED+handed back openregister#17294 and shillinq#4840 (missing @e2e lines on the spec scenarios)
 - 2026-12-28T20:18:10Z rc-3 run-end 37m reason:other: review queue worked down, no story built; keepiq#2723 (429 test files) returned unreviewed for a worker with a fresh run stories:
 2026-12-29T05:42:04Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:50:37Z rc-3 end ConductionNL/stackiq#3284 opened #3552 (gate 122 + risky tests)
+- 2026-12-29T05:50:37Z rc-3 run-end 22m reason:other: stackiq#3552 pushed; ladder items after it not reached stories:ConductionNL/stackiq#3284
