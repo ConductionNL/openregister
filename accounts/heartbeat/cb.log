@@ -1003,3 +1003,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T14:30:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:50:57Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:57:53Z cb-7 end ConductionNL/workspace-demo#437 demos/vng built on feature/437/vng-demo-workspace (f8f8ea9), smoke green on a fresh runner (run 52542797947, only the image push was denied); screenshot run 52545267275 in progress, PR next run; opened launchpad#5143 (built, PR launchpad#5145) and dossiq#10986; reviews: pipelinq#6203 CHANGES (superseded), pipelinq#6209 FIXED, openregister#18904 FIXED
+- 2026-12-29T14:57:53Z cb-7 run-end 39m reason:other: story waits on its screenshot Image run; reviews and a follow-up story done in the run stories:ConductionNL/workspace-demo#437,ConductionNL/launchpad#5143
+2026-12-29T14:58:39Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
