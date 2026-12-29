@@ -1,0 +1,92 @@
+name: Component files
+
+# sigrid.yaml (its generated components block), sigrid.components.yaml and
+# tools/sig/deptrac/areas.yaml are generated from scripts/component-map.csv by
+# scripts/component-patterns.py and tools/sig/deptrac_areas.py. A pull request commits only its
+# own csv rows, never the generated files (openregister#20275): parallel slices that each
+# regenerated them made every merge conflict with all other open slices. CI generates the files
+# before it reads them (modularity.yml, ComponentDefinitionTest), and this job brings the
+# committed copies up to date once per merge:
+#
+# it runs on the workstream branches only (feature/refactoring, feature/test-coverage,
+# feature/performance) and commits them straight onto the branch, never with a force push. main
+# is left alone: it receives the regenerated files through the promotion pull requests from those
+# branches, so no pull request into main is opened that would get no CI.
+#
+# The external maintainability scan reads sigrid.yaml from the branch, so it stays tracked.
+
+on:
+  push:
+    branches: [feature/refactoring, feature/test-coverage, feature/performance]
+    paths:
+      - 'lib/**'
+      - 'appinfo/**'
+      - 'templates/**'
+      - 'scripts/component-map.csv'
+      - 'scripts/component-patterns.py'
+      - 'tools/sig/deptrac_areas.py'
+      - 'tools/sig/area-order.json'
+      - 'sigrid.yaml'
+      - 'sigrid.components.yaml'
+      - 'tools/sig/deptrac/areas.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: component-files-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Regenerate and commit when they changed
+        env:
+          BRANCH: ${{ github.ref_name }}
+          FILES: sigrid.yaml sigrid.components.yaml tools/sig/deptrac/areas.yaml
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          regenerate() {
+            python3 scripts/component-patterns.py
+            python3 tools/sig/deptrac_areas.py
+          }
+          regenerate
+          if git diff --quiet -- $FILES; then
+            echo "The committed component files match component-map.csv."
+            exit 0
+          fi
+          git add -- $FILES
+          git commit -q -m 'chore(sig): regenerate the component files from component-map.csv'
+
+          # Push, and on a race with another merge take the new head and
+          # regenerate from it (a merge, never a rebase).
+          for try in 1 2 3 4 5; do
+            if git push origin "HEAD:refs/heads/$BRANCH"; then
+              echo "Committed the regenerated component files to $BRANCH."
+              exit 0
+            fi
+            sleep $((try * 5))
+            git fetch -q origin "$BRANCH"
+            git merge -q --no-edit -X theirs "origin/$BRANCH" || { git merge --abort; git reset -q --hard "origin/$BRANCH"; }
+            regenerate
+            if git diff --quiet "origin/$BRANCH" -- $FILES; then
+              echo "$BRANCH already carries the current component files."
+              exit 0
+            fi
+            git add -- $FILES
+            git commit -q -m 'chore(sig): regenerate the component files from component-map.csv' || true
+          done
+          echo "::error::could not push the regenerated component files to $BRANCH"
+          exit 1

@@ -84,14 +84,26 @@ class TaskSequenceProgressListener implements IEventListener {
 			return;
 		}
 
+		$this->progress(task: $task, taskUuid: $event->getTaskUuid());
+	}//end handle()
+
+	/**
+	 * Move the task's sequence on; a failure is logged and never undoes the task's own change.
+	 *
+	 * @param Task   $task     The task that reached a terminal state.
+	 * @param string $taskUuid The task's uuid as the event names it, for the log.
+	 *
+	 * @return void
+	 */
+	private function progress(Task $task, string $taskUuid): void {
 		try {
 			$this->sequences->onTaskTerminal(task: $task);
 		} catch (Throwable $failure) {
 			$this->logger->error(
 				'[TaskSequenceProgressListener] Sequence progression failed for task '
-				. $event->getTaskUuid() . ': ' . $failure->getMessage(),
+				. $taskUuid . ': ' . $failure->getMessage(),
 				['exception' => $failure]
 			);
 		}
-	}//end handle()
+	}//end progress()
 }//end class

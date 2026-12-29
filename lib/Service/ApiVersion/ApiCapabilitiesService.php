@@ -56,6 +56,7 @@ namespace OCA\OpenRegister\Service\ApiVersion;
 
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -65,7 +66,7 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service\ApiVersion
  */
-class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
+class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface, UploadCeilingInterface {
 
 	/**
 	 * The bytes a PHP shorthand size suffix stands for (no suffix: bytes).
@@ -246,7 +247,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
-	public function uploadCeilingBytes(): ?int {
+	public function uploadCeilingBytes(): int|null {
 		$candidates = [];
 		foreach (['upload_max_filesize', 'post_max_size'] as $directive) {
 			$bytes = self::toBytes(value: (string)ini_get($directive));

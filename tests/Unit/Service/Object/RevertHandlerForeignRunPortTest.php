@@ -77,7 +77,7 @@ final class RevertHandlerForeignRunPortTest extends TestCase {
 		$object->setLocked(['kind' => ObjectEntity::LOCK_KIND_RUN, 'runUuid' => 'run-1', 'user' => 'alice', 'expiration' => (new \DateTime('+1 hour'))->format('c')]);
 
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
+		$magic->method('findAcross')->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
 		$save = $this->createMock(SaveObject::class);
 		$save->expects($this->never())->method('updateObject');
 		$permissions = $this->createMock(PermissionHandler::class);

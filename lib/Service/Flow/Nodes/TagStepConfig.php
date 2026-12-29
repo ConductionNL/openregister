@@ -76,13 +76,25 @@ final class TagStepConfig {
 			throw new UnexpectedValueException($this->l10n->t('A tag step needs the name of a tag.'));
 		}
 
+		$this->assertObjectIsText(config: $config);
+		$this->colour(config: $config);
+	}//end validate()
+
+	/**
+	 * Refuse an object reference that is set but not text.
+	 *
+	 * @param array $config The step's config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the uuid is set and not a string.
+	 */
+	private function assertObjectIsText(array $config): void {
 		$uuid = ($config['uuid'] ?? null);
 		if ($uuid !== null && is_string($uuid) === false) {
 			throw new UnexpectedValueException($this->l10n->t('A tag step\'s object must be text.'));
 		}
-
-		$this->colour(config: $config);
-	}//end validate()
+	}//end assertObjectIsText()
 
 	/**
 	 * The configured colour as six lower-case hex digits without `#`, or null.
@@ -95,7 +107,7 @@ final class TagStepConfig {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function colour(array $config): ?string {
+	public function colour(array $config): string|null {
 		$color = ($config['color'] ?? null);
 		if ($color === null || $color === '') {
 			return null;

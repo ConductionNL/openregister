@@ -146,7 +146,7 @@ class RecordImportServiceTest extends TestCase {
 	}
 
 	private function service(): RecordImportService {
-		return new RecordImportService($this->objects, new RecordFileReader());
+		return new RecordImportService($this->objects);
 	}
 
 	public function testWithoutAnIdentifierEveryRowIsCreatedAndAFailureNamesItsLine(): void {
@@ -283,15 +283,20 @@ A-3,Ede,z
 		$this->streamingSave();
 		$progress = $this->createMock(ImportProgress::class);
 		$reports  = [];
-		$progress->expects($this->exactly(3))->method('report')->willReturnCallback(
-			static function (string $key, int $rows, bool $done = false) use (&$reports): void {
-				$reports[] = [$key, $rows, $done];
+		$progress->expects($this->exactly(2))->method('reading')->willReturnCallback(
+			static function (string $key, int $rows) use (&$reports): void {
+				$reports[] = [$key, $rows, false];
+			}
+		);
+		$progress->expects($this->once())->method('finished')->willReturnCallback(
+			static function (string $key, int $rows) use (&$reports): void {
+				$reports[] = [$key, $rows, true];
 			}
 		);
 		$plain   = $this->request(self::rowsCsv(120), null);
 		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-1');
 
-		$result = (new RecordImportService($this->objects, new RecordFileReader(), $progress))->import($request);
+		$result = (new RecordImportService($this->objects, $progress))->import($request);
 
 		$this->assertSame(120, $result['createdCount']);
 		$this->assertSame([['key-1', 50, false], ['key-1', 100, false], ['key-1', 120, true]], $reports);
@@ -301,11 +306,12 @@ A-3,Ede,z
 		$this->streamingSave();
 		$this->objects->method('searchObjects')->willReturn([new ObjectEntity(), new ObjectEntity()]);
 		$progress = $this->createMock(ImportProgress::class);
-		$progress->expects($this->once())->method('report')->with('key-2', 2, true);
+		$progress->expects($this->never())->method('reading');
+		$progress->expects($this->once())->method('finished')->with('key-2', 2);
 		$plain   = $this->request("ref,Plaats,note\nA-1,Utrecht,x\nA-2,Zeist,y\n", 'reference');
 		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-2');
 
-		$result = (new RecordImportService($this->objects, new RecordFileReader(), $progress))->dryRun($request);
+		$result = (new RecordImportService($this->objects, $progress))->dryRun($request);
 
 		$this->assertSame(2, $result['failedCount']);
 	}
@@ -313,8 +319,9 @@ A-3,Ede,z
 	public function testAnImportWithoutAProgressKeyReportsNothing(): void {
 		$this->streamingSave();
 		$progress = $this->createMock(ImportProgress::class);
-		$progress->expects($this->never())->method('report');
+		$progress->expects($this->never())->method('reading');
+		$progress->expects($this->never())->method('finished');
 
-		(new RecordImportService($this->objects, new RecordFileReader(), $progress))->import($this->request(self::rowsCsv(60), null));
+		(new RecordImportService($this->objects, $progress))->import($this->request(self::rowsCsv(60), null));
 	}
 }

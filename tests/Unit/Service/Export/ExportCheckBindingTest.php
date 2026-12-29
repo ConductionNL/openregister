@@ -47,7 +47,7 @@ final class ExportCheckBindingTest extends TestCase {
 	}//end testTheGateInterfaceDeclaresNothingOfItsOwn()
 
 	public function testBothContractsAreBoundToTheGate(): void {
-		$this->assertSame(ExportGate::class, ContractBindings::BINDINGS[ExportGuardInterface::class]);
-		$this->assertSame(ExportGate::class, ContractBindings::BINDINGS[ExportGateInterface::class]);
+		$this->assertSame(ExportGate::class, ContractBindings::bindings()[ExportGuardInterface::class]);
+		$this->assertSame(ExportGate::class, ContractBindings::bindings()[ExportGateInterface::class]);
 	}//end testBothContractsAreBoundToTheGate()
 }//end class

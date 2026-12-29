@@ -65,7 +65,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('{"enabled":true}');
 
 		$store = new ConfigurationValueStore($mapper, $appConfig);
-		$snapshot = $store->read(ConfigurationLayer::INSTANCE, null, 'rbac');
+		$snapshot = $store->readAt(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'));
 
 		$this->assertSame(['enabled' => true], $snapshot->value);
 		$this->assertTrue($snapshot->present);
@@ -83,7 +83,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig->method('hasKey')->willReturn(false);
 
 		$store = new ConfigurationValueStore($mapper, $appConfig);
-		$snapshot = $store->read(ConfigurationLayer::INSTANCE, null, 'rbac');
+		$snapshot = $store->readAt(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'));
 
 		$this->assertFalse($snapshot->present);
 		$this->assertNull($snapshot->value);
@@ -99,7 +99,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig->expects($this->never())->method('getValueString');
 
 		$store = new ConfigurationValueStore($mapper, $appConfig);
-		$snapshot = $store->read(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail');
+		$snapshot = $store->readAt(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail'));
 
 		$this->assertSame(['relay' => 'smtp'], $snapshot->value);
 		$this->assertTrue($snapshot->present);
@@ -114,7 +114,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 			$mapper,
 			$this->createMock(IAppConfig::class)
 		);
-		$snapshot = $store->read(ConfigurationLayer::SUBJECT, 'zaak', 'permission.matrix');
+		$snapshot = $store->readAt(new ConfigurationAddress(ConfigurationLayer::SUBJECT, 'zaak', 'permission.matrix'));
 
 		$this->assertFalse($snapshot->present);
 	}//end testAnAddressWithNoRowBelowTheInstanceIsAbsent()
@@ -122,8 +122,8 @@ final class ConfigurationValueStoreTest extends TestCase {
 	public function testReadSnapshotsCarryTheirAddressAndProvenance(): void {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->method('findAtAddress')->willReturnCallback(
-			fn (string $layer, ?string $layerRef, string $configKey) => match ($layer) {
-				ConfigurationLayer::REGISTER => $this->row($layer, $layerRef, $configKey, ['relay' => 'smtp'], 'dep-3'),
+			fn (ConfigurationAddress $address) => match ($address->layer) {
+				ConfigurationLayer::REGISTER => $this->row($address->layer, $address->layerRef, $address->configKey, ['relay' => 'smtp'], 'dep-3'),
 				default => null,
 			}
 		);
@@ -132,17 +132,17 @@ final class ConfigurationValueStoreTest extends TestCase {
 
 		$store = new ConfigurationValueStore($mapper, $appConfig);
 
-		$below = $store->read(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail');
+		$below = $store->readAt(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail'));
 		$this->assertSame(
 			[ConfigurationLayer::REGISTER, 'zaken', 'integration.mail', ['relay' => 'smtp'], true, 'dep-3', 'admin'],
 			[$below->layer, $below->layerRef, $below->configKey, $below->value, $below->present, $below->deploymentUuid, $below->updatedBy]
 		);
 
-		$absent = $store->read(ConfigurationLayer::BUNDLE, 'b-1', 'integration.mail');
+		$absent = $store->readAt(new ConfigurationAddress(ConfigurationLayer::BUNDLE, 'b-1', 'integration.mail'));
 		$this->assertSame([ConfigurationLayer::BUNDLE, 'b-1', false], [$absent->layer, $absent->layerRef, $absent->present]);
 
 		// The instance layer never carries a reference, even when one is passed.
-		$instance = $store->read(ConfigurationLayer::INSTANCE, 'ignored', 'rbac');
+		$instance = $store->readAt(new ConfigurationAddress(ConfigurationLayer::INSTANCE, 'ignored', 'rbac'));
 		$this->assertSame([ConfigurationLayer::INSTANCE, null, false], [$instance->layer, $instance->layerRef, $instance->present]);
 	}//end testReadSnapshotsCarryTheirAddressAndProvenance()
 
@@ -259,7 +259,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig->expects($this->once())->method('deleteKey')->with('openregister', 'archival');
 
 		$store = new ConfigurationValueStore($mapper, $appConfig);
-		$undo = $store->remove(ConfigurationLayer::INSTANCE, null, 'archival');
+		$undo = $store->removeAt(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'archival'));
 
 		$this->assertTrue($undo['present']);
 		$this->assertSame('{"enabled":true}', $undo['raw']);
@@ -271,7 +271,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->expects($this->once())
 			->method('findAtAddress')
-			->with(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')
+			->with($this->equalTo(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')))
 			->willReturn($row);
 		$mapper->expects($this->once())->method('remove')->with($row);
 
@@ -325,4 +325,15 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$store->write(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'flow_kill_switch'), new ConfigurationWrite(true, 'dep-9', 'admin'));
 	}//end testABooleanIsStoredTheWayTheSettingsReadersReadIt()
+
+	public function testAnInstanceFlagIsReadFromAppConfigAndIsOffByDefault(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->once())->method('getValueBool')
+			->with('openregister', 'configuration_four_eyes', false)
+			->willReturn(true);
+
+		$store = new ConfigurationValueStore($this->createMock(ConfigurationValueMapper::class), $appConfig);
+
+		$this->assertTrue($store->instanceFlag(configKey: 'configuration_four_eyes'));
+	}//end testAnInstanceFlagIsReadFromAppConfigAndIsOffByDefault()
 }//end class

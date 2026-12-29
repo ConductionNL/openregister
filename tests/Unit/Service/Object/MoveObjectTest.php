@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -134,8 +135,9 @@ final class MoveObjectTest extends TestCase {
 				return $entity;
 			}
 		);
-		$this->objects->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity): ObjectEntity {
+		$this->objects->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
+				$entity = $delete->entity;
 				$this->calls[] = 'remove';
 				return $entity;
 			}
@@ -701,7 +703,7 @@ final class MoveObjectTest extends TestCase {
 	public function testAFailedWriteRollsTheEntityBack(): void {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('update')->willThrowException(new RuntimeException('target table is gone'));
-		$objects->expects(self::never())->method('deleteObjectEntity');
+		$objects->expects(self::never())->method('deleteObjectIn');
 
 		$object = $this->object();
 		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
@@ -734,7 +736,7 @@ final class MoveObjectTest extends TestCase {
 	public function testAFailedRemovalStillReportsTheMoveAndNamesTheStrandedRow(): void {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('update')->willReturnArgument(0);
-		$objects->method('deleteObjectEntity')->willThrowException(new RuntimeException('source table is locked'));
+		$objects->method('deleteObjectIn')->willThrowException(new RuntimeException('source table is locked'));
 
 		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
 
@@ -766,15 +768,12 @@ final class MoveObjectTest extends TestCase {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('update')->willReturnArgument(0);
 		$objects->expects(self::once())
-			->method('deleteObjectEntity')
+			->method('deleteObjectIn')
 			->with(
 				self::anything(),
-				self::anything(),
-				self::anything(),
-				self::isTrue(),
-				self::isFalse()
+				self::callback(fn (MagicObjectDelete $delete): bool => $delete->hardDelete === true && $delete->dispatchEvents === false)
 			)
-			->willReturnArgument(0);
+			->willReturnCallback(fn (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity => $delete->entity);
 
 		(new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations))->perform(
 			move: new ObjectMove(

@@ -30,7 +30,7 @@
       "report-templates": {
         "slug": "report-templates",
         "title": "Report template",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What a generated report counts, per section, over a period.",
         "description": "A report template. dataSource names the register, schema and filters every section counts in unless the section names its own. dateField is the date property a period narrows (default _created). Each section is one aggregation in the period: total (one number), grouped (a metric per value of groupBy, with every key in rows present, 0 included) or series (a count per interval bucket of the date property). compareWithPreviousYear adds the same section one year earlier.",
@@ -156,9 +156,10 @@
                 "metric": {
                   "type": "string",
                   "title": "Metric",
-                  "description": "count, sum, avg, min or max; count when empty.",
+                  "description": "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field.",
                   "enum": [
                     "count",
+                    "count_distinct",
                     "sum",
                     "avg",
                     "min",

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCP\IUser;
 
 /**
@@ -41,13 +41,13 @@ final class DecisionRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param EntityRelation $relation   The relation, replaced by each write.
+	 * @param EntityRelationInterface $relation   The relation, replaced by each write.
 	 * @param IUser          $actor      The reviewer.
 	 * @param string|null    $linkedUuid The decision uuid the relation named when the pass began.
 	 * @param Decision|null  $current    The decision record that uuid resolves to, when it exists.
 	 */
 	public function __construct(
-		public EntityRelation $relation,
+		public EntityRelationInterface $relation,
 		public readonly IUser $actor,
 		public readonly ?string $linkedUuid,
 		public readonly ?Decision $current,

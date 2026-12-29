@@ -40,12 +40,12 @@ class MacroActionResolver {
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemas   Loads a schema by id or slug.
-	 * @param FlowService           $flows     Reads a flow, for its nodes and `next` hint.
+	 * @param FlowServiceInterface  $flows     Reads a flow, for its nodes and `next` hint.
 	 * @param FlowMapperInterface|null       $flowStore Finds a flow a schema declares by name.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly ?FlowMapperInterface $flowStore = null,
 	) {
 	}//end __construct()

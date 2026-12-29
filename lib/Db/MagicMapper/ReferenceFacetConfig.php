@@ -52,6 +52,11 @@ final class ReferenceFacetConfig {
 	private const TYPE_TERMS = 'terms';
 
 	/**
+	 * The request path of the reference facet block, for messages.
+	 */
+	private const BLOCK_PATH = '_facets[' . ReferenceFilterParser::KEY . ']';
+
+	/**
 	 * Every facet the block asks for.
 	 *
 	 * @param mixed $config The `_ref` part of the facet configuration.
@@ -63,14 +68,13 @@ final class ReferenceFacetConfig {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function entries(mixed $config): array {
-		$key = '_facets[' . ReferenceFilterParser::KEY . ']';
 		if (is_array($config) === false || $config === [] || array_is_list($config) === true) {
-			throw new InvalidArgumentException($key . ' must be an object of reference-property blocks, and it is not.');
+			throw new InvalidArgumentException(self::BLOCK_PATH . ' must be an object of reference-property blocks, and it is not.');
 		}
 
 		$entries = [];
 		foreach ($config as $property => $fields) {
-			$entries = array_merge($entries, $this->entriesFor(property: (string)$property, fields: $fields, path: sprintf('%s[%s]', $key, $property)));
+			$entries = array_merge($entries, $this->entriesFor(property: (string)$property, fields: $fields));
 		}
 
 		return $entries;
@@ -106,13 +110,13 @@ final class ReferenceFacetConfig {
 	 *
 	 * @param string $property The reference property.
 	 * @param mixed  $fields   The fields: a list of names, or names to their configuration.
-	 * @param string $path     The block path, for the message.
 	 *
 	 * @return array<int, array{property: string, field: string, config: array<mixed>}> The facets.
 	 *
 	 * @throws InvalidArgumentException When the block is malformed or asks for another type.
 	 */
-	private function entriesFor(string $property, mixed $fields, string $path): array {
+	private function entriesFor(string $property, mixed $fields): array {
+		$path = sprintf('%s[%s]', self::BLOCK_PATH, $property);
 		if (is_array($fields) === false || $fields === []) {
 			throw new InvalidArgumentException(sprintf('%s must name at least one field of the referenced schema.', $path));
 		}

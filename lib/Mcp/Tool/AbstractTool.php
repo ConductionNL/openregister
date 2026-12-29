@@ -118,14 +118,16 @@ abstract class AbstractTool implements ToolInterface {
 	}//end setAgent()
 
 	/**
-	 * The function rows of the tool; a subclass redeclares it.
+	 * The function rows of a tool that keeps them in code; a subclass may redeclare it.
+	 *
+	 * OpenRegister's own tools keep their rows in tool-functions.json instead (see functionRows()).
 	 *
 	 * @var array<int, array<int, mixed>>
 	 */
 	protected const FUNCTIONS = [];
 
 	/**
-	 * Get function definitions for LLphant, expanded from the FUNCTIONS rows.
+	 * Get function definitions for LLphant, expanded from the tool's function rows.
 	 *
 	 * @return array<int, array<string, mixed>> Array of function definitions
 	 *
@@ -133,8 +135,25 @@ abstract class AbstractTool implements ToolInterface {
 	 */
 	#[\Override]
 	public function getFunctions(): array {
-		return ToolFunctionTable::expand(rows: static::FUNCTIONS);
+		return ToolFunctionTable::expand(rows: static::functionRows());
 	}//end getFunctions()
+
+	/**
+	 * The tool's function rows, from the nearest class in its hierarchy that has some.
+	 *
+	 * A class that declares its own FUNCTIONS constant answers with it; one of
+	 * OpenRegister's own tools answers with its entry in tool-functions.json (see
+	 * {@see ToolFunctionTable::rowsOf()}). So a subclass of a built-in tool inherits
+	 * that tool's rows, and a tool another app ships keeps its own constant whatever
+	 * its short name.
+	 *
+	 * @return array<int, array<int, mixed>> The rows ToolFunctionTable expands.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	protected static function functionRows(): array {
+		return ToolFunctionTable::rowsOf(tool: static::class, base: self::class);
+	}//end functionRows()
 
 	/**
 	 * Run a function for a tool that refuses a call without a user context.
@@ -237,7 +256,7 @@ abstract class AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	protected function getUserId(?string $explicitUserId = null): ?string {
+	protected function getUserId(string|null $explicitUserId = null): string|null {
 		// Use explicit user ID if provided.
 		if ($explicitUserId !== null) {
 			return $explicitUserId;
