@@ -576,8 +576,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/HeldGrantAnswer[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/HeldGrantChangeLog[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/HiddenObjectAnswer[.]php$'
         - type: directory
           value: 'lib/Controller/Support/JsonLinesScan[.]php$'
@@ -4648,6 +4646,8 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/AbandonedFlowClaim[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/AutoTransitionActorCheck[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/AutoTransitionServices[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/BulkJobServices[.]php$'
@@ -6968,8 +6968,6 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ArchivalRetentionSources[.]php$'
         - type: directory
-          value: 'lib/BackgroundJob/Support/AutoTransitionActorCheck[.]php$'
-        - type: directory
           value: 'lib/BackgroundJob/Support/ContextChatEntrySync[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/DestructionCheckRun[.]php$'
@@ -7161,6 +7159,8 @@ deptrac:
           value: 'lib/Controller/Support/HardeningStatementControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/HeldGrantApplier[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/HeldGrantChangeLog[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MergeControllerServices[.]php$'
         - type: directory
