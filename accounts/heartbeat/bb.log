@@ -2114,6 +2114,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:17:03Z bb-11 end ConductionNL/humaniq#2095 approved; ConductionNL/shillinq#4775 approved (its conflict was already resolved by another bb worker); offline coverage slices for keepiq#2458 and openregister#21587 dropped, all classes held by siblings; lesson in hydra#988
 - 2026-12-29T19:17:03Z bb-11 run-end 51m reason:other: core API at 0/15000 for the bb account from 18:26 to 18:52, offline work collided with sibling slices stories:ConductionNL/humaniq#2095,ConductionNL/shillinq#4775,ConductionNL/hydra#988
 2026-12-29T19:18:21Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:11:51Z bb-10 end ConductionNL/hermiq#2604 five unit-test slices opened (#3019-#3023), reviewed thematiq#4141 (approved)
+- 2026-12-29T20:11:51Z bb-10 run-end 54m reason:other: run time used stories:ConductionNL/hermiq#2604,ConductionNL/thematiq#4141
 2026-12-29T19:19:48Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:54:45Z bb-6 run-end 47m reason:other: 3 reviews approved (openregister#21785, #21786, #21787); ~20 min lost to GitHub rate limit; many queue PRs claimed by siblings stories:none
 2026-12-29T19:25:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2128,4 +2130,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T19:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:58:55Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:07:16Z bb-4 start
+- 2026-12-29T20:11:31Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:12:52Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
