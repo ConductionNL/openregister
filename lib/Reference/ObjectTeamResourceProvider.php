@@ -405,23 +405,19 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 */
 	private function search(TeamResourceQuery $query, array $window): TeamResourceSlice {
 		['limit' => $limit, 'offset' => $offset] = $window;
-		$page = $this->page(query: $query, window: $window);
-
-		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
+		$page  = $this->page(query: $query, window: $window);
+		$rows  = array_values(array_slice(($page['results'] ?? []), 0, $limit));
 		$found = new TeamResourceFound(rows: $rows, total: (int)($page['total'] ?? 0));
 		return new TeamResourceSlice(start: new TeamResourcePosition(schemaId: $query->schemaId, offset: $offset), found: $found);
 	}//end search()
 
 	/**
-	 * One page of a schema's objects for the team, or an empty page when the search fails.
+	 * The search result for one window of one schema, or no result when the search fails (logged).
 	 *
-	 * A schema that cannot be searched is logged and answers nothing, so the other
-	 * schemas on the team page still answer.
+	 * @param TeamResourceQuery              $query  The team, schema and owning-team property.
+	 * @param array{limit: int, offset: int} $window How many to fetch, and where to start.
 	 *
-	 * @param TeamResourceQuery              $query  The schema and the team.
-	 * @param array{limit: int, offset: int} $window The most rows to read and the rows to skip.
-	 *
-	 * @return array<string, mixed> The paginated search result, empty on failure.
+	 * @return array<string, mixed> The paginated search result, empty after a failure.
 	 */
 	private function page(TeamResourceQuery $query, array $window): array {
 		try {

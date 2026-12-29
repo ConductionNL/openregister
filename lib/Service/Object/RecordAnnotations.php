@@ -187,20 +187,20 @@ final class RecordAnnotations {
 		$this->guarded(
 			failure: 'identity key failed for ' . (string)$entity->getUuid(),
 			step: static function () use ($entity, $schema): void {
-				self::storeIdentityKey(entity: $entity, schema: $schema);
+				self::setIdentityKey(entity: $entity, schema: $schema);
 			}
 		);
 	}//end attachKey()
 
 	/**
-	 * Store the identity key the schema's identity constraint gives the object; nothing without one.
+	 * Set the identity key the schema's unique constraints give the record, when it declares an identity.
 	 *
-	 * @param ObjectEntity $entity The object being saved.
-	 * @param Schema       $schema Its schema.
+	 * @param ObjectEntity $entity The record.
+	 * @param Schema       $schema The record's schema.
 	 *
 	 * @return void
 	 */
-	private static function storeIdentityKey(ObjectEntity $entity, Schema $schema): void {
+	private static function setIdentityKey(ObjectEntity $entity, Schema $schema): void {
 		$evaluator = SchemaDeclarationValidators::uniqueConstraints();
 		$identity  = $evaluator->identity(configuration: $schema->getConfiguration());
 		if ($identity === null) {
@@ -208,7 +208,7 @@ final class RecordAnnotations {
 		}
 
 		$entity->setIdentityKey($evaluator->keyOf(identity: $identity, object: self::objectOf(entity: $entity)));
-	}//end storeIdentityKey()
+	}//end setIdentityKey()
 
 	/**
 	 * The object data with the links on its `@self`.

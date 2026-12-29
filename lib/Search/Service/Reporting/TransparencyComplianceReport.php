@@ -61,50 +61,6 @@ class TransparencyComplianceReport {
 	];
 
 	/**
-	 * The category table's column headings.
-	 *
-	 * @var array<int, string>
-	 */
-	private const CATEGORY_COLUMNS = [
-		'Informatiecategorie',
-		'Totaal',
-		'Op tijd',
-		'Te laat',
-		'Nog niet gepubliceerd',
-		'Waarvan termijn verstreken',
-		'Zonder termijn gepubliceerd',
-		'Tijdig (%)',
-	];
-
-	/**
-	 * The figure of each category-table column, in column order.
-	 *
-	 * @var array<int, string>
-	 */
-	private const CATEGORY_ROW_FIELDS = [
-		'category',
-		'total',
-		'onTime',
-		'late',
-		'notPublished',
-		'overdue',
-		'publishedWithoutDeadline',
-		'compliance',
-	];
-
-	/**
-	 * The TOOI vocabulary of Woo information categories.
-	 */
-	private const CATEGORY_VOCABULARY = __DIR__.'/../../../Resources/Vocabulary/tooi-informatiecategorieen.jsonld';
-
-	/**
-	 * The TOOI categories, URI => label, read once.
-	 *
-	 * @var array<string, string>|null
-	 */
-	private static ?array $tooi = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ReportRowReader $reader Reads the documents with the caller's rights.
@@ -180,18 +136,13 @@ class TransparencyComplianceReport {
 	 * @return array<int, array<string, mixed>> The resolved widgets.
 	 */
 	private static function annualWidgets(int $year, array $byYear): array {
-		$current  = self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true);
-		$previous = self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true);
-
-		return [
-			self::widget(heading: ['Documenten per informatiecategorie', (string)$year], data: ['table' => self::categoryTable(figures: $current)]),
-			self::widget(heading: ['Tijdigheid', (string)$year], data: ['groups' => self::timelinessGroups(totals: $current['totals'])]),
-			self::widget(
-				heading: ['Vergelijking met het vorige jaar', ($year - 1).' en '.$year],
-				data: ['table' => ['columns' => self::trendColumns(year: $year), 'rows' => self::trendRows(current: $current, previous: $previous)]]
-			),
-			self::widget(heading: ['Documenten', (string)$year], data: ['table' => self::documentTable(documents: ($byYear['years'][$year] ?? []))]),
+		$figures = [
+			'current'   => self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true),
+			'previous'  => self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true),
+			'documents' => ($byYear['years'][$year] ?? []),
 		];
+
+		return (new TransparencyAnnualTables())->widgets(year: $year, figures: $figures);
 	}//end annualWidgets()
 
 	/**
@@ -315,7 +266,7 @@ class TransparencyComplianceReport {
 		return [
 			'identifier' => self::identifier(row: $row),
 			'title' => self::title(row: $row, field: $fields->title),
-			'categories' => self::categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
+			'categories' => (new TransparencyCategoryVocabulary())->categoriesOf(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
 			'deadline' => $dates['deadline'],
 			'publicationDate' => $dates['published'],
 			'status' => self::statusOn(dates: $dates, today: $request->today->format('Y-m-d')),
@@ -441,7 +392,7 @@ class TransparencyComplianceReport {
 			return $rows;
 		}
 
-		foreach (self::tooi() as $uri => $label) {
+		foreach ((new TransparencyCategoryVocabulary())->all() as $uri => $label) {
 			$rows[$label] = self::emptyRow(category: $label, uri: $uri);
 		}
 
@@ -493,131 +444,6 @@ class TransparencyComplianceReport {
 			'years' => $years,
 		];
 	}//end documentsByYear()
-
-	/**
-	 * One resolved widget.
-	 *
-	 * @param array{0: string, 1: string} $heading The title and the subtitle.
-	 * @param array<string, mixed>        $data    Its data.
-	 *
-	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
-	 */
-	private static function widget(array $heading, array $data): array {
-		return ['widget' => ['title' => $heading[0], 'subtitle' => $heading[1], 'type' => 'table'], 'data' => $data];
-	}//end widget()
-
-	/**
-	 * The per-category table, the total last.
-	 *
-	 * @param array{categories: list<array<string, mixed>>, totals: array<string, mixed>} $figures The figures.
-	 *
-	 * @return array{columns: list<string>, rows: list<list<mixed>>}
-	 */
-	private static function categoryTable(array $figures): array {
-		$rows = [];
-		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
-			$rows[] = array_map(static fn (string $field): mixed => $row[$field], self::CATEGORY_ROW_FIELDS);
-		}
-
-		return ['columns' => self::CATEGORY_COLUMNS, 'rows' => $rows];
-	}//end categoryTable()
-
-	/**
-	 * The timeliness figures as label/value groups.
-	 *
-	 * @param array<string, mixed> $totals The totals.
-	 *
-	 * @return list<array{key: string, value: mixed}>
-	 */
-	private static function timelinessGroups(array $totals): array {
-		return [
-			['key' => 'Documenten', 'value' => $totals['total']],
-			['key' => 'Op tijd gepubliceerd', 'value' => $totals['onTime']],
-			['key' => 'Te laat gepubliceerd', 'value' => $totals['late']],
-			['key' => 'Nog niet gepubliceerd', 'value' => $totals['notPublished']],
-			['key' => 'Waarvan termijn verstreken', 'value' => $totals['overdue']],
-			['key' => 'Zonder termijn gepubliceerd', 'value' => $totals['publishedWithoutDeadline']],
-			['key' => 'Tijdig (%)', 'value' => ($totals['compliance'] ?? '-')],
-		];
-	}//end timelinessGroups()
-
-	/**
-	 * This year beside the previous one, per category and in total; the columns are {@see self::trendColumns()}.
-	 *
-	 * @param array<string, mixed> $current  This year's figures.
-	 * @param array<string, mixed> $previous The previous year's figures.
-	 *
-	 * @return list<list<mixed>>
-	 */
-	private static function trendRows(array $current, array $previous): array {
-		$before = self::rowsByCategory(figures: $previous);
-		$rows   = [];
-		foreach (array_merge($current['categories'], [$current['totals']]) as $row) {
-			$was = ($before[$row['category']] ?? self::withCompliance(row: self::emptyRow(category: $row['category'], uri: null)));
-			$rows[] = [$row['category'], $was['total'], $row['total'], ($row['total'] - $was['total']), $was['compliance'], $row['compliance']];
-		}
-
-		return $rows;
-	}//end trendRows()
-
-	/**
-	 * The category rows and the totals row of a year's figures, keyed by category.
-	 *
-	 * @param array<string, mixed> $figures The year's figures.
-	 *
-	 * @return array<string, array<string, mixed>> The rows by category.
-	 */
-	private static function rowsByCategory(array $figures): array {
-		$rows = [];
-		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
-			$rows[$row['category']] = $row;
-		}
-
-		return $rows;
-	}//end rowsByCategory()
-
-	/**
-	 * The trend table's column headings for a year and the one before.
-	 *
-	 * @param int $year The report year.
-	 *
-	 * @return array<int, string> The headings.
-	 */
-	private static function trendColumns(int $year): array {
-		return [
-			'Informatiecategorie',
-			'Totaal '.($year - 1),
-			'Totaal '.$year,
-			'Verschil',
-			'Tijdig '.($year - 1).' (%)',
-			'Tijdig '.$year.' (%)',
-		];
-	}//end trendColumns()
-
-	/**
-	 * The documents of the year, one row each.
-	 *
-	 * @param list<array<string, mixed>> $documents The judged documents.
-	 *
-	 * @return array{columns: list<string>, rows: list<list<mixed>>}
-	 */
-	private static function documentTable(array $documents): array {
-		usort($documents, static fn (array $a, array $b): int => [($a['deadline'] ?? ''), $a['title']] <=> [($b['deadline'] ?? ''), $b['title']]);
-
-		$rows = [];
-		foreach ($documents as $document) {
-			$rows[] = [
-				$document['identifier'],
-				$document['title'],
-				implode(', ', array_column($document['categories'], 'label')),
-				($document['deadline'] ?? ''),
-				($document['publicationDate'] ?? ''),
-				self::STATUSES[$document['status']],
-			];
-		}
-
-		return ['columns' => ['Kenmerk', 'Titel', 'Informatiecategorie', 'Wettelijke termijn', 'Publicatiedatum', 'Status'], 'rows' => $rows];
-	}//end documentTable()
 
 	/**
 	 * A row with every count at zero.
@@ -673,97 +499,6 @@ class TransparencyComplianceReport {
 
 		return $row;
 	}//end withCompliance()
-
-	/**
-	 * The categories of a value: TOOI URIs or labels, one or a list.
-	 *
-	 * @param mixed $value The category field's value.
-	 *
-	 * @return list<array{label: string, uri: string|null}>
-	 */
-	private static function categories(mixed $value): array {
-		$categories = [];
-		foreach ((array)$value as $item) {
-			if (is_array($item) === true) {
-				$item = ($item['resource'] ?? $item['uri'] ?? $item['label'] ?? $item['value'] ?? null);
-			}
-
-			if (is_scalar($item) === false || trim((string)$item) === '') {
-				continue;
-			}
-
-			$categories[] = self::category(value: trim((string)$item));
-		}
-
-		return $categories;
-	}//end categories()
-
-	/**
-	 * One category matched to the TOOI list by URI or label.
-	 *
-	 * @param string $value A URI or a label.
-	 *
-	 * @return array{label: string, uri: string|null}
-	 */
-	private static function category(string $value): array {
-		foreach (self::tooi() as $uri => $label) {
-			if ($value === $uri || mb_strtolower($value) === mb_strtolower($label)) {
-				return ['label' => $label, 'uri' => $uri];
-			}
-		}
-
-		return ['label' => $value, 'uri' => null];
-	}//end category()
-
-	/**
-	 * The TOOI Woo information categories, URI => label.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function tooi(): array {
-		if (self::$tooi !== null) {
-			return self::$tooi;
-		}
-
-		self::$tooi = [];
-		foreach ((self::vocabulary()['@graph'] ?? []) as $concept) {
-			$label = self::conceptLabel(concept: $concept);
-			if (is_string($label) === true && is_string(($concept['@id'] ?? null)) === true) {
-				self::$tooi[$concept['@id']] = $label;
-			}
-		}
-
-		return self::$tooi;
-	}//end tooi()
-
-	/**
-	 * The TOOI category vocabulary as decoded JSON-LD, or empty when it cannot be read.
-	 *
-	 * @return mixed The decoded document.
-	 */
-	private static function vocabulary(): mixed {
-		if (is_readable(self::CATEGORY_VOCABULARY) === false) {
-			return [];
-		}
-
-		return json_decode((string)file_get_contents(self::CATEGORY_VOCABULARY), true);
-	}//end vocabulary()
-
-	/**
-	 * The preferred label of one concept, a plain or a language-tagged value.
-	 *
-	 * @param mixed $concept The SKOS concept; anything but an array has no label.
-	 *
-	 * @return mixed The label; anything but a string is skipped.
-	 */
-	private static function conceptLabel(mixed $concept): mixed {
-		$label = ($concept['skos:prefLabel'] ?? $concept['prefLabel'] ?? null);
-		if (is_array($label) === false) {
-			return $label;
-		}
-
-		return ($label['@value'] ?? $label[0]['@value'] ?? $label[0] ?? null);
-	}//end conceptLabel()
 
 	/**
 	 * A date value as `Y-m-d`, or null.

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2-1
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
  * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-non-iso-8601-retention-default-is-rejected
  */
 

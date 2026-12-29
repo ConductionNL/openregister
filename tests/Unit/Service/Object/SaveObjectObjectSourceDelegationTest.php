@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
@@ -155,10 +156,10 @@ final class SaveObjectObjectSourceDelegationTest extends TestCase {
 			 *
 			 * @return ObjectEntity The updated row.
 			 */
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
-				$this->test->calls[] = ['update', $id, $source->config];
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
+				$this->test->calls[] = ['update', $update->id, $source->config];
 				$entity = new ObjectEntity();
-				$entity->setUuid($id);
+				$entity->setUuid($update->id);
 
 				return $entity;
 			}

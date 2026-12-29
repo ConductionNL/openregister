@@ -579,7 +579,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * @return array<int, FlowRun> The non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function findActive(FlowRunSubjectScope $scope, int $limit = 25): array {
@@ -624,7 +624,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return boolean True when a non-terminal run exists for this flow.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
 	#[\Override]
@@ -700,7 +700,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * @return integer The number of non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function countActive(?string $organisation = null, ?string $subject = null): int {
@@ -735,7 +735,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return array<int, FlowRun> The terminal runs, newest first.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function findCompletedForSubject(FlowRunSubjectScope $scope, int $limit = 25): array {
@@ -765,7 +765,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return integer The number of terminal runs on the subject.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function countCompletedForSubject(string $organisation, string $subject): int {

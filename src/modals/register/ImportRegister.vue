@@ -841,7 +841,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+		 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
 		 */
 		isWholeBase() {
 			return this.importMode === 'base'

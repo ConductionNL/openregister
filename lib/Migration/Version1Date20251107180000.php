@@ -43,6 +43,25 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251107180000 extends SimpleMigrationStep {
 	/**
+	 * The column options of agents.tools.
+	 */
+	private const TOOLS_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'JSON array of enabled tool names for agent function calling',
+	];
+
+	/**
+	 * The column options of agents.user.
+	 */
+	private const USER_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'default' => null,
+		'comment' => 'User ID for running agent in cron/background scenarios',
+	];
+
+	/**
 	 * Modify the database schema
 	 *
 	 * @param IOutput $output Output handler
@@ -85,15 +104,7 @@ class Version1Date20251107180000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table->addColumn(
-			'tools',
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'default' => null,
-				'comment' => 'JSON array of enabled tool names for agent function calling',
-			]
-		);
+		$table->addColumn('tools', Types::TEXT, self::TOOLS_OPTIONS);
 		$output->info(message: '✅ Added tools column to agents table');
 	}//end addToolsColumn()
 
@@ -109,16 +120,7 @@ class Version1Date20251107180000 extends SimpleMigrationStep {
 	 */
 	private function addUserColumn($table, IOutput $output): void {
 		if ($table->hasColumn('user') === false) {
-			$table->addColumn(
-				'user',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-					'default' => null,
-					'comment' => 'User ID for running agent in cron/background scenarios',
-				]
-			);
+			$table->addColumn('user', Types::STRING, self::USER_OPTIONS);
 			$output->info(message: '✅ Added user column to agents table');
 		}
 

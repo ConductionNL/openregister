@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the transfer API.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferControllerServices {
 
@@ -84,7 +84,7 @@ final class TransferControllerServices {
 	 * @param TransferExecution $execution The records, the scheduler and the logger.
 	 * @param TransferLists     $lists     The transfer list services.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(TransferExecution $execution, TransferLists $lists) {
 		$this->transferRecords     = $execution->dispatch->transferRecords;

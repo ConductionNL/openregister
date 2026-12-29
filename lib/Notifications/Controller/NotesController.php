@@ -94,7 +94,7 @@ class NotesController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 *
 	 * @no-admin-idor-exempt Guarded downstream: onObject() resolves the object through ObjectService (read RBAC + multitenancy), 404 otherwise;
 	 *   notes are filtered by the visibility the caller may see (visibility->effectiveFilter).
@@ -125,7 +125,7 @@ class NotesController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 *
 	 * @no-admin-idor-exempt Guarded downstream, as index(): validateObject() resolves the object through ObjectService (read RBAC +
 	 *   multitenancy), 404 otherwise; the sheet holds only the notes the caller may see (everyVisibleNote).
@@ -151,7 +151,7 @@ class NotesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function create(
 		string $register,
@@ -283,7 +283,7 @@ class NotesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lock(
 		string $register,

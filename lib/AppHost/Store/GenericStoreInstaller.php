@@ -90,7 +90,7 @@ class GenericStoreInstaller {
 	 * @return array{success: bool, components: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-must-refuse-every-schema-the-manifest-does-not-allow
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function install(StoreManifest $store, array $item, string $target=''): array {
 		$stamp  = $store->installTarget->stampFor(target: $target);
