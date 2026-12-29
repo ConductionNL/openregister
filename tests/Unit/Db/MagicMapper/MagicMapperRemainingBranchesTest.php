@@ -332,13 +332,13 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 		$mapper = $this->mapper($sqlite, ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
-		$this->assertSame([], (new ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper));
+		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
 
 		$mapper = $this->mapper($this->failingDb(new MariaDBPlatform()), ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
 		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[0][1]);
-		$this->assertSame([], (new ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper));
+		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
 	}//end testPrimingTableExistenceSkipsSqliteAndSurvivesFailure()
 
 	/**
@@ -523,27 +523,6 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 			$mapper->invalidateTableCache($cacheKey);
 		}
 	}//end testCreateTableForRegisterSchemaRunsTheDdlAndFillsTheCaches()
-
-	/**
-	 * findAcrossAllSources hands its arguments to findAcross as one identifier find.
-	 *
-	 * @return void
-	 */
-	public function testFindAcrossAllSourcesBuildsTheIdentifierFind(): void {
-		$mapper = $this->mapper($this->db(new MariaDBPlatform()), ['findAcross']);
-		$answer = ['object' => new ObjectEntity(), 'register' => null, 'schema' => null];
-		$mapper->expects($this->once())->method('findAcross')->with(
-			$this->callback(
-				static fn (MagicIdentifierFind $find): bool => $find->identifier === 'abc'
-					&& $find->includeDeleted === true
-					&& $find->registerIdScope === 4
-			),
-			false,
-			true
-		)->willReturn($answer);
-
-		$this->assertSame($answer, $mapper->findAcrossAllSources('abc', true, false, true, 4));
-	}//end testFindAcrossAllSourcesBuildsTheIdentifierFind()
 
 	/**
 	 * An unreadable index catalogue drops nothing and warns.

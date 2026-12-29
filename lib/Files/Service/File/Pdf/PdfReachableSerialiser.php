@@ -179,6 +179,8 @@ class PdfReachableSerialiser {
 	/**
 	 * The object ids reachable from the start ids, ascending.
 	 *
+	 * An id the document does not hold is looked up once, marked false and left out.
+	 *
 	 * @param PDFDoc    $doc   The document.
 	 * @param list<int> $start The ids to start from.
 	 *
@@ -189,25 +191,52 @@ class PdfReachableSerialiser {
 		$queue = $start;
 		while ($queue !== []) {
 			$oid = array_shift($queue);
-			if (isset($seen[$oid]) === true) {
-				continue;
+			if (isset($seen[$oid]) === false) {
+				$next       = self::referencesOf(doc: $doc, oid: $oid);
+				$seen[$oid] = ($next !== null);
+				$queue      = array_merge($queue, ($next ?? []));
 			}
-
-			$object = $doc->get_object($oid);
-			if ($object === false) {
-				continue;
-			}
-
-			$seen[$oid] = true;
-			$queue       = array_merge($queue, self::referencedIds(object: $object));
 		}
 
-		$ids = array_keys($seen);
+		$ids = array_keys(array_filter($seen));
 		sort($ids);
 
 		return $ids;
-
 	}//end reachable()
+
+	/**
+	 * The ids an object refers to, or null when the document does not hold it.
+	 *
+	 * @param PDFDoc $doc The document.
+	 * @param int    $oid The object id.
+	 *
+	 * @return list<int>|null The referenced ids, or null for a missing object.
+	 */
+	private static function referencesOf(PDFDoc $doc, int $oid): ?array {
+		$object = self::objectOf(doc: $doc, oid: $oid);
+		if ($object === null) {
+			return null;
+		}
+
+		return self::referencedIds(object: $object);
+	}//end referencesOf()
+
+	/**
+	 * The object with this id when the document holds it, else null.
+	 *
+	 * @param PDFDoc $doc The document.
+	 * @param int    $oid The object id.
+	 *
+	 * @return object|null The object.
+	 */
+	private static function objectOf(PDFDoc $doc, int $oid): ?object {
+		$object = $doc->get_object($oid);
+		if ($object === false) {
+			return null;
+		}
+
+		return $object;
+	}//end objectOf()
 
 	/**
 	 * The ids of the objects an object refers to, in the order it names them.

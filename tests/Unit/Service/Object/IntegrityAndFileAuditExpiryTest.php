@@ -85,6 +85,8 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Files\Service\File\BulkDownloadArchive
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
  * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
  * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
@@ -208,7 +210,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 	 * @return void
 	 */
 	private function objectIsFound(ObjectEntity $object): void {
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $object, 'register' => null, 'schema' => null]
 		);
 
@@ -285,7 +287,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 	 */
 	public function testARowWhoseObjectCannotBeFoundIsKept(): void {
 		$service = $this->integrityService();
-		$this->objectMapper->method('findAcrossAllSources')->willThrowException(new \RuntimeException('gone'));
+		$this->objectMapper->method('findAcross')->willThrowException(new \RuntimeException('gone'));
 
 		$service->logRestrictBlock(
 			refused: new RefusedDeletion(objectUuid: '11111111-1111-4111-8111-111111111111', schemaId: '2', userId: 'alice'),

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;

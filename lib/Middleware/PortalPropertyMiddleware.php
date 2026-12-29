@@ -157,7 +157,7 @@ class PortalPropertyMiddleware extends Middleware {
 		}
 
 		// A schema that cannot be resolved shows nothing but the envelope.
-		$response->setData($this->filtered(methodName: $methodName, data: $data, properties: $this->route->properties()));
+		$response->setData($this->filtered(methodName: $methodName, data: $data));
 
 		return $response;
 	}//end afterController()
@@ -231,15 +231,15 @@ class PortalPropertyMiddleware extends Middleware {
 	}//end applies()
 
 	/**
-	 * A read's answer without the properties the portal may not see.
+	 * A read's answer without the properties the portal may not see, by the route schema's property definitions.
 	 *
 	 * @param string               $methodName `index`, or a call that answers with one object.
 	 * @param array<string, mixed> $data       The answer.
-	 * @param array<string, mixed> $properties The route schema's property definitions.
 	 *
 	 * @return array<string, mixed> The filtered answer.
 	 */
-	private function filtered(string $methodName, array $data, array $properties): array {
+	private function filtered(string $methodName, array $data): array {
+		$properties = $this->route->properties();
 		if ($methodName !== 'index') {
 			return $this->policy->readable(properties: $properties, object: $data);
 		}

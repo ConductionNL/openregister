@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMoment;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowCalendarEnabling;
 use OCA\OpenRegister\Service\Flow\FlowCalendarIndex;
 use OCA\OpenRegister\Service\Flow\FlowCalendarRecords;
 use OCA\OpenRegister\Service\Flow\FlowCalendarService;
@@ -119,14 +120,10 @@ class FlowCalendarServiceTest extends TestCase {
 			}
 		);
 
-		return new FlowCalendarService(
-			index: $this->index,
-			records: $this->records,
-			moments: $this->moments,
-			runs: $this->runs,
-			appConfig: $appConfig,
-			logger: ($logger ?? new NullLogger())
-		);
+		$logger ??= new NullLogger();
+		$enabling = new FlowCalendarEnabling(index: $this->index, records: $this->records, appConfig: $appConfig, logger: $logger);
+
+		return new FlowCalendarService(enabling: $enabling, moments: $this->moments, runs: $this->runs, logger: $logger);
 	}//end service()
 
 	/**

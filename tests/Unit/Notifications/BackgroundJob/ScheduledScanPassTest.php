@@ -14,7 +14,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledDedupedDispatch;
-use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledDedupeRetention;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireFingerprint;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources;
@@ -135,7 +134,6 @@ class ScheduledScanPassTest extends TestCase {
 				fingerprints: new ScheduledFireFingerprint(),
 				dispatch: new ScheduledDedupedDispatch(delivery: $delivery)
 			),
-			retention: new ScheduledDedupeRetention(delivery: $delivery),
 			stateCache: ($cache === true ? $this->cache : null)
 		);
 	}//end pass()

@@ -55,7 +55,6 @@ use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use Psr\Container\ContainerInterface;
-use Opis\JsonSchema\ValidationResult;
 use Throwable;
 
 /**
@@ -108,6 +107,13 @@ class MoveObject implements MoveObjectInterface {
 	private readonly MagicMapperInterface $objects;
 
 	/**
+	 * Turns a validation outcome into the verdict of a move.
+	 *
+	 * @var MoveFitVerdicts
+	 */
+	private readonly MoveFitVerdicts $verdicts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectChangeRecording    $recording The object store, the audit trail and the log a move
@@ -128,7 +134,8 @@ class MoveObject implements MoveObjectInterface {
 		private readonly RelationAddressRewriteInterface $relations,
 		private readonly ?ContainerInterface $container=null,
 	) {
-		$this->objects = $recording->objects;
+		$this->objects  = $recording->objects;
+		$this->verdicts = new MoveFitVerdicts();
 	}//end __construct()
 
 	/**
@@ -160,76 +167,11 @@ class MoveObject implements MoveObjectInterface {
 			// An unrunnable validation is NOT a pass. A move that skipped
 			// validation because the validator threw would put a row in a table
 			// whose schema it may not satisfy, and nothing downstream re-checks.
-			return $this->uncheckable(error: $e);
+			return $this->verdicts->uncheckable(error: $e);
 		}
 
-		return $this->verdictOf(result: $result);
+		return $this->verdicts->verdictOf(result: $result);
 	}//end fits()
-
-	/**
-	 * The verdict when the target schema could not be checked at all: it does not fit.
-	 *
-	 * @param Throwable $error Why the validation could not run.
-	 *
-	 * @return array{fits: bool, errors: array<int, string>} The verdict.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
-	 */
-	private function uncheckable(Throwable $error): array {
-		return [
-			'fits' => false,
-			'errors' => ['The target schema could not be checked, so nothing was moved: ' . $error->getMessage()],
-		];
-	}//end uncheckable()
-
-	/**
-	 * The verdict of a validation that ran: fits, or the sentences of what does not.
-	 *
-	 * @param ValidationResult $result The validation.
-	 *
-	 * @return array{fits: bool, errors: array<int, string>} The verdict.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
-	 */
-	private function verdictOf(ValidationResult $result): array {
-		if ($result->isValid() === true) {
-			return ['fits' => true, 'errors' => []];
-		}
-
-		return ['fits' => false, 'errors' => $this->errorsOf(result: $result)];
-	}//end verdictOf()
-
-	/**
-	 * The sentences of a failed validation: one per sub-error, else the summary, else a fallback.
-	 *
-	 * `subErrors()`, not `errors()`: opis names it that, and the top-level
-	 * error is a summary of them. A caller told only the summary gets "the
-	 * data must match schema" and cannot see WHICH property is missing,
-	 * which is the whole content of the refusal.
-	 *
-	 * @param ValidationResult $result The failed validation.
-	 *
-	 * @return list<string> The sentences
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 */
-	private function errorsOf(ValidationResult $result): array {
-		$top = $result->error();
-		$errors = [];
-		foreach (($top?->subErrors() ?? []) as $error) {
-			$errors[] = $this->sentenceFor(error: $error);
-		}
-
-		if ($errors === [] && $top !== null) {
-			$errors[] = $this->sentenceFor(error: $top);
-		}
-
-		if ($errors === []) {
-			$errors[] = 'The object does not fit the target schema.';
-		}
-
-		return $errors;
-	}//end errorsOf()
 
 	/**
 	 * Perform a move, keeping the object's uuid and everything keyed on it.
@@ -624,67 +566,6 @@ class MoveObject implements MoveObjectInterface {
 		$move->object->setSchema((string)$move->source->schema->getId());
 		$move->object->setSlug($slug);
 	}//end putBack()
-
-	/**
-	 * One validation error, as a sentence naming the property where it can.
-	 *
-	 * @param object $error The opis error.
-	 *
-	 * @return string The sentence.
-	 */
-	private function sentenceFor(object $error): string {
-		$message = self::messageOf(error: $error);
-		$path = self::pathOf(error: $error);
-
-		if ($path !== '' && $message !== '') {
-			return $path . ': ' . $message;
-		}
-
-		if ($message !== '') {
-			return $message;
-		}
-
-		return 'invalid';
-	}//end sentenceFor()
-
-	/**
-	 * The message of a validation error, or '' when it has none.
-	 *
-	 * @param object $error The error.
-	 *
-	 * @return string The message
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 */
-	private static function messageOf(object $error): string {
-		if (method_exists($error, 'message') === true) {
-			return (string)$error->message();
-		}
-
-		return '';
-	}//end messageOf()
-
-	/**
-	 * The data path of a validation error joined by '/', or '' when it has none.
-	 *
-	 * @param object $error The error.
-	 *
-	 * @return string The path
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 */
-	private static function pathOf(object $error): string {
-		if (method_exists($error, 'data') === false) {
-			return '';
-		}
-
-		$info = $error->data();
-		if (is_object($info) === true && method_exists($info, 'path') === true) {
-			return implode('/', (array)$info->path());
-		}
-
-		return '';
-	}//end pathOf()
 
 	/**
 	 * The properties the target declares as platform-minted.

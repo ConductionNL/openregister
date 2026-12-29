@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\Service\ProcessingRead
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
  * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn

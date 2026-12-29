@@ -59,19 +59,15 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Deferral\DeferralOptions;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
-use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IUser;
-use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -84,13 +80,11 @@ use Throwable;
 class ContextChatSubmissionListener implements IEventListener, ContextChatSubmissionListenerInterface, ContextChatObjectListenerInterface {
 
 	/**
-	 * Request-scoped cache of "seen" (logged in at least once) user ids,
-	 * used as the broadcast audience for a publicly-readable object whose
-	 * authorization does not name specific groups. Populated lazily.
+	 * Decides whether an object is publicly readable and who its Context Chat audience is.
 	 *
-	 * @var string[]|null
+	 * @var ContextChatAudience
 	 */
-	private ?array $seenUserIdsCache = null;
+	private readonly ContextChatAudience $audience;
 
 	/**
 	 * Container, for the lazy IContentManager resolve.
@@ -105,13 +99,6 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @var SchemaMapperInterface
 	 */
 	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * User manager, for the broadcast-audience fallback.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
 
 	/**
 	 * PSR logger.
@@ -160,13 +147,13 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	public function __construct(
 		ContextChatSubmissionServices $services,
-		private readonly ObjectAccessInterface $permissionHandler,
+		ObjectAccessInterface $permissionHandler,
 	) {
-		$this->container = $services->container;
+		$this->container = $services->targets->container;
 		$this->schemaMapper = $services->schemaMapper;
-		$this->userManager = $services->userManager;
 		$this->logger = $services->logger;
 		$this->deferral = $services->deferral;
+		$this->audience = new ContextChatAudience(services: $services, permissionHandler: $permissionHandler);
 	}//end __construct()
 
 	/**
@@ -377,7 +364,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	private function submitToAudience(ObjectEntity $object, Schema $schema): bool {
-		$audience = $this->resolvePublicReadAudience(object: $object, schema: $schema);
+		$audience = $this->audience->forObject(object: $object, schema: $schema);
 		if ($audience === null) {
 			// Not publicly readable: remove any previously-submitted content
 			// rather than resubmitting a now-depublished object.
@@ -476,120 +463,6 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	}//end logSchemaMiss()
 
 	/**
-	 * Determine whether the `public` group would be granted `read` on this
-	 * object under the schema's currently-resolved authorization — the
-	 * living equivalent of the removed `@self.published` predicate — and,
-	 * when so, resolve the audience of user ids Context Chat should grant
-	 * access to for this content item.
-	 *
-	 * @param ObjectEntity $object The object being evaluated.
-	 * @param Schema $schema The object's schema.
-	 *
-	 * @return string[]|null The audience (non-empty list of user ids), or null when not publicly readable.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
-	 */
-	private function resolvePublicReadAudience(ObjectEntity $object, Schema $schema): ?array {
-		if ($this->isPubliclyReadable(object: $object, schema: $schema) === false) {
-			return null;
-		}
-
-		// Prefer a concrete, group-scoped reader list when the schema names
-		// specific groups; fall back to every seen user for a genuinely
-		// open/broadcast schema (Context Chat's ContentItem::$users contract
-		// requires a non-empty audience — an empty list is interpreted as
-		// "remove from the knowledge base").
-		$readers = $this->permissionHandler->getReadableByUsers(object: $object);
-		if ($readers !== []) {
-			return $readers;
-		}
-
-		return $this->allSeenUserIds();
-	}//end resolvePublicReadAudience()
-
-	/**
-	 * Whether the `public` group is granted `read` on this object under the schema's
-	 * currently-resolved authorization. An unresolvable authorization counts as not
-	 * readable (fail-closed).
-	 *
-	 * @param ObjectEntity $object The object being evaluated.
-	 * @param Schema       $schema The object's schema.
-	 *
-	 * @return bool True when the public group may read the object.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
-	 */
-	private function isPubliclyReadable(ObjectEntity $object, Schema $schema): bool {
-		try {
-			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema, object: $object);
-		} catch (AuthorizationUnresolvableException $e) {
-			// Fail-closed: an unresolvable authorization must never submit.
-			return false;
-		}
-
-		return $this->permissionHandler->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $authorization, action: 'read'))
-				->forGroup(groupId: 'public', userGroup: null)
-				->onObject(data: $object->getMatchEnvelope(), organisation: $object->getOrganisation())
-		);
-	}//end isPubliclyReadable()
-
-	/**
-	 * Lazily resolve and cache every "seen" (previously logged in) user id
-	 * on this instance, for the broadcast-audience fallback.
-	 *
-	 * @return string[] User ids.
-	 */
-	private function allSeenUserIds(): array {
-		if ($this->seenUserIdsCache === null) {
-			$this->seenUserIdsCache = $this->enumerateSeenUserIds();
-		}
-
-		return $this->seenUserIdsCache;
-	}//end allSeenUserIds()
-
-	/**
-	 * Every "seen" (previously logged in) user id on this instance; an empty list
-	 * when the enumeration fails, which is logged.
-	 *
-	 * @return string[] User ids.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
-	 */
-	private function enumerateSeenUserIds(): array {
-		$userIds = [];
-		try {
-			$this->userManager->callForSeenUsers(
-				function (IUser $user) use (&$userIds): bool {
-					$userIds[] = $user->getUID();
-					// True keeps callForSeenUsers going; false would stop it.
-					return true;
-				}
-			);
-		} catch (Throwable $e) {
-			$this->logSeenUsersFailure(error: $e);
-		}
-
-		return $userIds;
-	}//end enumerateSeenUserIds()
-
-	/**
-	 * Log a failed enumeration of the seen users.
-	 *
-	 * @param Throwable $error Why the enumeration failed.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md
-	 */
-	private function logSeenUsersFailure(Throwable $error): void {
-		$this->logger->warning(
-			message: '[ContextChatSubmissionListener] Failed to enumerate seen users for broadcast audience',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
-		);
-	}//end logSeenUsersFailure()
-
-	/**
 	 * Build and submit a `ContentItem` for an object.
 	 *
 	 * @param ContextChatCandidate $candidate The object to submit and its schema.
@@ -617,29 +490,30 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 
 		$contentManager->submitContent(
 			ContentProviderInterface::APP_ID,
-			[$this->buildContentItem(candidate: $candidate, uuid: $uuid, audience: $audience)]
+			[$this->buildContentItem(candidate: $candidate, audience: $audience)]
 		);
 	}//end submitContentItem()
 
 	/**
 	 * Build the `ContentItem` of an object for the given audience.
 	 *
+	 * The object's uuid is the item id; the caller has checked it is set.
+	 *
 	 * @param ContextChatCandidate $candidate The object to submit and its schema.
-	 * @param string               $uuid      The object's uuid, used as the item id.
 	 * @param string[]             $audience  Non-empty list of user ids granted access.
 	 *
 	 * @return ContentItem The item to submit.
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
-	private function buildContentItem(ContextChatCandidate $candidate, string $uuid, array $audience): ContentItem {
+	private function buildContentItem(ContextChatCandidate $candidate, array $audience): ContentItem {
 		$object = $candidate->object;
 
 		return new ContentItem(
-			itemId: $uuid,
+			itemId: (string)$object->getUuid(),
 			providerId: ContentProviderInterface::PROVIDER_ID,
-			title: $this->resolveTitle(object: $object),
-			content: $this->renderContent(candidate: $candidate),
+			title: $candidate->title(),
+			content: $candidate->content(),
 			documentType: 'text/plain',
 			lastModified: ($object->getUpdated() ?? $object->getCreated() ?? new DateTime()),
 			users: $audience
@@ -674,61 +548,4 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			[$uuid]
 		);
 	}//end removeContentItem()
-
-	/**
-	 * Resolve a human-readable title for the content item.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return string The title.
-	 */
-	private function resolveTitle(ObjectEntity $object): string {
-		$data = $object->getObject();
-
-		$name = ($data['name'] ?? $object->getName() ?? null);
-		if (is_string($name) === true && $name !== '') {
-			return $name;
-		}
-
-		$summary = ($data['summary'] ?? $object->getSummary() ?? null);
-		if (is_string($summary) === true && $summary !== '') {
-			return $summary;
-		}
-
-		return (string)($object->getUuid() ?? 'Untitled object');
-	}//end resolveTitle()
-
-	/**
-	 * Render a flat text representation of an object's non-writeOnly,
-	 * non-relation scalar properties, for the content item's plain-text
-	 * `content`. Richer per-field control is deferred (see design.md Open
-	 * Questions).
-	 *
-	 * @param ContextChatCandidate $candidate The object and its schema (for the writeOnly property allow-list).
-	 *
-	 * @return string The rendered content.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md
-	 */
-	private function renderContent(ContextChatCandidate $candidate): string {
-		$data = $candidate->object->getObject();
-		$writeOnly = $candidate->schema->getWriteOnlyProperties();
-		$lines = [];
-
-		foreach ($data as $key => $value) {
-			if ($key === '@self' || in_array($key, $writeOnly, true) === true) {
-				continue;
-			}
-
-			if (is_scalar($value) === false) {
-				// Skip relations/nested objects/arrays — text rendering
-				// covers scalar properties only.
-				continue;
-			}
-
-			$lines[] = $key . ': ' . (string) $value;
-		}
-
-		return implode(PHP_EOL, $lines);
-	}//end renderContent()
 }//end class

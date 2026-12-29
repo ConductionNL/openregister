@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Service\Export\Odt;
 
 use DOMDocument;
 use RuntimeException;
-use ZipArchive;
 
 /**
  * Writes an A4 ODT, landscape or portrait, with 1.2 cm margins, a "Page n / N"
@@ -39,83 +38,11 @@ use ZipArchive;
 class OdtWriter implements OdtWriterInterface {
 
 	/**
-	 * Namespace declarations shared by every part.
+	 * The decoded odt-styles.json beside this class: namespaces, font faces and styles.
+	 *
+	 * @var array<string, mixed>|null
 	 */
-	private const NAMESPACES = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
-		. 'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" '
-		. 'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" '
-		. 'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
-		. 'xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" '
-		. 'xmlns:dc="http://purl.org/dc/elements/1.1/" '
-		. 'xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" '
-		. 'xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" '
-		. 'office:version="1.3"';
-
-	/**
-	 * The namespaces the header logo adds to the styles part, only when there is one.
-	 */
-	private const LOGO_NAMESPACES = ' xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"'
-		. ' xmlns:xlink="http://www.w3.org/1999/xlink"';
-
-	/**
-	 * The namespace an embedded font's file reference adds to a part, only when there is one.
-	 */
-	private const FONT_NAMESPACES = ' xmlns:xlink="http://www.w3.org/1999/xlink"';
-
-	/**
-	 * The font every style uses when the house style embeds none for its role.
-	 */
-	private const DEFAULT_FONT = 'Liberation Sans';
-
-	/**
-	 * The font-face names of the embedded fonts, per role.
-	 */
-	private const FONT_FACE_NAMES = [OdtFont::ROLE_HEADING => 'OR_HeadingFont', OdtFont::ROLE_BODY => 'OR_BodyFont'];
-
-	/**
-	 * The paragraph styles set in the heading font; every other style uses the body font.
-	 */
-	private const HEADING_STYLES = ['OR_H1', 'OR_H1_Break', 'OR_H2', 'OR_Headline'];
-
-	/**
-	 * Paragraph styles: name => [paragraph properties, text properties].
-	 */
-	private const PARAGRAPH_STYLES = [
-		'OR_H1'       => ['fo:margin-bottom="0.15cm"', 'fo:font-size="14pt" fo:font-weight="bold"'],
-		'OR_H1_Break' => ['fo:margin-bottom="0.15cm" fo:break-before="page"', 'fo:font-size="14pt" fo:font-weight="bold"'],
-		'OR_H2'       => [
-			'fo:margin-top="0.4cm" fo:margin-bottom="0.1cm" fo:keep-with-next="always"',
-			'fo:font-size="10pt" fo:font-weight="bold" fo:color="#555555"',
-		],
-		'OR_Body'     => ['', 'fo:font-size="9pt"'],
-		'OR_Meta'     => ['fo:margin-bottom="0.3cm"', 'fo:font-size="8pt" fo:color="#555555"'],
-		'OR_Subtle'   => ['', 'fo:font-size="9pt" fo:color="#666666"'],
-		'OR_Error'    => ['', 'fo:font-size="9pt" fo:color="#b30000"'],
-		'OR_Headline' => ['', 'fo:font-size="24pt" fo:font-weight="bold"'],
-		'OR_Cell'     => ['', 'fo:font-size="8pt"'],
-		'OR_HeadCell' => ['', 'fo:font-size="8pt" fo:font-weight="bold" fo:color="#ffffff"'],
-	];
-
-	/**
-	 * Table cell styles: name => background colour, or empty for none.
-	 */
-	private const CELL_STYLES = [
-		'OR_TH'     => '#2c3e50',
-		'OR_TD'     => '',
-		'OR_TD_Alt' => '#f2f2f2',
-	];
-
-	/**
-	 * The font every style uses; the office server falls back per script where it lacks glyphs.
-	 */
-	private const FONT_FACES = '<office:font-face-decls><style:font-face style:name="Liberation Sans"'
-		. ' svg:font-family="&apos;Liberation Sans&apos;" style:font-family-generic="swiss"/></office:font-face-decls>';
-
-	/**
-	 * The table style.
-	 */
-	private const TABLE_STYLE = '<style:style style:name="OR_Table" style:family="table">'
-		. '<style:table-properties style:rel-width="100%" table:align="margins" fo:margin-bottom="0.3cm"/></style:style>';
+	private static ?array $styleSheet = null;
 
 	/**
 	 * Write the ODT for an HTML document.
@@ -147,7 +74,7 @@ class OdtWriter implements OdtWriterInterface {
 			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];
 
-		return $this->package(parts: $parts + ($houseStyle?->packageParts() ?? []));
+		return (new OdtPackage())->bytes(parts: $parts + ($houseStyle?->packageParts() ?? []));
 	}//end fromHtml()
 
 	/**
@@ -180,7 +107,7 @@ class OdtWriter implements OdtWriterInterface {
 	 * @return string
 	 */
 	private function metaPart(string $title): string {
-		return '<?xml version="1.0" encoding="UTF-8"?><office:document-meta ' . self::NAMESPACES . '><office:meta>'
+		return '<?xml version="1.0" encoding="UTF-8"?><office:document-meta ' . $this->namespaces(houseStyle: null, logo: false) . '><office:meta>'
 			. '<dc:title>' . htmlspecialchars($title, (ENT_XML1 | ENT_QUOTES), 'UTF-8') . '</dc:title>'
 			. '<meta:generator>OpenRegister</meta:generator></office:meta></office:document-meta>';
 	}//end metaPart()
@@ -216,8 +143,8 @@ class OdtWriter implements OdtWriterInterface {
 	 * @return string
 	 */
 	private function contentStyles(?OdtHouseStyle $houseStyle): string {
-		$paragraphStyles = self::PARAGRAPH_STYLES;
-		$cellStyles = self::CELL_STYLES;
+		$paragraphStyles = self::style(key: 'paragraphStyles');
+		$cellStyles = self::style(key: 'cellStyles');
 		if ($houseStyle?->headText !== null) {
 			$paragraphStyles['OR_HeadCell'][1] = 'fo:font-size="8pt" fo:font-weight="bold" fo:color="' . $houseStyle->headText . '"';
 		}
@@ -226,7 +153,7 @@ class OdtWriter implements OdtWriterInterface {
 			$cellStyles['OR_TH'] = $houseStyle->headBackground;
 		}
 
-		return '<office:automatic-styles>' . self::TABLE_STYLE
+		return '<office:automatic-styles>' . self::style(key: 'tableStyle')
 			. $this->paragraphStylesXml(paragraphStyles: $paragraphStyles, houseStyle: $houseStyle)
 			. self::cellStylesXml(cellStyles: $cellStyles)
 			. '</office:automatic-styles>';
@@ -244,7 +171,7 @@ class OdtWriter implements OdtWriterInterface {
 		$xml = '';
 		foreach ($paragraphStyles as $name => [$paragraph, $text]) {
 			$role = OdtFont::ROLE_BODY;
-			if (in_array($name, self::HEADING_STYLES, true) === true) {
+			if (in_array($name, self::style(key: 'headingStyles'), true) === true) {
 				$role = OdtFont::ROLE_HEADING;
 			}
 
@@ -399,11 +326,11 @@ class OdtWriter implements OdtWriterInterface {
 	 * @return string
 	 */
 	private function namespaces(?OdtHouseStyle $houseStyle, bool $logo): string {
-		$namespaces = self::NAMESPACES;
+		$namespaces = self::xmlns(key: 'namespaces') . ' office:version="' . self::style(key: 'officeVersion') . '"';
 		if ($logo === true) {
-			$namespaces .= self::LOGO_NAMESPACES;
+			$namespaces .= ' ' . self::xmlns(key: 'logoNamespaces');
 		} else if (($houseStyle?->fonts() ?? []) !== []) {
-			$namespaces .= self::FONT_NAMESPACES;
+			$namespaces .= ' ' . self::xmlns(key: 'fontNamespaces');
 		}
 
 		return $namespaces;
@@ -421,18 +348,18 @@ class OdtWriter implements OdtWriterInterface {
 	private function fontFaces(?OdtHouseStyle $houseStyle): string {
 		$fonts = ($houseStyle?->fonts() ?? []);
 		if ($fonts === []) {
-			return self::FONT_FACES;
+			return self::style(key: 'fontFaces');
 		}
 
 		$faces = '';
 		foreach ($fonts as $font) {
 			$family = htmlspecialchars($font->family, (ENT_XML1 | ENT_QUOTES), 'UTF-8');
-			$faces .= '<style:font-face style:name="' . self::FONT_FACE_NAMES[$font->role] . '" svg:font-family="&apos;' . $family . '&apos;">'
+			$faces .= '<style:font-face style:name="' . self::style(key: 'fontFaceNames')[$font->role] . '" svg:font-family="&apos;' . $family . '&apos;">'
 				. '<svg:font-face-src><svg:font-face-uri xlink:href="' . $font->packagePath() . '" xlink:type="simple">'
 				. '<svg:font-face-format svg:string="' . $font->format . '"/></svg:font-face-uri></svg:font-face-src></style:font-face>';
 		}
 
-		return str_replace('</office:font-face-decls>', $faces . '</office:font-face-decls>', self::FONT_FACES);
+		return str_replace('</office:font-face-decls>', $faces . '</office:font-face-decls>', self::style(key: 'fontFaces'));
 	}//end fontFaces()
 
 	/**
@@ -452,10 +379,10 @@ class OdtWriter implements OdtWriterInterface {
 		}
 
 		if ($font === null) {
-			return self::DEFAULT_FONT;
+			return self::style(key: 'defaultFont');
 		}
 
-		return self::FONT_FACE_NAMES[$role];
+		return self::style(key: 'fontFaceNames')[$role];
 	}//end fontName()
 
 	/**
@@ -540,44 +467,28 @@ class OdtWriter implements OdtWriterInterface {
 	}//end footerLineStyle()
 
 	/**
-	 * Zip the parts, with the uncompressed `mimetype` entry first.
+	 * One entry of odt-styles.json, read once per process.
 	 *
-	 * @param array<string, string> $parts Part name => XML.
+	 * @param string $key The entry's name.
 	 *
-	 * @return string The package bytes.
-	 *
-	 * @throws RuntimeException When the package cannot be written.
+	 * @return mixed
 	 */
-	private function package(array $parts): string {
-		$path = tempnam(sys_get_temp_dir(), 'openregister_odt_');
-		$zip = new ZipArchive();
-		if ($path === false || $zip->open($path, ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException('Could not create the ODT package');
+	private static function style(string $key): mixed {
+		if (self::$styleSheet === null) {
+			self::$styleSheet = json_decode((string) file_get_contents(__DIR__.'/odt-styles.json'), true, 8, JSON_THROW_ON_ERROR);
 		}
 
-		$this->writeParts(zip: $zip, parts: $parts);
-		$bytes = (string) file_get_contents($path);
-		// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
-		unlink($path);
-
-		return $bytes;
-	}//end package()
+		return self::$styleSheet[$key];
+	}//end style()
 
 	/**
-	 * Write the uncompressed `mimetype` entry first, then every part, and close the archive.
+	 * A list of namespace declarations from odt-styles.json, as one attribute string.
 	 *
-	 * @param ZipArchive            $zip   The open archive.
-	 * @param array<string, string> $parts Part name => XML.
+	 * @param string $key The list's name.
 	 *
-	 * @return void
+	 * @return string
 	 */
-	private function writeParts(ZipArchive $zip, array $parts): void {
-		$zip->addFromString('mimetype', 'application/vnd.oasis.opendocument.text');
-		$zip->setCompressionName('mimetype', ZipArchive::CM_STORE);
-		foreach ($parts as $name => $xml) {
-			$zip->addFromString($name, $xml);
-		}
-
-		$zip->close();
-	}//end writeParts()
+	private static function xmlns(string $key): string {
+		return implode(' ', self::style(key: $key));
+	}//end xmlns()
 }//end class

@@ -38,6 +38,18 @@ use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 final class CascadeEvidenceReader {
+
+	/**
+	 * The actions a cascading delete writes, whose rows a restore reads back.
+	 *
+	 * @var list<string>
+	 */
+	private const CASCADE_ACTIONS = [
+		CascadeRestoreService::ACTION_CASCADE_DELETE,
+		CascadeRestoreService::ACTION_SET_NULL,
+		CascadeRestoreService::ACTION_SET_DEFAULT,
+	];
+
 	/**
 	 * Constructor.
 	 *
@@ -63,11 +75,7 @@ final class CascadeEvidenceReader {
 		$rows = $this->store->auditTrails->findTriggeredActions(
 			triggerObject: $rootUuid,
 			options: new ActionLookupOptions(
-				actions: [
-					CascadeRestoreService::ACTION_CASCADE_DELETE,
-					CascadeRestoreService::ACTION_SET_NULL,
-					CascadeRestoreService::ACTION_SET_DEFAULT,
-				],
+				actions: self::CASCADE_ACTIONS,
 				limit: (CascadeRestoreService::MAX_ROWS + 1)
 			)
 		);
@@ -116,6 +124,30 @@ final class CascadeEvidenceReader {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function found(array $rows, string $rootUuid): array {
+		$uuids = self::otherUuids(rows: $rows, rootUuid: $rootUuid);
+		if ($uuids === []) {
+			return [];
+		}
+
+		$found = [];
+		foreach ($this->store->objects->findStoredAcrossAllMagicTablesIncludingDeleted(uuids: $uuids) as $object) {
+			$found[(string)$object->getUuid()] = $object;
+		}
+
+		return $found;
+	}//end found()
+
+	/**
+	 * The distinct UUIDs the rows name, in first-seen order, without blanks and the deleted object itself.
+	 *
+	 * @param list<AuditRecordInterface> $rows     The rows the delete wrote.
+	 * @param string                     $rootUuid The deleted object.
+	 *
+	 * @return list<string> The UUIDs of the other objects.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private static function otherUuids(array $rows, string $rootUuid): array {
 		$uuids = [];
 		foreach ($rows as $row) {
 			$uuid = (string)$row->getObjectUuid();
@@ -124,15 +156,6 @@ final class CascadeEvidenceReader {
 			}
 		}
 
-		if ($uuids === []) {
-			return [];
-		}
-
-		$found = [];
-		foreach ($this->store->objects->findStoredAcrossAllMagicTablesIncludingDeleted(uuids: array_keys($uuids)) as $object) {
-			$found[(string)$object->getUuid()] = $object;
-		}
-
-		return $found;
-	}//end found()
+		return array_keys($uuids);
+	}//end otherUuids()
 }//end class

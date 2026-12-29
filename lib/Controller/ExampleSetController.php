@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IRequest;
 /**
  * Admin-only example-set endpoints.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 class ExampleSetController extends Controller {
 	/**
@@ -76,7 +76,7 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return JSONResponse `{ sets }`.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
@@ -90,7 +90,7 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return JSONResponse `{ run }`, or 404 when the set never ran over this path.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
+	 * @spec openspec/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function run(string $set): JSONResponse {
@@ -109,7 +109,7 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return JSONResponse The start outcome.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function check(string $set): JSONResponse {
@@ -123,8 +123,8 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return JSONResponse The start outcome.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function install(string $set): JSONResponse {
@@ -140,7 +140,7 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return ExampleSetRunOptions
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
 	 */
@@ -161,7 +161,7 @@ class ExampleSetController extends Controller {
 	 *
 	 * @return JSONResponse The start outcome.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function remove(string $set): JSONResponse {

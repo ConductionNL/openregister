@@ -49,50 +49,85 @@ class OcrWordLocator {
 			return [];
 		}
 
-		$normalised = [];
-		foreach ($words as $word) {
-			$normalised[] = implode(' ', $this->tokens(text: $word['text']));
-		}
+		return $this->occurrences(tokens: $tokens, words: $words);
+	}//end locate()
 
+	/**
+	 * Every run of consecutive words that matches the tokens, scanned left to right.
+	 *
+	 * @param list<string>                                                                                  $tokens The value's tokens, not empty.
+	 * @param list<array{text: string, page: int|null, box: array{x: float, y: float, w: float, h: float}}> $words  The OCR words.
+	 *
+	 * @return list<array{page: int|null, box: array{x: float, y: float, w: float, h: float}}> The occurrences.
+	 */
+	private function occurrences(array $tokens, array $words): array {
+		$read  = $this->readWords(words: $words);
 		$found = [];
 		$count = count($words);
-		$index = 0;
-		while ($index < $count) {
-			$end = $this->matchAt(tokens: $tokens, normalised: $normalised, words: $words, start: $index);
-			if ($end === null) {
-				$index++;
-				continue;
+		for ($index = 0; $index < $count; $index++) {
+			$end = self::matchAt(tokens: $tokens, read: $read, start: $index);
+			if ($end !== null) {
+				$found[] = $this->occurrence(words: array_slice($words, $index, ($end - $index + 1)));
+				// The scan resumes after the match's last word.
+				$index = $end;
 			}
-
-			$found[] = [
-				'page' => $words[$index]['page'],
-				'box' => $this->union(words: array_slice($words, $index, ($end - $index + 1))),
-			];
-			$index = ($end + 1);
 		}
 
 		return $found;
-	}//end locate()
+	}//end occurrences()
+
+	/**
+	 * Each word as the match reads it: its text normalised to its tokens joined by single spaces,
+	 * and its page.
+	 *
+	 * @param list<array{text: string, page: int|null}> $words The OCR words.
+	 *
+	 * @return list<array{text: string, page: int|null}> The read words, in the same order.
+	 */
+	private function readWords(array $words): array {
+		$read = [];
+		foreach ($words as $word) {
+			$read[] = [
+				'text' => implode(' ', $this->tokens(text: $word['text'])),
+				'page' => $word['page'],
+			];
+		}
+
+		return $read;
+	}//end readWords()
+
+	/**
+	 * One occurrence: the first matched word's page and the box covering all of them.
+	 *
+	 * @param non-empty-list<array{page: int|null, box: array{x: float, y: float, w: float, h: float}}> $words The matched words.
+	 *
+	 * @return array{page: int|null, box: array{x: float, y: float, w: float, h: float}} The occurrence.
+	 */
+	private function occurrence(array $words): array {
+		return [
+			'page' => $words[0]['page'],
+			'box'  => $this->union(words: $words),
+		];
+	}//end occurrence()
 
 	/**
 	 * The index of the last word of a match starting at $start, or null.
 	 *
-	 * @param list<string>                     $tokens     The value's tokens.
-	 * @param list<string>                     $normalised The words, normalised.
-	 * @param list<array{page: int|null}>      $words      The words, for their page.
-	 * @param int                              $start      Where to start.
+	 * @param list<string>                              $tokens The value's tokens.
+	 * @param list<array{text: string, page: int|null}> $read   The read words.
+	 * @param int                                       $start  Where to start.
 	 *
 	 * @return int|null The last word's index.
 	 */
-	private function matchAt(array $tokens, array $normalised, array $words, int $start): ?int {
+	private static function matchAt(array $tokens, array $read, int $start): ?int {
 		$wanted = $tokens;
-		$index = $start;
+		$index  = $start;
 		while ($wanted !== []) {
-			if (self::stopsAt(index: $index, start: $start, normalised: $normalised, words: $words) === true) {
+			if (self::stopsAt(index: $index, start: $start, read: $read) === true) {
 				return null;
 			}
 
-			$wanted = self::afterWord(wanted: $wanted, word: $normalised[$index]);
+			$wanted = self::afterWord(wanted: $wanted, word: $read[$index]['text']);
 			if ($wanted === null) {
 				return null;
 			}
@@ -107,17 +142,16 @@ class OcrWordLocator {
 	 * Whether a match from $start cannot go on at $index: past the last word, on another page, or
 	 * starting on a word that is only punctuation.
 	 *
-	 * @param int                         $index      The word to read next.
-	 * @param int                         $start      Where the match started.
-	 * @param list<string>                $normalised The words, normalised.
-	 * @param list<array{page: int|null}> $words      The words, for their page.
+	 * @param int                                       $index The word to read next.
+	 * @param int                                       $start Where the match started.
+	 * @param list<array{text: string, page: int|null}> $read  The read words.
 	 *
 	 * @return bool True when the match stops.
 	 */
-	private static function stopsAt(int $index, int $start, array $normalised, array $words): bool {
-		return $index >= count($normalised)
-			|| $words[$index]['page'] !== $words[$start]['page']
-			|| ($normalised[$index] === '' && $index === $start);
+	private static function stopsAt(int $index, int $start, array $read): bool {
+		return $index >= count($read)
+			|| $read[$index]['page'] !== $read[$start]['page']
+			|| ($read[$index]['text'] === '' && $index === $start);
 	}//end stopsAt()
 
 	/**

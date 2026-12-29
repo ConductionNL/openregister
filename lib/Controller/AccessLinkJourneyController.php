@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * GET and POST /api/public/links/{anchor}/journey.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 class AccessLinkJourneyController extends Controller {
 
@@ -97,14 +97,26 @@ class AccessLinkJourneyController extends Controller {
 			return $this->refused(refused: $refused);
 		}
 
-		$this->gate->record(
-			act: $act,
-			action: AccessLinkServiceInterface::ACT_READ,
-			context: ['journey' => $run['journey'], 'ipAddress' => $this->request->getRemoteAddress()]
-		);
+		$this->recordRead(act: $act, journey: $run['journey']);
 
 		return new JSONResponse(['link' => $act->link->publicDescriptor(), 'run' => $run]);
 	}//end show()
+
+	/**
+	 * Record that a link holder opened its journey, with the journey and the caller's address.
+	 *
+	 * @param LinkAct $act     The admitted act on the link.
+	 * @param mixed   $journey The journey the run started on.
+	 *
+	 * @return void
+	 */
+	private function recordRead(LinkAct $act, mixed $journey): void {
+		$this->gate->record(
+			act: $act,
+			action: AccessLinkServiceInterface::ACT_READ,
+			context: ['journey' => $journey, 'ipAddress' => $this->request->getRemoteAddress()]
+		);
+	}//end recordRead()
 
 	/**
 	 * POST /api/public/links/{anchor}/journey

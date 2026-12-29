@@ -54,4 +54,21 @@ final class ExportRunFiltersTest extends TestCase {
 		$this->assertSame(['from'], array_keys($period));
 		$this->assertSame('2027-01-05', $period['from']->format('Y-m-d'));
 	}
+
+	public function testTheListQueryClampsThePageAndCarriesThePeriodAsDates(): void {
+		$query = $this->filters(params: ['limit' => '500', 'offset' => '-3'])->listQuery(filters: ['status' => 'done', 'from' => '2027-01-05']);
+
+		$this->assertSame(200, $query->limit);
+		$this->assertSame(0, $query->offset);
+		$this->assertSame('done', $query->filters['status']);
+		$this->assertSame('2027-01-05', $query->filters['from']->format('Y-m-d'));
+	}
+
+	public function testTheListQueryDefaultsToFiftyFromTheStart(): void {
+		$query = $this->filters(params: [])->listQuery(filters: []);
+
+		$this->assertSame(50, $query->limit);
+		$this->assertSame(0, $query->offset);
+		$this->assertSame([], $query->filters);
+	}
 }

@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
-use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Throwable;
@@ -77,23 +76,19 @@ final class FlowWebhookQueueing {
 	/**
 	 * Queue the run of an admitted call and answer the caller.
 	 *
-	 * @param array  $target  The admitted trigger and node.
-	 * @param string $token   The address token.
-	 * @param string $path    What follows the token in the address.
-	 * @param mixed  $input   The parsed body.
-	 * @param array  $headers The call's headers.
+	 * @param array           $target   The admitted trigger and node.
+	 * @param FlowWebhookCall $received The address token, the path after it, the parsed body and the headers.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
-	public function accept(array $target, string $token, string $path, mixed $input, array $headers): JSONResponse {
+	public function accept(array $target, FlowWebhookCall $received): JSONResponse {
 		$config = (array)($target['node']['config'] ?? []);
-		$call   = [
-			'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $path, body: $input),
-			'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $headers, 'body' => $input]),
-		];
-		$queued = $this->queue(trigger: $target['trigger'], token: $token, input: $input, call: $call);
+		$queued = $this->queue(
+			trigger: $target['trigger'],
+			call: ['token' => $received->token, 'payload' => $received->input] + $this->boundCall(received: $received, config: $config)
+		);
 		if (($queued instanceof FlowRun) === false) {
 			return $queued;
 		}
@@ -102,23 +97,39 @@ final class FlowWebhookQueueing {
 	}//end accept()
 
 	/**
+	 * The bound request and the delivery id of a received call.
+	 *
+	 * @param FlowWebhookCall $received The address token, the path after it, the parsed body and the headers.
+	 * @param array           $config   The webhook node's config, which names the delivery id header.
+	 *
+	 * @return array{request: array<string, mixed>, delivery: string} The bound request and the delivery id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function boundCall(FlowWebhookCall $received, array $config): array {
+		return [
+			'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $received->path, body: $received->input),
+			'delivery' => $received->deliveryId(config: $config),
+		];
+	}//end boundCall()
+
+	/**
 	 * Queue the run unless this delivery id was seen.
 	 *
-	 * @param array  $trigger The stored trigger.
-	 * @param string $token   The address token.
-	 * @param mixed  $input   The parsed body.
-	 * @param array  $call    The bound request and the delivery id.
+	 * @param array                                                                 $trigger The stored trigger.
+	 * @param array{token: string, payload: mixed, request: mixed, delivery: string} $call    The address token, the parsed body,
+	 *                                                                                        the bound request and the delivery id.
 	 *
 	 * @return JSONResponse|FlowRun The 202 of a repeat, the 404 of a refused run, or the queued run.
 	 */
-	private function queue(array $trigger, string $token, mixed $input, array $call): JSONResponse|FlowRun {
-		$delivery = $call['delivery'];
+	private function queue(array $trigger, array $call): JSONResponse|FlowRun {
+		['token' => $token, 'delivery' => $delivery] = $call;
 		$repeat   = $this->repeatOf(token: $token, delivery: $delivery);
 		if ($repeat !== null) {
 			return $repeat;
 		}
 
-		$run = $this->startRun(flowId: $trigger['flow'], context: self::runContext(trigger: $trigger, call: ['payload' => $input] + $call));
+		$run = $this->startRun(flowId: $trigger['flow'], context: self::runContext(trigger: $trigger, call: $call));
 		if ($run === null) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}

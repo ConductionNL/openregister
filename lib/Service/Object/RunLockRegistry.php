@@ -45,6 +45,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RunObjectLock;
 use OCA\OpenRegister\Db\RunObjectLockMapperInterface;
@@ -326,9 +327,8 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 * @return array{object: ObjectEntity, register: mixed, schema: mixed} The object and its address.
 	 */
 	private function findUnscoped(string $objectUuid): array {
-		return $this->recording->objects->findAcrossAllSources(
-			identifier: $objectUuid,
-			includeDeleted: true,
+		return $this->recording->objects->findAcross(
+			find: new MagicIdentifierFind(identifier: $objectUuid, includeDeleted: true),
 			_rbac: false,
 			_multitenancy: false
 		);

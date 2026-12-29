@@ -60,7 +60,7 @@ final class IntegrationRegistryFactoriesTest extends TestCase {
 			],
 			array_slice($names, 0, 5)
 		);
-		$this->assertSame(array_keys(BuiltinIntegrationServices::FACTORIES), array_slice($names, 5));
+		$this->assertSame(array_keys(BuiltinIntegrationServices::factories()), array_slice($names, 5));
 	}//end testRegisterRegistryRegistersTheCoreServicesThenEveryBuiltinProvider()
 
 	public function testTheRegistryFactoryBuildsARegistryFromTheContainer(): void {

@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\RfcMessageIdColumn;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Service\MailTableQueries;
 use OCP\IDBConnection;
 
@@ -52,11 +52,11 @@ class EmailLinkMessageIdBackfill {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMapperInterface $links The email links.
-	 * @param IDBConnection            $db    The database, for the Mail app's tables.
+	 * @param EmailLinkMessageIdsInterface $links The email links.
+	 * @param IDBConnection                $db    The database, for the Mail app's tables.
 	 */
 	public function __construct(
-		private readonly EmailLinkMapperInterface $links,
+		private readonly EmailLinkMessageIdsInterface $links,
 		private readonly IDBConnection $db,
 	) {
 		$this->mail = new MailTableQueries(db: $db);
@@ -82,13 +82,27 @@ class EmailLinkMessageIdBackfill {
 			$page = $this->links->findWithoutRfcMessageId(afterId: $afterId, limit: self::PAGE_SIZE);
 			$tally['read'] += count($page);
 			$tally['recorded'] += $this->recordPage(page: $page);
-			if ($page !== []) {
-				$afterId = (int) end($page)->getId();
-			}
+			$afterId = self::nextAfterId(page: $page, afterId: $afterId);
 		} while (count($page) === self::PAGE_SIZE);
 
 		return $tally;
 	}//end run()
+
+	/**
+	 * Where the next page starts: after the last link of this page, or where this one started when it was empty.
+	 *
+	 * @param EmailLink[] $page    The links just read.
+	 * @param int         $afterId The id this page started after.
+	 *
+	 * @return int The id the next page starts after.
+	 */
+	private static function nextAfterId(array $page, int $afterId): int {
+		if ($page === []) {
+			return $afterId;
+		}
+
+		return (int) end($page)->getId();
+	}//end nextAfterId()
 
 	/**
 	 * Record the ids of one page of links.

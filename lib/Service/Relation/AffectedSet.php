@@ -301,16 +301,28 @@ class AffectedSet implements AffectedSetInterface {
 			return null;
 		}
 
-		$step = ['from' => $from, 'to' => $to, 'type' => (string)($edge['type'] ?? '')];
+		return self::oriented(edge: $edge, step: ['from' => $from, 'to' => $to, 'type' => (string)($edge['type'] ?? '')]);
+	}//end walkedStep()
+
+	/**
+	 * The near end, the far end and the step of an edge: an incoming edge is walked from its
+	 * `to` end, and a declared direction is kept on the step.
+	 *
+	 * @param array<string, mixed>  $edge The kept edge.
+	 * @param array<string, string> $step The step with its `from`, `to` and `type`.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, string>}
+	 */
+	private static function oriented(array $edge, array $step): array {
 		if (isset($edge['direction']) === false) {
-			return [$from, $to, $step];
+			return [$step['from'], $step['to'], $step];
 		}
 
 		$step['direction'] = (string)$edge['direction'];
 		if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
-			return [$to, $from, $step];
+			return [$step['to'], $step['from'], $step];
 		}
 
-		return [$from, $to, $step];
-	}//end walkedStep()
+		return [$step['from'], $step['to'], $step];
+	}//end oriented()
 }//end class

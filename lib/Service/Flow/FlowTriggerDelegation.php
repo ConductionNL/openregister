@@ -28,8 +28,8 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -212,15 +212,15 @@ final class FlowTriggerDelegation {
 	 * @param string $savedBy The saving user.
 	 * @param string $runAs   The identity the trigger names.
 	 *
-	 * @return DelegationService The service.
+	 * @return DelegationVerdictsInterface The service.
 	 *
 	 * @throws InvalidArgumentException When the service cannot be resolved.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function delegationService(string $savedBy, string $runAs): DelegationService {
+	private function delegationService(string $savedBy, string $runAs): DelegationVerdictsInterface {
 		try {
-			return $this->container->get(DelegationService::class);
+			return $this->container->get(DelegationVerdictsInterface::class);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[FlowTriggerValidator] Could not resolve the delegation service; refusing the delegation: '
@@ -228,14 +228,26 @@ final class FlowTriggerDelegation {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'savedBy' => $savedBy, 'runAs' => $runAs]
 			);
 
-			throw new InvalidArgumentException(
-				sprintf(
-					'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
-					. 'The trigger has not been saved.',
-					$savedBy,
-					$runAs
-				)
-			);
+			throw self::storeUnavailable(savedBy: $savedBy, runAs: $runAs);
 		}//end try
 	}//end delegationService()
+
+	/**
+	 * The refusal for a delegation that cannot be verified because the store is unavailable.
+	 *
+	 * @param string $savedBy The user saving the trigger.
+	 * @param string $runAs   The identity the trigger runs as.
+	 *
+	 * @return InvalidArgumentException The refusal.
+	 */
+	private static function storeUnavailable(string $savedBy, string $runAs): InvalidArgumentException {
+		return new InvalidArgumentException(
+			sprintf(
+				'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
+				. 'The trigger has not been saved.',
+				$savedBy,
+				$runAs
+			)
+		);
+	}//end storeUnavailable()
 }//end class

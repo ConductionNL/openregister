@@ -46,12 +46,12 @@ class NamedConditionEvaluator {
 	 * Constructor.
 	 *
 	 * @param ConditionDialect      $dialect The evaluator both dialects go through.
-	 * @param NamedConditionLibrary $library The vocabulary and its walk.
+	 * @param NamedConditionLibraryInterface $library The vocabulary and its walk.
 	 * @param RelativeTimeEvaluation|null $time The `$age` evaluation; without it a `$age` node refuses.
 	 */
 	public function __construct(
 		private readonly ConditionDialect $dialect,
-		private readonly NamedConditionLibrary $library,
+		private readonly NamedConditionLibraryInterface $library,
 		private readonly ?RelativeTimeEvaluation $time = null,
 	) {
 	}//end __construct()
@@ -108,8 +108,8 @@ class NamedConditionEvaluator {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
-		if (array_key_exists(NamedConditionLibrary::REF, $node) === true) {
-			return $this->holdsReference(name: (string)$node[NamedConditionLibrary::REF], evaluation: $evaluation);
+		if (array_key_exists(NamedConditionLibraryInterface::REF, $node) === true) {
+			return $this->holdsReference(name: (string)$node[NamedConditionLibraryInterface::REF], evaluation: $evaluation);
 		}
 
 		if (array_key_exists(RelativeTimeCondition::KEY, $node) === true) {
@@ -224,8 +224,8 @@ class NamedConditionEvaluator {
 	 * @return string|null The reason.
 	 */
 	private function whyUnresolvable(string $name, ConditionEvaluation $evaluation): ?string {
-		if ($evaluation->depth >= NamedConditionLibrary::MAX_DEPTH) {
-			return sprintf('composition is deeper than the administered depth of %d', NamedConditionLibrary::MAX_DEPTH);
+		if ($evaluation->depth >= NamedConditionLibraryInterface::MAX_DEPTH) {
+			return sprintf('composition is deeper than the administered depth of %d', NamedConditionLibraryInterface::MAX_DEPTH);
 		}
 
 		if (array_key_exists($name, $evaluation->library) === false) {

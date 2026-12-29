@@ -85,11 +85,7 @@ class ViewServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
-		$this->service = new ViewService(
-			viewMapper: $this->viewMapper,
-			logger: $this->logger,
-			schemaMapper: $this->schemaMapper, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
-		);
+		$this->service = new ViewService(viewMapper: $this->viewMapper, logger: $this->logger, edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $this->viewMapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->schemaMapper, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 	}//end setUp()
 
 	/**

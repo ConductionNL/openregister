@@ -45,30 +45,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\IntegrationDispatch;
+use OCA\OpenRegister\Controller\Support\IntegrationProviderCalls;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectIntegrationGuard;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
-use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
-use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
-use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
-use OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker;
-use OCA\OpenRegister\Service\Integration\PaginatedResults;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 
 /**
  * Object-scoped integration sub-resource controller.
+ *
+ * @spec openspec/specs/integration-registry/spec.md
  */
 class ObjectIntegrationsController extends Controller {
 	/**
@@ -79,46 +72,18 @@ class ObjectIntegrationsController extends Controller {
 	private IntegrationDispatch $dispatcher;
 
 	/**
-	 * OpenRegister object service (RBAC boundary).
+	 * What the providers are asked: lists, reads, creates, updates and deletes.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var IntegrationProviderCalls
 	 */
-	private ObjectOperationsInterface $objectService;
+	private IntegrationProviderCalls $calls;
 
 	/**
-	 * Schema loader (external-source detection).
+	 * The access checks in front of the object's integrations.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var ObjectIntegrationGuard
 	 */
-	private SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Internal/public filter for the timeline leaves.
-	 *
-	 * @var ObjectTimelineInterface
-	 */
-	private ObjectTimelineInterface $visibility;
-
-	/**
-	 * Answers the object update right for integration writes.
-	 *
-	 * @var ObjectAccessInterface
-	 */
-	private ObjectAccessInterface $permissions;
-
-	/**
-	 * Resolves the target object through the object service's RBAC boundary.
-	 *
-	 * @var RelationsObjectLookup
-	 */
-	private RelationsObjectLookup $lookup;
-
-	/**
-	 * Runs a create once per Idempotency-Key.
-	 *
-	 * @var IntegrationCreateIdempotency
-	 */
-	private IntegrationCreateIdempotency $idempotency;
+	private ObjectIntegrationGuard $guard;
 
 	/**
 	 * Constructor.
@@ -136,141 +101,13 @@ class ObjectIntegrationsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->dispatcher = new IntegrationDispatch(registry: $services->domain->registry, logger: $services->logger);
-		$this->objectService = $services->domain->objectService;
-		$this->schemaMapper = $services->domain->schemaMapper;
-		$this->visibility = $services->access->visibility;
-		$this->permissions = $services->access->permissions;
-		$this->idempotency = $services->idempotency;
-		$this->lookup = new RelationsObjectLookup(objects: $services->domain->objectService);
+		$this->calls = new IntegrationProviderCalls(visibility: $services->access->visibility, idempotency: $services->idempotency);
+		$this->guard = new ObjectIntegrationGuard(
+			objectService: $services->domain->objectService,
+			schemaMapper: $services->domain->schemaMapper,
+			permissions: $services->access->permissions
+		);
 	}//end __construct()
-
-	/**
-	 * The object the access guard last resolved, for the caller that needs it.
-	 *
-	 * @var \OCA\OpenRegister\Db\ObjectEntity|null
-	 */
-	private ?\OCA\OpenRegister\Db\ObjectEntity $guardedObject = null;
-
-	/**
-	 * Whether the currently-resolved schema is backed by an external object
-	 * source (a DBAL virtual register), as opposed to an OpenRegister magic
-	 * table.
-	 *
-	 * External-register objects live in an external database and carry no
-	 * OR-native integration links; the integration providers resolve linked
-	 * entities through the magic table, which does not exist for an external
-	 * register (relation "oc_openregister_table_.." does not exist → 500). The
-	 * index endpoint short-circuits to an empty result for such schemas so the
-	 * detail page's integration tabs render cleanly instead of erroring.
-	 *
-	 * @param string $register Register slug or numeric id.
-	 * @param string $schema Schema slug or numeric id.
-	 *
-	 * @return bool True when the resolved schema declares an object source.
-	 */
-	private function isObjectSourcedSchema(string $register, string $schema): bool {
-		try {
-			$this->lookup->scope(register: $register, schema: $schema);
-			$resolved = $this->schemaMapper->find($this->objectService->getSchema());
-		} catch (\Throwable) {
-			return false;
-		}
-
-		return $resolved->getObjectSource() !== null;
-	}//end isObjectSourcedSchema()
-
-	/**
-	 * Guard access to the target OpenRegister object before any integration
-	 * dispatch.
-	 *
-	 * The integration endpoints receive an OR object id ($id) and forward it to
-	 * a pluggable provider. Without an OR-side authorization check any
-	 * authenticated user could manage the integrations of an arbitrary object
-	 * by id (IDOR). Resolving the object through ObjectService applies OR's
-	 * register RBAC + multitenancy (ADR-022); an object the caller cannot read
-	 * resolves to null and the request is refused with 404 (existence is not
-	 * leaked).
-	 *
-	 * `setObject()` IS INSIDE THE TRY, and that is the whole point of the
-	 * shape. It is not a setter: it calls `objectMapper->find()`, which throws
-	 * `DoesNotExistException` when nothing matches. Left outside, a request for
-	 * an object that does not exist escaped as a 500 — "Object not found in
-	 * magic table" — rather than the 404 this method's own docblock promises.
-	 * The `getObject()` call it guarded can only be reached once `setObject()`
-	 * has already succeeded, so the catch was placed one line past the throw it
-	 * needed to cover.
-	 *
-	 * @param ObjectLinkRoute $route Register slug or numeric id, schema slug or numeric id, and object uuid.
-	 *
-	 * @return JSONResponse|null 404 response when access is denied, null when allowed.
-	 */
-	private function guardObjectAccess(ObjectLinkRoute $route): ?JSONResponse {
-		try {
-			$object = $this->lookup->find(register: $route->register, schema: $route->schema, id: $route->id);
-		} catch (\Throwable $e) {
-			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($object === null || (string)$object->getUuid() === '') {
-			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$this->guardedObject = $object;
-
-		return null;
-	}//end guardObjectAccess()
-
-	/**
-	 * Guard a write to the object's integrations: the object must be readable
-	 * (404 otherwise) and the caller must hold the `update` right editing the
-	 * object requires (403 otherwise).
-	 *
-	 * @param ObjectLinkRoute $route Register slug or numeric id, schema slug or numeric id, and object uuid.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the write may proceed.
-	 */
-	private function guardObjectUpdate(ObjectLinkRoute $route): ?JSONResponse {
-		$denial = $this->guardObjectAccess(route: $route);
-		if ($denial !== null) {
-			return $denial;
-		}
-
-		if ($this->mayUpdateGuardedObject() === true) {
-			return null;
-		}
-
-		return new JSONResponse(['message' => 'You may not change this object, so you cannot change its integrations.'], Http::STATUS_FORBIDDEN);
-	}//end guardObjectUpdate()
-
-	/**
-	 * Whether the caller holds the `update` right on the object the guard resolved.
-	 *
-	 * @return bool False when the schema does not resolve or the right is not held.
-	 */
-	private function mayUpdateGuardedObject(): bool {
-		$schemaEntity = $this->objectService->getCurrentSchemaEntity();
-		if ($schemaEntity === null) {
-			return false;
-		}
-
-		return $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
-				->askedBy(userId: null, objectOwner: $this->guardedObject?->getOwner())
-				->about(object: $this->guardedObject, register: null)
-		) === true;
-	}//end mayUpdateGuardedObject()
-
-	/**
-	 * The uuid of the object the guard resolved, which is what providers key their links on.
-	 *
-	 * The route id may be a uuid, a slug or a numeric id; only the resolved
-	 * object's uuid matches the links a provider stored.
-	 *
-	 * @return string The uuid.
-	 */
-	private function guardedUuid(): string {
-		return (string)$this->guardedObject?->getUuid();
-	}//end guardedUuid()
 
 	/**
 	 * The object a provider is asked about: the route's register and schema with the guarded uuid.
@@ -280,7 +117,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @return ObjectRef The reference the providers key their links on.
 	 */
 	private function guardedRef(ObjectIntegrationRoute $route): ObjectRef {
-		return new ObjectRef(register: $route->register, schema: $route->schema, id: $this->guardedUuid());
+		return new ObjectRef(register: $route->register, schema: $route->schema, id: $this->guard->uuid());
 	}//end guardedRef()
 
 	/**
@@ -338,11 +175,11 @@ class ObjectIntegrationsController extends Controller {
 		// would throw) and return an empty result so the detail page's integration
 		// tabs render cleanly. The result is a constant empty set, so skipping the
 		// per-object RBAC guard leaks nothing.
-		if ($this->isObjectSourcedSchema(register: $route->register, schema: $route->schema) === true) {
-			return new JSONResponse(PaginatedResults::envelope([]));
+		if ($this->guard->isObjectSourced(register: $route->register, schema: $route->schema) === true) {
+			return new JSONResponse($this->calls->emptyList());
 		}
 
-		return $this->guardObjectAccess(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
+		return $this->guard->access(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
 			integrationId: $route->integrationId,
 			callback: fn ($provider) => $this->listed(route: $route, provider: $provider)
 		);
@@ -350,10 +187,6 @@ class ObjectIntegrationsController extends Controller {
 
 	/**
 	 * What a provider listed for the guarded object, filtered for the caller, as the canonical envelope.
-	 *
-	 * A provider that declares extra top-level keys of its answer
-	 * ({@see DeclaresListExtraKeys}) gets exactly those passed through,
-	 * unchanged, next to the envelope; every other key is dropped as before.
 	 *
 	 * @param ObjectIntegrationRoute $route    The object and the integration listed.
 	 * @param object                 $provider The provider that lists them.
@@ -363,50 +196,31 @@ class ObjectIntegrationsController extends Controller {
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-an-integration-may-declare-extra-top-level-keys-of-its-list-answer
 	 */
 	private function listed(ObjectIntegrationRoute $route, object $provider): array {
-		$rows = (new IntegrationProviderInvoker())->list($provider, $this->guardedRef(route: $route), $this->collectFilters());
-		$envelope = PaginatedResults::envelope(
-			$this->applyTimelineVisibility(integrationId: $route->integrationId, rows: $rows)
-		);
-		if (($provider instanceof DeclaresListExtraKeys) === false) {
-			return $envelope;
-		}
-
-		return array_merge(
-			$envelope,
-			PaginatedResults::extras(value: $rows, declared: $provider->listExtraKeys())
+		return $this->calls->list(
+			provider: $provider,
+			call: [
+				'ref'           => $this->guardedRef(route: $route),
+				'integrationId' => $route->integrationId,
+				'filters'       => $this->collectFilters(),
+				'object'        => $this->guard->object(),
+				'requested'     => $this->requestedVisibility(),
+			]
 		);
 	}//end listed()
 
 	/**
-	 * Keep a timeline leaf's rows on the side of the counter the caller belongs on.
+	 * The `visibility` query parameter, when the caller sent it as a string.
 	 *
-	 * Only the leaves that render timeline entries are filtered, named on
-	 * TimelineVisibilityService: every other leaf answers exactly as before. A
-	 * caller without `update` on the object gets the public rows whatever it
-	 * asked for, so dropping the query parameter is not a way around the flag.
-	 *
-	 * @param string $integrationId The leaf being listed.
-	 * @param array<int,mixed> $rows The rows the provider returned.
-	 *
-	 * @return array<int,mixed> The rows the caller may see.
-	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @return string|null The requested visibility, or null when absent or not a string.
 	 */
-	private function applyTimelineVisibility(string $integrationId, array $rows): array {
-		if ($this->visibility->isTimelineIntegration(integrationId: $integrationId) === false) {
-			return $rows;
-		}
-
+	private function requestedVisibility(): ?string {
 		$requested = $this->request->getParam('visibility');
 		if (is_string($requested) === false) {
-			$requested = null;
+			return null;
 		}
 
-		return $this->visibility->filterRows(
-			rows: $rows,
-			filter: $this->visibility->effectiveFilter(object: $this->guardedObject, requested: $requested)
-		);
-	}//end applyTimelineVisibility()
+		return $requested;
+	}//end requestedVisibility()
 
 	/**
 	 * GET /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}
@@ -440,9 +254,9 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function showing(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
-		return $this->guardObjectAccess(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
+		return $this->guard->access(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
 			integrationId: $route->integrationId,
-			callback: fn ($provider) => (new IntegrationProviderInvoker())->get($provider, $this->guardedRef(route: $route), $entityId)
+			callback: fn ($provider) => $this->calls->get($provider, $this->guardedRef(route: $route), $entityId)
 		);
 	}//end showing()
 
@@ -477,7 +291,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function creating(ObjectIntegrationRoute $route): JSONResponse {
-		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->createOnce(
+		return $this->guard->update(route: $this->linkOf(route: $route)) ?? $this->createOnce(
 			integrationId: $route->integrationId,
 			object: $this->guardedRef(route: $route)
 		);
@@ -497,10 +311,10 @@ class ObjectIntegrationsController extends Controller {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	private function createOnce(string $integrationId, ObjectRef $object): JSONResponse {
-		$payload  = $this->collectPayload();
+		$call     = $this->createCall(integrationId: $integrationId, object: $object);
 		$replayed = false;
-		$create   = function ($provider) use ($integrationId, $object, $payload, &$replayed): array {
-			$result   = $this->idempotentCreate(provider: $provider, integrationId: $integrationId, object: $object, payload: $payload);
+		$create   = function ($provider) use ($call, &$replayed): array {
+			$result   = $this->calls->create(provider: $provider, call: $call);
 			$replayed = $result['replayed'];
 
 			return $result['answer'];
@@ -513,26 +327,22 @@ class ObjectIntegrationsController extends Controller {
 	}//end createOnce()
 
 	/**
-	 * Run the provider's create once per Idempotency-Key: a repeated key gets the remembered answer.
+	 * The arguments of one create call besides its provider: the integration, the object,
+	 * the request's payload and its Idempotency-Key (empty when none was sent).
 	 *
-	 * @param \OCA\OpenRegister\Service\Integration\IntegrationProvider $provider      The resolved provider.
-	 * @param string                                                     $integrationId Integration id.
-	 * @param ObjectRef                                                  $object        The object.
-	 * @param array<string, mixed>                                       $payload       The create payload.
+	 * @param string    $integrationId Integration id.
+	 * @param ObjectRef $object        The object the linked thing is created on.
 	 *
-	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
+	 * @return array{integrationId: string, ref: ObjectRef, payload: array, key: string}
 	 */
-	private function idempotentCreate($provider, string $integrationId, ObjectRef $object, array $payload): array {
-		return $this->idempotency->run(
-			request: new IntegrationCreateRequest(
-				key: (string)$this->request->getHeader('Idempotency-Key'),
-				integrationId: $integrationId,
-				object: $object,
-				payload: $payload
-			),
-			create: fn (): array => (new IntegrationProviderInvoker())->create($provider, $object, $payload)
-		);
-	}//end idempotentCreate()
+	private function createCall(string $integrationId, ObjectRef $object): array {
+		return [
+			'integrationId' => $integrationId,
+			'ref'           => $object,
+			'payload'       => $this->collectPayload(),
+			'key'           => (string)$this->request->getHeader('Idempotency-Key'),
+		];
+	}//end createCall()
 
 	/**
 	 * PUT /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}
@@ -566,9 +376,9 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function updating(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
-		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
+		return $this->guard->update(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
 			integrationId: $route->integrationId,
-			callback: fn ($provider) => (new IntegrationProviderInvoker())->update(
+			callback: fn ($provider) => $this->calls->update(
 				$provider,
 				$this->guardedRef(route: $route),
 				$entityId,
@@ -609,9 +419,9 @@ class ObjectIntegrationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function destroying(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
-		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatchDelete(
+		return $this->guard->update(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatchDelete(
 			integrationId: $route->integrationId,
-			callback: fn ($provider) => (new IntegrationProviderInvoker())->delete($provider, $this->guardedRef(route: $route), $entityId)
+			callback: fn ($provider) => $this->calls->delete($provider, $this->guardedRef(route: $route), $entityId)
 		);
 	}//end destroying()
 

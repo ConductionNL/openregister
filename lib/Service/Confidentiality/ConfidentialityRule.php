@@ -81,16 +81,27 @@ final class ConfidentialityRule {
 		}
 
 		return new self(
-			properties: new ConfidentialityProperties(
-				tier: $block['tierProperty'],
-				ground: self::optionalName(value: ($block['groundProperty'] ?? null)),
-				releaseAt: self::optionalName(value: ($block['releaseAtProperty'] ?? null))
-			),
+			properties: self::propertiesOf(block: $block),
 			tiers: $block['tiers'],
 			required: self::inheritedRequirements(tiers: $block['tiers'], clearance: (array)($block['clearance'] ?? [])),
 			errors: []
 		);
 	}//end fromBlock()
+
+	/**
+	 * The tier, ground and release-date properties a valid block names.
+	 *
+	 * @param array<string, mixed> $block The block, already validated.
+	 *
+	 * @return ConfidentialityProperties
+	 */
+	private static function propertiesOf(array $block): ConfidentialityProperties {
+		return new ConfidentialityProperties(
+			tier: $block['tierProperty'],
+			ground: self::optionalName(value: ($block['groundProperty'] ?? null)),
+			releaseAt: self::optionalName(value: ($block['releaseAtProperty'] ?? null))
+		);
+	}//end propertiesOf()
 
 	/**
 	 * The rule of a faulty block: no tiers, only the tier property when it is readable, and the faults.

@@ -96,12 +96,9 @@ final class AnonymisationCandidates {
 	 */
 	public function refusalOf(ObjectEntity $object, Schema $schema, string $today): ?string {
 		$retention = ($object->getRetention() ?? []);
-		if (in_array(($retention['archiefnominatie'] ?? null), Appraisal::ANONYMISE_ALIASES, true) === false) {
-			return self::REFUSAL_NOT_NOMINATED;
-		}
-
-		if ($this->isLive(retention: $retention) === false) {
-			return self::REFUSAL_NOT_LIVE;
+		$refusal   = $this->retentionRefusal(retention: $retention);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$actionDate = ($retention['archiefactiedatum'] ?? null);
@@ -115,6 +112,27 @@ final class AnonymisationCandidates {
 
 		return null;
 	}//end refusalOf()
+
+	/**
+	 * Why the record's retention keeps it from the sweep: not nominated for anonymising, or not live.
+	 *
+	 * @param array<string, mixed> $retention The record's retention block.
+	 *
+	 * @return string|null REFUSAL_NOT_NOMINATED or REFUSAL_NOT_LIVE, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-anonymising-as-an-archival-outcome/tasks.md#task-2.3
+	 */
+	private function retentionRefusal(array $retention): ?string {
+		if (in_array(($retention['archiefnominatie'] ?? null), Appraisal::ANONYMISE_ALIASES, true) === false) {
+			return self::REFUSAL_NOT_NOMINATED;
+		}
+
+		if ($this->isLive(retention: $retention) === false) {
+			return self::REFUSAL_NOT_LIVE;
+		}
+
+		return null;
+	}//end retentionRefusal()
 
 	/**
 	 * Whether an action date is set and not after today.

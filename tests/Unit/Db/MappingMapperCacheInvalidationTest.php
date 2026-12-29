@@ -92,17 +92,12 @@ class MappingMapperCacheInvalidationTest extends TestCase {
 		$factory->method('createDistributed')->willReturn($this->cache);
 
 		$db           = $this->createMock(IDBConnection::class);
-		$this->mapper = new MappingMapper(
-			$db,
-			new MapperTenancy(
+		$this->mapper = new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy(
 				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)
-			),
-			$factory,
-			new NullLogger()
-		);
+			)), new \OCA\OpenRegister\Db\MappingMapperServices($factory, new NullLogger()));
 
 	}//end setUp()
 

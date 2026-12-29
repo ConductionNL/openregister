@@ -158,4 +158,28 @@ class GroupedMetricsTest extends TestCase {
 
 		$this->assertSame(1, substr_count($out, '# HELP openconnector_circuit_breaker_state '));
 	}
+
+	/**
+	 * A declared metric named like an implicit one is left out: the implicit `up` stands, once, with its own value.
+	 */
+	public function testADeclaredMetricNamedLikeAnImplicitOneIsLeftOut(): void {
+		$provider = $this->createMock(ProviderMetricSource::class);
+		$provider->method('collect')->willReturn([new MetricSample('up', 'gauge', 'Declared up', [['labels' => [], 'value' => 7]])]);
+		$cache = $this->createMock(ICacheFactory::class);
+		$cache->method('isAvailable')->willReturn(false);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('34.0.0');
+		$engine = new MetricsEngine(
+			new MetricSources($this->createMock(ObjectMetricSource::class), $this->createMock(TableMetricSource::class), $this->createMock(AppConfigMetricSource::class), $provider),
+			new MetricsRuntime($this->createMock(ManifestLoader::class), $cache, $config),
+			$this->createMock(LoggerInterface::class)
+		);
+		$descriptors = [new MetricDescriptor('a', 'gauge', 'provider', ['kind' => 'provider'])];
+
+		$out = $engine->render(new ObservabilityManifest('openconnector', new ObservabilityProbes([], $descriptors)));
+
+		$this->assertSame(1, substr_count($out, '# HELP openconnector_up '));
+		$this->assertStringNotContainsString('Declared up', $out);
+		$this->assertStringNotContainsString('openconnector_up 7', $out);
+	}
 }

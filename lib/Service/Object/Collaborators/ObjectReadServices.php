@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object\Collaborators;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\MetadataHandler;
 use OCA\OpenRegister\Service\Object\RelationHandler;
-use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderObjectInterface;
 
 /**
  * ObjectService read services: retrieval, rendering, relations and metadata.
@@ -36,15 +36,15 @@ final class ObjectReadServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param GetObject       $getHandler      Handler for object retrieval.
-	 * @param RenderObject    $renderHandler   Handler for object rendering.
-	 * @param RelationHandler $relationHandler Handler for object relationships.
+	 * @param GetObject             $getHandler      Handler for object retrieval.
+	 * @param RenderObjectInterface $renderHandler   Handler for object rendering.
+	 * @param RelationHandler       $relationHandler Handler for object relationships.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly GetObject $getHandler,
-		public readonly RenderObject $renderHandler,
+		public readonly RenderObjectInterface $renderHandler,
 		public readonly RelationHandler $relationHandler,
 	) {
 	}//end __construct()

@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
-use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\SchemaJson;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
@@ -323,7 +322,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var array|null List of consumer organisation UUIDs
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	protected ?array $sharedWith = null;
 
@@ -490,10 +489,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Constructor for the Schema class
 	 *
-	 * Sets up field types for all properties, from SchemaFieldTypes::TYPES.
+	 * Sets up field types for all properties, from SchemaFieldTypes::types().
 	 */
 	public function __construct() {
-		foreach (SchemaFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SchemaFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -1069,7 +1068,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function hydrate(array $object, ?PropertyValidatorHandlerInterface $validator = null): static {
 		$object = $this->withExactKeysOnly(
 			object: (new TopLevelConfigurationFold(stored: $this->configuration))->folded(
-				object: $this->foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
+				object: self::foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
 			)
 		);
 
@@ -1204,21 +1203,20 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
-		$schema = new stdClass();
-		$schema->title = $this->title;
-		$schema->description = $this->description;
-		$schema->version = $this->version;
-		$schema->type = 'object';
-		$schema->required = $this->required;
-		$schema->{'$schema'} = 'https://json-schema.org/draft/2020-12/schema';
-		$schema->{'$id'} = $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid;
-		$schema->properties = (new SchemaPropertyDocument())->render(properties: ($this->properties ?? []));
+		$document = [
+			'title' => $this->title,
+			'description' => $this->description,
+			'version' => $this->version,
+			'type' => 'object',
+			'required' => $this->required,
+			'$schema' => 'https://json-schema.org/draft/2020-12/schema',
+			'$id' => $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid,
+			'properties' => (new SchemaPropertyDocument())->render(properties: ($this->properties ?? [])),
+		];
 		$composition = (new InlineComposition())->keywords(allOf: $this->allOf, oneOf: $this->oneOf, anyOf: $this->anyOf);
-		foreach ($composition as $keyword => $subschemas) {
-			$schema->{$keyword} = $subschemas;
-		}
 
-		return $schema;
+		// The composition keywords come after the base keys, in the order they had as properties.
+		return (object) array_merge($document, $composition);
 	}//end getSchemaObject()
 
 	/**
@@ -1586,11 +1584,17 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Fold top-level annotation blocks into the `configuration` array.
 	 *
+	 * Public so a caller outside this entity (the configuration sync reading a
+	 * schema as a configuration declares it) folds exactly as hydrate does,
+	 * without naming the fold itself.
+	 *
 	 * @param array<string, mixed> $object The hydrate input.
 	 *
 	 * @return array<string, mixed> The input with its annotation blocks folded.
+	 *
+	 * @spec exclude schema plumbing shared with the configuration sync, not a capability of its own
 	 */
-	private function foldTopLevelAnnotations(array $object): array {
+	public static function foldTopLevelAnnotations(array $object): array {
 		return (new TopLevelAnnotationFold())->folded(object: $object);
 	}//end foldTopLevelAnnotations()
 
@@ -1691,19 +1695,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$this->authorizationCheck ??= new AuthorizationCheckState();
 		return $this->authorizationCheck;
 	}//end getAuthorizationCheck()
-
-	/**
-	 * Declared `x-openregister-*` annotation keys.
-	 *
-	 * Keys outside this set are dropped at save time so a typo
-	 * (e.g. `x-openregister-lifecycl` instead of `…-lifecycle`) is caught
-	 * early. PUBLIC because the import path compares only the keys that can
-	 * persist. The list and the reason for every entry live in
-	 * {@see AnnotationVocabulary::KEYS}; this is the same list.
-	 *
-	 * @var array<int, string>
-	 */
-	public const ANNOTATION_VOCABULARY = AnnotationVocabulary::KEYS;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.

@@ -30,7 +30,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\FlowWebhookCall;
 use OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices;
+use OCA\OpenRegister\Controller\Support\FlowWebhookDelivery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -92,10 +94,7 @@ class FlowWebhookController extends Controller {
 
 		return $this->services->queueing->accept(
 			target: $admitted,
-			token: $token,
-			path: $path,
-			input: json_decode($raw, true),
-			headers: $this->services->admission->headers()
+			received: new FlowWebhookCall(token: $token, path: $path, input: json_decode($raw, true), headers: $this->services->admission->headers())
 		);
 	}//end receive()
 
@@ -112,7 +111,7 @@ class FlowWebhookController extends Controller {
 			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
 		}
 
-		$admitted = $this->services->admission->admitted(token: $token, raw: $raw, request: $this->request);
+		$admitted = $this->services->admission->admitted(token: $token, delivery: new FlowWebhookDelivery(raw: $raw, request: $this->request));
 		if ($admitted instanceof JSONResponse) {
 			return $admitted;
 		}

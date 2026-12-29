@@ -706,7 +706,6 @@ class ResponseGenerationHandler {
 			}
 
 			$prop = $refl->getProperty(name: 'tools');
-			$prop->setAccessible(accessible: true);
 			$tools = $prop->getValue($chat);
 			return is_array($tools) && $tools !== [];
 		} catch (\Throwable) {
