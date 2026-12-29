@@ -1132,6 +1132,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:25:17Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:07:54Z jc-2 end openregister#16889 reviewed, test for ExampleSetChangeResolver added (FIXED, handed back); approved versioniq#1508, learniq#4132, integriq#5865
+- 2026-12-29T15:07:54Z jc-2 run-end 36m reason:other: every remaining review was claimed by a sibling and the open coverage slices were all locked stories:ConductionNL/pipelinq#5824,ConductionNL/openregister#16889
 2026-12-29T14:44:40Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:53:23Z jc-3 end ConductionNL/openregister#17246 reviewed, APPROVE posted
@@ -1140,3 +1142,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:59:53Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:39:03Z jc-6 end ConductionNL/openregister#19163,#18475,#18426 reviewed FIXED; #18496,#18556 CHANGES; #17813 fixed and pushed, review post refused by the safety check (unclaimed)
 - 2026-12-29T15:39:03Z jc-6 run-end 41m reason:other: review queue conflicts worked, remaining conflicts claimed by siblings stories:none
+- 2026-12-29T15:23:13Z jc-4 end reviews: stackiq#3612 approve, openregister#21639 approve, #21642 approve, pipelinq#6108 fixed (conflict, now empty), openregister#18761 fixed (conflict, 911 tests), #17296 fixed (conflict, result store moved into ReportTemplateServices), #16617 fixed (conflict, arming test added), #20234 #20236 #16621 changes (duplicates of main); #17366 released with conflict map
+- 2026-12-29T15:23:13Z jc-4 run-end 38m reason:other: ladder steps 1-2 only reviews and conflicts; remaining queue items were claimed by siblings or too large stories:ConductionNL/openregister#18761,ConductionNL/openregister#17296,ConductionNL/openregister#16617
+2026-12-29T15:08:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:14:10Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:29:33Z jc-1 start
+pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
