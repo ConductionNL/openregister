@@ -1408,3 +1408,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T08:25:29Z rn-3 run-end 38m reason:other: review queue emptied (9 approvals) then slice locks were all held by siblings; stories:ConductionNL/shillinq#4222,ConductionNL/stackiq#3593,ConductionNL/portaliq#5789,ConductionNL/portaliq#5794
 2026-12-29T08:34:45Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:41:45Z rn-5 end ConductionNL/integriq#5608 four phpmd baseline slices (PRs 5814-5817), seven reviews approved, learniq#3886 phpmd fixed
+- 2026-12-29T08:41:45Z rn-5 run-end 47m reason:other: time used stories:ConductionNL/integriq#5608,ConductionNL/learniq#3886
