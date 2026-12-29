@@ -15,10 +15,12 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 #### Scenario: Unknown transform type is rejected
 - **WHEN** an admin submits a pack whose field mapping declares `transform: {type: "reverse"}`
 - **THEN** the system returns HTTP 422 naming the allowed transform set
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testUnknownTransformTypeIsRejected
 
 #### Scenario: Field mapping without a target is rejected
 - **WHEN** an admin submits a pack whose field mapping has a `source` but no `target`
 - **THEN** the system returns HTTP 422 identifying the offending mapping index
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testFieldMappingWithoutTargetIsRejected
 
 #### Scenario: Non-semver version is rejected
 - **WHEN** an admin submits a pack with `version: "v1"` (or any non-`MAJOR.MINOR.PATCH` value)
@@ -37,6 +39,7 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **GIVEN** a pack mapping `Naam→title (trim)`, `Actief→active (bool-map {"J": true, "N": false})`, and `Start→startDate (date d-m-Y → Y-m-d)`
 - **WHEN** the engine maps the row `{Naam: "  Acme  ", Actief: "J", Start: "05-01-2024"}`
 - **THEN** the mapped data is `{title: "Acme", active: true, startDate: "2024-01-05"}` with no errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testALegacyRowIsMappedThroughThreeTransformsAtOnce
 
 #### Scenario: Unresolved lookup value errors the row instead of leaking the literal
 - **GIVEN** a pack mapping `ZaakType→zaakTypeCode` with `lookup` map `{"https://cat/known": "KNOWN"}` and no default
@@ -49,11 +52,13 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **GIVEN** a pack where the `Naam→title` mapping is `required`
 - **WHEN** the engine maps a row with an empty `Naam`
 - **THEN** the row errors with a message naming the missing required source field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testRequiredFieldMissingIsAnError
 
 #### Scenario: Unparseable date errors the row
 - **GIVEN** a `date` transform with `sourceFormat: "d-m-Y"`
 - **WHEN** the source value is `not-a-date`
 - **THEN** the row errors naming the value and format, and the target property is not set
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testDateTransformErrorsOnUnparseableValue
 
 #### Scenario: idStrategy sourceField supplies the upsert id
 - **GIVEN** a pack with `idStrategy: {type: "sourceField", field: "Uuid"}`
@@ -74,6 +79,7 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** an authenticated non-admin user
 - **WHEN** they call `POST /api/migration-packs`, `PUT /api/migration-packs/{id}`, `DELETE /api/migration-packs/{id}`, `POST /api/migration-packs/import` or `POST /api/migration-packs/preview`
 - **THEN** each call returns HTTP 403 and no pack is created, changed or deleted
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\MigrationPacksControllerTest::testANonAdministratorChangesNoPackOnAnyWriteRoute
 
 #### Scenario: Any authenticated user can browse and export packs
 - **GIVEN** an authenticated non-admin user
@@ -89,6 +95,7 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** a caller without a session, app password or basic auth
 - **WHEN** they call any `/api/migration-packs` route
 - **THEN** the system returns HTTP 401
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\MigrationPacksControllerTest::testAnAnonymousCallerIsRefusedOnEveryRoute
 
 ### Requirement: The import endpoint MUST execute migration packs inside the existing row pipeline
 `POST /api/registers/{id}/import` SHALL accept an optional `packId` parameter naming a stored pack by its slug. When present on a CSV or JSON import, every source row SHALL be mapped through the pack's field mappings before the existing schema-driven validate/save pipeline; the single write path (`ObjectService::saveObjects()` for CSV, `ObjectService::saveObject()` for JSON) SHALL be preserved unchanged. Rows listed in the pack's `skipRows` SHALL be skipped. A row with mapping errors SHALL be excluded from the save batch (never partially mapped) and reported in the existing per-row error format with `type: MigrationPackMappingError` and a message labeled with the source column and transform. An unknown `packId` SHALL return HTTP 400 before any file processing. `packId` on an Excel or configuration-bundle import SHALL return HTTP 400 with guidance rather than being silently ignored. That guidance SHALL come before the pack is looked up, so an unknown `packId` on such an import is answered with the import-type guidance, not with pack-not-found.
@@ -333,6 +340,7 @@ every save.
 - **WHEN** they send `PUT /api/migration-packs/{id}` with `{"definition": {"id": "e2e-pack", ...}}`
 - **THEN** the answer is HTTP 200, not 404
 - **AND** row `{id}` is updated and keeps slug `e2e-pack`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\MigrationPacksControllerTest::testUpdateEnvelopeKeepsRouteIdAndBodySlug
 
 #### Scenario: A raw body still creates a pack
 
@@ -431,6 +439,7 @@ shows the fields the import would write and the row's errors.
 - **GIVEN** an administrator
 - **WHEN** they send a preview whose definition has no `name`
 - **THEN** the server answers 422 with `error` `invalid-pack` and the finding in `details.errors`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding
 
 #### Scenario: Too many sample rows are refused
 
@@ -449,12 +458,14 @@ shows the fields the import would write and the row's errors.
 - **GIVEN** an administrator and a valid definition
 - **WHEN** they send a preview with 20 rows that take more than 1 MiB as JSON together
 - **THEN** the server answers 400 with `error` `invalid-request` and maps nothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewRejectsAnOversizedRequest
 
 #### Scenario: A non-admin cannot run a preview
 
 - **GIVEN** a signed-in non-admin and a valid definition
 - **WHEN** they send a preview
 - **THEN** the server answers 403 and maps nothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewRejectsNonAdmin
 
 ### Requirement: Migration pack writes MUST require a CSRF token
 

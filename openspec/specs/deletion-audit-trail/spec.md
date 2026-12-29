@@ -239,6 +239,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
   - `changed.cascadeContext.triggerSchema`: slug of the `person` schema
   - `changed.cascadeContext.property`: `assignee`
   - `user`: the user who initiated the original person deletion
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\AuditTrailMapperBulkTest::testASingleCascadeRowNamesTheTriggerThePropertyAndTheDeleter and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext
 
 #### Scenario: Chain cascade deletion across multiple levels
 - **GIVEN** person -> order (CASCADE) -> order-line (CASCADE)
@@ -246,6 +247,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **THEN** AuditTrail entries MUST be created for both the order deletion AND each order-line deletion
 - **AND** each entry's `cascadeContext.triggerObject` MUST trace back to the root trigger: `person-1`
 - **AND** `DeleteObject::getLastCascadeCount()` MUST return the total count of cascade-affected objects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger
 
 #### Scenario: Cascade deletion within database transaction
 - **GIVEN** person `person-1` has 5 related orders with CASCADE
@@ -261,6 +263,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **WHEN** person `person-1` is deleted
 - **THEN** `ReferentialIntegrityService` MUST skip `order-2` during cascade processing
 - **AND** no duplicate audit trail entry MUST be created for `order-2`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadeSkipsAnAlreadySoftDeletedDependent
 
 ### Requirement: SET_NULL and SET_DEFAULT actions MUST create AuditTrail entries
 
@@ -308,6 +311,7 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
   - `changed`: containing `blockerCount: 3`, `blockerSchema: "order"`, `blockerProperty: "assignee"`, `reason: "RESTRICT constraint prevents deletion"`
 - **AND** `DeleteObject::deleteObject()` MUST throw `ReferentialIntegrityException`
 - **AND** the API response MUST be HTTP 409 with `ReferentialIntegrityException::toResponseBody()` listing each blocker's UUID, schema, and property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted
 
 #### Scenario: RESTRICT block with multiple blocking schemas
 - **GIVEN** person `person-1` is referenced by 2 orders (RESTRICT) and 1 task (RESTRICT)
