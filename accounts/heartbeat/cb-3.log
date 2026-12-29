@@ -316,3 +316,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:34:16Z cb-3 run-end 52m reason:other: story and slices done, remaining queue items held by siblings stories:ConductionNL/nextcloud-vue#3758,ConductionNL/opencatalogi#3895
 2026-12-29T14:30:46Z cb-3 end ConductionNL/planninq#1741 spec slices found already covered, 3 mistaken PRs closed; 9 reviews approved (portaliq#5862, shillinq#5014, openregister#21596 #21597 #21606 #21609 #21615, dossiq#10984, keepiq#2959)
 - 2026-12-29T14:30:46Z cb-3 run-end 41m reason:other: review queue emptied, planninq#1741 has no uncovered spec scenario left stories:ConductionNL/planninq#1741
+2026-12-29T19:51:24Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:20:49Z cb-3 end ConductionNL/learniq#4154 planning comment for the Dashboard slice; reviews: thematiq#4115, buildiq#2896, openregister#19423 approved; dossiq#10949 returned unposted (not read in full)
+- 2026-12-29T20:20:49Z cb-3 run-end 33m reason:other: review queue emptied by siblings, next story slice (Dashboard) needs more than the time left stories:ConductionNL/learniq#4154
