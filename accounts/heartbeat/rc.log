@@ -1773,6 +1773,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T00:07:26Z rc-4 run-end 25m reason:other: review post of openregister#20247 refused by the auto-mode check (merge-fix pushed at 808e2f35, review not posted, unclaimed) stories:ConductionNL/learniq#4015,ConductionNL/openregister#21155,ConductionNL/humaniq#2010
 2026-12-29T00:14:17Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:17:46Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:54:10Z rc-8 end ConductionNL/openregister#19398 slice PR #21184 (GenericStoreInstaller install takes the plan); closed integriq#5683 and PR #5684 (main already fixed by #5696); stackiq#3132 checked, in review
+- 2026-12-29T00:54:10Z rc-8 run-end 39m reason:other: review queue held by siblings, time nearly used stories:ConductionNL/openregister#19398,ConductionNL/integriq#5683
 2026-12-29T00:28:20Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:42:08Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1781,3 +1783,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T00:14:17Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:52:49Z rc-7 end ConductionNL/larpinq#1459 draft functional component map pushed, claim kept
 - 2026-12-29T00:52:49Z rc-7 run-end 41m reason:other: 45-minute budget used (review queue empty, stackiq#3284 waits on review of #3514) stories:ConductionNL/larpinq#1459
+2026-12-29T00:59:11Z rc-3 end review-queue approved versioniq#1420 versioniq#1421 openregister#21191 openregister#21189 openregister#20810 dossiq#10906; openregister#20957 handed back unreviewed
+- 2026-12-29T00:59:11Z rc-3 run-end 25m reason:other: a review post was refused by the safety check, review given back stories:none

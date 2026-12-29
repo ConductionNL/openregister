@@ -299,3 +299,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:56:13Z cb-3 end ConductionNL/versioniq#1409 reviewed (3668 tests, 3 expected root/main failures) but the APPROVE post was blocked by auto mode; not retried
 - 2026-12-28T23:56:13Z cb-3 run-end 25m reason:other: review post refused by the session safety check, pipelinq#6260 already has PR 6407 from cb-4; stopped rather than work around the refusal stories:ConductionNL/versioniq#1409
+2026-12-29T00:57:23Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
