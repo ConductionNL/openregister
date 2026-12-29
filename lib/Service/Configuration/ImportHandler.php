@@ -3463,101 +3463,8 @@ class ImportHandler {
 			return;
 		}
 
-		$this->logger->debug(
-			message: '[ImportHandler] Starting flow import',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'totalFlows' => count($flows)]
-		);
-
-		foreach ($flows as $key => $flowData) {
-			$this->importFlowComponent(run: $run, component: new ImportComponent(key: $key, data: self::flowWithKeyUuid(key: $key, flowData: $flowData)));
-		}
-
-		$this->logFlowImportDone(run: $run);
+		(new ImportedFlows(flowTransfer: $this->flowTransfer, logger: $this->logger))->import(run: $run, flows: $flows);
 	}//end importFlowComponents()
-
-	/**
-	 * Log, at debug level, that the flow import completed and how many flows it imported.
-	 *
-	 * @param ImportRun $run The import run.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function logFlowImportDone(ImportRun $run): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Flow import completed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['flows'] ?? [])]
-		);
-	}//end logFlowImportDone()
-
-	/**
-	 * A flow's data with its map key as uuid when it carries none and the key is a string.
-	 *
-	 * @param int|string $key      The flow's key in the components map.
-	 * @param mixed      $flowData The flow's data.
-	 *
-	 * @return mixed The flow's data.
-	 */
-	private static function flowWithKeyUuid(int|string $key, mixed $flowData): mixed {
-		if (isset($flowData['uuid']) === false && is_string($key) === true) {
-			$flowData['uuid'] = $key;
-		}
-
-		return $flowData;
-	}//end flowWithKeyUuid()
-
-	/**
-	 * Import one flow, logging and skipping it when it fails.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The flow component.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function importFlowComponent(ImportRun $run, ImportComponent $component): void {
-		try {
-			$flow = $this->importOneFlow(run: $run, data: $component->data);
-
-			if ($flow !== null) {
-				$run->result['flows'][] = $flow;
-			}
-
-			$this->logger->debug(
-				message: '[ImportHandler] Flow imported successfully',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flowUuid' => $component->data['uuid'] ?? $component->key]
-			);
-		} catch (Exception $e) {
-			$run->result['skipped']['flows']++;
-			$this->logger->error(
-				message: '[ImportHandler] Failed to import flow',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flowKey' => $component->key, 'error' => $e->getMessage()]
-			);
-		}
-	}//end importFlowComponent()
-
-	/**
-	 * Hand one flow entry to the transfer: a forced import rewrites an unchanged graph too.
-	 *
-	 * @param ImportRun            $run  The import.
-	 * @param array<string, mixed> $data The flow entry.
-	 *
-	 * @return object|null The stored flow, or null when skipped or no transfer is wired.
-	 */
-	private function importOneFlow(ImportRun $run, array $data): ?object {
-		if ($this->flowTransfer === null) {
-			return null;
-		}
-
-		$organisation = $run->configuration->getOrganisation();
-		if ($run->force === true) {
-			return $this->flowTransfer->reimportFlow(data: $data, owner: $run->owner, organisation: $organisation);
-		}
-
-		return $this->flowTransfer->importFlow(data: $data, owner: $run->owner, organisation: $organisation);
-	}//end importOneFlow()
 
 	/**
 	 * Write the selectielijst categories the app ships (`components.selectionLists`).
@@ -4660,140 +4567,9 @@ class ImportHandler {
 			return;
 		}
 
-		foreach ($this->persistedSchemas(schemas: $schemas) as $schema) {
-			$this->reconcileMagicTablesOf(schema: $schema);
-		}
+		(new ImportedSchemaTables(registerMapper: $this->registerMapper, magicMapper: $this->magicMapper, logger: $this->logger))
+			->reconcile(schemas: $schemas);
 	}//end ensureMagicTablesForImportedSchemas()
-
-	/**
-	 * The entries of an import result that are schemas with an id.
-	 *
-	 * @param array $schemas The imported entries.
-	 *
-	 * @return Schema[] The persisted schemas, in order.
-	 */
-	private function persistedSchemas(array $schemas): array {
-		$persisted = [];
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema && $schema->getId() !== null) {
-				$persisted[] = $schema;
-			}
-		}
-
-		return $persisted;
-	}//end persistedSchemas()
-
-	/**
-	 * Reconcile the magic table of a schema in every register that owns it.
-	 *
-	 * @param Schema $schema The imported schema.
-	 *
-	 * @return void
-	 */
-	private function reconcileMagicTablesOf(Schema $schema): void {
-		$registerIds = $this->registerIdsOwningSchema(schemaId: (int)$schema->getId());
-		if ($registerIds === null) {
-			return;
-		}
-
-		foreach ($registerIds as $registerId) {
-			$this->reconcileMagicTable(schema: $schema, registerId: $registerId);
-		}
-	}//end reconcileMagicTablesOf()
-
-	/**
-	 * The ids of the registers that list a schema; a failing lookup is logged and gives none.
-	 *
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return array|null The register ids, or null when they cannot be resolved.
-	 */
-	private function registerIdsOwningSchema(int $schemaId): ?array {
-		try {
-			return $this->registerMapper->getAllRegisterIdsWithSchema(schemaId: $schemaId);
-		} catch (\Exception $e) {
-			$this->warnOwningRegistersUnresolved(schemaId: $schemaId, error: $e);
-			return null;
-		}
-	}//end registerIdsOwningSchema()
-
-	/**
-	 * Warn that a schema's owning registers could not be resolved.
-	 *
-	 * @param int        $schemaId The schema id.
-	 * @param \Exception $error    The lookup failure.
-	 *
-	 * @return void
-	 */
-	private function warnOwningRegistersUnresolved(int $schemaId, \Exception $error): void {
-		$this->logger->warning(
-			message: '[ImportHandler] Could not resolve registers for imported schema; magic table not reconciled',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schema_id' => $schemaId,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end warnOwningRegistersUnresolved()
-
-	/**
-	 * Reconcile a schema's magic table in one register; a failure is logged, never thrown.
-	 *
-	 * @param Schema $schema     The imported schema.
-	 * @param mixed  $registerId The owning register's id.
-	 *
-	 * @return void
-	 */
-	private function reconcileMagicTable(Schema $schema, mixed $registerId): void {
-		try {
-			$this->ensureMagicTableIn(schema: $schema, registerId: $registerId);
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
-				context: $this->magicTableContext(schema: $schema, registerId: $registerId) + ['error' => $e->getMessage()]
-			);
-		}
-	}//end reconcileMagicTable()
-
-	/**
-	 * Create or sync the magic table of a schema in one register (RBAC/multitenancy bypassed).
-	 *
-	 * @param Schema $schema     The imported schema.
-	 * @param mixed  $registerId The owning register's id.
-	 *
-	 * @return void
-	 */
-	private function ensureMagicTableIn(Schema $schema, mixed $registerId): void {
-		$register = $this->registerMapper->find(
-			id: (int)$registerId,
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		$this->magicMapper->ensureTableForRegisterSchema(
-			register: $register,
-			schema: $schema
-		);
-	}//end ensureMagicTableIn()
-
-	/**
-	 * The log context naming a schema and register whose magic table failed to reconcile.
-	 *
-	 * @param Schema $schema     The imported schema.
-	 * @param mixed  $registerId The owning register's id.
-	 *
-	 * @return array<string, mixed> The context, without the error.
-	 */
-	private function magicTableContext(Schema $schema, mixed $registerId): array {
-		return [
-			'file' => __FILE__,
-			'line' => __LINE__,
-			'schema_id' => (int)$schema->getId(),
-			'schema_slug' => $schema->getSlug(),
-			'register_id' => $registerId,
-		];
-	}//end magicTableContext()
 
 	/**
 	 * Import configuration from a file path.
@@ -4965,7 +4741,9 @@ class ImportHandler {
 		$seedData = $seed->configData['x-openregister']['seedData'] ?? null;
 		$this->seedObjectUuids = [];
 		$this->startSeedImport(seed: $seed);
-		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
+		if ($this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration) === false) {
+			return;
+		}
 
 		$this->seedImportLog()->logSeedDataImportStart(seed: $seed, seedData: $seedData);
 
@@ -5015,28 +4793,76 @@ class ImportHandler {
 	 * returns, so reading it here gave "register 0" and every seed object
 	 * failed. The configuration's recorded registers are the fallback, for the
 	 * re-import where the map is empty but the configuration is populated.
+	 * Each recorded id is tried in order, so a stale id (a register deleted
+	 * since the configuration was recorded) is skipped with a warning instead
+	 * of dropping every seed object.
 	 *
 	 * @param SeedImport    $seed          The seed pass.
 	 * @param Configuration $configuration The configuration entity.
 	 *
-	 * @return void
+	 * @return boolean False when recorded registers exist but none still resolves, so no seed object is written.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): void {
+	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): bool {
 		$freshRegisters = array_values($this->registersMap);
 		$seed->targetRegister = ($freshRegisters[0] ?? null);
 		$registerIds = [];
 		if ($seed->targetRegister === null) {
 			$registerIds = $configuration->getRegisters();
+			$seed->targetRegister = $this->firstExistingRegister(seed: $seed, registerIds: $registerIds);
 		}
 
-		if (empty($registerIds) === false) {
-			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
+		if ($seed->targetRegister === null && empty($registerIds) === false) {
+			$this->warnNoSeedRegister(seed: $seed);
+			return false;
 		}
 
 		$this->seedImportLog()->logSeedTargetRegister(seed: $seed);
+		return true;
 	}//end resolveSeedTargetRegister()
+
+	/**
+	 * The first recorded register that still exists; a stale id is skipped with a warning.
+	 *
+	 * @param SeedImport            $seed        The seed pass.
+	 * @param array<int,int|string> $registerIds The register ids the configuration records.
+	 *
+	 * @return Register|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function firstExistingRegister(SeedImport $seed, array $registerIds): ?Register {
+		foreach ($registerIds as $registerId) {
+			try {
+				return $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->logger->warning(
+					message: '[ImportHandler] Recorded register no longer exists, skipped for seedData',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'register_id' => $registerId]
+				);
+			}
+		}
+
+		return null;
+	}//end firstExistingRegister()
+
+	/**
+	 * Warn that none of the recorded registers resolves, so no seed object is written.
+	 *
+	 * @param SeedImport $seed The seed pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnNoSeedRegister(SeedImport $seed): void {
+		$seed->targetRegisterId = 0;
+		$this->logger->warning(
+			message: '[ImportHandler] No register found for seedData - no seed object is written',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
+		);
+	}//end warnNoSeedRegister()
 
 	/**
 	 * Import the seed objects of one schema.
@@ -5450,7 +5276,7 @@ class ImportHandler {
 			logger: $this->logger
 		);
 
-		return $resolver->resolve(data: $data, properties: ($object->schema?->getProperties() ?? []), schemaSlug: (string)$object->schema?->getSlug());
+		return $resolver->resolve(data: $data, schema: $object->schema);
 	}//end withSeedReferencesResolved()
 
 	/**

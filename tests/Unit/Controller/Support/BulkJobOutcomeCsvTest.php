@@ -31,12 +31,15 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\OutcomeFilter;
 use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The outcome file lists every member, quoted, reading the members a page at a time.
  */
 #[CoversClass(BulkJobOutcomeCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
 final class BulkJobOutcomeCsvTest extends TestCase {
 
 	/**

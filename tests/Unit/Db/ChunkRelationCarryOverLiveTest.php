@@ -32,13 +32,13 @@ use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Live (real-database) tests for the relation carry-over.
- *
- * @group DB
  */
+#[Group('DB')]
 class ChunkRelationCarryOverLiveTest extends TestCase {
 
 	/**

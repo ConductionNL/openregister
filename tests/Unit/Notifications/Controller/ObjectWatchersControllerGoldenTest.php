@@ -21,21 +21,23 @@ use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCP\IRequest;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden: status, body and call order of every watcher route, allowed and refused.
- *
- * @covers \OCA\OpenRegister\Notifications\Controller\ObjectWatchersController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\ObjectWatchersControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\ReadableObject
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\ObjectWatchersController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ObjectWatchersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ObjectWatchersControllerGoldenTest extends TestCase
 {
 
