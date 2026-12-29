@@ -1824,3 +1824,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T13:38:02Z bb-8 end ConductionNL/.github#1337 related rows out/both done (tables#121, review requested), line and pie charts as SVG on tables#100
 2026-12-29T13:38:02Z bb-8 end ConductionNL/workspace-demo#432 seed passes with the cron memory fix; keepiq CA left out of the snapshot, Image run 52531797837 running
 - 2026-12-29T13:38:02Z bb-8 run-end 52m reason:other: time used stories:ConductionNL/.github#1337,ConductionNL/workspace-demo#432 reviews:shillinq#5000,thematiq#4103,shillinq#5006
+2026-12-29T13:41:05Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:58:36Z bb-13 end ConductionNL/hermiq#2604 PRs hermiq#3004 (governed MCP call trace tests, spec links) and hermiq#3005 (three talk-chat-bridge scenarios linked); buildiq#2605 and versioniq#1207 checked and released
+- 2026-12-29T13:58:36Z bb-13 run-end 27m reason:other: reviews all claimed by siblings, coverage stories mostly saturated or spec drift (comments posted) stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207,ConductionNL/buildiq#2605
