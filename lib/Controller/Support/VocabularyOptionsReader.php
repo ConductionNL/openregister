@@ -133,7 +133,7 @@ final class VocabularyOptionsReader {
 	 *
 	 * @return array<string, mixed> The list envelope.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function optionList(CodedOptionsRequest $read): array {
 		$context = trim((string)$this->request->getParam('context', ''));

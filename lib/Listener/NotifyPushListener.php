@@ -294,14 +294,8 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @return void
 	 */
 	private function hintOpenCollection(NotifyPushRun $run): void {
-		$this->markPushAvailable(
-			pushed: $this->hint->toOpenCollection(
-				queue: $run->queue,
-				open: $this->permissionHandler->readsAreOpen(object: $run->object),
-				channel: $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload),
-				payload: $run->payload
-			)
-		);
+		$open = $this->permissionHandler->readsAreOpen(object: $run->object);
+		$this->markPushAvailable(pushed: $open === true && $this->hint->toOpenCollection(queue: $run->queue, payload: $run->payload));
 	}//end hintOpenCollection()
 
 	/**

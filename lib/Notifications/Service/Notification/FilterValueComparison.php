@@ -73,16 +73,16 @@ final class FilterValueComparison {
 	/**
 	 * Whether two values are equal as the given JSON Schema type.
 	 *
-	 * @param mixed  $actual   The object's value.
-	 * @param mixed  $expected The filter's value.
-	 * @param string $type     The type to compare as.
+	 * @param array{actual: mixed, type: string} $read     The object's value and the type to compare as.
+	 * @param mixed                              $expected The filter's value.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
-	public function same(mixed $actual, mixed $expected, string $type): bool {
-		$typed = match ($type) {
+	public function same(array $read, mixed $expected): bool {
+		$actual = $read['actual'];
+		$typed  = match ($read['type']) {
 			'integer', 'number' => self::numericSame(actual: $actual, expected: $expected),
 			'boolean' => self::booleanSame(actual: $actual, expected: $expected),
 			default => null,

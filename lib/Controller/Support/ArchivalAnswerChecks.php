@@ -115,7 +115,7 @@ final class ArchivalAnswerChecks {
 	 *
 	 * @return array|JSONResponse The overridden conflicts (empty when none), or 422 listing them.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function acknowledgedConflicts(ArchivalReviewEntry $target, ArchivalAnswerRequest $asked): array|JSONResponse {
 		try {

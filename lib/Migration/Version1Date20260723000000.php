@@ -115,19 +115,28 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 			return;
 		}
 
-		[$oldIndexName, $newIndexName] = self::SLUG_INDEXES[$tableName];
-
 		$table = $schema->getTable($tableName);
-
 		// Need all three columns to build the wider key.
 		if ($this->hasSlugKeyColumns(table: $table) === false) {
-			$output->warning(
-				"Cannot widen slug-uniqueness on {$tableName}: organisation, application or slug column missing"
-			);
+			$output->warning("Cannot widen slug-uniqueness on {$tableName}: organisation, application or slug column missing");
 			return;
 		}
 
-		// Drop the narrow (organisation, slug) index if it is still present.
+		$this->swapSlugIndex(output: $output, target: ['table' => $table, 'name' => $tableName]);
+	}//end widenSlugUniqueIndex()
+
+	/**
+	 * Drop the narrow (organisation, slug) index when present and add the wider one when absent.
+	 *
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The table to alter (`table`) and its name (`name`); SLUG_INDEXES names its
+	 *                                     old and new index.
+	 *
+	 * @return void
+	 */
+	private function swapSlugIndex(IOutput $output, array $target): void {
+		[$table, $tableName]           = [$target['table'], $target['name']];
+		[$oldIndexName, $newIndexName] = self::SLUG_INDEXES[$tableName];
 		if ($table->hasIndex($oldIndexName) === true) {
 			$table->dropIndex($oldIndexName);
 			$output->info("Dropped narrow unique index {$oldIndexName} on {$tableName}");
@@ -138,7 +147,7 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 			$table->addUniqueIndex(['organisation', 'application', 'slug'], $newIndexName);
 			$output->info("Added unique index {$newIndexName} on (organisation, application, slug) for {$tableName}");
 		}
-	}//end widenSlugUniqueIndex()
+	}//end swapSlugIndex()
 
 	/**
 	 * Whether the table has organisation, application and slug, the columns of the wider key.

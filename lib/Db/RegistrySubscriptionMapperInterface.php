@@ -53,7 +53,7 @@ interface RegistrySubscriptionMapperInterface {
 	 *
 	 * @return array<int, RegistrySubscription> Matching requested and active rows.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function findLiveByIdentity(string $registry, string $identityValue): array;
 

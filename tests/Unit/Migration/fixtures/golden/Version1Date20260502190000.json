@@ -1,0 +1,67 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_notification_readstate": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "user_id",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64,
+                            "comment": "NC user UID who marked the notification read"
+                        }
+                    ],
+                    [
+                        "notification_id",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128,
+                            "comment": "Notification identifier (uuid / NC notification id / channel-specific token)"
+                        }
+                    ],
+                    [
+                        "read_at",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "Timestamp when the notification was marked read"
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_readstate_uid_nid": [
+                        [
+                            "user_id",
+                            "notification_id"
+                        ],
+                        true
+                    ],
+                    "idx_or_readstate_user_id": [
+                        [
+                            "user_id"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

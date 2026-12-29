@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The page window a list request asks for.
  *
- * @spec openspec/changes/api-test-coverage/specs/api-test-coverage/spec.md#requirement-pagination-sorting-and-filtering-tests-on-all-list-endpoints
+ * @spec openspec/specs/api-test-coverage/spec.md#requirement-pagination-sorting-and-filtering-tests-on-all-list-endpoints
  */
 final class SearchPagingWindowTest extends TestCase {
 	/**

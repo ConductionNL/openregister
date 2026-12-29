@@ -134,13 +134,6 @@ class ManualEntityService {
 	private readonly IDBConnection $db;
 
 	/**
-	 * The object an object's file belongs to, and that object's file rules.
-	 *
-	 * @var ManualEntityRecording
-	 */
-	private readonly ManualEntityRecording $recording;
-
-	/**
 	 * Structured log sink for write-access failures and forensic context on rollback paths.
 	 *
 	 * @var LoggerInterface
@@ -183,7 +176,6 @@ class ManualEntityService {
 		$this->assignCatalogue(catalogue: $catalogue);
 		$this->auditTrailMapper = $recording->auditTrailMapper;
 		$this->db = $recording->db;
-		$this->recording = $recording;
 		$this->logger = $context->logger;
 		$this->entityOrganisation = $context->entityOrganisation;
 		$this->personCapacity = $context->personCapacity;
