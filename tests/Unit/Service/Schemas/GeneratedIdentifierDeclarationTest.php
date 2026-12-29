@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * counter, and the collision does not surface until the hundred-and-twentieth
  * create. So every rendering case is read straight back.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
 class GeneratedIdentifierDeclarationTest extends TestCase {
 
 	/**
