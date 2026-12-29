@@ -2262,3 +2262,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T22:33:24Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:40:59Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:44:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:28:49Z bb-1 end ConductionNL/decidiq#3497 PR #3565 opened (risky tests UsesClass); reviewed pipelinq#5691, openregister#21841, planninq#1999 (APPROVE); shillinq#4753 and dossiq#10715 released unreviewed (post refused by safety check)
+- 2026-12-29T23:28:49Z bb-1 run-end 58m reason:other: first 9m lost to the shared GitHub rate limit (reset 22:53), then a review post was refused by the safety check; stories:ConductionNL/decidiq#3497
