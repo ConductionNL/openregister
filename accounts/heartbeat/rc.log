@@ -2082,3 +2082,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:14:14Z rc-6 end ConductionNL/filinq#3085 two units refactored, PRs #3424 #3425
 - 2026-12-29T14:14:14Z rc-6 run-end 18m reason:other: review queue's only PR was held by a sibling, most stories claimed by rc-1; two slices done, stopped early after context check stories:ConductionNL/filinq#3085
+2026-12-29T14:17:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
