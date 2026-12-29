@@ -34,7 +34,14 @@ final class ReportSectionSource {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TYPES = ['objects', 'auditTrail'];
+	public const TYPES = ['objects', 'auditTrail', 'entities'];
+
+	/**
+	 * The kinds of OpenRegister entity an `entities` source counts.
+	 *
+	 * @var array<int, string>
+	 */
+	public const ENTITIES = ['register', 'schema', 'source', 'configuration', 'organisation', 'webhookLog'];
 
 	/**
 	 * What the section counts: `objects` or `auditTrail`.
@@ -56,6 +63,13 @@ final class ReportSectionSource {
 	 * @var string
 	 */
 	public readonly string $schema;
+
+	/**
+	 * The kind of entity an `entities` section counts; empty for any other source.
+	 *
+	 * @var string
+	 */
+	public readonly string $entity;
 
 	/**
 	 * The template's filters with the section's on top.
@@ -104,6 +118,7 @@ final class ReportSectionSource {
 		$this->type = self::typeOf(dataSource: $dataSource);
 		$this->register = (string)($section['register'] ?? $dataSource['register'] ?? '');
 		$this->schema = (string)($section['schema'] ?? $dataSource['schema'] ?? '');
+		$this->entity = (string)($section['entity'] ?? '');
 		$this->assertScope();
 
 		$this->filter = self::filterOf(dataSource: $dataSource, section: $section);
@@ -211,6 +226,10 @@ final class ReportSectionSource {
 	 * @throws InvalidArgumentException When an object source names no register or schema.
 	 */
 	private function assertScope(): void {
+		if ($this->type === 'entities' && in_array(needle: $this->entity, haystack: self::ENTITIES, strict: true) === false) {
+			throw new InvalidArgumentException(sprintf('An `entities` section MUST name an `entity`, one of: %s', implode(', ', self::ENTITIES)));
+		}
+
 		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
