@@ -32,6 +32,7 @@ use ReflectionProperty;
  */
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(MagicIdentifierFind::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class MagicMapperTimedFindTest extends TestCase {
 
 	/**

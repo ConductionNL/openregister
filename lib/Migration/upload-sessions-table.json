@@ -1,0 +1,93 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "upload_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "user_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "size": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "sha256": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "part_size": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "received": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "expires_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "or_upload_sess_id_uidx": [
+            [
+                "upload_id"
+            ],
+            true
+        ],
+        "or_upload_sess_exp_idx": [
+            [
+                "expires_at"
+            ],
+            false
+        ]
+    }
+}
