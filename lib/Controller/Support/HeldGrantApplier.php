@@ -64,6 +64,9 @@ class HeldGrantApplier {
 	 * @param array<string, mixed> $held The held grant.
 	 *
 	 * @return array|null The stored block.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the register or schema is gone.
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When its id matches more than one row.
 	 */
 	public function storedAuthorization(array $held): ?array {
 		if ($held['kind'] === 'register') {
