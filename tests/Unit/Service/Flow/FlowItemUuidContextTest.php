@@ -21,13 +21,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Service\Flow\FlowMessagingService;
+use OCA\OpenRegister\Service\Flow\FlowItemUuidContext;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The reserved uuid comes from the item, never from the run context.
  */
-class FlowMessageItemUuidTest extends TestCase {
+class FlowItemUuidContextTest extends TestCase {
 
 	/**
 	 * An item's own `uuid` becomes `_uuid`, and the run context's `_uuid` is dropped.
@@ -35,7 +35,7 @@ class FlowMessageItemUuidTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheItemsUuidWins(): void {
-		$context = FlowMessagingService::withItemUuid(context: ['runUuid' => 'r', '_uuid' => 'from-run'], json: ['uuid' => 'abc-1']);
+		$context = (new FlowItemUuidContext())->withUuid(context: ['runUuid' => 'r', '_uuid' => 'from-run'], json: ['uuid' => 'abc-1']);
 
 		self::assertSame(expected: ['runUuid' => 'r', '_uuid' => 'abc-1'], actual: $context);
 	}//end testTheItemsUuidWins()
@@ -46,7 +46,7 @@ class FlowMessageItemUuidTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEnvelopeIdIsTheFallback(): void {
-		$context = FlowMessagingService::withItemUuid(context: [], json: ['@self' => ['id' => '3f2a9c1e-7b4d']]);
+		$context = (new FlowItemUuidContext())->withUuid(context: [], json: ['@self' => ['id' => '3f2a9c1e-7b4d']]);
 
 		self::assertSame(expected: ['_uuid' => '3f2a9c1e-7b4d'], actual: $context);
 	}//end testTheEnvelopeIdIsTheFallback()
@@ -57,7 +57,7 @@ class FlowMessageItemUuidTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnItemWithoutAnObjectHasNoUuid(): void {
-		$context = FlowMessagingService::withItemUuid(context: ['_uuid' => 'from-run'], json: ['name' => 'x']);
+		$context = (new FlowItemUuidContext())->withUuid(context: ['_uuid' => 'from-run'], json: ['name' => 'x']);
 
 		self::assertSame(expected: [], actual: $context);
 	}//end testAnItemWithoutAnObjectHasNoUuid()

@@ -45,7 +45,6 @@ use OCA\OpenRegister\Notifications\Service\Notification\InAppNotice;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeContent;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeRule;
 use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
-use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong;
@@ -627,30 +626,11 @@ class FlowMessagingService {
 	 * @return PlaceholderValues The values.
 	 */
 	private function itemValues(FlowSend $send, array $json): PlaceholderValues {
-		return new PlaceholderValues(data: $json, context: self::withItemUuid(context: $this->scalarContext(context: $send->context), json: $json));
+		$context = (new FlowItemUuidContext())->withUuid(context: $this->scalarContext(context: $send->context), json: $json);
+
+		return new PlaceholderValues(data: $json, context: $context);
 	}//end itemValues()
 
-	/**
-	 * A context with the item's object uuid as `_uuid`, for the reserved `{{ _uuid }}` and `{{ _reference }}`.
-	 *
-	 * The uuid comes from the item only (its `uuid`, else `@self.id`); a run context's own `_uuid` is dropped.
-	 *
-	 * @param array $context The context.
-	 * @param array $json    The item's json.
-	 *
-	 * @return array The context.
-	 *
-	 * @spec openspec/changes/notification-object-reference/specs/notificatie-engine/spec.md
-	 */
-	public static function withItemUuid(array $context, array $json): array {
-		unset($context['_uuid']);
-		$uuid = ObjectStepTarget::uuidOf(json: $json, configured: null);
-		if ($uuid !== '') {
-			$context['_uuid'] = $uuid;
-		}
-
-		return $context;
-	}//end withItemUuid()
 
 	/**
 	 * Post one item's Talk message, recording its outcome.
