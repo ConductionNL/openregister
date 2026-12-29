@@ -48,3 +48,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T00:54:36Z bb-6 end ConductionNL/openregister#17037 two coverage slices (ObjectReadResult #21189, PositionTaskData #21193); reviews: versioniq#1409 approved, openregister#21172 and #21185 fixed and handed back, #20270 conflict resolved
 - 2026-12-29T00:54:36Z bb-6 run-end 41m reason:other: ran the ladder to the end of the useful time, remaining queue PRs held by siblings stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1409,ConductionNL/openregister#21172,ConductionNL/openregister#21185,ConductionNL/openregister#20270
+- 2026-12-29T01:19:40Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T01:32:38Z bb-6 end ConductionNL/keepiq#2458 coverage slice ShareRestrictionRules (keepiq#2882); review keepiq#2881 approved
+- 2026-12-29T01:32:38Z bb-6 run-end 25m reason:other: ladder worked; siblings held the other queue PRs; one review and one coverage slice done, remaining time too short for a safe next item stories:ConductionNL/keepiq#2458,ConductionNL/keepiq#2881
+- 2026-12-29T01:37:51Z bb-6 end ConductionNL/keepiq#2458 three coverage slices (keepiq#2882, #2883, #2884); review keepiq#2881 approved
+- 2026-12-29T01:37:51Z bb-6 run-end 18m reason:other: ran the ladder; siblings held the other queue PRs; three coverage slices plus one review stories:ConductionNL/keepiq#2458,ConductionNL/keepiq#2881

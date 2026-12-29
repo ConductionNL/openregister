@@ -1545,8 +1545,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:50:00Z bb-5 end ConductionNL/portaliq#5380 tab count PR opened
 - 2026-12-29T01:50:00Z bb-5 run-end 37m reason:other: tool refusals slowed the run, next slice of #5380 continues stories:ConductionNL/portaliq#5380
-2026-12-29T01:19:40Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:25:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:30:00Z bb-2 end ConductionNL/hermiq#2604 eight coverage slices (PRs 2962-2970), portaliq#5380 progress comment; reviews: learniq#4025 approved, portaliq#5784 approved, pipelinq#6439 approved, buildiq#2831 fixed and handed back
 - 2026-12-29T01:30:00Z bb-2 run-end 40m reason:other: review queue empty after three more reviews, time nearly used stories:ConductionNL/hermiq#2604,ConductionNL/portaliq#5380
 2026-12-29T01:32:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:34:03Z bb-4 end ConductionNL/portaliq#5380 PR 5779 approved and gates green; reviewed dossiq#10906 (x2), thematiq#4047, openregister#20803, pipelinq#6437, portaliq#5784 (all approved); versioniq#1424 AuditNote test slice of #1207
+- 2026-12-29T01:34:03Z bb-4 run-end 37m reason:other: review queue empty, remaining stories wait on merges or a render stack stories:ConductionNL/portaliq#5380,ConductionNL/versioniq#1207
+2026-12-29T01:30:00Z bb-2 end ConductionNL/hermiq#2604 eight coverage slices (PRs 2962-2970), portaliq#5380 progress comment; reviews: learniq#4025 approved, portaliq#5784 approved, pipelinq#6439 approved, buildiq#2831 fixed and handed back
+- 2026-12-29T01:30:00Z bb-2 run-end 40m reason:other: review queue empty after three more reviews, time nearly used stories:ConductionNL/hermiq#2604,ConductionNL/portaliq#5380
+2026-12-29T01:32:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:37:21Z bb-4 end ConductionNL/openregister#21008 approved (audit-trail archive); earlier reviews as logged
+2026-12-29T01:42:20Z bb-4 end ConductionNL/versioniq#1426 approved; dossiq#10906 re-approved at 39e92f72
+- 2026-12-29T01:42:20Z bb-4 run-end 38m reason:other: the review queue was empty or held by siblings; stories left wait on merges or a render stack stories:ConductionNL/portaliq#5380,ConductionNL/versioniq#1207
+2026-12-29T01:42:50Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T01:50:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
