@@ -261,3 +261,19 @@ are not changed by this: a later step still sees the `_write` record it inherite
 - **THEN** its step report holds `outcomes` with created 1, unchanged 1 and failed 1
 - **AND** the items carry `_note` and no new `_write` record
 - @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A flow or migration removes a note's source link (REQ-SYN-017)
+
+`NoteWriterInterface::unlinkNote(noteId)` SHALL remove a note's source id, its source link (with the source's own metadata, such as a source version or an author id) and the text it was synced to. The note SHALL keep its text, author, visibility and the rest of its metadata. The call SHALL be silent: it dispatches no `ObjectNoteChangedEvent`, so no flow starts. A note without a source link SHALL be returned unchanged and nothing is saved. The call is for flows and migrations, never for a user through the UI.
+
+#### Scenario: a note's source link is removed
+- GIVEN a note that carries a source id, a source link with the source's metadata and a synced text
+- WHEN `unlinkNote` runs for it
+- THEN the note keeps its text, author and visibility, carries none of those values, is saved once, and no note event is dispatched
+- @e2e exclude contract call for flows and migrations without UI of its own; covered by PHPUnit (NoteServiceTest)
+
+#### Scenario: a note without a source link is left alone
+- GIVEN a note with no source id and no source link
+- WHEN `unlinkNote` runs for it
+- THEN the note is returned unchanged and nothing is saved
+- @e2e exclude contract call for flows and migrations without UI of its own; covered by PHPUnit (NoteServiceTest)
