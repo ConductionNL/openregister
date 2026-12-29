@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\SearchTrail;
 use DateTime;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\SearchTrailWindow;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAdministratorGuard;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -52,12 +54,12 @@ final class ReportSearchTrailCountsTest extends TestCase {
 	 */
 	private function counter(int $count = 0, array $entries = [], bool $admin = true): ReportSearchTrailCounts {
 		$trail = $this->createMock(CountableSearchTrailInterface::class);
-		$trail->method('count')->willReturnCallback(function (array $filters, DateTime $from, DateTime $to) use ($count): int {
-			$this->asked[] = (object) ['filters' => $filters, 'from' => $from, 'to' => $to, 'limit' => null];
+		$trail->method('count')->willReturnCallback(function (SearchTrailWindow $window) use ($count): int {
+			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->from, 'to' => $window->to, 'limit' => null];
 			return $count;
 		});
-		$trail->method('rows')->willReturnCallback(function (array $filters, DateTime $from, DateTime $to, int $limit) use ($entries): array {
-			$this->asked[] = (object) ['filters' => $filters, 'from' => $from, 'to' => $to, 'limit' => $limit];
+		$trail->method('rows')->willReturnCallback(function (SearchTrailWindow $window, int $limit) use ($entries): array {
+			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->from, 'to' => $window->to, 'limit' => $limit];
 			return array_map(static fn (SearchTrail $entry): array => $entry->jsonSerialize(), $entries);
 		});
 
@@ -68,7 +70,7 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->with('admin')->willReturn($admin);
 
-		return new ReportSearchTrailCounts($trail, $session, $groups);
+		return new ReportSearchTrailCounts($trail, new ReportAdministratorGuard($session, $groups));
 	}
 
 	/**

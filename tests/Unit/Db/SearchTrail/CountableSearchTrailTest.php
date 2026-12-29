@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\SearchTrailWindow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use ReflectionNamedType;
 #[UsesClass(SearchTrail::class)]
 #[UsesClass(SearchTrailCriteria::class)]
 #[UsesClass(ListQuery::class)]
+#[UsesClass(SearchTrailWindow::class)]
 final class CountableSearchTrailTest extends TestCase {
 
 	public function testCountPassesTheFiltersAndRangeAsCriteria(): void {
@@ -42,7 +44,7 @@ final class CountableSearchTrailTest extends TestCase {
 			->with($this->callback(static fn (SearchTrailCriteria $c): bool => $c->filters === ['register' => 4] && $c->from === $from && $c->to === $to))
 			->willReturn(7);
 
-		$this->assertSame(7, (new CountableSearchTrail($log))->count(['register' => 4], $from, $to));
+		$this->assertSame(7, (new CountableSearchTrail($log))->count(new SearchTrailWindow(['register' => 4], $from, $to)));
 	}
 
 	public function testRowsAsksForTheLimitAndAnswersSerialisedEntries(): void {
@@ -57,7 +59,7 @@ final class CountableSearchTrailTest extends TestCase {
 			)
 			->willReturn([$entry]);
 
-		$rows = (new CountableSearchTrail($log))->rows(['expires' => 'IS NULL'], new DateTime('2026-01-01'), new DateTime('2026-12-31'), 11);
+		$rows = (new CountableSearchTrail($log))->rows(new SearchTrailWindow(['expires' => 'IS NULL'], new DateTime('2026-01-01'), new DateTime('2026-12-31')), 11);
 
 		$this->assertCount(1, $rows);
 		$this->assertSame(2, $rows[0]['register']);

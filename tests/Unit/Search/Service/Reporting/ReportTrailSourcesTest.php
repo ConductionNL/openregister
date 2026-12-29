@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAdministratorGuard;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
@@ -57,7 +58,7 @@ final class ReportTrailSourcesTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
-		return new ReportSearchTrailCounts($trail, $session, $groups);
+		return new ReportSearchTrailCounts($trail, new ReportAdministratorGuard($session, $groups));
 	}
 
 	public function testASearchTrailSectionIsCountedByTheSearchTrail(): void {

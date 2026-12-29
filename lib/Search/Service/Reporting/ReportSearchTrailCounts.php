@@ -26,8 +26,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
-use OCP\IGroupManager;
-use OCP\IUserSession;
+use OCA\OpenRegister\Kernel\Contracts\SearchTrailWindow;
 
 /**
  * The data of a report section whose template reads the data source `searchTrail`.
@@ -58,14 +57,12 @@ final class ReportSearchTrailCounts {
 	/**
 	 * Constructor.
 	 *
-	 * @param CountableSearchTrailInterface $trail       Counts and lists the search trail.
-	 * @param IUserSession            $userSession The signed-in reader.
-	 * @param IGroupManager           $groups      Says whether the reader is an administrator.
+	 * @param CountableSearchTrailInterface $trail Counts and lists the search trail.
+	 * @param ReportAdministratorGuard      $guard Refuses a reader who is not an administrator.
 	 */
 	public function __construct(
 		private readonly CountableSearchTrailInterface $trail,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groups,
+		private readonly ReportAdministratorGuard $guard,
 	) {
 	}//end __construct()
 
@@ -82,27 +79,27 @@ final class ReportSearchTrailCounts {
 	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
 	 */
 	public function data(ReportSectionRun $run): array {
-		$this->assertAdministrator();
-		$criteria = $this->criteria(run: $run);
+		$this->guard->assertAdministrator(message: 'Only administrators may read the search trail in a report.');
+		$window = $this->window(run: $run);
 		if ($run->type() === 'total') {
-			$count = $this->trail->count(filters: $criteria['filters'], from: $criteria['from'], to: $criteria['to']);
+			$count = $this->trail->count(window: $window);
 			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => $count]]];
 		}
 
-		return ['groups' => $this->grouped(run: $run, criteria: $criteria)];
+		$field = $this->groupField(run: $run);
+		return ['groups' => self::countsPerValue(rows: $this->rows(window: $window), field: $field)];
 	}//end data()
 
 	/**
-	 * The counts per value of the section's group field, largest first and then by key.
+	 * The section's group field, refused unless the section is grouped by a known field.
 	 *
-	 * @param ReportSectionRun    $run      The section.
-	 * @param array{filters: array<string, mixed>, from: DateTime, to: DateTime} $criteria The period and filters.
+	 * @param ReportSectionRun $run The section.
 	 *
-	 * @return list<array{key: string, value: int}>
+	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the section is not grouped by a known field, or the trail is too long.
+	 * @throws InvalidArgumentException When the section is not grouped by one of GROUP_FIELDS.
 	 */
-	private function grouped(ReportSectionRun $run, array $criteria): array {
+	private function groupField(ReportSectionRun $run): string {
 		$field = (string)($run->section['groupBy'] ?? '');
 		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
 			throw new InvalidArgumentException(
@@ -110,19 +107,39 @@ final class ReportSearchTrailCounts {
 			);
 		}
 
-		$entries = $this->trail->rows(filters: $criteria['filters'], from: $criteria['from'], to: $criteria['to'], limit: (self::MAX_ENTRIES + 1));
-		if (count($entries) > self::MAX_ENTRIES) {
+		return $field;
+	}//end groupField()
+
+	/**
+	 * The entries of the window, refused when there are more than MAX_ENTRIES.
+	 *
+	 * @param SearchTrailWindow $window The period and filters.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When the trail is longer than MAX_ENTRIES.
+	 */
+	private function rows(SearchTrailWindow $window): array {
+		$rows = $this->trail->rows(window: $window, limit: (self::MAX_ENTRIES + 1));
+		if (count($rows) > self::MAX_ENTRIES) {
 			throw new InvalidArgumentException(
 				sprintf('A search trail section reads at most %d entries; narrow the period or the filters.', self::MAX_ENTRIES)
 			);
 		}
 
-		$counts = [];
-		foreach ($entries as $entry) {
-			$key = (string)($entry[$field] ?? '');
-			$counts[$key] = (($counts[$key] ?? 0) + 1);
-		}
+		return $rows;
+	}//end rows()
 
+	/**
+	 * The counts per value of a field, largest first and then by key.
+	 *
+	 * @param list<array<string, mixed>> $rows  The entries.
+	 * @param string                     $field The group field.
+	 *
+	 * @return list<array{key: string, value: int}>
+	 */
+	private static function countsPerValue(array $rows, string $field): array {
+		$counts = array_count_values(array_map(static fn (array $row): string => (string)($row[$field] ?? ''), $rows));
 		$groups = [];
 		foreach ($counts as $key => $value) {
 			$groups[] = ['key' => (string)$key, 'value' => $value];
@@ -134,18 +151,18 @@ final class ReportSearchTrailCounts {
 		);
 
 		return $groups;
-	}//end grouped()
+	}//end countsPerValue()
 
 	/**
-	 * The period and the section's filters as search trail criteria.
+	 * The period and the section's filters as a search trail window.
 	 *
 	 * @param ReportSectionRun $run The section.
 	 *
-	 * @return array{filters: array<string, mixed>, from: DateTime, to: DateTime}
+	 * @return SearchTrailWindow
 	 *
 	 * @throws InvalidArgumentException When a filter names a column the search trail cannot filter on.
 	 */
-	private function criteria(ReportSectionRun $run): array {
+	private function window(ReportSectionRun $run): SearchTrailWindow {
 		$unknown = array_diff(array_keys($run->source->filter), self::FILTER_FIELDS);
 		if ($unknown !== []) {
 			throw new InvalidArgumentException(
@@ -153,12 +170,12 @@ final class ReportSearchTrailCounts {
 			);
 		}
 
-		return [
-			'filters' => $this->withExpiry(filters: $run->source->filter),
-			'from'    => new DateTime($run->period->from . ' 00:00:00'),
-			'to'      => new DateTime($run->period->to . ' 23:59:59'),
-		];
-	}//end criteria()
+		return new SearchTrailWindow(
+			filters: $this->withExpiry(filters: $run->source->filter),
+			from: new DateTime($run->period->from . ' 00:00:00'),
+			to: new DateTime($run->period->to . ' 23:59:59'),
+		);
+	}//end window()
 
 	/**
 	 * The filters with `expired: true` read as an expiry before the render moment.
@@ -176,18 +193,4 @@ final class ReportSearchTrailCounts {
 
 		return $filters;
 	}//end withExpiry()
-
-	/**
-	 * Refuse a reader who is not an administrator.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When nobody is signed in, or the reader is not an administrator.
-	 */
-	private function assertAdministrator(): void {
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->groups->isAdmin($user->getUID()) === false) {
-			throw new NotAuthorizedException(message: 'Only administrators may read the search trail in a report.');
-		}
-	}//end assertAdministrator()
 }//end class
