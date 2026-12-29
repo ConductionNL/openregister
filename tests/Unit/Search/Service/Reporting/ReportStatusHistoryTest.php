@@ -200,12 +200,6 @@ final class ReportStatusHistoryTest extends TestCase {
 		$service->groups(span: self::span(filters: ['zaaktype' => 'melding']), section: ['groupBy' => 'status']);
 	}
 
-	/**
-	 * The section's span: the source over the whole of 2026.
-	 *
-	 * @param string               $field   The status field.
-	 * @param array<string, mixed> $filters The template's own filters.
-	 */
 	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
 		$groups = $this->service()->groups(
 			span: self::span(),
@@ -221,6 +215,12 @@ final class ReportStatusHistoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The section's span: the source over the whole of 2026.
+	 *
+	 * @param string               $field   The status field.
+	 * @param array<string, mixed> $filters The template's own filters.
+	 */
 	private static function span(string $field='status', array $filters=[]): ReportSectionSpan {
 		return new ReportSectionSpan(
 			source: new ReportSectionSource(
