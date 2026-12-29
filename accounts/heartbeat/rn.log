@@ -1542,6 +1542,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T15:00:51Z rn-7 end ConductionNL/workspace-demo#438 PR #441 adds the proxy demo setup, build and smoke green on the branch; board content waits on launchpad#5144 and dossiq#10987
 - 2026-12-29T15:00:51Z rn-7 run-end 41m reason:other: 45-minute budget used, review queue empty stories:ConductionNL/workspace-demo#438,ConductionNL/portaliq#5865,ConductionNL/portaliq#5866,ConductionNL/larpinq#1661,ConductionNL/learniq#4139,ConductionNL/versioniq#1338
 2026-12-29T14:23:23Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:42:07Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:18:06Z rn-2 end reviews portaliq#5866 larpinq#1661 openregister#21640 approved; conflicts fixed pipelinq#6150 launchpad#4884 openregister#18996 #18990 #19004 #19035 #20289 portaliq#5587; launchpad#4976 changes (superseded)
 2026-12-29T15:03:08Z rn-8 end reviews: approved launchpad#5141 versioniq#1505 learniq#4129 learniq#4130 learniq#4138 larpinq#1661 openregister#21641 launchpad#5145 stackiq#3613; fixed learniq#4131 (restored two dropped GradePlan cases); hydra#982 red only from the Actions billing stop (hydra#985)
 - 2026-12-29T15:03:08Z rn-8 run-end 42m reason:other: review queue empty for rn-8 and under 5 minutes left stories:ConductionNL/hydra#982
 - 2026-12-29T14:48:01Z rn-3 start
