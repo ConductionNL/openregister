@@ -176,7 +176,7 @@ final class ReportRollUpSectionTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		self::rolledGroups($generator, ['groupBy' => 'node', 'rollUp' => ['parent' => 'up']]);
-	}//end testARollUpWithoutTheTreeReaderIsRefused()
+	}//end testAMalformedRollUpIsRefusedBeforeAnythingIsRead()
 
 	public function testTheCaptionIndentsARollUpRowAndLeavesAPlainGroupAlone(): void {
 		$this->assertSame('    Buildings', ReportRollUp::caption(['key' => '100', 'label' => 'Buildings', 'level' => 3]));
