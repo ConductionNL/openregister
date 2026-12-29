@@ -887,3 +887,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T09:13:51Z cb-4 run-end 20m reason:error: claim lock writes (contents API) refused by the sandbox proxy (403), every claim lost; no story taken stories:none
 2026-12-29T09:06:07Z cb-8 end ConductionNL/integriq#5783 PR #5822 (non-approver app password); peppol inbound profiled step by step, addFile cost split into openregister#21438; claim released
 - 2026-12-29T09:06:07Z cb-8 run-end 40m reason:other: every review claimed by siblings, story slice done with too little time for a new one stories:ConductionNL/integriq#5783,ConductionNL/openregister#21438
+2026-12-29T09:19:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
