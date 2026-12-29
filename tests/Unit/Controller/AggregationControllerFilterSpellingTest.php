@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Controller\AggregationController;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
@@ -366,7 +368,7 @@ class AggregationControllerFilterSpellingTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(OrganisationService::class)
 		);
-		$cache->setAdhoc('humaniq', 'TimeEntry', $query, ['value' => 1]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('humaniq', 'TimeEntry'), $query), ['value' => 1]);
 
 		return $captured;
 	}//end cacheKeyFor()

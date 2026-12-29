@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ContentSearchHandler {
 	/**
@@ -189,7 +191,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->activeOrgUuid);
+		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->reach->activeOrgUuid);
 		$candidates = $this->resolveCandidates(widening: $widening, guards: $guards);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
@@ -236,7 +238,7 @@ class ContentSearchHandler {
 		}
 
 		if (is_array($countQuery['@self'] ?? null) === true) {
-			foreach (ContentSearchProbes::PROBE_DROPPED_SELF_KEYS as $key) {
+			foreach ($this->probes->droppedSelfKeys() as $key) {
 				unset($countQuery['@self'][$key]);
 			}
 		}

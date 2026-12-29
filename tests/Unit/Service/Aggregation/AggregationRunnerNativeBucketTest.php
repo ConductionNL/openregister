@@ -94,8 +94,8 @@ class AggregationRunnerNativeBucketTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->permissionHandler->method('hasPermission')->willReturn(true);
-		$this->cache->method('getAdhoc')->willReturn(null);
-		$this->cache->method('setAdhoc');
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->method('set');
 		$this->magicMapper->method('getTableNameForRegisterSchema')->willReturn('register_1_schema_calllogs');
 
 	}//end setUp()

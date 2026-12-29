@@ -31,7 +31,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Service\File\UploadCaller;
@@ -185,7 +185,7 @@ class ChunkedUploadController extends Controller {
 	 * @throws ObjectStateWriteException       When the object is frozen or archived.
 	 */
 	private function ensureObjectAccess(ObjectRef $ref): ObjectEntity {
-		$object = $this->services->guards->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES);
+		$object = $this->services->guards->access->changeable(ref: $ref, verb: ObjectFileAccessInterface::ADD_FILES);
 		$this->services->guards->writeGuard->assertWritable(object: $object);
 
 		return $object;

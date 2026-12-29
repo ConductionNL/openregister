@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * @covers \OCA\OpenRegister\Service\Registry\RegistrySubscriptionService
+ * @covers \OCA\OpenRegister\Service\Registry\RegistryIdentities
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\RegistrySubscription
  * @uses \OCA\OpenRegister\Db\Schema

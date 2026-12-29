@@ -22,8 +22,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -33,6 +34,20 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20260322000000 extends SimpleMigrationStep {
+	/**
+	 * The organisations table that gains the lifecycle and environment columns.
+	 *
+	 * @var string
+	 */
+	private const ORGANISATIONS_TABLE = 'openregister_organisations';
+
+	/**
+	 * The file that describes the tenant usage table: one row per organisation and period with its usage
+	 * counters, and the organisation, period and unique organisation-period indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/tenant-usage-table.json';
 
 	/**
 	 * The JSON file beside this migration that holds the organisation lifecycle columns it adds (name => [type, options]).
@@ -72,14 +87,28 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 	 * @return bool Whether any changes were made
 	 */
 	private function addOrganisationColumns(ISchemaWrapper $schema, IOutput $output): bool {
-		$tableName = 'openregister_organisations';
+		$tableName = self::ORGANISATIONS_TABLE;
 
 		if ($schema->hasTable($tableName) === false) {
 			$output->info("Table {$tableName} does not exist, skipping");
 			return false;
 		}
 
-		$table = $schema->getTable($tableName);
+		return $this->addMissingOrganisationColumns(table: $schema->getTable($tableName), output: $output);
+	}//end addOrganisationColumns()
+
+	/**
+	 * Add each organisation column the table does not have yet.
+	 *
+	 * The native type stays `object`: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param ITable|Table $table  The organisations table.
+	 * @param IOutput      $output Migration output
+	 *
+	 * @return bool Whether any column was added
+	 */
+	private function addMissingOrganisationColumns(object $table, IOutput $output): bool {
 		$changed = false;
 
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['organisation_columns'] as $column => [$type, $columnOptions]) {
@@ -88,12 +117,12 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 			}
 
 			$table->addColumn($column, $type, $columnOptions);
-			$output->info("Added '{$column}' column to {$tableName}");
+			$output->info("Added '{$column}' column to ".self::ORGANISATIONS_TABLE);
 			$changed = true;
 		}
 
 		return $changed;
-	}//end addOrganisationColumns()
+	}//end addMissingOrganisationColumns()
 
 	/**
 	 * Create the tenant usage tracking table.
@@ -111,84 +140,8 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 			return false;
 		}
 
-		$table = $schema->createTable($tableName);
-
-		$table->addColumn(
-			'id',
-			Types::BIGINT,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-		$table->addColumn(
-			'organisation_uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 36,
-				'comment' => 'UUID of the organisation',
-			]
-		);
-		$table->addColumn(
-			'period',
-			Types::DATETIME,
-			[
-				'notnull' => true,
-				'comment' => 'Hourly bucket timestamp for usage aggregation',
-			]
-		);
-		$table->addColumn(
-			'request_count',
-			Types::BIGINT,
-			[
-				'notnull' => true,
-				'default' => 0,
-				'comment' => 'Number of API requests in this period',
-			]
-		);
-		$table->addColumn(
-			'bandwidth_bytes',
-			Types::BIGINT,
-			[
-				'notnull' => true,
-				'default' => 0,
-				'comment' => 'Total response bandwidth in bytes for this period',
-			]
-		);
-		$table->addColumn(
-			'storage_bytes',
-			Types::BIGINT,
-			[
-				'notnull' => true,
-				'default' => 0,
-				'comment' => 'Total storage usage in bytes at time of recording',
-			]
-		);
-		$table->addColumn(
-			'created',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-				'default' => null,
-			]
-		);
-		$table->addColumn(
-			'updated',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-				'default' => null,
-			]
-		);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['organisation_uuid'], 'or_tu_org_uuid_idx');
-		$table->addIndex(['period'], 'or_tu_period_idx');
-		$table->addUniqueIndex(
-			['organisation_uuid', 'period'],
-			'or_tu_org_period_idx'
-		);
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
 
 		$output->info("Created table {$tableName}");
 
