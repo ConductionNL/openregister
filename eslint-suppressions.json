@@ -1034,7 +1034,7 @@
   },
   "src/views/settings/sections/FileConfiguration.vue": {
     "no-console": {
-      "count": 11
+      "count": 9
     }
   },
   "src/views/settings/sections/LlmConfiguration.vue": {

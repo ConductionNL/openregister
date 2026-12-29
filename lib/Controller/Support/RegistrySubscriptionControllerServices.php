@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The service bundles of the registry subscription API.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 final class RegistrySubscriptionControllerServices {
 	/**
@@ -34,7 +34,7 @@ final class RegistrySubscriptionControllerServices {
 	 * @param RegistrySubscriptionDomain   $domain   The domain bundle.
 	 * @param RegistrySubscriptionPlatform $platform The platform bundle.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function __construct(
 		public readonly RegistrySubscriptionDomain $domain,

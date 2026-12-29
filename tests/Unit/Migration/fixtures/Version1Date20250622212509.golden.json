@@ -1,0 +1,297 @@
+{
+    "tables absent": [
+        [
+            "openregister_objects",
+            "addColumn",
+            "groups",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_objects",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_objects",
+            "addColumn",
+            "description",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_schemas",
+            "addColumn",
+            "groups",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_schemas",
+            "addColumn",
+            "immutable",
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        [
+            "openregister_schemas",
+            "addColumn",
+            "configuration",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_registers",
+            "addColumn",
+            "groups",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_organisations",
+            "createTable"
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "id",
+            "integer",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "description",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "updated",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_organisations",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_organisations",
+            "addUniqueIndex",
+            [
+                "uuid"
+            ],
+            "openregister_organisations_uuid_index"
+        ],
+        [
+            "openregister_data_access_profiles",
+            "createTable"
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "id",
+            "integer",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "description",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "permissions",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addColumn",
+            "updated",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_data_access_profiles",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_data_access_profiles",
+            "addUniqueIndex",
+            [
+                "uuid"
+            ],
+            "openregister_dap_uuid_index"
+        ]
+    ],
+    "tables present": [
+        [
+            "openregister_objects",
+            "addColumn",
+            "groups",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_objects",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_objects",
+            "addColumn",
+            "description",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_schemas",
+            "addColumn",
+            "groups",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_schemas",
+            "addColumn",
+            "immutable",
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        [
+            "openregister_schemas",
+            "addColumn",
+            "configuration",
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_registers",
+            "addColumn",
+            "groups",
+            "json",
+            {
+                "notnull": false
+            }
+        ]
+    ]
+}

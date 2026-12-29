@@ -41,13 +41,12 @@ final class DestructionServices implements ObjectDestructionInterface {
 	/**
 	 * Wire the destruction collaborators.
 	 *
-	 * @param DestructionScopeService        $scope          Previews and carries out the declared scope.
-	 * @param DestructionRecorder            $recorder       Writes the record that survives the object.
-	 * @param DestroyRightService            $destroyRight   Whether this caller may destroy.
-	 * @param RetentionClockService          $clocks         Whether the retention clocks allow it.
-	 * @param ApprovedDestructionDelete|null $approvedDelete Deletes the object of an approved destruction; the
-	 *                                                      container always resolves it, null only where a test
-	 *                                                      never deletes.
+	 * @param DestructionScopeService $scope        Previews and carries out the declared scope.
+	 * @param DestructionRecorder     $recorder     Writes the record that survives the object.
+	 * @param DestroyRightService     $destroyRight Whether this caller may destroy.
+	 * @param RetentionClockService   $clocks       Whether the retention clocks allow it.
+	 * @param ApprovedObjectDeleter   $approvedDeleter Deletes an object for an approved destruction, inside the
+	 *                                                 retention-destruction scope; the container resolves its deleter.
 	 *
 	 * @return void
 	 */
@@ -56,7 +55,7 @@ final class DestructionServices implements ObjectDestructionInterface {
 		public readonly DestructionRecorder $recorder,
 		private readonly DestroyRightService $destroyRight,
 		private readonly RetentionClockService $clocks,
-		private readonly ?ApprovedDestructionDelete $approvedDelete=null,
+		private readonly ApprovedObjectDeleter $approvedDeleter=new ApprovedObjectDeleter(),
 	) {
 	}//end __construct()
 
@@ -137,6 +136,6 @@ final class DestructionServices implements ObjectDestructionInterface {
 	 */
 	#[\Override]
 	public function delete(ObjectDeletion $deletion): bool {
-		return ($this->approvedDelete ?? new ApprovedDestructionDelete())->delete(deletion: $deletion);
+		return $this->approvedDeleter->delete(deletion: $deletion);
 	}//end delete()
 }//end class

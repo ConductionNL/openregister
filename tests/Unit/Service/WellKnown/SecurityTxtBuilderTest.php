@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder
- * @uses \OCA\OpenRegister\Support\AppConfigValue
+ * @uses \OCA\OpenRegister\Service\Outbound\AppConfigValue
  */
 class SecurityTxtBuilderTest extends TestCase {
 

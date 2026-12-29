@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Mcp\Service\Mcp;
 use Generator;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use InvalidArgumentException;
@@ -50,61 +50,24 @@ use Psr\Log\LoggerInterface;
  */
 class McpResourcesService {
 	/**
-	 * The resources listed whatever registers exist: all registers and all schemas.
+	 * The resource lists, read once from mcp-resources.json: `staticResources`, listed
+	 * whatever registers exist (all registers and all schemas), and `resourceTemplates`,
+	 * the URI templates clients can use to address one register, schema or object.
 	 *
-	 * @var list<array<string, string>>
+	 * @var array<string, list<array<string, string>>>|null
 	 */
-	private const STATIC_RESOURCES = [
-		[
-			'uri' => 'openregister://registers',
-			'name' => 'All Registers',
-			'description' => 'List of all registers (data containers)',
-			'mimeType' => 'application/json',
-		],
-		[
-			'uri' => 'openregister://schemas',
-			'name' => 'All Schemas',
-			'description' => 'List of all schemas (data definitions)',
-			'mimeType' => 'application/json',
-		],
-	];
-
-	/**
-	 * The URI templates clients can use to address one register, schema or object.
-	 *
-	 * @var list<array<string, string>>
-	 */
-	private const RESOURCE_TEMPLATES = [
-		[
-			'uriTemplate' => 'openregister://registers/{id}',
-			'name' => 'Register by ID',
-			'description' => 'Get a single register by its numeric ID',
-			'mimeType' => 'application/json',
-		],
-		[
-			'uriTemplate' => 'openregister://schemas/{id}',
-			'name' => 'Schema by ID',
-			'description' => 'Get a single schema by its numeric ID',
-			'mimeType' => 'application/json',
-		],
-		[
-			'uriTemplate' => 'openregister://objects/{register}/{schema}/{id}',
-			'name' => 'Object by ID',
-			'description' => 'Get a single object by register ID, schema ID, and object UUID',
-			'mimeType' => 'application/json',
-		],
-	];
+	private static ?array $tables = null;
 
 	/**
 	 * McpResourcesService constructor
 	 *
-	 * @param SchemaCatalogInterface    $catalog       The register and schema mappers
+	 * @param RegisterSchemaCatalogInterface    $catalog       The register and schema mappers
 	 * @param ObjectOperationsInterface $objectService Object service facade
 	 * @param LoggerInterface           $logger        Logger
 	 * @param RevealInterface           $reveal        Masks explicit-reveal values on a read
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 		private readonly RevealInterface $reveal,
@@ -122,7 +85,7 @@ class McpResourcesService {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-5
 	 */
 	public function listResources(): array {
-		$resources = self::STATIC_RESOURCES;
+		$resources = self::table(name: 'staticResources');
 
 		// Add one resource per register+schema combination for browsing objects.
 		try {
@@ -214,7 +177,7 @@ class McpResourcesService {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-5
 	 */
 	public function listTemplates(): array {
-		return ['resourceTemplates' => self::RESOURCE_TEMPLATES];
+		return ['resourceTemplates' => self::table(name: 'resourceTemplates')];
 	}//end listTemplates()
 
 	/**
@@ -437,4 +400,22 @@ class McpResourcesService {
 			array: $result
 		);
 	}//end readObjects()
+
+	/**
+	 * One of the resource lists read from mcp-resources.json.
+	 *
+	 * @param string $name The list: staticResources or resourceTemplates.
+	 *
+	 * @return list<array<string, string>> The list.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function table(string $name): array {
+		if (self::$tables === null) {
+			$json = (string) file_get_contents(__DIR__.'/mcp-resources.json');
+			self::$tables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$tables[$name];
+	}//end table()
 }//end class

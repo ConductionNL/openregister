@@ -1,0 +1,36 @@
+{
+    "staticResources": [
+        {
+            "uri": "openregister://registers",
+            "name": "All Registers",
+            "description": "List of all registers (data containers)",
+            "mimeType": "application/json"
+        },
+        {
+            "uri": "openregister://schemas",
+            "name": "All Schemas",
+            "description": "List of all schemas (data definitions)",
+            "mimeType": "application/json"
+        }
+    ],
+    "resourceTemplates": [
+        {
+            "uriTemplate": "openregister://registers/{id}",
+            "name": "Register by ID",
+            "description": "Get a single register by its numeric ID",
+            "mimeType": "application/json"
+        },
+        {
+            "uriTemplate": "openregister://schemas/{id}",
+            "name": "Schema by ID",
+            "description": "Get a single schema by its numeric ID",
+            "mimeType": "application/json"
+        },
+        {
+            "uriTemplate": "openregister://objects/{register}/{schema}/{id}",
+            "name": "Object by ID",
+            "description": "Get a single object by register ID, schema ID, and object UUID",
+            "mimeType": "application/json"
+        }
+    ]
+}

@@ -44,8 +44,6 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Db\ServiceAliases
  * @uses   \OCA\OpenRegister\Db\MapperWiring
- * @uses   \OCA\OpenRegister\Db\MagicMapperWiring
- * @uses   \OCA\OpenRegister\Db\RegisterMapperWiring
  * @uses \OCA\OpenRegister\Db\EntityRelationMapper
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
@@ -67,8 +65,8 @@ final class FilesMapperRegistrarTest extends TestCase {
 		$services = [
 			'OCP\IDBConnection'               => $this->createMock(IDBConnection::class),
 			RetainedAuditRowInterface::class  => $this->createMock(AuditTrailMapperInterface::class),
-			'OCP\IUserSession'                => $this->createMock(IUserSession::class),
 			EntityEventsInterface::class      => $this->createMock(EntityEventsInterface::class),
+			'OCP\IUserSession'                => $this->createMock(IUserSession::class),
 			'Psr\Log\LoggerInterface'         => $this->createMock(LoggerInterface::class),
 		];
 		$asked     = [];

@@ -20,15 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Listener\Registrar;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
-use OCA\OpenRegister\Event\RegisterDeletedEvent;
-use OCA\OpenRegister\Event\RegisterUpdatedEvent;
-use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
-use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Listener\NotificationsAnnotationInstallListener;
 use OCA\OpenRegister\Notifications\Listener\ActivityEventListener;
 use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
@@ -50,57 +42,6 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * component names its listeners.
  */
 final class NotificationsListenerRegistrar {
-
-	/**
-	 * The [event, listener] pairs of systemEntities(), in registration order.
-	 *
-	 * @var list<array{0: class-string, 1: class-string}>
-	 */
-	private const SYSTEM_ENTITIES = [
-		[RegisterCreatedEvent::class, SystemEntityNotificationListener::class],
-		[RegisterUpdatedEvent::class, SystemEntityNotificationListener::class],
-		[SchemaCreatedEvent::class, SystemEntityNotificationListener::class],
-		[SchemaUpdatedEvent::class, SystemEntityNotificationListener::class],
-	];
-
-	/**
-	 * The [event, listener] pairs of dedupe(), in registration order.
-	 *
-	 * @var list<array{0: class-string, 1: class-string}>
-	 */
-	private const DEDUPE = [
-		[ObjectDeletedEvent::class, NotificationDedupePruneListener::class],
-		[SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
-		[SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
-	];
-
-	/**
-	 * The [event, listener] pairs of graphQlSubscriptions(), in registration order.
-	 *
-	 * @var list<array{0: class-string, 1: class-string}>
-	 */
-	private const GRAPHQL_SUBSCRIPTIONS = [
-		[ObjectCreatedEvent::class, GraphQLSubscriptionListener::class],
-		[ObjectUpdatedEvent::class, GraphQLSubscriptionListener::class],
-		[ObjectDeletedEvent::class, GraphQLSubscriptionListener::class],
-	];
-
-	/**
-	 * The [event, listener] pairs of activity(), in registration order.
-	 *
-	 * @var list<array{0: class-string, 1: class-string}>
-	 */
-	private const ACTIVITY = [
-		[ObjectCreatedEvent::class, ActivityEventListener::class],
-		[ObjectUpdatedEvent::class, ActivityEventListener::class],
-		[ObjectDeletedEvent::class, ActivityEventListener::class],
-		[RegisterCreatedEvent::class, ActivityEventListener::class],
-		[RegisterUpdatedEvent::class, ActivityEventListener::class],
-		[RegisterDeletedEvent::class, ActivityEventListener::class],
-		[SchemaCreatedEvent::class, ActivityEventListener::class],
-		[SchemaUpdatedEvent::class, ActivityEventListener::class],
-		[SchemaDeletedEvent::class, ActivityEventListener::class],
-	];
 
 	/**
 	 * Register the listeners.
@@ -145,7 +86,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function systemEntities(IRegistrationContext $context): void {
-		self::registerAll(context: $context, pairs: self::SYSTEM_ENTITIES);
+		self::listen(context: $context, wiring: [SystemEntityNotificationListener::class => NotificationEntityEvents::REGISTER_AND_SCHEMA_SAVES]);
 	}//end systemEntities()
 
 	/**
@@ -162,7 +103,13 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listeners carry their own specs.
 	 */
 	public static function dedupe(IRegistrationContext $context): void {
-		self::registerAll(context: $context, pairs: self::DEDUPE);
+		self::listen(
+			context: $context,
+			wiring: [
+				NotificationDedupePruneListener::class => NotificationEntityEvents::OBJECT_DELETES,
+				NotificationDedupeAnnotationSyncListener::class => NotificationEntityEvents::SCHEMA_SAVES,
+			]
+		);
 	}//end dedupe()
 
 	/**
@@ -189,7 +136,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function graphQlSubscriptions(IRegistrationContext $context): void {
-		self::registerAll(context: $context, pairs: self::GRAPHQL_SUBSCRIPTIONS);
+		self::listen(context: $context, wiring: [GraphQLSubscriptionListener::class => NotificationEntityEvents::OBJECT_CHANGES]);
 	}//end graphQlSubscriptions()
 
 	/**
@@ -202,22 +149,34 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function activity(IRegistrationContext $context): void {
-		self::registerAll(context: $context, pairs: self::ACTIVITY);
+		self::listen(context: $context, wiring: [ActivityEventListener::class => NotificationEntityEvents::ENTITY_LIFECYCLE]);
 	}//end activity()
 
 	/**
-	 * Register each [event, listener] pair, in the order given.
+	 * The webhook installer for `x-openregister-notifications` entries with `webhook.persistent: true`, on schema save.
 	 *
-	 * @param IRegistrationContext                          $context The registration context.
-	 * @param list<array{0: class-string, 1: class-string}> $pairs   The pairs to register.
+	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
 	 *
-	 * @spec exclude Container wiring; the listeners carry their own specs.
+	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
-	private static function registerAll(IRegistrationContext $context, array $pairs): void {
-		foreach ($pairs as [$event, $listener]) {
-			$context->registerEventListener($event, $listener);
+	public static function annotationInstall(IRegistrationContext $context): void {
+		self::listen(context: $context, wiring: [NotificationsAnnotationInstallListener::class => NotificationEntityEvents::SCHEMA_SAVES]);
+	}//end annotationInstall()
+	/**
+	 * Register each listener on each event of its list, listeners in map order and events in list order.
+	 *
+	 * @param IRegistrationContext                    $context The registration context.
+	 * @param array<class-string, list<class-string>> $wiring  The listener classes, each with its event classes.
+	 *
+	 * @return void
+	 */
+	private static function listen(IRegistrationContext $context, array $wiring): void {
+		foreach ($wiring as $listener => $events) {
+			foreach ($events as $event) {
+				$context->registerEventListener($event, $listener);
+			}
 		}
-	}//end registerAll()
+	}//end listen()
 }//end class

@@ -24,13 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCP\BackgroundJob\IJobList;
-use OCP\IAppConfig;
 use OCP\IUserManager;
 use RuntimeException;
+use Throwable;
 
 /**
  * Resolve, refuse or queue a selection, and run it object by object.
@@ -40,7 +37,7 @@ use RuntimeException;
  * and again when the run starts, because the objects it matches may have
  * changed in between and the run reindexes what is there now.
  *
- * The selection itself is kept in app config under the run's key rather than
+ * The selection itself is kept, by ReindexRunStore, in app config under the run's key rather than
  * in the job argument: a list of ids does not fit the job list's argument
  * column, and the run removes the key when it ends.
  *
@@ -60,24 +57,30 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const STORE_PREFIX = 'reindex_selection_';
+	public const STORE_PREFIX = ReindexRunStore::STORE_PREFIX;
+
+	/**
+	 * Resolves the selection to uuids and loads each batch.
+	 *
+	 * @var ReindexObjectLoader
+	 */
+	private readonly ReindexObjectLoader $loader;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Runs the reindex as the administrator who started it.
-	 * @param ReindexRun                $reindex Resolves, loads and reindexes the selection.
-	 * @param IAppConfig                $config  Holds the selection between start and run.
-	 * @param IJobList                  $jobs    Queues the run.
-	 * @param IUserManager              $users   Finds the administrator when the run starts.
+	 * @param ObjectOperationsInterface $objects      Resolves and loads the selection, as the administrator who started it.
+	 * @param ReindexRunStore           $runs         Holds the selection between start and run, and queues the run.
+	 * @param ObjectReextraction        $reextraction Re-extracts an object's text and its files' text.
+	 * @param IUserManager              $users        Finds the administrator when the run starts.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly ReindexRun $reindex,
-		private readonly IAppConfig $config,
-		private readonly IJobList $jobs,
+		private readonly ReindexRunStore $runs,
+		private readonly ObjectReextraction $reextraction,
 		private readonly IUserManager $users,
 	) {
+		$this->loader = new ReindexObjectLoader(objects: $objects);
 	}//end __construct()
 
 	/**
@@ -95,8 +98,25 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	#[\Override]
 	public function start(array $params, string $actor): array {
 		$selection = ReindexSelection::fromRequest(params: $params);
-		$total = count($this->reindex->uuids(selection: $selection));
+		$total = count($this->loader->uuidsOf(selection: $selection));
+		self::refuseSize(total: $total);
 
+		$runKey = $this->runs->queue(selection: $selection, actor: $actor);
+
+		return ['run' => $runKey, 'kind' => $selection->kind, 'total' => $total];
+
+	}//end start()
+
+	/**
+	 * Refuse a selection that holds more objects than one reindex may take, or none at all.
+	 *
+	 * @param int $total The number of objects the selection holds.
+	 *
+	 * @return void
+	 *
+	 * @throws ReindexRefusedException When the selection is too large or empty.
+	 */
+	private static function refuseSize(int $total): void {
 		if ($total > self::MAX_OBJECTS) {
 			throw new ReindexRefusedException(
 				message: 'This selection holds more than '.number_format(self::MAX_OBJECTS)
@@ -107,14 +127,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 		if ($total === 0) {
 			throw new ReindexRefusedException(message: 'This selection holds no objects, so there is nothing to reindex.');
 		}
-
-		$runKey = bin2hex(random_bytes(8));
-		$this->config->setValueArray(app: AppIdentity::APP_ID, key: self::STORE_PREFIX.$runKey, value: $selection->toArray(), lazy: true);
-		$this->jobs->add(job: JobHandles::REINDEX_SELECTION, argument: ['run' => $runKey, 'actor' => $actor]);
-
-		return ['run' => $runKey, 'kind' => $selection->kind, 'total' => $total];
-
-	}//end start()
+	}//end refuseSize()
 
 	/**
 	 * Reindex the selection a queued run stored, as the administrator who started it.
@@ -131,8 +144,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 */
 	#[\Override]
 	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress {
-		$key = self::STORE_PREFIX.$runKey;
-		$stored = $this->config->getValueArray(app: AppIdentity::APP_ID, key: $key, default: [], lazy: true);
+		$stored = $this->runs->stored(runKey: $runKey);
 
 		try {
 			if ($stored === []) {
@@ -148,11 +160,59 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 
 			return $this->objects->runAs(
 				$user,
-				fn (): ReindexProgress => $this->reindex->reindexAll(selection: $selection, onProgress: $onProgress)
+				fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
 			);
 		} finally {
-			$this->config->deleteKey(app: AppIdentity::APP_ID, key: $key);
+			$this->runs->forget(runKey: $runKey);
 		}
 
 	}//end run()
+
+	/**
+	 * Reindex every object the selection holds now, batch by batch, reporting after each batch.
+	 *
+	 * @param ReindexSelection $selection  The selection.
+	 * @param callable         $onProgress Called with the progress details.
+	 *
+	 * @return ReindexProgress The counts at the end.
+	 */
+	private function reindexAll(ReindexSelection $selection, callable $onProgress): ReindexProgress {
+		$uuids = array_slice($this->loader->uuidsOf(selection: $selection), 0, self::MAX_OBJECTS);
+		$progress = new ReindexProgress(total: count($uuids));
+		$onProgress($progress->toArray());
+
+		foreach (array_chunk($uuids, self::PROGRESS_EVERY) as $uuidsOfBatch) {
+			$batch = $this->loader->batch(uuids: $uuidsOfBatch, selection: $selection);
+			$this->reindexBatch(batch: $batch, progress: $progress);
+			$onProgress($progress->toArray());
+		}
+
+		return $progress;
+
+	}//end reindexAll()
+
+	/**
+	 * Reindex one batch, counting each object as done or failed with its reason.
+	 *
+	 * @param array<string, \OCA\OpenRegister\Db\ObjectEntity|null> $batch    The batch's objects keyed by uuid, null where one could not be read.
+	 * @param ReindexProgress                                          $progress The counts.
+	 *
+	 * @return void
+	 */
+	private function reindexBatch(array $batch, ReindexProgress $progress): void {
+		foreach ($batch as $uuid => $object) {
+			if ($object === null) {
+				$progress->failedOn(id: (string)$uuid, reason: 'The object was not found, or is no longer readable.');
+				continue;
+			}
+
+			try {
+				$this->reextraction->reextract(object: $object);
+				$progress->succeeded();
+			} catch (Throwable $failure) {
+				$progress->failedOn(id: (string)$uuid, reason: substr($failure->getMessage(), 0, 300));
+			}
+		}
+
+	}//end reindexBatch()
 }//end class

@@ -59,7 +59,6 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
- * @uses \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionRefusedException
  * @uses \OCA\OpenRegister\Exception\RuleRefusedException
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
@@ -200,8 +199,8 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 
 		foreach ([
 			$this->controller->restorePreview(id: 'x'),
-			$this->controller->destructionPreview(id: 'x'),
-			$this->controller->destructionRecord(id: 'x'),
+			DeletedControllerFactory::destructionOf($this->controller)->destructionPreview(id: 'x'),
+			DeletedControllerFactory::destructionOf($this->controller)->destructionRecord(id: 'x'),
 		] as $response) {
 			$this->assertSame(401, $response->getStatus());
 			$this->assertSame(['error' => 'Not authenticated'], $response->getData());
@@ -269,7 +268,7 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 		);
 		$this->scope->expects($this->never())->method('preview');
 
-		$response = $this->controller->destructionPreview(id: 'x');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionPreview(id: 'x');
 
 		$this->assertSame(423, $response->getStatus());
 		$this->assertSame('legal-hold', $response->getData()['rule']);
@@ -285,7 +284,7 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 		$this->signInAdmin();
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 
-		$response = $this->controller->destructionPreview(id: 'x');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionPreview(id: 'x');
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Object not found'], $response->getData());
@@ -300,7 +299,7 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 		$this->signInAdmin();
 		$this->objectMapper->method('find')->willThrowException(new RuntimeException('secret detail'));
 
-		$response = $this->controller->destructionPreview(id: 'x');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionPreview(id: 'x');
 
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'Internal server error'], $response->getData());
@@ -315,7 +314,7 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 		$this->signInAdmin();
 		$this->auditTrailMapper->method('findObjectActions')->willThrowException(new RuntimeException('secret detail'));
 
-		$response = $this->controller->destructionRecord(id: 'x');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord(id: 'x');
 
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'Internal server error'], $response->getData());
@@ -330,7 +329,7 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 		$this->signInAdmin();
 		$this->auditTrailMapper->method('findObjectActions')->willReturn([]);
 
-		$response = $this->controller->destructionRecord(id: 'abc');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord(id: 'abc');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['objectUuid' => 'abc', 'total' => 0, 'results' => []], $response->getData());

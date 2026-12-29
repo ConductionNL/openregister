@@ -74,7 +74,7 @@ final class ObservabilityEngineWiring {
 	}//end registerEngine()
 
 	/**
-	 * Build the metrics engine over the registered sources and renderer.
+	 * Build the metrics engine over the registered sources.
 	 *
 	 * @param ContainerInterface $container The DI container.
 	 *
@@ -85,7 +85,6 @@ final class ObservabilityEngineWiring {
 	private function metricsEngine(ContainerInterface $container): MetricsEngine {
 		return new MetricsEngine(
 			sources: $this->metricSources(container: $container),
-			renderer: $container->get(PrometheusRenderer::class),
 			runtime: $this->metricsRuntime(container: $container),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			health: $container->get(HealthCheckExecutor::class)

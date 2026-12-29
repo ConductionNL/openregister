@@ -1,7 +1,7 @@
 <?php
 
 /**
- * How OpenRegister builds its MagicMapper.
+ * The MagicMapper registration of OpenRegister.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,16 +23,28 @@ namespace OCA\OpenRegister\Db;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
 /**
- * Builds the MagicMapper and its lookups, identity and runtime bundles.
+ * Builds the MagicMapper and its three constructor bundles.
  *
- * MapperWiring builds it with new and registers build() as the MagicMapper factory.
- *
- * @spec exclude Container wiring; the MagicMapper carries its own specs.
+ * Split out of MapperWiring, which registers this factory for MagicMapper.
  */
 final class MagicMapperWiring {
+
+	/**
+	 * Register the MagicMapper factory.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 */
+	public function register(IRegistrationContext $context): void {
+		$context->registerService(MagicMapper::class, $this->magicMapper(...));
+	}//end register()
 
 	/**
 	 * Build the MagicMapper.
@@ -40,17 +52,15 @@ final class MagicMapperWiring {
 	 * @param ContainerInterface $container The container.
 	 *
 	 * @return MagicMapper The mapper.
-	 *
-	 * @spec exclude Container wiring; the MagicMapper carries its own specs.
 	 */
-	public function build(ContainerInterface $container): MagicMapper {
+	private function magicMapper(ContainerInterface $container): MagicMapper {
 		return new MagicMapper(
 			db: $container->get('OCP\IDBConnection'),
 			lookups: $this->magicLookups(container: $container),
 			identity: $this->magicIdentity(container: $container),
 			runtime: $this->magicRuntime(container: $container)
 		);
-	}//end build()
+	}//end magicMapper()
 
 	/**
 	 * The MagicMapper's schema and register lookups.
@@ -58,8 +68,6 @@ final class MagicMapperWiring {
 	 * @param ContainerInterface $container The container.
 	 *
 	 * @return MagicMapperLookups The lookups.
-	 *
-	 * @spec exclude Container wiring; the MagicMapper carries its own specs.
 	 */
 	private function magicLookups(ContainerInterface $container): MagicMapperLookups {
 		return new MagicMapperLookups(
@@ -75,8 +83,6 @@ final class MagicMapperWiring {
 	 * @param ContainerInterface $container The container.
 	 *
 	 * @return MagicMapperIdentity The identity services.
-	 *
-	 * @spec exclude Container wiring; the MagicMapper carries its own specs.
 	 */
 	private function magicIdentity(ContainerInterface $container): MagicMapperIdentity {
 		return new MagicMapperIdentity(
@@ -92,8 +98,6 @@ final class MagicMapperWiring {
 	 * @param ContainerInterface $container The container.
 	 *
 	 * @return MagicMapperRuntime The runtime services.
-	 *
-	 * @spec exclude Container wiring; the MagicMapper carries its own specs.
 	 */
 	private function magicRuntime(ContainerInterface $container): MagicMapperRuntime {
 		return new MagicMapperRuntime(

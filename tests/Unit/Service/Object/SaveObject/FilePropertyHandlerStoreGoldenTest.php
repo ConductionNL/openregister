@@ -17,6 +17,7 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
 use PHPUnit\Framework\TestCase;
@@ -474,6 +475,6 @@ class FilePropertyHandlerStoreGoldenTest extends TestCase {
 			}
 		);
 
-		return new FilePropertyHandler($logger, $fileService, urlFetcher: new \OCA\OpenRegister\Service\File\UrlFileFetcher(opener: new WrapperStreamOpener()), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
+		return new FilePropertyHandler(new FilePropertyParts($logger, $fileService), urlFetcher: new \OCA\OpenRegister\Service\File\UrlFileFetcher(opener: new WrapperStreamOpener()), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 	}//end handler()
 }//end class

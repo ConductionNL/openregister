@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
+use OCA\OpenRegister\Service\Deletion\ApprovedObjectDeleter;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
@@ -335,7 +336,7 @@ runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInte
 			recorder: $this->createMock(DestructionRecorder::class),
 			destroyRight: $this->createMock(DestroyRightService::class),
 			clocks: $this->createMock(RetentionClockService::class),
-			approvedDelete: new \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete(deleter: $delete, retentionDestruction: $frame)
+			approvedDeleter: new ApprovedObjectDeleter(deleter: $delete, retentionDestruction: $frame)
 		);
 
 		$services = [

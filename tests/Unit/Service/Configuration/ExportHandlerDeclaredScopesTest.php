@@ -44,6 +44,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -93,9 +95,9 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 				objects: $this->createMock(MagicMapper::class),
 				configurations: $this->createMock(ConfigurationMapper::class)
 			),
-			mappingMapper: $this->createMock(MappingMapper::class),
-			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
-			logger: $this->createMock(LoggerInterface::class)
+			linked: new ExportHandlerLinked(mappings: $this->createMock(MappingMapper::class), flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
+			logger: $this->createMock(LoggerInterface::class),
+			scoping: new ExportHandlerScoping(groupCollector: new RbacGroupCollector())
 		);
 	}//end setUp()
 
@@ -206,5 +208,33 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 		$this->assertContains('archivarissen', $fromScopeMapOnly);
 		$this->assertContains('privacy-officers', $fromScopeMapOnly, 'property-level group, declared explicitly');
 	}//end testScopeMapAloneCarriesEveryGroup()
+
+	/**
+	 * Without a declared-group collector the export still succeeds, and writes no group scopes.
+	 *
+	 * The collector is a Core service reached through a Kernel port; a container that does not
+	 * bind it must not break the export.
+	 *
+	 * @return void
+	 */
+	public function testExportWithoutACollectorWritesNoGroupScopes(): void {
+		$this->handler = new ExportHandler(
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->createMock(MagicMapper::class),
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
+			linked: new ExportHandlerLinked(mappings: $this->createMock(MappingMapper::class), flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$export = $this->exportFixture();
+		$scopes = ($export['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes'] ?? []);
+
+		$this->assertSame('Zaken', ($export['components']['registers']['zaken']['title'] ?? null));
+		$this->assertArrayNotHasKey('medewerkers', $scopes);
+		$this->assertArrayNotHasKey('archivarissen', $scopes);
+	}//end testExportWithoutACollectorWritesNoGroupScopes()
 
 }//end class
