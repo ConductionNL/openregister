@@ -2221,3 +2221,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:40:43Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:42:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:07:39Z bb-10 end ConductionNL/nextcloud-vue#3773 Gantt widget built, PR nextcloud-vue#3815 up for review
+- 2026-12-29T22:07:39Z bb-10 end ConductionNL/keepiq#2458 slice FederatedShareAuditTrail, PR keepiq#3024 into feature/test-coverage
+- 2026-12-29T22:07:39Z bb-10 run-end 50m reason:other: core API limit of the account was used up 21:31 to 21:53 (built offline meanwhile); review queue fully claimed by siblings at the end stories:ConductionNL/nextcloud-vue#3773,ConductionNL/keepiq#2458
