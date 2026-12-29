@@ -1,0 +1,154 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "comment": "Primary key"
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Unique identifier for the application"
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Application name"
+            }
+        ],
+        "description": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "Application description"
+            }
+        ],
+        "version": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "comment": "Application version"
+            }
+        ],
+        "organisation": [
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Organisation ID this application belongs to"
+            }
+        ],
+        "active": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": true,
+                "comment": "Whether the application is active"
+            }
+        ],
+        "configurations": [
+            "json",
+            {
+                "notnull": false,
+                "comment": "Array of configuration IDs"
+            }
+        ],
+        "registers": [
+            "json",
+            {
+                "notnull": false,
+                "comment": "Array of register IDs"
+            }
+        ],
+        "schemas": [
+            "json",
+            {
+                "notnull": false,
+                "comment": "Array of schema IDs"
+            }
+        ],
+        "storage_quota": [
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Storage quota in bytes (NULL = unlimited)"
+            }
+        ],
+        "bandwidth_quota": [
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Bandwidth quota in bytes per month (NULL = unlimited)"
+            }
+        ],
+        "request_quota": [
+            "integer",
+            {
+                "notnull": false,
+                "comment": "API request quota per day (NULL = unlimited)"
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "comment": "User ID of the application owner"
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Creation timestamp"
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Last update timestamp"
+            }
+        ]
+    },
+    "indexes": {
+        "applications_uuid_index": [
+            [
+                "uuid"
+            ],
+            false
+        ],
+        "applications_name_index": [
+            [
+                "name"
+            ],
+            false
+        ],
+        "applications_organisation_index": [
+            [
+                "organisation"
+            ],
+            false
+        ],
+        "applications_owner_index": [
+            [
+                "owner"
+            ],
+            false
+        ],
+        "applications_active_index": [
+            [
+                "active"
+            ],
+            false
+        ]
+    }
+}

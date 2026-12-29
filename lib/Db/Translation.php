@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Value\TranslationStatus;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -55,10 +56,10 @@ use OCP\AppFramework\Db\Entity;
 class Translation extends Entity implements JsonSerializable {
 	use TypedFieldsJsonTrait;
 
-	public const STATUS_DRAFT = 'draft';
-	public const STATUS_MACHINE_TRANSLATED = 'machine_translated';
-	public const STATUS_HUMAN_REVIEWED = 'human_reviewed';
-	public const STATUS_APPROVED = 'approved';
+	public const STATUS_DRAFT = TranslationStatus::DRAFT;
+	public const STATUS_MACHINE_TRANSLATED = TranslationStatus::MACHINE_TRANSLATED;
+	public const STATUS_HUMAN_REVIEWED = TranslationStatus::HUMAN_REVIEWED;
+	public const STATUS_APPROVED = TranslationStatus::APPROVED;
 	public const STATUS_OUTDATED = TranslationFilter::OUTDATED_STATUS;
 
 	public const ALL_STATUSES = [

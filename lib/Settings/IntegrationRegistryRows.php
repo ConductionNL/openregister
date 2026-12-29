@@ -236,6 +236,18 @@ class IntegrationRegistryRows {
 			return $this->links->urlGenerator->getAbsoluteURL('/index.php/settings/apps/integration/openconnector');
 		}
 
+		return $this->sourceUrl(appId: $appId, sourceId: $sourceId);
+	}//end buildOpenConnectorConfigureUrl()
+
+	/**
+	 * The absolute URL of a source's page in the installed OpenConnector app.
+	 *
+	 * @param string $appId    The app id OpenConnector is registered under.
+	 * @param string $sourceId The source's id.
+	 *
+	 * @return string Absolute URL.
+	 */
+	private function sourceUrl(string $appId, string $sourceId): string {
 		try {
 			return $this->links->urlGenerator->linkToRouteAbsolute(
 				$appId.'.sources.show',
@@ -248,5 +260,5 @@ class IntegrationRegistryRows {
 				sprintf('/index.php/apps/%s/sources/%s', $appId, rawurlencode($sourceId))
 			);
 		}
-	}//end buildOpenConnectorConfigureUrl()
+	}//end sourceUrl()
 }//end class

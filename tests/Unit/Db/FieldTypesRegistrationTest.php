@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * Every `<Entity>FieldTypes::TYPES` map must be what its entity registers with
+ * Every `<Entity>FieldTypes::types()` map must be what its entity registers with
  * `addType()`, and name only fields the entity actually declares. A map entry
  * with no property, or an entity registering a type other than its map says,
  * hydrates a column wrongly and no other test sees it.
@@ -46,7 +46,7 @@ class FieldTypesRegistrationTest extends TestCase {
 		$this->assertTrue(condition: class_exists($entityClass), message: "$entityClass is not autoloadable");
 		$this->assertTrue(condition: is_subclass_of($entityClass, Entity::class));
 
-		$map        = $typesClass::TYPES;
+		$map        = $typesClass::types();
 		$registered = (new $entityClass())->getFieldTypes();
 
 		$this->assertNotEmpty(actual: $map);

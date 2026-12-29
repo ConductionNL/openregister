@@ -159,7 +159,8 @@ class ImportHandlerAppConfigurationStepsGoldenTest extends TestCase {
 		foreach ($cases as $name => [$configurations, $version, $force]) {
 			$handler = $this->handler();
 			$this->configurations = $configurations;
-			$found = $this->call($handler, 'findAppConfigurationByApp', [new AppImport(appId: 'zaakapp', data: [], version: $version, force: $force)]);
+			$stored = (new \ReflectionMethod(ImportHandler::class, 'storedAppConfiguration'))->invoke($handler);
+			$found = $stored->findAppConfigurationByApp(import: new AppImport(appId: 'zaakapp', data: [], version: $version, force: $force));
 			$out[$name] = ['found' => $found?->getId(), 'calls' => $this->calls];
 		}
 

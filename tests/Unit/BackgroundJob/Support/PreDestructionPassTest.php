@@ -13,13 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob\Support;
 
 use OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass::class)]
 class PreDestructionPassTest extends TestCase {
 
 	/** @var IAppConfig&MockObject */

@@ -183,37 +183,62 @@ class FormsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function validate(): JSONResponse {
-		$destination = $this->request->getParam('destination', []);
-		$mapping = $this->request->getParam('mapping', []);
-		$schemaRef = '';
-		if (is_array($destination) === true) {
-			$schemaRef = trim((string)($destination['schema'] ?? ''));
-		}
-
 		// The author's own tenancy and RBAC decide which schemas exist for them.
 		try {
-			$schema = $this->schemas->find($schemaRef, _rbac: true, _multitenancy: true);
+			$schema = $this->schemas->find($this->destinationSchemaParam(), _rbac: true, _multitenancy: true);
 		} catch (Throwable) {
 			return new JSONResponse(data: ['message' => $this->l10n->t('The destination schema does not exist.')], statusCode: 404);
 		}
 
-		$options = [];
-		$audience = trim((string)$this->request->getParam('audience', ''));
-		if ($audience !== '') {
-			$options['audience'] = $audience;
-		}
-
-		if (is_array($mapping) === false) {
-			$mapping = [];
-		}
-
 		$findings = $this->validator->validate(
-			mapping: $mapping,
-			destination: new FormDestination(schema: $schema, audience: ($options['audience'] ?? null))
+			mapping: $this->mappingParam(),
+			destination: new FormDestination(schema: $schema, audience: $this->audienceParam())
 		);
 
 		return new JSONResponse(data: ['accepted' => ($findings === []), 'findings' => $findings]);
 	}//end validate()
+
+	/**
+	 * The `destination.schema` request param, trimmed; empty when not given.
+	 *
+	 * @return string The schema reference.
+	 */
+	private function destinationSchemaParam(): string {
+		$destination = $this->request->getParam('destination', []);
+		if (is_array($destination) === false) {
+			return '';
+		}
+
+		return trim((string)($destination['schema'] ?? ''));
+	}//end destinationSchemaParam()
+
+	/**
+	 * The `mapping` request param; empty when it is not an array.
+	 *
+	 * @return array The mapping.
+	 */
+	private function mappingParam(): array {
+		$mapping = $this->request->getParam('mapping', []);
+		if (is_array($mapping) === false) {
+			return [];
+		}
+
+		return $mapping;
+	}//end mappingParam()
+
+	/**
+	 * The `audience` request param, trimmed; null when not given.
+	 *
+	 * @return string|null The audience.
+	 */
+	private function audienceParam(): ?string {
+		$audience = trim((string)$this->request->getParam('audience', ''));
+		if ($audience === '') {
+			return null;
+		}
+
+		return $audience;
+	}//end audienceParam()
 
 	/**
 	 * Submit a form stored in OpenRegister: create its destination in one request.
@@ -362,10 +387,7 @@ class FormsController extends Controller {
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function upload(string $formId): JSONResponse {
 		$property = trim((string)$this->request->getParam('property', ''));
-		$file = $this->request->getUploadedFile('file');
-		if (is_array($file) === false) {
-			$file = [];
-		}
+		$file = $this->uploadedFile();
 
 		try {
 			$form = $this->resolveForm(formId: $formId);
@@ -383,6 +405,20 @@ class FormsController extends Controller {
 
 		return new JSONResponse(data: $issued, statusCode: 201);
 	}//end upload()
+
+	/**
+	 * The multipart `file` of this request, or an empty array when none was sent.
+	 *
+	 * @return array<string, mixed> The uploaded file's descriptor.
+	 */
+	private function uploadedFile(): array {
+		$file = $this->request->getUploadedFile('file');
+		if (is_array($file) === false) {
+			return [];
+		}
+
+		return $file;
+	}//end uploadedFile()
 
 	/**
 	 * Whether the form's audience turns this visitor away: anonymous, and the form is not public.

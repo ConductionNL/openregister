@@ -11,6 +11,7 @@ namespace Db;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
@@ -26,9 +27,8 @@ use Symfony\Component\Uid\Uuid;
  * make every pre-existing tenant invisible to all three tenant jobs at once —
  * tenants would silently stop being deprovisioned, purged and metered, and the
  * jobs would report success over an empty list.
- *
- * @group DB
  */
+#[Group('DB')]
 class OrganisationTenantScopeIntegrationTest extends TestCase {
 
 	/**
