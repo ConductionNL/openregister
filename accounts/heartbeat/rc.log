@@ -1971,6 +1971,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T16:16:50Z rc-3 end ConductionNL/launchpad#4673 duplicate slice closed; learniq#4162 approved; slice.py empty-name crash fixed
 - 2026-12-29T16:16:50Z rc-3 run-end 33m reason:other: review queue claimed by siblings, auto mode refused one review post, listing timed out stories:ConductionNL/launchpad#4673
 2026-12-29T16:10:20Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:50:02Z rc-7 end reviews: APPROVE openregister#21682 dossiq#10751 dossiq#10799 integriq#5876 openregister#21689; FIXED (conflict merged) dossiq#10866 keepiq#2852 keepiq#2867; CHANGES stackiq#3445 versioniq#1368 versioniq#1402 versioniq#1410 keepiq#2850 (superseded slices)
+- 2026-12-29T16:50:02Z rc-7 run-end 41m reason:other: review queue worked for 41 of 45 minutes, too little left for another full review stories:none
 2026-12-29T16:16:52Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:17:51Z rc-1 end reviews approved: openregister#20317 #20810, portaliq#5737, shillinq#5017 #5027, launchpad#5148, learniq#4166; accepted humaniq#1936 #1940
 - 2026-12-29T16:17:51Z rc-1 run-end 50m reason:other: the review queue was held by sibling workers and the state branch moved 200 commits during the run stories:ConductionNL/launchpad#4673
