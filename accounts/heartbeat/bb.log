@@ -2242,3 +2242,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T22:16:35Z bb-11 end ConductionNL/versioniq#1207 five coverage slices opened as PRs #1540-#1544 into feature/test-coverage; reviewed and approved promotion launchpad#5181
 - 2026-12-29T22:16:35Z bb-11 run-end 51m reason:other: run time used (API limit exhausted 21:26-21:53, worked locally meanwhile) stories:ConductionNL/versioniq#1207,ConductionNL/launchpad#5181
 2026-12-29T22:11:41Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:17:51Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
