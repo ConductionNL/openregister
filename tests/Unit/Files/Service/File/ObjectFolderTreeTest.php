@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ObjectFolderConflictException;
@@ -124,7 +125,6 @@ class ObjectFolderTreeTest extends TestCase {
 	}//end escapingPaths()
 
 	/**
-
 	 */
 	#[DataProvider('escapingPaths')]
 	public function testAPathThatCouldLeaveTheFolderIsRefusedWithBadPath(string $path): void {
@@ -158,7 +158,6 @@ class ObjectFolderTreeTest extends TestCase {
 	}//end unusableNames()
 
 	/**
-
 	 */
 	#[DataProvider('unusableNames')]
 	public function testAnUnusableNameIsRefusedWithBadName(string $name): void {
@@ -208,7 +207,6 @@ class ObjectFolderTreeTest extends TestCase {
 	}//end nodesOutsideTheFolder()
 
 	/**
-
 	 */
 	#[DataProvider('nodesOutsideTheFolder')]
 	public function testANodeOutsideTheFolderIsNotFound(int $nodeId, ?string $path): void {

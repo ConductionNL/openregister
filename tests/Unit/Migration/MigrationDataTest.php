@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use JsonException;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;

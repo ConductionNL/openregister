@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -257,7 +258,6 @@ class AggregateReportPeriodsTest extends TestCase {
 	}//end gapSteps()
 
 	/**
-
 	 */
 	#[DataProvider('gapSteps')]
 	public function testTheDefaultRangeStepsOneBucketPerGap(string $gap, string $from, string $to): void {

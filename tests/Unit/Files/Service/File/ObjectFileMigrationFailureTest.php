@@ -55,6 +55,8 @@ use RuntimeException;
 #[UsesClass(ObjectFileMigrationFiles::class)]
 #[UsesClass(ObjectFileMigrationSettings::class)]
 #[UsesClass(DocumentStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFileMoveAccountPreparer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFileMovePlanner::class)]
 class ObjectFileMigrationFailureTest extends TestCase {
 
 	/** @var IRootFolder&MockObject */
