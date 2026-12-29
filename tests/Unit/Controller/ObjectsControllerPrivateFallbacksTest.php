@@ -124,11 +124,11 @@ class ObjectsControllerPrivateFallbacksTest extends TestCase {
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->expects($this->never())->method('existsTableForRegisterSchema');
 
-		$this->assertTrue($this->call('isCrossTablePair', $this->register(true), $this->schema(), $mapper));
+		$this->assertTrue($this->call('isCrossTablePair', ['register' => $this->register(true), 'schema' => $this->schema()], $mapper));
 	}
 
 	public function testCrossTablePairIsFalseWithoutAMapper(): void {
-		$this->assertFalse($this->call('isCrossTablePair', $this->register(false), $this->schema(), null));
+		$this->assertFalse($this->call('isCrossTablePair', ['register' => $this->register(false), 'schema' => $this->schema()], null));
 	}
 
 	public function testCrossTablePairAsksTheMapperWhetherTheTableExists(): void {
@@ -137,14 +137,14 @@ class ObjectsControllerPrivateFallbacksTest extends TestCase {
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->expects($this->once())->method('existsTableForRegisterSchema')->with($register, $schema)->willReturn(true);
 
-		$this->assertTrue($this->call('isCrossTablePair', $register, $schema, $mapper));
+		$this->assertTrue($this->call('isCrossTablePair', ['register' => $register, 'schema' => $schema], $mapper));
 	}
 
 	public function testCrossTablePairIsFalseWhenTheMapperThrows(): void {
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->method('existsTableForRegisterSchema')->willThrowException(new RuntimeException('db down'));
 
-		$this->assertFalse($this->call('isCrossTablePair', $this->register(false), $this->schema(), $mapper));
+		$this->assertFalse($this->call('isCrossTablePair', ['register' => $this->register(false), 'schema' => $this->schema()], $mapper));
 	}
 
 	public function testNextCursorLeavesAResponseWithoutResultsAlone(): void {

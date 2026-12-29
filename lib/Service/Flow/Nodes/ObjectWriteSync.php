@@ -238,7 +238,7 @@ final class ObjectWriteSync {
 	 */
 	public function recordOf(ObjectWriteItem $item): array {
 		$outcomes = new FlowWriteOutcomes();
-		$record = $outcomes->record(outcome: $item->outcome, uuid: $item->uuid(), error: $item->error);
+		$record = $outcomes->withError(record: $outcomes->record(outcome: $item->outcome, uuid: $item->uuid()), error: $item->error);
 		if ($item->kept === true) {
 			$record = $outcomes->kept(record: $record);
 		}

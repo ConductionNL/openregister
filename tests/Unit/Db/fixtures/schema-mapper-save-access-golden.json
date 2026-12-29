@@ -4,7 +4,7 @@
         "logs": []
     },
     "unknown verb": {
-        "thrown": "OCA\\OpenRegister\\Exception\\AuthorizationBlockException: The schema \"golden\" names \"bogus\", which no app declares. Grantable here: \"read\", \"create\", \"update\", \"delete\", \"destroy\", \"list\", \"export\", \"manage\", \"assign\", \"readFiles\", \"addFiles\", \"deleteFiles\", \"readGrants\".",
+        "thrown": "OCA\\OpenRegister\\Exception\\AuthorizationBlockException: The schema \"golden\" names \"bogus\", which no app declares. Grantable here: \"read\", \"create\", \"update\", \"delete\", \"destroy\", \"list\", \"export\", \"manage\", \"assign\", \"readFiles\", \"addFiles\", \"deleteFiles\", \"readGrants\", \"noteAs\".",
         "logs": []
     },
     "grant and deny the same": {

@@ -157,7 +157,7 @@ final class NoteEditing {
 	 * @return array{refusal: JSONResponse|null, message: string|null, visibility: string|null, previous: string|null}
 	 *         The refusal to return, or the write to make.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function resolveNoteWrite(ObjectNote $target, array $data): array {
 		$message = $this->messageOf(data: $data);

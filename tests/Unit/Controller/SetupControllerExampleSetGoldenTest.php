@@ -218,7 +218,7 @@ class SetupControllerExampleSetGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	public function testInstallPassesThePasswordAndDailyMark(): void {
 		$params = ['sets' => ['zuiddrecht'], 'password' => 'Demo-2026!', 'daily' => 'true'];

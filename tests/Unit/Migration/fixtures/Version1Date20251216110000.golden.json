@@ -1,0 +1,19 @@
+{
+    "table absent": [],
+    "table present": [
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "request_body",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added request_body column to openregister_webhook_logs table"
+        ]
+    ]
+}

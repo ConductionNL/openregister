@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * fast a caller may keep trying. This is the other half. A throttler that
  * fails is logged and the refusal it was counting still stands.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+ * @spec openspec/specs/share-links-and-email-invites/spec.md
  */
 final class ObjectShareLinkThrottle {
 	/**
@@ -45,7 +45,7 @@ final class ObjectShareLinkThrottle {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+	 * @spec openspec/specs/share-links-and-email-invites/spec.md
 	 */
 	public function __construct(
 		public readonly IThrottler $throttler,
@@ -62,7 +62,7 @@ final class ObjectShareLinkThrottle {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+	 * @spec openspec/specs/share-links-and-email-invites/spec.md
 	 */
 	public function countRejected(string $address): void {
 		try {

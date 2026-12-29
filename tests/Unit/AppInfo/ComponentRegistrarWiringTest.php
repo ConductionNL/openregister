@@ -89,6 +89,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring
  * @uses \OCA\OpenRegister\Service\NotificationsServiceBindings

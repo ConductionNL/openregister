@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCP\Share\IShare;
+
 /**
  * The core share type and core permissions of one folder share.
  *
@@ -32,8 +34,8 @@ final class FolderShareKind {
 	/**
 	 * Constructor.
 	 *
-	 * @param int $type        Core share type.
-	 * @param int $permissions The core permissions the share will carry.
+	 * @param IShare::TYPE_* $type        Core share type.
+	 * @param int            $permissions The core permissions the share will carry.
 	 */
 	public function __construct(
 		public readonly int $type,

@@ -28,12 +28,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Collaboration;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Collaboration\Resources\IProvider;
 use OCP\Collaboration\Resources\IResource;
-use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
@@ -73,8 +71,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @param ObjectOperationsInterface $objects     The object read path.
 	 * @param SchemaMapperInterface     $schemas     The schemas, for the opt-in.
-	 * @param ObjectPreviewInterface    $formatter   The object's card: name, icon, link.
-	 * @param IURLGenerator             $urls        Builds the object's reference address.
+	 * @param ObjectResourceCard        $cards       The object's card: name, icon, link.
 	 * @param IUserSession              $userSession The signed-in user.
 	 *
 	 * @return void
@@ -82,8 +79,7 @@ class ObjectResourceProvider implements IProvider {
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectPreviewInterface $formatter,
-		private readonly IURLGenerator $urls,
+		private readonly ObjectResourceCard $cards,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -120,7 +116,7 @@ class ObjectResourceProvider implements IProvider {
 			return [];
 		}
 
-		$card = $this->cardOf(ref: $ref);
+		$card = $this->cards->of(ref: $ref);
 		if ($card === []) {
 			return [];
 		}
@@ -145,27 +141,6 @@ class ObjectResourceProvider implements IProvider {
 			'iconUrl' => (string)($card['icon_url'] ?? ''),
 		];
 	}//end richObject()
-
-	/**
-	 * The rich object card the reference formatter builds for the object's API URL, or [] when it has none.
-	 *
-	 * @param array{register: int, schema: int, uuid: string} $ref The parsed resource id.
-	 *
-	 * @return array<string, mixed> The card.
-	 */
-	private function cardOf(array $ref): array {
-		$reference = $this->formatter->buildReference(
-			referenceText: $this->urls->getAbsoluteURL(
-				'/apps/openregister/api/v1/objects/' . $ref['register'] . '/' . $ref['schema'] . '/' . $ref['uuid']
-			)
-		);
-		$card = $reference?->getRichObject();
-		if (is_array($card) === false) {
-			return [];
-		}
-
-		return $card;
-	}//end cardOf()
 
 	/**
 	 * Whether a user may see the object in a collection: the read path's answer.

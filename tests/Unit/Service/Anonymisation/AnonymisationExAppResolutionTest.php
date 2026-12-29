@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AnonymisationBackendService::class)]
 #[UsesClass(AnonymisationBackendPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport::class)]
 #[UsesClass(AnonymisationBackendCollaborators::class)]
 #[UsesClass(AnonymiserCall::class)]
 #[UsesClass(ProbeResultCache::class)]
