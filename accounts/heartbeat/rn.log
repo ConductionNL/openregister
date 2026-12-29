@@ -1420,3 +1420,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T09:05:36Z rn-4 run-end 22m reason:other: auto mode refused two review posts (hermiq#2911, integriq#5828) stories:none
 - 2026-12-29T09:09:30Z rn-6 start
 - 2026-12-29T09:15:59Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:21:53Z rn-2 end ConductionNL/openregister#21441,#21434 approved both
+- 2026-12-29T09:21:53Z rn-2 run-end 41m reason:other: state-branch sync stalled ~25m (shallow clone far behind, claims lost); reviews posted after fresh clone, remaining queue PRs held by other workers stories:openregister#21441,openregister#21434
