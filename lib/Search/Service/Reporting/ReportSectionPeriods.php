@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * A `years` section shows the years before the period ahead of it; a section that compares
  * shows the previous period and the previous year after it.
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 final class ReportSectionPeriods {
 	/**
@@ -36,7 +36,7 @@ final class ReportSectionPeriods {
 	 *
 	 * @param int $mostYears The most years one section may show side by side.
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly int $mostYears = 20,
@@ -53,7 +53,7 @@ final class ReportSectionPeriods {
 	 *
 	 * @throws InvalidArgumentException When `years` is out of range or not a whole number.
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertYears(array $section, int|string $index): void {
 		if (array_key_exists('years', $section) === false) {
@@ -74,7 +74,7 @@ final class ReportSectionPeriods {
 	 *
 	 * @return array<int, ReportPeriod>
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function earlier(array $section, ReportPeriod $period): array {
 		if (is_int($section['years'] ?? null) === false) {
@@ -92,7 +92,7 @@ final class ReportSectionPeriods {
 	 *
 	 * @return array<int, ReportPeriod>
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function compared(array $section, ReportPeriod $period): array {
 		$compared = [];
