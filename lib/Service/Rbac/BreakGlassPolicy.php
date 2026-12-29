@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
  * Once a run has ended, a new take starts a new run. That is a fresh emergency,
  * announced and reasoned again, which is exactly what the trail should show.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 final class BreakGlassPolicy {
 
@@ -51,7 +51,7 @@ final class BreakGlassPolicy {
 	 *
 	 * @param int|null $limitSeconds The administered limit on one run; null means the declared period.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function __construct(
 		private readonly ?int $limitSeconds=null,
@@ -68,7 +68,7 @@ final class BreakGlassPolicy {
 	 *
 	 * @throws NotAuthorizedException When the run has reached its limit.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function take(BreakGlassDeclaration $declaration, BreakGlassHistory $history): BreakGlassTake {
 		$current = $this->currentRun(history: $history);
@@ -144,7 +144,7 @@ final class BreakGlassPolicy {
 	 *
 	 * @return BreakGlassTake|null The take holding now.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function currentRun(BreakGlassHistory $history): BreakGlassTake|null {
 		$current = null;

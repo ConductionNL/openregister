@@ -100,7 +100,10 @@ final class BulkObjectQuota {
 	 */
 	private function tallies(Closure $schemaOf, Closure $registerOf): BulkQuotaTallies {
 		return new BulkQuotaTallies(
-			open: fn (array $scope): ?BulkQuotaTally => $this->open(scope: $scope, schemaOf: $schemaOf, registerOf: $registerOf)
+			open: fn (array $scope): ?BulkQuotaTally => $this->open(
+				scope: $scope,
+				resolvers: ['schemaOf' => $schemaOf, 'registerOf' => $registerOf]
+			)
 		);
 	}//end tallies()
 
@@ -161,15 +164,14 @@ final class BulkObjectQuota {
 	/**
 	 * Read the cap and count one scope once; null when its schema declares no cap.
 	 *
-	 * @param array{register: string, schema: string, organisation: string} $scope      The scope.
-	 * @param Closure                                                       $schemaOf   Resolves the schema.
-	 * @param Closure                                                       $registerOf Resolves the register id.
+	 * @param array{register: string, schema: string, organisation: string} $scope     The scope.
+	 * @param array{schemaOf: Closure, registerOf: Closure}                 $resolvers Resolve the schema and the register id.
 	 *
 	 * @return BulkQuotaTally|null The tally.
 	 */
-	private function open(array $scope, Closure $schemaOf, Closure $registerOf): ?BulkQuotaTally {
+	private function open(array $scope, array $resolvers): ?BulkQuotaTally {
 		try {
-			$schema = $schemaOf($scope['schema']);
+			$schema = ($resolvers['schemaOf'])($scope['schema']);
 		} catch (Throwable $unknown) {
 			// No schema, no quota to read: the save refuses an unknown schema itself.
 			unset($unknown);
@@ -189,22 +191,31 @@ final class BulkObjectQuota {
 			schemaRef: $scope['schema'],
 			schemaSlug: (string)$schema->getSlug(),
 			limit: $limit,
-			stored: $this->stored(scope: $scope, schema: $schema, registerOf: $registerOf)
+			stored: $this->stored(
+				scope: $scope,
+				count: fn (): int => $this->quotas->count(
+					registerId: (int)($resolvers['registerOf'])($scope['register']),
+					schema: $schema,
+					organisationUuid: $scope['organisation']
+				)
+			)
 		);
 	}//end open()
 
 	/**
 	 * The stored count of one scope; null when it could not be made.
 	 *
-	 * @param array{register: string, schema: string, organisation: string} $scope      The scope.
-	 * @param Schema                                                        $schema     The schema.
-	 * @param Closure                                                       $registerOf Resolves the register id.
+	 * The register id is resolved inside the count, so a register that cannot be
+	 * resolved fails the count and is logged like any other failed count.
+	 *
+	 * @param array{register: string, schema: string, organisation: string} $scope The scope.
+	 * @param Closure(): int                                                $count Resolves the register id and counts the stored objects.
 	 *
 	 * @return int|null The count.
 	 */
-	private function stored(array $scope, Schema $schema, Closure $registerOf): ?int {
+	private function stored(array $scope, Closure $count): ?int {
 		try {
-			return $this->quotas->count(registerId: (int)$registerOf($scope['register']), schema: $schema, organisationUuid: $scope['organisation']);
+			return $count();
 		} catch (Throwable $failure) {
 			$this->logger->error(
 				message: '[BulkObjectQuota] The quota count failed, refusing the bulk creates: ' . $failure->getMessage(),
