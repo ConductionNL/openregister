@@ -288,6 +288,8 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @return OAuth2TokenSet The rotated set.
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+	 *
+	 * @psalm-suppress UnusedReturnValue The sweep only needs the rotation done; the two token reads use the returned set.
 	 */
 	private function rotateLocked(OAuth2RefreshTarget $target, OAuth2TokenSet $current): OAuth2TokenSet {
 		try {
