@@ -437,7 +437,7 @@ class InstanceSetJobs {
 	 *
 	 * @return string The written file.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	private function writeEncrypted(string $json, array $job): string {
 		$path = self::fileFor(token: (string)$job['uuid'], extension: self::ENCRYPTED_EXTENSION);
@@ -456,7 +456,7 @@ class InstanceSetJobs {
 	 *
 	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	private function plainText(string $path, mixed $entry): string {
 		if (is_array($entry) === false) {
