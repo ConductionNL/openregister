@@ -167,7 +167,7 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 		}
 
 		$held = $this->isHeld(row: $row);
-		$this->insertFlow(row: $row, app: $app, enabled: $held === false && $this->isTruthy(value: ($row['enabled'] ?? null)));
+		$this->insertFlow(row: $row, flow: ['app' => $app, 'enabled' => $held === false && $this->isTruthy(value: ($row['enabled'] ?? null))]);
 
 		if ($held === true) {
 			return 'held';
@@ -423,14 +423,15 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * follows admin settings instead of freezing today's values into every row.
 	 *
 	 * @param array $row The legacy row.
-	 * @param string $app The owning app id.
-	 * @param boolean $enabled The enabled state to write.
+	 * @param array $flow The owning app id (`app`) and the enabled state to write (`enabled`).
+	 *
+	 * @psalm-param array{app: string, enabled: bool} $flow
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
-	private function insertFlow(array $row, string $app, bool $enabled): void {
+	private function insertFlow(array $row, array $flow): void {
 		$now = new DateTime();
 		$qb = $this->db->getQueryBuilder();
 
@@ -440,8 +441,8 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 					'uuid' => $qb->createNamedParameter((string)$row['_uuid']),
 					'name' => $qb->createNamedParameter($this->str(value: ($row['name'] ?? null))),
 					'description' => $qb->createNamedParameter($this->str(value: ($row['description'] ?? null))),
-					'app' => $qb->createNamedParameter($app),
-					'enabled' => $qb->createNamedParameter($enabled, 'boolean'),
+					'app' => $qb->createNamedParameter($flow['app']),
+					'enabled' => $qb->createNamedParameter($flow['enabled'], 'boolean'),
 					'trigger' => $qb->createNamedParameter($this->str(value: ($row['trigger'] ?? null))),
 					'trigger_register' => $qb->createNamedParameter($this->str(value: ($row['trigger_register'] ?? null))),
 					'trigger_schema' => $qb->createNamedParameter($this->str(value: ($row['trigger_schema'] ?? null))),

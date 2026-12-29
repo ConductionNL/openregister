@@ -201,7 +201,9 @@ final class ArchivalDeclarationRefusals {
 		if ($inArchival === true && $inArchive === true) {
 			$this->refuseDoubleProfile(annotation: $annotation);
 		}
-		$this->refusePlan(annotation: $annotation, schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival));
+		$annotation->faults()->refuseWith(
+			messages: self::planRefusals(schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival))
+		);
 	}//end checkAnonymisationProfile()
 
 	/**
@@ -250,20 +252,17 @@ final class ArchivalDeclarationRefusals {
 	}//end refuseDoubleProfile()
 
 	/**
-	 * Refuse the faults the anonymisation planner finds in a declared profile.
+	 * The faults the anonymisation planner finds in a declared profile.
 	 *
-	 * @param SchemaAnnotation $annotation The annotation the faults are reported on.
-	 * @param Schema           $schema     The schema.
-	 * @param array<string, mixed> $block      The block that declares the profile.
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $block  The block that declares the profile.
 	 *
-	 * @return void
+	 * @return array<int, string> The refusal messages, none when the profile is sound.
 	 */
-	private function refusePlan(SchemaAnnotation $annotation, Schema $schema, array $block): void {
-		$annotation->faults()->refuseWith(
-			messages: (new AnonymisationPlanner())->refusals(
-				annotation: $block,
-				declaredProperties: array_keys($schema->getProperties())
-			)
+	private static function planRefusals(Schema $schema, array $block): array {
+		return (new AnonymisationPlanner())->refusals(
+			annotation: $block,
+			declaredProperties: array_keys($schema->getProperties())
 		);
-	}//end refusePlan()
+	}//end planRefusals()
 }//end class

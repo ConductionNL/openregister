@@ -35,7 +35,7 @@ use Psr\Container\ContainerInterface;
  * container resolved it only after ~16 s of recursion on every request and
  * every occ call that built NoteService (since #14730).
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class ObjectTimeline implements ObjectTimelineInterface {
 
@@ -58,7 +58,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @return string Either `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function normalise(?string $value): string {
@@ -72,7 +72,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @return boolean True when the caller holds `update` on the object.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function mayManage(?ObjectEntity $object): bool {
@@ -87,7 +87,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @return string|null `public`, `internal`, or null for the unfiltered view.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	#[\Override]
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string {
@@ -102,7 +102,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @return array<int,mixed> The admitted rows, re-indexed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	#[\Override]
 	public function filterRows(array $rows, ?string $filter): array {
@@ -116,7 +116,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @return boolean True when the leaf's rows carry a timeline visibility.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	#[\Override]
 	public function isTimelineIntegration(string $integrationId): bool {
