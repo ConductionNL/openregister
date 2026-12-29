@@ -3,11 +3,12 @@
 /**
  * OpenRegister Schema Import — ReferencePlacement.
  *
- * Applies a decided reference plan to the root schema of an import: a
- * reference bound to an existing schema becomes an OpenRegister relation
- * property. A reference set to imported or inline needs the referenced
- * document, which the importers report from lane L2 on; until then it is
- * listed as skipped, so the batch result names it instead of losing it.
+ * Applies a decided reference plan to the references of an import that the
+ * importer could not resolve to a document URL: a reference bound to an
+ * existing schema becomes an OpenRegister relation property. A reference set
+ * to imported or inline needs the referenced document, so without a URL it is
+ * listed as skipped and the batch result names it instead of losing it.
+ * References with a URL go through ReferencedSchemas and the reference batch.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

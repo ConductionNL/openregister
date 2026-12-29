@@ -5,18 +5,24 @@
 ### Requirement: One native flow store
 
 The system SHALL persist flow definitions in a single native table
-(`oc_openregister_flows`), owned by OpenRegister. A flow definition SHALL NOT be
-stored as an OpenRegister object, and SHALL NOT require a register or schema to
-exist. No other app SHALL own a flow store, a flow controller, or a flow execution
-service.
+(`oc_openregister_flows`), owned by OpenRegister. The engine SHALL read and write
+flow definitions only through that table: a flow definition SHALL NOT be stored as
+an OpenRegister object, and creating or reading a flow SHALL NOT require a register
+or schema. The `flows` register and `flow` schema that `ImportFlowRegister` installs
+(decision or-10) SHALL be a read-only migration source: only the migration path
+(`MigrateRegisterFlowsToTable` and the write-through that runs the same copy after a
+register write) reads it, and it copies into the table. No other app SHALL own a flow
+store, a flow controller, or a flow execution service.
 
-#### Scenario: A flow persists without any register or schema
-- **WHEN** a flow is created on an instance where the `flows` register and `flow` schema do not exist
-- **THEN** the flow is stored and retrievable, and no register or schema is created.
+#### Scenario: A flow persists through the flow table alone
+- **WHEN** a flow is created through the flow service on an instance where no register, schema or object service is reached
+- **THEN** the flow is stored in the flow table and retrievable from it, and no register, schema or object service is asked for.
+- @e2e exclude storage with no screen of its own; asserted by phpunit:Service\Flow\FlowTableIsTheOnlyFlowStoreTest::testAFlowIsStoredAndReadBackThroughTheTableAlone
 
-#### Scenario: Definitions live alongside the rest of the engine
-- **WHEN** the flow tables are inspected
-- **THEN** definitions, runs, run steps, links and state are all native tables, and no flow definition is readable through the objects API.
+#### Scenario: The engine reads flows only from the flow table
+- **WHEN** the code that lists, dispatches, schedules or bundles flows is inspected
+- **THEN** none of it names the `flows` register; only the migration path does, and it reads the register to copy into the table.
+- @e2e exclude a code-wide property with no screen of its own; asserted by phpunit:Service\Flow\FlowTableIsTheOnlyFlowStoreTest::testOnlyTheMigrationPathNamesTheFlowsRegister
 
 ### Requirement: Per-app scoping
 
@@ -55,6 +61,7 @@ continuing or looping without bound.
 #### Scenario: A cyclic flow terminates
 - **WHEN** a flow whose edges form a cycle is run with `limits.maxNodes` set to 10
 - **THEN** the walk stops after at most 10 node executions and the run's status records that a limit stopped it.
+- @e2e exclude {engine behaviour at run time, no screen of its own; asserted by phpunit:Service\Flow\FlowEngineTest::testACyclicFlowStopsAtItsOwnMaxNodesLimit (a two-node cycle with maxNodes 10 runs at most 10 nodes and fails naming limits.maxNodes) and Service\Flow\FlowWalkLimitTest}
 
 ### Requirement: Flows are organisation-scoped and guarded per flow
 
@@ -121,3 +128,4 @@ list, and the service that executed that dialect SHALL be removed.
 #### Scenario: The old dialect is gone
 - **WHEN** a schema declares the legacy `{ name, trigger, actions[] }` shape
 - **THEN** no action-list engine executes it, because no such engine exists.
+- @e2e exclude {the absence of an engine, no screen of its own; asserted by phpunit:Architecture\LegacyFlowActionEngineIsGoneTest::testTheActionListEngineClassesDoNotExist and Architecture\LegacyFlowActionEngineIsGoneTest::testNoFileDeclaresOrWiresTheEngine}
