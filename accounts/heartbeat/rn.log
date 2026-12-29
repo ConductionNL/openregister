@@ -1456,3 +1456,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T10:41:03Z rn-6 end ConductionNL/portaliq#5827 PR portaliq#5828 up (46 node tests get check: scripts, guard added, site-link story #5829); reviewed planninq#1962, openregister#21484, #21491 (approved)
 - 2026-12-29T10:41:03Z rn-6 run-end 30m reason:tool-limit (review claims and the state-branch lock hung on timeouts; other claims lost to siblings) stories:ConductionNL/portaliq#5827
 2026-12-29T10:54:55Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:59:03Z rn-7 end ConductionNL/dossiq#10919 case type preset via caseType uuid on branch (3e7878e8), waits on nextcloud-vue#3761; closed duplicate nextcloud-vue#3760; reviews: openregister#21489 #21491 #21497 #21496 buildiq#2850 portaliq#5819 learniq#4092 #4094 pipelinq#6472 approved, launchpad#5128 fixed; thematiq#4085 #4086 coverage slices
+- 2026-12-29T10:59:03Z rn-7 run-end 41m reason:other: time used stories:ConductionNL/dossiq#10919,ConductionNL/thematiq#3757
