@@ -1978,3 +1978,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T12:35:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:17:49Z rc-2 end ConductionNL/openregister#20360 two slices (#21569, #21571); reviews posted: openregister#21550, #21555, #21570, thematiq#4094, versioniq#1493, buildiq#2862, opencatalogi#4121, learniq#4103, portaliq#5819
 - 2026-12-29T13:17:49Z rc-2 run-end 43m reason:other: review queue emptied by siblings' claims, then two slices of #20360; context fine stories:ConductionNL/openregister#20360
+2026-12-29T17:36:24Z rc-2 pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
