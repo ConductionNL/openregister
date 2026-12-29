@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-An app that records its work in the audit trail cannot report on it through the engine yet. An audit trail section filters only on `action`, `user`, `object` and `cause`, groups only by the trail's own columns, counts without aggregating, and admits only administrators and auditors. Hermiq's run analytics (ConductionNL/hermiq#2658) need all four: they count run entries per recorded status and agent, take latency percentiles, sum token usage, leave dry runs out, and show each user only the runs of the agents they may see.
+An app that records its work in the audit trail cannot report on it through the engine yet. An audit trail section filters only on `action`, `user`, `object` and `cause`, groups only by the trail's own columns, and counts without aggregating. It counts the entries whose object the reader may read, which is not the same as the runs of the agents the reader may see: hermiq's `agent-run` entries hang on objects in other registers. Hermiq's run analytics (ConductionNL/hermiq#2658) need all four: they count run entries per recorded status and agent, take latency percentiles, sum token usage, leave dry runs out, and show each user only the runs of the agents they may see.
 
 ## What changes
 
