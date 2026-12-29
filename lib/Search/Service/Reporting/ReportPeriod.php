@@ -32,6 +32,19 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  */
 final class ReportPeriod {
 	/**
+	 * The length of one bucket per interval, as an amount and a date unit.
+	 */
+	private const GAP_UNITS = [
+		'minute' => [1, 'minutes'],
+		'hour' => [1, 'hours'],
+		'day' => [1, 'days'],
+		'week' => [7, 'days'],
+		'month' => [1, 'months'],
+		'quarter' => [3, 'months'],
+		'year' => [1, 'years'],
+	];
+
+	/**
 	 * First day, `Y-m-d`.
 	 *
 	 * @var string
@@ -76,6 +89,59 @@ final class ReportPeriod {
 	public function previousYear(): self {
 		return new self(from: self::oneYearEarlier(date: $this->from), to: self::oneYearEarlier(date: $this->to));
 	}//end previousYear()
+
+	/**
+	 * The period of the same length that ends the day before this one starts.
+	 *
+	 * A period of whole months (a month, a quarter, a half year) steps back by
+	 * the same number of whole months, so the quarter before April to June is
+	 * January to March. Any other period steps back by its number of days.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function previousPeriod(): self {
+		$start = new DateTimeImmutable($this->from);
+		$end = new DateTimeImmutable($this->to);
+		if ($start->format('d') === '01' && $this->to === $end->format('Y-m-t')) {
+			$months = ((((int)$end->format('Y') - (int)$start->format('Y')) * 12) + (int)$end->format('n') - (int)$start->format('n') + 1);
+			$first = $start->modify(sprintf('-%d months', $months));
+
+			return new self(from: $first->format('Y-m-d'), to: $start->modify('-1 day')->format('Y-m-d'));
+		}
+
+		$days = ((int)$start->diff($end)->days + 1);
+
+		return new self(
+			from: $start->modify(sprintf('-%d days', $days))->format('Y-m-d'),
+			to: $start->modify('-1 day')->format('Y-m-d')
+		);
+	}//end previousPeriod()
+
+	/**
+	 * This period and the same days in the years before it, oldest first.
+	 *
+	 * @param int $years How many years, this one included; at least 1.
+	 *
+	 * @return array<int, self>
+	 *
+	 * @throws InvalidArgumentException When fewer than one year is asked for.
+	 *
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function years(int $years): array {
+		if ($years < 1) {
+			throw new InvalidArgumentException('`years` MUST be at least 1');
+		}
+
+		$periods = [$this];
+		for ($index = 1; $index < $years; $index++) {
+			array_unshift($periods, $periods[0]->previousYear());
+		}
+
+		return $periods;
+	}//end years()
 
 	/**
 	 * The same calendar day one year earlier; 29 February becomes 28 February.
@@ -147,6 +213,35 @@ final class ReportPeriod {
 
 		return $groups;
 	}//end labelledSeries()
+
+	/**
+	 * The labels of the buckets that follow this period's last bucket, for a forecast.
+	 *
+	 * @param string $gap   The interval: minute, hour, day, week, month, quarter or year.
+	 * @param int    $count How many following buckets.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function followingLabels(string $gap, int $count): array {
+		$range = ['from' => $this->from, 'to' => $this->exclusiveEnd()];
+		$starts = AggregateReportPeriods::fillGaps(groups: [], gap: $gap, range: $range, metric: AggregationQuery::METRIC_COUNT);
+		$last = (string)($starts[count($starts) - 1]['key'] ?? '');
+		if ($last === '' || strtotime($last) === false) {
+			return [];
+		}
+
+		// The buckets from the last one on, over a range one bucket longer than asked.
+		$unit = (self::GAP_UNITS[$gap] ?? [1, 'days']);
+		$end = (new DateTimeImmutable($last))->modify(sprintf('+%d %s', ($count + 1) * $unit[0], $unit[1]))->format('Y-m-d\TH:i:s\Z');
+		$next = AggregateReportPeriods::fillGaps(groups: [], gap: $gap, range: ['from' => $last, 'to' => $end], metric: AggregationQuery::METRIC_COUNT);
+
+		return array_map(
+			static fn (array $bucket): string => AggregateReportPeriods::label(key: (string)$bucket['key'], gap: $gap),
+			array_slice($next, 1, $count)
+		);
+	}//end followingLabels()
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition

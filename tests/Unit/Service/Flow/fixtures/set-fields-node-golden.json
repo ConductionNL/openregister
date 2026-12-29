@@ -697,6 +697,7 @@
         "compute",
         "rename",
         "remove",
-        "keepOnlySet"
+        "keepOnlySet",
+        "count"
     ]
 }

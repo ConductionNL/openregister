@@ -145,6 +145,7 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function capabilities(): JSONResponse {
 		if ($this->userSession->isLoggedIn() === true) {
@@ -172,6 +173,7 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function versions(): JSONResponse {
 		return new JSONResponse(

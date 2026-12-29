@@ -37,7 +37,10 @@ interface TextExtractionServiceInterface {
 	 * 2. Checks if re-extraction is needed (object modified since last extraction)
 	 * 3. Performs extraction if needed using ObjectHandler
 	 *
-	 * @param int $objectId Object ID
+	 * A uuid names one object across all magic tables; a numeric id only
+	 * within one, so a caller that knows the uuid passes it.
+	 *
+	 * @param int|string $objectId Object ID, or object UUID
 	 * @param bool $forceReExtract Force re-extraction even if object hasn't changed
 	 *
 	 * @return void
@@ -48,7 +51,8 @@ interface TextExtractionServiceInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function extractObject(int $objectId, bool $forceReExtract = false): void;
+	public function extractObject(int|string $objectId, bool $forceReExtract = false): void;
+
 
 	/**
 	 * Extract a file's text again, chunk it and detect entities, even when its chunks are up to date.

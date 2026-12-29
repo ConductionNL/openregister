@@ -1,0 +1,36 @@
+{
+  "change": "report-section-within",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17263,
+  "feature_branch": "feature/17263/report-section-limited-to-section",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. OpenSpec change.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. Validate within, WITHIN and GROUPS targets and resolve the computing order.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Limit a section's groups to the named keys and add withinCount.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. WITHIN(key) and GROUPS(key) in calculated metrics.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "5. Tests for each scenario.",
+      "status": "done"
+    }
+  ]
+}

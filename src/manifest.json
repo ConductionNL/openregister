@@ -29,6 +29,7 @@
           "required": false,
           "loadAction": "load-example-set",
           "removeAction": "remove-example-set",
+          "runOptions": true,
           "body": "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install."
         },
         {

@@ -152,6 +152,30 @@ class SchemaProvidersController extends Controller {
 	}//end destroy()
 
 	/**
+	 * Switch the nightly "update available" check on or off (`{enabled: bool}`).
+	 *
+	 * @return JSONResponse The nightly check state, or the error model (422).
+	 *
+	 * @auth admin-only Nextcloud's default posture: no NoAdminRequired attribute.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function nightlyCheck(): JSONResponse {
+		// A missing or empty value is refused too: filter_var() reads null and '' as false.
+		$raw     = $this->body()['enabled'] ?? null;
+		$enabled = null;
+		if ($raw !== null && $raw !== '') {
+			$enabled = filter_var($raw, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		}
+
+		if ($enabled === null) {
+			return $this->failure(error: ['invalid_setting', Http::STATUS_UNPROCESSABLE_ENTITY], message: 'enabled: use true or false');
+		}
+
+		return new JSONResponse(data: $this->services->store->setNightlyCheck(enabled: $enabled));
+	}//end nightlyCheck()
+
+	/**
 	 * Test the connection to a provider: does it answer with what its kind expects. Never writes.
 	 *
 	 * @param string $id The provider id.

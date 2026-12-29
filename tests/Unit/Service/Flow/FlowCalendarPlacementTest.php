@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A calendar placement reads the date value its trigger names, and FlowCalendarDue counts when it comes due.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarPlacementTest extends TestCase {
 

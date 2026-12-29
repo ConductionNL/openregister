@@ -217,6 +217,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 * @spec openspec/specs/flow-run-summary/spec.md
+	 * @spec openspec/changes/flow-run-list-and-gone-runs/specs/flow-tooling/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -262,10 +263,11 @@ class FlowRunController extends Controller {
 	 * @param DateTime|null  $since  The lower bound on the run's start, already parsed
 	 * @param FlowRunListing $window The clamped limit and offset
 	 *
-	 * A cross-flow list (`flowIds`, the "runs this week" page) reads LIGHT rows:
-	 * a run's log holds every step's full input and output, and 200 whole runs
-	 * of a synchronization flow exhausted the memory limit. One flow's history
-	 * keeps whole runs; its canvas reads their logs.
+	 * Every list but one flow's history reads LIGHT rows: a run's log holds every
+	 * step's full input and output, and whole runs of a synchronization flow
+	 * exhausted the memory limit (200 runs of one flow; 25 runs of the whole
+	 * instance, where a backfill's child runs each carry an issue). One flow's
+	 * history keeps whole runs; its canvas reads their logs.
 	 *
 	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window and the columns
 	 */
@@ -277,13 +279,32 @@ class FlowRunController extends Controller {
 			flowIds: $this->flowIdsParam()
 		);
 
-		$columns = ['*'];
-		if ($filter->flowIds !== []) {
-			$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
+		$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
+		if ($filter->flowId !== null && $filter->flowIds === []) {
+			$columns = ['*'];
 		}
 
 		return new FlowRunListing(filter: $filter, limit: $window->limit, offset: $window->offset, columns: $columns);
 	}//end historyListing()
+
+	/**
+	 * One run as a list row: without its working state, with how it ended and, while suspended, how far it got.
+	 *
+	 * @param FlowRun $run The run, read with the light columns.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	private function listRow(FlowRun $run): array {
+		$row = $run->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $run));
+		$progress = $this->mapper->progressOf(run: $run);
+		if ($progress !== null) {
+			$row['progress'] = $progress;
+		}
+
+		return $row;
+	}//end listRow()
 
 	/**
 	 * One page of run history with its paging window.
@@ -299,7 +320,7 @@ class FlowRunController extends Controller {
 	private function historyPage(array $runs, FlowRunListing $window): JSONResponse {
 		$serialise = static fn (FlowRun $r): array => $r->jsonSerialize();
 		if ($window->columns === FlowRunMapperInterface::LIGHT_COLUMNS) {
-			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $r));
+			$serialise = fn (FlowRun $r): array => $this->listRow(run: $r);
 		}
 
 		return new JSONResponse(

@@ -74,7 +74,6 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
-use OCA\OpenRegister\Service\TenantKeyService;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use Psr\Container\ContainerInterface;
@@ -200,7 +199,7 @@ final class ConfigurationServiceFactories {
 	}//end configurationFactories()
 
 	/**
-	 * The settings services, and the TenantKeyService for audit-trail HMAC key management.
+	 * The settings services.
 	 *
 	 * @return list<array{0: string, 1: Closure}>
 	 *
@@ -210,7 +209,6 @@ final class ConfigurationServiceFactories {
 		return [
 			[ValidationOperationsHandler::class, self::buildValidationOperationsHandler(...)],
 			[SettingsService::class, self::buildSettingsService(...)],
-			[TenantKeyService::class, self::buildTenantKeyService(...)],
 		];
 	}//end settingsFactories()
 
@@ -657,23 +655,6 @@ final class ConfigurationServiceFactories {
 			)
 		);
 	}//end buildSettingsService()
-
-	/**
-	 * Build the TenantKeyService.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TenantKeyService The service.
-	 *
-	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
-	 */
-	private static function buildTenantKeyService(ContainerInterface $container): TenantKeyService {
-		return new TenantKeyService(
-			db: $container->get('OCP\IDBConnection'),
-			crypto: $container->get('OCP\Security\ICrypto'),
-			logger: $container->get('Psr\Log\LoggerInterface')
-		);
-	}//end buildTenantKeyService()
 
 	/**
 	 * Build the ShippedBaselineStore on the deployment value store.
