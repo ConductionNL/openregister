@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
-use OCA\OpenRegister\Db\PlatformMapperRegistrar;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
-use OCA\OpenRegister\Db\FeedbackMapper;
-use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Service\AnalyticsSeriesService;
 use OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
@@ -60,7 +57,6 @@ final class C01MiscInterfaceBindingsTest extends TestCase {
 		AnalyticsSeriesService::class => [AnalyticsSeriesServiceInterface::class, IntegrationWiring::class],
 		ConsumerMapper::class => [ConsumerMapperInterface::class, IntegrationsMapperRegistrar::class],
 		CorrectionService::class => [CorrectionServiceInterface::class, ComplianceServiceBindings::class],
-		FeedbackMapper::class => [FeedbackMapperInterface::class, PlatformMapperRegistrar::class],
 	];
 
 	/**

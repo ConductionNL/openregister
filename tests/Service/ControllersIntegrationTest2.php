@@ -42,7 +42,6 @@ use OCA\OpenRegister\Controller\WebhooksController;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Db\EntityRelationMapper;
-use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -150,7 +149,6 @@ class ControllersIntegrationTest2 extends TestCase {
 		$tableMap = [
 			'conversations' => 'openregister_conversations',
 			'messages' => 'openregister_messages',
-			'feedback' => 'openregister_feedback',
 			'agents' => 'openregister_agents',
 			'webhooks' => 'openregister_webhooks',
 			'webhook_logs' => 'openregister_webhook_logs',

@@ -30,9 +30,9 @@ use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
-use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Db\RecordTemplateMapper;
+use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SubjectExport;
 use OCA\OpenRegister\Db\SubjectExportMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -49,7 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\ApiCallRecord
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallPeriod
- * @uses \OCA\OpenRegister\Db\Feedback
+ * @uses \OCA\OpenRegister\Db\SchemaChangelog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Db\HydrationKey
@@ -144,7 +144,7 @@ class TemplateExportApiCallMappersMigratedTest extends TestCase {
 		$mapper  = new RecordTemplateMapper(db: $this->database->idbConnection());
 		$refused = 0;
 		// The foreign entity carries an id, so update() would otherwise reach the query.
-		$foreign = new Feedback();
+		$foreign = new SchemaChangelog();
 		$foreign->setId(1);
 		foreach (['insert', 'update'] as $write) {
 			try {

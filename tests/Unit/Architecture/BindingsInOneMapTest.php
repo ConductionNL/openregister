@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\ConfigurationMapperBindings;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\FilesMapperBindings;
 use OCA\OpenRegister\Db\IntegrationsMapperBindings;
-use OCA\OpenRegister\Db\PlatformMapperBindings;
 use OCA\OpenRegister\Db\ProcessesMapperBindings;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
@@ -81,7 +80,6 @@ final class BindingsInOneMapTest extends TestCase {
 		IntegrationsMapperBindings::class,
 		ProcessesMapperBindings::class,
 		FilesMapperBindings::class,
-		PlatformMapperBindings::class,
 		ComplianceMapperBindings::class,
 		ConfigurationMapperBindings::class,
 		ListenerRegistrar::class,

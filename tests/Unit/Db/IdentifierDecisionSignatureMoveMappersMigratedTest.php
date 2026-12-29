@@ -1,18 +1,17 @@
 <?php
 
 /**
- * Six small mappers against their migrated tables.
+ * Five small mappers against their migrated tables.
  *
  * ForeignIdentifierMapper, IdentifierSchemeRunMapper, DecisionMapper,
- * TextSignatureMapper, DocumentMoveMapper and FeedbackMapper were only reached
+ * TextSignatureMapper and DocumentMoveMapper were only reached
  * through mocked query builders or the services above them. These tests run
  * their queries as SQL on the tables the migrations create: a foreign id found
  * by issuer and value and listed per object in order; a scheme run found by id
  * and by its active sequence; decisions stamped on insert and listed per
  * subject newest first; text signatures keyed by file, chunk-safe, replaced and
  * deleted per file; document moves listed per register, switched only when
- * verified, and the switched old ids without versions; feedback stamped on
- * insert and update, found per message and user, and deleted per conversation.
+ * verified, and the switched old ids without versions.
  *
  * It needs a Nextcloud server's classes for the migrated table, like the other
  * MigratedSqliteDatabase tests, so it runs in CI and not in a bare clone.
@@ -31,12 +30,11 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Db\DocumentMoveMapper;
-use OCA\OpenRegister\Db\Feedback;
-use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\ForeignIdentifier;
 use OCA\OpenRegister\Db\ForeignIdentifierMapper;
 use OCA\OpenRegister\Db\IdentifierSchemeRun;
 use OCA\OpenRegister\Db\IdentifierSchemeRunMapper;
+use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\TextSignature;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
@@ -49,16 +47,15 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\DecisionMapper
  * @covers \OCA\OpenRegister\Db\TextSignatureMapper
  * @covers \OCA\OpenRegister\Db\DocumentMoveMapper
- * @covers \OCA\OpenRegister\Db\FeedbackMapper
  * @uses \OCA\OpenRegister\Db\ForeignIdentifier
  * @uses \OCA\OpenRegister\Db\IdentifierSchemeRun
  * @uses \OCA\OpenRegister\Db\Decision
  * @uses \OCA\OpenRegister\Db\TextSignature
  * @uses \OCA\OpenRegister\Db\DocumentMove
- * @uses \OCA\OpenRegister\Db\Feedback
+ * @uses \OCA\OpenRegister\Db\SchemaChangelog
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
-class IdentifierDecisionSignatureMoveFeedbackMappersMigratedTest extends TestCase {
+class IdentifierDecisionSignatureMoveMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
 
@@ -71,7 +68,6 @@ class IdentifierDecisionSignatureMoveFeedbackMappersMigratedTest extends TestCas
 				'openregister_decisions',
 				'openregister_text_signatures',
 				'openregister_document_moves',
-				'openregister_feedback',
 			]
 		);
 	}//end setUp()
@@ -200,7 +196,7 @@ class IdentifierDecisionSignatureMoveFeedbackMappersMigratedTest extends TestCas
 	public function testDecisionMapperRefusesOtherEntities(): void {
 		$mapper = new DecisionMapper(db: $this->database->idbConnection());
 		$this->expectException(InvalidArgumentException::class);
-		$mapper->insert(new Feedback());
+		$mapper->insert(new SchemaChangelog());
 	}//end testDecisionMapperRefusesOtherEntities()
 
 	/**
@@ -283,58 +279,4 @@ class IdentifierDecisionSignatureMoveFeedbackMappersMigratedTest extends TestCas
 		self::assertSame('verified', $mapper->forRegister(registerId: 2)[0]->getState());
 		self::assertSame([10 => true, 11 => true], $mapper->switchedOldIds());
 	}//end testDocumentMovesListedSwitchedAndOldIds()
-
-	/**
-	 * Insert stamps uuid and times, update restamps; feedback is found per message and user and deleted per conversation.
-	 *
-	 * @return void
-	 */
-	public function testFeedbackStampedFoundAndDeletedPerConversation(): void {
-		$mapper = new FeedbackMapper(db: $this->database->idbConnection());
-		$give   = static function (int $message, int $conversation, string $user, string $type) use ($mapper): Feedback {
-			$row = new Feedback();
-			$row->setMessageId($message);
-			$row->setConversationId($conversation);
-			$row->setAgentId(1);
-			$row->setUserId($user);
-			$row->setType($type);
-			return $mapper->insert($row);
-		};
-
-		$first = $give(1, 100, 'alice', 'positive');
-		self::assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $first->getUuid());
-		self::assertNotNull($first->getCreated());
-		self::assertNotNull($first->getUpdated());
-		$give(1, 100, 'bob', 'negative');
-		$give(2, 200, 'alice', 'positive');
-
-		$given = new Feedback();
-		$given->setUuid('given-uuid');
-		$given->setMessageId(3);
-		$given->setConversationId(200);
-		$given->setAgentId(1);
-		$given->setUserId('carol');
-		$given->setType('positive');
-		$given->setCreated(new DateTime('2020-01-01 00:00:00'));
-		$given = $mapper->insert($given);
-		self::assertSame('given-uuid', $given->getUuid());
-		self::assertSame('2020', $given->getCreated()->format('Y'));
-		self::assertNotSame('2020', $given->getUpdated()->format('Y'));
-
-		self::assertSame('negative', $mapper->findByMessage(messageId: 1, userId: 'bob')->getType());
-		self::assertNull($mapper->findByMessage(messageId: 2, userId: 'bob'));
-
-		$found = $mapper->findByMessage(messageId: 1, userId: 'alice');
-		$found->setComment('changed my mind');
-		$found->setUpdated(new DateTime('2020-01-01 00:00:00'));
-		$updated = $mapper->update($found);
-		self::assertNotSame('2020', $updated->getUpdated()->format('Y'));
-		self::assertSame('changed my mind', $mapper->findByMessage(messageId: 1, userId: 'alice')->getComment());
-
-		$mapper->deleteByConversation(conversationId: 100);
-		self::assertNull($mapper->findByMessage(messageId: 1, userId: 'alice'));
-		self::assertNull($mapper->findByMessage(messageId: 1, userId: 'bob'));
-		self::assertNotNull($mapper->findByMessage(messageId: 2, userId: 'alice'));
-		self::assertNotNull($mapper->findByMessage(messageId: 3, userId: 'carol'));
-	}//end testFeedbackStampedFoundAndDeletedPerConversation()
 }//end class

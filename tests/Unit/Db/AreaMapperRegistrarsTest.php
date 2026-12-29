@@ -28,8 +28,6 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Db\FilesMapperBindings
  * @covers \OCA\OpenRegister\Db\ConfigurationMapperRegistrar
  * @covers \OCA\OpenRegister\Db\ConfigurationMapperBindings
- * @covers \OCA\OpenRegister\Db\PlatformMapperRegistrar
- * @covers \OCA\OpenRegister\Db\PlatformMapperBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @covers \OCA\OpenRegister\Db\ServiceAliases
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
