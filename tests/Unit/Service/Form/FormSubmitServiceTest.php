@@ -1269,7 +1269,7 @@ class FormSubmitServiceTest extends TestCase {
 	/**
 	 * A uuid the caller stamps for a named write is the uuid that write is stored under; other writes get their own.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function testAStampedUuidIsTheUuidOfItsWriteOnly(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case', 'mapping' => null];
@@ -1295,7 +1295,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * write (an allowance for an object that is no longer a draft), so no
 	 * second `ObjectCreatedEvent` goes out.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testALostRaceToLeaveDraftAnnouncesNothing(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1322,7 +1322,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * returned an object that was already `active`; goes red without the
 	 * check on the allowance after the write.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testASaveThatDidNotUseThePromotionAnnouncesNothing(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];

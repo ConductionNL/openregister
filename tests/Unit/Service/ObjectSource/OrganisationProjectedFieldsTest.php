@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-the-identity-facet-is-writable-req-orp-107
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-only-the-identity-facet-is-writable-req-orp-107
  */
 
 declare(strict_types=1);

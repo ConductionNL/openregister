@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
  */
 
 declare(strict_types=1);

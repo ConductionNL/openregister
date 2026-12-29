@@ -185,7 +185,7 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	/**
 	 * A refusal with details keeps them on the failed entry, also when wrapped; a plain failure carries none.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 *
 	 * @return void
 	 */
