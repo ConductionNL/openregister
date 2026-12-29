@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
 
@@ -74,8 +74,8 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 			'version'     => $this->patternsVersion(),
 			'changedAt'   => $this->patternsChangedAt(),
 			'entityTypes' => [
-				EntityRecognitionHandler::ENTITY_TYPE_SSN,
-				EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
+				EntityVocabulary::ENTITY_TYPE_SSN,
+				EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
 			],
 		];
 	}//end basePatternSet()

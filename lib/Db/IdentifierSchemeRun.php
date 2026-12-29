@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getLastError()
  * @method void setLastError(?string $lastError)
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  *
  * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
  * `openregister_id_scheme_runs`; Nextcloud's Entity maps each column to one property.
@@ -204,7 +204,7 @@ class IdentifierSchemeRun extends Entity implements JsonSerializable {
 	/**
 	 * Declare the column types.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct() {
 		foreach (['sequence', 'activeSequence', 'property', 'previousFormat', 'state', 'startedBy', 'lastError'] as $field) {
@@ -224,17 +224,11 @@ class IdentifierSchemeRun extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
-		return [
-			'id'             => $this->id,
-			'sequence'       => $this->sequence,
-			'registerId'     => $this->registerId,
-			'schemaId'       => $this->schemaId,
-			'property'       => $this->property,
-			'previousFormat' => $this->previousFormat,
+		return $this->targetFields() + [
 			'state'          => $this->state,
 			'total'          => $this->total,
 			'processed'      => $this->processed,
@@ -247,4 +241,20 @@ class IdentifierSchemeRun extends Entity implements JsonSerializable {
 			'lastError'      => $this->lastError,
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The run's identity and what it rewrites: id, sequence, register, schema, property and the previous format.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function targetFields(): array {
+		return [
+			'id'             => $this->id,
+			'sequence'       => $this->sequence,
+			'registerId'     => $this->registerId,
+			'schemaId'       => $this->schemaId,
+			'property'       => $this->property,
+			'previousFormat' => $this->previousFormat,
+		];
+	}//end targetFields()
 }//end class

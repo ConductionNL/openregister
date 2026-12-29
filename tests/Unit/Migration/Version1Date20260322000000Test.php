@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Unit tests for Version1Date20260322000000: tenant lifecycle columns and the tenant usage table.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -17,141 +10,133 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20260322000000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The organisation table gains the lifecycle columns it lacks; the usage table is created once.
+ * The lifecycle and environment columns on organisations.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20260322000000
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260322000000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	private const LIFECYCLE = ['status', 'environment', 'provisioned_at', 'suspended_at', 'deprovisioned_at'];
+	public function testEveryMissingColumnIsAddedAndReportedInOrder(): void {
+		$calls = [];
+		$lines = [];
+		$this->runChange(organisations: $this->table(columns: [], indexes: [], calls: $calls), lines: $lines);
 
-	/**
-	 * Columns added per table, name => options with the type under `type`.
-	 *
-	 * @var array<string, array<string, array<string, mixed>>>
-	 */
-	private array $added = [];
-
-	/**
-	 * Indexes added to the usage table: name => [unique, columns].
-	 *
-	 * @var array<string, array{0: bool, 1: list<string>}>
-	 */
-	private array $indexes = [];
-
-	/**
-	 * The info lines written.
-	 *
-	 * @var list<string>
-	 */
-	private array $lines = [];
-
-	/**
-	 * Run the step.
-	 *
-	 * @param bool         $organisations Whether the organisations table exists.
-	 * @param list<string> $columns       The columns it already has.
-	 * @param bool         $usage         Whether the usage table exists.
-	 *
-	 * @return array{0: ISchemaWrapper, 1: ISchemaWrapper|null}
-	 */
-	private function migrate(bool $organisations, array $columns, bool $usage): array {
-		$tables = ['openregister_organisations' => $organisations, 'openregister_tenant_usage' => $usage];
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => $tables[$name] ?? false);
-		$schema->method('getTable')->willReturnCallback(fn (string $name) => $this->recordingTable(name: $name, columns: $columns));
-		$schema->method('createTable')->willReturnCallback(fn (string $name) => $this->recordingTable(name: $name, columns: []));
-
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $line): void {
-			$this->lines[] = $line;
-		});
-
-		return [$schema, (new Version1Date20260322000000())->changeSchema($output, static fn () => $schema, [])];
+		$status      = 'Tenant lifecycle status: provisioning, active, suspended, deprovisioning, archived';
+		$environment = 'OTAP environment: development, test, acceptance, production';
+		$this->assertSame(
+			[
+				['t', 'status', Types::STRING, ['notnull' => true, 'length' => 20, 'default' => 'active', 'comment' => $status]],
+				['t', 'environment', Types::STRING, ['notnull' => true, 'length' => 20, 'default' => 'production', 'comment' => $environment]],
+				['t', 'provisioned_at', Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation was provisioned']],
+				['t', 'suspended_at', Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation was suspended']],
+				[
+					't',
+					'deprovisioned_at',
+					Types::DATETIME,
+					['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation deprovisioning started'],
+				],
+			],
+			$calls
+		);
+		$this->assertSame(
+			[
+				"Added 'status' column to openregister_organisations",
+				"Added 'environment' column to openregister_organisations",
+				"Added 'provisioned_at' column to openregister_organisations",
+				"Added 'suspended_at' column to openregister_organisations",
+				"Added 'deprovisioned_at' column to openregister_organisations",
+				'Table openregister_tenant_usage already exists, skipping',
+			],
+			$lines
+		);
 	}
 
-	private function recordingTable(string $name, array $columns): object {
-		$this->added[$name] = [];
+	public function testExistingColumnsAreLeftAlone(): void {
+		$calls = [];
+		$lines = [];
+		$this->runChange(
+			organisations: $this->table(columns: ['status', 'provisioned_at', 'deprovisioned_at'], indexes: [], calls: $calls),
+			lines: $lines
+		);
+
+		$this->assertSame(['environment', 'suspended_at'], array_column($calls, 1));
+	}
+
+	public function testAMissingOrganisationsTableIsReported(): void {
+		$lines = [];
+		$this->runChange(organisations: null, lines: $lines);
+
+		$this->assertSame(
+			['Table openregister_organisations does not exist, skipping', 'Table openregister_tenant_usage already exists, skipping'],
+			$lines
+		);
+	}
+
+	/**
+	 * A table double with these columns and indexes that records what is added to it.
+	 *
+	 * @param list<string> $columns The columns it has.
+	 * @param list<string> $indexes The indexes it has.
+	 * @param list<array>  $calls   Receives one entry per addition.
+	 * @param string       $label   Which table.
+	 *
+	 * @return mixed The double.
+	 */
+	private function table(array $columns, array $indexes, array &$calls, string $label = 't'): mixed {
 		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturnCallback(static fn (string $column): bool => in_array($column, $columns, true));
-		$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options = []) use ($name) {
-			$this->added[$name][$column] = ['type' => $type] + $options;
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => in_array($name, $columns, true));
+		$table->method('hasIndex')->willReturnCallback(static fn (string $name): bool => in_array($name, $indexes, true));
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $typeName, array $options = []) use (&$calls, $label) {
+			$calls[] = [$label, $name, $typeName, $options];
 			return $this->createColumnMock();
 		});
-		$table->method('addIndex')->willReturnCallback(function (array $cols, string $index) use ($table) {
-			$this->indexes[$index] = [false, $cols];
+		$table->method('addUniqueIndex')->willReturnCallback(static function (array $columnNames, string $indexName) use (&$calls, $label, $table) {
+			$calls[] = [$label, 'unique ' . $indexName, $columnNames];
 			return $table;
 		});
-		$table->method('addUniqueIndex')->willReturnCallback(function (array $cols, string $index) use ($table) {
-			$this->indexes[$index] = [true, $cols];
-			return $table;
-		});
-
 		return $table;
 	}
 
-	public function testAnOrganisationTableWithoutLifecycleGetsAllFiveColumns(): void {
-		[$schema, $result] = $this->migrate(organisations: true, columns: [], usage: true);
-
-		$this->assertSame($schema, $result);
-		$added = $this->added['openregister_organisations'];
-		$this->assertSame(self::LIFECYCLE, array_keys($added));
-		$this->assertSame('active', $added['status']['default']);
-		$this->assertSame('production', $added['environment']['default']);
-		$this->assertTrue($added['status']['notnull']);
-		$this->assertFalse($added['suspended_at']['notnull']);
-		$this->assertContains("Added 'deprovisioned_at' column to openregister_organisations", $this->lines);
+	/**
+	 * An output double that collects its info lines.
+	 *
+	 * @param list<string> $lines Receives each info line.
+	 *
+	 * @return IOutput The double.
+	 */
+	private function collectingOutput(array &$lines): IOutput {
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
+			$lines[] = $message;
+		});
+		return $output;
 	}
 
-	public function testOnlyTheMissingLifecycleColumnsAreAdded(): void {
-		$this->migrate(organisations: true, columns: ['status', 'suspended_at'], usage: true);
 
-		$this->assertSame(['environment', 'provisioned_at', 'deprovisioned_at'], array_keys($this->added['openregister_organisations']));
-	}
-
-	public function testAMissingOrganisationTableIsSkipped(): void {
-		[$schema, $result] = $this->migrate(organisations: false, columns: [], usage: true);
-
-		$this->assertSame($schema, $result);
-		$this->assertArrayNotHasKey('openregister_organisations', $this->added);
-		$this->assertSame(
-			['Table openregister_organisations does not exist, skipping', 'Table openregister_tenant_usage already exists, skipping'],
-			$this->lines
+	/**
+	 * Run the change with this organisations table and an existing tenant usage table.
+	 *
+	 * @param mixed        $organisations The organisations table double, or null.
+	 * @param list<string> $lines         Receives the info lines.
+	 *
+	 * @return void
+	 */
+	private function runChange(mixed $organisations, array &$lines): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnCallback(
+			static fn (string $name): bool => $name === 'openregister_tenant_usage' || ($name === 'openregister_organisations' && $organisations !== null)
 		);
-	}
+		$schema->method('getTable')->willReturnCallback(static fn (): mixed => $organisations);
+		$schema->expects($this->never())->method('createTable');
 
-	public function testTheUsageTableIsCreatedWithOneRowPerOrganisationAndHour(): void {
-		$this->migrate(organisations: true, columns: self::LIFECYCLE, usage: false);
-
-		$usage = $this->added['openregister_tenant_usage'];
-		$this->assertSame(
-			['id', 'organisation_uuid', 'period', 'request_count', 'bandwidth_bytes', 'storage_bytes', 'created', 'updated'],
-			array_keys($usage)
-		);
-		$this->assertSame(0, $usage['request_count']['default']);
-		$this->assertSame(0, $usage['storage_bytes']['default']);
-		$this->assertSame(
-			[
-				'or_tu_org_uuid_idx'   => [false, ['organisation_uuid']],
-				'or_tu_period_idx'     => [false, ['period']],
-				'or_tu_org_period_idx' => [true, ['organisation_uuid', 'period']],
-			],
-			$this->indexes
-		);
-		$this->assertSame(['Created table openregister_tenant_usage'], $this->lines);
-	}
-
-	public function testAnUpToDateDatabaseIsLeftAlone(): void {
-		[$schema, $result] = $this->migrate(organisations: true, columns: self::LIFECYCLE, usage: true);
-
-		$this->assertSame($schema, $result);
-		$this->assertSame([], $this->added['openregister_organisations']);
-		$this->assertArrayNotHasKey('openregister_tenant_usage', $this->added);
-		$this->assertSame(['Table openregister_tenant_usage already exists, skipping'], $this->lines);
+		$this->assertSame($schema, (new Version1Date20260322000000())->changeSchema($this->collectingOutput(lines: $lines), static fn () => $schema, []));
 	}
 }

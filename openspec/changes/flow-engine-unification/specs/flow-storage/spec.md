@@ -61,6 +61,7 @@ continuing or looping without bound.
 #### Scenario: A cyclic flow terminates
 - **WHEN** a flow whose edges form a cycle is run with `limits.maxNodes` set to 10
 - **THEN** the walk stops after at most 10 node executions and the run's status records that a limit stopped it.
+- @e2e exclude {engine behaviour at run time, no screen of its own; asserted by phpunit:Service\Flow\FlowEngineTest::testACyclicFlowStopsAtItsOwnMaxNodesLimit (a two-node cycle with maxNodes 10 runs at most 10 nodes and fails naming limits.maxNodes) and Service\Flow\FlowWalkLimitTest}
 
 ### Requirement: Flows are organisation-scoped and guarded per flow
 

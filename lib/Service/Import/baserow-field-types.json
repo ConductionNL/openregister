@@ -1,0 +1,23 @@
+{
+    "computed": [
+        "formula",
+        "lookup",
+        "rollup",
+        "count",
+        "created_on",
+        "last_modified",
+        "created_by",
+        "last_modified_by",
+        "autonumber",
+        "uuid"
+    ],
+    "types": {
+        "long_text": "text",
+        "rating": "integer",
+        "boolean": "boolean",
+        "email": "email",
+        "url": "url",
+        "multiple_select": "list",
+        "file": "file"
+    }
+}

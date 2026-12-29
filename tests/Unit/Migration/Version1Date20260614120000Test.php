@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Unit tests for Version1Date20260614120000: the schema changelog, schema run and run entry tables.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -21,118 +14,174 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Each of the three tables is created with its keys and indexes when absent, and left alone when present.
+ * The schema changelog, schema runs and schema run entries tables.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20260614120000
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260614120000Test extends TestCase {
 	use SchemaTableMockTrait;
 
+	/**
+	 * Per table, in creation order: every column with its type and options, and every index (name => [columns, unique]).
+	 */
 	private const TABLES = [
-		'openregister_schema_changelog',
-		'openregister_schema_runs',
-		'openregister_schema_run_entries',
+		'openregister_schema_changelog' => [
+			'columns' => [
+				'id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				'schema_id' => ['bigint', ['notnull' => true, 'unsigned' => true]],
+				'version' => ['string', ['notnull' => false, 'length' => 32]],
+				'classification' => ['string', ['notnull' => false, 'length' => 16]],
+				'changes' => ['text', ['notnull' => false]],
+				'actor' => ['string', ['notnull' => false, 'length' => 64]],
+				'acknowledged_by' => ['string', ['notnull' => false, 'length' => 64]],
+				'acknowledged_at' => ['datetime', ['notnull' => false]],
+				'created' => ['datetime', ['notnull' => false]],
+			],
+			'indexes' => [
+				'idx_or_schchg_schema' => [['schema_id'], false],
+			],
+		],
+		'openregister_schema_runs' => [
+			'columns' => [
+				'id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				'uuid' => ['string', ['notnull' => false, 'length' => 36]],
+				'schema_id' => ['bigint', ['notnull' => true, 'unsigned' => true]],
+				'register_id' => ['bigint', ['notnull' => false, 'unsigned' => true]],
+				'type' => ['string', ['notnull' => true, 'length' => 16]],
+				'state' => ['string', ['notnull' => true, 'length' => 16, 'default' => 'draft']],
+				'proposed_definition' => ['text', ['notnull' => false]],
+				'plan' => ['text', ['notnull' => false]],
+				'options' => ['text', ['notnull' => false]],
+				'processed' => ['integer', ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+				'total' => ['integer', ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+				'cursor' => ['bigint', ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+				'report' => ['text', ['notnull' => false]],
+				'started_by' => ['string', ['notnull' => false, 'length' => 64]],
+				'rolled_back_from' => ['bigint', ['notnull' => false, 'unsigned' => true]],
+				'created' => ['datetime', ['notnull' => false]],
+				'updated' => ['datetime', ['notnull' => false]],
+			],
+			'indexes' => [
+				'idx_or_schrun_uuid' => [['uuid'], true],
+				'idx_or_schrun_sch_state' => [['schema_id', 'state'], false],
+			],
+		],
+		'openregister_schema_run_entries' => [
+			'columns' => [
+				'id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				'run_id' => ['bigint', ['notnull' => true, 'unsigned' => true]],
+				'object_uuid' => ['string', ['notnull' => false, 'length' => 36]],
+				'outcome' => ['string', ['notnull' => false, 'length' => 16]],
+				'message' => ['text', ['notnull' => false]],
+				'pre_version' => ['string', ['notnull' => false, 'length' => 64]],
+				'post_version' => ['string', ['notnull' => false, 'length' => 64]],
+				'pre_data' => ['text', ['notnull' => false]],
+			],
+			'indexes' => [
+				'idx_or_schrunent_run' => [['run_id'], false],
+				'idx_or_schrunent_outcome' => [['run_id', 'outcome'], false],
+			],
+		],
 	];
 
-	/**
-	 * Per created table: its columns, primary key, unique and plain indexes.
-	 *
-	 * @var array<string, array{columns: list<string>, primary: list<string>, unique: array<string, list<string>>, index: array<string, list<string>>}>
-	 */
-	private array $created = [];
+	public function testEveryTableIsCreatedWithItsColumnsThenTheKeyThenTheIndexesAndReported(): void {
+		$created = [];
+		$lines   = $this->runChange(existing: [], created: $created);
 
-	/**
-	 * Run the step on a schema that holds the given tables.
-	 *
-	 * @param list<string> $present The tables already there.
-	 *
-	 * @return array{0: ISchemaWrapper, 1: ISchemaWrapper|null, 2: list<string>} The schema, what the step returned and the info lines.
-	 */
-	private function migrate(array $present): array {
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => in_array($name, $present, true));
-		$schema->method('createTable')->willReturnCallback(fn (string $name) => $this->recordingTable(name: $name));
-
-		$lines  = [];
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(static function (string $line) use (&$lines): void {
-			$lines[] = $line;
-		});
-
-		$result = (new Version1Date20260614120000())->changeSchema($output, static fn () => $schema, []);
-
-		return [$schema, $result, $lines];
-	}
-
-	private function recordingTable(string $name): object {
-		$this->created[$name] = ['columns' => [], 'primary' => [], 'unique' => [], 'index' => []];
-		$table = $this->createTableMock();
-		$table->method('addColumn')->willReturnCallback(function (string $column) use ($name) {
-			$this->created[$name]['columns'][] = $column;
-			return $this->createColumnMock();
-		});
-		$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use ($name, $table) {
-			$this->created[$name]['primary'] = $columns;
-			return $table;
-		});
-		$table->method('addUniqueIndex')->willReturnCallback(function (array $columns, string $index) use ($name, $table) {
-			$this->created[$name]['unique'][$index] = $columns;
-			return $table;
-		});
-		$table->method('addIndex')->willReturnCallback(function (array $columns, string $index) use ($name, $table) {
-			$this->created[$name]['index'][$index] = $columns;
-			return $table;
-		});
-
-		return $table;
-	}
-
-	public function testAnEmptyDatabaseGetsAllThreeTables(): void {
-		[$schema, $result, $lines] = $this->migrate(present: []);
-
-		$this->assertSame($schema, $result);
-		$this->assertSame(self::TABLES, array_keys($this->created));
-		$this->assertCount(3, $lines);
-		foreach ($this->created as $table) {
-			$this->assertSame(['id'], $table['primary']);
+		$this->assertSame(array_keys(self::TABLES), array_keys($created));
+		foreach (self::TABLES as $tableName => $table) {
+			$this->assertSame($this->expectedCalls(table: $table), $created[$tableName], $tableName);
 		}
-	}
 
-	public function testEachTableCarriesItsReadIndexes(): void {
-		$this->migrate(present: []);
-
-		$this->assertSame(['idx_or_schchg_schema' => ['schema_id']], $this->created['openregister_schema_changelog']['index']);
-		$this->assertSame([], $this->created['openregister_schema_changelog']['unique']);
-		$this->assertSame(['idx_or_schrun_uuid' => ['uuid']], $this->created['openregister_schema_runs']['unique']);
-		$this->assertSame(['idx_or_schrun_sch_state' => ['schema_id', 'state']], $this->created['openregister_schema_runs']['index']);
 		$this->assertSame(
-			['idx_or_schrunent_run' => ['run_id'], 'idx_or_schrunent_outcome' => ['run_id', 'outcome']],
-			$this->created['openregister_schema_run_entries']['index']
+			[
+				'Created openregister_schema_changelog table',
+				'Created openregister_schema_runs table',
+				'Created openregister_schema_run_entries table',
+			],
+			$lines
 		);
 	}
 
-	public function testARunRecordsItsRollbackAndAnEntryItsBeforeImage(): void {
-		$this->migrate(present: []);
+	public function testOnlyMissingTablesAreCreated(): void {
+		$created = [];
+		$lines   = $this->runChange(existing: ['openregister_schema_changelog'], created: $created);
 
-		$this->assertCount(9, $this->created['openregister_schema_changelog']['columns']);
-		$this->assertContains('acknowledged_by', $this->created['openregister_schema_changelog']['columns']);
-		$this->assertContains('rolled_back_from', $this->created['openregister_schema_runs']['columns']);
-		$this->assertContains('pre_data', $this->created['openregister_schema_run_entries']['columns']);
-		$this->assertContains('post_version', $this->created['openregister_schema_run_entries']['columns']);
+		$this->assertSame(['openregister_schema_runs', 'openregister_schema_run_entries'], array_keys($created));
+		$this->assertNotContains('Created openregister_schema_changelog table', $lines);
 	}
 
-	public function testOnlyTheMissingTablesAreCreated(): void {
-		[, , $lines] = $this->migrate(present: ['openregister_schema_changelog']);
+	/**
+	 * The calls a table's shape should produce: its columns, the `id` primary key, then its indexes.
+	 *
+	 * @param array<string, array<string, mixed>> $table The table's columns and indexes.
+	 *
+	 * @return list<list<mixed>> The expected calls in order.
+	 */
+	private function expectedCalls(array $table): array {
+		$expected = [];
+		foreach ($table['columns'] as $column => [$type, $options]) {
+			$expected[] = ['column', $column, $type, $options];
+		}
 
-		$this->assertSame(['openregister_schema_runs', 'openregister_schema_run_entries'], array_keys($this->created));
-		$this->assertSame(['Created openregister_schema_runs table', 'Created openregister_schema_run_entries table'], $lines);
+		$expected[] = ['primary', ['id']];
+		foreach ($table['indexes'] as $name => [$columns, $unique]) {
+			$kind = 'index';
+			if ($unique === true) {
+				$kind = 'unique';
+			}
+
+			$expected[] = [$kind, $columns, $name];
+		}
+
+		return $expected;
 	}
 
-	public function testAFullDatabaseIsLeftAlone(): void {
-		[$schema, $result, $lines] = $this->migrate(present: self::TABLES);
+	/**
+	 * Run the change on a schema holding these tables; a created table exists from then on.
+	 *
+	 * @param list<string>                     $existing The tables that exist beforehand.
+	 * @param array<string, list<list<mixed>>> $created  Receives, per created table, every call on it in order.
+	 *
+	 * @return list<string> The info lines written.
+	 */
+	private function runChange(array $existing, array &$created): array {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnCallback(static function (string $name) use (&$existing): bool {
+			return in_array($name, $existing, true);
+		});
+		$schema->method('createTable')->willReturnCallback(function (string $name) use (&$existing, &$created) {
+			$existing[]     = $name;
+			$created[$name] = [];
+			$table          = $this->createTableMock();
+			$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options) use (&$created, $name) {
+				$created[$name][] = ['column', $column, $type, $options];
+				return $this->createColumnMock();
+			});
+			$table->method('setPrimaryKey')->willReturnCallback(static function (array $columns) use (&$created, $name, $table) {
+				$created[$name][] = ['primary', $columns];
+				return $table;
+			});
+			$table->method('addIndex')->willReturnCallback(static function (array $columns, string $index) use (&$created, $name, $table) {
+				$created[$name][] = ['index', $columns, $index];
+				return $table;
+			});
+			$table->method('addUniqueIndex')->willReturnCallback(static function (array $columns, string $index) use (&$created, $name, $table) {
+				$created[$name][] = ['unique', $columns, $index];
+				return $table;
+			});
+			return $table;
+		});
 
-		$this->assertSame($schema, $result);
-		$this->assertSame([], $this->created);
-		$this->assertSame([], $lines);
+		$lines  = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
+			$lines[] = $message;
+		});
+
+		$this->assertSame($schema, (new Version1Date20260614120000())->changeSchema($output, static fn () => $schema, []));
+		return $lines;
 	}
 }

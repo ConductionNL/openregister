@@ -32,7 +32,7 @@ use OCP\EventDispatcher\IEventListener;
  * created and updated events, next to the flow trigger listeners. Platform
  * implements it (RegisterFlowWriteThroughListener, the per-write twin of the
  * upgrade's MigrateRegisterFlowsToTable) and aliases it in
- * PlatformListenerBindings, so the list names no class of a higher area.
+ * ProcessesServiceBindings, so the list names no class of a higher area.
  *
  * @template T of Event
  * @template-extends IEventListener<T>

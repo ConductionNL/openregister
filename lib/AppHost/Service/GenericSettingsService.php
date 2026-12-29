@@ -97,10 +97,7 @@ class GenericSettingsService extends AppHostSettingsService {
 	 */
 	#[\Override]
 	public function loadConfiguration(bool $force = false): array {
-		if ($this->isOpenRegisterAvailable() === false) {
-			throw $this->foundationUnavailable();
-		}
-
+		$this->requireFoundation();
 		$configurationService = $this->configurationService();
 
 		[$data, $version] = $this->resolveRegisterConfiguration();
@@ -120,6 +117,19 @@ class GenericSettingsService extends AppHostSettingsService {
 
 		return $this->registerImportSucceeded(result: $result);
 	}//end loadConfiguration()
+
+	/**
+	 * Refuse when OpenRegister, the foundation the import runs on, is not available.
+	 *
+	 * @return void
+	 *
+	 * @throws FoundationUnavailableException When it is not.
+	 */
+	private function requireFoundation(): void {
+		if ($this->isOpenRegisterAvailable() === false) {
+			throw $this->foundationUnavailable();
+		}
+	}//end requireFoundation()
 
 	/**
 	 * Log, and build, the refusal for a missing OpenRegister.

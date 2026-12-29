@@ -58,6 +58,20 @@ final class FolderAccessDeniedAuditListenerTest extends TestCase {
 		$this->assertSame(['folder' => '42', 'reason' => 'not found'], $stored->getChanged());
 	}
 
+	public function testTheEntryNamesTheDeniedObjectRegisterAndSchemaWhenGiven(): void {
+		$entry = FolderAccessDeniedAuditListener::auditEntry(new FolderAccessDeniedEvent('42', 'system', 'not found', 'obj-1', 3, 9));
+
+		$this->assertSame(['obj-1', 3, 9], [$entry->getObjectUuid(), $entry->getRegister(), $entry->getSchema()]);
+		$this->assertArrayHasKey('objectUuid', $entry->getUpdatedFields());
+	}
+
+	public function testAnUnnamedObjectRegisterAndSchemaAreLeftUnset(): void {
+		$entry = FolderAccessDeniedAuditListener::auditEntry(new FolderAccessDeniedEvent('42', 'system', 'not found'));
+
+		$this->assertSame([null, null, null], [$entry->getObjectUuid(), $entry->getRegister(), $entry->getSchema()]);
+		$this->assertSame([], array_intersect(['objectUuid', 'register', 'schema'], array_keys($entry->getUpdatedFields())));
+	}
+
 	public function testAFailedInsertIsAWarningAndNotAnError(): void {
 		$mapper = $this->createMock(AuditTrailMapper::class);
 		$logger = $this->createMock(LoggerInterface::class);
