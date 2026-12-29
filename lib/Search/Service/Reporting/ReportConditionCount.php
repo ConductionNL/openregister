@@ -56,14 +56,12 @@ class ReportConditionCount {
 	 *
 	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
 	 * @param IConfig|null    $config Names the instance time zone `TODAY` is read in; UTC without it.
-	 * @param ReportRelationPaths|null $paths Fills a field read through a relation (`<relation>.<field>`); without it such a field stays empty.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
 		private readonly ?IConfig $config = null,
-		private readonly ?ReportRelationPaths $paths = null,
 	) {
 	}//end __construct()
 
@@ -212,18 +210,16 @@ class ReportConditionCount {
 	 * @return iterable<int, array<string, mixed>>
 	 */
 	private function readRows(ReportRelationSource $source, array $read): iterable {
-		if ($this->paths === null) {
-			return $this->reader->rows(register: $source->register, schema: $source->schema, filter: $read['filter'], fields: $read['fields']);
-		}
-
-		$own = $this->paths->sourceFields(fields: $read['fields']);
+		// Built from the reader alone, so the constructor stays within the parameter limit.
+		$paths = new ReportRelationPaths(reader: $this->reader);
+		$own = $paths->sourceFields(fields: $read['fields']);
 		$rows = $this->reader->rows(register: $source->register, schema: $source->schema, filter: $read['filter'], fields: $own);
 		$reading = $source->reading(fields: $read['fields']);
 		if ($reading->paths() === []) {
 			return $rows;
 		}
 
-		return $this->paths->fill(source: $reading, rows: iterator_to_array($rows, false));
+		return $paths->fill(source: $reading, rows: iterator_to_array($rows, false));
 	}//end readRows()
 
 	/**

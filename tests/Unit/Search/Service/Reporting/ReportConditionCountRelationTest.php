@@ -35,7 +35,6 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
-use OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -137,7 +136,7 @@ final class ReportConditionCountRelationTest extends TestCase {
 			['label' => 'Over norm', 'condition' => 'days > caseType.normDays'],
 		];
 		$classifier = new ReportClassifier(section: ['rules' => $rules, 'otherwise' => 'Unknown']);
-		$counter = new ReportConditionCount(reader: $this->reader, paths: new ReportRelationPaths(reader: $this->reader));
+		$counter = new ReportConditionCount(reader: $this->reader);
 
 		return $counter->labelCounts(scope: $scope, classifier: $classifier);
 	}//end labelCounts()
@@ -201,7 +200,7 @@ final class ReportConditionCountRelationTest extends TestCase {
 		$window = new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-12-31'), new DateTimeImmutable('2026-12-25', new DateTimeZone('UTC')));
 		$scope = new ReportReadScope($source, $window);
 		$classifier = new ReportClassifier(section: ['rules' => [['label' => 'Quick', 'condition' => 'days <= 5']]]);
-		$counter = new ReportConditionCount(reader: $this->reader, paths: new ReportRelationPaths(reader: $this->reader));
+		$counter = new ReportConditionCount(reader: $this->reader);
 
 		$this->assertSame(['' => ['Quick' => 1]], $counter->labelCounts(scope: $scope, classifier: $classifier));
 		$this->assertSame(['cases'], array_column($this->reads, 'schema'));
