@@ -2830,11 +2830,23 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T21:26:46Z dd-6 note ConductionNL/openregister#21813 ratchet red (Search->Compliance area order), fix plan posted on the PR and #17190
 2026-12-29T21:28:26Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:35:37Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:20:15Z dd-4 end ConductionNL/openregister#21835 reviewed: APPROVE openregister#21825, #19488, #21807, #21842, #21840; FIXED #21835 (added grouped SUMPRODUCT rights tests); #20915 red is main's, waits on #21766/#21794
+- 2026-12-29T22:20:15Z dd-4 run-end 45m reason:other: time used, review queue still has refactoring/coverage slices stories:ConductionNL/openregister#21825,ConductionNL/openregister#19488,ConductionNL/openregister#21835,ConductionNL/openregister#21807,ConductionNL/openregister#21842,ConductionNL/openregister#21840
 2026-12-29T21:42:10Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:42:04Z dd-3 end ConductionNL/openregister#17189 template connection-health-report seeded with register test, branch head ba293894e (stacked on #21804), claim kept
 - 2026-12-29T21:42:04Z dd-3 run-end 43m reason:other: story in progress, claim kept for next run stories:ConductionNL/openregister#17189
+2026-12-29T22:22:07Z dd-5 end ConductionNL/openregister#16958 four unit-size slices up for review: #21836 #21838 #21848 #21855
+- 2026-12-29T22:22:07Z dd-5 run-end 41m reason:other: under 5 minutes left after the fourth slice stories:ConductionNL/openregister#16958
 2026-12-29T22:02:15Z dd-2 end ConductionNL/openregister#16958 eight unit-size slices into feature/refactoring: #21819 #21821 #21831 #21832 #21833 #21834 #21837 #21839; accepted handed-back #18677 (as dd-7)
 2026-12-29T22:02:15Z dd-2 end ConductionNL/openregister#21822 opened and built: DocumentReferenceMapTest scan reads column maps and blueprints, PR #21829
 - 2026-12-29T22:02:15Z dd-2 run-end 42m reason:other: time used, eight slices and one fix up for review, review queue empty for this session's repos stories:ConductionNL/openregister#16958,ConductionNL/openregister#21822
 2026-12-29T21:49:20Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:30:23Z dd-6 end ConductionNL/openregister#17190 PR #21813 ratchet fixed (hardening classes into Compliance via Search interface), main merged, head 994e9b63; #21505 claimed, promotion #21767 CI stuck action_required, local unit run did not finish
+- 2026-12-29T22:30:23Z dd-6 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#17190,ConductionNL/openregister#21505
 - 2026-12-29T21:56:33Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:14:27Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:38:42Z dd-7 end ConductionNL/openregister#21665 organisation detail page with the usage panel and OrganisationsIndex removed (head 89f2326d, no PR: waits on nextcloud-vue releasing #3801 and #3799); reviewed openregister#21851 and #21854 (APPROVE); coverage slices #21863 and #21864 for openregister#17037; noted on #20915 that its PHPUnit red is main's (fixed by #21794 and #21766)
+- 2026-12-29T22:38:42Z dd-7 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#21665,ConductionNL/openregister#17037
+2026-12-29T22:28:09Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:35:18Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:49:10Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

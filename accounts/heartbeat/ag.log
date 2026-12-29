@@ -560,8 +560,22 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T21:42:49Z ag-7 end ConductionNL/.github#1341 PR tables#118 description brought up to date, selection-id question answered, live check started on a fresh NC35
 - 2026-12-29T21:42:49Z ag-7 run-end 40m reason:other: reviews and story progress done, too little time for the next live import check stories:ConductionNL/integriq#5898,ConductionNL/launchpad#5205,ConductionNL/thematiq#4049,ConductionNL/portaliq#5608,ConductionNL/openregister#21765,ConductionNL/.github#1341
 2026-12-29T21:44:56Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:28:14Z ag-4 end ConductionNL/opencatalogi#3895 value-object unit tests slice, PR opencatalogi#4163 into feature/test-coverage
+- 2026-12-29T22:28:14Z ag-4 run-end 43m reason:other: review queue empty for ag-4 and no buildable item left in the time; 8 reviews posted (keepiq#3021, #3017, launchpad#5212, learniq#4227, openregister#21833, #21839, shillinq#5045, integriq#5654 promotion), one coverage slice PR stories:ConductionNL/opencatalogi#3895
 - 2026-12-29T21:55:59Z ag-2 end ConductionNL/openregister#19384 FIXED posted (merge of main); ConductionNL/learniq#4224 APPROVE; ConductionNL/openregister#19553 FIXED posted (7 conflicted test files merged, tests pass); humaniq#1909 released (composer.lock hash and UsesTrait conflicts, left for the next worker)
 - 2026-12-29T21:55:59Z ag-2 run-end 36m reason:other: time budget used; review-queue emptied except humaniq#1909 and openregister#18537 conflicts stories:ConductionNL/openregister#20950
 2026-12-29T21:57:18Z ag-6 start
 - pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:26:20Z ag-6 end ConductionNL/openregister#17037 four test slices (PRs 21850, 21854, 21856, 21858); #21767 promotion review not posted (auto mode refused, unclaimed)
+- 2026-12-29T22:26:20Z ag-6 run-end 34m reason:other: ended early on coverage slices; slice claims slow stories:ConductionNL/openregister#17037
 2026-12-29T22:04:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:10:38Z ag-8 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:22:27Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:37:33Z ag-1 run-end 20m reason:other: auto mode refused review-queue.py post twice (versioniq#1445, planninq#2003); posted 3 reviews first (versioniq#1447, integriq#5702, integriq#5704) stories:none
+2026-12-29T22:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:36:52Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:46:28Z ag-8 end ConductionNL/pipelinq#5957 reviews: FIXED pipelinq#6037 #6038 #6031 portaliq#5514 openregister#20179 #19793; CHANGES pipelinq#5691 openregister#20196 #20187; progress openregister#19768; slices pipelinq#6558 #6559 #6560 (duplicate test copies)
+- 2026-12-29T22:46:28Z ag-8 run-end 37m reason:other: auto mode refused the APPROVE post on openregister#20174 (unclaimed), too little time left for another full review stories:ConductionNL/pipelinq#5957
+2026-12-29T22:49:16Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

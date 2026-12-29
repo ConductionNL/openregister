@@ -356,3 +356,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T17:06:58Z jc-1 run-end 42m reason:other: review queue worked down to contested items, every remaining PR claimed by siblings stories:none
 2026-12-29T18:45:59Z jc-1 end ConductionNL/launchpad#4810 slice ConditionalService boolean flag -> launchpad#5178
 - 2026-12-29T18:45:59Z jc-1 run-end 20m reason:other: review queue and coverage slices all claimed by siblings or saturated, one refactor slice built; no further buildable item found stories:ConductionNL/launchpad#4810,ConductionNL/hydra#954
+- 2026-12-29T22:24:24Z jc-1 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
