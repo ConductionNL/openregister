@@ -56,13 +56,9 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientNotConfiguredException;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRecord;
-use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepositoryInterface;
-use OCA\OpenRegister\Service\Credential\OAuth2ConnectServiceInterface;
-use OCA\OpenRegister\Service\Credential\OAuth2EndpointsInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceClientInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2RegistrationFailedException;
-use OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -74,9 +70,6 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
-use OCP\Security\Bruteforce\IThrottler;
-use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration;
 use OCA\OpenRegister\Service\Credential\OAuth2CodeGrant;
@@ -116,60 +109,11 @@ class CredentialOauth2Controller extends Controller {
 	public const THROTTLE_ACTION = 'openregisterOauth2Callback';
 
 	/**
-	 * Builds authorization URLs and redeems codes.
+	 * The OAuth2 domain services, the connection repository and the platform services.
 	 *
-	 * @var OAuth2ConnectServiceInterface
+	 * @var CredentialOauth2ControllerServices
 	 */
-	private readonly OAuth2ConnectServiceInterface $connect;
-
-	/**
-	 * Issues and redeems the signed state.
-	 *
-	 * @var OAuth2StateServiceInterface
-	 */
-	private readonly OAuth2StateServiceInterface $states;
-
-	/**
-	 * Decides where a relay may forward.
-	 *
-	 * @var OAuth2RelayGuardInterface
-	 */
-	private readonly OAuth2RelayGuardInterface $relay;
-
-	/**
-	 * Loads, gates and disables a stored connection.
-	 *
-	 * @var OAuth2ConnectionRepositoryInterface
-	 */
-	private readonly OAuth2ConnectionRepositoryInterface $connections;
-
-	/**
-	 * This instance's own callback, metadata and return URLs.
-	 *
-	 * @var OAuth2EndpointsInterface
-	 */
-	private readonly OAuth2EndpointsInterface $endpoints;
-
-	/**
-	 * The current session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Registers failed callback attempts (ADR-082).
-	 *
-	 * @var IThrottler
-	 */
-	private readonly IThrottler $throttler;
-
-	/**
-	 * Secret-free diagnostics.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly CredentialOauth2ControllerServices $services;
 
 	/**
 	 * Reads the claims a start request names, and its per-account host.
@@ -202,33 +146,14 @@ class CredentialOauth2Controller extends Controller {
 		OAuth2InstanceHostInterface $instanceHost,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->adoptServices(services: $services);
+		$this->services = $services;
 		$this->startClaims = new OAuth2StartClaims(
 			request: $request,
-			connections: $this->connections,
-			endpoints: $this->endpoints,
+			connections: $this->services->mappers->connections,
+			endpoints: $this->services->domain->endpoints,
 			instanceHost: $instanceHost
 		);
 	}//end __construct()
-
-	/**
-	 * Take the OAuth2 domain services, the connection mapper and the platform services this
-	 * controller works with.
-	 *
-	 * @param CredentialOauth2ControllerServices $services The OAuth2 controller services.
-	 *
-	 * @return void
-	 */
-	private function adoptServices(CredentialOauth2ControllerServices $services): void {
-		$this->connect     = $services->domain->connect;
-		$this->states      = $services->domain->states;
-		$this->relay       = $services->domain->relay;
-		$this->connections = $services->mappers->connections;
-		$this->endpoints   = $services->domain->endpoints;
-		$this->userSession = $services->platform->userSession;
-		$this->throttler   = $services->platform->throttler;
-		$this->logger      = $services->platform->logger;
-	}//end adoptServices()
 
 	/**
 	 * POST /api/credentials/oauth2/start — begin connecting an account.
@@ -246,7 +171,7 @@ class CredentialOauth2Controller extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function start(): JSONResponse {
-		$uid = $this->userSession->getUser()?->getUID();
+		$uid = $this->services->platform->userSession->getUser()?->getUID();
 		if ($uid === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -310,8 +235,8 @@ class CredentialOauth2Controller extends Controller {
 	 * @throws InvalidArgumentException        When the request names no usable provider or host.
 	 */
 	private function providerAndClaims(OAuth2StartRequest $start): array {
-		$provider = $this->connect->oauth2Provider(providerId: $start->providerId);
-		$organisation = $this->connections->gatedOrganisation(uid: $start->uid, requestedScope: $start->scope);
+		$provider = $this->services->domain->connect->oauth2Provider(providerId: $start->providerId);
+		$organisation = $this->services->mappers->connections->gatedOrganisation(uid: $start->uid, requestedScope: $start->scope);
 		$host = $this->startClaims->host(provider: $provider);
 		// Who, which provider, which scope, organisation and host come
 		// first; the claims the request names follow them.
@@ -332,7 +257,7 @@ class CredentialOauth2Controller extends Controller {
 	 * @return JSONResponse The 403.
 	 */
 	private function startDenied(OAuth2StartRequest $start, CredentialAccessDeniedException $denied): JSONResponse {
-		$this->logger->warning(
+		$this->services->platform->logger->warning(
 			'[CredentialOauth2Controller] refused a connection start: ' . $denied->getMessage(),
 			['uid' => $start->uid, 'provider' => $start->providerId]
 		);
@@ -380,7 +305,9 @@ class CredentialOauth2Controller extends Controller {
 	 * @return JSONResponse The 502.
 	 */
 	private function registrationRefused(OAuth2RegistrationFailedException $upstream): JSONResponse {
-		$this->logger->warning('[CredentialOauth2Controller] the provider server did not register a client: ' . $upstream->getMessage());
+		$this->services->platform->logger->warning(
+			'[CredentialOauth2Controller] the provider server did not register a client: ' . $upstream->getMessage()
+		);
 
 		return new JSONResponse(['message' => 'The provider server did not accept the connection'], Http::STATUS_BAD_GATEWAY);
 	}//end registrationRefused()
@@ -395,13 +322,13 @@ class CredentialOauth2Controller extends Controller {
 	private function authorizationUrlFor(OAuth2StartRun $run): string {
 		$this->mintInstanceClient(run: $run);
 
-		$issued = $this->states->issue(claims: $run->claims);
+		$issued = $this->services->domain->states->issue(claims: $run->claims);
 		$run->nonce = $issued['nonce'];
 
-		return $this->connect->authorizationUrl(
+		return $this->services->domain->connect->authorizationUrl(
 			provider: $run->provider,
 			claims: $run->claims,
-			request: $this->connect->authorizationRequest(redirectUri: $this->endpoints->callbackUrl(), issued: $issued)
+			request: $this->services->domain->connect->authorizationRequest(redirectUri: $this->services->domain->endpoints->callbackUrl(), issued: $issued)
 		);
 	}//end authorizationUrlFor()
 
@@ -418,8 +345,12 @@ class CredentialOauth2Controller extends Controller {
 	 * @return void
 	 */
 	private function mintInstanceClient(OAuth2StartRun $run): void {
-		$claims = $this->connect->ensureInstanceClient(
-			registration: new OAuth2ClientRegistration(provider: $run->provider, claims: $run->claims, redirectUri: $this->endpoints->callbackUrl())
+		$claims = $this->services->domain->connect->ensureInstanceClient(
+			registration: new OAuth2ClientRegistration(
+				provider: $run->provider,
+				claims: $run->claims,
+				redirectUri: $this->services->domain->endpoints->callbackUrl()
+			)
 		);
 		$run->minted = (string)($claims[OAuth2InstanceClientInterface::MINTED_KEY] ?? '');
 		unset($claims[OAuth2InstanceClientInterface::MINTED_KEY]);
@@ -450,7 +381,7 @@ class CredentialOauth2Controller extends Controller {
 	 * @return JSONResponse The static 500.
 	 */
 	private function startFailed(Throwable $failure): JSONResponse {
-		$this->logger->error(
+		$this->services->platform->logger->error(
 			'[CredentialOauth2Controller] could not start a connection: ' . $failure::class . ': ' . $failure->getMessage()
 		);
 
@@ -474,9 +405,9 @@ class CredentialOauth2Controller extends Controller {
 		}
 
 		try {
-			$this->states->withdraw(nonce: $nonce);
+			$this->services->domain->states->withdraw(nonce: $nonce);
 		} catch (Throwable $failure) {
-			$this->logger->warning(
+			$this->services->platform->logger->warning(
 				'[CredentialOauth2Controller] could not remove the pending state of a failed start: ' . $failure::class
 			);
 		}
@@ -499,9 +430,9 @@ class CredentialOauth2Controller extends Controller {
 		}
 
 		try {
-			$this->connections->discard(credentialId: $credentialId, scope: $scope);
+			$this->services->mappers->connections->discard(credentialId: $credentialId, scope: $scope);
 		} catch (Throwable $failure) {
-			$this->logger->warning(
+			$this->services->platform->logger->warning(
 				'[CredentialOauth2Controller] could not remove the client credential a failed start minted: ' . $failure::class,
 				['credentialId' => $credentialId]
 			);
@@ -524,7 +455,7 @@ class CredentialOauth2Controller extends Controller {
 		$state = (string)$this->request->getParam('state', '');
 		$code = (string)$this->request->getParam('code', '');
 
-		$shape = $this->states->parseUnverified(state: $state);
+		$shape = $this->services->domain->states->parseUnverified(state: $state);
 		if ($shape === null || $code === '') {
 			return $this->refuse();
 		}
@@ -546,7 +477,7 @@ class CredentialOauth2Controller extends Controller {
 	 * @return RedirectResponse|JSONResponse The redirect to the return URL, or a refusal.
 	 */
 	private function redeem(string $state, string $code): RedirectResponse | JSONResponse {
-		$redeemed = $this->states->consume(state: $state);
+		$redeemed = $this->services->domain->states->consume(state: $state);
 		if ($redeemed === null) {
 			return $this->refuse();
 		}
@@ -565,7 +496,7 @@ class CredentialOauth2Controller extends Controller {
 	 */
 	private function foreignCallback(array $shape): string {
 		$destination = (string)($shape['cb'] ?? '');
-		if ($destination !== '' && rtrim($destination, '/') !== rtrim($this->endpoints->callbackUrl(), '/')) {
+		if ($destination !== '' && rtrim($destination, '/') !== rtrim($this->services->domain->endpoints->callbackUrl(), '/')) {
 			return $destination;
 		}
 
@@ -583,17 +514,17 @@ class CredentialOauth2Controller extends Controller {
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
 	 */
 	private function completeConnection(array $redeemed, string $code): RedirectResponse {
-		$returnUrl = $this->endpoints->safeReturnUrl(candidate: (string)($redeemed['claims']['r'] ?? ''));
+		$returnUrl = $this->services->domain->endpoints->safeReturnUrl(candidate: (string)($redeemed['claims']['r'] ?? ''));
 
 		try {
-			$this->connect->complete(
+			$this->services->domain->connect->complete(
 				claims: $redeemed['claims'],
-				grant: new OAuth2CodeGrant(code: $code, verifier: $redeemed['verifier'], redirectUri: $this->endpoints->callbackUrl())
+				grant: new OAuth2CodeGrant(code: $code, verifier: $redeemed['verifier'], redirectUri: $this->services->domain->endpoints->callbackUrl())
 			);
 		} catch (Throwable $failure) {
 			// Nothing was written: complete() mints only once the token response is
 			// in hand. Report failure without echoing the provider's own words.
-			$this->logger->warning('[CredentialOauth2Controller] connect failed: ' . $failure->getMessage());
+			$this->services->platform->logger->warning('[CredentialOauth2Controller] connect failed: ' . $failure->getMessage());
 
 			return new RedirectResponse($returnUrl . '?connected=failed' . self::USER_SETTINGS_HASH);
 		}
@@ -612,12 +543,12 @@ class CredentialOauth2Controller extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function disconnect(string $id): JSONResponse {
-		$uid = $this->userSession->getUser()?->getUID();
+		$uid = $this->services->platform->userSession->getUser()?->getUID();
 		if ($uid === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$entity = $this->connections->findManageable(credentialId: $id, uid: $uid);
+		$entity = $this->services->mappers->connections->findManageable(credentialId: $id, uid: $uid);
 		// Written by the uuid of the row the guard found, not by the identifier as
 		// sent; a row without a uuid is refused like one the caller may not manage.
 		$uuid = (string) ($entity?->getUuid() ?? '');
@@ -642,7 +573,7 @@ class CredentialOauth2Controller extends Controller {
 		$lastError = $this->upstreamRevocationError(connection: $connection);
 
 		try {
-			$this->connections->disable(connection: $connection, lastError: $lastError);
+			$this->services->mappers->connections->disable(connection: $connection, lastError: $lastError);
 		} catch (Throwable $failure) {
 			return new JSONResponse(['message' => 'Unable to disconnect'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -664,9 +595,9 @@ class CredentialOauth2Controller extends Controller {
 		$data = $connection->data;
 
 		try {
-			return $this->connect->revokeUpstream(
+			return $this->services->domain->connect->revokeUpstream(
 				revocation: new OAuth2Revocation(
-					provider: $this->connect->oauth2Provider(providerId: (string)($data['provider'] ?? '')),
+					provider: $this->services->domain->connect->oauth2Provider(providerId: (string)($data['provider'] ?? '')),
 					credential: $data,
 					address: new TokenSetAddress(credentialId: $connection->credentialId, scope: (string)($data['scope'] ?? 'personal'))
 				)
@@ -691,7 +622,7 @@ class CredentialOauth2Controller extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function clientMetadata(): JSONResponse {
-		return new JSONResponse($this->clientMetadataDocument(metadataUrl: $this->endpoints->clientMetadataUrl()));
+		return new JSONResponse($this->clientMetadataDocument(metadataUrl: $this->services->domain->endpoints->clientMetadataUrl()));
 	}//end clientMetadata()
 
 	/**
@@ -705,8 +636,8 @@ class CredentialOauth2Controller extends Controller {
 		return [
 			'client_id' => $metadataUrl,
 			'client_name' => 'Nextcloud OpenRegister',
-			'client_uri' => $this->endpoints->instanceUrl(),
-			'redirect_uris' => [$this->endpoints->callbackUrl()],
+			'client_uri' => $this->services->domain->endpoints->instanceUrl(),
+			'redirect_uris' => [$this->services->domain->endpoints->callbackUrl()],
 			'grant_types' => ['authorization_code', 'refresh_token'],
 			'response_types' => ['code'],
 			'scope' => 'atproto transition:generic',
@@ -727,7 +658,7 @@ class CredentialOauth2Controller extends Controller {
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-relay-forwards-a-code-and-never-exchanges-it
 	 */
 	private function forward(string $destination, array $query): RedirectResponse | JSONResponse {
-		if ($this->relay->permits(callbackUrl: $destination) === false) {
+		if ($this->services->domain->relay->permits(callbackUrl: $destination) === false) {
 			return $this->refuse();
 		}
 
@@ -745,12 +676,12 @@ class CredentialOauth2Controller extends Controller {
 	 */
 	private function refuse(): JSONResponse {
 		try {
-			$this->throttler->registerAttempt(
+			$this->services->platform->throttler->registerAttempt(
 				action: self::THROTTLE_ACTION,
 				ip: $this->request->getRemoteAddress()
 			);
 		} catch (Throwable $throttlerFailure) {
-			$this->logger->warning('[CredentialOauth2Controller] registerAttempt failed: ' . $throttlerFailure->getMessage());
+			$this->services->platform->logger->warning('[CredentialOauth2Controller] registerAttempt failed: ' . $throttlerFailure->getMessage());
 		}
 
 		// Uniform, and deliberately silent about which check failed.
