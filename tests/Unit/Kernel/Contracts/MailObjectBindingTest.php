@@ -23,12 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
 class MailObjectBindingTest extends TestCase {
 
 	public function testTheUuidRegisterAndSchemaAreRead(): void {
