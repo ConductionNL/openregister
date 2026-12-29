@@ -332,7 +332,9 @@ class ReportTemplateGenerator {
 
 		$carry = $section['carry'];
 		if (is_array($carry) === false || is_string($carry['into'] ?? null) === false || is_string($carry['from'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `carry` MUST name the metric that opens a period (`into`) and the one that closes it (`from`)', (string) $index));
+			throw new InvalidArgumentException(
+				sprintf('Section %s: `carry` MUST name the metric that opens a period (`into`) and the one that closes it (`from`)', (string) $index)
+			);
 		}
 	}//end assertCarry()
 
