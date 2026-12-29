@@ -313,7 +313,9 @@ export default {
 		 * @return {boolean} True when the last check marked an update.
 		 */
 		hasSourceUpdate(row) {
-			return row?.configuration?.importSource?.lastCheck?.updateAvailable === true
+			return (
+				row?.configuration?.importSource?.lastCheck?.updateAvailable === true
+			)
 		},
 
 		...headerListMethods(() => schemaStore),

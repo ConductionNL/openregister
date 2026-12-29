@@ -55,74 +55,10 @@ class OasReferenceRepair {
 	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
 	 */
 	public function repairDocument(array &$oas): void {
-		foreach (array_keys($oas['components']['schemas'] ?? []) as $schemaName) {
-			if (is_array($oas['components']['schemas'][$schemaName]) === true) {
-				$this->repair(schema: $oas['components']['schemas'][$schemaName], context: 'components.schemas.' . $schemaName);
-			}
-		}
-
-		foreach (array_keys($oas['paths'] ?? []) as $pathName) {
-			if (is_array($oas['paths'][$pathName]) === false) {
-				continue;
-			}
-
-			foreach (array_keys($oas['paths'][$pathName]) as $method) {
-				$this->repairOperation(operation: $oas['paths'][$pathName][$method], context: 'paths.' . $pathName . '.' . $method);
-			}
-		}
+		$walk = new OasDocumentReferenceWalk(schemas: $this);
+		$walk->repairComponentSchemas(oas: $oas);
+		$walk->repairPaths(oas: $oas);
 	}//end repairDocument()
-
-	/**
-	 * Repair the request-body and response schemas of one operation in place, for every media type.
-	 *
-	 * @param mixed  $operation The operation.
-	 * @param string $context   The operation's path, for the report
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
-	 */
-	private function repairOperation(mixed &$operation, string $context): void {
-		if (is_array($operation) === false) {
-			return;
-		}
-
-		if (is_array($operation['requestBody'] ?? null) === true) {
-			$this->repairContent(body: $operation['requestBody'], context: $context . '.requestBody');
-		}
-
-		if (is_array($operation['responses'] ?? null) === false) {
-			return;
-		}
-
-		foreach (array_keys($operation['responses']) as $statusCode) {
-			if (is_array($operation['responses'][$statusCode]) === true) {
-				$this->repairContent(body: $operation['responses'][$statusCode], context: $context . '.responses.' . $statusCode);
-			}
-		}
-	}//end repairOperation()
-
-	/**
-	 * Repair the schema of every media type of a request body or response, in place.
-	 *
-	 * @param array<string, mixed> $body    The request body or response object
-	 * @param string               $context Its path, for the report
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
-	 */
-	private function repairContent(array &$body, string $context): void {
-		if (is_array($body['content'] ?? null) === false) {
-			return;
-		}
-
-		foreach (array_keys($body['content']) as $mediaType) {
-			if (is_array($body['content'][$mediaType]['schema'] ?? null) === true) {
-				$this->repair(schema: $body['content'][$mediaType]['schema'], context: $context);
-			}
-		}
-	}//end repairContent()
 
 	/**
 	 * Repair a schema and the schemas nested in it, in place.
@@ -138,16 +74,39 @@ class OasReferenceRepair {
 		$this->repairAllOf(schema: $schema, context: $context);
 		$this->repairRef(schema: $schema, context: $context);
 		$this->repairProperties(schema: $schema, context: $context);
+		$this->repairItems(schema: $schema, context: $context);
+		$this->repairCompositions(schema: $schema, context: $context);
+	}//end repair()
+
+	/**
+	 * Repair the schema under `items` in place, when there is one.
+	 *
+	 * @param array<string, mixed> $schema  The schema
+	 * @param string               $context The schema's path, for the report
+	 *
+	 * @return void
+	 */
+	private function repairItems(array &$schema, string $context): void {
 		if (is_array($schema['items'] ?? null) === true) {
 			$this->repair(schema: $schema['items'], context: "{$context}.items");
 		}
+	}//end repairItems()
 
+	/**
+	 * Repair the schemas under oneOf, anyOf and allOf in place.
+	 *
+	 * @param array<string, mixed> $schema  The schema
+	 * @param string               $context The schema's path, for the report
+	 *
+	 * @return void
+	 */
+	private function repairCompositions(array &$schema, string $context): void {
 		foreach (['oneOf', 'anyOf', 'allOf'] as $keyword) {
 			if (is_array($schema[$keyword] ?? null) === true) {
 				$this->repairComposition(items: $schema[$keyword], context: "{$context}.{$keyword}");
 			}
 		}
-	}//end repair()
+	}//end repairCompositions()
 
 	/**
 	 * Keep only the allOf items that carry a $ref, a type or properties; drop an allOf left empty.
@@ -221,8 +180,20 @@ class OasReferenceRepair {
 			return true;
 		}
 
-		return ($item['type'] ?? null) !== null || ($item['properties'] ?? null) !== null;
+		return $this->hasKey(item: $item, key: 'type') || $this->hasKey(item: $item, key: 'properties');
 	}//end isUsableAllOfItem()
+
+	/**
+	 * Whether an item carries a key with a value other than null.
+	 *
+	 * @param array<int|string, mixed> $item The item
+	 * @param string                   $key  The key
+	 *
+	 * @return bool
+	 */
+	private function hasKey(array $item, string $key): bool {
+		return ($item[$key] ?? null) !== null;
+	}//end hasKey()
 
 	/**
 	 * Repair a $ref: drop an empty or non-string one, then resolve one that names a component.
@@ -233,11 +204,11 @@ class OasReferenceRepair {
 	 * @return void
 	 */
 	private function repairRef(array &$schema, string $context): void {
-		if (($schema['$ref'] ?? null) === null) {
+		if ($this->hasKey(item: $schema, key: '$ref') === false) {
 			return;
 		}
 
-		if (empty($schema['$ref']) === true || is_string($schema['$ref']) === false) {
+		if ($this->isUnusableRef(ref: $schema['$ref']) === true) {
 			unset($schema['$ref']);
 			return;
 		}
@@ -246,6 +217,17 @@ class OasReferenceRepair {
 			$this->resolveComponentRef(schema: $schema, context: $context);
 		}
 	}//end repairRef()
+
+	/**
+	 * Whether a $ref value is empty or not a string.
+	 *
+	 * @param mixed $ref The $ref value
+	 *
+	 * @return bool
+	 */
+	private function isUnusableRef(mixed $ref): bool {
+		return empty($ref) === true || is_string($ref) === false;
+	}//end isUnusableRef()
 
 	/**
 	 * Match a component reference ignoring case, or replace it when nothing matches.

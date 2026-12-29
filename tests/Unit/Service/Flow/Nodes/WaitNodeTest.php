@@ -143,6 +143,44 @@ final class WaitNodeTest extends TestCase {
 	}//end testResumingPassesItemsThrough()
 
 	/**
+	 * A wait of one hour suspends on its first pass with a resume time an hour ahead.
+	 *
+	 * @spec openspec/specs/flow-expressions/spec.md#requirement-wait-suspends-the-run-and-resumes-cleanly-req-fx-006
+	 *
+	 * @return void
+	 */
+	public function testTheSuspensionCarriesWhenToResume(): void {
+		$before = time();
+		try {
+			$this->node->execute(new FlowNodeCall(items: [['json' => ['a' => 1]]], config: ['for' => '1 hour'], context: []));
+			$this->fail('a wait of one hour did not suspend the run');
+		} catch (FlowSuspension $suspension) {
+			$resumeAt = $suspension->getResumeAt();
+			$this->assertNotNull($resumeAt);
+			$this->assertGreaterThanOrEqual($before + 3600, $resumeAt->getTimestamp());
+			$this->assertLessThanOrEqual(time() + 3600, $resumeAt->getTimestamp());
+		}
+
+	}//end testTheSuspensionCarriesWhenToResume()
+
+	/**
+	 * The same one-hour wait, re-entered while resuming, returns its items unchanged instead of waiting again.
+	 *
+	 * @spec openspec/specs/flow-expressions/spec.md#requirement-wait-suspends-the-run-and-resumes-cleanly-req-fx-006
+	 *
+	 * @return void
+	 */
+	public function testResumingPassesItemsThroughRatherThanWaitingAgain(): void {
+		$items = [['json' => ['a' => 1], 'binary' => ['f' => ['name' => 'x.txt']]], ['json' => ['a' => 2]]];
+
+		$this->assertSame(
+			$items,
+			$this->node->execute(new FlowNodeCall(items: $items, config: ['for' => '1 hour'], context: ['resuming' => true]))
+		);
+
+	}//end testResumingPassesItemsThroughRatherThanWaitingAgain()
+
+	/**
 	 * A SECOND wait node in a resumed walk still waits.
 	 *
 	 * `context.resuming` is true for every node of a resumed walk, so a wait

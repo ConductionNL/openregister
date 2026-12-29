@@ -1084,6 +1084,7 @@ writing anything.
 - **GIVEN** a schedule trigger whose `runAs` names a user that does not resolve
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
 
 #### Scenario: A disabled flow's schedule trigger may wait for its runAs
 - **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
@@ -1248,6 +1249,7 @@ to be present and resolvable; this adds that the author must be entitled to it.
 
 - **WHEN** an author saves a schedule trigger naming themselves
 - **THEN** the save succeeds without consulting the grant store
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerValidatorTest::testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
 
 ### Requirement: A run MUST be able to park awaiting consent
 
@@ -1326,6 +1328,7 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
 
 #### Scenario: a calculation over an absent operand says which one
 
@@ -1432,6 +1435,34 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 - **THEN** writes during the sub-flow are attributed to the sub-flow's run and nodes
 - **AND** the parent run's subsequent steps are attributed to the parent run
 - @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunContextTest::testNestedPopRestoresTheParentFrame
+
+### Requirement: An object-read step can read one page per repeat pass
+
+An `openregister.object-read` step with `paged: true` SHALL start its read at `iteration.index * limit`
+when the item it runs for carries the repeat step's `iteration.index`. Without `paged`, or without an
+iteration index, it MUST start at the first object. `paged` MUST be a boolean; any other value is
+refused when the flow is validated.
+
+#### Scenario: Pass n reads the n-th page
+
+- **GIVEN** an object-read step with `paged: true` and `limit: 100` inside a repeat step
+- **WHEN** the repeat runs pass 7
+- **THEN** the step reads 100 objects starting at offset 700
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testAPagedReadStartsAtItsPass (phpunit)
+
+#### Scenario: A read outside a repeat step is unchanged
+
+- **GIVEN** an object-read step with `paged: true` whose item carries no iteration
+- **WHEN** it runs
+- **THEN** it reads from the first object
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testAnUnpagedReadIgnoresThePass (phpunit)
+
+#### Scenario: A reconcile over 50,000 objects holds one page at a time
+
+- **GIVEN** 50,000 stored objects and a paged object-read with `limit: 100` and `fanOut: true`
+- **WHEN** a repeat step runs it pass by pass until a page comes back empty
+- **THEN** each pass reads one page of at most 100 objects, and all 50,000 are read across 501 passes
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testFiftyThousandObjectsAreReadOnePageAtATime (phpunit)
 
 ### Requirement: A run's history names what each step touched
 
@@ -2145,6 +2176,7 @@ when it cannot reach what it needs to decide.
 - **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
 - **WHEN** they call any endpoint that runs it
 - **THEN** the run is refused and no run row is created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused
 
 #### Scenario: the owner may run their own flow
 
@@ -2186,17 +2218,20 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
 - **WHEN** the owner invites the second colleague and the second colleague runs the flow
 - **THEN** the run SHALL start
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree
 
 #### Scenario: An invitation to a group admits its members
 - **GIVEN** a flow owned by one colleague and a group the second colleague is in
 - **WHEN** the owner invites the group and the second colleague runs the flow
 - **THEN** the run SHALL start
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree
 
 #### Scenario: A withdrawn invitation refuses again
 - **GIVEN** the second colleague's invitation is taken back
 - **WHEN** the second colleague runs the flow
 - **THEN** the run SHALL be refused and no run row SHALL be created
 - **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun
 
 #### Scenario: Only the owner or an administrator invites
 - **GIVEN** a flow and a colleague who does not own it

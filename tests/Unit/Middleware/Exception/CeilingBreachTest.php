@@ -21,19 +21,33 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Exception;
 
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
+use OCA\OpenRegister\Middleware\Exception\CeilingClock;
+use OCA\OpenRegister\Middleware\Exception\CeilingRate;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Exception\CeilingBreach
+ * @covers \OCA\OpenRegister\Middleware\Exception\CeilingClock
+ * @covers \OCA\OpenRegister\Middleware\Exception\CeilingRate
  */
 class CeilingBreachTest extends TestCase {
 
 	public function testRetryAfterIsTheSecondsUntilTheWindowRolls(): void {
-		$this->assertSame(10, (new CeilingBreach(5, 30, 1000, 990))->retryAfter());
+		$this->assertSame(10, (new CeilingBreach(new CeilingRate(5, 30), new CeilingClock(1000, 990)))->retryAfter());
 	}
 
 	public function testRetryAfterIsNeverLessThanOneSecond(): void {
-		$this->assertSame(1, (new CeilingBreach(5, 30, 1000, 1000))->retryAfter());
-		$this->assertSame(1, (new CeilingBreach(5, 30, 1000, 2000))->retryAfter());
+		$this->assertSame(1, (new CeilingBreach(new CeilingRate(5, 30), new CeilingClock(1000, 1000)))->retryAfter());
+		$this->assertSame(1, (new CeilingBreach(new CeilingRate(5, 30), new CeilingClock(1000, 2000)))->retryAfter());
+	}
+
+	public function testTheBreachCarriesTheRateAndTheClock(): void {
+		$breach = new CeilingBreach(new CeilingRate(limit: 7, windowSeconds: 45), new CeilingClock(resetAt: 2000, now: 1960));
+
+		$this->assertSame(7, $breach->limit);
+		$this->assertSame(45, $breach->windowSeconds);
+		$this->assertSame(2000, $breach->resetAt);
+		$this->assertSame(1960, $breach->now);
+		$this->assertSame(40, $breach->retryAfter());
 	}
 }//end class

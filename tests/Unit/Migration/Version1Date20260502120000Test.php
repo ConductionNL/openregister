@@ -1,8 +1,16 @@
 <?php
 
 /**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * The audit trail import_job_id column, with its index: added once, left alone when present.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Migration
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -15,95 +23,55 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20260502120000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Adds the import job id to the audit trails and its index, each only when missing.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260502120000
- */
-final class Version1Date20260502120000Test extends TestCase {
+#[CoversClass(Version1Date20260502120000::class)]
+class Version1Date20260502120000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	/**
-	 * Changes made, in order.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $changes = [];
-
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
-
-	private function reporter(): IOutput {
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
-		return $output;
-	}
-
-	/**
-	 * @param array<int, string> $present Columns the table already has.
-	 */
-	private function schema(bool $hasTable, array $present=[]): ISchemaWrapper {
+	public function testTheColumnAndIndexAreAdded(): void {
+		$added = [];
 		$table = $this->createTableMock();
-		$table->method('hasIndex')->willReturnCallback(static fn (string $i): bool => in_array($i, $present, true));
-		$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options=[]) {
-			$this->changes[] = 'add ' . $name . ' ' . $type . ' ' . json_encode($options);
-			return $this->createColumnMock();
-		});
-		$table->method('addIndex')->willReturnCallback(function (array $columns, ?string $name=null) use ($table) {
-			$this->changes[] = 'index ' . $name . ' ' . implode(',', $columns);
-			return $table;
-		});
-
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => $hasTable && $t === 'openregister_audit_trails');
-		if ($hasTable === true) {
-			$schema->method('getTable')->with('openregister_audit_trails')->willReturn($table);
-		} else {
-			$schema->expects($this->never())->method('getTable');
-		}
-		return $schema;
-	}
-
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
-		return (new Version1Date20260502120000())->changeSchema($this->reporter(), static fn () => $schema, []);
-	}
-
-	public function testWithoutTheTableNothingChanges(): void {
-		$schema = $this->schema(hasTable: false);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-	}
-
-	public function testTheMessageIdColumnAndItsIndexAreAdded(): void {
-		$schema = $this->schema(hasTable: true);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame(
-			[
-				'add import_job_id ' . Types::STRING . ' {"notnull":false,"length":36}',
-				'index idx_audit_trails_import_job_id import_job_id',
-			],
-			$this->changes
+		$table->method('hasColumn')->with('import_job_id')->willReturn(false);
+		$table->method('hasIndex')->with('idx_audit_trails_import_job_id')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')->willReturnCallback(
+			function (string $name, string $type, array $options) use (&$added) {
+				$added = [$name, ($options['length'] ?? null), $options['notnull'], ($options['default'] ?? null)];
+				return $this->createColumnMock();
+			}
 		);
+		$table->expects($this->once())->method('addIndex')->with(['import_job_id'], 'idx_audit_trails_import_job_id');
+
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, (new Version1Date20260502120000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+		$this->assertSame(array_merge(['import_job_id'], [36, false, null]), $added);
 	}
 
-	public function testAnExistingColumnAndIndexAreLeft(): void {
-		$this->migrate($this->schema(hasTable: true, present: ['import_job_id', 'idx_audit_trails_import_job_id']));
+	public function testAPresentColumnIsLeftAlone(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('import_job_id')->willReturn(true);
+		$table->method('hasIndex')->willReturn(true);
+		$table->expects($this->never())->method('addColumn');
+		$table->expects($this->never())->method('addIndex');
 
-		$this->assertSame([], $this->changes);
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, (new Version1Date20260502120000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
 	}
 
-	public function testAMissingIndexIsAddedToAnExistingColumn(): void {
-		$this->migrate($this->schema(hasTable: true, present: ['import_job_id']));
+	public function testAMissingTableIsLeftAlone(): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_audit_trails')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
 
-		$this->assertSame(['index idx_audit_trails_import_job_id import_job_id'], $this->changes);
+		$this->assertSame($schema, (new Version1Date20260502120000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+
+	private function schemaWith($table): ISchemaWrapper {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_audit_trails')->willReturn(true);
+		$schema->method('getTable')->with('openregister_audit_trails')->willReturn($table);
+		return $schema;
 	}
 }

@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatCandidate
  * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices
+ * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatTargets
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
  */
 class ContextChatSubmissionContentGoldenTest extends TestCase {
@@ -77,9 +78,8 @@ class ContextChatSubmissionContentGoldenTest extends TestCase {
 
 		return new ContextChatSubmissionListener(
 			new ContextChatSubmissionServices(
-				$container,
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($container, $this->createMock(IUserManager::class)),
 				$this->createMock(SchemaMapper::class),
-				$this->createMock(IUserManager::class),
 				$this->createMock(LoggerInterface::class),
 			),
 			$permissions,

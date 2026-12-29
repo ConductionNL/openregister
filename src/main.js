@@ -129,6 +129,27 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 const CONNECTOR_APP_IDS = ['integriq', 'openconnector']
 
 /**
+ * The page's app webroots, or null when the page has none.
+ *
+ * @return {object|null} `OC.appswebroots`.
+ */
+function appWebroots() {
+	return (typeof OC !== 'undefined' && OC && OC.appswebroots) || null
+}
+
+/**
+ * The first connector app id the webroots name, newest spelling first.
+ *
+ * @param {object|null} webroots The page's app webroots.
+ * @return {string|undefined} The installed id, or undefined when none is.
+ */
+function installedConnectorAppId(webroots) {
+	return webroots
+		? CONNECTOR_APP_IDS.find((id) => Object.hasOwn(webroots, id))
+		: undefined
+}
+
+/**
  * The connector app id this instance registered.
  *
  * @return {string} The installed id, or the canonical name when neither is
@@ -136,12 +157,9 @@ const CONNECTOR_APP_IDS = ['integriq', 'openconnector']
  */
 function connectorAppId() {
 	try {
-		const webroots = (typeof OC !== 'undefined' && OC && OC.appswebroots) || null
-		if (webroots) {
-			const found = CONNECTOR_APP_IDS.find((id) => Object.hasOwn(webroots, id))
-			if (found) {
-				return found
-			}
+		const found = installedConnectorAppId(appWebroots())
+		if (found) {
+			return found
 		}
 	} catch (e) {
 		// eslint-disable-next-line no-console

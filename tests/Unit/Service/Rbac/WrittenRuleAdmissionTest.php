@@ -70,6 +70,24 @@ final class WrittenRuleAdmissionTest extends TestCase {
 		$this->assertFalse($this->admits());
 	}
 
+	public function testARuleListThatIsNotAListAdmitsNobody(): void {
+		$this->signedIn(uid: 'alice', groupIds: ['editors']);
+		$this->handler->method('resolveAuthorization')->willReturn(['update' => 'editors']);
+		$this->handler->expects($this->never())->method('hasGroupPermission');
+		$this->handler->expects($this->never())->method('hasPermission');
+
+		$this->assertFalse($this->admits(action: 'update'));
+	}
+
+	public function testRulesResolvedToNothingAdmitNobody(): void {
+		$this->signedIn(uid: 'alice', groupIds: ['editors']);
+		$this->handler->method('resolveAuthorization')->willReturn(null);
+		$this->handler->expects($this->never())->method('hasGroupPermission');
+		$this->handler->expects($this->never())->method('hasPermission');
+
+		$this->assertFalse($this->admits());
+	}
+
 	public function testNoGroupPassingTheRuleAdmitsNobody(): void {
 		$this->signedIn(uid: 'alice', groupIds: ['editors']);
 		$this->handler->method('resolveAuthorization')->willReturn(['update' => [['group' => 'admins']]]);

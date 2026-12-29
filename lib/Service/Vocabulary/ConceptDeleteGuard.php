@@ -236,11 +236,6 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	public function inUseMessage(array $concept, array $usage): string {
 		$label = trim((string)($concept['uri'] ?? 'this value'));
 
-		$where = [];
-		foreach (($usage['holders'] ?? []) as $holder) {
-			$where[] = sprintf('%s.%s (%d)', $holder['schema'], $holder['property'], $holder['count']);
-		}
-
 		$message = sprintf(
 			'The value "%s" is held by %d object(s) and cannot be deleted. Close its '
 			.'validity window to retire it instead, which keeps those records readable.',
@@ -248,12 +243,28 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 			(int)($usage['count'] ?? 0)
 		);
 
-		if ($where !== []) {
-			$message .= ' Held on: ' . implode(', ', $where) . '.';
+		return $message . self::heldOn(usage: $usage);
+	}//end inUseMessage()
+
+	/**
+	 * The sentence naming where a value is held (schema.property and count), or nothing when the usage names no holders.
+	 *
+	 * @param array<string, mixed> $usage The usage, with its holders.
+	 *
+	 * @return string The sentence with a leading space, or an empty string.
+	 */
+	private static function heldOn(array $usage): string {
+		$where = [];
+		foreach (($usage['holders'] ?? []) as $holder) {
+			$where[] = sprintf('%s.%s (%d)', $holder['schema'], $holder['property'], $holder['count']);
 		}
 
-		return $message;
-	}//end inUseMessage()
+		if ($where === []) {
+			return '';
+		}
+
+		return ' Held on: ' . implode(', ', $where) . '.';
+	}//end heldOn()
 
 	/**
 	 * The refusal, in words, for a value the product defines.

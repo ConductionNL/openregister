@@ -45,6 +45,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,7 +58,7 @@ use Throwable;
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
-class RetentionClockService {
+class RetentionClockService implements RetentionClockRefusalInterface {
 	/**
 	 * The rule reported when no processing activity gives an AVG date.
 	 *
@@ -97,31 +98,28 @@ class RetentionClockService {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function clocksFor(ObjectEntity $object, ?DateTimeImmutable $now = null): array {
-		$moment = ($now ?? new DateTimeImmutable());
-		$avg = $this->avgClock(object: $object);
-		$archive = $this->archiveClock(object: $object);
-		$held = $object->hasActiveLegalHold();
-
-		return [
-			'avg' => $avg,
-			'archive' => $archive,
-			'legalHold' => $held,
-			'conflict' => self::conflictOf(avg: $avg, archive: $archive, held: $held, moment: $moment),
+		$clocks = [
+			'avg' => $this->avgClock(object: $object),
+			'archive' => $this->archiveClock(object: $object),
+			'legalHold' => $object->hasActiveLegalHold(),
 		];
+		$clocks['conflict'] = self::conflictOf(clocks: $clocks, moment: ($now ?? new DateTimeImmutable()));
+
+		return $clocks;
 	}//end clocksFor()
 
 	/**
 	 * The conflict between the two clocks, or null: there is none under a hold.
 	 *
-	 * @param array{date: string|null, rule: string} $avg     The AVG clock.
-	 * @param array{date: string|null, rule: string} $archive The Archiefwet clock.
-	 * @param bool                                   $held    Whether an active legal hold stands.
-	 * @param DateTimeImmutable                      $moment  The reference moment.
+	 * @param array{avg: array{date: string|null, rule: string}, archive: array{date: string|null, rule: string}, legalHold: bool} $clocks The AVG
+	 *        clock, the Archiefwet clock and whether an active legal hold stands.
+	 * @param DateTimeImmutable $moment The reference moment.
 	 *
 	 * @return array<string, mixed>|null The conflict.
 	 */
-	private static function conflictOf(array $avg, array $archive, bool $held, DateTimeImmutable $moment): ?array {
-		if ($held === true || self::avgEndsFirst(avg: $avg, archive: $archive, moment: $moment) === false) {
+	private static function conflictOf(array $clocks, DateTimeImmutable $moment): ?array {
+		['avg' => $avg, 'archive' => $archive] = $clocks;
+		if ($clocks['legalHold'] === true || self::avgEndsFirst(avg: $avg, archive: $archive, moment: $moment) === false) {
 			return null;
 		}
 
@@ -195,6 +193,20 @@ class RetentionClockService {
 
 		return null;
 	}//end refusalFor()
+
+	/**
+	 * The refusal body when a legal hold or disagreeing clocks stop the object's destruction.
+	 *
+	 * @param ObjectEntity $object The object being swept.
+	 *
+	 * @return array<string, mixed>|null The body of {@see refusalFor()}, or null when nothing refuses.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	#[\Override]
+	public function refusalBodyFor(ObjectEntity $object): ?array {
+		return $this->refusalFor(object: $object)?->toResponseBody();
+	}//end refusalBodyFor()
 
 	/**
 	 * The refusal of an object under an active legal hold.

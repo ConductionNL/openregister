@@ -60,20 +60,20 @@ class OAuth2ConnectCompletion {
 	/**
 	 * Constructor.
 	 *
-	 * @param OAuth2ClientResolver   $clients  Resolves the client id and secret for the exchange.
-	 * @param OAuth2CodeExchange     $exchange Redeems the authorization code at the token endpoint.
-	 * @param OAuth2ConnectionWriter $writer   Repairs the targeted credential in place or mints a new one.
+	 * @param OAuth2ClientResolver $clients Resolves the client id and secret for the exchange.
+	 * @param OAuth2ConnectSteps   $steps   The code exchange, which redeems the authorization code at the token
+	 *                                      endpoint, and the connection writer, which repairs the targeted
+	 *                                      credential in place or mints a new one.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		OAuth2ClientResolver $clients,
-		OAuth2CodeExchange $exchange,
-		OAuth2ConnectionWriter $writer,
+		OAuth2ConnectSteps $steps,
 	) {
 		$this->clients = $clients;
-		$this->exchange = $exchange;
-		$this->writer = $writer;
+		$this->exchange = $steps->exchange;
+		$this->writer = $steps->writer;
 	}//end __construct()
 
 	/**
@@ -100,15 +100,27 @@ class OAuth2ConnectCompletion {
 			redemption: new OAuth2CodeRedemption(provider: $provider, grant: $grant, client: $client, instanceBaseUrl: $instanceBaseUrl)
 		);
 
-		$tokenSet = OAuth2TokenSet::fromResponse(
-			response: $response,
-			options: new TokenResponseOptions(requestedScopes: $flow->scopes(provider: $provider))
-		);
+		$tokenSet = self::tokenSetFrom(response: $response, requestedScopes: $flow->scopes(provider: $provider));
 
 		return $this->writer->store(
 			connection: new RedeemedConnection(provider: $provider, flow: $flow, existing: $existing, tokenSet: $tokenSet)
 		);
 	}//end connect()
+
+	/**
+	 * The token set the provider answered, read against the scopes the flow asked for.
+	 *
+	 * @param array<string, mixed> $response        The token endpoint's answer.
+	 * @param array<int, string>   $requestedScopes The scopes the flow asked for.
+	 *
+	 * @return OAuth2TokenSet The token set.
+	 */
+	private static function tokenSetFrom(array $response, array $requestedScopes): OAuth2TokenSet {
+		return OAuth2TokenSet::fromResponse(
+			response: $response,
+			options: new TokenResponseOptions(requestedScopes: $requestedScopes)
+		);
+	}//end tokenSetFrom()
 
 	/**
 	 * Resolve the client the exchange authenticates as.
