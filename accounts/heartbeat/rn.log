@@ -1205,6 +1205,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T00:11:06Z rn-3 run-end 25m reason:other: review post for humaniq#2007 refused by the session safety check, stopped there stories:ConductionNL/larpinq#1453
 2026-12-29T00:16:06Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:22:19Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T00:40:35Z rn-6 start (state clone redone after a stuck pull)
+- 2026-12-29T00:40:35Z rn-6 end ConductionNL/openregister#21089 late answer verb, PR openregister#21172
+- 2026-12-29T00:40:35Z rn-6 end ConductionNL/openregister#21180 entities report source, PR openregister#21186
 2026-12-29T00:36:13Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:40:57Z rn-5 end review-queue 11 approvals (keepiq#2873, keepiq#2874, keepiq#2872, integriq#5787, openregister#21160, openregister#21176, humaniq#2007, portaliq#5779, learniq#4024, learniq#4016, versioniq#1412, planninq#1924), 2 FIXED (openregister#21008 conflict merge, integriq#5790 missing static call fix); no story built
