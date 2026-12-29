@@ -4961,7 +4961,7 @@ carries. Asking SHALL NOT open a scope or lift any check.
 
 ### Requirement: An update cannot clear a required property that has a default
 
-A property that is in the schema's `required` list and declares a `default` MUST NOT be cleared by an update. On create, an empty value still means "use the default". On update, a value sent as `null` or as an empty string is refused with a validation error that names the property, and a property left out of the update keeps its stored value.
+A property that is in the schema's `required` list, or carries `required: true` itself, and declares a `default` MUST NOT be cleared by an update. On create, an empty value still means "use the default". On update, a value sent as `null` or as an empty string is refused with a validation error that names the property, and a property left out of the update keeps its stored value.
 
 #### Scenario: An update sends an empty string for a required property with a default
 @e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsAnEmptyStringIsNamed

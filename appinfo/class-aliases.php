@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 71281,
+	'jsonSize' => 71485,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -398,5 +398,6 @@ return [
 		'OCA\\OpenRegister\\Support\\AppConfigValue' => ['class' => 'OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\CredentialMint' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'eager' => true, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface', 'eager' => false, 'service' => true],
 	],
 ];

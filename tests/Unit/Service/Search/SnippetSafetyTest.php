@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SnippetBuilder::class)]
 #[UsesClass(ContentSnippetSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
 class SnippetSafetyTest extends TestCase {
 
 	private const TEXT = 'de aanvraag voor de omgevingsvergunning is afgewezen';

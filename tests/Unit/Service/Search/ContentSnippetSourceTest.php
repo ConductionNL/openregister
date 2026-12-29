@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * ContentSnippetSource carries the file, its text and the visibility flags unchanged.
  */
 #[CoversClass(ContentSnippetSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
 final class ContentSnippetSourceTest extends TestCase {
 	public function testCarriesEveryPart(): void {
 		$source = new ContentSnippetSource(
