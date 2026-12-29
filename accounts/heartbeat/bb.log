@@ -2085,3 +2085,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:03:03Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:08:05Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:11:54Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:03:56Z bb-9 end ConductionNL/openregister#17037 reviewed and approved openregister#21782 and #21784; opened #21793 (ExampleSetEngineReads test); six other written slices were already taken by siblings while the API was rate limited
+- 2026-12-29T20:03:56Z bb-9 run-end 52m reason:other: account core API rate limit exhausted 19:31-19:52 cut review and claim work; run ended at the budgeted time stories:ConductionNL/openregister#17037
