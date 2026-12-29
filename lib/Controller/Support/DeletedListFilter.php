@@ -25,12 +25,10 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\NullLogger;
 
 /**
  * Builds the DeletedFilter of the deleted-objects list, or the refusal.
@@ -48,7 +46,7 @@ final class DeletedListFilter {
 	public function __construct(
 		private readonly DeletedControllerServices $services,
 		private readonly IRequest $request,
-		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 

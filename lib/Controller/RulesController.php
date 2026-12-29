@@ -164,7 +164,7 @@ class RulesController extends Controller {
 		$this->vocabulary = $services->domain->vocabulary;
 		$this->replays = $services->replay->replays;
 		$this->userSession = $services->platform->userSession;
-		$this->params      = new RuleRequestParams(request: $request);
+		$this->params      = new RuleRequestParams(request: $request, dates: $services->dates);
 
 	}//end __construct()
 

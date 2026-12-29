@@ -134,7 +134,7 @@ class DeletedRestoreStepsTest extends TestCase {
 					authorizer: $this->createMock(DeletedObjectAuthorizerInterface::class),
 					renderObject: $this->createMock(RenderObjectInterface::class),
 					userSession: $this->userSession
-				)
+				), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 			),
 			request: $request
 		);

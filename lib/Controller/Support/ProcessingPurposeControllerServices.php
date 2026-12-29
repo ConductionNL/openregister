@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
 
 /**
@@ -39,6 +40,7 @@ final class ProcessingPurposeControllerServices {
 	 * @param PurposeRegistryInterface         $registry   Resolves a purpose to its activity.
 	 * @param AuditReaderInterface             $auditTrail Counts entries per purpose.
 	 * @param ControllerSession                $session    Session, group manager and logger.
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
@@ -47,6 +49,7 @@ final class ProcessingPurposeControllerServices {
 		public readonly PurposeRegistryInterface $registry,
 		public readonly AuditReaderInterface $auditTrail,
 		public readonly ControllerSession $session,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

@@ -38,7 +38,7 @@ final class RuleRequestParamsTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $name): mixed => ($params[$name] ?? null));
 
-		return new RuleRequestParams(request: $request);
+		return new RuleRequestParams(request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 	}//end params()
 
 	/**

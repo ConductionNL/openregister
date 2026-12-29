@@ -38,7 +38,8 @@ class RevertControllerTest extends TestCase {
 		$this->controller = new RevertController(
 			$this->request,
 			new RevertControllerServices(
-				$this->revertService
+				$this->revertService,
+				new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 			)
 		);
 	}
@@ -229,7 +230,7 @@ class RevertControllerTest extends TestCase {
 	 */
 	public function testThe422CarriesTheErrorsAsAnEditGetsThem(): void {
 		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
-		$controller = new RevertController($this->request, new RevertControllerServices($this->revertService, $objects));
+		$controller = new RevertController($this->request, new RevertControllerServices($this->revertService, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()), $objects));
 		$this->request->method('getParams')->willReturn(['version' => '1.0.1']);
 		$refusal = new ValidationException(message: 'einddatum is required');
 		$this->revertService->method('revert')->willThrowException($refusal);
@@ -290,7 +291,7 @@ class RevertControllerTest extends TestCase {
 				$logger->expects($this->never())->method('error');
 			}
 
-			$controller = new RevertController($request, new RevertControllerServices($handler, null, $logger));
+			$controller = new RevertController($request, new RevertControllerServices($handler, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()), null, $logger));
 			$result = $controller->revert('reg', 'schema', 'uuid-123');
 
 			$this->assertSame([$status, $body], [$result->getStatus(), $result->getData()], get_class($exception));

@@ -25,11 +25,9 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Support\NameList;
 use OCP\IRequest;
-use Psr\Log\NullLogger;
 
 /**
  * Reads the audit-trail list parameters from a request: paging, sorting, filters, period and category.
@@ -71,7 +69,7 @@ final class AuditListParams {
 	 */
 	public function __construct(
 		IRequest $request,
-		DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		DateInputParserInterface $dates,
 	) {
 		$this->request = $request;
 		$this->dates   = $dates;

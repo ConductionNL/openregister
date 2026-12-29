@@ -157,6 +157,7 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $groups, $this->createMock(\Psr\Log\LoggerInterface::class)),
 				$this->createMock(IDBConnection::class),
 				$organisations,
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 	}//end controller()

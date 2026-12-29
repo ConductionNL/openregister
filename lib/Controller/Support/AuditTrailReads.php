@@ -63,7 +63,7 @@ final class AuditTrailReads {
 	public function __construct(AuditTrailControllerServices $services, IRequest $request) {
 		$this->services = $services;
 		$this->request = $request;
-		$this->listParams = new AuditListParams(request: $request);
+		$this->listParams = new AuditListParams(request: $request, dates: $services->dates);
 	}//end __construct()
 
 	/**

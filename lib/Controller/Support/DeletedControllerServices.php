@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
+
 /**
  * The service bundles of the deleted API.
  *
@@ -33,12 +35,14 @@ final class DeletedControllerServices {
 	 *
 	 * @param DeletedStore  $store  The store bundle.
 	 * @param DeletedAccess $access The access bundle.
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function __construct(
 		public readonly DeletedStore $store,
 		public readonly DeletedAccess $access,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

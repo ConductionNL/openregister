@@ -81,7 +81,7 @@ class ExportRunsControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ExportRunsController($request, $this->runs, $session, $this->rights, new DateTimeNormalizer($this->createMock(LoggerInterface::class)));
+		return new ExportRunsController($request, $this->runs, $session, $this->rights, new \OCA\OpenRegister\Controller\Support\ExportRunFilters($request, new DateTimeNormalizer($this->createMock(LoggerInterface::class))));
 	}//end controller()
 
 	/**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IDBConnection;
 
@@ -39,6 +40,7 @@ final class VerwerkingsactiviteitenControllerServices {
 	 * @param ControllerSession                    $session             Session, group manager and logger.
 	 * @param IDBConnection                        $db                  DB for the verantwoording aggregation.
 	 * @param TenancyInterface                     $organisationService Org-scoping helper (the Core tenancy port).
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
@@ -47,6 +49,7 @@ final class VerwerkingsactiviteitenControllerServices {
 		public readonly ControllerSession $session,
 		public readonly IDBConnection $db,
 		public readonly TenancyInterface $organisationService,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

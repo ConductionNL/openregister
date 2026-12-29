@@ -62,7 +62,7 @@ class ConflictTrailTest extends TestCase {
 			)
 			->willReturn([$after, new stdClass(), $undated, $before]);
 
-		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class)))
+		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->interveningChanges(mismatch: self::mismatch(expected: '2026-05-01T10:00:00+00:00'));
 
 		$this->assertSame([$after], $changes);
@@ -77,7 +77,7 @@ class ConflictTrailTest extends TestCase {
 		$trail = $this->createMock(AuditTrailMapperInterface::class);
 		$trail->expects($this->never())->method('findTrail');
 
-		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class)))
+		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->interveningChanges(mismatch: self::mismatch(expected: 'not a date'));
 
 		$this->assertSame([], $changes);

@@ -75,7 +75,7 @@ final class RevertControllerA24GoldenTest extends TestCase {
 		$request->method('getParams')->willReturn($params);
 		$this->handler = $this->createMock(RevertHandler::class);
 
-		return new RevertController($request, new RevertControllerServices($this->handler, $objects));
+		return new RevertController($request, new RevertControllerServices($this->handler, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()), $objects));
 	}//end controller()
 
 	/**

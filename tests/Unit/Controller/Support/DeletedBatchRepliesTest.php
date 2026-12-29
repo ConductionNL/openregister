@@ -144,7 +144,7 @@ class DeletedBatchRepliesTest extends TestCase {
 				authorizer: $authorizer,
 				renderObject: $this->createMock(RenderObjectInterface::class),
 				userSession: $this->createMock(IUserSession::class)
-			)
+			), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 		);
 	}
 

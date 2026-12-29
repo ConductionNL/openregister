@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IAppConfig;
 
 /**
@@ -36,12 +37,14 @@ final readonly class ProcessingLogControllerServices {
 	 *
 	 * @param ProcessingLogMapperInterface $logMapper Processing log store.
 	 * @param IAppConfig                   $appConfig App config the policy reads.
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function __construct(
 		public ProcessingLogMapperInterface $logMapper,
 		public IAppConfig $appConfig,
+		public DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

@@ -207,7 +207,7 @@ class FlowTimerDiagnosticControllerTest extends TestCase {
 		}
 
 		$this->assertSame(
-			[IRequest::class, IUserSession::class, IGroupManager::class, TermDiagnosticInterface::class, WorkingCalendarDefinitionsInterface::class, \OCA\OpenRegister\Service\DateTimeNormalizerInterface::class],
+			[IRequest::class, IUserSession::class, IGroupManager::class, TermDiagnosticInterface::class, WorkingCalendarDefinitionsInterface::class, \OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface::class],
 			$types,
 			'a mapper or a connection here would be something that could arm a timer or write a ledger row'
 		);

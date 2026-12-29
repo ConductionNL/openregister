@@ -28,10 +28,8 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 
 /**
  * What a version conflict reads from an object's trail and writes to it.
@@ -53,7 +51,7 @@ final class ConflictTrail {
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrail,
 		private readonly LoggerInterface $logger,
-		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 

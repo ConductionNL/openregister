@@ -133,7 +133,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['version' => '1.0.0']);
 
-		$response = (new RevertController($request, new RevertControllerServices($revert, $objects)))->revert('dossiq', 'brpPerson', self::UUID);
+		$response = (new RevertController($request, new RevertControllerServices($revert, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()), $objects)))->revert('dossiq', 'brpPerson', self::UUID);
 
 		$this->assertSame(['citizenServiceNumber' => '*****7609'], $response->getData());
 	}//end testTheRevertAnswerIsRendered()

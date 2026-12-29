@@ -312,7 +312,7 @@ class AuditTrailControllerTest extends TestCase {
 
 		$this->assertSame(
 			['action' => 'update', 'user' => 'anna', 0 => 'zero'],
-			(new AuditListParams(request: $this->request))->buildFiltersFromParams(params: $params)
+			(new AuditListParams(request: $this->request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))->buildFiltersFromParams(params: $params)
 		);
 	}
 

@@ -56,6 +56,7 @@ final class DeletedControllerFactory {
 					userSession: $userSession,
 					logger: $logger,
 				),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}

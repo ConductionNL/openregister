@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\GdprRequestParams;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Gdpr\Export\SubjectExportRequest;
 use OCA\OpenRegister\Service\Gdpr\Export\SubjectExportServiceInterface;
@@ -52,16 +53,18 @@ class SubjectExportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest             $request The request.
+	 * @param IRequest                      $request The request.
 	 * @param SubjectExportServiceInterface $exports The export service.
+	 * @param DateInputParserInterface      $dates   Parses the dates the request names.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SubjectExportServiceInterface $exports,
+		DateInputParserInterface $dates,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->params = new GdprRequestParams(request: $request);
+		$this->params = new GdprRequestParams(request: $request, dates: $dates);
 	}//end __construct()
 
 	/**

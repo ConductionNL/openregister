@@ -24,14 +24,12 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\Flow\Timer\TermDiagnosticInterface;
 use OCA\OpenRegister\Service\Flow\Timer\TermQuery;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinitionsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use Psr\Log\NullLogger;
 
 /**
  * The collaborators of FlowTimerDiagnosticController, wired by DI autowiring.
@@ -55,7 +53,7 @@ final class FlowTimerDiagnosticControllerServices {
 		public readonly IGroupManager $groupManager,
 		public readonly TermDiagnosticInterface $diagnostic,
 		public readonly WorkingCalendarDefinitionsInterface $calendars,
-		public readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 

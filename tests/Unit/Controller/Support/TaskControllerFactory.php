@@ -63,6 +63,7 @@ final class TaskControllerFactory {
 					logger: $logger,
 					groupManager: $groupManager,
 				),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}

@@ -410,6 +410,7 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, \OC::$server->get(\OCP\IGroupManager::class), $this->createMock(\Psr\Log\LoggerInterface::class)),
 				\OC::$server->get(\OCP\IDBConnection::class),
 				\OC::$server->get(\OCA\OpenRegister\Service\OrganisationService::class),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 

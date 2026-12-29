@@ -94,9 +94,9 @@ class DeletedListFilterTest extends TestCase {
 				deletion: $blank(DeletionServiceBundle::class),
 				schemaMapper: ($withSchemas === true) ? $this->schemas : null
 			),
-			access: $blank(DeletedAccess::class)
+			access: $blank(DeletedAccess::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 		);
-		return new DeletedListFilter(services: $services, request: $request);
+		return new DeletedListFilter(services: $services, request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 	}
 
 	/**

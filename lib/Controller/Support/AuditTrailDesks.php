@@ -95,7 +95,7 @@ final class AuditTrailDesks {
 	 */
 	public function __construct(AuditTrailControllerServices $services, IRequest $request) {
 		$this->platform = $services->platform;
-		$this->listParams = new AuditListParams(request: $request);
+		$this->listParams = new AuditListParams(request: $request, dates: $services->dates);
 		$this->objectLogs = new AuditObjectLogs(services: $services, request: $request);
 		$this->history = new AuditHistoryObject(services: $services);
 		$this->exports = new AuditExports(services: $services, request: $request);

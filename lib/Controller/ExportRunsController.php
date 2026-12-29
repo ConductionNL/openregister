@@ -33,7 +33,6 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
-use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunViewer;
@@ -53,18 +52,18 @@ class ExportRunsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest          $request      The request.
-	 * @param ExportRunRecorder $runs         The export runs.
-	 * @param IUserSession      $userSession  Resolves the caller.
+	 * @param IRequest           $request     The request.
+	 * @param ExportRunRecorder  $runs        The export runs.
+	 * @param IUserSession       $userSession Resolves the caller.
 	 * @param ExportRightService $rights      Decides whether the caller sees every run.
-	 * @param DateInputParserInterface $dates Parses the period bounds.
+	 * @param ExportRunFilters   $filters     Reads the request's filters and period bounds.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
-		private readonly DateInputParserInterface $dates,
+		private readonly ExportRunFilters $filters,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -94,8 +93,8 @@ class ExportRunsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$filters = (new ExportRunFilters(request: $this->request, dates: $this->dates))->requested();
-		$refusal = (new ExportRunFilters(request: $this->request, dates: $this->dates))->periodRefusal(filters: $filters);
+		$filters = $this->filters->requested();
+		$refusal = $this->filters->periodRefusal(filters: $filters);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -114,7 +113,7 @@ class ExportRunsController extends Controller {
 	private function runPage(IUser $user, array $filters): JSONResponse {
 		$results = $this->runs->listVisible(
 			viewer: $this->viewerOf(user: $user),
-			query: (new ExportRunFilters(request: $this->request, dates: $this->dates))->listQuery(filters: $filters)
+			query: $this->filters->listQuery(filters: $filters)
 		);
 
 		return $this->pageResponse(results: $results, filters: $filters);

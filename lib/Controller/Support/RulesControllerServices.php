@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
+
 /**
  * The service bundles of the rules API.
  *
@@ -35,6 +37,7 @@ final class RulesControllerServices {
 	 * @param RulesDomain   $domain   The domain bundle.
 	 * @param RulesReplay   $replay   The replay bundle.
 	 * @param DsarCasePlatform $platform The platform bundle.
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
@@ -43,6 +46,7 @@ final class RulesControllerServices {
 		public readonly RulesDomain $domain,
 		public readonly RulesReplay $replay,
 		public readonly DsarCasePlatform $platform,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

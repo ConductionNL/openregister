@@ -45,6 +45,7 @@ namespace OCA\OpenRegister\Controller;
 use DateTime;
 use OCA\OpenRegister\Controller\Support\TaskCompletionCommand;
 use OCA\OpenRegister\Controller\Support\TaskControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
 use OCA\OpenRegister\Controller\Support\TaskInboxQueryReader;
@@ -214,6 +215,13 @@ class TaskController extends Controller {
 	private readonly ?IGroupManager $groupManager;
 
 	/**
+	 * Parses the due window's instants.
+	 *
+	 * @var DateInputParserInterface
+	 */
+	private readonly DateInputParserInterface $dates;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -232,6 +240,7 @@ class TaskController extends Controller {
 		$this->forms = $services->completion->forms;
 		$this->completion = $services->completion->completion;
 		$this->logger = $services->platform->logger;
+		$this->dates = $services->dates;
 		$this->groupManager = $services->platform->groupManager;
 
 	}//end __construct()
@@ -366,7 +375,7 @@ class TaskController extends Controller {
 		// The derived-overdue filter takes its clock instant from the one
 		// derivation class, so filter and projection cannot disagree.
 		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
-		$window = TaskInboxQueryReader::dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
+		$window = TaskInboxQueryReader::dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore'], dates: $this->dates);
 		if ($window['error'] !== null) {
 			return (string)$window['error'];
 		}

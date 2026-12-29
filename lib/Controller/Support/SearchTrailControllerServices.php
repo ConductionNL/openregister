@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -54,12 +55,14 @@ final class SearchTrailControllerServices {
 	 * @param SessionPrincipal $principal The session and group manager, kept as userSession and groupManager.
 	 * @param SearchTrailServiceInterface $searchTrailService The search trail service
 	 * @param SearchTrailRowsInterface  $searchTrailMapper  Mapper the admin clear-all path deletes through
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 * @param AuditorGroupInterface|null           $auditorGroup       The auditor group that also reads the trail (#2001).
 	 */
 	public function __construct(
 		SessionPrincipal $principal,
 		public readonly SearchTrailServiceInterface $searchTrailService,
 		public readonly SearchTrailRowsInterface $searchTrailMapper,
+		public readonly DateInputParserInterface $dates,
 		public readonly ?AuditorGroupInterface $auditorGroup = null,
 	) {
 		$this->userSession  = $principal->userSession;

@@ -133,7 +133,7 @@ class RulesControllerA24GoldenTest extends TestCase {
 				mappers: new RulesMappers(schemaMapper: $this->schemas, runs: $this->runs),
 				domain: new RulesDomain(inventory: $this->inventory, trials: $this->trials, enablement: $this->enablement, vocabulary: new RuleVocabulary()),
 				replay: new RulesReplay(replays: $this->replays),
-				platform: new DsarCasePlatform(userSession: $this->userSession)
+				platform: new DsarCasePlatform(userSession: $this->userSession), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 			)
 		);
 	}

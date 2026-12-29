@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
-use Psr\Log\NullLogger;
 
 /**
  * Reads typed values out of the request the rules endpoints receive.
@@ -52,7 +50,7 @@ final class RuleRequestParams {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates,
 	) {
 		$this->request = $request;
 

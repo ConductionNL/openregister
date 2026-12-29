@@ -43,7 +43,7 @@ class VersionClaimIfMatchTest extends TestCase {
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === 'If-Match') ? $ifMatch : ''
 		);
-		return (new VersionClaim($request))->version();
+		return (new VersionClaim($request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))->version();
 	}//end claim()
 
 	/**

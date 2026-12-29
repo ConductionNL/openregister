@@ -50,7 +50,7 @@ class GdprRequestParamsTest extends TestCase {
 		);
 		$request->method('getParams')->willReturn($params);
 
-		return new GdprRequestParams(request: $request);
+		return new GdprRequestParams(request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 	}
 
 	public function testNonEmptyCastsValuesAndDropsAbsentOrEmpty(): void {

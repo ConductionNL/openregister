@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
-use Psr\Log\NullLogger;
 
 /**
  * Reads optional string, date and bounded integer parameters from a request.
@@ -44,7 +42,7 @@ final class GdprRequestParams {
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly DateInputParserInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 

@@ -83,7 +83,7 @@ final class AuditExports {
 		$this->auditPage = $services->log->auditPage;
 		$this->userSession = $services->platform->userSession;
 		$this->request = $request;
-		$this->listParams = new AuditListParams(request: $request);
+		$this->listParams = new AuditListParams(request: $request, dates: $services->dates);
 	}//end __construct()
 
 	/**

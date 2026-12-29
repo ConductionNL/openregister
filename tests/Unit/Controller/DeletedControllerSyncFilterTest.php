@@ -169,6 +169,7 @@ class DeletedControllerSyncFilterTest extends TestCase {
 					renderObject: $this->createMock(RenderObject::class),
 					userSession: $session,
 				),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 	}

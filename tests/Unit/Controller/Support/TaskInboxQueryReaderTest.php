@@ -123,11 +123,11 @@ class TaskInboxQueryReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testDueWindow(): void {
-		$window = TaskInboxQueryReader::dueWindow('2026-12-01T00:00:00Z', ' 2026-12-31 ');
+		$window = TaskInboxQueryReader::dueWindow('2026-12-01T00:00:00Z', ' 2026-12-31 ', new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 		$this->assertNull($window['error']);
 		$this->assertSame('2026-12-01', $window['after']->format('Y-m-d'));
 		$this->assertSame('2026-12-31', $window['before']->format('Y-m-d'));
-		$this->assertSame(['after' => null, 'before' => null, 'error' => null], TaskInboxQueryReader::dueWindow(null, null));
+		$this->assertSame(['after' => null, 'before' => null, 'error' => null], TaskInboxQueryReader::dueWindow(null, null, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())));
 	}
 
 	/**
@@ -138,11 +138,11 @@ class TaskInboxQueryReaderTest extends TestCase {
 	public function testAnUnparsableBoundIsAnError(): void {
 		$this->assertSame(
 			['after' => null, 'before' => null, 'error' => 'dueAfter is not a valid instant'],
-			TaskInboxQueryReader::dueWindow('not a date', '2026-12-31')
+			TaskInboxQueryReader::dueWindow('not a date', '2026-12-31', new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()))
 		);
 		$this->assertSame(
 			['after' => null, 'before' => null, 'error' => 'dueBefore is not a valid instant'],
-			TaskInboxQueryReader::dueWindow('2026-12-01', 'garbage')
+			TaskInboxQueryReader::dueWindow('2026-12-01', 'garbage', new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()))
 		);
 	}
 }

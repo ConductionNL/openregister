@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
+
 /**
  * The service bundles of the task API.
  *
@@ -34,6 +36,7 @@ final class TaskControllerServices {
 	 * @param TaskWork       $work       The work bundle.
 	 * @param TaskCompletion $completion Completes a task with a form payload,
 	 * @param TaskPlatform   $platform   The platform bundle.
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
@@ -41,6 +44,7 @@ final class TaskControllerServices {
 		public readonly TaskWork $work,
 		public readonly TaskCompletion $completion,
 		public readonly TaskPlatform $platform,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

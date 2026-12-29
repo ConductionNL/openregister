@@ -43,7 +43,7 @@ class SearchTrailQueryParamsTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(value: $query);
 
-		return (new SearchTrailQueryParams(request: $request))->all();
+		return (new SearchTrailQueryParams(request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))->all();
 	}//end read()
 
 	/**
@@ -127,7 +127,7 @@ class SearchTrailQueryParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankOptionalDateIsNoDate(): void {
-		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class));
+		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 
 		$this->assertNull(actual: $reader->optionalDate(value: ' '));
 		$this->assertNull(actual: $reader->optionalDate(value: null));
@@ -140,7 +140,7 @@ class SearchTrailQueryParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableOptionalDateThrows(): void {
-		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class));
+		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 
 		$this->expectException(exception: \InvalidArgumentException::class);
 		$reader->optionalDate(value: 'not a date at all');
