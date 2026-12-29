@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Service\Shacl;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintComponent;
+use OCA\OpenRegister\Service\Shacl\Constraint\NestedShapes;
+use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
 
 /**
  * Validation of a data graph against compiled shapes (section 3 of the
@@ -40,6 +43,11 @@ use EasyRdf\Resource;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ShapeEvaluator {
+
+	/**
+	 * How deep shape-based components may nest shapes (REQ-SHV-015).
+	 */
+	public const DEPTH_CAP = 32;
 
 	/**
 	 * Constructor.
@@ -83,10 +91,13 @@ final class ShapeEvaluator {
 	 * @param array<string, mixed>                               $shape    The shape.
 	 * @param Graph                                              $data     The data graph.
 	 * @param Resource|Literal                                   $focus    The focus node.
+	 * @param int                                                $depth    How many shape-based components led here.
 	 *
 	 * @return array<int, ShaclResult>
+	 *
+	 * @throws PathLimitExceededException When a path or the nesting depth trips a limit.
 	 */
-	private function evaluate(array $compiled, array $shape, Graph $data, Resource|Literal $focus): array {
+	private function evaluate(array $compiled, array $shape, Graph $data, Resource|Literal $focus, int $depth=0): array {
 		if ($shape['targets']['deactivated'] === true) {
 			return [];
 		}
@@ -98,7 +109,18 @@ final class ShapeEvaluator {
 
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->registry->component(iri: $iri)->validate($data, $focus, $values, $parameters) as $value) {
+			$component = $this->registry->component(iri: $iri);
+			$failing   = $this->failing(
+				component: $component,
+				compiled: $compiled,
+				data: $data,
+				focus: $focus,
+				values: $values,
+				parameters: $parameters,
+				depth: $depth
+			);
+
+			foreach ($failing as $value) {
 				$results[] = new ShaclResult(
 					focusNode: $focus->toRdfPhp(),
 					component: $iri,
@@ -112,10 +134,70 @@ final class ShapeEvaluator {
 
 		foreach ($shape['properties'] as $property) {
 			foreach ($values as $value) {
-				$results = array_merge($results, $this->evaluate(compiled: $compiled, shape: $compiled['shapes'][$property], data: $data, focus: $value));
+				$nested  = $this->evaluate(compiled: $compiled, shape: $compiled['shapes'][$property], data: $data, focus: $value, depth: $depth);
+				$results = array_merge($results, $nested);
 			}
 		}
 
 		return $results;
 	}//end evaluate()
+
+	/**
+	 * The value nodes one component reports; a shape-based component gets the nested shapes one level deeper.
+	 *
+	 * @param ConstraintComponent                                 $component  The component.
+	 * @param array{shapes: array<string, array<string, mixed>>}  $compiled   The compiled shapes.
+	 * @param Graph                                               $data       The data graph.
+	 * @param Resource|Literal                                    $focus      The focus node.
+	 * @param list<Resource|Literal>                              $values     The value nodes.
+	 * @param array<string, list<array<string, string>>>         $parameters The parameter values.
+	 * @param int                                                 $depth      The current nesting level.
+	 *
+	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @throws PathLimitExceededException When the nesting depth trips the cap.
+	 */
+	private function failing(
+		ConstraintComponent $component,
+		array $compiled,
+		Graph $data,
+		Resource|Literal $focus,
+		array $values,
+		array $parameters,
+		int $depth
+	): array {
+		if ($component instanceof ShapeBasedComponent) {
+			$nested = $this->nested(compiled: $compiled, data: $data, depth: ($depth + 1));
+			return $component->validateWithShapes($nested, $data, $focus, $values, $parameters);
+		}
+
+		return $component->validate($data, $focus, $values, $parameters);
+	}//end failing()
+
+	/**
+	 * Conformance of a node to a compiled shape, one nesting level deeper.
+	 *
+	 * @param array{shapes: array<string, array<string, mixed>>} $compiled The compiled shapes.
+	 * @param Graph                                              $data     The data graph.
+	 * @param int                                                $depth    The nesting level of the shapes it checks.
+	 *
+	 * @return NestedShapes
+	 *
+	 * @throws PathLimitExceededException Past DEPTH_CAP, so a cyclic sh:not or sh:node cannot recurse without end.
+	 */
+	private function nested(array $compiled, Graph $data, int $depth): NestedShapes {
+		if ($depth > self::DEPTH_CAP) {
+			throw new PathLimitExceededException(limit: 'logical nesting depth', cap: self::DEPTH_CAP);
+		}
+
+		return new NestedShapes(
+			conforms: function (string $shapeId, Resource|Literal $node) use ($compiled, $data, $depth): bool {
+				if (isset($compiled['shapes'][$shapeId]) === false) {
+					return true;
+				}
+
+				return $this->evaluate(compiled: $compiled, shape: $compiled['shapes'][$shapeId], data: $data, focus: $node, depth: $depth) === [];
+			}
+		);
+	}//end nested()
 }//end class

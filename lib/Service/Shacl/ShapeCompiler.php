@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
 
 /**
  * A shapes graph as a plain array, so it can be cached and evaluated without
@@ -76,11 +77,43 @@ final class ShapeCompiler {
 
 			$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
 			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
-			$pending = array_merge($pending, array_filter($properties, static fn ($node): bool => $node instanceof Resource));
+			$pending = array_merge(
+				$pending,
+				array_filter($properties, static fn ($node): bool => $node instanceof Resource),
+				$this->referencedShapes(shapes: $shapes, constraints: $compiled[$shape->getUri()]['constraints'])
+			);
 		}
 
 		return ['shapes' => $compiled];
 	}//end compile()
+
+	/**
+	 * The shapes a shape-based component of these constraints names (sh:not, sh:and, sh:or, sh:xone).
+	 *
+	 * @param Graph                                                         $shapes      The shapes graph.
+	 * @param list<array{0: string, 1: array<string, list<array<string, string>>>}> $constraints The shape's constraints.
+	 *
+	 * @return list<Resource>
+	 */
+	private function referencedShapes(Graph $shapes, array $constraints): array {
+		$found = [];
+		foreach ($constraints as [$iri, $parameters]) {
+			$component = $this->registry->component(iri: $iri);
+			if (($component instanceof ShapeBasedComponent) === false) {
+				continue;
+			}
+
+			foreach ($component->shapeParameters() as $parameter) {
+				foreach (($parameters[$parameter] ?? []) as $term) {
+					if (in_array(($term['type'] ?? ''), ['uri', 'bnode'], true) === true) {
+						$found[] = $shapes->resource((string)$term['value']);
+					}
+				}
+			}
+		}
+
+		return $found;
+	}//end referencedShapes()
 
 	/**
 	 * One shape as an array.

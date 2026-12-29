@@ -185,6 +185,10 @@ TTL;
 				'http://www.w3.org/ns/shacl#LessThanOrEqualsConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThanOrEquals'],
 				'http://www.w3.org/ns/shacl#HasValueConstraintComponent' => ['http://www.w3.org/ns/shacl#hasValue'],
 				'http://www.w3.org/ns/shacl#InConstraintComponent' => ['http://www.w3.org/ns/shacl#in'],
+				'http://www.w3.org/ns/shacl#NotConstraintComponent' => ['http://www.w3.org/ns/shacl#not'],
+				'http://www.w3.org/ns/shacl#AndConstraintComponent' => ['http://www.w3.org/ns/shacl#and'],
+				'http://www.w3.org/ns/shacl#OrConstraintComponent' => ['http://www.w3.org/ns/shacl#or'],
+				'http://www.w3.org/ns/shacl#XoneConstraintComponent' => ['http://www.w3.org/ns/shacl#xone'],
 			],
 			$registry->table()
 		);
