@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
@@ -104,7 +105,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 	private function sectionQuery(ReportInstanceObjects $instance): ReportSectionQuery {
 		$services = $this->services();
 
-		return new ReportSectionQuery($services, null, null, $instance);
+		return new ReportSectionQuery($services, null, new ReportSectionReaders(instance: $instance));
 	}//end sectionQuery()
 
 	private static function instanceSource(array $section = []): ReportSectionSource {
