@@ -12,7 +12,6 @@ use JsonException;
 use OCA\OpenRegister\Support\NameList;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A name-list file is returned in file order, read once per request, and refused unless it is a JSON array of strings.

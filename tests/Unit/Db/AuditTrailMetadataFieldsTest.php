@@ -58,7 +58,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$user->method('getDisplayName')->willReturn('Jan de Vries');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap(valueMap: [['secret', '', 'instance-secret']]);
 		$digest    = new AuditSessionDigest(config: $config);
 		$container = $this->createMock(ContainerInterface::class);

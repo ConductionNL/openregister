@@ -25,7 +25,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Service\File\UploadDeclarationReader;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\UploadDeclarationReader

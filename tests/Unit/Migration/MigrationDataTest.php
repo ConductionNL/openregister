@@ -12,7 +12,6 @@ use JsonException;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A migration's data file is decoded as it is written, read once per request, and refused when it is not JSON.

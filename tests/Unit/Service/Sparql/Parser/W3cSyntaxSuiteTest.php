@@ -95,12 +95,12 @@ final class W3cSyntaxSuiteTest extends TestCase {
 		$pass  = self::listed(name: 'pass-list.txt');
 
 		$this->assertSame(expected: [], actual: array_values(array_diff($pass, $known)));
-		$this->assertGreaterThanOrEqual(expected: 109, actual: count($pass));
+		$this->assertGreaterThanOrEqual(minimum: 109, actual: count($pass));
 		$this->assertSame(
 			expected: [],
 			actual: array_values(array_diff(self::listed(name: 'negative-accepted.txt'), array_column(self::manifestTests(kind: 'Negative'), 0)))
 		);
-		$this->assertLessThanOrEqual(expected: 18, actual: count(self::listed(name: 'negative-accepted.txt')));
+		$this->assertLessThanOrEqual(maximum: 18, actual: count(self::listed(name: 'negative-accepted.txt')));
 	}//end testTheListsNameRealTests()
 
 	/**

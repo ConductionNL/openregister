@@ -11,7 +11,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Migrations keep their tables, column lists, renames and summary lines in JSON files beside them. Each file holds
