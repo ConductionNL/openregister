@@ -224,8 +224,8 @@ class CodeNode extends LogicNodeBase implements
 			throw new UnexpectedValueException($this->l10n->t('A code step runs per item or on all items; mode must be perItem or allItems.'));
 		}
 
-		$this->limit(config: $config, key: 'timeoutMs', default: self::DEFAULT_TIMEOUT_MS, ceiling: $this->timeoutCeiling());
-		$this->limit(config: $config, key: 'memoryMb', default: self::DEFAULT_MEMORY_MB, ceiling: $this->memoryCeiling());
+		$this->limit(key: 'timeoutMs', bound: ['value' => ($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS), 'ceiling' => $this->timeoutCeiling()]);
+		$this->limit(key: 'memoryMb', bound: ['value' => ($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB), 'ceiling' => $this->memoryCeiling()]);
 		$this->egress(config: $config);
 
 		if ($this->runner->isAvailable() === false) {
@@ -332,17 +332,15 @@ class CodeNode extends LogicNodeBase implements
 	/**
 	 * Refuse a limit that is not a positive whole number or exceeds the instance ceiling.
 	 *
-	 * @param array  $config  The step configuration.
-	 * @param string $key     `timeoutMs` or `memoryMb`.
-	 * @param int    $default The limit when the step names none.
-	 * @param int    $ceiling The instance ceiling.
+	 * @param string                             $key   `timeoutMs` or `memoryMb`.
+	 * @param array{value: mixed, ceiling: int} $bound The step's limit (or the default when it names none) and the instance ceiling.
 	 *
 	 * @return void
 	 *
 	 * @throws UnexpectedValueException When the limit is unusable.
 	 */
-	private function limit(array $config, string $key, int $default, int $ceiling): void {
-		$value = ($config[$key] ?? $default);
+	private function limit(string $key, array $bound): void {
+		['value' => $value, 'ceiling' => $ceiling] = $bound;
 		if (is_int($value) === false || $value < 1) {
 			throw new UnexpectedValueException($this->l10n->t('{key} must be a whole number above zero.', ['key' => $key]));
 		}

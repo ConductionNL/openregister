@@ -54,8 +54,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Service\Credential\OAuth2RefreshStores;
-use OCA\OpenRegister\Service\Credential\OAuth2RefreshSteps;
+use OCA\OpenRegister\Service\Credential\CredentialMetadataMirror;
+use OCA\OpenRegister\Service\Credential\CredentialRelinkMarker;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenRotation;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
@@ -76,8 +78,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshExchange::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshSteps::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenRotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
@@ -541,17 +545,14 @@ class OAuth2RefreshServiceTest extends TestCase {
 			}
 		);
 
+		$mirror = new CredentialMetadataMirror(objectService: $objectService, logger: $this->createMock(LoggerInterface::class));
 		$service = new OAuth2RefreshService(
-			stores: new OAuth2RefreshStores(
-				credentialStore: $store,
-				objectService: $objectService,
+			rotation: new OAuth2TokenRotation(
+				custody: new OAuth2TokenSetCustody(credentialStore: $store, mirror: $mirror),
+				relink: new CredentialRelinkMarker(mirror: $mirror, notifier: $notifier),
+				exchange: new OAuth2RefreshExchange(clients: $clients, clientService: $clientService),
 			),
 			lock: $lock,
-			steps: new OAuth2RefreshSteps(
-				exchange: new OAuth2RefreshExchange(clients: $clients, clientService: $clientService),
-				relinkNotifier: $notifier,
-			),
-			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return $service;

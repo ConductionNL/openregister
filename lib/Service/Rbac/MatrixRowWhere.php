@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 
 /**
  * Reads a matrix row's `where`.
@@ -187,7 +187,7 @@ class MatrixRowWhere implements MatrixRowKeys {
 			return false;
 		}
 
-		return is_string($value) === true && in_array($value, ConditionMatcher::ORGANISATION_TOKENS, true) === true;
+		return is_string($value) === true && in_array($value, ConditionMatcherInterface::ORGANISATION_TOKENS, true) === true;
 	}//end bindsToOrganisation()
 
 	/**

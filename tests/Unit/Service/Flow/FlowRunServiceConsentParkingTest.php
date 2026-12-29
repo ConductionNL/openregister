@@ -27,24 +27,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FlowStateMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Flow\FlowConsentParking;
-use OCA\OpenRegister\Service\Flow\FlowEngine;
-use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunService;
-use OCA\OpenRegister\Service\Flow\FlowRunStores;
-use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use OCA\OpenRegister\Service\Flow\FlowRunConsentGate;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * parkIfAwaiting(): null park instructions hand the run back untouched; park
  * instructions resolve the DelegationService and park the run awaiting consent.
  *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunConsentGate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowConsentParking
  * @uses   \OCA\OpenRegister\Service\Flow\ConsentAsk
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
@@ -88,7 +82,7 @@ class FlowRunServiceConsentParkingTest extends TestCase {
 			}))
 			->willReturn($stored);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(DelegationService::class)
+		$container->expects($this->once())->method('get')->with(\OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class)
 			->willReturn($this->createMock(DelegationService::class));
 
 		$run = new FlowRun();
@@ -103,7 +97,7 @@ class FlowRunServiceConsentParkingTest extends TestCase {
 	}//end testRunWithParkInstructionsIsParkedAwaitingConsent()
 
 	/**
-	 * Call parkIfAwaiting() on a service built around the given mapper and container.
+	 * Call FlowRunConsentGate::parkIfAwaiting() built around the given mapper and container.
 	 *
 	 * @param FlowRunMapperInterface $mapper    The run mapper.
 	 * @param ContainerInterface     $container The container.
@@ -113,13 +107,8 @@ class FlowRunServiceConsentParkingTest extends TestCase {
 	 * @return FlowRun
 	 */
 	private function park(FlowRunMapperInterface $mapper, ContainerInterface $container, FlowRun $run, ?array $park): FlowRun {
-		$service = new FlowRunService(
-			stores: new FlowRunStores(mapper: $mapper, stateMapper: $this->createMock(FlowStateMapperInterface::class)),
-			walk: new FlowRunWalkServices(engine: $this->createMock(FlowEngine::class), registry: $this->createMock(FlowNodeRegistryInterface::class)),
-			logger: $this->createMock(LoggerInterface::class),
-			container: $container
-		);
+		$gate = new FlowRunConsentGate(runs: $mapper, container: $container, logger: $this->createMock(LoggerInterface::class));
 
-		return (new ReflectionMethod(FlowRunService::class, 'parkIfAwaiting'))->invoke($service, $run, $park);
+		return $gate->parkIfAwaiting(run: $run, park: $park);
 	}//end park()
 }//end class

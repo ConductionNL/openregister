@@ -31,8 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientResolver;
 use OCA\OpenRegister\Service\Credential\OAuth2CodeExchange;
@@ -74,8 +74,8 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2UpstreamRevoker::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMint::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CodeRedemption::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ProviderConfig::class)]

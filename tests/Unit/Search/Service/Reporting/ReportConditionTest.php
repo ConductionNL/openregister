@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -180,4 +181,96 @@ class ReportConditionTest extends TestCase {
 
 		new ReportCondition($condition);
 	}//end testAMalformedConditionIsRefused()
+
+	/**
+	 * Objects whose own date range overlaps the period, with an open start or end, are the ones employed in it.
+	 *
+	 * @return void
+	 */
+	public function testThePeriodBoundsSelectTheRangesThatOverlapIt(): void {
+		$condition = new ReportCondition('(startDate IS NULL OR startDate <= PERIOD_END) AND (endDate IS NULL OR endDate >= period_start)');
+		$year = new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
+		$rows = [
+			['startDate' => '2026-07-01', 'endDate' => null],
+			['startDate' => '2019-01-01', 'endDate' => '2026-01-01'],
+			['startDate' => '2026-12-31T23:30:00+01:00', 'endDate' => ''],
+			['startDate' => null, 'endDate' => null],
+			['startDate' => '2019-01-01', 'endDate' => '2025-12-31'],
+			['startDate' => '2027-01-01', 'endDate' => null],
+		];
+
+		$inYear  = $condition->forPeriod($year);
+		$matched = array_keys(array_filter($rows, fn (array $row): bool => $inYear->matches($row, self::today())));
+
+		$this->assertSame([0, 1, 2, 3], $matched);
+		$this->assertSame(['startDate', 'endDate'], $condition->fields());
+		$this->assertFalse($condition->matches($rows[0], self::today()), 'the condition itself keeps no period');
+	}//end testThePeriodBoundsSelectTheRangesThatOverlapIt()
+
+	/**
+	 * Without a period, a comparison with its bounds is false, as with an empty field.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPeriodItsBoundsCompareFalse(): void {
+		$condition = new ReportCondition('startDate <= PERIOD_END');
+
+		$this->assertFalse($condition->matches(['startDate' => '2026-01-01'], self::today()));
+	}//end testWithoutAPeriodItsBoundsCompareFalse()
+
+	/**
+	 * `NOW - 6h` compares moments, so a run started 6.5 hours before the render is listed and one started 5.5 hours before is not.
+	 *
+	 * @return void
+	 */
+	public function testNowWithAnHourOffsetComparesMoments(): void {
+		$now       = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+		$condition = new ReportCondition("status = 'running' AND startedAt < NOW - 6h");
+
+		$this->assertTrue($condition->matches(['status' => 'running', 'startedAt' => '2026-12-25T00:30:00+01:00'], $now));
+		$this->assertFalse($condition->matches(['status' => 'running', 'startedAt' => '2026-12-25T01:30:00+01:00'], $now));
+		$this->assertFalse($condition->matches(['status' => 'succeeded', 'startedAt' => '2026-12-25T00:30:00+01:00'], $now));
+		$this->assertSame(['status', 'startedAt'], $condition->fields());
+	}//end testNowWithAnHourOffsetComparesMoments()
+
+	/**
+	 * `NOW` without an offset is the render moment itself, and `+ 2h` lies after it.
+	 *
+	 * @return void
+	 */
+	public function testNowWithoutAndWithAPositiveOffset(): void {
+		$now = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+		$this->assertTrue((new ReportCondition('dueAt < NOW'))->matches(['dueAt' => '2026-12-25T06:59:00+01:00'], $now));
+		$this->assertFalse((new ReportCondition('dueAt < NOW'))->matches(['dueAt' => '2026-12-25T07:01:00+01:00'], $now));
+		$this->assertTrue((new ReportCondition('dueAt < NOW +2h'))->matches(['dueAt' => '2026-12-25T08:30:00+01:00'], $now));
+	}//end testNowWithoutAndWithAPositiveOffset()
+
+	/**
+	 * A date without a time counts as midnight in the instance's default time zone (UTC on Nextcloud) when compared with `NOW`.
+	 *
+	 * @return void
+	 */
+	public function testADateOnlyFieldCountsAsMidnightAgainstNow(): void {
+		$zone = date_default_timezone_get();
+		date_default_timezone_set('UTC');
+		try {
+			$now = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+			$this->assertTrue((new ReportCondition('dueAt < NOW - 5h'))->matches(['dueAt' => '2026-12-25'], $now));
+			$this->assertFalse((new ReportCondition('dueAt < NOW - 6h'))->matches(['dueAt' => '2026-12-25'], $now));
+		} finally {
+			date_default_timezone_set($zone);
+		}
+	}//end testADateOnlyFieldCountsAsMidnightAgainstNow()
+
+	/**
+	 * An hour offset that does not follow NOW is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnOffsetWithoutNowIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		new ReportCondition('startedAt < - 6h');
+	}//end testAnOffsetWithoutNowIsRefused()
 }//end class

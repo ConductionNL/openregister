@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 
 /**
@@ -158,7 +159,7 @@ final class ObjectWriteItem
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
 	 */
-	public function uuid(): ?string {
+	public function uuid(): string|null {
 		$uuid = $this->writtenUuid;
 		if ($uuid === '' && $this->matched !== null) {
 			$uuid = (string)$this->matched->getUuid();
@@ -174,4 +175,19 @@ final class ObjectWriteItem
 
 		return $uuid;
 	}//end uuid()
+
+	/**
+	 * Whether the handover of this item's object tells the caller: not when the owner was the run identity.
+	 *
+	 * @return CallerNotice Skip when the stored object's owner is the run identity.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function callerNotice(): CallerNotice {
+		if ($this->ownerFromRunIdentity === true) {
+			return CallerNotice::Skip;
+		}
+
+		return CallerNotice::Send;
+	}//end callerNotice()
 }//end class
