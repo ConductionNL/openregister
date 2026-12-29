@@ -346,3 +346,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T19:25:01Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:25:10Z jc-1 budget-stop n/a/99
 - 2026-12-27T19:25:10Z jc-1 run-end 1m reason:other: budget-stop week 99% stories:none
+- 2026-12-29T12:25:35Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:02:30Z jc-1 end ConductionNL/pipelinq#5946 PRs #6476 and #6477 remove 13 stale phpstan baseline entries; reviewed 7 PRs (buildiq#2857, keepiq#2944, keepiq#2950, thematiq#4092, openregister#21549, openregister#21561 approved)
+- 2026-12-29T13:02:30Z jc-1 run-end 38m reason:other: review queue emptied by siblings, ladder step 6 slices done; no work left that fits the time stories:ConductionNL/pipelinq#5946
