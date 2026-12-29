@@ -280,3 +280,5 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:53:53Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:28:16Z cc-3 end ConductionNL/openregister#16628 conflict resolved and pushed (3c159188), review continues next run; 5 reviews posted, 1 PR closed
+- 2026-12-29T16:28:16Z cc-3 run-end 43m reason:other: ladder steps 1-2 only, queue emptied of claimable PRs; stories not reached stories:none
