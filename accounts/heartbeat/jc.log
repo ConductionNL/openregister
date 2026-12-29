@@ -1245,3 +1245,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T19:39:12Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:45:53Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:57:24Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:40:25Z jc-5 end ConductionNL/openregister#19412 reviews posted: openregister#19412,#19623 approve; opencatalogi#4149 approve; learniq#4207 approve; launchpad#5193 approve; pipelinq#6548 fixed (conflict); hermiq#2912 fixed (lint); dossiq#10782 fixed (conflict); openregister#21191 changes (duplicate)
+- 2026-12-29T20:40:25Z jc-5 run-end 44m reason:other: auto mode refused three duplicate-test review posts (learniq#4027, versioniq#1431, planninq#1926; unclaimed) stories:none
