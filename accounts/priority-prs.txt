@@ -1,5 +1,22 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/openregister#16482  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/shillinq#4888  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/pipelinq#5589  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/portaliq#5726  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/integriq#5653  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/learniq#3886  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/buildiq#2764  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/humaniq#1944  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/hermiq#2911  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/stackiq#3094  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/filinq#3341  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/opencatalogi#4052  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/thematiq#3982  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/launchpad#5115  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/decidiq#3529  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/keepiq#2908  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
+ConductionNL/planninq#1942  # refactoring promotion (Ruben 29 Dec: promote all refactoring before the streams drift); review the fresh head
 ConductionNL/openregister#20857  # CI load: live-NC workflows to the release path (Ruben 28 Dec); openregister jobs wait ~48 min for a runner
 ConductionNL/openregister#20082  # workflow sync: quality.yml@1f4a94d3 with .github#1226; without it Hydra Gates times out on EVERY openregister PR. approve-workflow-sync row
 ConductionNL/openregister#17537  # 17532 RDF terms and IRIs (approved; Hydra Gates red)
