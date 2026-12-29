@@ -136,23 +136,40 @@ class InstanceSetJobs {
 
 		$selection = ['path' => $staged];
 		if ($this->isEncryptedFile(path: $staged) === true) {
-			try {
-				$header = $this->services->encryption->headerOf(path: $staged);
-				$entry  = $this->encryptionFor(block: $encryption, job: ['name' => 'instance-'.$token, 'uid' => $uid, 'header' => $header]);
-			} catch (EncryptedSetException $error) {
-				$entry = null;
-			}
-
-			if ($entry === null) {
-				unlink($staged);
-				throw new InvalidArgumentException('This instance set is encrypted: give its passphrase or export key.');
-			}
-
-			$selection['encryption'] = $entry;
+			$selection['encryption'] = $this->stagedEncryption(staged: $staged, job: ['name' => 'instance-'.$token, 'uid' => $uid], block: $encryption);
 		}
 
 		return $this->queue(job: ['action' => self::ACTION_LOAD, 'startedBy' => $uid, 'selection' => $selection]);
 	}//end queueLoad()
+
+	/**
+	 * The encryption entry for a staged encrypted set; the staged file is removed when there is none.
+	 *
+	 * @param string                          $staged The staged file.
+	 * @param array{name: string, uid: string} $job    A name for a one-use key and the administrator asking.
+	 * @param mixed                           $block  The request's `encryption` block, or null.
+	 *
+	 * @return array<string, string> The entry.
+	 *
+	 * @throws InvalidArgumentException When the set has no usable key.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 */
+	private function stagedEncryption(string $staged, array $job, mixed $block): array {
+		try {
+			$job['header'] = $this->services->encryption->headerOf(path: $staged);
+			$entry         = $this->encryptionFor(block: $block, job: $job);
+		} catch (EncryptedSetException $error) {
+			$entry = null;
+		}
+
+		if ($entry === null) {
+			unlink($staged);
+			throw new InvalidArgumentException('This instance set is encrypted: give its passphrase or export key.');
+		}
+
+		return $entry;
+	}//end stagedEncryption()
 
 	/**
 	 * Whether this instance has set encryption and the staged file is an encrypted set.
