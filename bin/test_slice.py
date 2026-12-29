@@ -6,6 +6,8 @@ Run: python3 -m unittest bin/test_slice.py
 import importlib.util
 import os
 import random
+import sys
+from unittest import mock
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -92,6 +94,32 @@ class Offer(unittest.TestCase):
                  "tests/Unit/bootstrap.php"]
         taken = slice_tool.pr_slices([{"number": 21617, "body": "Refs #21587", "files": files}])
         self.assertEqual(taken, {"HtmlReportWriter": "PR #21617", "fooStore": "PR #21617"})
+
+    def test_a_test_with_a_suffix_takes_the_class_it_tests(self):
+        files = ["tests/Unit/Service/FlowStepConditionReaderBehaviourTest.php", "tests/Unit/Service/AuditCoverageTest.php"]
+        taken = slice_tool.pr_slices([{"number": 21583, "body": "Refs #17037", "files": files}])
+        self.assertEqual(taken["FlowStepConditionReader"], "PR #21583")
+        self.assertEqual(taken["Audit"], "PR #21583")
+        self.assertEqual(taken["AuditCoverage"], "PR #21583")
+
+    def test_a_test_only_pr_refuses_the_claim_and_hides_the_class_from_pick(self):
+        pull = {"number": 21583, "body": "Refs ConductionNL/openregister#17037\nWorker: dd-1"}
+        files = [{"filename": "tests/Unit/Service/FlowStepConditionReaderTest.php"}]
+        calls = []
+
+        def fake_gh(path):
+            calls.append(path)
+            if "/comments" in path:
+                return []
+            return [pull] if path.startswith("repos/ConductionNL/openregister/pulls?") else files
+
+        story = "ConductionNL/openregister#17037"
+        with mock.patch.object(slice_tool, "_gh", fake_gh):
+            self.assertEqual(slice_tool.taken_for(story, "rc-3"), {"FlowStepConditionReader": "PR #21583"})
+            with mock.patch.object(sys, "argv", ["slice.py", "claim", "ConductionNL/openregister",
+                                                 "lib/Service/FlowStepConditionReader.php", "--worker", "rc-3", "--story", story]):
+                self.assertEqual(slice_tool.main(), 3)
+            self.assertIsNone(slice_tool.offer(["lib/Service/FlowStepConditionReader.php"], slice_tool.taken_for(story, "rc-3")))
 
     def test_a_taken_class_is_never_offered(self):
         taken = {"Foo": "cx-1", "Bar": "PR #2"}
