@@ -9,6 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use DOMDocument;
 use OCA\OpenRegister\Exception\SanitizationException;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery;
 use PHPUnit\Framework\TestCase;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart
  * @uses   \OCA\OpenRegister\Exception\SanitizationException
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
@@ -71,7 +73,7 @@ class OfficePartSurgeryTest extends TestCase {
 		$dom     = $surgery->loadXml(self::CORE, 'x');
 		$mask    = new MetadataMask(['Anna' => '[naam]']);
 
-		$count = $surgery->maskElements($dom, [[self::NS_DC, 'creator'], [self::NS_DC, 'subject']], $mask);
+		$count = $surgery->maskElements(new FieldsInPart($dom, [[self::NS_DC, 'creator'], [self::NS_DC, 'subject']]), $mask);
 
 		$this->assertSame(2, $count);
 		$this->assertSame(['[naam] Bakker', 'Piet'], $this->texts($dom, 'creator'));
@@ -82,7 +84,7 @@ class OfficePartSurgeryTest extends TestCase {
 		$surgery = new OfficePartSurgery('[x]');
 		$dom     = $surgery->loadXml(self::CORE, 'x');
 
-		$this->assertSame(2, $surgery->maskElements($dom, [[self::NS_DC, 'creator']], MetadataMask::none()));
+		$this->assertSame(2, $surgery->maskElements(new FieldsInPart($dom, [[self::NS_DC, 'creator']]), MetadataMask::none()));
 		$this->assertSame(['[x]', '[x]'], $this->texts($dom, 'creator'));
 
 		$nodes = $dom->getElementsByTagNameNS(self::NS_DC, 'subject');

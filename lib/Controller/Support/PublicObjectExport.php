@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Export\ExportPage;
 use OCA\OpenRegister\Service\Export\ExportRequest;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\Export\PublicExportService;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -98,7 +98,7 @@ final class PublicObjectExport {
 	 */
 	private static function serviceUnavailable(): JSONResponse {
 		return new JSONResponse(
-			data: ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightService::ACTION, 'rule' => 'right-service-unavailable'],
+			data: ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightServiceInterface::ACTION, 'rule' => 'right-service-unavailable'],
 			statusCode: 503
 		);
 	}//end serviceUnavailable()

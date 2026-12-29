@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\AlbumLinkRun;
 use OCA\OpenRegister\Service\Archival\ReviewAnswer;
 use OCA\OpenRegister\Service\Calendar\DateDeclarationRun;
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
 use OCA\OpenRegister\Service\Consent\ConsentEvidenceStamp;
 use OCA\OpenRegister\Service\Credential\OAuth2Tokens;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun;
