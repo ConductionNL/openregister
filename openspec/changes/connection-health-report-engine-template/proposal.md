@@ -17,6 +17,15 @@ The daily connection health report (scheduled report kind `connection-health`) i
 - Scheduled report kind `connection-health` keeps its kind, schedule, recipients and admin-only rule, and its run renders `connection-health-report` instead of calling the builder. The mail keeps its subject "Connection report {date}: {n} need attention", its parts in the same order, and the quiet-day rule.
 - `ConnectionHealthReportBuilder`, `ConnectionHealthReportWriter`, `ConnectionHealthReport` and their tests are removed once the parity test passes; `ConnectionAttentionRules` goes when its rules live in the template.
 
+## Engine gaps this change needs closed first
+
+Checked against main on 29 Dec 2026. `ReportCondition` compares calendar days only (`TODAY`, `PERIOD_START`, `PERIOD_END`), within one object. Two of the four attention rules cannot be written as a condition yet:
+
+1. **A run still `running` after 6 hours** needs a sub-day comparison: an operand for the render moment (`NOW`) with an offset in hours, compared as a timestamp rather than a calendar day.
+2. **A synchronization that ran in the comparison period and not in the lookback** is not a condition on one object. It needs a row list of group keys (the synchronization) present in the comparison period and absent from the period, so a grouped section with a comparison period and a "missing now" filter.
+
+The other two rules (connection status, a failed run in the lookback) and the runs-per-source and connections sections are expressible today with object filters, grouped sections and conditional counts. The template is written with all four rules once the two engine pieces exist; the parity test then compares all four.
+
 ## Impact
 
 - `lib/Settings/` register configuration: the `connection-health-report` template.
