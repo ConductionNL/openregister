@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * The ledger keeps, per app, which item went into which target.
  *
- * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
  */
 class StoreInstallLedgerTest extends TestCase {
 

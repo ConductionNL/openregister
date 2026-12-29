@@ -95,7 +95,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 		return AggregationQuery::create(
 			metric: $this->requestedMetric(input: $input),
 			field: $request->metricField,
-			filter: (new TimeseriesDateRangeFilter())->apply(input: $input, schema: $schema, filter: (array) ($input['filter'] ?? [])),
+			filter: (new TimeseriesDateRangeFilter())->apply(input: $input, schema: $schema),
 			layout: new AggregationLayout(
 				groupBy: $request->groupBy,
 				dateBucket: $request->dateBucket,

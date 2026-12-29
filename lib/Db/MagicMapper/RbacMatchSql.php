@@ -455,6 +455,13 @@ final class RbacMatchSql {
 			return "COALESCE({$column}, '[]')::jsonb @> to_jsonb({$quoted}::text)";
 		}
 
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite has no JSON_CONTAINS; json_each walks the array. Only a string
+			// element matches, as JSON_QUOTE makes the MySQL form compare strings.
+			return "EXISTS (SELECT 1 FROM json_each(COALESCE({$column}, '[]')) AS contained"
+				." WHERE contained.type = 'text' AND contained.value = {$quoted})";
+		}
+
 		return "JSON_CONTAINS(COALESCE({$column}, '[]'), JSON_QUOTE({$quoted}))";
 	}//end containsPredicate()
 }//end class

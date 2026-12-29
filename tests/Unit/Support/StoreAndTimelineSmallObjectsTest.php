@@ -29,18 +29,18 @@ use OCA\OpenRegister\Search\Service\MapMarkerSource;
 use OCA\OpenRegister\Search\Service\MapOverview;
 use OCP\Http\Client\IClient;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Store\Source\GitHubSearchRun
- * @covers \OCA\OpenRegister\AppHost\Store\StoreActionCheck
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
- * @covers \OCA\OpenRegister\Search\Service\MapOverview
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource
- * @uses \OCA\OpenRegister\Search\Service\MapMarkerSource
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\Source\GitHubSearchRun::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StoreActionCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\MapOverview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MapMarkerSource::class)]
 final class StoreAndTimelineSmallObjectsTest extends TestCase {
 
 	public function testASearchTermLeadsWithTheTopic(): void {
