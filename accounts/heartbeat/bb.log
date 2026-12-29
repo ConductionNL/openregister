@@ -1779,3 +1779,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:05:18Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:49:57Z bb-4 end ConductionNL/keepiq#2458 coverage slices: 2 open PRs (#2950, #2951), 6 closed as duplicates; reviewed openregister#21534, dossiq#10961, thematiq#4093 (approved)
+- 2026-12-29T12:49:57Z bb-4 run-end 46m reason:other: review claims lost to siblings, coverage slices partly duplicated (all bb workers share one GitHub user) stories:ConductionNL/keepiq#2458
