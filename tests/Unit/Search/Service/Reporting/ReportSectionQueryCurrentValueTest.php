@@ -21,6 +21,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCurrentValueFilter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -40,7 +41,7 @@ final class ReportSectionQueryCurrentValueTest extends TestCase {
 			$this->createMock(TimeseriesRequestValidator::class)
 		);
 
-		return new ReportSectionQuery(services: $services, current: $filter);
+		return new ReportSectionQuery(services: $services, related: new ReportRelatedReaders(current: $filter));
 	}//end query()
 
 	private function filter(): ReportCurrentValueFilter {
