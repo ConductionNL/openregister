@@ -1733,3 +1733,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T09:54:36Z bb-4 run-end 60m reason:other: review and slice locks mostly held by siblings, state-branch pushes slow; 6 reviews approved (hermiq#2995, learniq#4084 #4085 #4089, integriq#5831 #5830), 2 keepiq coverage PRs stories:ConductionNL/keepiq#2458
 2026-12-29T09:58:12Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:03:10Z bb-1 end ConductionNL/decidiq#3532 approved
+- 2026-12-29T10:04:05Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
