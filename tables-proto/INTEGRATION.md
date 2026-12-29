@@ -52,7 +52,7 @@ Conflict lists taken at fork head 339108e3 with `git merge-tree`.
 - `proto/3466-application-routes` (on 3465): the same files plus appinfo/routes.php, ContextPageController and src/store/store.js
 - `proto/3470-data-adapter-utilities`: lib/ResponseDefinitions.php lib/Service/GridWidgetTypes.php src/modules/grid/GridWidget.vue src/modules/grid/SchemaForm.vue src/modules/grid/widgets/DataWidget.vue src/modules/modals/AddWidget.vue cypress/component/DataWidget.cy.js and three unit tests
 - `proto/3470-save-schema`: the same plus lib/Db/ColumnMapper.php lib/Service/ColumnService.php and two more unit tests
-- `proto/3479-widget-form-helpers`: lib/Controller/ContextPageController.php lib/Db/Widget.php lib/ResponseDefinitions.php lib/Service/GridWidgetTypes.php lib/Service/WidgetService.php src/modules/grid/GridPage.vue GridWidget.vue SchemaForm.vue gridLayout.js src/modules/modals/AddWidget.vue and three unit tests
+- `proto/3479-widget-form-helpers`: not a union. It defines the `column` and `filter` setting types differently from what is merged: its `filter` is the rows listing's filter groups (`[[{columnId, operator, value}]]`), the stat widgets' `filter` is a flat list of `{field, operator, value}`, and its `column` picker asks the server for the source's columns while the stages widget lists them from AddWidget. It also adds widget styles next to the widget groups (Widget, WidgetService, GridPage, AddWidget). Merging it means choosing one filter shape for every widget that filters (stat widgets and 3479's), then one column picker; tried and aborted at 339108e3.
 - `proto/3473-week-strip`: left out on purpose. Its insight covers the stages part only; the week strip declares a server type and has no widget to show it.
 
 ## Tests
