@@ -60,6 +60,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** any test file in `tests/Unit/`
 - **WHEN** the test suite runs via `composer test:unit`
 - **THEN** no test SHALL require Nextcloud's `lib/base.php`, `IDBConnection`, or any live service -- all SHALL be mocked
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testNoUnitTestBootsTheNextcloudServer
 
 #### Scenario: PHPUnit API calls use positional parameters only
 - **GIVEN** a test file that calls PHPUnit assertion or mock methods
@@ -221,9 +222,10 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
-- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
+- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UriType`, `UuidType`)
 - **WHEN** GraphQL operations are performed
 - **THEN** tests SHALL cover schema generation from OpenRegister schemas, query resolution with mocked data, mutation handling, subscription lifecycle, scalar type parsing/serialization, complexity analysis thresholds, and error formatting
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeSerializesDateTimeInterface (phpunit; a scalar type serializes its value)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesQueryAndMutationTypes (phpunit; a schema generates query and mutation types)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesConnectionType (phpunit; a schema generates its connection type)
 - @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverListGoldenTest.php::testEdgesCarryFilteredRows (phpunit; a list query resolves its rows)
@@ -506,11 +508,13 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a test for `OrganisationService::joinOrganisation()` error handling
 - **WHEN** the test method is named
 - **THEN** it SHALL be named `testJoinOrganisationWhenAlreadyMember` or similar pattern that describes the method, scenario, and expected behavior
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestMethodNamesDescribeTheCase
 
 #### Scenario: Test file mirrors source file path
 - **GIVEN** source file `lib/Service/Configuration/GitHubHandler.php`
 - **WHEN** the test file is created
 - **THEN** it SHALL be located at `tests/Unit/Service/Configuration/GitHubHandlerTest.php`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestFolderMirrorsTheSourceFolder
 
 #### Scenario: DataProvider methods are named descriptively
 - **GIVEN** a DataProvider for BSN validation test cases

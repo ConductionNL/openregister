@@ -74,7 +74,6 @@ use Symfony\Component\Uid\Uuid;
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
  * @SuppressWarnings(PHPMD.TooManyFields)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class Application extends Entity implements JsonSerializable, ApplicationInterface {
 	use IsoTimestampsTrait;
@@ -237,7 +236,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 * Sets up the entity type mappings for proper database handling.
 	 */
 	public function __construct() {
-		foreach (ApplicationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ApplicationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

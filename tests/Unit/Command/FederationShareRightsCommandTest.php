@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\FederationShareRightsCommand;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
+use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
 use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -88,7 +89,7 @@ class FederationShareRightsCommandTest extends TestCase {
 			return ($current?->getUID() === 'bob' ? 'This share needs the right to manage its schema' : null);
 		});
 
-		$tester = new CommandTester(new FederationShareRightsCommand($mapper, $grantor, $users, $session));
+		$tester = new CommandTester(new FederationShareRightsCommand($mapper, new ShareCreatorCheck($grantor, $users, $session)));
 		$code   = $tester->execute([]);
 		$out    = $tester->getDisplay();
 
@@ -109,9 +110,11 @@ class FederationShareRightsCommandTest extends TestCase {
 
 		$tester = new CommandTester(new FederationShareRightsCommand(
 			$mapper,
-			$this->createMock(ShareGrantor::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IUserSession::class)
+			new ShareCreatorCheck(
+				$this->createMock(ShareGrantor::class),
+				$this->createMock(IUserManager::class),
+				$this->createMock(IUserSession::class)
+			)
 		));
 
 		$this->assertSame(0, $tester->execute([]));

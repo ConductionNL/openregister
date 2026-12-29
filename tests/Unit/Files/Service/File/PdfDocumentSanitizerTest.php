@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer::class)]
-#[CoversClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper::class)]

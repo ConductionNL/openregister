@@ -29,6 +29,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Service\Merge\ReferenceMove;
+use OCA\OpenRegister\Service\Merge\ReferencingObject;
 use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\RenderContext;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
  * @covers \OCA\OpenRegister\Service\Object\RenderContext
  * @covers \OCA\OpenRegister\Service\Merge\ReferenceMove
+ * @uses   \OCA\OpenRegister\Service\Merge\ReferencingObject
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
  * @covers \OCA\OpenRegister\Service\ScheduledReportRun
  * @uses \OCA\OpenRegister\Db\Register
@@ -158,7 +160,7 @@ final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 	}//end testRenderContextWithExtendKeepsTheRest()
 
 	public function testReferenceMoveSnapshot(): void {
-		$move = new ReferenceMove(objectUuid: 'u-1', register: '1', schema: '2', path: 'owner', before: 'old', after: 'new');
+		$move = new ReferenceMove(object: new ReferencingObject(uuid: 'u-1', register: '1', schema: '2', data: []), path: 'owner', before: 'old', after: 'new');
 
 		$this->assertSame(['object' => 'u-1', 'path' => 'owner', 'before' => 'old', 'after' => 'new'], $move->toSnapshot());
 	}//end testReferenceMoveSnapshot()

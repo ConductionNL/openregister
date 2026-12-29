@@ -102,7 +102,36 @@ final class PartyRecipientsTest extends TestCase {
 		$this->assertSame([['party' => 'p-2', 'role' => 'behandelaar', 'displayName' => 'Bob', 'address' => null, 'refusedBy' => null]], $recipients);
 	}//end testARoleNarrowsTheLinks()
 
+	public function testOnlyAnAddressMarkedUnverifiedIsSaidSo(): void {
+		$links = $this->createMock(ContactLinkMapperInterface::class);
+		$links->method('findPartiesForObject')->willReturn([
+			$this->link(party: 'p-1', role: 'melder', name: 'Ada'),
+			$this->link(party: 'p-2', role: 'melder', name: 'Bob'),
+		]);
+		$party1  = new ObjectEntity();
+		$parties = $this->createMock(PartyServiceInterface::class);
+		$parties->method('find')->willReturnCallback(
+			static fn (string $partyUuid): ObjectEntity => $partyUuid === 'p-1' ? $party1 : new ObjectEntity()
+		);
+		$parties->method('addressesOfKind')->willReturnCallback(
+			static fn (ObjectEntity $party): array => $party === $party1
+				? [['type' => 'email', 'value' => 'ada@example.org', 'verified' => false]]
+				: [['type' => 'email', 'value' => 'bob@example.org', 'verified' => true]]
+		);
+
+		$recipients = (new PartyRecipients(links: $links, parties: $parties, indicators: $this->createMock(PartySendRefusalInterface::class)))
+			->recipientsForObject(objectUuid: 'obj-1');
+
+		$this->assertSame(
+			[
+				['party' => 'p-1', 'role' => 'melder', 'displayName' => 'Ada', 'address' => 'ada@example.org', 'refusedBy' => null, 'addressVerified' => false],
+				['party' => 'p-2', 'role' => 'melder', 'displayName' => 'Bob', 'address' => 'bob@example.org', 'refusedBy' => null],
+			],
+			$recipients
+		);
+	}//end testOnlyAnAddressMarkedUnverifiedIsSaidSo()
+
 	public function testThePortIsBoundInTheProcessesWiring(): void {
-		$this->assertSame(PartyRecipients::class, FlowWiring::BINDINGS[PartyRecipientsInterface::class]);
+		$this->assertSame(PartyRecipients::class, FlowWiring::bindings()[PartyRecipientsInterface::class]);
 	}//end testThePortIsBoundInTheProcessesWiring()
 }//end class

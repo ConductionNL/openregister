@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\Migration\IOutput;
 /**
  * Rename the reserved row_number column of the import preview rows.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class Version1Date20261106120000 extends TargetedMigrationStep {
 	private const TABLE = 'openregister_import_preview_rows';
@@ -61,7 +61,7 @@ class Version1Date20261106120000 extends TargetedMigrationStep {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	protected function beforeTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
@@ -74,15 +74,22 @@ class Version1Date20261106120000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$query = $this->connection->getQueryBuilder();
-		$this->connection->executeStatement(
-			sprintf(
-				'ALTER TABLE %s RENAME COLUMN %s TO %s',
-				$query->getTableName(self::TABLE),
-				$query->getColumnName('row_number'),
-				$query->getColumnName('source_row')
-			)
-		);
+		$this->connection->executeStatement($this->renameStatement());
 		$output->info('Renamed row_number to source_row on '.self::TABLE);
 	}//end beforeTargetedSchemaChange()
+
+	/**
+	 * The statement that renames row_number to source_row, with the table and column names quoted for this database.
+	 *
+	 * @return string The ALTER TABLE statement.
+	 */
+	private function renameStatement(): string {
+		$query = $this->connection->getQueryBuilder();
+		return sprintf(
+			'ALTER TABLE %s RENAME COLUMN %s TO %s',
+			$query->getTableName(self::TABLE),
+			$query->getColumnName('row_number'),
+			$query->getColumnName('source_row')
+		);
+	}//end renameStatement()
 }//end class

@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -42,13 +42,13 @@ use Throwable;
 final class OutdatedTranslations {
 
 	/**
-	 * @param TranslationHandler           $translations Names the translatable properties.
+	 * @param TranslationHandlerInterface           $translations Names the translatable properties.
 	 * @param SourceLanguagesInterface     $projection   Resolves the source language.
 	 * @param DerivedTranslationsInterface $status       Marks the derived translations.
 	 * @param LoggerInterface              $logger       Records a failure.
 	 */
 	public function __construct(
-		private readonly TranslationHandler $translations,
+		private readonly TranslationHandlerInterface $translations,
 		private readonly SourceLanguagesInterface $projection,
 		private readonly DerivedTranslationsInterface $status,
 		private readonly LoggerInterface $logger,

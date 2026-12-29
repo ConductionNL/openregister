@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\LikeOperator;
-use OCA\OpenRegister\Support\NullFilter;
+use OCA\OpenRegister\Db\MagicMapper\NullFilter;
 
 /**
  * Reads nested-path filters out of a filter map and writes their SQL.
