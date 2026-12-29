@@ -166,11 +166,7 @@ class ODataService {
 		$translator = new ODataQueryTranslator(properties: self::propertyNames(schema: $schema));
 		$options    = self::translatedOptions(translator: $translator, params: $params);
 		$result     = $this->search(pair: [$register, $schema], requestParams: $options['params']);
-
-		$rows = [];
-		foreach (($result['results'] ?? []) as $item) {
-			$rows[] = self::selected(entity: $this->entity(set: [$schema, $translator], item: $item), select: $options['select']);
-		}
+		$rows       = $this->rows(view: [$schema, $translator, $options['select']], results: ($result['results'] ?? []));
 
 		$context = $address['root'].'$metadata#'.self::entitySetName(register: $register, schema: $schema).self::selectSuffix(select: $options['select']);
 		$total   = (int)($result['total'] ?? count($rows));
@@ -180,6 +176,25 @@ class ODataService {
 
 		return self::withNextLink(page: $page, next: self::nextUrl(base: $base, query: $next));
 	}//end entitySet()
+
+	/**
+	 * The page's rows: each search result row as an entity, narrowed to the selected names.
+	 *
+	 * @param array{0: Schema, 1: ODataQueryTranslator, 2: list<string>|null} $view    The schema, its translator and the selected names (null for all).
+	 * @param iterable<mixed>                                                 $results The search result rows.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function rows(array $view, iterable $results): array {
+		[$schema, $translator, $select] = $view;
+
+		$rows = [];
+		foreach ($results as $item) {
+			$rows[] = self::selected(entity: $this->entity(set: [$schema, $translator], item: $item), select: $select);
+		}
+
+		return $rows;
+	}//end rows()
 
 	/**
 	 * The names of a schema's properties, as strings.
