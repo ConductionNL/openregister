@@ -621,7 +621,7 @@
       "route": "/mergeOperations",
       "type": "index",
       "title": "Merge operations",
-      "_note": "MDM steward surface (ADR-045 follow-on #C): the audit list of mergeOperation objects with a reverse row action, an ordinary index over the merge-operation register (story #21664). Reverse shows only on a row still marked reversible; the merge engine refuses a reverse past the reversal window and its error is the toast.",
+      "_note": "MDM steward surface (ADR-045 follow-on #C): the audit list of mergeOperation objects with a reverse row action, an ordinary index over the merge-operation register (story #21664). Reverse shows only on a row still marked reversible and runs at once, as the old page's button did (an index row action has no confirmation step); the merge engine refuses a reverse past the reversal window and its error is the toast.",
       "config": {
         "register": "merge-operation",
         "schema": "mergeOperation",
@@ -661,7 +661,6 @@
             "type": "api-call",
             "method": "POST",
             "url": "/apps/openregister/api/v1/objects/merge/@objectId/reverse",
-            "confirm": true,
             "visibleWhen": {
               "field": "reversible",
               "op": "eq",

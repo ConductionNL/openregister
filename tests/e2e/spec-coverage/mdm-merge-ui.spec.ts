@@ -193,31 +193,39 @@ test.describe('mdm-merge-ui — duplicate → merge → reverse chain', () => {
 
 		// ── Reverse the operation from the Merge Operations view. ──
 		await gotoApp(page, '/mergeOperations')
-		await expect(
-			page.getByRole('heading', { name: /Merge Operations/i }).first(),
-		).toBeVisible({ timeout: 15_000 })
 
-		const operationRow = page.getByTestId('mdm-merge-operation-row').first()
-		await expect(operationRow).toBeVisible({ timeout: 15_000 })
+		// The page is the shared index over the merge-operation register (story
+		// #21664): Reverse sits in the Actions menu of a row still reversible.
+		const rows = page.locator('tbody tr')
+		await expect(rows.first()).toBeVisible({ timeout: 15_000 })
+		const reversibleRows = async (): Promise<number> => {
+			let count = 0
+			for (let i = 0; i < (await rows.count()); i++) {
+				const actions = rows.nth(i).getByRole('button', { name: 'Actions' })
+				if ((await actions.count()) === 0) continue
+				await actions.click()
+				count += await page.getByRole('menuitem', { name: 'Reverse' }).count()
+				await page.keyboard.press('Escape')
+			}
+			return count
+		}
+		const reversibleBefore = await reversibleRows()
+		expect(reversibleBefore).toBeGreaterThan(0)
 
-		const reverseButtonsBefore = await page
-			.getByTestId('mdm-merge-reverse')
-			.count()
-		const reverseButton = page.getByTestId('mdm-merge-reverse').first()
-		await expect(reverseButton).toBeVisible({ timeout: 10_000 })
-		await reverseButton.click()
+		let target = 0
+		for (; target < (await rows.count()); target++) {
+			const actions = rows.nth(target).getByRole('button', { name: 'Actions' })
+			if ((await actions.count()) === 0) continue
+			await actions.click()
+			if ((await page.getByRole('menuitem', { name: 'Reverse' }).count()) > 0) break
+			await page.keyboard.press('Escape')
+		}
+		await page.getByRole('menuitem', { name: 'Reverse' }).click()
 
-		// After reversal the list refreshes: one fewer Reverse action is offered
-		// and a "Reversed / final" status badge is present. (Row is re-located by
-		// these stable signals rather than a "has reverse button" filter, which
-		// stops matching the row once its button disappears.)
-		await expect(page.getByTestId('mdm-merge-reverse')).toHaveCount(
-			Math.max(0, reverseButtonsBefore - 1),
-			{ timeout: 15_000 },
-		)
-		await expect(page.getByText(/Reversed \/ final/i).first()).toBeVisible({
-			timeout: 10_000,
-		})
+		// After reversal the list reads itself again: one fewer Reverse is offered.
+		await expect
+			.poll(reversibleRows, { timeout: 15_000 })
+			.toBe(reversibleBefore - 1)
 	})
 })
 

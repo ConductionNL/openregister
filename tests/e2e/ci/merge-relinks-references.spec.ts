@@ -295,12 +295,13 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		await page.goto(`${APP}/mergeOperations`, { waitUntil: 'domcontentloaded' })
 		await dismissSetupWizard(page)
 
+		// The page is the shared index over the merge-operation register (story
+		// #21664): Reverse sits in the row's Actions menu while it is reversible.
 		const row = page
-			.getByTestId('mdm-merge-operation-row')
+			.locator('tbody tr')
 			.filter({ hasText: merged })
 			.filter({ hasText: survivor })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
-		await expect(row).toContainText('Reversible')
 		await expect(row).toContainText('duplicate-confirmed')
 
 		// Exactly one audit row was written for this merge, carrying what a reversal needs.
@@ -315,9 +316,22 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 			0,
 		)
 
-		await row.getByTestId('mdm-merge-reverse').click()
-		await expect(row).toContainText('Reversed / final', { timeout: 30_000 })
-		await expect(row.getByTestId('mdm-merge-reverse')).toHaveCount(0)
+		await row.getByRole('button', { name: 'Actions' }).click()
+		await page.getByRole('menuitem', { name: 'Reverse' }).click()
+		// The list reads itself again: the operation is final, so no Reverse is offered.
+		await expect
+			.poll(
+				async () => {
+					const actions = row.getByRole('button', { name: 'Actions' })
+					if ((await actions.count()) === 0) return 0
+					await actions.click()
+					const count = await page.getByRole('menuitem', { name: 'Reverse' }).count()
+					await page.keyboard.press('Escape')
+					return count
+				},
+				{ timeout: 30_000 },
+			)
+			.toBe(0)
 
 		// Read back: the suite names both modules again, and the merged module is no longer marked merged.
 		expect((await suiteModules()).sort()).toEqual([survivor, merged].sort())

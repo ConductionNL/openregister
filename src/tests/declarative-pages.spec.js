@@ -84,12 +84,11 @@ describe('the merge operations page', () => {
 		expect(page.config.showDeleteAction).toBe(false)
 	})
 
-	it('reverses a still reversible merge through the merge engine, after a confirmation', () => {
+	it('reverses a still reversible merge through the merge engine', () => {
 		const reverse = page.config.actions.find((a) => a.id === 'reverse')
 		expect(reverse.type).toBe('api-call')
 		expect(reverse.method).toBe('POST')
 		expect(reverse.url).toBe('/apps/openregister/api/v1/objects/merge/@objectId/reverse')
-		expect(reverse.confirm).toBe(true)
 		expect(reverse.visibleWhen).toEqual({ field: 'reversible', op: 'eq', value: true })
 	})
 
