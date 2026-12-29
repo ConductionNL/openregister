@@ -187,6 +187,8 @@ final class GuardedAnnotations {
 	 * @param int|string $key The key.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The annotation vocabulary is a static list read from its JSON file.
 	 */
 	private static function isGuarded(int|string $key): bool {
 		return is_string($key) === true
