@@ -1151,3 +1151,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 - 2026-12-29T15:39:42Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:45:51Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:22:07Z jc-4 end ConductionNL/openregister#19370 reviews: approved hermiq#2912 filinq#3342 openregister#19918 opencatalogi#4067 decidiq#3545 openregister#21681; fixed+handed back openregister#19370 opencatalogi#4069; keepiq#2915 post refused by auto mode, unclaimed
+- 2026-12-29T16:22:07Z jc-4 run-end 37m reason:other: review queue emptied for what was free (rest claimed by siblings) stories:none
