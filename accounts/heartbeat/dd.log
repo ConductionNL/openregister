@@ -2658,3 +2658,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:28:18Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:35:37Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:36:39Z dd-8 end ConductionNL/openregister#21506 PR #21623 moves the DraftStatusPolicy suppression; full phpmd list of the stream posted; opened #21634 (pdepend parse error)
+- 2026-12-29T14:36:39Z dd-8 run-end 41m reason:other: story continued, claim kept, review queue items all claimed by siblings stories:ConductionNL/openregister#21506,ConductionNL/openregister#21634
