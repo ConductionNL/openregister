@@ -505,6 +505,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T18:52:55Z ag-4 run-end 12m reason:other: auto mode refused review post twice (learniq#4194, thematiq#4128); pushed l10n fix 5c1d4101 to learniq#4194 branch stories:none
 2026-12-29T19:03:44Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:50:33Z ag-8 end ConductionNL/integriq#5159 slices PaymentCall (#5890) and OutboundRecord (#5891) into feature/test-coverage; pipelinq#6531 fixes the 16 risky tests that keep promotion pipelinq#6527 red; approved thematiq#4137 #4138 #4135, integriq#5884, buildiq#2894, openregister#21691, portaliq#4985; dossiq#10949 unclaimed after the review post was refused
+- 2026-12-29T19:50:33Z ag-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6527
 2026-12-29T19:29:26Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:39:06Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
