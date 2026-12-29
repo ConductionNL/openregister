@@ -38,7 +38,7 @@ use Throwable;
  * is not an id is never recorded, and past the caps the oldest entries go
  * first, so a long-lived instance cannot grow the value without limit.
  *
- * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
  */
 class StoreInstallLedger {
 
@@ -86,7 +86,7 @@ class StoreInstallLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function record(string $appId, StoreInstallChoice $choice): void {
 		if (self::isRecordable(slug: $choice->slug, target: $choice->target) === false) {
@@ -164,7 +164,7 @@ class StoreInstallLedger {
 	 *
 	 * @return array<string, array<int, string>> Slug to targets; '' is an install without target.
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function installedIn(string $appId): array {
 		$ledger = [];

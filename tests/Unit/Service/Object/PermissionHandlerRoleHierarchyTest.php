@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-scopes/specs/rbac-scopes/spec.md#requirement-role-definitions-and-hierarchy
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-role-definitions-and-hierarchy
  */
 
 declare(strict_types=1);

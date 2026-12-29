@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RecordDating;
+use OCA\OpenRegister\Service\RetentionClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(RecordDating::class)]
+#[UsesClass(RetentionClock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\DateSource::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
@@ -55,6 +57,6 @@ final class ArchiveActionDateCalculatorTailTest extends TestCase {
 		$object->setObject(['c' => '2022-01-31']);
 		$object->setCreated(new DateTime('2020-02-29T10:00:00+00:00'));
 
-		$this->assertStringStartsWith('2023-01-31', (string)$calculator->calculate($object, $schema, 'P1Y'));
+		$this->assertStringStartsWith('2023-01-31', (string)$calculator->calculate(new RetentionClock(object: $object, schema: $schema, retentionPeriod: 'P1Y')));
 	}//end testTermijnWithoutAProcessTermCountsFromTheSourceDate()
 }//end class

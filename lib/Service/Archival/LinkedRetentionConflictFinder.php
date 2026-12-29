@@ -41,7 +41,7 @@ use Throwable;
  * list is not a conflict: it goes with the entry. Lookups run without RBAC and
  * multitenancy, as the retention pass does.
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 class LinkedRetentionConflictFinder {
 
@@ -93,7 +93,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array{conflicts: array<int, array<string, mixed>>, truncated: bool}> By entry uuid.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function forList(array $entries, array $referencing): array {
 		$this->archives = [];
@@ -121,7 +121,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array{conflicts: array<int, array<string, mixed>>, truncated: bool}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function entryConflicts(ObjectEntity $entry, array $offList): array {
 		$incoming = $offList['incoming'];
@@ -129,8 +129,11 @@ class LinkedRetentionConflictFinder {
 
 		return [
 			'conflicts' => array_merge(
-				$this->conflictsOf(entry: $entry, links: array_slice($incoming, 0, self::MAX_LINKS), direction: 'incoming'),
-				$this->conflictsOf(entry: $entry, links: $this->loaded(uuids: array_slice($outgoing, 0, self::MAX_LINKS)), direction: 'outgoing')
+				$this->conflictsOf(entry: $entry, links: ['direction' => 'incoming', 'records' => array_slice($incoming, 0, self::MAX_LINKS)]),
+				$this->conflictsOf(
+					entry: $entry,
+					links: ['direction' => 'outgoing', 'records' => $this->loaded(uuids: array_slice($outgoing, 0, self::MAX_LINKS))]
+				)
 			),
 			'truncated' => (count($incoming) > self::MAX_LINKS || count($outgoing) > self::MAX_LINKS),
 		];
@@ -144,7 +147,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function outgoingOff(ObjectEntity $entry, array $onList): array {
 		return array_values(array_filter($this->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false));
@@ -183,7 +186,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<string, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function linksFrom(ReferencingSchema $source, array $uuids): array {
 		$byEntry = [];
@@ -216,7 +219,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<int, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function withFullRecords(array $byEntry, array $onList): array {
 		// A link on the list itself is dropped afterwards; it needs no read.
@@ -304,17 +307,17 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * The conflicts between an entry and its links in one direction.
 	 *
-	 * @param ObjectEntity             $entry     The entry.
-	 * @param array<int, ObjectEntity> $links     The links, at most the cap.
-	 * @param string                   $direction `incoming` or `outgoing`.
+	 * @param ObjectEntity                                                  $entry The entry.
+	 * @param array{direction: string, records: array<int, ObjectEntity>} $links The direction (`incoming` or `outgoing`)
+	 *                                                                           and the links, at most the cap.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function conflictsOf(ObjectEntity $entry, array $links, string $direction): array {
+	private function conflictsOf(ObjectEntity $entry, array $links): array {
 		$conflicts = [];
-		$entryDate = (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null);
-		foreach ($links as $linked) {
-			$kind = $this->kindOf(entry: $entry, entryDate: $entryDate, linked: $linked);
+		$direction = $links['direction'];
+		foreach ($links['records'] as $linked) {
+			$kind = $this->kindOf(entry: $entry, linked: $linked);
 			if ($kind === null) {
 				continue;
 			}
@@ -337,13 +340,12 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * Which conflict a linked record is, if any; the most binding one wins.
 	 *
-	 * @param ObjectEntity $entry     The entry to be destroyed.
-	 * @param mixed        $entryDate The entry's archive date.
-	 * @param ObjectEntity $linked    The linked record.
+	 * @param ObjectEntity $entry  The entry to be destroyed; its archive date is compared with the link's.
+	 * @param ObjectEntity $linked The linked record.
 	 *
 	 * @return string|null The kind, or null when the link is no conflict.
 	 */
-	private function kindOf(ObjectEntity $entry, mixed $entryDate, ObjectEntity $linked): ?string {
+	private function kindOf(ObjectEntity $entry, ObjectEntity $linked): ?string {
 		$retention = ($linked->getRetention() ?? []);
 		if ($this->holds->hasActiveHoldFromRetention($retention) === true) {
 			return self::ON_HOLD;
@@ -357,7 +359,10 @@ class LinkedRetentionConflictFinder {
 			return self::DERIVES_DATE;
 		}
 
-		return $this->dateKind(linkedDate: ($retention['archiefactiedatum'] ?? null), entryDate: $entryDate);
+		return $this->dateKind(
+			linkedDate: ($retention['archiefactiedatum'] ?? null),
+			entryDate: (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null)
+		);
 	}//end kindOf()
 
 	/**
@@ -484,7 +489,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
 		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);

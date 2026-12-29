@@ -41,9 +41,7 @@ export function applyFilterChange(activeFilters, payload) {
  * @return {boolean} True when it has a non-empty string key.
  */
 function hasKey(payload) {
-	return (
-		Boolean(payload) && typeof payload.key === 'string' && payload.key !== ''
-	)
+	return Boolean(payload) && typeof payload.key === 'string' && payload.key !== ''
 }
 
 /**

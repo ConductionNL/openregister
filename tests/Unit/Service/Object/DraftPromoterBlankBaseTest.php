@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(DraftService::class)]
 #[UsesClass(DraftPromotionWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftPromotionStore::class)]
 #[UsesClass(DraftConflictException::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]

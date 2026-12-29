@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCP\IUserSession;
  *
  * @psalm-suppress UnusedClass Registered through appinfo/routes.php.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 class HardeningStatementController extends Controller {
 
@@ -108,7 +108,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 */
@@ -137,7 +137,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|401, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 */
@@ -182,7 +182,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|403, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -237,7 +237,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *

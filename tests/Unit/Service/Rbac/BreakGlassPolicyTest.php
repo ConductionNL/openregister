@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassHistory;
+use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassPolicy;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassMoments
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BreakGlassPolicyTest extends TestCase {
@@ -211,7 +213,7 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testATakeRoundTripsThroughTheTrailContext(): void {
-		$take = new BreakGlassTake(grantee: 'ana', verbs: ['read'], takenAt: self::NOW, until: self::NOW + self::HOUR, chainStart: self::NOW - 60);
+		$take = new BreakGlassTake(grantee: 'ana', verbs: ['read'], moments: new BreakGlassMoments(takenAt: self::NOW, until: self::NOW + self::HOUR, chainStart: self::NOW - 60));
 		$context = $take->toContext(reason: 'aan de balie');
 
 		$this->assertSame('aan de balie', $context['reason']);

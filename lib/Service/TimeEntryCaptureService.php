@@ -26,9 +26,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface;
-use OCP\IDBConnection;
 use OCP\IUserSession;
-use Throwable;
 
 /**
  * Writes a time entry onto the task linked to an object, creating and linking that task when there is none.
@@ -50,15 +48,13 @@ class TimeEntryCaptureService {
 	 *
 	 * @param TimeTrackerLinkMapperInterface  $links       The object's links to TimeManager entries.
 	 * @param TimeTrackerLinkServiceInterface $linkService Whether TimeManager is available.
-	 * @param TimeManagerRows                 $rows        TimeManager's own rows.
-	 * @param IDBConnection                   $db          The transaction the whole capture runs in.
+	 * @param TimeManagerRows                 $rows        TimeManager's own rows, and the transaction the whole capture runs in.
 	 * @param IUserSession                    $userSession The caller.
 	 */
 	public function __construct(
 		private readonly TimeTrackerLinkMapperInterface $links,
 		private readonly TimeTrackerLinkServiceInterface $linkService,
 		private readonly TimeManagerRows $rows,
-		private readonly IDBConnection $db,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -78,17 +74,12 @@ class TimeEntryCaptureService {
 	public function capture(LinkTarget $target, CapturedTime $time): TimeTrackerLink {
 		$uid = $this->capturingUser();
 
-		$this->db->beginTransaction();
-		try {
-			$capture = new TimeCapture(target: $target, time: $time, owner: [$uid, $this->rows->newCommit(uid: $uid)]);
-			$link    = $this->book(capture: $capture);
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
-
-		return $link;
+		return $this->rows->transactional(
+			function () use ($target, $time, $uid): TimeTrackerLink {
+				$capture = new TimeCapture(target: $target, time: $time, owner: [$uid, $this->rows->newCommit(uid: $uid)]);
+				return $this->book(capture: $capture);
+			}
+		);
 	}//end capture()
 
 	/**
