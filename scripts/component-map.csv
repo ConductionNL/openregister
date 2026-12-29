@@ -835,6 +835,7 @@ Db/EntityRelationDecisionNotices.php,,Db,,,,,Files
 Db/EntityRelationDecisionRules.php,,Db,,,,,Files
 Db/EntityRelationDecisionStore.php,,Db,,,,,Files
 Db/EntityRelationDecisionWriter.php,,Db,,,,,Files
+Db/EntityRelationRedactionReads.php,,Db,,,,,Files
 Db/EntityRelationRows.php,,Db,,,,,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
 Db/ErasurePreviewMapper.php,63,Db,Compliance,Compliance/Db/ErasurePreviewMapper.php,0,,Compliance

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * The redaction collaborators of the document processing handler.
@@ -34,6 +35,7 @@ final class DocumentRedactionServices {
 	 * Bundle the collaborators.
 	 *
 	 * @param EntityRelationMapperInterface $entityRelationMapper Used to honour skip-anonymization flags during the redaction pass.
+	 * @param EntityRelationRedactionReadsInterface $reads The per-file reads the redaction pass makes.
 	 * @param OfficeDocumentSanitizer       $sanitizer            Office document sanitiser (DOCX / ODT).
 	 * @param DocumentRedactionRecords      $records              The anonymisation log, the verdict store and the detector record.
 	 * @param DocumentRedactionFormats      $formats              The image seam, the e-mail parser and the mask forms.
@@ -42,6 +44,7 @@ final class DocumentRedactionServices {
 	 */
 	public function __construct(
 		public readonly EntityRelationMapperInterface $entityRelationMapper,
+		public readonly EntityRelationRedactionReadsInterface $reads,
 		public readonly OfficeDocumentSanitizer $sanitizer,
 		public readonly DocumentRedactionRecords $records = new DocumentRedactionRecords(),
 		public readonly DocumentRedactionFormats $formats = new DocumentRedactionFormats(),

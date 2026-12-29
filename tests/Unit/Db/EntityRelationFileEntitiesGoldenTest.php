@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -58,7 +59,8 @@ class EntityRelationFileEntitiesGoldenTest extends TestCase {
 					$this->createMock(IUserSession::class),
 					new NullLogger()
 				);
-				$actual["{$method} / {$name}"] = ['result' => $mapper->$method(fileId: 42), 'queries' => $this->queryLog];
+				$reader = $method === 'findEntitiesForFile' ? $mapper : new EntityRelationRedactionReads(db: $db);
+				$actual["{$method} / {$name}"] = ['result' => $reader->$method(fileId: 42), 'queries' => $this->queryLog];
 			}
 		}
 

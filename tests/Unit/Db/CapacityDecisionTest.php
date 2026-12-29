@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -54,7 +54,7 @@ class CapacityDecisionTest extends TestCase {
 	 */
 	private array $columns = [];
 
-	private function mapper(array $rows): EntityRelationMapper {
+	private function reads(array $rows): EntityRelationRedactionReads {
 		$parameters = [];
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
@@ -104,20 +104,15 @@ class CapacityDecisionTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		return new EntityRelationMapper(
-			$db,
-			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapper::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
-			$this->createMock(IUserSession::class),
-			$this->createMock(LoggerInterface::class)
-		);
-	}//end mapper()
+		return new EntityRelationRedactionReads(db: $db);
+	}//end reads()
 
 	public function testAnUnconfirmedReleaseSuggestionIsAnonymised(): void {
 		// A relation detected with a public-office suggestion keeps
 		// skip_anonymization false until a reviewer confirms it.
 		$row = ['relation_id' => 5, 'entity_type' => 'PERSON', 'entity_value' => 'P. de Vries', 'bases' => null];
 
-		$rows = $this->mapper(rows: [$row])->findEntitiesForAnonymization(fileId: 42);
+		$rows = $this->reads(rows: [$row])->findEntitiesForAnonymization(fileId: 42);
 
 		$this->assertSame([$row], $rows);
 		$this->assertSame(["r.file_id = 42", "r.skip_anonymization = false"], $this->conditions);

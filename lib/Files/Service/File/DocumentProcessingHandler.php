@@ -647,8 +647,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 
 		return [
-			$this->redaction->entityRelationMapper->findSkippedEntityValuesForFile($fileId),
-			$this->redaction->entityRelationMapper->findEntityIdsByValueForFile($fileId),
+			$this->redaction->reads->findSkippedEntityValuesForFile($fileId),
+			$this->redaction->reads->findEntityIdsByValueForFile($fileId),
 			$this->groundsByValue(fileId: $fileId),
 		];
 	}//end storedRowsFor()
@@ -992,7 +992,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function groundRows(int $fileId): array {
 		try {
-			return $this->redaction->entityRelationMapper->findEntitiesForAnonymization($fileId);
+			return $this->redaction->reads->findEntitiesForAnonymization($fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: reading the exception grounds failed, placeholders carry none',
@@ -1120,7 +1120,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderIdTranslator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dossierTranslator(array $fileIds, array $logContext): PlaceholderIdTranslator {
-		$rows = $this->redaction->entityRelationMapper->findEntityIdsByValueForFiles(fileIds: $fileIds);
+		$rows = $this->redaction->reads->findEntityIdsByValueForFiles(fileIds: $fileIds);
 
 		$this->logDossierNumbering(
 			counts: $logContext + [

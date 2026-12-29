@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GdprEntityMapper::findOneInOrganisation and EntityRelationMapper::findDetectionsForReview on the migrated tables.
+ * GdprEntityMapper::findOneInOrganisation and EntityRelationRedactionReads::findDetectionsForReview on the migrated tables.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Db\GdprEntityMapper
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
+ * @covers \OCA\OpenRegister\Db\EntityRelationRedactionReads
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses   \OCA\OpenRegister\Db\GdprEntity
  */
@@ -84,19 +84,13 @@ final class GdprCatalogueAndReviewDetectionsMigratedTest extends TestCase {
 		$database->insert(self::RELATIONS, ['id' => 10, 'entity_id' => 1, 'file_id' => 301, 'position_start' => 40, 'position_end' => 43, 'confidence' => 0.9, 'redaction_decision' => 'released']);
 		$database->insert(self::RELATIONS, ['id' => 11, 'entity_id' => 2, 'file_id' => 301, 'position_start' => 5, 'position_end' => 20, 'confidence' => 0.8, 'redaction_decision' => 'undecided']);
 		$database->insert(self::RELATIONS, ['id' => 12, 'entity_id' => 1, 'file_id' => 302, 'position_start' => 0, 'position_end' => 3, 'confidence' => 0.7]);
-		$mapper = new EntityRelationMapper(
-			$database->idbConnection(),
-			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->createMock(EntityEventsInterface::class)),
-			$this->createMock(IUserSession::class),
-			new NullLogger()
-		);
 
-		$rows = $mapper->findDetectionsForReview(301);
+		$rows = (new EntityRelationRedactionReads(db: $database->idbConnection()))->findDetectionsForReview(301);
 
 		$this->assertSame([11, 10], array_map(static fn (array $row): int => (int) $row['relation_id'], $rows));
 		$this->assertSame(['EMAIL', 'PERSON'], array_column($rows, 'entity_type'));
 		$this->assertSame(['jan@example.org', 'Jan'], array_column($rows, 'entity_value'));
 		$this->assertSame(['undecided', 'released'], array_column($rows, 'redaction_decision'));
-		$this->assertSame([], $mapper->findDetectionsForReview(999));
+		$this->assertSame([], (new EntityRelationRedactionReads(db: $database->idbConnection()))->findDetectionsForReview(999));
 	}//end testAFilesDetectionsComeWithTheirDecisionInTextOrder()
 }//end class

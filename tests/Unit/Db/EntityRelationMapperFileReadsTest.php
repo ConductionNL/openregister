@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -50,6 +51,15 @@ final class EntityRelationMapperFileReadsTest extends TestCase {
 			new NullLogger()
 		);
 	}//end mapper()
+
+	/**
+	 * The per-file reads over the recording connection.
+	 *
+	 * @return EntityRelationRedactionReads
+	 */
+	private function reads(): EntityRelationRedactionReads {
+		return new EntityRelationRedactionReads(db: $this->recordingDb());
+	}//end reads()
 
 	public function testARelationByIdOrMissing(): void {
 		$this->results = [[['id' => 4]], []];
@@ -81,7 +91,7 @@ final class EntityRelationMapperFileReadsTest extends TestCase {
 			['id' => '10', 'type' => 'person', 'value' => ''],
 		];
 
-		$map = $this->mapper()->findEntityIdsByValueForFile(301);
+		$map = $this->reads()->findEntityIdsByValueForFile(301);
 
 		$this->assertSame(
 			['Sanne de Vries' => ['id' => 7, 'type' => 'person'], 'sanne@example.org' => ['id' => 8, 'type' => 'email']],
@@ -96,7 +106,7 @@ final class EntityRelationMapperFileReadsTest extends TestCase {
 	public function testTheValuesMarkedToSkipAnonymisationOfAFile(): void {
 		$this->results[] = [['value' => 'Gemeente Zuiddrecht'], ['value' => ''], ['value' => 'Raadhuisplein 1']];
 
-		$this->assertSame(['Gemeente Zuiddrecht', 'Raadhuisplein 1'], $this->mapper()->findSkippedEntityValuesForFile(301));
+		$this->assertSame(['Gemeente Zuiddrecht', 'Raadhuisplein 1'], $this->reads()->findSkippedEntityValuesForFile(301));
 		$this->assertSame(
 			'selectDistinct(e.value) from(openregister_entity_relations, r) innerJoin(r, openregister_entities, e, eq(r.entity_id, e.id)) where(eq(r.file_id, :p0)) andWhere(eq(r.skip_anonymization, :p1)) executeQuery()',
 			$this->sql()

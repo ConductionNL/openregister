@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationDecisionRules;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -39,7 +39,7 @@ use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
+ * @covers \OCA\OpenRegister\Db\EntityRelationRedactionReads
  * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  */
 final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
@@ -63,7 +63,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 			['relation_id' => 9],
 		]];
 
-		$rows = $this->mapper()->findAnonymisedEntitiesWithBasesForFile(fileId: 42);
+		$rows = $this->reads()->findAnonymisedEntitiesWithBasesForFile(fileId: 42);
 
 		$this->assertSame(
 			[
@@ -105,7 +105,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 	 */
 	public function testNoRowsGiveAnEmptyList(): void {
 		$this->queuedRows = [[]];
-		$this->assertSame([], $this->mapper()->findAnonymisedEntitiesWithBasesForFile(fileId: 1));
+		$this->assertSame([], $this->reads()->findAnonymisedEntitiesWithBasesForFile(fileId: 1));
 	}//end testNoRowsGiveAnEmptyList()
 
 	/**
@@ -138,17 +138,12 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 	/**
 	 * A mapper on a recording connection.
 	 *
-	 * @return EntityRelationMapper
+	 * @return EntityRelationRedactionReads
 	 */
-	private function mapper(): EntityRelationMapper {
+	private function reads(): EntityRelationRedactionReads {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 
-		return new EntityRelationMapper(
-			$db,
-			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
-			$this->createMock(IUserSession::class),
-			new NullLogger()
-		);
-	}//end mapper()
+		return new EntityRelationRedactionReads(db: $db);
+	}//end reads()
 }//end class

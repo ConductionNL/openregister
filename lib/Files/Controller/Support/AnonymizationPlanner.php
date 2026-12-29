@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface;
 use OCP\AppFramework\Http;
@@ -47,9 +47,9 @@ class AnonymizationPlanner {
 	/**
 	 * The stored entity rows.
 	 *
-	 * @var EntityRelationMapperInterface
+	 * @var EntityRelationRedactionReadsInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private readonly EntityRelationRedactionReadsInterface $entityRelationReads;
 
 	/**
 	 * The redaction profiles; null when the policy is not wired.
@@ -82,7 +82,7 @@ class AnonymizationPlanner {
 		private readonly IRequest $request,
 		FileTextControllerServices $services,
 	) {
-		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
+		$this->entityRelationReads  = $services->mappers->entityRelationReads;
 		$this->profiles             = $services->domain->profiles;
 		$this->logger               = $services->session->logger;
 		$this->fileAccess           = new CallerFileAccess(
@@ -231,7 +231,7 @@ class AnonymizationPlanner {
 	private function anonymizationEntities(int $fileId): array {
 		$entities        = [];
 		$processedValues = [];
-		foreach ($this->entityRelationMapper->findEntitiesForAnonymization($fileId) as $entity) {
+		foreach ($this->entityRelationReads->findEntitiesForAnonymization($fileId) as $entity) {
 			$value = $entity['entity_value'];
 			if (isset($processedValues[$value]) === true) {
 				continue;

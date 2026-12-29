@@ -27,6 +27,7 @@ use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\AppFramework\Db\Entity;
@@ -431,9 +432,9 @@ class EntityRelationMapperTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindEntityIdsByValueForFilesEmptyShortCircuits(): void {
-		$mapper = $this->makeMapper();
+		$reads = new EntityRelationRedactionReads(db: $this->db);
 
-		$this->assertSame([], $mapper->findEntityIdsByValueForFiles(fileIds: []));
+		$this->assertSame([], $reads->findEntityIdsByValueForFiles(fileIds: []));
 
 	}//end testFindEntityIdsByValueForFilesEmptyShortCircuits()
 
@@ -452,8 +453,8 @@ class EntityRelationMapperTest extends TestCase {
 			]
 		);
 
-		$mapper = $this->makeMapper();
-		$records = $mapper->findEntityIdsByValueForFiles(fileIds: [1, 2]);
+		$reads = new EntityRelationRedactionReads(db: $this->db);
+		$records = $reads->findEntityIdsByValueForFiles(fileIds: [1, 2]);
 
 		$this->assertCount(3, $records);
 		$this->assertSame(

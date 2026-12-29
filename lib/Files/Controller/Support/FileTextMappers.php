@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * The mappers and repositories of the file text API.
@@ -33,12 +34,14 @@ final class FileTextMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param EntityRelationMapperInterface $entityRelationMapper Entity relation mapper
+	 * @param EntityRelationMapperInterface         $entityRelationMapper Entity relation mapper
+	 * @param EntityRelationRedactionReadsInterface $entityRelationReads  The per-file reads of anonymisation
 	 *
 	 * @spec openspec/specs/api-test-coverage/spec.md
 	 */
 	public function __construct(
 		public readonly EntityRelationMapperInterface $entityRelationMapper,
+		public readonly EntityRelationRedactionReadsInterface $entityRelationReads,
 	) {
 	}//end __construct()
 }//end class
