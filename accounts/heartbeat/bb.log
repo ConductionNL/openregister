@@ -2231,6 +2231,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T22:19:27Z bb-13 end openregister#21836,#21837 approved; openregister#19556 conflict fixed and handed back; portaliq#5607 conflict fixed locally but push refused, unclaimed
 - 2026-12-29T22:19:27Z bb-13 run-end 39m reason:other: push to portaliq PR branch refused by safety check; GitHub core rate limit cost ~12 min at start stories:ConductionNL/openregister#21836,ConductionNL/openregister#21837,ConductionNL/openregister#19556
 2026-12-29T21:42:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:22:33Z bb-1 end ConductionNL/openregister#19243 merged main into branch; reviews approved thematiq#4153, integriq#5803; openregister#21813 review post refused by auto mode, unclaimed
+- 2026-12-29T22:22:33Z bb-1 run-end 47m reason:other: auto mode refused the review post on openregister#21813 twice, API quota empty for the first 10 minutes, all other conflicts and promotions held by siblings stories:ConductionNL/openregister#19243
 - 2026-12-29T22:07:39Z bb-10 end ConductionNL/nextcloud-vue#3773 Gantt widget built, PR nextcloud-vue#3815 up for review
 - 2026-12-29T22:07:39Z bb-10 end ConductionNL/keepiq#2458 slice FederatedShareAuditTrail, PR keepiq#3024 into feature/test-coverage
 - 2026-12-29T22:07:39Z bb-10 run-end 50m reason:other: core API limit of the account was used up 21:31 to 21:53 (built offline meanwhile); review queue fully claimed by siblings at the end stories:ConductionNL/nextcloud-vue#3773,ConductionNL/keepiq#2458
