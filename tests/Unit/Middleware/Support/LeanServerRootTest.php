@@ -17,12 +17,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanServerRoot;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanServerRoot
- * @uses \OCA\OpenRegister\Middleware\Support\LeanBaseCopy
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanServerRoot::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanBaseCopy::class)]
 class LeanServerRootTest extends TestCase {
 
 	/**

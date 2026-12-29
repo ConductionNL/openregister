@@ -52,11 +52,31 @@ interface MagicObjectFinderInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findObject() with a MagicIdentifierFind instead.
 	 */
 	public function find(
 		string|int $identifier, ?Register $register = null, ?Schema $schema = null, bool $includeDeleted = false, bool $_rbac = true,
 		bool $_multitenancy = true
 	): ObjectEntity;
+
+	/**
+	 * Find an object by identifier, as one timed select: in its register+schema table when given, else across the magic tables.
+	 *
+	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count and, without a table, the register to narrow to.
+	 * @param RegisterSchema|null $table         The register and schema whose table to search, or null to scan.
+	 * @param bool                $_rbac         Whether to apply RBAC checks.
+	 * @param bool                $_multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
 
 	/**
 	 * Find an object by identifier in any magic table.

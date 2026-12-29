@@ -37,7 +37,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCP\Files\IRootFolder;
 use Throwable;
 
@@ -75,7 +75,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * Wire the collaborators.
 	 *
 	 * @param ExportProfileWriterInterface $writer       Projection and CSV lines.
-	 * @param ExportRightService           $rightService The export verb.
+	 * @param ExportRightServiceInterface           $rightService The export verb.
 	 * @param SchemaMapperInterface        $schemaMapper Schema lookups for the columns.
 	 * @param IRootFolder                  $rootFolder   The actor's Files folder.
 	 *
@@ -83,7 +83,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 */
 	public function __construct(
 		private readonly ExportProfileWriterInterface $writer,
-		private readonly ExportRightService $rightService,
+		private readonly ExportRightServiceInterface $rightService,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IRootFolder $rootFolder,
 	) {

@@ -17,12 +17,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanBaseCopy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanBaseCopy
- * @uses \OCA\OpenRegister\Middleware\Support\LeanPreflight
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanBaseCopy::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanPreflight::class)]
 class LeanBaseCopyTest extends TestCase {
 
 	private const BASE = "<?php\nclass OC {\n\tpublic static function init(): void {\n\t}\n}\n\nOC::init();\n";

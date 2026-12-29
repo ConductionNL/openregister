@@ -252,10 +252,22 @@ class InstanceSetSerialiser {
 			return ['name' => $name, 'outcome' => ['register' => $name, 'status' => 'failed', 'error' => $error->getMessage()]];
 		}
 
-		[$export, $omitted] = $this->withFieldValues(export: $export, register: $name, fieldValues: $fieldValues);
+		[$export, $omitted] = $this->withFieldValues(export: $export, fieldValues: $fieldValues);
 
-		return ['omitted' => $omitted] + $this->exportedPiece(name: $name, export: $export);
+		return ['omitted' => self::inRegister(register: $name, rows: $omitted)] + $this->exportedPiece(name: $name, export: $export);
 	}//end exportRegister()
+
+	/**
+	 * The left-out field rows of one register, each named by that register.
+	 *
+	 * @param string                                          $register The register's name in the set.
+	 * @param list<array{schema: string, property: string}> $rows     The left-out fields.
+	 *
+	 * @return list<array{register: string, schema: string, property: string}> The rows with their register.
+	 */
+	private static function inRegister(string $register, array $rows): array {
+		return array_map(static fn (array $row): array => ['register' => $register] + $row, $rows);
+	}//end inRegister()
 
 	/**
 	 * The piece of an exported register: its export without secrets, the excluded paths, its outcome and its files.
@@ -299,14 +311,13 @@ class InstanceSetSerialiser {
 	 * Open or leave out the field-encrypted values of one register's objects.
 	 *
 	 * @param array<string, mixed> $export      The register's export.
-	 * @param string               $register    The register's name in the set.
 	 * @param string               $fieldValues FIELDS_OPENED (an encrypted set) or FIELDS_OMITTED.
 	 *
-	 * @return array{0: array<string, mixed>, 1: list<array{register: string, schema: string, property: string}>}
+	 * @return array{0: array<string, mixed>, 1: list<array{schema: string, property: string}>}
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-field-encrypted-values-leave-the-instance-only-inside-encryption
 	 */
-	private function withFieldValues(array $export, string $register, string $fieldValues): array {
+	private function withFieldValues(array $export, string $fieldValues): array {
 		$objects = ($export['components']['objects'] ?? null);
 		if ($this->readers->fields === null || is_array($objects) === false) {
 			return [$export, []];
@@ -320,7 +331,7 @@ class InstanceSetSerialiser {
 
 		$export['components']['objects'] = $objects;
 
-		return [$export, array_map(static fn (array $row): array => ['register' => $register] + $row, $omitted)];
+		return [$export, $omitted];
 	}//end withFieldValues()
 
 	/**

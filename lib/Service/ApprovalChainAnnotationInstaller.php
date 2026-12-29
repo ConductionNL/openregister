@@ -313,7 +313,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @return ChangeGateDeclaration|null The gate, or null when it is malformed or combined with a transition (logged).
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private function changeGate(array $spec, string $chainKey): ?ChangeGateDeclaration {
 		if ((string)($spec['transition'] ?? '') !== '') {

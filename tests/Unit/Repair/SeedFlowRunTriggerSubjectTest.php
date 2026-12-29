@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Repair\SeedFlowRunTriggerSubject;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,13 +43,12 @@ use RuntimeException;
 
 /**
  * Tests for {@see SeedFlowRunTriggerSubject}.
- *
- * @covers \OCA\OpenRegister\Repair\SeedFlowRunTriggerSubject
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSubjects
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectClaim
  */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedFlowRunTriggerSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectClaim::class)]
 final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 	/**

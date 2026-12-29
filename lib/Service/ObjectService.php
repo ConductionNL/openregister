@@ -6199,9 +6199,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         [$query, $result] = $search;
         (new SearchTrailRecorder(
             searchQueryHandler: $this->search->searchQueryHandler,
-            logger: $this->logger,
-            startTime: $startTime
-        ))->record(query: $query, result: $result);
+            logger: $this->logger
+        ))->startedAt(startTime: $startTime)->record(query: $query, result: $result);
         $this->logProcessingReadList(objects: ($result['results'] ?? []), query: $query);
     }//end recordSearch()
 

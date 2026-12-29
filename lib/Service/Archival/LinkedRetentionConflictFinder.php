@@ -41,7 +41,7 @@ use Throwable;
  * list is not a conflict: it goes with the entry. Lookups run without RBAC and
  * multitenancy, as the retention pass does.
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 class LinkedRetentionConflictFinder {
 
@@ -93,7 +93,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array{conflicts: array<int, array<string, mixed>>, truncated: bool}> By entry uuid.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function forList(array $entries, array $referencing): array {
 		$this->archives = [];
@@ -121,7 +121,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array{conflicts: array<int, array<string, mixed>>, truncated: bool}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function entryConflicts(ObjectEntity $entry, array $offList): array {
 		$incoming = $offList['incoming'];
@@ -147,7 +147,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function outgoingOff(ObjectEntity $entry, array $onList): array {
 		return array_values(array_filter($this->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false));
@@ -186,7 +186,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<string, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function linksFrom(ReferencingSchema $source, array $uuids): array {
 		$byEntry = [];
@@ -219,7 +219,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<int, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function withFullRecords(array $byEntry, array $onList): array {
 		// A link on the list itself is dropped afterwards; it needs no read.
@@ -322,20 +322,29 @@ class LinkedRetentionConflictFinder {
 				continue;
 			}
 
-			$retention = ($linked->getRetention() ?? []);
-			$conflicts[] = [
-				'kind' => $kind,
-				'direction' => $direction,
-				'uuid' => (string) $linked->getUuid(),
-				'title' => $linked->getName(),
-				'schema' => $linked->getSchema(),
-				'archiefnominatie' => ($retention['archiefnominatie'] ?? null),
-				'archiefactiedatum' => ($retention['archiefactiedatum'] ?? null),
-			];
+			$conflicts[] = ['kind' => $kind, 'direction' => $direction] + self::linkFacts(linked: $linked);
 		}
 
 		return $conflicts;
 	}//end conflictsOf()
+
+	/**
+	 * What a conflict row says about the linked record itself.
+	 *
+	 * @param ObjectEntity $linked The linked record.
+	 *
+	 * @return array<string, mixed> Its uuid, title, schema, archive nomination and archive date.
+	 */
+	private static function linkFacts(ObjectEntity $linked): array {
+		$retention = ($linked->getRetention() ?? []);
+		return [
+			'uuid' => (string) $linked->getUuid(),
+			'title' => $linked->getName(),
+			'schema' => $linked->getSchema(),
+			'archiefnominatie' => ($retention['archiefnominatie'] ?? null),
+			'archiefactiedatum' => ($retention['archiefactiedatum'] ?? null),
+		];
+	}//end linkFacts()
 
 	/**
 	 * Which conflict a linked record is, if any; the most binding one wins.
@@ -347,12 +356,9 @@ class LinkedRetentionConflictFinder {
 	 */
 	private function kindOf(ObjectEntity $entry, ObjectEntity $linked): ?string {
 		$retention = ($linked->getRetention() ?? []);
-		if ($this->holds->hasActiveHoldFromRetention($retention) === true) {
-			return self::ON_HOLD;
-		}
-
-		if (($retention['archiefnominatie'] ?? null) === 'bewaren') {
-			return self::KEPT_PERMANENTLY;
+		$kind      = $this->retentionKind(retention: $retention);
+		if ($kind !== null) {
+			return $kind;
 		}
 
 		if ($this->derivesDateFrom(linked: $linked, entry: $entry) === true) {
@@ -364,6 +370,25 @@ class LinkedRetentionConflictFinder {
 			entryDate: (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null)
 		);
 	}//end kindOf()
+
+	/**
+	 * The conflict a linked record's own retention makes: under an active hold, or kept permanently.
+	 *
+	 * @param array<string, mixed> $retention The linked record's retention.
+	 *
+	 * @return string|null The kind, or null when its retention alone is no conflict.
+	 */
+	private function retentionKind(array $retention): ?string {
+		if ($this->holds->hasActiveHoldFromRetention($retention) === true) {
+			return self::ON_HOLD;
+		}
+
+		if (($retention['archiefnominatie'] ?? null) === 'bewaren') {
+			return self::KEPT_PERMANENTLY;
+		}
+
+		return null;
+	}//end retentionKind()
 
 	/**
 	 * Which conflict the archive dates make: the link's date is unknown, or later than the entry's.
@@ -489,7 +514,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
 		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);
