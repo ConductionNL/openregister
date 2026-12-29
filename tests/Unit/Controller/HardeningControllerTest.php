@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Hardening\ElevationService;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\HardeningControllerFactory;
@@ -64,13 +63,6 @@ class HardeningControllerTest extends TestCase {
 	private HardeningSettingsService&MockObject $settings;
 
 	/**
-	 * The stubbed report service.
-	 *
-	 * @var HardeningReportService&MockObject
-	 */
-	private HardeningReportService&MockObject $reportService;
-
-	/**
 	 * Build the controller over a stubbed body.
 	 *
 	 * @param array<string, mixed> $body The request parameters.
@@ -101,11 +93,6 @@ class HardeningControllerTest extends TestCase {
 	private function controller(array $body = [], bool $elevated = true, string $uid = 'admin'): HardeningController {
 		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
 		$this->templateReport->method('report')->willReturn(
-			['meetsAllFloors' => true, 'failing' => [], 'controls' => []]
-		);
-
-		$this->reportService = $this->createMock(HardeningReportService::class);
-		$this->reportService->method('report')->willReturn(
 			['meetsAllFloors' => true, 'failing' => [], 'controls' => []]
 		);
 
@@ -153,7 +140,6 @@ class HardeningControllerTest extends TestCase {
 
 		return HardeningControllerFactory::create(
 			$request,
-			$this->reportService,
 			$this->settings,
 			new HardeningPolicy($appConfig),
 			$this->elevation,
@@ -207,10 +193,8 @@ class HardeningControllerTest extends TestCase {
 		$this->assertTrue($response->getData()['meetsAllFloors']);
 	}
 
-	public function testTheReportIsAnsweredFromTheTemplateAndNotFromTheOldService(): void {
+	public function testTheReportIsAnsweredFromTheTemplate(): void {
 		$controller = $this->controller();
-		$this->reportService->expects($this->never())->method('report');
-
 		$response = $controller->report();
 
 		$this->assertSame(['meetsAllFloors' => true, 'failing' => [], 'controls' => []], $response->getData());
@@ -222,7 +206,6 @@ class HardeningControllerTest extends TestCase {
 		$this->templateReport->method('report')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('none'));
 		$controller = HardeningControllerFactory::create(
 			$this->createMock(IRequest::class),
-			$this->reportService,
 			$this->settings,
 			new HardeningPolicy($this->createMock(IAppConfig::class)),
 			$this->elevation,

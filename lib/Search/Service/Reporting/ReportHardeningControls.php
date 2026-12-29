@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Hardening\HardeningControl;
-use OCA\OpenRegister\Service\Hardening\HardeningReportService;
+use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -63,12 +63,12 @@ class ReportHardeningControls {
 	/**
 	 * Constructor.
 	 *
-	 * @param HardeningReportService $hardening Reads the controls, with the value in force and the floor beside it.
+	 * @param HardeningReportServiceInterface $hardening Reads the controls, with the value in force and the floor beside it.
 	 * @param IUserSession           $session   The signed-in user.
 	 * @param IGroupManager          $groups    Says whether that user is an administrator.
 	 */
 	public function __construct(
-		private readonly HardeningReportService $hardening,
+		private readonly HardeningReportServiceInterface $hardening,
 		private readonly IUserSession $session,
 		private readonly IGroupManager $groups,
 	) {

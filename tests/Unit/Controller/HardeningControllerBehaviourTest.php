@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -50,9 +49,6 @@ class HardeningControllerBehaviourTest extends TestCase {
 	/** @var ElevationServiceInterface&MockObject The elevation gate. */
 	private ElevationServiceInterface $elevation;
 
-	/** @var HardeningReportServiceInterface&MockObject The report builder. */
-	private HardeningReportServiceInterface $report;
-
 	/** @var HardeningTemplateReport&MockObject The route's answer from the template. */
 	private HardeningTemplateReport $templateReport;
 
@@ -62,7 +58,6 @@ class HardeningControllerBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->settings = $this->createMock(HardeningSettingsServiceInterface::class);
 		$this->elevation = $this->createMock(ElevationServiceInterface::class);
-		$this->report = $this->createMock(HardeningReportServiceInterface::class);
 		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
 	}
 
@@ -80,7 +75,7 @@ class HardeningControllerBehaviourTest extends TestCase {
 				return $default;
 			}
 		);
-		$services = new HardeningControllerServices($this->report, $this->settings, new HardeningPolicy($appConfig), $this->elevation, $this->templateReport);
+		$services = new HardeningControllerServices($this->settings, new HardeningPolicy($appConfig), $this->elevation, $this->templateReport);
 		return new HardeningController($request, $services);
 	}
 

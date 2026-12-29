@@ -26,7 +26,6 @@ use OCA\OpenRegister\Search\Service\Reporting\HardeningTemplateReport;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
@@ -47,7 +46,6 @@ final class HardeningControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param HardeningReportServiceInterface $reportService Builds the report.
 	 * @param HardeningSettingsServiceInterface $settingsService Applies a change, or refuses it.
 	 * @param HardeningFloorsInterface $policy Reads the floors in force.
 	 * @param ElevationServiceInterface $elevation Guards the administration writes with a fresh sign-in.
@@ -56,7 +54,6 @@ final class HardeningControllerServices {
 	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function __construct(
-		public readonly HardeningReportServiceInterface $reportService,
 		public readonly HardeningSettingsServiceInterface $settingsService,
 		public readonly HardeningFloorsInterface $policy,
 		public readonly ElevationServiceInterface $elevation,

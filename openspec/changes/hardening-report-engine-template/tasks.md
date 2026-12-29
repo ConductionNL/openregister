@@ -4,4 +4,4 @@
 - [x] Define the template `hardening-report` in openregister's register configuration
 - [x] Parity test: old hardening report code against the template on a fixture
 - [x] Point the screen, route, exports and schedules at the engine
-- [ ] Remove the old classes, routes and tests
+- [x] Remove the old classes, routes and tests

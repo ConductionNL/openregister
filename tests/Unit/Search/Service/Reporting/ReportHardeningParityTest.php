@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * The hardening-report template gives the same figures as HardeningReportService::report().
+ * The hardening-report template gives the same figures as the route's answer before it read the template.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -127,7 +127,7 @@ class ReportHardeningParityTest extends TestCase {
 
 	public function testTheTemplateGivesTheSameFiguresAsTheOldReport(): void {
 		$service = $this->service();
-		$old = json_decode((string)json_encode($service->report()), true);
+		$old = json_decode((string)json_encode($this->oldReport(service: $service)), true);
 		$new = $this->rendered(service: $service);
 
 		$this->assertNotSame([], $old['failing'], 'the fixture has controls below their floor');
@@ -144,7 +144,7 @@ class ReportHardeningParityTest extends TestCase {
 		$service = $this->service();
 		$observed = $service->observed();
 
-		$this->assertSame($service->report()['observed'], $observed);
+		$this->assertSame($this->oldReport(service: $service)['observed'], $observed);
 		$this->assertSame(false, $observed['passwordPolicyRuns']);
 		$this->assertArrayHasKey('addressAllowlists', $observed);
 	}
@@ -159,11 +159,36 @@ class ReportHardeningParityTest extends TestCase {
 		$groups->method('isAdmin')->willReturn(true);
 		$answer = new HardeningReportAnswer(controls: new ReportHardeningControls(hardening: $service, session: $session, groups: $groups), hardening: $service);
 
-		$old = json_decode((string)json_encode($service->report()), true);
+		$old = json_decode((string)json_encode($this->oldReport(service: $service)), true);
 		$new = json_decode((string)json_encode($answer->answer(template: $this->template())), true);
 		unset($old['generated'], $new['generated']);
 
 		$this->assertSame($old, $new);
 		$this->assertFalse($new['meetsAllFloors']);
+	}
+
+	/**
+	 * The shape the route answered before it read the template, rebuilt from the
+	 * service's controls and observations: the reference the engine is held to.
+	 *
+	 * @param HardeningReportService $service The service.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function oldReport(HardeningReportService $service): array {
+		$controls = $service->controls();
+		$failing  = [];
+		foreach ($controls as $control) {
+			if ($control->meetsFloor() === false) {
+				$failing[] = $control->label->id;
+			}
+		}
+
+		return [
+			'meetsAllFloors' => ($failing === []),
+			'failing' => $failing,
+			'controls' => array_map(static fn ($control): array => $control->jsonSerialize(), $controls),
+			'observed' => $service->observed(),
+		];
 	}
 }

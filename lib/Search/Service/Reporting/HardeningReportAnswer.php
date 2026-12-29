@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Hardening\HardeningReportService;
+use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 
 /**
  * Builds `{generated, meetsAllFloors, failing, controls, observed}` from the template's `controls` and `failing` sections.
@@ -39,11 +39,11 @@ class HardeningReportAnswer {
 	 * Constructor.
 	 *
 	 * @param ReportHardeningControls $controls  The engine's hardeningControls data source.
-	 * @param HardeningReportService  $hardening Reads the platform observations.
+	 * @param HardeningReportServiceInterface $hardening Reads the platform observations.
 	 */
 	public function __construct(
 		private readonly ReportHardeningControls $controls,
-		private readonly HardeningReportService $hardening,
+		private readonly HardeningReportServiceInterface $hardening,
 	) {
 	}//end __construct()
 
