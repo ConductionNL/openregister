@@ -2063,3 +2063,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T20:27:04Z rc-8 run-end 43m reason:other: 45-minute run used, story continues next run stories:ConductionNL/nextcloud-vue#3771
 - 2026-12-29T20:42:32Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:47:07Z rc-7 end ConductionNL/nextcloud-vue#3774 PR #3804 builds the story (onDrop api-call, drop form, card sort); launchpad#5193 fixes the #5181 promotion reds; reviewed humaniq#2103 (approve)
+- 2026-12-29T20:47:07Z rc-7 run-end 38m reason:other: review queue held by siblings and checks of priority PR openregister#21767 still running with under 10 minutes left stories:ConductionNL/nextcloud-vue#3774,ConductionNL/launchpad#5181,ConductionNL/humaniq#2103
