@@ -1472,6 +1472,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:21:45Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:29:13Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:47:57Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:27:27Z cc-2 end ConductionNL/dossiq#10800 6 PRs reviewed and approved (integriq#5891, decidiq#3564, hermiq#3021, pipelinq#6535, portaliq#5904, keepiq#3005, dossiq#10800)
+- 2026-12-29T20:27:27Z cc-2 run-end 44m reason:other: review queue worked, remaining PRs claimed by siblings or checks not green, git fetch of state branch slow stories:none
 2026-12-29T19:40:20Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:20:56Z cc-1 end ConductionNL/learniq#3614 slice PR #4208 (two assignment scenarios linked); promotion fixes pipelinq#6533, launchpad#5189; 8 reviews posted
 - 2026-12-29T20:20:56Z cc-1 run-end 42m reason:other: ladder worked to the 45-minute mark, review queue mostly claimed by siblings stories:ConductionNL/learniq#3614
@@ -1485,3 +1488,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:15:46Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:22:39Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
