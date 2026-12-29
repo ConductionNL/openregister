@@ -2086,3 +2086,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T21:28:58Z rc-5 run-end 33m reason:other: second run-end after continuing; story shillinq#4304 progress pushed, claim kept stories:ConductionNL/keepiq#3014,ConductionNL/shillinq#4304
 2026-12-29T21:27:57Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:35:05Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:08:55Z rc-2 end ConductionNL/openregister#21841 aggregation native id-filter fix opened (Refs humaniq#2087); reviewed openregister#21819, keepiq#3017, humaniq#2112, launchpad#5214 (all APPROVE); decidiq#3266 put to Ruben (QUESTION, released)
+- 2026-12-29T22:08:55Z rc-2 run-end 34m reason:other: review claims and coverage slices were taken by siblings each time I reached them; remaining ladder items need a live stack stories:ConductionNL/decidiq#3266,ConductionNL/humaniq#2087
