@@ -63,6 +63,8 @@ final class PurgeSweep {
 	 * @param string $outcome purged, not-due or refused: <reason>.
 	 *
 	 * @return boolean Whether the row is still in the bin.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
 	 */
 	public function count(string $uuid, string $outcome): bool {
 		if ($outcome === 'purged') {
@@ -81,6 +83,8 @@ final class PurgeSweep {
 	 * The report the job logs.
 	 *
 	 * @return array{purged: int, refused: array<string, string>}
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
 	 */
 	public function report(): array {
 		return ['purged' => $this->purged, 'refused' => $this->refused];

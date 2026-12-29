@@ -64,6 +64,8 @@ class PseudonymKey {
 	 * @return string
 	 *
 	 * @throws RuntimeException When the instance has no secret, so no value is replaced by an unkeyed hash.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
 	 */
 	public function pseudonymOf(string $value): string {
 		$secret = $this->config->getSystemValueString('secret', '');

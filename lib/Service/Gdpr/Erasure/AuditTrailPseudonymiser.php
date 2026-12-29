@@ -113,16 +113,14 @@ class AuditTrailPseudonymiser {
 	 * @return array<mixed>
 	 */
 	private function scrub(array $data, array $needles): array {
-		foreach ($data as $key => $value) {
-			if (is_array($value) === true) {
-				$data[$key] = $this->scrub(data: $value, needles: $needles);
-				continue;
+		array_walk_recursive(
+			$data,
+			function (mixed &$value) use ($needles): void {
+				if (is_string($value) === true && in_array(strtolower(trim($value)), $needles, true) === true) {
+					$value = $this->key->pseudonymOf(value: $value);
+				}
 			}
-
-			if (is_string($value) === true && in_array(strtolower(trim($value)), $needles, true) === true) {
-				$data[$key] = $this->key->pseudonymOf(value: $value);
-			}
-		}
+		);
 
 		return $data;
 	}//end scrub()

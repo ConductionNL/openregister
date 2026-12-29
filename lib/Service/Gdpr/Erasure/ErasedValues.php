@@ -46,6 +46,8 @@ final class ErasedValues {
 	 * The values trimmed, lower-cased and once each, without empty ones.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
 	 */
 	public function needles(): array {
 		return array_values(array_unique(array_filter(array_map(static fn (string $v): string => strtolower(trim($v)), $this->values))));
