@@ -49,6 +49,32 @@ class Version1Date20251102150000Test extends TestCase {
 		$this->assertFalse($options['favored_by'][1]['notnull']);
 	}
 
+	public function testAReshapeReportsEachChangeThenTheSummary(): void {
+		$options = [];
+		$schema  = $this->schema(['openregister_views' => $this->table(['configuration', 'query'], $options)]);
+
+		$lines  = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
+			$lines[] = $message;
+		});
+		(new Version1Date20251102150000())->changeSchema($output, static fn () => $schema, []);
+
+		$this->assertSame(
+			[
+				'🔧 Updating views table structure...',
+				'   ✓ Dropped old configuration column',
+				'   ✓ Added favored_by column',
+				'✅ Views table updated successfully',
+				'🎯 Views now focus on:',
+				'   • Query parameters (not full UI state)',
+				'   • Reusable filters for API endpoints',
+				'   • Favorite functionality',
+			],
+			$lines
+		);
+	}
+
 	public function testANewViewsTableIsLeft(): void {
 		$options = [];
 		$schema = $this->schema(['openregister_views' => $this->table(['query', 'favored_by'], $options)]);

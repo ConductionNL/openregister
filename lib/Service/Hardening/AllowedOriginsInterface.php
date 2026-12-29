@@ -34,7 +34,7 @@ interface AllowedOriginsInterface {
 	 *
 	 * @return array<int, string> The allowlisted origins, lowercased, in declaration order.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function allowedOrigins(): array;
 }//end interface

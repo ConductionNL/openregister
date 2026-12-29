@@ -93,7 +93,8 @@ class GrantCeiling {
 	 * @param IUser               $granter The person granting.
 	 * @param array<GrantedRight> $grants  The rights the write would give.
 	 *
-	 * @return list<string> The excess rights, in the order given; empty when the granter holds them all.
+	 * @return list<array{register: string|null, schema: string|null, action: string}> The excess rights, in the order given;
+	 *     empty when the granter holds them all.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */

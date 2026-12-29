@@ -295,6 +295,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// reason. It never resolves default-open: AccessReviewGate only asks
 		// when the cascaded block writes it.
 		'readGrants',
+		// Filing a note under another account, canonical on this path for the same reason.
+		'noteAs',
 	];
 
 	/**
@@ -1146,7 +1148,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return string|null The refusal, naming the requirement and its scope.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorRefusal(PermissionAsk $ask): ?string {
 		if ($ask->action !== 'read') {
@@ -2853,7 +2855,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller holds a read grant on the check's object.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmits(PermissionCheck $check): bool {
 		$object = $check->object;

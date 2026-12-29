@@ -84,8 +84,8 @@ class ExampleSetRunJobTest extends TestCase {
 	private function invoke(ExampleSetAdminServiceInterface $service, array $argument, ?IJobList $jobs=null, int $used=0, string $limit='512M'): void {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1000);
-		$job = new class(time: $time, logger: $this->createMock(LoggerInterface::class), service: $service, jobs: ($jobs ?? $this->createMock(IJobList::class)), used: $used) extends ExampleSetRunJob {
-			public function __construct(ITimeFactory $time, LoggerInterface $logger, ExampleSetAdminServiceInterface $service, IJobList $jobs, private int $used) {
+		$job = new class(time: $time, logger: $this->createMock(LoggerInterface::class), service: $service, jobs: ($jobs ?? $this->createMock(IJobList::class)), used: $used, limit: $limit) extends ExampleSetRunJob {
+			public function __construct(ITimeFactory $time, LoggerInterface $logger, ExampleSetAdminServiceInterface $service, IJobList $jobs, private int $used, private string $limit) {
 				parent::__construct(
 					runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $time, logger: $logger),
 					services: new \OCA\OpenRegister\BackgroundJob\Support\ExampleSetRunServices(service: $service, jobs: $jobs)
@@ -95,12 +95,12 @@ class ExampleSetRunJobTest extends TestCase {
 			protected function memoryInUse(): int {
 				return $this->used;
 			}
+
+			protected function memoryLimit(): string {
+				return $this->limit;
+			}
 		};
-		$previous = ini_set('memory_limit', $limit);
-		try {
-			(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
-		} finally {
-			ini_set('memory_limit', (string) $previous);
-		}
+		// The limit comes from memoryLimit(), not ini_set(): lowering the real limit below what the suite already holds is refused with a warning.
+		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}
 }

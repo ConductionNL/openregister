@@ -60,26 +60,35 @@ final class BulkJobOutcomeCsv {
 	public function lines(BulkJob $job): array {
 		$rows = ["object,outcome,reason,schema version,added at commit"];
 		$offset = 0;
-		$more = true;
 
-		while ($more === true) {
-			$page = $this->service->members(
-				job: $job,
-				filter: new OutcomeFilter(outcome: null, page: new QueryPage(limit: BulkJobParams::MAX_PAGE, offset: $offset))
-			);
-
-			// A short page is the last page, so the next request is not made.
-			$more = (count($page) === BulkJobParams::MAX_PAGE);
-
+		do {
+			$page = $this->page(job: $job, offset: $offset);
 			foreach ($page as $member) {
 				$rows[] = self::row(member: $member);
 			}
 
 			$offset += BulkJobParams::MAX_PAGE;
-		}//end while
+			// A short page is the last page, so the next request is not made.
+			$more = (count($page) === BulkJobParams::MAX_PAGE);
+		} while ($more === true);
 
 		return $rows;
 	}//end lines()
+
+	/**
+	 * One page of a job's members, of every outcome.
+	 *
+	 * @param BulkJob $job    The job.
+	 * @param int     $offset The first member of the page.
+	 *
+	 * @return BulkJobMember[] The members, at most one full page.
+	 */
+	private function page(BulkJob $job, int $offset): array {
+		return $this->service->members(
+			job: $job,
+			filter: new OutcomeFilter(outcome: null, page: new QueryPage(limit: BulkJobParams::MAX_PAGE, offset: $offset))
+		);
+	}//end page()
 
 	/**
 	 * One member as a CSV line.
