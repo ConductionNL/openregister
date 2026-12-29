@@ -1706,6 +1706,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T21:44:22Z rn-7 run-end 33m reason:other: about 45 minutes used stories:ConductionNL/nextcloud-vue#3782
 2026-12-29T21:40:35Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:14:39Z rn-2 end ConductionNL/thematiq#3757 slice EmailLogoAddress test, PR thematiq#4154; reviewed 6 PRs; closed .github#1205
+- 2026-12-29T22:14:39Z rn-2 run-end 40m reason:other: review queue and ladder worked through, time used stories:ConductionNL/thematiq#3757,ConductionNL/.github#1205
 2026-12-29T21:48:48Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:05:56Z rn-3 end ConductionNL/nextcloud-vue#3768 PR #3816 opened (user/group pickers)
 - 2026-12-29T22:03:07Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:15:13Z rn-3 run-end 45m reason:other: review post refused once by auto mode (opencatalogi#4162 unclaimed); remaining queue claimed by siblings stories:nextcloud-vue#3768,thematiq#3757
+- 2026-12-29T22:10:24Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:17:20Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
