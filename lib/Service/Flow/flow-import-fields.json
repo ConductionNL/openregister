@@ -1,0 +1,27 @@
+{
+    "string": {
+        "name": "setName",
+        "description": "setDescription",
+        "app": "setApp",
+        "applicationSlug": "setApplicationSlug",
+        "slug": "setSlug",
+        "configuration": "setConfiguration",
+        "trigger": "setTrigger",
+        "triggerRegister": "setTriggerRegister",
+        "triggerSchema": "setTriggerSchema",
+        "cron": "setCron",
+        "executionMode": "setExecutionMode",
+        "notes": "setNotes",
+        "comment": "setComment"
+    },
+    "array": {
+        "nodes": "setNodes",
+        "edges": "setEdges",
+        "annotations": "setAnnotations",
+        "limits": "setLimits"
+    },
+    "inheritable": {
+        "retentionDays": "setRetentionDays",
+        "auditEnabled": "setAuditEnabled"
+    }
+}

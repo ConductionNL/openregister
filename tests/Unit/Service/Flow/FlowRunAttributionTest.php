@@ -113,7 +113,7 @@ class FlowRunAttributionTest extends TestCase {
 					return $versions;
 				}
 
-				if ($id === DelegationService::class && $delegation !== null) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class && $delegation !== null) {
 					return $delegation;
 				}
 

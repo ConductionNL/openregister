@@ -475,6 +475,52 @@ function fixedRule(rule) {
 	return fixed
 }
 
+/**
+ * The windows of a day that have both a start and an end, as stored.
+ *
+ * @param {Array<object>} rows The day's rows in the form
+ * @return {Array<{start: string, end: string}>} The complete windows
+ */
+function completeWindows(rows) {
+	return rows
+		.filter((row) => row.start && row.end)
+		.map((row) => ({ start: row.start, end: row.end }))
+}
+
+/**
+ * The working days a calendar definition yields in a year, from the server.
+ *
+ * @param {object} calendar The calendar definition
+ * @param {number} year The year
+ * @return {Promise<Array<string>>} The dates
+ */
+async function previewDates(calendar, year) {
+	const response = await axios.post(
+		generateUrl('/apps/openregister/api/v1/flow-timers/calendars/preview'),
+		{ calendar, year },
+	)
+	return response.data?.dates || []
+}
+
+/**
+ * Create a calendar, or update the existing one.
+ *
+ * @param {object|null} existing The calendar being edited, null for a new one
+ * @param {object} definition The definition to store
+ * @return {Promise<void>}
+ */
+async function storeCalendar(existing, definition) {
+	const base = generateUrl(
+		'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
+	)
+	if (existing === null) {
+		await axios.post(base, definition)
+		return
+	}
+	const id = existing['@self'].id || existing['@self'].uuid
+	await axios.put(`${base}/${id}`, definition)
+}
+
 export default {
 	name: 'EditWorkingCalendarModal',
 
@@ -793,24 +839,10 @@ export default {
 		serviceHoursToDefinition() {
 			const declared = {}
 			for (const [name, iso] of Object.entries(this.weekdayKeys())) {
-				const rows = this.windowsFor(iso).filter(
-					(row) => row.start && row.end,
-				)
-				if (rows.length === 0) {
-					continue
-				}
-
-				declared[name] = rows.map((row) => ({
-					start: row.start,
-					end: row.end,
-				}))
+				const windows = completeWindows(this.windowsFor(iso))
+				if (windows.length > 0) declared[name] = windows
 			}
-
-			if (Object.keys(declared).length === 0) {
-				return null
-			}
-
-			return declared
+			return Object.keys(declared).length === 0 ? null : declared
 		},
 
 		/**
@@ -1042,25 +1074,44 @@ export default {
 			this.previewing = true
 			this.previewError = ''
 			this.previewDates = []
-
 			try {
-				const response = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/v1/flow-timers/calendars/preview',
-					),
-					{
-						calendar: this.toDefinition(),
-						year: Number(this.previewYear),
-					},
+				this.previewDates = await previewDates(
+					this.toDefinition(),
+					Number(this.previewYear),
 				)
-				this.previewDates = response.data?.dates || []
 			} catch (error) {
-				this.previewError =
-					error.response?.data?.error
-					|| this.t('openregister', 'The preview could not be computed.')
+				this.previewError = this.previewFailure(error)
 			} finally {
 				this.previewing = false
 			}
+		},
+
+		/**
+		 * Why the preview failed: the server's reason, else a general message.
+		 *
+		 * @param {Error} error The failed request.
+		 * @return {string} The message to show.
+		 */
+		previewFailure(error) {
+			return (
+				error.response?.data?.error
+				|| this.t('openregister', 'The preview could not be computed.')
+			)
+		},
+
+		/**
+		 * Why the save failed. The server's message is the message: a generic
+		 * "save failed" would hide the validator's sentence, which names the
+		 * rule that is wrong.
+		 *
+		 * @param {Error} error The failed request.
+		 * @return {string} The message to show.
+		 */
+		saveFailure(error) {
+			return (
+				error.response?.data?.error
+				|| this.t('openregister', 'The calendar could not be saved.')
+			)
 		},
 
 		/**
@@ -1073,28 +1124,14 @@ export default {
 		async save() {
 			this.saving = true
 			this.error = ''
-
-			const base = generateUrl(
-				'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
-			)
-
 			try {
-				if (this.isNew) {
-					await axios.post(base, this.toDefinition())
-				} else {
-					await axios.put(
-						`${base}/${this.calendar['@self'].id || this.calendar['@self'].uuid}`,
-						this.toDefinition(),
-					)
-				}
+				await storeCalendar(
+					this.isNew ? null : this.calendar,
+					this.toDefinition(),
+				)
 				this.$emit('saved')
 			} catch (error) {
-				// The server's message is the message. A generic "save failed"
-				// here would hide the validator's sentence, which names the
-				// rule that is wrong.
-				this.error =
-					error.response?.data?.error
-					|| this.t('openregister', 'The calendar could not be saved.')
+				this.error = this.saveFailure(error)
 			} finally {
 				this.saving = false
 			}

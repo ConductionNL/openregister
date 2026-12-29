@@ -204,19 +204,13 @@ class ExportRunMapper extends QBMapper {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function findDueForSweep(DateTime $now, int $limit = 100): array {
-		$qb = $this->db->getQueryBuilder();
+		$qb     = $this->db->getQueryBuilder();
+		$expiry = $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE);
 		$qb->select('*')
 			->from(self::TABLE)
 			->where($qb->expr()->isNotNull('expires_at'))
-			->andWhere(
-				$qb->expr()->lte(
-					'expires_at',
-					$qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			)
-			->andWhere(
-				$qb->expr()->eq('status', $qb->createNamedParameter(ExportRun::STATUS_AVAILABLE))
-			)
+			->andWhere($qb->expr()->lte('expires_at', $expiry))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(ExportRun::STATUS_AVAILABLE)))
 			->orderBy('expires_at', 'ASC')
 			->setMaxResults($limit);
 

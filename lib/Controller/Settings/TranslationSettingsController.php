@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+ * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+ * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
  */
 class TranslationSettingsController extends Controller {
 
@@ -88,7 +88,7 @@ class TranslationSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 	 */
 	public function show(): JSONResponse {
 		return new JSONResponse(data: $this->settings());
@@ -103,7 +103,7 @@ class TranslationSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A request field Nextcloud binds by name; it is stored, not a behaviour switch.
 	 *
@@ -156,22 +156,36 @@ class TranslationSettingsController extends Controller {
 	private function providers(): array {
 		$providers = [];
 		foreach (self::TASK_TYPES as $taskType) {
-			try {
-				$provider = $this->taskProcessing->getPreferredProvider($taskType);
-			} catch (Throwable $missing) {
-				continue;
+			$row = $this->providerRow(taskType: $taskType);
+			if ($row !== null) {
+				$providers[] = $row;
 			}
-
-			$id          = $provider->getId();
-			$app         = explode(':', $id, 2)[0];
-			$providers[] = [
-				'taskType' => $taskType,
-				'id'       => $id,
-				'name'     => $provider->getName(),
-				'local'    => in_array($app, self::LOCAL_PROVIDER_APPS, true),
-			];
 		}
 
 		return $providers;
 	}//end providers()
+
+	/**
+	 * The preferred provider of one task type, or null when the type has none.
+	 *
+	 * @param string $taskType The task type.
+	 *
+	 * @return array{taskType: string, id: string, name: string, local: bool}|null The provider.
+	 */
+	private function providerRow(string $taskType): ?array {
+		try {
+			$provider = $this->taskProcessing->getPreferredProvider($taskType);
+		} catch (Throwable $missing) {
+			return null;
+		}
+
+		$id  = $provider->getId();
+		$app = explode(':', $id, 2)[0];
+		return [
+			'taskType' => $taskType,
+			'id'       => $id,
+			'name'     => $provider->getName(),
+			'local'    => in_array($app, self::LOCAL_PROVIDER_APPS, true),
+		];
+	}//end providerRow()
 }//end class

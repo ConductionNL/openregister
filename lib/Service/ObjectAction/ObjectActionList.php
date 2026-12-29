@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IL10N;
 
 /**
@@ -52,13 +52,13 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @param ObjectActionCatalogue $catalogue   The declared actions and their inputs.
 	 * @param ObjectActionGate      $gate        The right and the precondition.
-	 * @param TransitionEngine      $transitions The lifecycle's available moves.
+	 * @param TransitionEngineInterface      $transitions The lifecycle's available moves.
 	 * @param IL10N                 $l10n        Reasons.
 	 */
 	public function __construct(
 		private readonly ObjectActionCatalogue $catalogue,
 		private readonly ObjectActionGate $gate,
-		private readonly TransitionEngine $transitions,
+		private readonly TransitionEngineInterface $transitions,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()

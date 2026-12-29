@@ -1,0 +1,190 @@
+[
+    {
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "task": {
+            "title": "Controleer bouwtekening op welstandseisen",
+            "state": "enabled",
+            "isTerminal": false,
+            "performerType": "group",
+            "assignee": null,
+            "candidateGroups": [
+                "GEMEENTE_VERGUNNINGEN_TEAM"
+            ],
+            "routingStrategy": "least-loaded",
+            "priority": "normal",
+            "dueAt": null,
+            "expiresAt": null,
+            "runUuid": null,
+            "objectUuid": "00000000-0000-0000-0000-0000000000aa",
+            "registerId": 1,
+            "schemaId": 1,
+            "requester": "EXAMPLE_BALIE_USER",
+            "lastAction": "offer",
+            "appId": "openregister"
+        },
+        "taskDates": {
+            "dueAt": "2026-09-04T17:00:00+02:00"
+        },
+        "audit": [
+            {
+                "action": "offer",
+                "stateAfter": "enabled",
+                "actor": "EXAMPLE_BALIE_USER",
+                "performerType": "group",
+                "authorized": true
+            }
+        ]
+    },
+    {
+        "uuid": "00000000-0000-0000-0000-000000000002",
+        "task": {
+            "title": "Keur inkooporder > EUR 10.000 goed",
+            "state": "active",
+            "isTerminal": false,
+            "performerType": "user",
+            "assignee": "EXAMPLE_DELEGATE_USER",
+            "onBehalfOf": "EXAMPLE_DIRECTOR_USER",
+            "mandate": "Volmacht inkoop 2026, artikel 4 lid 2",
+            "priority": "high",
+            "dueAt": null,
+            "expiresAt": null,
+            "runUuid": "00000000-0000-0000-0000-0000000000f1",
+            "nodeId": "approve-purchase-order",
+            "templateId": "00000000-0000-0000-0000-0000000000e0",
+            "templateVersion": 3,
+            "templateSnapshot": {
+                "checklist": []
+            },
+            "objectUuid": "00000000-0000-0000-0000-0000000000bb",
+            "requester": "EXAMPLE_CONTROLLER_USER",
+            "lastAction": "delegate",
+            "appId": "openregister"
+        },
+        "taskDates": {
+            "dueAt": "2026-08-29T12:00:00+02:00",
+            "expiresAt": "2026-09-01T12:00:00+02:00"
+        },
+        "audit": [
+            {
+                "action": "delegate",
+                "stateAfter": "active",
+                "actor": "EXAMPLE_DIRECTOR_USER",
+                "performerType": "user",
+                "onBehalfOf": "EXAMPLE_DIRECTOR_USER",
+                "mandate": "Volmacht inkoop 2026, artikel 4 lid 2",
+                "authorized": true
+            }
+        ]
+    },
+    {
+        "uuid": "00000000-0000-0000-0000-000000000003",
+        "task": {
+            "title": "Verifieer visumvereisten voor reisgroep",
+            "state": "active",
+            "isTerminal": false,
+            "performerType": "agent",
+            "assignee": "EXAMPLE_AGENT_IDENTITY",
+            "priority": "urgent",
+            "checklist": [
+                {
+                    "id": "c1",
+                    "label": "Paspoortgeldigheid > 6 maanden",
+                    "description": null,
+                    "checked": true
+                },
+                {
+                    "id": "c2",
+                    "label": "Visumplicht per bestemming gecontroleerd",
+                    "description": null,
+                    "checked": false
+                },
+                {
+                    "id": "c3",
+                    "label": "Transitvisum nodig?",
+                    "description": null,
+                    "checked": false
+                }
+            ],
+            "epicTaskId": null,
+            "objectUuid": "00000000-0000-0000-0000-0000000000cc",
+            "runUuid": null,
+            "requester": "EXAMPLE_TRAVEL_PLANNER",
+            "lastAction": "claim",
+            "appId": "openregister"
+        },
+        "audit": [
+            {
+                "action": "claim",
+                "stateAfter": "active",
+                "actor": "EXAMPLE_AGENT_IDENTITY",
+                "performerType": "agent",
+                "authorized": true
+            }
+        ]
+    },
+    {
+        "uuid": "00000000-0000-0000-0000-000000000004",
+        "task": {
+            "title": "Beoordeel offerte serverhal",
+            "state": "completed",
+            "isTerminal": true,
+            "performerType": "user",
+            "assignee": "EXAMPLE_REVIEWER_USER",
+            "outcome": "approved",
+            "priority": "normal",
+            "completedAt": null,
+            "completedBy": "EXAMPLE_REVIEWER_USER",
+            "runUuid": null,
+            "requester": "EXAMPLE_CONTROLLER_USER",
+            "lastAction": "complete",
+            "appId": "openregister"
+        },
+        "taskDates": {
+            "completedAt": "2026-08-20T09:30:00+02:00"
+        },
+        "audit": [
+            {
+                "action": "complete",
+                "stateAfter": "completed",
+                "actor": "EXAMPLE_REVIEWER_USER",
+                "performerType": "user",
+                "authorized": true
+            },
+            {
+                "action": "complete",
+                "stateAfter": "active",
+                "actor": "EXAMPLE_STRANGER_USER",
+                "performerType": "user",
+                "reason": "Verb 'complete' denied: only the current assignee may perform it.",
+                "authorized": false
+            }
+        ]
+    },
+    {
+        "uuid": "00000000-0000-0000-0000-000000000005",
+        "task": {
+            "title": "Vraag aanvullende stukken op",
+            "state": "terminated",
+            "isTerminal": true,
+            "performerType": "user",
+            "assignee": "EXAMPLE_CASEWORKER_USER",
+            "outcome": "terminated",
+            "priority": "normal",
+            "runUuid": "00000000-0000-0000-0000-0000000000f2",
+            "nodeId": "request-documents",
+            "requester": "EXAMPLE_CONTROLLER_USER",
+            "lastAction": "terminate",
+            "appId": "openregister"
+        },
+        "audit": [
+            {
+                "action": "terminate",
+                "stateAfter": "terminated",
+                "actor": "flow-run:00000000-0000-0000-0000-0000000000f2",
+                "performerType": "user",
+                "reason": "Run '00000000-0000-0000-0000-0000000000f2' reached terminal status 'stopped'.",
+                "authorized": true
+            }
+        ]
+    }
+]

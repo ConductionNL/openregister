@@ -49,8 +49,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReadPosture
  */
@@ -131,14 +131,18 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 		$logger = new NullLogger();
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			explicitReveal: $reveal
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class),
+				explicitReveal: $reveal
+			)
 		);
 	}//end handler()
 

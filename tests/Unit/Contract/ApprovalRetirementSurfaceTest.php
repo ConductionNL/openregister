@@ -23,11 +23,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing The subject is the ABSENCE of the retired surface.
+ * Covers nothing: The subject is the ABSENCE of the retired surface.
  */
+#[CoversNothing]
 class ApprovalRetirementSurfaceTest extends TestCase {
 
 	private const ROOT = __DIR__ . '/../../..';
@@ -68,7 +70,7 @@ class ApprovalRetirementSurfaceTest extends TestCase {
 
 	public function testNoCodeImportsOrInstantiatesARetiredClass(): void {
 		$offenders = [];
-		$pattern = '/use\s+OCA\\\\OpenRegister\\\\(?:Db\\\\ApprovalChain|Db\\\\ApprovalStep|Service\\\\ApprovalService|Controller\\\\ApprovalController|Event\\\\ApprovalStep\w+Event)|new\s+Approval(?:Chain|Step|Service|Controller)|ApprovalStep\w*Event::class|ApprovalService::class/';
+		$pattern = '/use\s+OCA\\\\OpenRegister\\\\(?:Db\\\\ApprovalChain(?:Mapper)?|Db\\\\ApprovalStep(?:Mapper)?|Service\\\\ApprovalService|Controller\\\\ApprovalController|Event\\\\ApprovalStep\w+Event)\b|new\s+Approval(?:Chain|Step)(?:Mapper)?\b|new\s+Approval(?:Service|Controller)\b|ApprovalStep\w*Event::class|ApprovalService::class/';
 		foreach ($this->phpFilesUnder(dir: self::ROOT . '/lib') as $file) {
 			$relative = substr($file, strlen(self::ROOT) + 1);
 			if (preg_match($pattern, (string)file_get_contents($file)) === 1) {

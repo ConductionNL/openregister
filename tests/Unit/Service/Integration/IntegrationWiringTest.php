@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Integration\Providers\TimeProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Listener\CalendarObjectChangedListener;
 use OCA\OpenRegister\Listener\MailMessageLinksListener;
@@ -66,11 +66,6 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationServiceWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationSeamWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationBootWiring
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
@@ -129,7 +124,7 @@ class IntegrationWiringTest extends TestCase {
 			$this->assertArrayHasKey($service, $this->factories);
 		}
 
-		foreach (array_keys(BuiltinIntegrationServices::FACTORIES) as $provider) {
+		foreach (array_keys(BuiltinIntegrationServices::factories()) as $provider) {
 			$this->assertArrayHasKey($provider, $this->factories);
 		}
 	}//end testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered()
@@ -137,7 +132,7 @@ class IntegrationWiringTest extends TestCase {
 	public function testEveryContractIsAliasedToItsService(): void {
 		$this->registerAll();
 
-		$this->assertSame(IntegrationWiring::BINDINGS, $this->aliases);
+		$this->assertSame(IntegrationWiring::bindings(), $this->aliases);
 		$this->assertNotSame([], $this->aliases);
 	}//end testEveryContractIsAliasedToItsService()
 
@@ -147,8 +142,8 @@ class IntegrationWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMailLinkServiceIsBoundByIntegrationsOnly(): void {
-		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
-		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::bindings()[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
+		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 	}//end testTheMailLinkServiceIsBoundByIntegrationsOnly()
 
 	/**
@@ -163,8 +158,8 @@ class IntegrationWiringTest extends TestCase {
 			\OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface::class => \OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache::class,
 		];
 		foreach ($helpers as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 		}
 	}//end testTheWebhookHelpersAreBoundByIntegrationsOnly()
 
@@ -174,7 +169,7 @@ class IntegrationWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRequestMetricsPortIsAnsweredByTheRecorder(): void {
-		$this->assertSame(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, IntegrationWiring::bindings()[\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class]);
 		$this->assertTrue(is_a(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, \OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class, true));
 	}//end testTheRequestMetricsPortIsAnsweredByTheRecorder()
 
@@ -285,7 +280,7 @@ class IntegrationWiringTest extends TestCase {
 
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
 		$provider = $this->createMock(ObjectSourceProvider::class);
-		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$registry = $this->createMock(ObjectSourceProvidersInterface::class);
 		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
 		$server = $this->createMock(ContainerInterface::class);
 		$asked  = [];
@@ -293,7 +288,7 @@ class IntegrationWiringTest extends TestCase {
 			static function (string $id) use (&$asked, $registry, $provider): mixed {
 				$asked[] = $id;
 				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
+					ObjectSourceProvidersInterface::class => $registry,
 					default => $provider,
 				};
 			}
@@ -306,14 +301,14 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::bootObjectSources($server);
-		$this->assertSame([ObjectSourceRegistry::class], $asked, 'bootObjectSources() resolves no provider.');
+		$this->assertSame([ObjectSourceProvidersInterface::class], $asked, 'bootObjectSources() resolves no provider.');
 
 		$loader($registry);
-		$this->assertSame([ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], $asked);
+		$this->assertSame([ObjectSourceProvidersInterface::class, OpenConnectorHttpProvider::class], $asked);
 	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
 
 	public function testBootObjectSourcesLogsAProviderThatCannotBeResolved(): void {
-		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$registry = $this->createMock(ObjectSourceProvidersInterface::class);
 		$registry->expects($this->never())->method('addProvider');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
@@ -322,7 +317,7 @@ class IntegrationWiringTest extends TestCase {
 		$server->method('get')->willReturnCallback(
 			static function (string $id) use ($registry, $logger): mixed {
 				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
+					ObjectSourceProvidersInterface::class => $registry,
 					LoggerInterface::class => $logger,
 					default => throw new RuntimeException('openconnector missing'),
 				};
@@ -339,7 +334,7 @@ class IntegrationWiringTest extends TestCase {
 
 	public function testBootObjectSourcesSkipsQuietlyWithoutARegistry(): void {
 		$server = $this->createMock(ContainerInterface::class);
-		$server->expects($this->once())->method('get')->with(ObjectSourceRegistry::class)
+		$server->expects($this->once())->method('get')->with(ObjectSourceProvidersInterface::class)
 			->willThrowException(new RuntimeException('not bound'));
 
 		IntegrationWiring::bootObjectSources($server);
@@ -513,8 +508,47 @@ class IntegrationWiringTest extends TestCase {
 				\OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface::class => \OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory::class,
 			] as $contract => $service
 		) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract] ?? null, $contract);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::BINDINGS, $contract);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract] ?? null, $contract);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::bindings(), $contract);
 		}
 	}//end testTheFormerServiceBindingsEntriesAreIntegrationsOwn()
+
+	/**
+	 * The map file names each interface once: json_decode would quietly keep only the last of two.
+	 *
+	 * @return void
+	 */
+	public function testTheMapFileBindsEachInterfaceOnce(): void {
+		$keys = [];
+		preg_match_all(
+			pattern: '/^\s*"((?:[^"\\\\]|\\\\.)+)"\s*:/m',
+			subject: (string) file_get_contents(filename: IntegrationWiring::MAP_FILE),
+			matches: $keys
+		);
+
+		$this->assertCount(expectedCount: count(value: IntegrationWiring::bindings()), haystack: $keys[1]);
+		$this->assertSame(expected: array_unique(array: $keys[1]), actual: $keys[1]);
+	}//end testTheMapFileBindsEachInterfaceOnce()
+
+	/**
+	 * Every pair in the map binds an existing interface to a class that implements it.
+	 *
+	 * @return void
+	 */
+	public function testEveryBoundClassImplementsItsInterface(): void {
+		foreach (IntegrationWiring::bindings() as $interface => $class) {
+			$this->assertTrue(condition: interface_exists(interface: $interface), message: $interface . ' exists');
+			$this->assertContains(needle: $interface, haystack: class_implements(object_or_class: $class), message: $class . ' implements ' . $interface);
+		}
+	}//end testEveryBoundClassImplementsItsInterface()
+
+	/**
+	 * IntegrationRegistrar hands out the same map IntegrationWiring reads.
+	 *
+	 * @return void
+	 */
+	public function testTheRegistrarHandsOutTheWiringMap(): void {
+		$this->assertSame(expected: IntegrationWiring::bindings(), actual: \OCA\OpenRegister\Service\Integration\IntegrationRegistrar::bindings());
+		$this->assertCount(expectedCount: 107, haystack: IntegrationWiring::bindings());
+	}//end testTheRegistrarHandsOutTheWiringMap()
 }//end class

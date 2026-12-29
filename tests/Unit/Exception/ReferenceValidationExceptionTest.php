@@ -24,14 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 use OCA\OpenRegister\Exception\BrokenReference;
 use OCA\OpenRegister\Exception\ReferenceValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Exception\ReferenceValidationException
- * @uses   \OCA\OpenRegister\Exception\BrokenReference
- * @uses   \OCA\OpenRegister\Exception\ValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\ReferenceValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BrokenReference::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class ReferenceValidationExceptionTest extends TestCase {
 
 	public function testWithoutAMessageItDescribesTheBrokenReference(): void {

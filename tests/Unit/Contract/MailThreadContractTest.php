@@ -31,16 +31,18 @@ use OCA\OpenRegister\Service\Mail\MailThreadService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Service\Mail\MailThreadService
- * @uses   \OCA\OpenRegister\Service\Mail\MailThreadAssembler
- * @uses   \OCA\OpenRegister\Files\Db\MailHeader
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 final class MailThreadContractTest extends TestCase {
 
 	public function testTheRouteIsFixed(): void {
@@ -70,7 +72,7 @@ final class MailThreadContractTest extends TestCase {
 			[MailHeader::fromHeaders(fileId: 7, headers: ['messageId' => 'a2@x', 'inReplyTo' => 'a1@x', 'date' => 'Mon, 02 Mar 2026 10:00:00 +0000'])]
 		);
 
-		$answer = (new MailThreadService(headers: $headers, rootFolder: $root, assembler: new MailThreadAssembler()))
+		$answer = (new MailThreadService(headers: $headers, rootFolder: $root))
 			->threadOf(fileId: 7, mayRead: static fn (int $id): bool => true);
 
 		$this->assertSame(['thread', 'position'], array_keys($answer));

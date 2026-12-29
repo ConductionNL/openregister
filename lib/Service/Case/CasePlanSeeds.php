@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\CaseItemMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,7 +43,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 	 * @param CasePlanService             $plans   Ensures the declared items as the system for an app.
 	 * @param CaseItemMapperInterface     $items   Reads and deletes the items of the object.
 	 * @param TrustedPartyReaderInterface $objects Reads the case object without scoping.
-	 * @param TaskMapper                  $tasks   Deletes the task that realises an item.
+	 * @param TaskMapperInterface         $tasks   Deletes the task that realises an item.
 	 *
 	 * @return void
 	 */
@@ -51,7 +51,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		private readonly CasePlanService $plans,
 		private readonly CaseItemMapperInterface $items,
 		private readonly TrustedPartyReaderInterface $objects,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 	) {
 	}//end __construct()
 
@@ -78,15 +78,25 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		$history = (array) ($definition['history'] ?? []);
 		unset($definition['history']);
 		$result = $this->plans->ensureItems(
-			objectUuid: $caseUuid,
-			registerId: (int) $object->getRegister(),
-			schemaId: (int) $object->getSchema(),
+			anchor: new CaseAnchor(objectUuid: $caseUuid, registerId: (int) $object->getRegister(), schemaId: (int) $object->getSchema()),
 			definition: $definition,
 			history: $history,
 			app: $app
 		);
 
-		$created = array_fill_keys(array_map('strval', $result['created']), '');
+		return $this->realisingTasks(caseUuid: $caseUuid, createdKeys: $result['created']);
+	}//end realise()
+
+	/**
+	 * The task realising each created item, '' for an item not realised by a task.
+	 *
+	 * @param string            $caseUuid    The object.
+	 * @param array<int, mixed> $createdKeys The keys of the items just created.
+	 *
+	 * @return array<string, string> Created item key => realising task uuid, '' when none.
+	 */
+	private function realisingTasks(string $caseUuid, array $createdKeys): array {
+		$created = array_fill_keys(array_map('strval', $createdKeys), '');
 		foreach ($this->items->findByObject(objectUuid: $caseUuid) as $item) {
 			$key = (string) $item->getItemKey();
 			if (array_key_exists($key, $created) === true && $item->getRealisationKind() === CaseItem::REALISATION_TASK) {
@@ -95,7 +105,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		}
 
 		return $created;
-	}//end realise()
+	}//end realisingTasks()
 
 	/**
 	 * Which of these item keys still have their item on the case.

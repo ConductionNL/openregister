@@ -90,35 +90,61 @@ class StorageGrowthMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
-		$growth = $this->growthBytes();
+		$growth    = $this->growthBytes();
 		$threshold = $this->threshold();
-		$exceeded = ($growth !== null && $threshold !== null && $growth > $threshold);
+		$exceeded  = ($growth !== null && $threshold !== null && $growth > $threshold);
 		if ($exceeded === true) {
 			$this->logger->warning(
 				'[Observability] vector storage grew '.(string) $growth.' bytes in 24 hours, over the alert threshold of '.(string) $threshold.' bytes'
 			);
 		}
 
-		$growthSamples = [];
-		if ($growth !== null) {
-			$growthSamples[] = ['labels' => [], 'value' => $growth];
-		}
-
 		return [
-			new MetricSample(
-				name: 'storage_growth_bytes',
-				type: 'gauge',
-				help: 'Bytes of vectors added in the last 24 hours',
-				samples: $growthSamples
-			),
-			new MetricSample(
-				name: 'storage_growth_exceeded',
-				type: 'gauge',
-				help: 'Whether the last 24 hours of vector storage growth is over the configured threshold',
-				samples: [['labels' => [], 'value' => (int) $exceeded]]
-			),
+			self::growthSample(growth: $growth),
+			self::exceededSample(exceeded: $exceeded),
 		];
 	}//end metrics()
+
+	/**
+	 * The growth gauge: one sample with the bytes added, or none when they cannot be read.
+	 *
+	 * @param int|null $growth The bytes added in the window, or null.
+	 *
+	 * @return MetricSample
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private static function growthSample(?int $growth): MetricSample {
+		$samples = [];
+		if ($growth !== null) {
+			$samples[] = ['labels' => [], 'value' => $growth];
+		}
+
+		return new MetricSample(
+			name: 'storage_growth_bytes',
+			type: 'gauge',
+			help: 'Bytes of vectors added in the last 24 hours',
+			samples: $samples
+		);
+	}//end growthSample()
+
+	/**
+	 * The threshold flag: 1 when the growth is over the configured threshold, else 0.
+	 *
+	 * @param bool $exceeded Whether the growth is over the threshold.
+	 *
+	 * @return MetricSample
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private static function exceededSample(bool $exceeded): MetricSample {
+		return new MetricSample(
+			name: 'storage_growth_exceeded',
+			type: 'gauge',
+			help: 'Whether the last 24 hours of vector storage growth is over the configured threshold',
+			samples: [['labels' => [], 'value' => (int) $exceeded]]
+		);
+	}//end exceededSample()
 
 	/**
 	 * The bytes of the vectors added in the window, or null when they cannot be read.

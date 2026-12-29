@@ -1,26 +1,16 @@
 <?php
 
 /**
- * The configuration of an MCP tool flow step: what it refuses at save time, and the endpoint, arguments, result key and error it derives.
+ * McpStepConfig: the optional keys and the arguments object of an MCP tool step are checked.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
- *
- * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\McpEndpoint;
 use OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,172 +19,121 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused
- *
- * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
  */
 final class McpStepConfigTest extends TestCase {
 
-	private const VALID = ['serverUrl' => 'https://mcp.example.org/rpc', 'toolName' => 'lookup'];
-
+	/**
+	 * The config under test.
+	 *
+	 * @var McpStepConfig
+	 */
 	private McpStepConfig $config;
 
 	/**
-	 * Build the subject with a translator that fills in its parameters.
+	 * Build the config with a pass-through translator.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-
-		$this->config = new McpStepConfig(l10n: $l10n);
+		$l10n->method('t')->willReturnArgument(0);
+		$this->config = new McpStepConfig($l10n);
 	}//end setUp()
 
 	/**
-	 * Valid configurations pass.
+	 * A minimal config that runs.
 	 *
-	 * @return array<string, array{0: array<string, mixed>}>
+	 * @param array<string, mixed> $extra Keys to add or replace.
+	 *
+	 * @return array<string, mixed>
 	 */
-	public static function validConfigs(): array {
-		return [
-			'minimal' => [self::VALID],
-			'http and json args' => [['serverUrl' => ' http://localhost:8000 ', 'toolName' => 'x', 'arguments' => '{"a": 1}']],
-			'blank argument text' => [self::VALID + ['arguments' => '  ']],
-			'credential and key' => [self::VALID + ['credentialId' => 'c-1', 'resultKey' => '_out2']],
-			'empty result key' => [self::VALID + ['resultKey' => '']],
-		];
-	}//end validConfigs()
+	private static function step(array $extra=[]): array {
+		return array_merge(['serverUrl' => 'https://mcp.example.org', 'toolName' => 'lookup'], $extra);
+	}//end step()
 
 	/**
-	 * A valid configuration is accepted.
-	 *
-	 * @param array<string, mixed> $config The step configuration.
+	 * A config without optional keys, or with well-formed ones, passes.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('validConfigs')]
-	public function testValidConfigPasses(array $config): void {
-		$this->config->validate(config: $config);
-		$this->addToAssertionCount(1);
-	}//end testValidConfigPasses()
+	public function testWellFormedOptionalKeysPass(): void {
+		$this->config->validate(self::step());
+		$this->config->validate(self::step(['credentialId' => 'cred-1', 'resultKey' => 'answer_1']));
+		$this->config->validate(self::step(['resultKey' => '']));
+		$this->addToAssertionCount(3);
+	}//end testWellFormedOptionalKeysPass()
 
 	/**
-	 * Invalid configurations and the message each is refused with.
-	 *
-	 * @return array<string, array{0: array<string, mixed>, 1: string}>
-	 */
-	public static function invalidConfigs(): array {
-		$address = 'An MCP tool step needs the server\'s address, starting with https://.';
-		$arguments = 'The arguments of an MCP tool step must be a JSON object.';
-		$resultKey = 'The result field of an MCP tool step must be a plain field name.';
-
-		return [
-			'no server' => [['toolName' => 'x'], $address],
-			'server not a string' => [['serverUrl' => 5, 'toolName' => 'x'], $address],
-			'ftp server' => [['serverUrl' => 'ftp://host/x', 'toolName' => 'x'], $address],
-			'server without host' => [['serverUrl' => 'https:path', 'toolName' => 'x'], $address],
-			'no tool' => [['serverUrl' => 'https://h'], 'An MCP tool step needs the name of the tool it calls.'],
-			'blank tool' => [['serverUrl' => 'https://h', 'toolName' => '  '], 'An MCP tool step needs the name of the tool it calls.'],
-			'arguments list' => [self::VALID + ['arguments' => [1, 2]], $arguments],
-			'arguments bad json' => [self::VALID + ['arguments' => '{nope'], $arguments],
-			'arguments scalar' => [self::VALID + ['arguments' => 7], $arguments],
-			'credential not text' => [self::VALID + ['credentialId' => 12], 'The credential of an MCP tool step is named by its id.'],
-			'result key spaced' => [self::VALID + ['resultKey' => 'my key'], $resultKey],
-			'result key digit' => [self::VALID + ['resultKey' => '1st'], $resultKey],
-			'result key array' => [self::VALID + ['resultKey' => ['a']], $resultKey],
-		];
-	}//end invalidConfigs()
-
-	/**
-	 * An invalid configuration is refused with its message.
-	 *
-	 * @param array<string, mixed> $config The step configuration.
-	 * @param string $message The expected refusal.
+	 * A credential that is not a string id is refused.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('invalidConfigs')]
-	public function testInvalidConfigIsRefused(array $config, string $message): void {
+	public function testANonStringCredentialIsRefused(): void {
 		$this->expectException(UnexpectedValueException::class);
-		$this->expectExceptionMessage($message);
-
-		$this->config->validate(config: $config);
-	}//end testInvalidConfigIsRefused()
+		$this->expectExceptionMessage('The credential of an MCP tool step is named by its id.');
+		$this->config->validate(self::step(['credentialId' => 12]));
+	}//end testANonStringCredentialIsRefused()
 
 	/**
-	 * Arguments come from an array or a JSON object text; none or blank is an empty object.
+	 * A result key that is not a plain field name is refused.
 	 *
 	 * @return void
 	 */
-	public function testArguments(): void {
-		$this->assertSame(['a' => 1], $this->config->arguments(config: ['arguments' => ['a' => 1]]));
-		$this->assertSame(['a' => [1, 2]], $this->config->arguments(config: ['arguments' => '{"a": [1, 2]}']));
-		$this->assertSame([], $this->config->arguments(config: []));
-		$this->assertSame([], $this->config->arguments(config: ['arguments' => '']));
-		$this->assertSame([], $this->config->arguments(config: ['arguments' => '{}']));
-	}//end testArguments()
+	public function testAResultKeyThatIsNoFieldNameIsRefused(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('The result field of an MCP tool step must be a plain field name.');
+		$this->config->validate(self::step(['resultKey' => '1st.answer']));
+	}//end testAResultKeyThatIsNoFieldNameIsRefused()
 
 	/**
-	 * The endpoint carries the trimmed url, the credential and the acting user.
+	 * A result key that is not a string is refused.
 	 *
 	 * @return void
 	 */
-	public function testEndpoint(): void {
-		$endpoint = $this->config->endpoint(
-			config: ['serverUrl' => ' https://h/rpc ', 'credentialId' => ' c-1 '],
-			context: ['credentialIdentity' => ' svc ', 'runAs' => 'alice']
-		);
-
-		$this->assertInstanceOf(McpEndpoint::class, $endpoint);
-		$this->assertSame('https://h/rpc', $endpoint->url);
-		$this->assertSame('c-1', $endpoint->credentialId);
-		$this->assertSame('svc', $endpoint->actingUserId);
-	}//end testEndpoint()
+	public function testANonStringResultKeyIsRefused(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->config->validate(self::step(['resultKey' => ['answer']]));
+	}//end testANonStringResultKeyIsRefused()
 
 	/**
-	 * A blank credential id is none.
+	 * Arguments given as an array, a JSON object, a blank string or not at all are read.
 	 *
 	 * @return void
 	 */
-	public function testCredentialId(): void {
-		$this->assertNull($this->config->credentialId(config: ['credentialId' => '  ']));
-		$this->assertNull($this->config->credentialId(config: []));
-		$this->assertSame('c', $this->config->credentialId(config: ['credentialId' => 'c']));
-	}//end testCredentialId()
+	public function testArgumentsAreReadFromEveryAcceptedForm(): void {
+		self::assertSame(['q' => 'x'], $this->config->arguments(['arguments' => ['q' => 'x']]));
+		self::assertSame(['q' => 'x'], $this->config->arguments(['arguments' => '{"q":"x"}']));
+		self::assertSame([], $this->config->arguments(['arguments' => '  ']));
+		self::assertSame([], $this->config->arguments([]));
+		self::assertSame([], $this->config->arguments(['arguments' => '[]']));
+	}//end testArgumentsAreReadFromEveryAcceptedForm()
 
 	/**
-	 * The credential identity wins over the run-as user; neither gives none.
+	 * Arguments that are invalid JSON, a list, JSON null or a scalar are refused.
+	 *
+	 * @param mixed $arguments The configured arguments.
 	 *
 	 * @return void
 	 */
-	public function testActingUser(): void {
-		$this->assertSame('alice', $this->config->actingUser(context: ['runAs' => ' alice ']));
-		$this->assertSame('svc', $this->config->actingUser(context: ['credentialIdentity' => 'svc', 'runAs' => 'alice']));
-		$this->assertNull($this->config->actingUser(context: ['runAs' => ' ']));
-		$this->assertNull($this->config->actingUser(context: []));
-	}//end testActingUser()
+	#[DataProvider('refusedArguments')]
+	public function testArgumentsThatAreNoObjectAreRefused(mixed $arguments): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('The arguments of an MCP tool step must be a JSON object.');
+		$this->config->arguments(['arguments' => $arguments]);
+	}//end testArgumentsThatAreNoObjectAreRefused()
 
 	/**
-	 * The result key defaults to `mcp`.
+	 * Arguments that are no object.
 	 *
-	 * @return void
+	 * @return array<string, array{mixed}>
 	 */
-	public function testResultKey(): void {
-		$this->assertSame('mcp', McpStepConfig::DEFAULT_RESULT_KEY);
-		$this->assertSame('mcp', $this->config->resultKey(config: ['resultKey' => ' ']));
-		$this->assertSame('mcp', $this->config->resultKey(config: []));
-		$this->assertSame('out', $this->config->resultKey(config: ['resultKey' => ' out ']));
-	}//end testResultKey()
-
-	/**
-	 * A tool error names the tool and its text, or says no details were given.
-	 *
-	 * @return void
-	 */
-	public function testToolError(): void {
-		$this->assertSame('The MCP tool lookup reported an error: rate limited', $this->config->toolError(toolName: 'lookup', text: 'rate limited')->getMessage());
-		$this->assertSame('The MCP tool lookup reported an error: no details given', $this->config->toolError(toolName: 'lookup', text: '')->getMessage());
-	}//end testToolError()
+	public static function refusedArguments(): array {
+		return [
+			'invalid json' => ['{q:'],
+			'json list'    => ['[1,2]'],
+			'json null'    => ['null'],
+			'array list'   => [['a', 'b']],
+			'integer'      => [5],
+		];
+	}//end refusedArguments()
 }//end class

@@ -108,20 +108,6 @@ class FormFieldRules {
 		'minItems' => -1,
 	];
 
-	/**
-	 * The JSON type of each PHP type a fixed value can have, by get_debug_type().
-	 *
-	 * Anything else is an object, or an array when it is a list.
-	 *
-	 * @var array<string, string>
-	 */
-	private const JSON_TYPES = [
-		'null' => 'null',
-		'bool' => 'boolean',
-		'int' => 'integer',
-		'float' => 'number',
-		'string' => 'string',
-	];
 
 	/**
 	 * Whether the field's type can produce a value of the property's type.
@@ -295,7 +281,7 @@ class FormFieldRules {
 			return true;
 		}
 
-		return $this->acceptsType(type: $this->jsonTypeOf(value: $value), accepts: $accepts);
+		return $this->acceptsType(type: (new JsonValueType())->of(value: $value), accepts: $accepts);
 	}//end fixedValueFits()
 
 	/**
@@ -314,7 +300,7 @@ class FormFieldRules {
 	 */
 	private function isOutsideBounds(mixed $value, array $property): bool {
 		if (is_string($value) === true) {
-			return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+			return $this->lengthBreaks(value: $value, property: $property);
 		}
 
 		if (is_int($value) === true || is_float($value) === true) {
@@ -323,6 +309,18 @@ class FormFieldRules {
 
 		return false;
 	}//end isOutsideBounds()
+
+	/**
+	 * Whether a string is shorter than `minLength` or longer than `maxLength`.
+	 *
+	 * @param string               $value    The string.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool
+	 */
+	private function lengthBreaks(string $value, array $property): bool {
+		return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+	}//end lengthBreaks()
 
 	/**
 	 * Whether a measure is below a numeric low bound or above a numeric high bound.
@@ -418,21 +416,6 @@ class FormFieldRules {
 		return ((float) $direction * (float)$fieldBound) > ((float) $direction * (float)$propertyBound);
 	}//end isLooser()
 
-	/**
-	 * The JSON type of a PHP value.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The JSON type name.
-	 */
-	private function jsonTypeOf(mixed $value): string {
-		$type = (self::JSON_TYPES[get_debug_type($value)] ?? 'object');
-		if (is_array($value) === true && array_is_list($value) === true) {
-			return 'array';
-		}
-
-		return $type;
-	}//end jsonTypeOf()
 
 	/**
 	 * One spelling per format.

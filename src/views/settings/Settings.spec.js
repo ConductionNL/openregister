@@ -354,6 +354,9 @@ describe('Settings', () => {
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
+	 */
 	describe('tabs (admin-settings-tabs)', () => {
 		/**
 		 * The names of the sections drawn in one slot of the shell.

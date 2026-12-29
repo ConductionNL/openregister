@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ActivityFeedController;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Integration\ActivityFeedCriteria;
 use OCA\OpenRegister\Service\Integration\ActivityFeedExport;
 use OCA\OpenRegister\Service\Integration\ActivityFeedReader;
 use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
@@ -103,7 +102,7 @@ class ActivityFeedControllerTest extends TestCase {
 
 		$this->controller = new ActivityFeedController(
 			$this->request,
-			new ActivityFeedReader($this->feed, new ActivityFeedExport(), new ActivityFeedCriteria(), $this->objectService, $this->visibility),
+			new ActivityFeedReader($this->feed, new ActivityFeedExport(), $this->objectService, $this->visibility),
 			$this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()

@@ -70,4 +70,17 @@ class GitHubApiCallTest extends TestCase {
 		$this->assertSame(expected: '/repos/acme/config/topics', actual: $call->path);
 		$this->assertSame(expected: '{"names":["openregister"]}', actual: $call->body);
 	}//end testAReplaceIsAPutWithItsBody()
+
+	/**
+	 * An update is a PATCH with its JSON body.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateIsAPatchWithItsBody(): void {
+		$call = GitHubApiCall::patch(path: '/repos/acme/config/git/refs/heads/main', body: '{"sha":"abc"}');
+
+		$this->assertSame(expected: 'PATCH', actual: $call->method);
+		$this->assertSame(expected: '/repos/acme/config/git/refs/heads/main', actual: $call->path);
+		$this->assertSame(expected: '{"sha":"abc"}', actual: $call->body);
+	}//end testAnUpdateIsAPatchWithItsBody()
 }//end class
