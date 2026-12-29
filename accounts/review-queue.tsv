@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T18:52:49Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/integriq#5879	417a630737744da63ef835b5ddd4d178bd6060c0	-	2026-12-29	feature/test-coverage<-feature/5159/controller-request-holders-test	test(controller): the promotion, approval, trace and digital-post request holder	review
-ConductionNL/learniq#4197	54cf0802416dbe0104673423a8cd2ff5f171c518	-	2026-12-29	feature/test-coverage<-feature/3614/in-memory-zip-slice	test(export): InMemoryZip has its own unit test (slice of #3614)	review
-ConductionNL/learniq#4198	4c0807a59465e1ad53fdfa5208478b186ad2e9a3	-	2026-12-29	feature/test-coverage<-feature/3614/pupil-page-figures-slice	test(pupil): PupilPageFigures has its own unit test (slice of #3614)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T19:52:53Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/integriq#5891	f37d19bfca9c9590fd5e14597f15ee5583914832	-	2026-12-29	feature/test-coverage<-feature/5159/outbound-record-test-ag8	test(exchange): OutboundRecord has a unit test (slice of #5159)	review
+ConductionNL/opencatalogi#4144	ef30b9ca7f254d91d4dea6d1221a43de9a1cc70d	-	2026-12-29	feature/test-coverage<-feature/3895/plain-summary-refusal-test	test(publication): PlainSummaryRefusal has unit tests (slice of #3895)	review
+ConductionNL/portaliq#5903	e499af80d8185525a9b340b026a240f1a96b7716	-	2026-12-29	feature/test-coverage<-feature/5083/partner-ask-run-test	test(controller): PartnerAskRun has a unit test (slice of #5083)	review
