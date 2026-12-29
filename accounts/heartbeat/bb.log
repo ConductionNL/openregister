@@ -1799,3 +1799,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T12:47:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:55:20Z bb-5 end ConductionNL/versioniq#1207 8 spec-link slices opened as PRs #1492-#1499 into feature/test-coverage; excludes corrected to e2e links after finding the tests were already tagged; approved thematiq#4091; one review post refused by the safety check and unclaimed
 - 2026-12-29T12:55:20Z bb-5 run-end 44m reason:other: review queue emptied by siblings, coverage slices done, stopped at 44m of 55 to leave room for the corrections stories:ConductionNL/versioniq#1207
+2026-12-29T13:03:46Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:06:08Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
