@@ -18,8 +18,8 @@ ended without releasing does not block the slice for long.
 A class is also taken without a lock (.github#1297; 28 Dec 2026: six PRs into feature/refactoring conflicted because
 the same method had been reduced twice, in two slices nobody could see from the other): when a `Slice: <class> by
 <worker>` comment on the story is less than 2 hours old, or when an open PR that says `Refs <story>` changes that
-class's file under lib/ or src/. `taken` lists both, `pick` offers a candidate outside them, and `claim --story`
-refuses a class in them.
+class's file under lib/ or src/, or maps that class in scripts/component-map.csv (.github#1344). `taken` lists
+both, `pick` offers a candidate outside them, and `claim --story` refuses a class in them.
 """
 import argparse
 import json
@@ -37,6 +37,8 @@ import claimlock  # noqa: E402
 HOURS = 6
 COMMENT_HOURS = 2
 SOURCE_DIRS = ("lib/", "src/")
+# A component-independence slice often only maps a class to a component in this file (openregister#16986).
+COMPONENT_MAPS = ("scripts/component-map.csv",)
 SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$", re.MULTILINE | re.IGNORECASE)
 
 
@@ -97,6 +99,31 @@ def pr_slices(prs, worker=None):
     return taken
 
 
+def mapped_classes(patch):
+    """The lib/ paths of the class rows a PR adds to a component map, from its diff patch.
+
+    A row is `<path under lib/>,...,<component>`; a directory row (ending in `/`) names no class.
+    """
+    out = []
+    for line in (patch or "").splitlines():
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        path = line[1:].split(",", 1)[0].strip()
+        if path.endswith(".php"):
+            out.append("lib/" + path)
+    return out
+
+
+def pr_files(files):
+    """A PR's changed paths, plus the classes it maps in a component map, from the pulls/<n>/files entries."""
+    out = []
+    for f in files:
+        out.append(f["filename"])
+        if f["filename"].endswith(COMPONENT_MAPS):
+            out.extend(mapped_classes(f.get("patch")))
+    return out
+
+
 def offer(candidates, taken, rng=random):
     """A candidate whose class is not taken, from a random point in the list; None when all are."""
     free = [c for c in candidates if key(c) not in taken]
@@ -144,7 +171,7 @@ def taken_for(story, worker=None, now=None):
     for pull in _pages(f"repos/{repo}/pulls?state=open"):
         if not refs_story(pull.get("body"), repo, number):
             continue
-        files = [f["filename"] for f in _pages(f"repos/{repo}/pulls/{pull['number']}/files")]
+        files = pr_files(_pages(f"repos/{repo}/pulls/{pull['number']}/files"))
         prs.append({"number": pull["number"], "body": pull.get("body"), "files": files})
     for name, who in pr_slices(prs, worker).items():
         taken.setdefault(name, who)
