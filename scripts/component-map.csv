@@ -2803,6 +2803,9 @@ Service/File/ArchiveMemberReader.php,127,Service,Service,Service/File/ArchiveMem
 Service/File/ArchiveMemberVisit.php,,Service,,,,,Files
 Service/File/CreateFileHandler.php,146,Service,Service,Service/File/CreateFileHandler.php,0,189,Files
 Service/File/DeleteFileHandler.php,71,Service,Service,Service/File/DeleteFileHandler.php,0,329,Files
+Service/File/DetectionRunLog.php,,Service,,,,,Files
+Service/File/DetectorPass.php,,Service,,,,,Files
+Service/File/DetectorRegionStore.php,,Service,,,,,Files
 Service/File/ExecutableContentDetector.php,141,Service,Service,Service/File/ExecutableContentDetector.php,0,202,Core
 Service/File/FileBatchHandler.php,102,Service,Service,Service/File/FileBatchHandler.php,0,274,Files
 Service/File/EntityFolderRecords.php,,Service,,,,,Core
@@ -2821,6 +2824,7 @@ Service/File/FolderBindActor.php,,Service,,,,,Core
 Service/File/FolderBindGuard.php,,Service,,,,,Core
 Service/File/FolderCaller.php,,Service,,,,,Core
 Service/File/FolderManagementHandlerServices.php,,Service,,,,,Core
+Service/File/ImageBurns.php,,Service,,,,,Files
 Service/File/FolderRecordMappers.php,,Service,,,,,Core
 Service/File/FolderSignals.php,,Service,,,,,Core
 Service/File/FolderTree.php,,Service,,,,,Core
@@ -2841,6 +2845,7 @@ Service/File/PublishedDigestTrail.php,,Service,,,,,Files
 Service/File/ReadFileHandler.php,148,Service,Service,Service/File/ReadFileHandler.php,0,181,Files
 Service/File/RegisterFilesShare.php,263,Service,Service,Service/File/RegisterFilesShare.php,0,,Core
 Service/File/RegisterFilesSharePolicy.php,146,Service,Service,Service/File/RegisterFilesSharePolicy.php,0,,Core
+Service/File/StoredRegionReader.php,,Service,,,,,Files
 Service/File/UpdateFileHandler.php,365,Service,Service,Service/File/UpdateFileHandler.php,0,58,Files
 Service/File/UpdateFileUserFolder.php,100,Service,Service,Service/File/UpdateFileUserFolder.php,0,,Files
 Service/FileService.php,703,Service,Service,Service/FileService.php,480,12,Files
