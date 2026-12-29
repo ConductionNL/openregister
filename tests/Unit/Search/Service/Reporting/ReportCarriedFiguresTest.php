@@ -161,4 +161,9 @@ class ReportCarriedFiguresTest extends TestCase {
 		(new ReportCarriedFigures($section))->assertValid(0);
 		$this->addToAssertionCount(1);
 	}//end testACarryWithAStartAndKnownFiguresIsAccepted()
+	public function testASectionWithoutCarryOrFlagsIsNotCheckedWhateverItsMetric(): void {
+		// A SUMEXPR section is not a metrics table; without carry or flags it must pass as it did before.
+		(new ReportCarriedFigures(['type' => 'total', 'metric' => 'SUMEXPR', 'expression' => 'amount * rate']))->assertValid(0);
+		$this->addToAssertionCount(1);
+	}//end testASectionWithoutCarryOrFlagsIsNotCheckedWhateverItsMetric()
 }//end class

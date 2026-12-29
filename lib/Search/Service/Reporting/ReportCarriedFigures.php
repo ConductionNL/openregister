@@ -65,6 +65,11 @@ final class ReportCarriedFigures {
 	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
 	 */
 	public function assertValid(int|string $index): void {
+		if (array_key_exists('carry', $this->section) === false && array_key_exists('flags', $this->section) === false) {
+			// A section without these options is not read as a metrics table, so any section type passes as before.
+			return;
+		}
+
 		(new ReportCarriedFiguresCheck(section: $this->section, index: $index))->assert(columns: $this->columns());
 	}//end assertValid()
 
