@@ -54,6 +54,7 @@ use UnexpectedValueException;
 class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
 {
+	use FormFieldsTrait;
 
 	/**
 	 * The modes this node understands.
@@ -126,20 +127,14 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'mode',
-				'label' => $this->l10n->t('How to combine'),
-				'type' => 'text',
-				'help' => $this->l10n->t('"append" keeps every item in branch order (the default), "mergeByKey" joins '
-					. 'the items that share a key into one, "unique" keeps only the first item per key.'),
-			],
-			[
-				'key' => 'key',
-				'label' => $this->l10n->t('Key field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The field items are matched on. Needed for '
-					. '"mergeByKey" and "unique"; when two branches set the same field, the later branch wins.'),
-			],
+			$this->field(field: new NodeFormField(key: 'mode', label: $this->l10n->t('How to combine'), type: 'text', help: $this->l10n->t(
+				'"append" keeps every item in branch order (the default), "mergeByKey" joins '
+				. 'the items that share a key into one, "unique" keeps only the first item per key.'
+			))),
+			$this->field(field: new NodeFormField(key: 'key', label: $this->l10n->t('Key field'), type: 'text', help: $this->l10n->t(
+				'The field items are matched on. Needed for '
+				. '"mergeByKey" and "unique"; when two branches set the same field, the later branch wins.'
+			))),
 			MergedBranches::formField(l10n: $this->l10n),
 		];
 	}//end configForm()
@@ -206,7 +201,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return array The items, re-paired.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::forConfig is a named constructor over the step config; there is nothing to inject.
 	 */
@@ -229,7 +224,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @return array<int, array> One item per distinct key value.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private function mergeByKey(array $items, array $config): array {
 		$out = [];
@@ -278,7 +273,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @return array<int, array> The deduplicated items.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::forConfig is a named constructor over the step config; there is nothing to inject.
 	 */

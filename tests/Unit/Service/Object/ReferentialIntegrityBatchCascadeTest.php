@@ -832,7 +832,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		$object->setUuid('dep-uuid');
 		$object->setObject(['parentRef' => 'root-uuid']);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(
 				[
 					'object' => $object,

@@ -98,7 +98,7 @@ final class SubFlowChildRuns {
 	 *
 	 * @return array<int, array> The step's output items.
 	 *
-	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
 	 */
 	private function resultOf(SubFlowRun $run, array $items): array {
 		if (($run->config['keepItems'] ?? false) === true) {

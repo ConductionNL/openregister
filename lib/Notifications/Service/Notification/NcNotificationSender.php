@@ -89,21 +89,29 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 */
 	#[\Override]
 	public function notify(InAppNotice $notice): string {
-		return $this->dispatch(
-			uid: $notice->uid,
-			notice: [
-				'object' => $notice->object,
-				'subjectKey' => $notice->content->subjectKey,
-				'name' => $notice->rule->name,
-				'subject' => $notice->content->subject,
-				'message' => $notice->content->message,
-				'context' => $notice->content->context,
-				'originApp' => $notice->rule->originApp,
-				'actions' => $notice->rule->actions,
-				'webPushActive' => $notice->rule->webPushActive,
-			]
-		);
+		return $this->dispatch(uid: $notice->uid, notice: $this->noticeFields(notice: $notice));
 	}//end notify()
+
+	/**
+	 * The notice as the fields dispatch() reads: the object, what it says and the rule that sent it.
+	 *
+	 * @param InAppNotice $notice The recipient, the object, the rule and what it says.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function noticeFields(InAppNotice $notice): array {
+		return [
+			'object' => $notice->object,
+			'subjectKey' => $notice->content->subjectKey,
+			'name' => $notice->rule->name,
+			'subject' => $notice->content->subject,
+			'message' => $notice->content->message,
+			'context' => $notice->content->context,
+			'originApp' => $notice->rule->originApp,
+			'actions' => $notice->rule->actions,
+			'webPushActive' => $notice->rule->webPushActive,
+		];
+	}//end noticeFields()
 
 	/**
 	 * Persist + dispatch one notification unless the channel is switched off.
@@ -203,17 +211,25 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 			->setUser($uid)
 			->setDateTime(new DateTime())
 			->setObject('object', $notice['ref'])
-			->setSubject(
-				$notice['subjectKey'],
-				array_merge(
-					$notice['context'],
-					$notice['linkParams'],
-					['_text' => $notice['subject'], 'notificationType' => $notice['name']]
-				)
-			);
+			->setSubject($notice['subjectKey'], $this->subjectParameters(notice: $notice));
 
 		return $notification;
 	}//end newNotification()
+
+	/**
+	 * The subject parameters of a notice: its context, its link parameters, its text and its type.
+	 *
+	 * @param array<string, mixed> $notice The notice, with its `linkParams`.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function subjectParameters(array $notice): array {
+		return array_merge(
+			$notice['context'],
+			$notice['linkParams'],
+			['_text' => $notice['subject'], 'notificationType' => $notice['name']]
+		);
+	}//end subjectParameters()
 
 	/**
 	 * Whether the nc-notification channel's kill switch is set.

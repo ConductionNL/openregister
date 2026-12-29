@@ -92,15 +92,28 @@ class BulkActionRegistrationListener implements IEventListener {
 					$this->editing->setProperties,
 					$this->editing->assign,
 					$this->editing->applyRule,
-					$this->sets->exportWholeSet,
-					$this->sets->exportSelection,
-					$this->sets->restore,
-					$this->sets->runAction,
+					...$this->setActions(),
 					$this->editing->transition,
 				]
 			)
 		);
 	}//end builtIns()
+
+	/**
+	 * The actions that export, restore or run over a set of objects, in registration order.
+	 *
+	 * @return array<int, BulkActionInterface|null>
+	 *
+	 * @spec openspec/specs/bulk-action-jobs/spec.md
+	 */
+	private function setActions(): array {
+		return [
+			$this->sets->exportWholeSet,
+			$this->sets->exportSelection,
+			$this->sets->restore,
+			$this->sets->runAction,
+		];
+	}//end setActions()
 
 	/**
 	 * Register one action; one that is refused is logged and skipped.

@@ -188,6 +188,10 @@ jest.mock('./sections/RetentionConfiguration.vue', () => ({
 		render: () => null,
 	},
 }))
+jest.mock('./sections/SchemaProviders.vue', () => ({
+	__esModule: true,
+	default: { name: 'SchemaProviders', render: () => null },
+}))
 jest.mock('./sections/SearchConfiguration.vue', () => ({
 	__esModule: true,
 	default: {
@@ -351,6 +355,9 @@ describe('Settings', () => {
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
+	 */
 	describe('tabs (admin-settings-tabs)', () => {
 		/**
 		 * The names of the sections drawn in one slot of the shell.
@@ -446,6 +453,7 @@ describe('Settings', () => {
 			])
 			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual([
 				'DeclaredCredentialProviders',
+				'SchemaProviders',
 				'FederatedTrustConfiguration',
 				'ExportKeysConfiguration',
 				'IntegrationRegistry',

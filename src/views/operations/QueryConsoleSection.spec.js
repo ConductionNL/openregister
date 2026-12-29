@@ -312,3 +312,19 @@ describe('QueryConsoleSection', () => {
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 })
+
+describe('the editors carry an accessible name', () => {
+	it('names the query and variables editors after their visible labels', () => {
+		const { EditorView } = jest.requireActual('@codemirror/view')
+		const vm = section()
+		const named = (extensions) => {
+			const view = new EditorView({ extensions, parent: document.body })
+			const label = view.contentDOM.getAttribute('aria-label')
+			view.destroy()
+			return label
+		}
+
+		expect(named(vm.queryExtensions)).toBe('GraphQL query')
+		expect(named(vm.variablesExtensions)).toBe('Variables (JSON)')
+	})
+})

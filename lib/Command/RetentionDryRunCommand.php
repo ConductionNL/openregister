@@ -103,22 +103,44 @@ class RetentionDryRunCommand extends Command {
 			return 0;
 		}
 
-		$output->writeln(sprintf('Would go on a destruction list: %d. Nothing was written.', count($result['eligible'])));
-		foreach ($result['eligible'] as $object) {
-			$output->writeln(sprintf('  %s (%s)', self::label(name: $object['name']), $object['uuid']));
-		}
-
-		$output->writeln(sprintf('Held back by an inherited appraisal: %d.', count($result['heldBack'])));
-		foreach ($result['heldBack'] as $object) {
-			$output->writeln(sprintf('  %s (%s): %s', self::label(name: $object['name']), $object['uuid'], self::why(entry: $object)));
-		}
-
+		self::writeEligible(result: $result, output: $output);
+		self::writeHeldBack(result: $result, output: $output);
 		if ($result['truncated'] === true) {
 			$output->writeln(sprintf('<comment>The scan stopped after %d objects; the next run continues where it left off.</comment>', $result['scanned']));
 		}
 
 		return 0;
 	}//end execute()
+
+	/**
+	 * Write the objects that would go on a destruction list.
+	 *
+	 * @param array<string, mixed> $result The dry run's result.
+	 * @param OutputInterface      $output The output.
+	 *
+	 * @return void
+	 */
+	private static function writeEligible(array $result, OutputInterface $output): void {
+		$output->writeln(sprintf('Would go on a destruction list: %d. Nothing was written.', count($result['eligible'])));
+		foreach ($result['eligible'] as $object) {
+			$output->writeln(sprintf('  %s (%s)', self::label(name: $object['name']), $object['uuid']));
+		}
+	}//end writeEligible()
+
+	/**
+	 * Write the objects an inherited appraisal holds back, and why.
+	 *
+	 * @param array<string, mixed> $result The dry run's result.
+	 * @param OutputInterface      $output The output.
+	 *
+	 * @return void
+	 */
+	private static function writeHeldBack(array $result, OutputInterface $output): void {
+		$output->writeln(sprintf('Held back by an inherited appraisal: %d.', count($result['heldBack'])));
+		foreach ($result['heldBack'] as $object) {
+			$output->writeln(sprintf('  %s (%s): %s', self::label(name: $object['name']), $object['uuid'], self::why(entry: $object)));
+		}
+	}//end writeHeldBack()
 
 	/**
 	 * Why an object is held back, naming the ancestor and its appraisal.

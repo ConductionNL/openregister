@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Form;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FormPayloadFindingsInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -39,14 +40,14 @@ final readonly class FormSubmitRefusals {
 	/**
 	 * Constructor.
 	 *
-	 * @param FormPayloadFindings $findings Turns a refusal into per-property findings.
-	 * @param IL10N               $l10n     Translates each refusal.
-	 * @param LoggerInterface     $logger   Records an unreachable destination.
+	 * @param FormPayloadFindingsInterface $findings Turns a refusal into per-property findings.
+	 * @param IL10N                        $l10n     Translates each refusal.
+	 * @param LoggerInterface              $logger   Records an unreachable destination.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
-		private FormPayloadFindings $findings,
+		private FormPayloadFindingsInterface $findings,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
 	) {

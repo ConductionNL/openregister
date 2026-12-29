@@ -179,6 +179,24 @@ describe('schemaNotifiesWatchers', () => {
 
 	it('does not know without a schema', () => {
 		expect(schemaNotifiesWatchers(null)).toBeNull()
+		expect(schemaNotifiesWatchers('zaken')).toBeNull()
+	})
+
+	it('skips empty rules and reads a rule that follows one', () => {
+		const configuration = {
+			'x-openregister-notifications': {
+				empty: null,
+				noRecipients: {},
+				watchers: { recipients: [null, { watchers: true }] },
+			},
+		}
+		expect(schemaNotifiesWatchers({ id: 4, configuration })).toBe(true)
+		expect(
+			schemaNotifiesWatchers({
+				id: 4,
+				configuration: { 'x-openregister-notifications': 'all' },
+			}),
+		).toBe(false)
 	})
 })
 

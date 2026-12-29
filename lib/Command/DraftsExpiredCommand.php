@@ -104,17 +104,30 @@ class DraftsExpiredCommand extends Command {
 			return 0;
 		}
 
-		$output->writeln(sprintf('Schemas whose drafts expire: %d. Nothing was removed.', $counts['schemas']));
-		if ($counts['expired'] === 0) {
-			$output->writeln('<info>No draft is past its lifetime.</info>');
-
-			return 0;
-		}
-
-		$this->printExpired(counts: $counts, output: $output);
+		$this->printPreview(counts: $counts, output: $output);
 
 		return 0;
 	}//end execute()
+
+	/**
+	 * Print the preview as text: how many schemas expire drafts, then the expired drafts or that there are none.
+	 *
+	 * @param array<string, mixed> $counts The sweep's preview.
+	 * @param OutputInterface      $output Output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 */
+	private function printPreview(array $counts, OutputInterface $output): void {
+		$output->writeln(sprintf('Schemas whose drafts expire: %d. Nothing was removed.', $counts['schemas']));
+		if ($counts['expired'] === 0) {
+			$output->writeln('<info>No draft is past its lifetime.</info>');
+			return;
+		}
+
+		$this->printExpired(counts: $counts, output: $output);
+	}//end printPreview()
 
 	/**
 	 * The preview as JSON, each row cut down to the fields an administrator needs.

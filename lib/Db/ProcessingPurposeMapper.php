@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -140,22 +141,32 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	#[\Override]
-	public function findAll(?string $status = null, ?string $organisationId = null): array {
+	public function findAll(string|null $status = null, string|null $organisationId = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->orderBy('code', 'ASC');
 
-		if ($status !== null && $status !== '') {
-			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
-		}
-
-		if ($organisationId !== null && $organisationId !== '') {
-			$qb->andWhere($qb->expr()->eq('organisation_id', $qb->createNamedParameter($organisationId)));
-		}
+		$this->whereGiven(qb: $qb, filters: ['status' => $status, 'organisation_id' => $organisationId]);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * Narrow a query to each column value that is given and not empty.
+	 *
+	 * @param IQueryBuilder               $qb      The query.
+	 * @param array<string, string|null> $filters Column to value; null or empty for no filter on it.
+	 *
+	 * @return void
+	 */
+	private function whereGiven(IQueryBuilder $qb, array $filters): void {
+		foreach ($filters as $column => $value) {
+			if ($value !== null && $value !== '') {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+			}
+		}
+	}//end whereGiven()
 
 	/**
 	 * Insert a purpose, filling the uuid and the timestamps.

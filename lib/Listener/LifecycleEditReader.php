@@ -103,7 +103,7 @@ class LifecycleEditReader {
 			return null;
 		}
 
-		return $this->edgesDeclaration(schema: $schema, annotation: $annotation, object: $object);
+		return $this->edgesDeclaration(schema: $schema, object: $object);
 	}//end declarationOf()
 
 	/**
@@ -114,15 +114,15 @@ class LifecycleEditReader {
 	 * read, and that refuses like a missing definition: an edges lifecycle
 	 * never falls open.
 	 *
-	 * @param Schema               $schema     The schema.
-	 * @param array<string, mixed> $annotation Its lifecycle block.
-	 * @param ObjectEntity         $object     The object whose definition is read.
+	 * @param Schema       $schema The schema, which declares a lifecycle block.
+	 * @param ObjectEntity $object The object whose definition is read.
 	 *
 	 * @return LifecycleDeclaration
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function edgesDeclaration(Schema $schema, array $annotation, ObjectEntity $object): LifecycleDeclaration {
+	private function edgesDeclaration(Schema $schema, ObjectEntity $object): LifecycleDeclaration {
+		$annotation = (array)(($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? []);
 		$edges = ($annotation['edges'] ?? null);
 		if (is_array($edges) === false || $edges === []) {
 			return new LifecycleDeclaration(schema: $schema, annotation: $annotation);
@@ -228,11 +228,23 @@ class LifecycleEditReader {
 			return null;
 		}
 
+		return self::changeOf(move: new StateMove(uuid: $uuid, from: $from, to: $target), declaration: $declaration);
+	}//end stateChangeOf()
+
+	/**
+	 * A state change as stateChangeOf() answers it: the move and the transitions it is checked against.
+	 *
+	 * @param StateMove $move The move.
+	 * @param LifecycleDeclaration $declaration The schema's lifecycle declaration.
+	 *
+	 * @return array{move: StateMove, transitions: array}
+	 */
+	private static function changeOf(StateMove $move, LifecycleDeclaration $declaration): array {
 		return [
-			'move' => new StateMove(uuid: $uuid, from: $from, to: $target),
+			'move' => $move,
 			'transitions' => (array)$declaration->transitions(),
 		];
-	}//end stateChangeOf()
+	}//end changeOf()
 
 	/**
 	 * The lifecycle an object declares with judgeable transitions, or null.
