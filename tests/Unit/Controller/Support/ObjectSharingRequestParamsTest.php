@@ -1,134 +1,129 @@
 <?php
 
 /**
- * ObjectSharingRequestParams reads a share request's parameters into grant and invitation values.
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @link https://conduction.nl
+ * What a sharing request asks for: the permission bitmask (read unless asked
+ * otherwise), the principal, and a link's password and expiry.
  *
- * @spec openspec/specs/authorization-rbac/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams;
+use OCA\OpenRegister\Service\Rbac\GrantRequest;
+use OCA\OpenRegister\Service\Rbac\GrantTerms;
+use OCA\OpenRegister\Service\Rbac\LinkInvitation;
+use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCP\IRequest;
+use OCP\Share\IShare;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Missing or odd request parameters fall back to the safe defaults.
- *
- * @spec openspec/specs/authorization-rbac/spec.md
- */
 #[CoversClass(ObjectSharingRequestParams::class)]
-class ObjectSharingRequestParamsTest extends TestCase
-{
-    /**
-     * A request that answers each parameter name from the given map, and null otherwise.
-     *
-     * @param array<string, mixed> $params The request parameters.
-     *
-     * @return ObjectSharingRequestParams
-     */
-    private function paramsOf(array $params): ObjectSharingRequestParams
-    {
-        $request = $this->createMock(originalClassName: IRequest::class);
-        $request->method('getParam')->willReturnCallback(
-            static fn (string $name, $default=null): mixed => ($params[$name] ?? $default)
-        );
+#[UsesClass(GrantRequest::class)]
+#[UsesClass(GrantTerms::class)]
+#[UsesClass(LinkInvitation::class)]
+#[UsesClass(LinkProtection::class)]
+final class ObjectSharingRequestParamsTest extends TestCase {
 
-        return new ObjectSharingRequestParams(request: $request);
-    }//end paramsOf()
+	/**
+	 * Params over a request that answers `$values` and null for the rest.
+	 *
+	 * @param array<string, mixed> $values The request parameters.
+	 *
+	 * @return ObjectSharingRequestParams
+	 */
+	private function params(array $values): ObjectSharingRequestParams {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $name, mixed $default=null): mixed => ($values[$name] ?? $default));
 
-    /**
-     * A numeric permissions value, also as a string, is used as an integer.
-     *
-     * @return void
-     */
-    public function testNumericPermissionsAreRead(): void
-    {
-        $this->assertSame(expected: 5, actual: $this->paramsOf(params: ['permissions' => '5'])->permissions());
-        $this->assertSame(expected: 3, actual: $this->paramsOf(params: ['permissions' => 3])->permissions());
-    }//end testNumericPermissionsAreRead()
+		return new ObjectSharingRequestParams($request);
+	}
 
-    /**
-     * Without a usable permissions value the share is read-only (1).
-     *
-     * @return void
-     */
-    public function testPermissionsDefaultToReadOnly(): void
-    {
-        $this->assertSame(expected: 1, actual: $this->paramsOf(params: [])->permissions());
-        $this->assertSame(expected: 1, actual: $this->paramsOf(params: ['permissions' => 'all'])->permissions());
-    }//end testPermissionsDefaultToReadOnly()
+	/**
+	 * @return array<string, array{0: mixed, 1: int}>
+	 */
+	public static function permissionValues(): array {
+		return [
+			'absent'            => [null, 1],
+			'a number'          => [15, 15],
+			'a numeric string'  => ['31', 31],
+			'zero'              => [0, 0],
+			'text'              => ['all', 1],
+			'an empty string'   => ['', 1],
+			'a list'            => [[1, 2], 1],
+		];
+	}
 
-    /**
-     * A grant carries the type, the recipient and the permissions it is given.
-     *
-     * @return void
-     */
-    public function testGrantCarriesTypeRecipientAndPermissions(): void
-    {
-        $grant = $this->paramsOf(params: ['type' => 'group', 'shareWith' => 'finance'])->grant(permissions: 3);
+	#[DataProvider('permissionValues')]
+	public function testPermissionsDefaultToReadUnlessANumberIsSent(mixed $sent, int $expected): void {
+		$values = [];
+		if ($sent !== null) {
+			$values['permissions'] = $sent;
+		}
 
-        $this->assertSame(expected: 'group', actual: $grant->type);
-        $this->assertSame(expected: 'finance', actual: $grant->shareWith);
-        $this->assertSame(expected: 3, actual: $grant->terms->permissions);
-    }//end testGrantCarriesTypeRecipientAndPermissions()
+		$this->assertSame($expected, $this->params($values)->permissions());
+	}
 
-    /**
-     * Without a type the grant is for a user, and without a recipient it names nobody.
-     *
-     * @return void
-     */
-    public function testGrantDefaultsToAUserWithNoRecipient(): void
-    {
-        $grant = $this->paramsOf(params: [])->grant(permissions: 1);
+	public function testAGrantIsForAUserUnlessATypeIsSent(): void {
+		$grant = $this->params(['shareWith' => 'alice'])->grant(permissions: 3);
 
-        $this->assertSame(expected: 'user', actual: $grant->type);
-        $this->assertSame(expected: '', actual: $grant->shareWith);
-    }//end testGrantDefaultsToAUserWithNoRecipient()
+		$this->assertSame('user', $grant->type);
+		$this->assertSame('alice', $grant->shareWith);
+		$this->assertSame(3, $grant->terms->permissions);
+	}
 
-    /**
-     * An invitation takes the recipient, the permissions and the link protection from the request.
-     *
-     * @return void
-     */
-    public function testInvitationCarriesRecipientPermissionsAndProtection(): void
-    {
-        $invitation = $this->paramsOf(
-            params: ['permissions' => '3', 'password' => 'secret', 'expiration' => '2027-01-31']
-        )->invitation(recipient: 'a@example.nl');
+	public function testAGrantCarriesTheSentTypeAndPrincipal(): void {
+		$grant = $this->params(['type' => 'group', 'shareWith' => 'staff'])->grant(permissions: 1);
 
-        $this->assertSame(expected: 'a@example.nl', actual: $invitation->recipient);
-        $this->assertSame(expected: 3, actual: $invitation->permissions);
-        $this->assertSame(expected: 'secret', actual: $invitation->protection->password);
-        $this->assertSame(expected: '2027-01-31', actual: $invitation->protection->expiration);
-    }//end testInvitationCarriesRecipientPermissionsAndProtection()
+		$this->assertSame('group', $grant->type);
+		$this->assertSame('staff', $grant->shareWith);
+		$this->assertSame(1, $grant->terms->permissions);
+	}
 
-    /**
-     * A blank, whitespace-only or non-string password or expiry means none.
-     *
-     * @return void
-     */
-    public function testBlankOrOddProtectionValuesMeanNone(): void
-    {
-        $invitation = $this->paramsOf(params: ['password' => '   ', 'expiration' => 20270131])->invitation(recipient: null);
+	public function testAGrantWithoutAPrincipalNamesNoOne(): void {
+		$this->assertSame('', $this->params([])->grant(permissions: 1)->shareWith);
+	}
 
-        $this->assertNull(actual: $invitation->recipient);
-        $this->assertNull(actual: $invitation->protection->password);
-        $this->assertNull(actual: $invitation->protection->expiration);
-    }//end testBlankOrOddProtectionValuesMeanNone()
-}//end class
+	public function testALinkInvitationHasNoRecipientAndReadsPasswordAndExpiry(): void {
+		$invitation = $this->params(['permissions' => '1', 'password' => 's3cret', 'expiration' => '2031-01-01'])->invitation(recipient: null);
+
+		$this->assertNull($invitation->recipient);
+		$this->assertSame(1, $invitation->permissions);
+		$this->assertSame('s3cret', $invitation->protection->password);
+		$this->assertSame('2031-01-01', $invitation->protection->expiration);
+		$this->assertSame(IShare::TYPE_LINK, $invitation->shareType());
+	}
+
+	public function testAnInvitationToAnAddressIsAnEmailShareWithTheRequestedPermissions(): void {
+		$invitation = $this->params(['permissions' => 17])->invitation(recipient: 'bob@example.org');
+
+		$this->assertSame('bob@example.org', $invitation->recipient);
+		$this->assertSame(17, $invitation->permissions);
+		$this->assertSame(IShare::TYPE_EMAIL, $invitation->shareType());
+	}
+
+	public function testABlankOrNonTextPasswordAndExpiryAreNoProtection(): void {
+		$blank = $this->params(['password' => '   ', 'expiration' => ''])->invitation(recipient: null);
+		$typed = $this->params(['password' => 12345, 'expiration' => ['2031-01-01']])->invitation(recipient: null);
+
+		$this->assertNull($blank->protection->password);
+		$this->assertNull($blank->protection->expiration);
+		$this->assertNull($typed->protection->password);
+		$this->assertNull($typed->protection->expiration);
+	}
+
+	public function testAnInvitationWithoutPermissionsIsReadOnly(): void {
+		$this->assertSame(1, $this->params([])->invitation(recipient: null)->permissions);
+	}
+}
