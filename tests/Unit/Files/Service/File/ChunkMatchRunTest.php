@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Files\Service\File\ChunkMatchRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ChunkMatchRun
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ChunkMatchRun::class)]
 class ChunkMatchRunTest extends TestCase {
 
 	public function testTheRunKeepsItsPatternAndStartsWithoutHits(): void {
