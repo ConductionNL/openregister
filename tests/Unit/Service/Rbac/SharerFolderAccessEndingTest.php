@@ -40,7 +40,7 @@ use RuntimeException;
  * cannot be revoked does not keep the view alive, a view core refuses to delete
  * is logged and not counted, and allViews lists only sharer-access views.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class SharerFolderAccessEndingTest extends TestCase {
 

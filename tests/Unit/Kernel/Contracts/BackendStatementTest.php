@@ -45,11 +45,12 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Kernel\Contracts\BackendStatement
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport
  * @covers \OCA\OpenRegister\Service\Anonymisation\BackendInfo
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
- * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
  * @uses   \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
  * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState

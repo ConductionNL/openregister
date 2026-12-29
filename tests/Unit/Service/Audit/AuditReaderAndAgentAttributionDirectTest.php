@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
  * @covers \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @covers \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @covers \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentContext
  * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices

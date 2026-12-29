@@ -118,12 +118,51 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 	 * @throws Exception When extraction fails.
 	 */
 	private function extractObject(int $sourceId): array {
+		$this->logExtracting(sourceId: $sourceId);
+
+		return $this->extractionRow(object: $this->objectFinder()->find($sourceId), sourceId: $sourceId);
+	}//end extractObject()
+
+	/**
+	 * Extract the text of an object already found, so the text is that object's own.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param int|null     $sourceId The id it was asked for; null to take the object's own.
+	 *
+	 * @return array<string, mixed> The extraction row, as extractText() describes it.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	public function extractFromObject(ObjectEntity $object, ?int $sourceId = null): array {
+		$sourceId = ($sourceId ?? (int)$object->getId());
+		$this->logExtracting(sourceId: $sourceId);
+
+		return $this->extractionRow(object: $object, sourceId: $sourceId);
+	}//end extractFromObject()
+
+	/**
+	 * Log that an object's text is being extracted.
+	 *
+	 * @param int $sourceId The object id.
+	 *
+	 * @return void
+	 */
+	private function logExtracting(int $sourceId): void {
 		$this->logger->info(
 			message: '[ObjectHandler] Extracting text from object',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $sourceId]
 		);
+	}//end logExtracting()
 
-		$object = $this->objectFinder()->find($sourceId);
+	/**
+	 * The extraction row of an object: its text, and its owner, organisation and metadata.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param int          $sourceId The object id.
+	 *
+	 * @return array<string, mixed> The extraction row, as extractText() describes it.
+	 */
+	private function extractionRow(ObjectEntity $object, int $sourceId): array {
 		$text = implode("\n", $this->textParts(object: $object, sourceId: $sourceId));
 
 		return [
@@ -132,7 +171,7 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 			...$this->textFields(text: $text),
 			...$this->objectFields(object: $object),
 		];
-	}//end extractObject()
+	}//end extractionRow()
 
 	/**
 	 * The lines of an object's text: id, version, schema, register, content and organisation.

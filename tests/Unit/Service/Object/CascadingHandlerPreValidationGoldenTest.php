@@ -34,6 +34,7 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
  * @uses \OCA\OpenRegister\Service\Object\CascadeSaves
+ * @covers \OCA\OpenRegister\Service\Object\CascadeCreator
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Object\CascadeTarget
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument

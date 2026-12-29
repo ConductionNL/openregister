@@ -525,6 +525,75 @@ class OrganisationServiceCharacterisationTest extends TestCase {
 	}//end testLeaveForAnotherUserSkipsTheLastOrganisationCheck()
 
 	/**
+	 * The only member of an organisation cannot leave it, even with other organisations left.
+	 *
+	 * @return void
+	 */
+	public function testTheLastMemberOfAnOrganisationCannotLeaveIt(): void {
+		$this->signIn('alice');
+		$this->mapper->method('findByUserId')->willReturn([$this->org('org-1', ['alice']), $this->org('org-2', ['alice'])]);
+		$this->mapper->method('findByUuid')->with('org-1')->willReturn($this->org('org-1', ['alice']));
+		$this->mapper->expects($this->never())->method('removeUserFromOrganisation');
+		$this->expectExceptionMessage('Cannot remove the last member of an organisation');
+
+		$this->service()->leaveOrganisation('org-1');
+	}//end testTheLastMemberOfAnOrganisationCannotLeaveIt()
+
+	/**
+	 * A non-administrator cannot empty an organisation by removing its only member either.
+	 *
+	 * @return void
+	 */
+	public function testANonAdminCannotRemoveTheOnlyMemberOfAnOrganisation(): void {
+		$this->signIn('alice');
+		$this->mapper->method('findByUuid')->with('org-1')->willReturn($this->org('org-1', ['bob']));
+		$this->mapper->expects($this->never())->method('removeUserFromOrganisation');
+		$this->expectExceptionMessage('Cannot remove the last member of an organisation');
+
+		$this->service()->leaveOrganisation('org-1', 'bob');
+	}//end testANonAdminCannotRemoveTheOnlyMemberOfAnOrganisation()
+
+	/**
+	 * An administrator may remove the last member, leaving an organisation they can still manage.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminMayRemoveTheLastMember(): void {
+		$this->signIn('alice');
+		$this->groupManager->method('isAdmin')->with('alice')->willReturn(true);
+		$this->mapper->expects($this->never())->method('findByUuid');
+		$this->mapper->expects($this->once())->method('removeUserFromOrganisation')->with('org-1', 'bob');
+
+		$this->session->method('get')->willReturnMap(
+			[
+				['openregister_active_organisation_alice', ['uuid' => 'other']],
+				['openregister_active_organisation_timestamp_alice', time()],
+			]
+		);
+		$this->assertTrue($this->service()->leaveOrganisation('org-1', 'bob'));
+	}//end testAnAdminMayRemoveTheLastMember()
+
+	/**
+	 * A member of an organisation with other members leaves it.
+	 *
+	 * @return void
+	 */
+	public function testAMemberLeavesAnOrganisationThatKeepsOthers(): void {
+		$this->signIn('alice');
+		$this->mapper->method('findByUserId')->willReturn([$this->org('org-1', ['alice', 'bob']), $this->org('org-2', ['alice'])]);
+		$this->mapper->method('findByUuid')->with('org-1')->willReturn($this->org('org-1', ['alice', 'bob']));
+		$this->mapper->expects($this->once())->method('removeUserFromOrganisation')->with('org-1', 'alice');
+
+		$this->session->method('get')->willReturnMap(
+			[
+				['openregister_active_organisation_alice', ['uuid' => 'other']],
+				['openregister_active_organisation_timestamp_alice', time()],
+			]
+		);
+		$this->assertTrue($this->service()->leaveOrganisation('org-1'));
+	}//end testAMemberLeavesAnOrganisationThatKeepsOthers()
+
+	/**
 	 * Leaving the active organisation clears it and picks another.
 	 *
 	 * @return void

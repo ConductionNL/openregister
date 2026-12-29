@@ -770,7 +770,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$burned = $this->burnedFindings()->rows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
 			foreach ($burned as $row) {
-				$this->placeholderRun()->record(id: (string)$row['entity_id'], placeholder: '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']');
+				$placeholder = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
+				$this->placeholderRun()->record(id: (string)$row['entity_id'], placeholder: $placeholder);
 			}
 
 			$this->markAnonymized(fileId: $fileId);

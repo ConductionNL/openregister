@@ -41,7 +41,7 @@ class DbalWriteException extends RuntimeException implements ExternalDatabaseFai
 	/**
 	 * The sanitized message and HTTP status per constraint SQLSTATE.
 	 *
-	 * @var array<string, array{0: string, 1: int}>
+	 * @var array<int, array{0: string, 1: int}>
 	 */
 	private const CONSTRAINT_STATES = [
 		'23505' => ['A unique constraint on the external table was violated.', 409],

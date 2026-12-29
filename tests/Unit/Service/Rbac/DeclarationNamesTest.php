@@ -76,9 +76,9 @@ final class DeclarationNamesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('nameCases')]
-	public function testIsName(mixed $value, bool $expected): void {
+	public function testNameIsNonBlankString(mixed $value, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->names->isName(value: $value));
-	}//end testIsName()
+	}//end testNameIsNonBlankString()
 
 	/**
 	 * Values and whether each is a name list, and a non-empty one.
@@ -107,10 +107,10 @@ final class DeclarationNamesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('listCases')]
-	public function testNameLists(mixed $value, bool $isList, bool $nonEmpty): void {
+	public function testNameListShapes(mixed $value, bool $isList, bool $nonEmpty): void {
 		$this->assertSame(expected: $isList, actual: $this->names->isNameList(value: $value));
 		$this->assertSame(expected: $nonEmpty, actual: $this->names->isNonEmptyNameList(value: $value));
-	}//end testNameLists()
+	}//end testNameListShapes()
 
 	/**
 	 * Only an array with keys that is not a list, and not empty, is a map.
