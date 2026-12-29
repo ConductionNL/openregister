@@ -325,7 +325,7 @@ class TablesController extends Controller {
 	 *
 	 * @return JSONResponse The error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(string $error, Exception $exception): JSONResponse {
 		if ($this->exceptionStatus(e: $exception) !== null) {

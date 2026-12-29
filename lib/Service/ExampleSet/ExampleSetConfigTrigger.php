@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+ * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * that ship it change (an app the platform enables after the first tick, or the
  * shipping app coming back after an upgrade).
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+ * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
 class ExampleSetConfigTrigger {
 	/**
@@ -104,7 +104,7 @@ class ExampleSetConfigTrigger {
 	 *
 	 * @return array<string, string> What happened per set this tick: `queued`, `busy`, `done`, `refused`, `retry` or `skipped`.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+	 * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
 	 */
 	public function tick(): array {
 		$applied = $this->readApplied();
@@ -206,7 +206,7 @@ class ExampleSetConfigTrigger {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+	 * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
 	 */
 	public static function fingerprint(array $entry): string {
 		return hash('sha256', json_encode(self::sorted(value: $entry), JSON_THROW_ON_ERROR));

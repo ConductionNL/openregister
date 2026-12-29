@@ -42,7 +42,7 @@ final class NormaliserTest extends TestCase {
 	 */
 	public function testAFixedLengthPathCountsAsPatterns(): void {
 		$query = (new Normaliser())->normalise(parsed: (new QueryParser())->parse(text: self::PREFIX.'SELECT ?x WHERE { ?s ex:a/ex:b ?x }'));
-		$fresh = ['type' => 'var', 'value' => '_path1'];
+		$fresh = ['type' => 'var', 'value' => 'path:1'];
 
 		$this->assertSame(expected: 2, actual: $query['patternCount']);
 		$this->assertSame(
@@ -53,6 +53,25 @@ final class NormaliserTest extends TestCase {
 			actual: $query['algebra']['pattern']['triples']
 		);
 	}//end testAFixedLengthPathCountsAsPatterns()
+
+	/**
+	 * A query's own `?_path1` is never the variable a path is joined on.
+	 *
+	 * @return void
+	 */
+	public function testAFreshPathVariableNeverJoinsAWrittenOne(): void {
+		$text    = self::PREFIX.'SELECT ?x WHERE { ?s ex:a/ex:b ?x . ?_path1 ex:c ?x }';
+		$query   = (new Normaliser())->normalise(parsed: (new QueryParser())->parse(text: $text));
+		$join    = $query['algebra']['pattern'];
+		$path    = $join['args'][0]['triples'];
+
+		$this->assertCount(expectedCount: 2, haystack: $path);
+		$fresh   = $path[0][2]['value'];
+		$written = $join['args'][1]['triples'][0][0]['value'];
+		$this->assertSame(expected: '_path1', actual: $written);
+		$this->assertNotSame(expected: $written, actual: $fresh);
+		$this->assertSame(expected: $fresh, actual: $path[1][0]['value']);
+	}//end testAFreshPathVariableNeverJoinsAWrittenOne()
 
 	/**
 	 * An inverse step swaps subject and object; a variable-length path stays a path and counts once.

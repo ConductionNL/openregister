@@ -57,6 +57,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement

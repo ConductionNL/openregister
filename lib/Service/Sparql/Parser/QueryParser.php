@@ -191,10 +191,11 @@ final class QueryParser {
 	 */
 	public function parseUpdate(string $text): array {
 		$this->tokens   = new TokenStream(tokens: (new Tokeniser())->tokenise(text: $text));
-		$this->prefixes = [];
-		$this->fresh    = 0;
-		$this->labels   = [];
-		$operations     = $this->updateOperations();
+		$this->prefixes   = [];
+		$this->fresh      = 0;
+		$this->labels     = [];
+		$this->aggregated = false;
+		$operations       = $this->updateOperations();
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: "';' or end of update");
 		}
@@ -447,10 +448,17 @@ final class QueryParser {
 			$modify['with'] = $this->iri()['value'];
 		}
 
+		$clauses = 0;
 		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
 			if ($this->tokens->accept(value: $keyword) === true) {
 				$modify[$key] = $this->checkedTemplate(keyword: $keyword);
+				$clauses++;
 			}
+		}
+
+		if ($clauses === 0) {
+			// The grammar needs a DELETE or an INSERT clause before USING and WHERE.
+			throw $this->tokens->error(expected: 'DELETE or INSERT');
 		}
 
 		$modify['using'] = $this->usingClauses();
@@ -1308,7 +1316,7 @@ final class QueryParser {
 	}//end triplesSameSubject()
 
 	/**
-	 * `verb objects (; verb objects)*` for one subject.
+	 * `verb objects (; verb objects?)*` for one subject; the first verb is required.
 	 *
 	 * @param array<string,mixed> $subject The subject term.
 	 *
@@ -1316,12 +1324,14 @@ final class QueryParser {
 	 */
 	private function propertyList(array $subject): array {
 		$triples = [];
+		$first   = true;
 		do {
-			if ($this->endsPropertyList() === true) {
+			if ($first === false && $this->endsPropertyList() === true) {
 				continue;
 			}
 
-			$verb = $this->verb();
+			$first = false;
+			$verb  = $this->verb();
 			do {
 				$object    = $this->node(triples: $triples, role: 'object');
 				$triples[] = [self::plain(term: $subject), $verb, self::plain(term: $object)];

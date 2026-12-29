@@ -4322,6 +4322,7 @@ the date SHALL behave exactly as on an open object.
 - **WHEN** a user saves a change to one of its fields
 - **THEN** the write is refused and the message names the archive, Anna and that date
 - **AND** the object is unchanged
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectArchiveGuardTest.php::testWriteToAnArchivedObjectIsRefusedAndSaysWhy and tests/Unit/Exception/ObjectStateWriteExceptionGoldenTest.php::testArchivedWithAFullMarker (phpunit)
 
 #### Scenario: an archived object is not deleted
 
@@ -4935,3 +4936,25 @@ unlike property `authorization`, an administrator cannot bypass it. Decision
 @e2e exclude a server-side rule (a flow or a caused save may write a systemOwned property) with no screen of its own; asserted by PHPUnit
 - **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
 - **THEN** the write MUST succeed
+
+### Requirement: An update cannot clear a required property that has a default
+
+A property that is in the schema's `required` list and declares a `default` MUST NOT be cleared by an update. On create, an empty value still means "use the default". On update, a value sent as `null` or as an empty string is refused with a validation error that names the property, and a property left out of the update keeps its stored value.
+
+#### Scenario: An update sends an empty string for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsAnEmptyStringIsNamed
+- **GIVEN** a schema whose `required` list names `status` and whose `status` has a `default`
+- **WHEN** an object is updated with `status` sent as an empty string
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update sends null for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsNullIsNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated with `status` sent as null
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update leaves the property out
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testAPropertyLeftOutIsNotNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated without `status`
+- **THEN** the update is accepted and `status` keeps its stored value

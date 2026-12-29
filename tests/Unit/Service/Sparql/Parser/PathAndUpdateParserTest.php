@@ -122,4 +122,27 @@ final class PathAndUpdateParserTest extends TestCase {
 			$this->assertSame(expected: [1, 23, 'object'], actual: [$e->sparqlLine, $e->sparqlColumn, $e->expected]);
 		}
 	}//end testABrokenUpdateNamesTheSpot()
+
+	/**
+	 * Only DELETE has a WHERE short form, and a Modify needs a DELETE or INSERT clause.
+	 *
+	 * @return void
+	 */
+	public function testAModifyWithoutItsClauseIsRefused(): void {
+		$cases = [
+			'INSERT WHERE { ?s ?p ?o }'          => [1, 8, '{'],
+			'WITH <http://g> WHERE { ?s ?p ?o }' => [1, 17, 'DELETE or INSERT'],
+		];
+		foreach ($cases as $update => $spot) {
+			try {
+				(new QueryParser())->parseUpdate(text: $update);
+				$this->fail(message: 'The parser accepted '.$update);
+			} catch (SparqlSyntaxException $e) {
+				$this->assertSame(expected: $spot, actual: [$e->sparqlLine, $e->sparqlColumn, $e->expected], message: $update);
+			}
+		}
+
+		$empty = (new QueryParser())->parseUpdate(text: 'DELETE {} WHERE { ?s ?p ?o }')['operations'][0];
+		$this->assertSame(expected: ['modify', [], []], actual: [$empty['op'], $empty['delete'], $empty['insert']]);
+	}//end testAModifyWithoutItsClauseIsRefused()
 }//end class
