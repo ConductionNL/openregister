@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\EmailFormat;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -33,10 +34,9 @@ use PHPUnit\Framework\TestCase;
  * An address passes only when PHP's filter and the form clients' pattern
  * (`fixtures/form-validations.js`, `validateEmail`) both accept it.
  *
- * @covers \OCA\OpenRegister\Formats\EmailFormat
- *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
+#[CoversClass(\OCA\OpenRegister\Formats\EmailFormat::class)]
 class EmailFormatTest extends TestCase {
 
 	/**

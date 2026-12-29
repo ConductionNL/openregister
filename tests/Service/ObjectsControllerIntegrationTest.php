@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCA\OpenRegister\Tests\Support\ResolvesControllersFromContainer;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,12 +52,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Exercises real code paths in the controller to increase PCOV line coverage.
  * Uses real services from the DI container with a mock IRequest for parameter injection.
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
+#[Group('DB')]
 class ObjectsControllerIntegrationTest extends TestCase {
 
 	use ResolvesControllersFromContainer;

@@ -32,18 +32,18 @@ use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderNodeWrites
- * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFolderTree
- * @uses   \OCA\OpenRegister\Files\Service\File\NodeRename
- * @uses   \OCA\OpenRegister\Service\File\FileRename
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\ObjectFolderConflictException
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderNodeWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderTree::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NodeRename::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileRename::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectFolderConflictException::class)]
 class ObjectFolderNodeWritesTest extends TestCase {
 
 	private FileServiceInterface&MockObject $fileService;

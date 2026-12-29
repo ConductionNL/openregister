@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ final class FlowSubjectItems {
 	 *
 	 * @return array<int, array<string, mixed>> A one-item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function fromSubject(object $subject): array {
 		return [FlowItemShape::item(json: self::recordOf(subject: $subject))];

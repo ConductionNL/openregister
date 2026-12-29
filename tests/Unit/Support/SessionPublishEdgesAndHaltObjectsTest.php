@@ -32,25 +32,25 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\VocabularyConceptEdges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\OfficeSession
- * @covers \OCA\OpenRegister\Service\Config\RepoFilesPublish
- * @covers \OCA\OpenRegister\Service\VocabularyConceptEdges
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamHalt
- * @covers \OCA\OpenRegister\Service\Object\GetObjectSources
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Files\Service\File\OfficeSessionToken
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
- * @uses \OCA\OpenRegister\Service\Config\BrokerIdentity
- * @uses \OCA\OpenRegister\Service\Config\BrokeredPublishTarget
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\OfficeSession::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Config\RepoFilesPublish::class)]
+#[CoversClass(\OCA\OpenRegister\Service\VocabularyConceptEdges::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamHalt::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\OfficeSessionToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokeredPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 final class SessionPublishEdgesAndHaltObjectsTest extends TestCase {
 
 	/**

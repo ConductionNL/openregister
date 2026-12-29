@@ -56,6 +56,7 @@ abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
  *
  * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
  * @uses \OCA\OpenRegister\Service\Object\CascadeSaves
+ * @covers \OCA\OpenRegister\Service\Object\CascadeCreator
  * @covers \OCA\OpenRegister\Service\Object\CascadeTarget
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
