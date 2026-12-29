@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 
 declare(strict_types=1);
@@ -17,6 +17,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
+use OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices;
+use OCA\OpenRegister\Controller\Support\SharedWithMeCaller;
+use OCA\OpenRegister\Controller\Support\SharedWithMeReading;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
@@ -34,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The list reads every granted object again as the caller, so a grant never crosses the organisation boundary.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 final class ObjectsSharedWithMeControllerTest extends TestCase {
 
@@ -129,10 +132,16 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 
 		return new ObjectsSharedWithMeController(
 			request: $request,
-			session: $session,
-			grants: $grants,
-			rows: new SharedWithMeRows(objects: $objects),
-			logger: $this->createMock(LoggerInterface::class)
+			services: new ObjectsSharedWithMeServices(
+				caller: new SharedWithMeCaller(
+					session: $session,
+					grants: $grants
+				),
+				reading: new SharedWithMeReading(
+					rows: new SharedWithMeRows(objects: $objects),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end controller()
 
@@ -238,10 +247,16 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 
 		$response = (new ObjectsSharedWithMeController(
 			request: $this->createMock(IRequest::class),
-			session: $session,
-			grants: $grants,
-			rows: new SharedWithMeRows(objects: $objects),
-			logger: $this->createMock(LoggerInterface::class)
+			services: new ObjectsSharedWithMeServices(
+				caller: new SharedWithMeCaller(
+					session: $session,
+					grants: $grants
+				),
+				reading: new SharedWithMeReading(
+					rows: new SharedWithMeRows(objects: $objects),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		))->index();
 
 		$this->assertSame(500, $response->getStatus());

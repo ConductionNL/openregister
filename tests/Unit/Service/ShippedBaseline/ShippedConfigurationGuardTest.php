@@ -159,7 +159,6 @@ class ShippedConfigurationGuardTest extends TestCase {
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator, decision: $decision),
-			comparator: $comparator,
 			trail: $trail,
 			logger: $this->createMock(LoggerInterface::class)
 		);

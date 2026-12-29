@@ -118,9 +118,8 @@ final class FileHitSearch {
 	 * dropped: a file hit obeys the same RBAC and `searchable` predicate as an
 	 * object hit, because it is reached only through its readable object.
 	 *
-	 * @param string    $term      The search term.
-	 * @param list<int> $schemaIds The searchable schemas, already narrowed by the scopes.
-	 * @param int       $limit     The page size; the chunk query reads at most this many chunks.
+	 * @param FileHitQuery $query The term and the searchable schemas, already narrowed by the scopes.
+	 * @param int          $limit The page size; the chunk query reads at most this many chunks.
 	 *
 	 * @return list<array{fileId: int, fileName: string, member: string|null, excerpt: string, object: ObjectEntity}> The hits;
 	 *     `member` is the path inside a zip when the text was found in one of its members.
@@ -128,42 +127,39 @@ final class FileHitSearch {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
-	public function search(string $term, array $schemaIds, int $limit): array {
-		$term = trim($term);
-		if (self::asksNothing(term: $term, schemaIds: $schemaIds, limit: $limit) === true) {
+	public function search(FileHitQuery $query, int $limit): array {
+		if (self::asksNothing(query: $query, limit: $limit) === true) {
 			return [];
 		}
 
 		$chunkHits = $this->chunks->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: $limit, filters: ['source_type' => 'file'], unrankedFallback: true)
+			search: new KeywordChunkSearch(query: $query->term, limit: $limit, filters: ['source_type' => 'file'], unrankedFallback: true)
 		);
 
-		return $this->hitsOf(chunkHits: $chunkHits, allowed: array_flip(array_map('intval', $schemaIds)), term: $term);
+		return $this->hitsOf(chunkHits: $chunkHits, query: $query);
 	}//end search()
 
 	/**
 	 * Whether a search cannot match anything: no term, no page or no schema.
 	 *
-	 * @param string    $term      The trimmed search term.
-	 * @param list<int> $schemaIds The searchable schemas.
-	 * @param int       $limit     The page size.
+	 * @param FileHitQuery $query The term and the searchable schemas.
+	 * @param int          $limit The page size.
 	 *
 	 * @return bool
 	 */
-	private static function asksNothing(string $term, array $schemaIds, int $limit): bool {
-		return $term === '' || $limit <= 0 || $schemaIds === [];
+	private static function asksNothing(FileHitQuery $query, int $limit): bool {
+		return $query->isEmpty() === true || $limit <= 0;
 	}//end asksNothing()
 
 	/**
 	 * One hit per file, in chunk order, for the files whose readable object is in a searched schema.
 	 *
 	 * @param array<int, array<string, mixed>> $chunkHits The chunk hits.
-	 * @param array<int, int>                  $allowed   The searched schema ids, as keys.
-	 * @param string                           $term      The search term.
+	 * @param FileHitQuery                     $query     The term and the searched schemas.
 	 *
 	 * @return list<array<string, mixed>> The hits.
 	 */
-	private function hitsOf(array $chunkHits, array $allowed, string $term): array {
+	private function hitsOf(array $chunkHits, FileHitQuery $query): array {
 		$hits = [];
 		foreach ($chunkHits as $chunk) {
 			$fileId = self::fileIdOf(chunk: $chunk);
@@ -171,7 +167,7 @@ final class FileHitSearch {
 				continue;
 			}
 
-			$hit = $this->hitFor(chunk: $chunk, allowed: $allowed, term: $term);
+			$hit = $this->hitFor(chunk: $chunk, query: $query);
 			if ($hit !== null) {
 				$hits[$fileId] = $hit;
 			}
@@ -183,16 +179,15 @@ final class FileHitSearch {
 	/**
 	 * The hit of one file chunk, or null when its object is unreadable or outside the searched schemas.
 	 *
-	 * @param array<string, mixed> $chunk   The chunk hit; its file id is above zero.
-	 * @param array<int, int>      $allowed The searched schema ids, as keys.
-	 * @param string               $term    The search term.
+	 * @param array<string, mixed> $chunk The chunk hit; its file id is above zero.
+	 * @param FileHitQuery         $query The term and the searched schemas.
 	 *
 	 * @return array<string, mixed>|null The hit.
 	 */
-	private function hitFor(array $chunk, array $allowed, string $term): ?array {
+	private function hitFor(array $chunk, FileHitQuery $query): ?array {
 		$fileId = self::fileIdOf(chunk: $chunk);
 		$object = $this->readableOwner(fileId: $fileId);
-		if ($object === null || isset($allowed[(int) $object->getSchema()]) === false) {
+		if ($object === null || $query->allows(schemaId: (int) $object->getSchema()) === false) {
 			return null;
 		}
 
@@ -200,7 +195,7 @@ final class FileHitSearch {
 			'fileId'   => $fileId,
 			'fileName' => $this->fileName(fileId: $fileId),
 			'member'   => self::memberOf(chunk: $chunk),
-			'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $term),
+			'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $query->term),
 			'object'   => $object,
 		];
 	}//end hitFor()

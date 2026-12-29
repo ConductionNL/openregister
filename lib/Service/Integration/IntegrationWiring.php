@@ -19,62 +19,9 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
-use OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface;
-use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
-use OCA\OpenRegister\Contract\ToolInvocationRecorderInterface;
 use OCA\OpenRegister\Controller\IntegrationControllersRegistrar;
-use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
-use OCA\OpenRegister\Db\ConnectedSources;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
-use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ConnectionStatusReporterInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\CredentialSecretReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\OutboundMailLinkRecorderInterface;
-use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder;
-use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporter;
-use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Notifications\Service\EmailService;
-use OCA\OpenRegister\Notifications\Service\EmailServiceInterface;
-use OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter;
-use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter;
-use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
-use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
-use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
-use OCA\OpenRegister\Service\Capability\ToolReachLevels;
-use OCA\OpenRegister\Service\Capability\ToolReachResolver;
-use OCA\OpenRegister\Service\Integration\Providers\KvkLookupInterface;
-use OCA\OpenRegister\Service\Integration\Providers\KvkProvider;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
-use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
-use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
-use OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
-use OCA\OpenRegister\Service\ObjectRelationCleanupService;
-use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRoleOccupantsInterface;
-use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
-use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
-use OCA\OpenRegister\Service\AuthorizationService;
-use OCA\OpenRegister\Service\ContactLinkRoleOccupants;
-use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
-use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
-use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory;
-use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface;
-use OCA\OpenRegister\Service\SearchedPartyRelationshipRecords;
 use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCA\OpenRegister\Service\FlowLinkService;
-use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
@@ -90,6 +37,18 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  */
 final class IntegrationWiring {
 
+
+	/**
+	 * The file of interface => the class bound to it.
+	 */
+	public const MAP_FILE = __DIR__ . '/integration-wiring-bindings.json';
+
+	/**
+	 * The decoded pairs, read once per process.
+	 *
+	 * @var array<class-string, class-string>|null
+	 */
+	private static ?array $pairs = null;
 
 	/**
 	 * Contract => the service that implements it.
@@ -116,129 +75,16 @@ final class IntegrationWiring {
 	 * the searched party relationship records and the company search factory,
 	 * which ContractBindings used to spread from Service/Bindings.
 	 *
-	 * @var array<class-string, class-string>
+	 * Read here rather than through BindingMap, which counts to Configuration:
+	 * Integrations comes before Configuration in the area order and may not use it.
+	 *
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = [
-		\OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface::class => PromotionIntegrationRows::class,
-		AccountConsumerInterface::class => AccountConsumerLookup::class,
-		ConnectedSourcesInterface::class => ConnectedSources::class,
-		\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class => \OCA\OpenRegister\Service\AuthenticationService::class,
-		AppDeepLinksInterface::class => DeepLinkRegistryService::class,
-		DeepLinkRegistryServiceInterface::class => DeepLinkRegistryService::class,
-		DeepLinkResolverInterface::class => DeepLinkRegistryService::class,
-		CloudEventFormatterInterface::class => CloudEventFormatter::class,
-		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
-		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
-		CredentialSecretReaderInterface::class => CredentialStore::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface::class
-			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInjectionInterface::class
-			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerRequestInterface::class
-			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface::class
-			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface::class
-			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
-		EmailServiceInterface::class => EmailService::class,
-		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
-		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
-		IntegrationIdIndexInterface::class => IntegrationRegistry::class,
-		ExternalRegisterLookupInterface::class => ExternalRegisterLookup::class,
-		KvkLookupInterface::class => KvkProvider::class,
-		LeafRegistryInterface::class => LeafRegistry::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\PersonLinkEventsInterface::class => \OCA\OpenRegister\Service\PersonLinkEvents::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReportKind::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface::class => LeafRegistry::class,
-		MessageDispatcherInterface::class => MessageDispatchProvider::class,
-		OpenCorporatesSearchInterface::class => OpenCorporatesProvider::class,
-		PageWidgetDeclarationInterface::class => IntegrationRegistry::class,
-		PageWidgetRegistryInterface::class => IntegrationRegistry::class,
-		ScheduledMessageDeliveryInterface::class => ScheduledMessageDelivery::class,
-		ObjectTimelineLinksInterface::class => ObjectRelationCleanupService::class,
-		ObjectRelationCleanupServiceInterface::class => ObjectRelationCleanupService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => \OCA\OpenRegister\Service\ObjectLinkSeeds::class,
-		ToolInvocationRecorderInterface::class => ToolInvocationRecorder::class,
-		ToolReachLevels::class => ToolReachResolver::class,
-		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookSubscriptionsInterface::class => \OCA\OpenRegister\Service\WebhookSubscriptions::class,
-		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
-		\OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface::class => McpToolClient::class,
-		RequestMetricsInterface::class => RequestMetricsRecorder::class,
-		\OCA\OpenRegister\Service\AnalyticsLinkServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsLinkService::class,
-		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
-		\OCA\OpenRegister\Service\BookmarkLinkServiceInterface::class => \OCA\OpenRegister\Service\BookmarkLinkService::class,
-		\OCA\OpenRegister\Service\CalendarLinkServiceInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
-		\OCA\OpenRegister\Service\CollectiveLinkServiceInterface::class => \OCA\OpenRegister\Service\CollectiveLinkService::class,
-		\OCA\OpenRegister\Service\ContactServiceInterface::class => \OCA\OpenRegister\Service\ContactService::class,
-		\OCA\OpenRegister\Service\CospendLinkServiceInterface::class => \OCA\OpenRegister\Service\CospendLinkService::class,
-		\OCA\OpenRegister\Service\DeckCardServiceInterface::class => \OCA\OpenRegister\Service\DeckCardService::class,
-		\OCA\OpenRegister\Service\DeckLinkServiceInterface::class => \OCA\OpenRegister\Service\DeckLinkService::class,
-		\OCA\OpenRegister\Service\EmailLinkServiceInterface::class => \OCA\OpenRegister\Service\EmailLinkService::class,
-		FlowLinkServiceInterface::class => FlowLinkService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
-		\OCA\OpenRegister\Service\FormLinkServiceInterface::class => \OCA\OpenRegister\Service\FormLinkService::class,
-		\OCA\OpenRegister\Service\LinkedEntityServiceInterface::class => \OCA\OpenRegister\Service\LinkedEntityService::class,
-		\OCA\OpenRegister\Service\MapLinkServiceInterface::class => \OCA\OpenRegister\Service\MapLinkService::class,
-		\OCA\OpenRegister\Service\OpenProjectLinkServiceInterface::class => \OCA\OpenRegister\Service\OpenProjectLinkService::class,
-		\OCA\OpenRegister\Service\PersonLinkServiceInterface::class => \OCA\OpenRegister\Service\PersonLinkService::class,
-		\OCA\OpenRegister\Service\PhotoLinkServiceInterface::class => \OCA\OpenRegister\Service\PhotoLinkService::class,
-		\OCA\OpenRegister\Service\PollLinkServiceInterface::class => \OCA\OpenRegister\Service\PollLinkService::class,
-		\OCA\OpenRegister\Service\TalkLinkServiceInterface::class => \OCA\OpenRegister\Service\TalkLinkService::class,
-		\OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface::class => \OCA\OpenRegister\Service\TimeTrackerLinkService::class,
-		\OCA\OpenRegister\Service\XwikiLinkServiceInterface::class => \OCA\OpenRegister\Service\XwikiLinkService::class,
-		\OCA\OpenRegister\Service\Credential\DoriathCredentialKeys::class => \OCA\OpenRegister\Service\Credential\DoriathCredentialStore::class,
-		\OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrarInterface::class
-			=> \OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2ConnectServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2ConnectService::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2EndpointsInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2Endpoints::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2InstanceClientInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2InstanceClient::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2StateService::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepositoryInterface::class
-			=> \OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepository::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class,
-		\OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface::class
-			=> \OCA\OpenRegister\Service\Credential\CredentialAppTokenService::class,
-		\OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface::class => \OCA\OpenRegister\Service\Credential\ProviderCatalogue::class,
-		\OCA\OpenRegister\Service\ActivityFilterServiceInterface::class => \OCA\OpenRegister\Service\ActivityFilterService::class,
-		\OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsSeriesService::class,
-		\OCA\OpenRegister\Service\Connection\ConnectionReporterInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
-		\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface::class
-			=> \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\PersonByBsnLookupInterface::class
-			=> \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class,
-		\OCA\OpenRegister\Service\CaseTokenServiceInterface::class => \OCA\OpenRegister\Service\CaseTokenService::class,
-		\OCA\OpenRegister\Service\FederationShareServiceInterface::class => \OCA\OpenRegister\Service\FederationShareService::class,
-		\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilderInterface::class => \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class,
-		\OCA\OpenRegister\Service\Outbound\ProxySettingsInterface::class => \OCA\OpenRegister\Service\Outbound\ProxySettings::class,
-		\OCA\OpenRegister\Service\EndpointServiceInterface::class => \OCA\OpenRegister\Service\EndpointService::class,
-		\OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidatorInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator::class,
-		\OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidatorInterface::class
-			=> \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class,
-		\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\LifecycleHandoffsInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
-		\OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface::class => \OCA\OpenRegister\Service\Sync\HarvestPipelineService::class,
-		\OCA\OpenRegister\Service\MappingServiceInterface::class => \OCA\OpenRegister\Service\MappingService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface::class => \OCA\OpenRegister\Service\MappingService::class,
-		\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
-		\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
-		\OCA\OpenRegister\Service\Sync\SyncScheduleInterface::class => \OCA\OpenRegister\Service\Sync\SyncScheduleService::class,
-		\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface::class
-			=> \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
-		OAuth2InstanceHostInterface::class => OAuth2InstanceHost::class,
-		ConsumerGrantsInterface::class => ConsumerGrantListing::class,
-		ConsumerCredentialCheckInterface::class => AuthorizationService::class,
-		ObjectRoleOccupantsInterface::class => ContactLinkRoleOccupants::class,
-		PartyRelationshipRecordsInterface::class => SearchedPartyRelationshipRecords::class,
-		CompanySearchFactoryInterface::class => CompanySearchFactory::class,
-	];
+	public static function bindings(): array {
+		return self::$pairs ??= json_decode((string) file_get_contents(self::MAP_FILE), true, 2, JSON_THROW_ON_ERROR);
+	}//end bindings()
 
 
 	/**
@@ -250,7 +96,7 @@ final class IntegrationWiring {
 	 * `$this->container->get(IntegrationRegistry::class)->addProvider(...)`
 	 * from their own Application::register() hook — see
 	 * `openspec/changes/pluggable-integration-registry/proposal.md` (AD-1).
-	 * The read-side contracts in BINDINGS alias the same shared registry.
+	 * The read-side contracts in bindings() alias the same shared registry.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -264,7 +110,7 @@ final class IntegrationWiring {
 		IntegrationControllersRegistrar::register(context: $context);
 		(new IntegrationListenerWiring())->registerListeners(context: $context);
 
-		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::bindings());
 
 		$context->registerCalendarProvider(RegisterCalendarProvider::class);
 	}//end register()

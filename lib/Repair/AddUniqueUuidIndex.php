@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
@@ -46,17 +47,31 @@ use Throwable;
 class AddUniqueUuidIndex implements IRepairStep {
 
 	/**
+	 * The magic tables.
+	 *
+	 * @var MagicTableSelection
+	 */
+	private readonly MagicTableSelection $selection;
+
+	/**
+	 * Reads and adds the index.
+	 *
+	 * @var UniqueUuidIndex
+	 */
+	private readonly UniqueUuidIndex $index;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param MagicTableSelection $selection The magic tables.
-	 * @param UniqueUuidIndex     $index     Reads and adds the index.
+	 * @param UniqueUuidIndexTargets $pair The magic tables and the index the unique uuid step reads and adds.
 	 * @param LoggerInterface     $logger    Logger.
 	 */
 	public function __construct(
-		private readonly MagicTableSelection $selection,
-		private readonly UniqueUuidIndex $index,
+		UniqueUuidIndexTargets $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->selection = $pair->selection;
+		$this->index = $pair->index;
 	}//end __construct()
 
 	/**

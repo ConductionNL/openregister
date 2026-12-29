@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
 use OCP\Files\Node;
@@ -47,14 +48,14 @@ use Throwable;
  * made on the folder end with it: a share is made in its sharer's name and is
  * revoked with them.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It spans core's share surface (manager, share, attributes,
  * the already-shared refusal), the mounts that make a new view count in the request, and the two answers it
  * acts on: what the user may do with the files and whether they may still share. Splitting it would put the
  * open and the end of one view in different places.
  */
-class SharerFolderAccess {
+class SharerFolderAccess implements SharerViewsEndingInterface {
 
 	/**
 	 * The share types a sharer can create on an object's folder.
@@ -99,7 +100,7 @@ class SharerFolderAccess {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function ensureFor(ObjectEntity $object, Folder $folder, string $uid, int $permissions): void {
 		$owner = $folder->getOwner()?->getUID();
@@ -118,7 +119,7 @@ class SharerFolderAccess {
 			return;
 		}
 
-		$this->openView(folder: $folder, owner: $owner, uid: $uid, held: $viewRights);
+		$this->openView(folder: $folder, owner: $owner, grantee: ['uid' => $uid, 'held' => $viewRights]);
 	}//end ensureFor()
 
 	/**
@@ -174,7 +175,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int The view's permission mask.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private static function viewRights(int $held): int {
 		return ($held | Constants::PERMISSION_SHARE);
@@ -188,7 +189,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endViewOf(ObjectEntity $object, string $uid): int {
 		try {
@@ -213,8 +214,9 @@ class SharerFolderAccess {
 	 *
 	 * @return IShare[] The views.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function allViews(string $owner): array {
 		return array_values(
 			array_filter(
@@ -232,8 +234,9 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endStaleViews(?ObjectEntity $object, array $views): int {
 		$ended = 0;
 		foreach ($views as $view) {
@@ -279,8 +282,9 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endAllViewsOf(string $uid): int {
 		$views = array_values(
 			array_filter(
@@ -392,14 +396,14 @@ class SharerFolderAccess {
 	/**
 	 * Share the folder from the openregister account with the user, as a marked sharer view.
 	 *
-	 * @param Folder $folder The object's folder.
-	 * @param string $owner  The openregister account's uid.
-	 * @param string $uid    The user.
-	 * @param int    $held   The rights the user holds on the object's files.
+	 * @param Folder                        $folder  The object's folder.
+	 * @param string                        $owner   The openregister account's uid.
+	 * @param array{uid: string, held: int} $grantee The user, and the rights they hold on the object's files.
 	 *
 	 * @return void
 	 */
-	private function openView(Folder $folder, string $owner, string $uid, int $held): void {
+	private function openView(Folder $folder, string $owner, array $grantee): void {
+		['uid' => $uid, 'held' => $held] = $grantee;
 		$view = $this->shareManager->newShare();
 		$view->setNode($folder);
 		$view->setSharedBy($owner);

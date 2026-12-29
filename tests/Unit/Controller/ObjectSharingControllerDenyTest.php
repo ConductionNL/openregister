@@ -23,6 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectSharingController;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectSharingGranter;
+use OCA\OpenRegister\Controller\Support\ObjectSharingReads;
+use OCA\OpenRegister\Controller\Support\ObjectSharingStores;
+use OCA\OpenRegister\Controller\Support\ObjectSharingTargets;
+use OCA\OpenRegister\Controller\Support\ObjectSharingWrites;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -163,11 +168,20 @@ final class ObjectSharingControllerDenyTest extends TestCase {
 		return new ObjectSharingController(
 			request: $request,
 			services: new ObjectSharingControllerServices(
-				objectService: $objects,
-				catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas),
-				sharing: $this->createMock(ObjectSharingService::class),
-				logger: new NullLogger(),
-				denies: $denies
+				reads: new ObjectSharingReads(
+					targets: new ObjectSharingTargets(
+						objectService: $objects,
+						catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas)
+					),
+					logger: new NullLogger()
+				),
+				writes: new ObjectSharingWrites(
+					stores: new ObjectSharingStores(
+						sharing: $this->createMock(ObjectSharingService::class),
+						denies: $denies
+					),
+					granter: new ObjectSharingGranter()
+				)
 			)
 		);
 	}

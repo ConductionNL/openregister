@@ -58,9 +58,7 @@ final class ObjectCopyLinks {
 	public function referrers(): array {
 		return $this->objects->getObjectUsedBy(
 			objectId: (string) $this->source->getUuid(),
-			query: ['_limit' => CopyObject::MAX_REFERRERS],
-			_rbac: true,
-			_multitenancy: true
+			query: ['_limit' => CopyObject::MAX_REFERRERS]
 		);
 	}//end referrers()
 

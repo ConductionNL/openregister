@@ -300,7 +300,7 @@ class FormFieldRules {
 	 */
 	private function isOutsideBounds(mixed $value, array $property): bool {
 		if (is_string($value) === true) {
-			return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+			return $this->lengthBreaks(value: $value, property: $property);
 		}
 
 		if (is_int($value) === true || is_float($value) === true) {
@@ -309,6 +309,18 @@ class FormFieldRules {
 
 		return false;
 	}//end isOutsideBounds()
+
+	/**
+	 * Whether a string is shorter than `minLength` or longer than `maxLength`.
+	 *
+	 * @param string               $value    The string.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool
+	 */
+	private function lengthBreaks(string $value, array $property): bool {
+		return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+	}//end lengthBreaks()
 
 	/**
 	 * Whether a measure is below a numeric low bound or above a numeric high bound.

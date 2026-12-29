@@ -42,41 +42,13 @@ use OCA\OpenRegister\Exception\TaskValidationException;
 final class TaskPriority {
 
 	/**
-	 * String scales: the canonical four and the notification scale.
+	 * The string scales and the iCal 0-9 mapping, read once from
+	 * task-priority-scales.json beside this class; the file says why each maps
+	 * where it does.
 	 *
-	 * @var array<string, string>
+	 * @var array{strings: array<string, string>, ical: array<int, string>}|null
 	 */
-	private const STRINGS = [
-		'low' => 'low',
-		'normal' => 'normal',
-		'high' => 'high',
-		'urgent' => 'urgent',
-		// The notification scale.
-		'medium' => 'normal',
-		'critical' => 'urgent',
-	];
-
-	/**
-	 * The iCal 0-9 mapping: 1 is the wire format's highest.
-	 *
-	 * RFC 5545: 0 undefined, 1-4 high, 5 medium, 6-9 low. `1` — the value a
-	 * VTODO marks its most urgent work with — lands on `urgent`; the rest of
-	 * the high band on `high`.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ICAL = [
-		0 => 'normal',
-		1 => 'urgent',
-		2 => 'high',
-		3 => 'high',
-		4 => 'high',
-		5 => 'normal',
-		6 => 'low',
-		7 => 'low',
-		8 => 'low',
-		9 => 'low',
-	];
+	private static ?array $scales = null;
 
 	/**
 	 * Normalise a priority from any known scale.
@@ -101,8 +73,9 @@ final class TaskPriority {
 			$lowered = strtolower(trim($value));
 		}
 
-		if (array_key_exists($lowered, self::STRINGS) === true) {
-			return self::STRINGS[$lowered];
+		$strings = self::scales()['strings'];
+		if (array_key_exists($lowered, $strings) === true) {
+			return $strings[$lowered];
 		}
 
 		throw self::offScale(value: $value);
@@ -156,12 +129,27 @@ final class TaskPriority {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-priority-is-normalised-to-one-scale-on-the-way-in
 	 */
 	private static function fromIcal(int $value): string {
-		if (array_key_exists($value, self::ICAL) === false) {
+		$ical = self::scales()['ical'];
+		if (array_key_exists($value, $ical) === false) {
 			throw new TaskValidationException(
 				message: sprintf("Priority '%d' is outside the iCal 0-9 range and is refused, not coerced.", $value)
 			);
 		}
 
-		return self::ICAL[$value];
+		return $ical[$value];
 	}//end fromIcal()
+
+	/**
+	 * The string scales and the iCal mapping.
+	 *
+	 * @return array{strings: array<string, string>, ical: array<int, string>}
+	 */
+	private static function scales(): array {
+		if (self::$scales === null) {
+			$json = (string)file_get_contents(__DIR__ . '/task-priority-scales.json');
+			self::$scales = json_decode($json, true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$scales;
+	}//end scales()
 }//end class

@@ -33,10 +33,11 @@ interface PrivateViewCreatorInterface {
 	/**
 	 * Save a view only its owner sees.
 	 *
-	 * @param string               $name        The view's name.
-	 * @param string               $description The view's description.
-	 * @param array<string, mixed> $query       The stored query (registers, schemas, source, terms, facets).
-	 * @param string               $owner       The user the view belongs to.
+	 * @param array{name: string, description: string, query: array<string, mixed>} $view  The view's name, its
+	 *                                                                                   description and the stored query
+	 *                                                                                   (registers, schemas, source,
+	 *                                                                                   terms, facets).
+	 * @param string                                                                $owner The user the view belongs to.
 	 *
 	 * @return int The saved view's id.
 	 *
@@ -44,5 +45,5 @@ interface PrivateViewCreatorInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	public function createPrivateView(string $name, string $description, array $query, string $owner): int;
+	public function createPrivateView(array $view, string $owner): int;
 }//end interface

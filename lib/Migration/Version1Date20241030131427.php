@@ -32,6 +32,41 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20241030131427 extends SimpleMigrationStep {
 	/**
+	 * The columns added to the schemas table where missing: name => [type, options, default].
+	 * `archive` has no default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+	 */
+	private const SCHEMA_COLUMNS = [
+		'hard_validation' => [Types::BOOLEAN, ['notnull' => true], false],
+		'archive'         => [Types::JSON, ['notnull' => false]],
+		'source'          => [Types::STRING, ['notnull' => false], ''],
+	];
+
+	/**
+	 * The openregister_object_audit_logs columns: name => [type, options].
+	 */
+	private const AUDIT_LOG_COLUMNS = [
+		'id'         => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true]],
+		'uuid'       => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'schema_id'  => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'object_id'  => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'user_id'    => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'session_id' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'changes'    => [Types::JSON, ['notnull' => false]],
+		'expires'    => [Types::DATETIME, ['notnull' => false]],
+		'created'    => [Types::DATETIME, ['notnull' => true, 'default' => 'CURRENT_TIMESTAMP']],
+	];
+
+	/**
+	 * The openregister_object_audit_logs indexes: name => [columns, unique].
+	 */
+	private const AUDIT_LOG_INDEXES = [
+		'object_audit_log_uuid' => [['uuid'], false],
+		'object_audit_log_schema_id' => [['schema_id'], false],
+		'object_audit_log_object_id' => [['object_id'], false],
+		'object_audit_log_user_id' => [['user_id'], false],
+	];
+
+	/**
 	 * Execute actions before schema changes
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -77,22 +112,15 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 	 */
 	private function extendSchemas(ISchemaWrapper $schema): void {
 		$table = $schema->getTable('openregister_schemas');
-		if ($table->hasColumn('hard_validation') === false) {
-			$options = ['notnull' => true];
-			$table->addColumn(name: 'hard_validation', typeName: Types::BOOLEAN, options: $options)
-				->setDefault(default: false);
-		}
+		foreach (self::SCHEMA_COLUMNS as $name => $column) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('archive') === false) {
-			$options = ['notnull' => false];
-			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
-			$table->addColumn(name: 'archive', typeName: Types::JSON, options: $options);
-		}
-
-		if ($table->hasColumn('source') === false) {
-			$options = ['notnull' => false];
-			$table->addColumn(name: 'source', typeName: Types::STRING, options: $options)
-				->setDefault(default: '');
+			$added = $table->addColumn(name: $name, typeName: $column[0], options: $column[1]);
+			if (array_key_exists(2, $column) === true) {
+				$added->setDefault(default: $column[2]);
+			}
 		}
 	}//end extendSchemas()
 
@@ -126,22 +154,8 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table = $schema->createTable('openregister_object_audit_logs');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('schema_id', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('object_id', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('user_id', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('session_id', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('changes', Types::JSON, ['notnull' => false]);
-		$table->addColumn('expires', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true, 'default' => 'CURRENT_TIMESTAMP']);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['uuid'], 'object_audit_log_uuid');
-		$table->addIndex(['schema_id'], 'object_audit_log_schema_id');
-		$table->addIndex(['object_id'], 'object_audit_log_object_id');
-		$table->addIndex(['user_id'], 'object_audit_log_user_id');
+		$blueprint = new TableBlueprint(columns: self::AUDIT_LOG_COLUMNS, indexes: self::AUDIT_LOG_INDEXES);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_object_audit_logs');
 	}//end createAuditLogs()
 
 	/**

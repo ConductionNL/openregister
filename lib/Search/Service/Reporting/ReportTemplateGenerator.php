@@ -11,6 +11,13 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               `orderBy` (`value` or `key`), `direction` (`asc`, `desc`)
+ *               and `limit` keep the first N groups and sum the rest into
+ *               one row labelled `other` (a label, or false to leave the
+ *               rest out). Equal values keep a stable order by key. Top
+ *               five subjects:
+ *               `{"type": "grouped", "groupBy": "onderwerp", "orderBy":
+ *               "value", "direction": "desc", "limit": 5, "other": "Overig"}`;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -58,7 +65,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric'];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE];
 
 	/**
 	 * The most years one section may show side by side.
@@ -77,18 +84,23 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
+	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
-	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
-	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
+	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
+	 *                                         a template that names an audience is refused, without a renderer a package format is.
+	 * @param ReportGroupedExtras $grouped Rolls a grouped section up along its tree, lists its whole vocabulary and notes values
+	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
+	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
+	 *                                                 without it such a section is refused.
+	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
-		private readonly ?ReportTemplateAudience $audience = null,
-		private readonly ?ReportVocabularyRows $vocabulary = null,
-		private readonly ?ReportMultiValueGroups $multiValue = null,
+		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
+		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
+		private readonly ?ReportAuditChainSection $auditChain = null,
+		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -96,8 +108,8 @@ class ReportTemplateGenerator {
 	 * Generate a report from a template over a period.
 	 *
 	 * @param array<string, mixed> $template The template object's data.
-	 * @param ReportPeriod         $period   The period, both bounds inclusive dates.
-	 * @param string               $format   One of `ReportRenderService::FORMATS`.
+	 * @param ReportPeriod $period The period, both bounds inclusive dates.
+	 * @param string $format One of `ReportRenderService::FORMATS`.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string}
 	 *
@@ -110,13 +122,27 @@ class ReportTemplateGenerator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$this->assertAudience(template: $template);
+		$this->services->assertAudience(template: $template);
 		if (array_key_exists('fiscalYearStart', $template) === true) {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
-		$resolved = $this->resolvedWidgets(template: $template, period: $period);
-		$content  = new ReportContent(
+		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
+			$render = $this->services->packageRender(format: $format);
+			return $render($template, $period);
+		}
+
+		$sections = $this->sections(template: $template);
+		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
+		$byPosition = [];
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
+		}
+
+		ksort($byPosition);
+		$resolved = array_merge(...array_values($byPosition));
+
+		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
 			resolvedWidgets: $resolved
 		);
@@ -125,56 +151,54 @@ class ReportTemplateGenerator {
 	}//end generate()
 
 	/**
-	 * Every section's widgets in the template's order, each section computed
-	 * after the section its `within` names and limited to that section's groups.
+	 * One section as its resolved widgets: its period blocks around the requested period.
 	 *
-	 * @param array<string, mixed> $template The template object's data.
-	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
 	 *
-	 * @return list<array<string, mixed>> The resolved widgets.
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 *
-	 * @throws InvalidArgumentException When a section is invalid.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
-	private function resolvedWidgets(array $template, ReportPeriod $period): array {
-		$sections   = $this->sections(template: $template);
-		$within     = new ReportSectionWithin();
-		$memory     = new ReportSectionMemory(within: $within);
-		$byPosition = [];
-		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
-			$current = $memory->limit(section: $section, current: $current);
-			$memory->record(section: $section, current: $current);
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+	private function renderedSection(array $section, array $run): array {
+		if ((string)($section['type'] ?? 'grouped') === ReportAuditChainSection::TYPE) {
+			return [$this->auditChainSection(section: $section, run: $run)];
 		}
 
-		ksort($byPosition);
-		return array_merge(...array_values($byPosition));
-	}//end resolvedWidgets()
+		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
+		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
+	}//end renderedSection()
 
 	/**
-	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
+	 * An `audit-chain` section: the chain check over the audit-trail rows of its objects in the requested period.
 	 *
-	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
 	 *
-	 * @return void
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 *
-	 * @throws NotAuthorizedException When the user may not render the template.
+	 * @throws InvalidArgumentException When this instance cannot verify the chain.
+	 * @throws NotAuthorizedException When the caller may not read the audit trail or the schema.
+	 *
+	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
 	 */
-	private function assertAudience(array $template): void {
-		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
-		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
-			return;
+	private function auditChainSection(array $section, array $run): array {
+		if ($this->auditChain === null) {
+			throw new InvalidArgumentException('This instance cannot verify the audit-trail chain of a report section.');
 		}
 
-		if ($this->audience === null) {
-			throw new NotAuthorizedException(message: 'You may not render this report template.');
-		}
-
-		$this->audience->assertAllowed(template: $template);
-	}//end assertAudience()
+		$source = new ReportSectionSource(template: $run['template'], section: $section);
+		return [
+			'widget' => [
+				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
+				'subtitle' => $run['period']->label(),
+				'type' => ReportAuditChainSection::TYPE,
+				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
+			],
+			'data' => $this->auditChain->data(source: $source, period: $run['period']),
+		];
+	}//end auditChainSection()
 
 	/**
 	 * The template's sections, each checked before anything is read.
@@ -184,6 +208,8 @@ class ReportTemplateGenerator {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When the template has no sections or one is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() refuses a malformed `rollUp` before anything is read.
 	 */
 	private function sections(array $template): array {
 		$sections = ($template['sections'] ?? null);
@@ -195,6 +221,9 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			ReportRollUpSection::config(section: $section);
+			// A malformed forecast is refused before anything is read.
+			new ReportSeriesForecast(section: $section);
 		}
 
 		return array_values($sections);
@@ -203,8 +232,8 @@ class ReportTemplateGenerator {
 	/**
 	 * Refuse a section without a known type or the field its type needs.
 	 *
-	 * @param mixed      $section The section.
-	 * @param int|string $index   Its position, for the message.
+	 * @param mixed $section The section.
+	 * @param int|string $index Its position, for the message.
 	 *
 	 * @return void
 	 *
@@ -213,15 +242,19 @@ class ReportTemplateGenerator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
-		$type = self::sectionType(section: $section);
+		$type = '';
+		if (is_array($section) === true) {
+			$type = (string)($section['type'] ?? 'grouped');
+		}
+
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Section %s MUST have a type of: %s', (string)$index, implode(', ', self::SECTION_TYPES))
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		if ($type === 'grouped') {
+			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
 		if ($type === 'metric') {
@@ -232,27 +265,32 @@ class ReportTemplateGenerator {
 	}//end assertSection()
 
 	/**
-	 * A section's type; `grouped` when it names none, '' when it is no object.
+	 * Refuse a grouped section without `groupBy` or with a malformed metric list.
 	 *
-	 * @param mixed $section The section.
+	 * Checked before anything is read, so a malformed metric list is a 400 rather than half a report.
 	 *
-	 * @return string The type.
+	 * @param array<string, mixed> $section The grouped section.
+	 * @param int|string           $index   Its position, for the message.
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
 	 */
-	private static function sectionType(mixed $section): string {
-		if (is_array($section) === false) {
-			return '';
+	private function assertGroupedSection(array $section, int|string $index): void {
+		if (is_string($section['groupBy'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		return (string)($section['type'] ?? 'grouped');
-	}//end sectionType()
+		$this->sectionQuery->assertGrouped(section: $section, index: $index);
+	}//end assertGroupedSection()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param int|string           $index   Its position, for the message.
+	 * @param int|string $index Its position, for the message.
 	 *
 	 * @return void
 	 *
@@ -264,7 +302,7 @@ class ReportTemplateGenerator {
 		}
 
 		$years = $section['years'];
-		if (is_int($years) === false || $years < 1 || $years > self::MAX_YEARS) {
+		if (in_array(needle: $years, haystack: range(1, self::MAX_YEARS), strict: true) === false) {
 			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
 		}
 	}//end assertYears()
@@ -273,7 +311,7 @@ class ReportTemplateGenerator {
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param int|string           $index   Its position, for the message.
+	 * @param int|string $index Its position, for the message.
 	 *
 	 * @return void
 	 *
@@ -299,76 +337,88 @@ class ReportTemplateGenerator {
 	private function isSecondField(array $section): bool {
 		$columnBy = $section['columnBy'];
 		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
+		$taken = ['', ($section['groupBy'] ?? null)];
 
-		return ($grouped === true && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== ($section['groupBy'] ?? null));
+		return ($grouped === true && is_string($columnBy) === true && in_array(needle: $columnBy, haystack: $taken, strict: true) === false);
 	}//end isSecondField()
 
 	/**
 	 * One section as a widget and its data over a period.
 	 *
 	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod $period The period.
 	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->vocabulary !== null) {
-			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
-		}
-
+		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
 		$subtitle = $period->label();
-		if ($this->multiValue !== null && $this->multiValue->applies(source: $source, section: $section) === true) {
-			$data['note'] = ReportMultiValueGroups::NOTE;
-			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
+		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
+			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		$widget = ['title' => (string)($section['title'] ?? $section['key'] ?? ''), 'subtitle' => $subtitle];
-
-		return ['widget' => $widget + $this->widgetSource(source: $source, section: $section), 'data' => $data];
+		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
+		$widget['subtitle'] = $subtitle;
+		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
 
 	/**
-	 * The part of a section's widget that says what it shows and where its data comes from.
+	 * A section's data: counted over the audit trail or over stored objects, as its source says.
 	 *
-	 * @param ReportSectionSource  $source  The register and schema the section reads.
-	 * @param array<string, mixed> $section The section.
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key; an object section reads them.
 	 *
-	 * @return array{type: string, dataSource: array{mode: string, register: mixed, schema: mixed}}
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 *
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
-	private function widgetSource(ReportSectionSource $source, array $section): array {
-		return [
-			'type' => (string)($section['type'] ?? 'grouped'),
-			'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-		];
-	}//end widgetSource()
+	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type !== 'auditTrail') {
+			return $this->objectData(run: $run, sets: $sets);
+		}
 
+		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+	}//end sectionData()
 
+	/**
+	 * A section counted over stored objects, rolled up or its vocabulary rows labelled, and a note when it counts an object under several values.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectData(ReportSectionRun $run, array $sets): array {
+		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		$shaping = new ReportGroupShaping(grouped: $this->grouped);
 
-
-
+		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
+	}//end objectData()
 
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
 	 *
-	 * @param array<string, mixed>                                        $template The template.
-	 * @param array<string, mixed>                                        $section  The section.
-	 * @param ReportPeriod                                                $period   The requested period.
-	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod $period The requested period.
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current The section over the requested period.
 	 *
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 */
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
-		$blocks = [];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
+		$blocks  = [];
+		$periods = new ReportSectionPeriods();
+		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}
 
 		$blocks[] = $current;
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
+		foreach ($periods->compared(section: $section, period: $period) as $compared) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
@@ -376,48 +426,11 @@ class ReportTemplateGenerator {
 	}//end periodBlocks()
 
 	/**
-	 * The years before the period a `years` section shows ahead of it, oldest first.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function earlierPeriods(array $section, ReportPeriod $period): array {
-		if (is_int($section['years'] ?? null) === false) {
-			return [];
-		}
-
-		return array_slice($period->years(years: $section['years']), 0, -1);
-	}//end earlierPeriods()
-
-	/**
-	 * The periods a section is compared with after the requested one: the previous period, then the previous year.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function comparedPeriods(array $section, ReportPeriod $period): array {
-		$compared = [];
-		if (($section['compareWithPreviousPeriod'] ?? false) === true) {
-			$compared[] = $period->previousPeriod();
-		}
-
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			$compared[] = $period->previousYear();
-		}
-
-		return $compared;
-	}//end comparedPeriods()
-
-	/**
 	 * The report's own payload as the writers read it.
 	 *
-	 * @param array<string, mixed>             $template The template.
-	 * @param ReportPeriod                     $period   The period.
-	 * @param array<int, array<string, mixed>> $widgets  The section widgets.
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod $period The period.
+	 * @param array<int, array<string, mixed>> $widgets The section widgets.
 	 *
 	 * @return array<string, mixed>
 	 */

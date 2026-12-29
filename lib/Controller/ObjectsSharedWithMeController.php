@@ -15,13 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
@@ -42,7 +43,7 @@ use Throwable;
  * this list can never show an object the caller could not open on its own page: a
  * grant narrows access inside a tenant and never crosses one (design D7, task 6.3).
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 class ObjectsSharedWithMeController extends Controller {
 
@@ -54,22 +55,45 @@ class ObjectsSharedWithMeController extends Controller {
 	private const MAX_LIMIT = 50;
 
 	/**
+	 * The signed-in caller.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $session;
+
+	/**
+	 * The object grants the caller holds.
+	 *
+	 * @var ObjectGrantResolverInterface
+	 */
+	private readonly ObjectGrantResolverInterface $grants;
+
+	/**
+	 * The granted objects the caller can still read, as rows.
+	 *
+	 * @var SharedWithMeRows
+	 */
+	private readonly SharedWithMeRows $rows;
+
+	/**
+	 * Logs a failed read without its data.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                     $request The request.
-	 * @param IUserSession                 $session The signed-in caller.
-	 * @param ObjectGrantResolverInterface $grants  The object grants the caller holds.
-	 * @param SharedWithMeRows             $rows    The granted objects the caller can still read, as rows.
-	 * @param LoggerInterface              $logger  Logs a failed read without its data.
+	 * @param IRequest                    $request  The HTTP request.
+	 * @param ObjectsSharedWithMeServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly IUserSession $session,
-		private readonly ObjectGrantResolverInterface $grants,
-		private readonly SharedWithMeRows $rows,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(IRequest $request, ObjectsSharedWithMeServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->session = $services->session;
+		$this->grants  = $services->grants;
+		$this->rows    = $services->rows;
+		$this->logger  = $services->logger;
 	}//end __construct()
 
 	/**
@@ -81,7 +105,7 @@ class ObjectsSharedWithMeController extends Controller {
 	 *
 	 * @return JSONResponse The rows, 401 without a session, 500 on a failed read.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

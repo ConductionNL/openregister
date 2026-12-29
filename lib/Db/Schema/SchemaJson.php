@@ -47,6 +47,16 @@ final class SchemaJson {
 	];
 
 	/**
+	 * The dates and ownership fields, in output order.
+	 *
+	 * @var string[]
+	 */
+	private const OWNERSHIP_FIELDS = [
+		'updated', 'created', 'maxDepth', 'owner', 'application', 'organisation',
+		'groups', 'authorization', 'sharedWith', 'deleted',
+	];
+
+	/**
 	 * The linked Nextcloud items, serialised under an underscore prefix.
 	 *
 	 * @var string[]
@@ -103,20 +113,33 @@ final class SchemaJson {
 	 */
 	private function content(array $fields): array {
 		$properties = ($fields['properties'] ?? []);
-
-		$content = [
+		$content    = [
 			'required' => $this->requiredWithFlaggedProperties(
 				required: ($fields['required'] ?? []),
 				properties: $properties
 			),
 			'properties' => (new PropertySourceConfigShape())->forOutput(properties: $properties),
 		];
-		foreach (self::BEHAVIOUR_FIELDS as $name) {
-			$content[$name] = ($fields[$name] ?? null);
+
+		return array_merge($content, $this->picked(fields: $fields, names: self::BEHAVIOUR_FIELDS));
+	}//end content()
+
+	/**
+	 * The named fields in the order given, null for one that is unset.
+	 *
+	 * @param array<string, mixed> $fields The schema's field values by name.
+	 * @param string[]             $names  The field names to pick.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function picked(array $fields, array $names): array {
+		$picked = [];
+		foreach ($names as $name) {
+			$picked[$name] = ($fields[$name] ?? null);
 		}
 
-		return $content;
-	}//end content()
+		return $picked;
+	}//end picked()
 
 	/**
 	 * The `required` list plus every property flagged `required: true`.
@@ -144,15 +167,7 @@ final class SchemaJson {
 	 * @return array<string, mixed>
 	 */
 	private function ownership(array $fields): array {
-		$ownership = [];
-		$names     = [
-			'updated', 'created', 'maxDepth', 'owner', 'application', 'organisation',
-			'groups', 'authorization', 'sharedWith', 'deleted',
-		];
-		foreach ($names as $name) {
-			$ownership[$name] = ($fields[$name] ?? null);
-		}
-
+		$ownership = $this->picked(fields: $fields, names: self::OWNERSHIP_FIELDS);
 		// The dates as ISO 8601; sharedWith is a list even when unset.
 		foreach (['updated', 'created', 'deleted'] as $date) {
 			$ownership[$date] = $ownership[$date]?->format('c');
@@ -166,6 +181,10 @@ final class SchemaJson {
 	/**
 	 * The configuration and composition fields.
 	 *
+	 * `exportable` mirrors `configuration.exportable`, the one place the flag is
+	 * stored, and is served at the top level too because that is where the
+	 * index page's Export menu reads it (or#4103).
+	 *
 	 * @param array<string, mixed> $fields The schema's field values by name.
 	 *
 	 * @return array<string, mixed>
@@ -175,9 +194,6 @@ final class SchemaJson {
 
 		return [
 			'configuration' => $configuration,
-			// Mirror of `configuration.exportable`, the one place the flag is
-			// stored, served at the top level too because that is where the
-			// index page's Export menu reads it (or#4103).
 			'exportable' => (($configuration['exportable'] ?? false) === true),
 			'allOf' => ($fields['allOf'] ?? null),
 			'oneOf' => ($fields['oneOf'] ?? null),

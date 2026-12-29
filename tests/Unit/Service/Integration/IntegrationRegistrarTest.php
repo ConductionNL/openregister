@@ -258,7 +258,7 @@ class IntegrationRegistrarTest extends TestCase {
 	 */
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
 		$provider = $this->createMock(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider::class);
-		$registry = $this->createMock(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class);
+		$registry = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class);
 		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
 
 		$server = $this->createMock(ContainerInterface::class);

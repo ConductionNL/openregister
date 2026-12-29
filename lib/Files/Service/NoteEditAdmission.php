@@ -59,10 +59,9 @@ final class NoteEditAdmission {
 	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
 	 * someone who neither wrote the note nor manages the object.
 	 *
-	 * @param IComment     $comment  The note.
-	 * @param NoteEdit     $edit     The edit.
-	 * @param string       $userId   The editor.
-	 * @param list<string> $audience The groups the note is for; empty for a note without named groups.
+	 * @param array{comment: IComment, audience: list<string>} $note    The note, and the groups it is for (empty for a
+	 *                                                                  note without named groups).
+	 * @param array{edit: NoteEdit, userId: string}             $editing The edit, and the editor.
 	 *
 	 * @return void
 	 *
@@ -71,13 +70,13 @@ final class NoteEditAdmission {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, array $audience): void {
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: (int) $comment->getId());
+	public function assertMayEdit(array $note, array $editing): void {
+		if ($this->lockService->isLocked(comment: $note['comment']) === true) {
+			throw new NoteLockedException(noteId: (int) $note['comment']->getId());
 		}
 
-		if ($this->makesGroupNotePublic(edit: $edit, audience: $audience) === true
-			|| self::rewritesSomeoneElsesText(comment: $comment, edit: $edit, userId: $userId) === true
+		if ($this->makesGroupNotePublic(edit: $editing['edit'], audience: $note['audience']) === true
+			|| self::rewritesSomeoneElsesText(comment: $note['comment'], editing: $editing) === true
 		) {
 			throw new NoteEditForbiddenException();
 		}
@@ -104,17 +103,16 @@ final class NoteEditAdmission {
 	/**
 	 * Whether the edit rewrites the text of a note the editor neither wrote nor may manage.
 	 *
-	 * @param IComment $comment The note.
-	 * @param NoteEdit $edit    The edit.
-	 * @param string   $userId  The editor.
+	 * @param IComment                              $comment The note.
+	 * @param array{edit: NoteEdit, userId: string} $editing The edit, and the editor.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private static function rewritesSomeoneElsesText(IComment $comment, NoteEdit $edit, string $userId): bool {
-		return $edit->message !== null
-			&& (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false
-			&& $edit->mayManage === false;
+	private static function rewritesSomeoneElsesText(IComment $comment, array $editing): bool {
+		return $editing['edit']->message !== null
+			&& (new NoteSyncFields())->writtenBy(comment: $comment, userId: $editing['userId']) === false
+			&& $editing['edit']->mayManage === false;
 	}//end rewritesSomeoneElsesText()
 }//end class

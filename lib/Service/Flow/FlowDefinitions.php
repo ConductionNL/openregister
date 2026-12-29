@@ -124,14 +124,26 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 			$this->flows->assertCallerMayAuthor(document: ['nodes' => $flow->getNodes(), 'edges' => $flow->getEdges()]);
 		}
 
+		$this->stampOwnership(flow: $flow, byCaller: $byCaller);
+
+		return (string) $this->mapper->insert($flow)->getUuid();
+	}//end install()
+
+	/**
+	 * Give a new flow its owner, its organisation and its timestamps.
+	 *
+	 * @param Flow $flow     The new flow.
+	 * @param bool $byCaller Whether the calling user installs it, rather than the app.
+	 *
+	 * @return void
+	 */
+	private function stampOwnership(Flow $flow, bool $byCaller): void {
 		['owner' => $person, 'organisation' => $organisation] = $this->owners->of(byCaller: $byCaller);
 		$flow->setOwner($person);
 		$flow->setOrganisation($organisation);
 		$flow->setCreated(new DateTime());
 		$flow->setUpdated(new DateTime());
-
-		return (string) $this->mapper->insert($flow)->getUuid();
-	}//end install()
+	}//end stampOwnership()
 
 	/**
 	 * Change a flow's declared fields; nothing is written when nothing changes.

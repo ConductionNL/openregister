@@ -205,36 +205,10 @@ class SyncRecord extends Entity implements JsonSerializable {
 	protected ?DateTime $created = null;
 
 	/**
-	 * The type of every stored field, as the entity registers it.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FIELD_TYPES = [
-		'uuid'           => 'string',
-		'sourceId'       => 'integer',
-		'executionId'    => 'string',
-		'externalId'     => 'string',
-		'status'         => 'string',
-		'objectUuid'     => 'string',
-		'contentHash'    => 'string',
-		'rawData'        => 'json',
-		'errorMessage'   => 'string',
-		'attempts'       => 'integer',
-		'organisation'   => 'string',
-		'conflictReason' => 'string',
-		'tombstoned'     => 'boolean',
-		'tombstonedAt'   => 'datetime',
-		'lastAppliedAt'  => 'datetime',
-		'resolutions'    => 'json',
-		'updated'        => 'datetime',
-		'created'        => 'datetime',
-	];
-
-	/**
-	 * Constructor: register field types.
+	 * Constructor: register field types from sync-record-field-types.json beside this class.
 	 */
 	public function __construct() {
-		foreach (self::FIELD_TYPES as $fieldName => $type) {
+		foreach (FieldTypesFile::read(path: __DIR__ . '/sync-record-field-types.json') as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

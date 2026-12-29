@@ -84,16 +84,37 @@ final class DeletedMarkerTally {
 		$this->total++;
 		$this->countWindows(marker: $marker);
 
+		$this->countDeleter(marker: $marker);
+		$this->trackOldest(marker: $marker);
+	}//end add()
+
+	/**
+	 * Count the marker under its deleting user, when it records one.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return void
+	 */
+	private function countDeleter(mixed $marker): void {
 		$deleter = self::deletedBy(marker: $marker);
 		if ($deleter !== null) {
 			$this->byDeleter[$deleter] = (($this->byDeleter[$deleter] ?? 0) + 1);
 		}
+	}//end countDeleter()
 
+	/**
+	 * Keep the marker's deletion moment when it is earlier than the oldest seen.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return void
+	 */
+	private function trackOldest(mixed $marker): void {
 		$deletedAt = DeletionMoment::of(marker: $marker);
 		if ($deletedAt !== null && ($this->oldest === null || $deletedAt < $this->oldest)) {
 			$this->oldest = $deletedAt;
 		}
-	}//end add()
+	}//end trackOldest()
 
 	/**
 	 * Count the marker in every window that admits it.

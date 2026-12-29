@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * `show` answers of such a controller; it asks this marker so it need not
  * name the controller.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
 interface SchemaChangeReportingControllerInterface {
 }//end interface

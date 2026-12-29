@@ -70,14 +70,7 @@ class ObjectCleanupJob extends ActorForwardedJob {
 		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly ObjectRelationCleanupServiceInterface $cleanup,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time, actor: $actor);
 	}//end __construct()
 
 	/**
@@ -132,12 +125,7 @@ class ObjectCleanupJob extends ActorForwardedJob {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ObjectCleanupJob] Cleanup failed for entry',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
 			);
 		}
 	}//end cleanUp()

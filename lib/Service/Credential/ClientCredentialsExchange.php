@@ -112,7 +112,7 @@ class ClientCredentialsExchange {
 	 */
 	public function accessToken(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
 		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
-		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
+		$key      = $this->cacheKey(credentialId: $credentialId, grant: ['endpoint' => $endpoint, 'client' => [$clientId, $clientSecret]]);
 
 		$cached = $this->cache?->get($key);
 		if (is_string($cached) === true && $cached !== '') {
@@ -142,7 +142,7 @@ class ClientCredentialsExchange {
 	 */
 	public function freshAccessToken(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
 		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
-		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
+		$key      = $this->cacheKey(credentialId: $credentialId, grant: ['endpoint' => $endpoint, 'client' => [$clientId, $clientSecret]]);
 
 		$request = $this->grantRequest(exchange: $exchange, client: [$clientId, $clientSecret]);
 		$token   = $this->exchanged(target: ['endpoint' => $endpoint, 'key' => $key], request: $request);
@@ -167,7 +167,7 @@ class ClientCredentialsExchange {
 		}
 
 		return [
-			'form'  => $this->form(exchange: $exchange, clientId: $clientId, clientSecret: $clientSecret),
+			'form'  => $this->form(exchange: $exchange, client: $client),
 			'basic' => $basic,
 		];
 	}//end grantRequest()
@@ -183,7 +183,7 @@ class ClientCredentialsExchange {
 	 * @throws CredentialUpstreamException When the token endpoint fails or answers without a token.
 	 */
 	private function exchanged(array $target, #[\SensitiveParameter] array $request): string {
-		$answer = $this->post(endpoint: $target['endpoint'], form: $request['form'], basic: $request['basic']);
+		$answer = $this->post(endpoint: $target['endpoint'], request: $request);
 
 		$token = trim((string)($answer['access_token'] ?? ''));
 		if ($token === '') {
@@ -237,17 +237,16 @@ class ClientCredentialsExchange {
 	/**
 	 * The form posted to the token endpoint.
 	 *
-	 * @param array<string, mixed> $exchange     The provider's `tokenExchange` block.
-	 * @param string               $clientId     The client id.
-	 * @param string               $clientSecret The client secret.
+	 * @param array<string, mixed>        $exchange The provider's `tokenExchange` block.
+	 * @param array{0: string, 1: string} $client   The client id and the client secret.
 	 *
 	 * @return array<string, string> The form fields.
 	 */
-	private function form(array $exchange, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
+	private function form(array $exchange, #[\SensitiveParameter] array $client): array {
 		$form = ['grant_type' => self::GRANT];
 		if ($this->usesBasicAuth(exchange: $exchange) === false) {
-			$form['client_id']     = $clientId;
-			$form['client_secret'] = $clientSecret;
+			$form['client_id']     = $client[0];
+			$form['client_secret'] = $client[1];
 		}
 
 		foreach (['scope', 'audience', 'resource'] as $field) {
@@ -263,16 +262,15 @@ class ClientCredentialsExchange {
 	/**
 	 * POST the form and decode the answer; every failure is a secret-free upstream exception.
 	 *
-	 * @param string                 $endpoint The token endpoint.
-	 * @param array<string, string>  $form     The form fields.
-	 * @param array{0: string, 1: string}|null $basic The Basic credentials, or null for client_secret_post.
+	 * @param string                                                                     $endpoint The token endpoint.
+	 * @param array{form: array<string, string>, basic: array{0: string, 1: string}|null} $request  The grant request ({@see grantRequest()}).
 	 *
 	 * @return array<string, mixed> The decoded answer.
 	 *
 	 * @throws CredentialUpstreamException When the endpoint is unreachable, refuses, or answers something unusable.
 	 */
-	private function post(string $endpoint, #[\SensitiveParameter] array $form, #[\SensitiveParameter] ?array $basic): array {
-		$response = $this->send(endpoint: $endpoint, form: $form, basic: $basic);
+	private function post(string $endpoint, #[\SensitiveParameter] array $request): array {
+		$response = $this->send(endpoint: $endpoint, request: $request);
 		$decoded  = json_decode((string)$response->getBody(), true);
 		$refusal  = $this->refusal(status: $response->getStatusCode(), decoded: $decoded);
 		if ($refusal !== null) {
@@ -289,23 +287,22 @@ class ClientCredentialsExchange {
 	/**
 	 * Send the form to the token endpoint; an unreachable endpoint is a secret-free upstream exception.
 	 *
-	 * @param string                           $endpoint The token endpoint.
-	 * @param array<string, string>            $form     The form fields.
-	 * @param array{0: string, 1: string}|null $basic    The Basic credentials, or null for client_secret_post.
+	 * @param string                                                                     $endpoint The token endpoint.
+	 * @param array{form: array<string, string>, basic: array{0: string, 1: string}|null} $request  The grant request ({@see grantRequest()}).
 	 *
 	 * @return IResponse The endpoint's response.
 	 *
 	 * @throws CredentialUpstreamException When the endpoint is unreachable.
 	 */
-	private function send(string $endpoint, #[\SensitiveParameter] array $form, #[\SensitiveParameter] ?array $basic): IResponse {
+	private function send(string $endpoint, #[\SensitiveParameter] array $request): IResponse {
 		$options = [
-			'body' => $form,
+			'body' => $request['form'],
 			'headers' => ['Accept' => 'application/json'],
 			'timeout' => 20,
 			'http_errors' => false,
 		];
-		if ($basic !== null) {
-			$options['auth'] = $basic;
+		if ($request['basic'] !== null) {
+			$options['auth'] = $request['basic'];
 		}
 
 		try {
@@ -367,14 +364,17 @@ class ClientCredentialsExchange {
 	/**
 	 * The cache key: one per credential, client, secret and endpoint, never the secret itself.
 	 *
-	 * @param string $credentialId The credential UUID.
-	 * @param string $clientId     The client id.
-	 * @param string $clientSecret The client secret (hashed, so a rotation starts a new token).
-	 * @param string $endpoint     The token endpoint.
+	 * The client secret is hashed, so a rotation starts a new token.
+	 *
+	 * @param string                                                     $credentialId The credential UUID.
+	 * @param array{endpoint: string, client: array{0: string, 1: string}} $grant        The token endpoint, and the client id and secret.
 	 *
 	 * @return string The key.
 	 */
-	private function cacheKey(string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret, string $endpoint): string {
+	private function cacheKey(string $credentialId, #[\SensitiveParameter] array $grant): string {
+		[$clientId, $clientSecret] = $grant['client'];
+		$endpoint = $grant['endpoint'];
+
 		return hash('sha256', $credentialId . "\n" . $clientId . "\n" . hash('sha256', $clientSecret) . "\n" . $endpoint);
 	}//end cacheKey()
 }//end class

@@ -146,7 +146,7 @@ class OriginalRetentionJob extends TimedJob {
 		if ($held !== null) {
 			// Still scheduled: once the hold is released or the nomination
 			// changes, a later run deletes it.
-			$this->close(row: $row, status: OriginalCustody::STATUS_SCHEDULED, now: $now, reason: $held);
+			$this->close(row: $row, outcome: ['status' => OriginalCustody::STATUS_SCHEDULED, 'at' => $now, 'reason' => $held]);
 			return ['outcome' => 'held', 'entry' => $entry + ['reason' => $held]];
 		}
 
@@ -154,7 +154,7 @@ class OriginalRetentionJob extends TimedJob {
 		$status = (self::CLOSING_STATUS[$result['outcome']] ?? null);
 		if ($status !== null) {
 			// A failed delete is left scheduled: the next run tries again.
-			$this->close(row: $row, status: $status, now: $now, reason: null);
+			$this->close(row: $row, outcome: ['status' => $status, 'at' => $now, 'reason' => null]);
 		}
 
 		return ['outcome' => $result['outcome'], 'entry' => $entry + $result['entry']];
@@ -316,17 +316,15 @@ class OriginalRetentionJob extends TimedJob {
 	/**
 	 * Record what the job did with a row.
 	 *
-	 * @param OriginalCustody $row    The custody row.
-	 * @param string          $status The new status.
-	 * @param DateTime        $now    The run's moment.
-	 * @param string|null     $reason Why it was held.
+	 * @param OriginalCustody                                        $row     The custody row.
+	 * @param array{status: string, at: DateTime, reason: ?string} $outcome The new status, the run's moment and why it was held.
 	 *
 	 * @return void
 	 */
-	private function close(OriginalCustody $row, string $status, DateTime $now, ?string $reason): void {
-		$row->setStatus($status);
-		$row->setOutcomeAt($now);
-		$row->setOutcomeReason($reason);
+	private function close(OriginalCustody $row, array $outcome): void {
+		$row->setStatus($outcome['status']);
+		$row->setOutcomeAt($outcome['at']);
+		$row->setOutcomeReason($outcome['reason']);
 		$this->reads->custody->update(entity: $row);
 	}//end close()
 }//end class

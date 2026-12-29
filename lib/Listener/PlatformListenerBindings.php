@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
-use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 
 /**
  * Listener contract => Platform listener, behind PlatformServiceRegistrar.
@@ -41,7 +40,8 @@ final class PlatformListenerBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
-		ObjectWritePushInterface::class          => NotifyPushListener::class,
-		RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
+		ObjectWritePushInterface::class => NotifyPushListener::class,
+		PresencePushInterface::class    => NotifyPushListener::class,
+		NotifyPushBatchInterface::class => NotifyPushBatch::class,
 	];
 }//end class

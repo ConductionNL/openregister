@@ -217,7 +217,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function checkBreakGlass(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: BreakGlassDeclaration::ANNOTATION);
@@ -244,7 +244,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function checkRelationshipGrants(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: RelationshipGrantDeclaration::ANNOTATION);
@@ -278,10 +278,7 @@ final class AccessDeclarationChecks {
 			return;
 		}
 
-		$errors = (new ConfidentialityAnnotationValidator())->validate(
-			block: $annotation->value(),
-			properties: $schema->getProperties()
-		);
+		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $annotation->value(), properties: $schema->getProperties());
 		if ($errors === []) {
 			return;
 		}
