@@ -22,9 +22,9 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
-use OCA\OpenRegister\Db\SearchTrailCriteria;
+use DateTime;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -38,27 +38,27 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
  */
 final class ReportSearchTrailCountsTest extends TestCase {
-	/** @var list<SearchTrailCriteria> */
+	/** @var list<object{filters: array<string, mixed>, from: DateTime, to: DateTime, limit: ?int}> */
 	private array $asked = [];
 
 	/**
 	 * A counter over a trail that answers the given count and entries, for an administrator or not.
 	 *
 	 * @param int               $count   What count() answers.
-	 * @param list<SearchTrail> $entries What findAll() answers.
+	 * @param list<SearchTrail> $entries What rows() answers, as entries.
 	 * @param bool              $admin   Whether the reader is an administrator.
 	 *
 	 * @return ReportSearchTrailCounts
 	 */
 	private function counter(int $count = 0, array $entries = [], bool $admin = true): ReportSearchTrailCounts {
-		$trail = $this->createMock(SearchTrailLogInterface::class);
-		$trail->method('count')->willReturnCallback(function (?SearchTrailCriteria $criteria) use ($count): int {
-			$this->asked[] = $criteria;
+		$trail = $this->createMock(CountableSearchTrailInterface::class);
+		$trail->method('count')->willReturnCallback(function (array $filters, DateTime $from, DateTime $to) use ($count): int {
+			$this->asked[] = (object) ['filters' => $filters, 'from' => $from, 'to' => $to, 'limit' => null];
 			return $count;
 		});
-		$trail->method('findAll')->willReturnCallback(function ($query, ?SearchTrailCriteria $criteria) use ($entries): array {
-			$this->asked[] = $criteria;
-			return $entries;
+		$trail->method('rows')->willReturnCallback(function (array $filters, DateTime $from, DateTime $to, int $limit) use ($entries): array {
+			$this->asked[] = (object) ['filters' => $filters, 'from' => $from, 'to' => $to, 'limit' => $limit];
+			return array_map(static fn (SearchTrail $entry): array => $entry->jsonSerialize(), $entries);
 		});
 
 		$user = $this->createMock(IUser::class);

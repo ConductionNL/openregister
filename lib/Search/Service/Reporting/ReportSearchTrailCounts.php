@@ -24,11 +24,8 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
-use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -61,12 +58,12 @@ final class ReportSearchTrailCounts {
 	/**
 	 * Constructor.
 	 *
-	 * @param SearchTrailLogInterface $trail       Counts and lists the search trail.
+	 * @param CountableSearchTrailInterface $trail       Counts and lists the search trail.
 	 * @param IUserSession            $userSession The signed-in reader.
 	 * @param IGroupManager           $groups      Says whether the reader is an administrator.
 	 */
 	public function __construct(
-		private readonly SearchTrailLogInterface $trail,
+		private readonly CountableSearchTrailInterface $trail,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groups,
 	) {
@@ -88,7 +85,7 @@ final class ReportSearchTrailCounts {
 		$this->assertAdministrator();
 		$criteria = $this->criteria(run: $run);
 		if ($run->type() === 'total') {
-			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => $this->trail->count(criteria: $criteria)]]];
+			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => $this->trail->count(filters: $criteria['filters'], from: $criteria['from'], to: $criteria['to'])]]];
 		}
 
 		return ['groups' => $this->grouped(run: $run, criteria: $criteria)];
@@ -98,13 +95,13 @@ final class ReportSearchTrailCounts {
 	 * The counts per value of the section's group field, largest first and then by key.
 	 *
 	 * @param ReportSectionRun    $run      The section.
-	 * @param SearchTrailCriteria $criteria The period and filters.
+	 * @param array{filters: array<string, mixed>, from: DateTime, to: DateTime} $criteria The period and filters.
 	 *
 	 * @return list<array{key: string, value: int}>
 	 *
 	 * @throws InvalidArgumentException When the section is not grouped by a known field, or the trail is too long.
 	 */
-	private function grouped(ReportSectionRun $run, SearchTrailCriteria $criteria): array {
+	private function grouped(ReportSectionRun $run, array $criteria): array {
 		$field = (string)($run->section['groupBy'] ?? '');
 		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
 			throw new InvalidArgumentException(
@@ -112,7 +109,7 @@ final class ReportSearchTrailCounts {
 			);
 		}
 
-		$entries = $this->trail->findAll(query: new ListQuery(limit: (self::MAX_ENTRIES + 1)), criteria: $criteria);
+		$entries = $this->trail->rows(filters: $criteria['filters'], from: $criteria['from'], to: $criteria['to'], limit: (self::MAX_ENTRIES + 1));
 		if (count($entries) > self::MAX_ENTRIES) {
 			throw new InvalidArgumentException(
 				sprintf('A search trail section reads at most %d entries; narrow the period or the filters.', self::MAX_ENTRIES)
@@ -121,7 +118,7 @@ final class ReportSearchTrailCounts {
 
 		$counts = [];
 		foreach ($entries as $entry) {
-			$key = $this->valueOf(entry: $entry, field: $field);
+			$key = (string)($entry[$field] ?? '');
 			$counts[$key] = (($counts[$key] ?? 0) + 1);
 		}
 
@@ -139,27 +136,15 @@ final class ReportSearchTrailCounts {
 	}//end grouped()
 
 	/**
-	 * One entry's value of a group field, as text.
-	 *
-	 * @param SearchTrail $entry The entry.
-	 * @param string      $field One of GROUP_FIELDS.
-	 *
-	 * @return string
-	 */
-	private function valueOf(SearchTrail $entry, string $field): string {
-		return (string)($entry->jsonSerialize()[$field] ?? '');
-	}//end valueOf()
-
-	/**
 	 * The period and the section's filters as search trail criteria.
 	 *
 	 * @param ReportSectionRun $run The section.
 	 *
-	 * @return SearchTrailCriteria
+	 * @return array{filters: array<string, mixed>, from: DateTime, to: DateTime}
 	 *
 	 * @throws InvalidArgumentException When a filter names a column the search trail cannot filter on.
 	 */
-	private function criteria(ReportSectionRun $run): SearchTrailCriteria {
+	private function criteria(ReportSectionRun $run): array {
 		$unknown = array_diff(array_keys($run->source->filter), self::FILTER_FIELDS);
 		if ($unknown !== []) {
 			throw new InvalidArgumentException(
@@ -167,11 +152,11 @@ final class ReportSearchTrailCounts {
 			);
 		}
 
-		return new SearchTrailCriteria(
-			filters: $this->withExpiry(filters: $run->source->filter),
-			from: new DateTime($run->period->from . ' 00:00:00'),
-			to: new DateTime($run->period->to . ' 23:59:59'),
-		);
+		return [
+			'filters' => $this->withExpiry(filters: $run->source->filter),
+			'from'    => new DateTime($run->period->from . ' 00:00:00'),
+			'to'      => new DateTime($run->period->to . ' 23:59:59'),
+		];
 	}//end criteria()
 
 	/**

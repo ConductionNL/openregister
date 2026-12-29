@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
@@ -49,7 +49,7 @@ final class ReportTrailSourcesTest extends TestCase {
 	 * A search trail counter whose trail counts the given number, for an administrator.
 	 */
 	private function searchTrail(int $count): ReportSearchTrailCounts {
-		$trail = $this->createMock(SearchTrailLogInterface::class);
+		$trail = $this->createMock(CountableSearchTrailInterface::class);
 		$trail->method('count')->willReturn($count);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
