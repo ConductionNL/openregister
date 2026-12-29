@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use JsonSerializable;
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
+use OCA\OpenRegister\Command\LeafOrganisationMapping;
 use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -271,12 +272,12 @@ class AdoptLeafOrganisationsCommandGoldenTest extends TestCase {
 			}
 		};
 
-		self::assertSame(['@self' => ['id' => 'obj-1'], 'name' => 'X', 'uuid' => 'obj-1'], AdoptLeafOrganisationsCommand::toFields(row: $object));
-		self::assertSame([], AdoptLeafOrganisationsCommand::toFields(row: 'scalar'));
-		self::assertSame([], AdoptLeafOrganisationsCommand::toFields(row: new \stdClass()));
-		self::assertSame(['@self' => 'x', 'id' => 7, 'uuid' => '7'], AdoptLeafOrganisationsCommand::toFields(row: ['@self' => 'x', 'id' => 7]));
-		self::assertSame(['@self' => ['uuid' => ''], 'uuid' => ''], AdoptLeafOrganisationsCommand::toFields(row: ['@self' => ['uuid' => '']]));
-		self::assertSame(['uuid' => 'u'], AdoptLeafOrganisationsCommand::toFields(row: ['uuid' => 'u']));
+		self::assertSame(['@self' => ['id' => 'obj-1'], 'name' => 'X', 'uuid' => 'obj-1'], LeafOrganisationMapping::toFields(row: $object));
+		self::assertSame([], LeafOrganisationMapping::toFields(row: 'scalar'));
+		self::assertSame([], LeafOrganisationMapping::toFields(row: new \stdClass()));
+		self::assertSame(['@self' => 'x', 'id' => 7, 'uuid' => '7'], LeafOrganisationMapping::toFields(row: ['@self' => 'x', 'id' => 7]));
+		self::assertSame(['@self' => ['uuid' => ''], 'uuid' => ''], LeafOrganisationMapping::toFields(row: ['@self' => ['uuid' => '']]));
+		self::assertSame(['uuid' => 'u'], LeafOrganisationMapping::toFields(row: ['uuid' => 'u']));
 	}//end testToFields()
 
 	/**
@@ -287,11 +288,11 @@ class AdoptLeafOrganisationsCommandGoldenTest extends TestCase {
 	public function testUndeclaredProperties(): void {
 		self::assertSame(
 			['alpha', 'zeta'],
-			AdoptLeafOrganisationsCommand::undeclaredProperties(
+			LeafOrganisationMapping::undeclaredProperties(
 				row: ['zeta' => 1, '@self' => [], '@type' => 'x', 'id' => 1, 'uuid' => 'u', 'name' => 'n', 'kvk' => '1', 'alpha' => 2]
 			)
 		);
-		self::assertSame([], AdoptLeafOrganisationsCommand::undeclaredProperties(row: []));
+		self::assertSame([], LeafOrganisationMapping::undeclaredProperties(row: []));
 	}//end testUndeclaredProperties()
 
 	/**
@@ -308,18 +309,18 @@ class AdoptLeafOrganisationsCommandGoldenTest extends TestCase {
 		];
 
 		// OIN carried but unmatched falls through to RSIN.
-		self::assertSame('a', AdoptLeafOrganisationsCommand::findMergeTarget(row: ['oin' => 'nope', 'rsin' => 'r'], existing: $existing)['uuid']);
+		self::assertSame('a', LeafOrganisationMapping::findMergeTarget(row: ['oin' => 'nope', 'rsin' => 'r'], existing: $existing)['uuid']);
 		// KVK: no id sorts as 0, ahead of 5 and 8.
-		self::assertSame('d', AdoptLeafOrganisationsCommand::findMergeTarget(row: ['kvk' => 'k'], existing: $existing)['uuid']);
-		self::assertSame('c', AdoptLeafOrganisationsCommand::findMergeTarget(row: ['oin' => 'o', 'kvk' => 'K'], existing: $existing)['uuid']);
-		self::assertNull(AdoptLeafOrganisationsCommand::findMergeTarget(row: ['oin' => 'x', 'rsin' => 'y', 'kvk' => 'z'], existing: $existing));
-		self::assertNull(AdoptLeafOrganisationsCommand::findMergeTarget(row: ['name' => 'a'], existing: $existing));
+		self::assertSame('d', LeafOrganisationMapping::findMergeTarget(row: ['kvk' => 'k'], existing: $existing)['uuid']);
+		self::assertSame('c', LeafOrganisationMapping::findMergeTarget(row: ['oin' => 'o', 'kvk' => 'K'], existing: $existing)['uuid']);
+		self::assertNull(LeafOrganisationMapping::findMergeTarget(row: ['oin' => 'x', 'rsin' => 'y', 'kvk' => 'z'], existing: $existing));
+		self::assertNull(LeafOrganisationMapping::findMergeTarget(row: ['name' => 'a'], existing: $existing));
 		// Both merged away: lowest id wins.
 		$merged = [
 			['id' => 9, 'uuid' => 'm9', 'oin' => '1', 'mergedInto' => 'x'],
 			['id' => 2, 'uuid' => 'm2', 'oin' => '1', 'mergedInto' => 'y'],
 		];
-		self::assertSame('m2', AdoptLeafOrganisationsCommand::findMergeTarget(row: ['oin' => '1'], existing: $merged)['uuid']);
+		self::assertSame('m2', LeafOrganisationMapping::findMergeTarget(row: ['oin' => '1'], existing: $merged)['uuid']);
 	}//end testFindMergeTarget()
 
 	/**
@@ -328,7 +329,7 @@ class AdoptLeafOrganisationsCommandGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuildOrganisation(): void {
-		$organisation = AdoptLeafOrganisationsCommand::buildOrganisation(
+		$organisation = LeafOrganisationMapping::buildOrganisation(
 			fields: ['uuid' => 'u', 'name' => 'N', 'summary' => '', 'description' => null, 'oin' => 12, 'type' => ['x'], 'status' => true],
 			mergeTarget: null
 		);
@@ -344,7 +345,7 @@ class AdoptLeafOrganisationsCommandGoldenTest extends TestCase {
 		self::assertNull($organisation->getMergedInto());
 		self::assertNull($organisation->getMergedAt());
 
-		$merged = AdoptLeafOrganisationsCommand::buildOrganisation(fields: ['uuid' => 'v'], mergeTarget: ['uuid' => 't']);
+		$merged = LeafOrganisationMapping::buildOrganisation(fields: ['uuid' => 'v'], mergeTarget: ['uuid' => 't']);
 		self::assertSame('t', $merged->getMergedInto());
 		self::assertNotNull($merged->getMergedAt());
 	}//end testBuildOrganisation()

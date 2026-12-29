@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
+use OCA\OpenRegister\Command\LeafOrganisationMapping;
 use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -65,8 +66,8 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 */
 	public function testPunctuationDoesNotHideAMatch(): void {
 		$this->assertSame(
-			AdoptLeafOrganisationsCommand::normaliseIdentifier(value: '0000 0001-0022.2064 7000'),
-			AdoptLeafOrganisationsCommand::normaliseIdentifier(value: '00000001002220647000')
+			LeafOrganisationMapping::normaliseIdentifier(value: '0000 0001-0022.2064 7000'),
+			LeafOrganisationMapping::normaliseIdentifier(value: '00000001002220647000')
 		);
 
 	}//end testPunctuationDoesNotHideAMatch()
@@ -78,8 +79,8 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonScalarIdentifierIsNotComparable(): void {
-		$this->assertSame('', AdoptLeafOrganisationsCommand::normaliseIdentifier(value: ['00000001']));
-		$this->assertSame('', AdoptLeafOrganisationsCommand::normaliseIdentifier(value: null));
+		$this->assertSame('', LeafOrganisationMapping::normaliseIdentifier(value: ['00000001']));
+		$this->assertSame('', LeafOrganisationMapping::normaliseIdentifier(value: null));
 
 	}//end testANonScalarIdentifierIsNotComparable()
 
@@ -89,7 +90,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testASharedOinFindsTheMergeTarget(): void {
-		$target = AdoptLeafOrganisationsCommand::findMergeTarget(
+		$target = LeafOrganisationMapping::findMergeTarget(
 			row: ['oin' => '00000001002220647000'],
 			existing: [$this->candidate(id: 7, uuid: 'existing', oin: '00000001002220647000')]
 		);
@@ -106,7 +107,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 */
 	public function testASharedNameNeverMerges(): void {
 		$this->assertNull(
-			AdoptLeafOrganisationsCommand::findMergeTarget(
+			LeafOrganisationMapping::findMergeTarget(
 				row: ['name' => 'Gemeente Utrecht'],
 				existing: [
 					[
@@ -132,7 +133,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 */
 	public function testAnEmptyIdentifierIsNotAMatch(): void {
 		$this->assertNull(
-			AdoptLeafOrganisationsCommand::findMergeTarget(
+			LeafOrganisationMapping::findMergeTarget(
 				row: ['oin' => ''],
 				existing: [$this->candidate(id: 7, uuid: 'existing', oin: '')]
 			)
@@ -147,7 +148,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLowestIdIsCanonical(): void {
-		$target = AdoptLeafOrganisationsCommand::findMergeTarget(
+		$target = LeafOrganisationMapping::findMergeTarget(
 			row: ['oin' => '123'],
 			existing: [
 				$this->candidate(id: 9, uuid: 'later', oin: '123'),
@@ -166,7 +167,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testALiveCandidateBeatsAMergedAwayOne(): void {
-		$target = AdoptLeafOrganisationsCommand::findMergeTarget(
+		$target = LeafOrganisationMapping::findMergeTarget(
 			row: ['oin' => '123'],
 			existing: [
 				$this->candidate(id: 2, uuid: 'merged-away', oin: '123', mergedInto: 'somewhere'),
@@ -185,7 +186,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testOinIsTriedBeforeRsin(): void {
-		$target = AdoptLeafOrganisationsCommand::findMergeTarget(
+		$target = LeafOrganisationMapping::findMergeTarget(
 			row: ['oin' => '111', 'rsin' => '222'],
 			existing: [
 				['id' => 3, 'uuid' => 'by-rsin', 'oin' => null, 'rsin' => '222', 'kvk' => null, 'mergedInto' => null],
@@ -204,7 +205,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUuidIsPreserved(): void {
-		$organisation = AdoptLeafOrganisationsCommand::buildOrganisation(
+		$organisation = LeafOrganisationMapping::buildOrganisation(
 			fields: ['uuid' => 'leaf-uuid-123', 'name' => 'Gemeente Utrecht']
 		);
 
@@ -220,10 +221,10 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSlugIsDerivedFromTheUuidNotTheName(): void {
-		$first = AdoptLeafOrganisationsCommand::buildOrganisation(
+		$first = LeafOrganisationMapping::buildOrganisation(
 			fields: ['uuid' => 'uuid-one', 'name' => 'Gemeente Utrecht']
 		);
-		$second = AdoptLeafOrganisationsCommand::buildOrganisation(
+		$second = LeafOrganisationMapping::buildOrganisation(
 			fields: ['uuid' => 'uuid-two', 'name' => 'Gemeente Utrecht']
 		);
 
@@ -238,7 +239,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMergeIsRecordedOnTheAdoptedRow(): void {
-		$organisation = AdoptLeafOrganisationsCommand::buildOrganisation(
+		$organisation = LeafOrganisationMapping::buildOrganisation(
 			fields: ['uuid' => 'leaf-uuid', 'name' => 'Gemeente Utrecht'],
 			mergeTarget: ['id' => 4, 'uuid' => 'survivor-uuid']
 		);
@@ -259,7 +260,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	public function testUndeclaredPropertiesAreNamed(): void {
 		$this->assertSame(
 			['contactpersonen', 'deelnames', 'xml'],
-			AdoptLeafOrganisationsCommand::undeclaredProperties(
+			LeafOrganisationMapping::undeclaredProperties(
 				row: [
 					'uuid' => 'leaf',
 					'@self' => ['id' => 1],
@@ -281,7 +282,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUuidIsReadFromTheSelfBlock(): void {
-		$fields = AdoptLeafOrganisationsCommand::toFields(
+		$fields = LeafOrganisationMapping::toFields(
 			row: ['@self' => ['uuid' => 'from-self'], 'name' => 'Gemeente Utrecht']
 		);
 
@@ -296,7 +297,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowWithNoIdentifierYieldsNoUuid(): void {
-		$this->assertSame('', AdoptLeafOrganisationsCommand::toFields(row: ['name' => 'Nameless'])['uuid']);
+		$this->assertSame('', LeafOrganisationMapping::toFields(row: ['name' => 'Nameless'])['uuid']);
 
 	}//end testARowWithNoIdentifierYieldsNoUuid()
 
@@ -307,7 +308,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonScalarValueIsNotWrittenToAStringColumn(): void {
-		$organisation = AdoptLeafOrganisationsCommand::buildOrganisation(
+		$organisation = LeafOrganisationMapping::buildOrganisation(
 			fields: ['uuid' => 'leaf', 'name' => ['nested' => 'value']]
 		);
 

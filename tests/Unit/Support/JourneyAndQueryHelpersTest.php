@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\AppHost\Routes;
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
+use OCA\OpenRegister\Command\LeafOrganisationMapping;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
@@ -135,7 +136,7 @@ final class JourneyAndQueryHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['id' => 12, 'uuid' => 'org-uuid', 'oin' => '00000001234567890000', 'rsin' => null, 'kvk' => '12345678', 'mergedInto' => 'other-uuid'],
-			AdoptLeafOrganisationsCommand::toCandidate($organisation)
+			LeafOrganisationMapping::toCandidate($organisation)
 		);
 	}
 }
