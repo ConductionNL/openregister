@@ -327,7 +327,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$image    = $card?->image(objectData: $objectData);
 
 		$rich = array_merge(
-			$this->headline(card: $card, objectData: $objectData, parsed: $parsed),
+			$this->headline(card: $card, object: new PreviewedObject(parsed: $parsed, objectData: $objectData)),
 			$this->location(parsed: $parsed, selfData: $selfData),
 			[
 				'properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(
@@ -349,18 +349,18 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	/**
 	 * The id, title and description of the rich object.
 	 *
-	 * @param ReferenceCardDeclaration|null                       $card       The declaration, or null.
-	 * @param array<string, mixed>                                $objectData The serialised object.
-	 * @param array{registerId: int, schemaId: int, uuid: string} $parsed     The parsed reference.
+	 * @param ReferenceCardDeclaration|null $card   The declaration, or null.
+	 * @param PreviewedObject               $object The parsed reference and the serialised object.
 	 *
 	 * @return array{id: string, title: string, description: string}
 	 */
-	private function headline(?ReferenceCardDeclaration $card, array $objectData, array $parsed): array {
+	private function headline(?ReferenceCardDeclaration $card, PreviewedObject $object): array {
+		$objectData = $object->objectData;
 		return [
-			'id' => $parsed['uuid'],
+			'id' => $object->parsed['uuid'],
 			'title' => ($card?->title(objectData: $objectData)
 				?? (new ObjectPreviewText(l10n: $this->l10n))->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
-			'description' => $this->cardDescription(card: $card, objectData: $objectData, parsed: $parsed),
+			'description' => $this->cardDescription(card: $card, object: $object),
 		];
 	}//end headline()
 
@@ -414,15 +414,15 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * schema's name, which is what the card of an undeclared schema shows
 	 * beside its title through `schema.title` of the rich object.
 	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
-	 * @param array<string, mixed>          $parsed     The parsed reference.
+	 * @param ReferenceCardDeclaration|null $card   The declaration, or null.
+	 * @param PreviewedObject               $object The parsed reference and the rendered object.
 	 *
 	 * @return string The description.
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
+	private function cardDescription(?ReferenceCardDeclaration $card, PreviewedObject $object): string {
+		$objectData = $object->objectData;
 		$summary = (new ObjectPreviewText(l10n: $this->l10n))->summaryText(rows: ($card?->summaryRows(objectData: $objectData) ?? []));
 		if ($summary !== '') {
 			return $summary;
@@ -433,7 +433,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			return $described;
 		}
 
-		return $this->resolveSchemaName(schemaId: $parsed['schemaId']);
+		return $this->resolveSchemaName(schemaId: $object->parsed['schemaId']);
 	}//end cardDescription()
 
 	/**

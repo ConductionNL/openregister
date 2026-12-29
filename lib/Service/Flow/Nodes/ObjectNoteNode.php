@@ -9,8 +9,8 @@
  * the right to update each object it writes on: a note is part of the record.
  * A note may be filed under another account (`author`), for a note copied from
  * a system where somebody else wrote it, but only when the run acts as an
- * administrator: putting words in a colleague's mouth is not a right an
- * ordinary flow author holds.
+ * administrator or holds `noteAs` on the object (ObjectNoteAsRights): putting
+ * words in a colleague's mouth is not a right an ordinary flow author holds.
  *
  * IDEMPOTENT ON REQUEST
  * ---------------------
@@ -369,11 +369,12 @@ class ObjectNoteNode implements
 			return $step->failed(failure: $failure);
 		}
 
-		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
+		$uuid = (string)$note['uuid'];
+		$this->requireUpdateOnce(uuid: $uuid, step: $step);
 		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
-			$outcome = $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
-			return $step->recorder->recorded(objectUuid: (string)$note['uuid'], outcome: $outcome);
+			$outcome = $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, uuid: $uuid, step: $step));
+			return $step->recorder->recorded(objectUuid: $uuid, outcome: $outcome);
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}
@@ -418,27 +419,36 @@ class ObjectNoteNode implements
 	}//end requireUpdateOnce()
 
 	/**
-	 * Who the note is filed under: the configured author, for an administrator run, else the run identity.
+	 * Who the note is filed under: the configured author, for a run as an administrator or as a holder of `noteAs`, else the run identity.
 	 *
 	 * An author that is no enabled account is refused, or, with `unknownAuthor: external`, becomes
 	 * an external actor named by the author id.
 	 *
 	 * @param array          $json The item's JSON.
+	 * @param string         $uuid The object the note is filed on.
 	 * @param ObjectNoteStep $step The step.
 	 *
 	 * @return NoteAuthor The author.
 	 *
-	 * @throws RuntimeException When the author is set by a run that is no administrator, or is no enabled account.
+	 * @throws RuntimeException When the author is set by a run that is no administrator and holds no `noteAs`, or is no enabled account.
+	 *
+	 * @spec openspec/changes/note-as-another-author-right/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function authorOf(array $json, ObjectNoteStep $step): NoteAuthor {
+	private function authorOf(array $json, string $uuid, ObjectNoteStep $step): NoteAuthor {
 		$author = ObjectStepTarget::rendered(template: ($step->call->config['author'] ?? null), json: $json);
 		if ($author === '' || $author === $step->actor->getUID()) {
 			return new NoteAuthor(type: 'users', id: $step->actor->getUID());
 		}
 
-		if ($this->people->isAdmin(user: $step->actor) === false) {
+		if ($this->people->isAdmin(user: $step->actor) === false
+			&& $this->rights->mayNoteAs(uuid: $uuid, actor: $step->actor) === false
+		) {
 			throw new RuntimeException(
-				$this->l10n->t('Only a flow that runs as an administrator may file a note under another account ("%s").', [$author])
+				$this->l10n->t(
+					'Only a flow that runs as an administrator, or as an account holding noteAs on the object, '
+					. 'may file a note under another account ("%s").',
+					[$author]
+				)
 			);
 		}
 

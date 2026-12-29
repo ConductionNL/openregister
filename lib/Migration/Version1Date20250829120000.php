@@ -103,7 +103,21 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	 */
 	private function cleanupTableDuplicates(string $entityType, IOutput $output): void {
 		$tableName = "openregister_{$entityType}";
-		// Find duplicates: groups that have more than one record with same (organisation, slug).
+		foreach ($this->duplicateGroups(tableName: $tableName) as $group) {
+			$group['table']      = $tableName;
+			$group['entityType'] = $entityType;
+			$this->renumberGroup(group: $group, output: $output);
+		}
+	}//end cleanupTableDuplicates()
+
+	/**
+	 * The (organisation, slug) groups of a table that hold more than one record.
+	 *
+	 * @param string $tableName The table to read.
+	 *
+	 * @return array<int, array<string, mixed>> Rows with `organisation`, `slug` and `duplicate_count`.
+	 */
+	private function duplicateGroups(string $tableName): array {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select('organisation', 'slug')
 			->selectAlias($qb->func()->count('id'), 'duplicate_count')
@@ -114,50 +128,69 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 			// The aggregate, not its alias: PostgreSQL does not resolve a select alias in HAVING.
 			->having($qb->expr()->gt($qb->func()->count('id'), $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
 
-		$duplicateGroups = $qb->executeQuery()->fetchAll();
+		return $qb->executeQuery()->fetchAll();
+	}//end duplicateGroups()
 
-		foreach ($duplicateGroups as $group) {
-			$organisation = $group['organisation'];
-			$originalSlug = $group['slug'];
+	/**
+	 * Keep the first record of a duplicate group and give every later one a numbered slug.
+	 *
+	 * @param array<string, mixed> $group  One duplicate group plus its `table` and `entityType`.
+	 * @param IOutput              $output Output interface for logging.
+	 *
+	 * @return void
+	 */
+	private function renumberGroup(array $group, IOutput $output): void {
+		$msg  = "Found {$group['duplicate_count']} duplicate {$group['entityType']} with organisation ";
+		$msg .= "'{$group['organisation']}' and slug '{$group['slug']}'";
+		$output->info($msg);
 
-			$count = $group['duplicate_count'];
-			$msg = "Found {$count} duplicate {$entityType} with organisation ";
-			$msg .= "'{$organisation}' and slug '{$originalSlug}'";
-			$output->info($msg);
+		// Skip the first record (keep original), update the rest.
+		foreach (array_slice($this->groupRecords(group: $group), 1) as $index => $duplicate) {
+			$newSlug = $this->generateUniqueSlug(
+				group: ['table' => $group['table'], 'organisation' => $group['organisation'], 'slug' => $group['slug']],
+				startNumber: ((int) $index + 2)
+			);
+			$this->renameRecord(rename: $group + ['id' => $duplicate['id'], 'title' => $duplicate['title'], 'to' => $newSlug], output: $output);
+		}
+	}//end renumberGroup()
 
-			// Get all records in this duplicate group, ordered by ID (keep first, update others).
-			$qb2 = $this->connection->getQueryBuilder();
-			$qb2->select('id', 'title')
-				->from($tableName)
-				->where($qb2->expr()->eq('organisation', $qb2->createNamedParameter($organisation)))
-				->andWhere($qb2->expr()->eq('slug', $qb2->createNamedParameter($originalSlug)))
-				->orderBy('id', 'ASC');
+	/**
+	 * Every record of one duplicate group, ordered by ID so the first one keeps its slug.
+	 *
+	 * @param array<string, mixed> $group The group's `table`, `organisation` and `slug`.
+	 *
+	 * @return array<int, array<string, mixed>> Rows with `id` and `title`.
+	 */
+	private function groupRecords(array $group): array {
+		$qb = $this->connection->getQueryBuilder();
+		$qb->select('id', 'title')
+			->from($group['table'])
+			->where($qb->expr()->eq('organisation', $qb->createNamedParameter($group['organisation'])))
+			->andWhere($qb->expr()->eq('slug', $qb->createNamedParameter($group['slug'])))
+			->orderBy('id', 'ASC');
 
-			$duplicates = $qb2->executeQuery()->fetchAll();
+		return $qb->executeQuery()->fetchAll();
+	}//end groupRecords()
 
-			// Skip the first record (keep original), update the rest.
-			foreach (array_slice($duplicates, 1) as $index => $duplicate) {
-				$newSlug = $this->generateUniqueSlug(
-					group: ['table' => $tableName, 'organisation' => $organisation, 'slug' => $originalSlug],
-					startNumber: ((int)$index + 2)
-				);
+	/**
+	 * Give one record its new slug and report the rename.
+	 *
+	 * @param array<string, mixed> $rename The group (`table`, `entityType`, `slug`) plus the record's `id`, `title` and new slug `to`.
+	 * @param IOutput              $output Output interface for logging.
+	 *
+	 * @return void
+	 */
+	private function renameRecord(array $rename, IOutput $output): void {
+		$updateQb = $this->connection->getQueryBuilder();
+		$updateQb->update($rename['table'])
+			->set('slug', $updateQb->createNamedParameter($rename['to']))
+			->where($updateQb->expr()->eq('id', $updateQb->createNamedParameter($rename['id'])));
+		$updateQb->executeStatement();
 
-				// Update the slug.
-				$updateQb = $this->connection->getQueryBuilder();
-				$updateQb->update($tableName)
-					->set('slug', $updateQb->createNamedParameter($newSlug))
-					->where($updateQb->expr()->eq('id', $updateQb->createNamedParameter($duplicate['id'])));
-
-				$updateQb->executeStatement();
-
-				$title = $duplicate['title'];
-				$id = $duplicate['id'];
-				$msg = "Updated {$entityType} '{$title}' (ID: {$id}) ";
-				$msg .= "from slug '{$originalSlug}' to '{$newSlug}'";
-				$output->info($msg);
-			}//end foreach
-		}//end foreach
-	}//end cleanupTableDuplicates()
+		$msg  = "Updated {$rename['entityType']} '{$rename['title']}' (ID: {$rename['id']}) ";
+		$msg .= "from slug '{$rename['slug']}' to '{$rename['to']}'";
+		$output->info($msg);
+	}//end renameRecord()
 
 	/**
 	 * Generate a unique slug for the given table and organisation
@@ -250,14 +283,8 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table->addColumn(
-			'image',
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'comment' => 'Image data or reference representing the object (e.g. logo)',
-			]
-		);
+		$options = ['notnull' => false, 'comment' => 'Image data or reference representing the object (e.g. logo)'];
+		$table->addColumn('image', Types::TEXT, $options);
 		$output->info(message: 'Added image column to openregister_objects table');
 	}//end addObjectImageColumn()
 

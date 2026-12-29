@@ -99,8 +99,8 @@ final class ObjectNoteConfigForm {
 			$this->textField(
 				key: 'author',
 				label: $this->l10n->t('Author')
-			) + ['help' => $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
-					. 'Empty: the account the flow runs as.')],
+			) + ['help' => $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator, '
+					. 'or as an account holding noteAs on the object, may set it. Empty: the account the flow runs as.')],
 		];
 	}//end dedupeFields()
 

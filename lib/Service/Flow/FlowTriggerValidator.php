@@ -84,7 +84,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	private readonly FlowTriggerDelegation $delegation;
 
 	/**
-	 * Resolves a node to a trigger node and lets it check its own config.
+	 * Resolves a node as a trigger and lets it check its config.
 	 *
 	 * @var FlowTriggerNodeCheck
 	 */
@@ -209,7 +209,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 			return null;
 		}
 
-		$config = $this->nodes->checkedConfigOf(registry: $run->registry, node: $node, enabled: $run->enabled);
+		$config = $this->nodes->checkedConfigFor(run: $run, node: $node);
 		if ($config === null) {
 			return null;
 		}
