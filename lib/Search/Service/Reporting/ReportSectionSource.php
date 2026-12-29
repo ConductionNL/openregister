@@ -226,14 +226,27 @@ final class ReportSectionSource {
 	 * @throws InvalidArgumentException When an object source names no register or schema.
 	 */
 	private function assertScope(): void {
-		if ($this->type === 'entities' && in_array(needle: $this->entity, haystack: self::ENTITIES, strict: true) === false) {
-			throw new InvalidArgumentException(sprintf('An `entities` section MUST name an `entity`, one of: %s', implode(', ', self::ENTITIES)));
-		}
+		$this->assertEntity();
 
 		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
 	}//end assertScope()
+
+	/**
+	 * Refuse an `entities` source whose section names no known kind of entity.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the kind is missing or unknown.
+	 */
+	private function assertEntity(): void {
+		if ($this->type !== 'entities' || in_array(needle: $this->entity, haystack: self::ENTITIES, strict: true) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(sprintf('An `entities` section MUST name an `entity`, one of: %s', implode(', ', self::ENTITIES)));
+	}//end assertEntity()
 
 	/**
 	 * A filter value as a map; anything else is no filter.
