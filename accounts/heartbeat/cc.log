@@ -1508,7 +1508,28 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T20:53:52Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:01:06Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:22:18Z cc-4 end ConductionNL/nextcloud-vue#3767 PR #3807 open, polling stopWhen, shared-request tests
+2026-12-29T21:33:15Z cc-4 end ConductionNL/nextcloud-vue#3805 PR #3811 open, rankField with drag, Move up/down, rollback
+- 2026-12-29T21:33:15Z cc-4 run-end 33m reason:other: both stories built and PR'd, review queue was empty, time check at 33m; remaining budget used on review check stories:ConductionNL/nextcloud-vue#3767,ConductionNL/nextcloud-vue#3805
+2026-12-29T21:09:06Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:33:17Z cc-5 end ConductionNL/openregister#16894 removed unrouted ArchivalController::classify (gate 14); approved versioniq#1539 and shillinq#5034; shillinq#5036 post refused and unclaimed
+- 2026-12-29T21:33:17Z cc-5 run-end 28m reason:other: every open review and conflict was claimed by sibling workers, cleanup slice candidates already taken stories:ConductionNL/openregister#16894
 2026-12-29T21:14:57Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:49:47Z cc-6 end ConductionNL/learniq#3614 reviews approved: shillinq#5042, opencatalogi#4104, planninq#1998, thematiq#4151; coverage slices PR learniq#4223 and #4225
+- 2026-12-29T21:49:47Z cc-6 run-end 36m reason:other: review queue emptied (rest claimed by siblings), two coverage slices opened, stopped at tool pacing stories:ConductionNL/learniq#3614
 2026-12-29T21:22:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:30:10Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:10:03Z cc-8 end ConductionNL/learniq#3614 five coverage slices (#4227 #4229 #4230 #4232 #4233); approved openregister#21817; resolved the main conflict on promotion openregister#21767 (f924ab7a71)
+- 2026-12-29T22:10:03Z cc-8 run-end 40m reason:other: run time used, slices continue next run stories:ConductionNL/learniq#3614,ConductionNL/openregister#21767
+2026-12-29T21:35:56Z cc-4 end ConductionNL/openregister#21817 reviewed, approved
+- 2026-12-29T21:35:56Z cc-4 run-end 40m reason:other: budget of the run used after two built stories and one review stories:ConductionNL/nextcloud-vue#3767,ConductionNL/nextcloud-vue#3805
+2026-12-29T21:47:25Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:04:59Z cc-2 end ConductionNL/learniq#3614 slice PortalForwardFailure test, PR #4231
+- 2026-12-29T22:04:59Z cc-2 run-end 36m reason:other: review claims lost to siblings, promotion approval refused by safety check, one coverage slice built stories:ConductionNL/learniq#3614
+2026-12-29T21:59:08Z cc-7 end ConductionNL/learniq#3614 three test slices (learniq#4224 #4226 #4228); reviews thematiq#4151 approve, humaniq#1905 fixed, openregister#21819 approve; workspace-demo#405 remeasured
+- 2026-12-29T21:59:08Z cc-7 run-end 40m reason:other: time used stories:ConductionNL/learniq#3614,ConductionNL/workspace-demo#405
+2026-12-29T21:54:58Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:01:00Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:08:34Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
