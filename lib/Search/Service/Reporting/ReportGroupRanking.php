@@ -78,10 +78,12 @@ final class ReportGroupRanking {
 	 *
 	 * @throws InvalidArgumentException When an option has a value it cannot take.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportUnrankedSection::problem() is a stateless check of the section.
+	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertSection(array $section, int|string $index): void {
-		$problem = (self::unrankedProblem(section: $section) ?? self::choiceProblem(section: $section)
+		$problem = (ReportUnrankedSection::problem(section: $section) ?? self::choiceProblem(section: $section)
 			?? self::limitProblem(section: $section) ?? self::otherProblem(section: $section));
 		if ($problem !== null) {
 			throw new InvalidArgumentException(sprintf('Section %s: %s', (string)$index, $problem));
@@ -111,37 +113,6 @@ final class ReportGroupRanking {
 
 		return self::cut(groups: $groups, section: $section);
 	}//end ranked()
-
-	/**
-	 * The first ordering option a pivot (`columnBy`) or metric-list (`metrics`) section names, as a problem; null when none.
-	 *
-	 * Such a section answers with a table rather than one figure per group, so there is no
-	 * single figure to rank its rows by. `other: false` asks for nothing and passes.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return string|null
-	 */
-	private static function unrankedProblem(array $section): ?string {
-		$kind = null;
-		if (is_string($section['columnBy'] ?? null) === true) {
-			$kind = 'a pivot section (`columnBy`)';
-		} else if (isset($section['metrics']) === true) {
-			$kind = 'a section with a metric list (`metrics`)';
-		}
-
-		if ($kind === null) {
-			return null;
-		}
-
-		foreach (self::OPTIONS as $option) {
-			if (isset($section[$option]) === true && $section[$option] !== false) {
-				return sprintf('`%s` cannot order or cut %s; leave it out', $option, $kind);
-			}
-		}
-
-		return null;
-	}//end unrankedProblem()
 
 	/**
 	 * What is wrong with `orderBy` or `direction`, or null.
