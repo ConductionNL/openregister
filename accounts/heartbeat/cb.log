@@ -906,3 +906,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:19:34Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:21:59Z cb-1 end reviews: portaliq#5826, openregister#21462, filinq#3417, openregister#21469, decidiq#3533, pipelinq#6471, openregister#21477, openregister#21474 approved; openregister#17546 unclaimed after the safety check refused my post
 - 2026-12-29T10:21:59Z cb-1 run-end 46m reason:other: review queue empty (remaining PRs claimed by siblings) stories:none
+- 2026-12-29T10:23:30Z cb-6 end ConductionNL/launchpad#4810 slice PermissionService, PR #5128
+- 2026-12-29T10:23:30Z cb-6 run-end 40m reason:other: review post refused by auto mode (buildiq#2847 approval, unclaimed); built one phpmd slice instead stories:ConductionNL/launchpad#4810
