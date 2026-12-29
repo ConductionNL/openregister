@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCA\OpenRegister\Calendar\CalDavWrapperSearch;
 use OCA\OpenRegister\Calendar\VeventComponents;
 use OCA\OpenRegister\Calendar\VeventSearchShape;
 use PHPUnit\Framework\TestCase;
@@ -41,16 +42,16 @@ class VeventComponentsTest extends TestCase {
 
 	public function testOnlyTheCalDavWrappersCallsWantComponents(): void {
 		// Nextcloud's AppCalendar: getChildren() and getChild() by filename, then by UID.
-		$this->assertTrue($this->components->wantsComponents('', [], []));
-		$this->assertTrue($this->components->wantsComponents('u-1.ics', ['X-FILENAME'], []));
-		$this->assertTrue($this->components->wantsComponents('u-1', ['UID'], []));
+		$this->assertTrue($this->components->wantsComponents(new CalDavWrapperSearch('', []), []));
+		$this->assertTrue($this->components->wantsComponents(new CalDavWrapperSearch('u-1.ics', ['X-FILENAME']), []));
+		$this->assertTrue($this->components->wantsComponents(new CalDavWrapperSearch('u-1', ['UID']), []));
 
 		// The calendar manager always passes options; a pattern on the summary reads rows.
-		$this->assertFalse($this->components->wantsComponents('', [], ['types' => []]));
-		$this->assertFalse($this->components->wantsComponents('u-1', ['UID'], ['types' => []]));
-		$this->assertFalse($this->components->wantsComponents('bezwaar', [], []));
-		$this->assertFalse($this->components->wantsComponents('bezwaar', ['SUMMARY'], []));
-		$this->assertFalse($this->components->wantsComponents('u-1', ['UID', 'SUMMARY'], []));
+		$this->assertFalse($this->components->wantsComponents(new CalDavWrapperSearch('', []), ['types' => []]));
+		$this->assertFalse($this->components->wantsComponents(new CalDavWrapperSearch('u-1', ['UID']), ['types' => []]));
+		$this->assertFalse($this->components->wantsComponents(new CalDavWrapperSearch('bezwaar', []), []));
+		$this->assertFalse($this->components->wantsComponents(new CalDavWrapperSearch('bezwaar', ['SUMMARY']), []));
+		$this->assertFalse($this->components->wantsComponents(new CalDavWrapperSearch('u-1', ['UID', 'SUMMARY']), []));
 	}
 
 	public function testComponentsCarryTheSameLinesAsTheFeed(): void {
@@ -76,7 +77,7 @@ class VeventComponentsTest extends TestCase {
 		);
 		$this->assertNotNull($result);
 
-		$components = $this->components->components([$result], [], '');
+		$components = $this->components->components([$result], new CalDavWrapperSearch('', []));
 		$this->assertCount(1, $components);
 		$this->assertInstanceOf(VEvent::class, $components[0]);
 		// AppCalendar groups by $object['UID'] and wraps the group in a VCalendar.
@@ -106,15 +107,15 @@ class VeventComponentsTest extends TestCase {
 		$this->assertNotNull($one);
 		$this->assertNotNull($two);
 
-		$this->assertCount(2, $this->components->components([$one, $two], [], ''));
-		$byUid = $this->components->components([$one, $two], ['UID'], 'u-2');
+		$this->assertCount(2, $this->components->components([$one, $two], new CalDavWrapperSearch('', [])));
+		$byUid = $this->components->components([$one, $two], new CalDavWrapperSearch('u-2', ['UID']));
 		$this->assertCount(1, $byUid);
 		$this->assertSame('u-2', (string)$byUid[0]->UID);
-		$byName = $this->components->components([$one, $two], ['X-FILENAME'], 'u-1.ics');
+		$byName = $this->components->components([$one, $two], new CalDavWrapperSearch('u-1.ics', ['X-FILENAME']));
 		$this->assertCount(1, $byName);
 		$this->assertSame('u-1', (string)$byName[0]->UID);
-		$this->assertSame([], $this->components->components([$one, $two], ['UID'], 'u-3'));
-		$this->assertSame([], $this->components->components([$one, $two], ['X-FILENAME'], 'u-1'));
+		$this->assertSame([], $this->components->components([$one, $two], new CalDavWrapperSearch('u-3', ['UID'])));
+		$this->assertSame([], $this->components->components([$one, $two], new CalDavWrapperSearch('u-1', ['X-FILENAME'])));
 	}
 	/**
 	 * A component answers ArrayAccess by property name, as AppCalendar reads it, and by index as sabre does.
@@ -124,7 +125,7 @@ class VeventComponentsTest extends TestCase {
 	public function testComponentsAnswerArrayAccessByNameAndIndex(): void {
 		$one = $this->shape->toSearchResult(['BEGIN:VEVENT', 'UID:u-1', 'DTSTART:20261020T090000Z', 'END:VEVENT'], 'k');
 		$this->assertNotNull($one);
-		$event = $this->components->components([$one], [], '')[0];
+		$event = $this->components->components([$one], new CalDavWrapperSearch('', []))[0];
 
 		$this->assertTrue($event->offsetExists('UID'));
 		$this->assertTrue(isset($event['DTSTART']));

@@ -221,7 +221,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	#[\Override]
-	public function reclassify(NominationRecompute $request, ?string $classification): array {
+	public function reclassify(NominationRecompute $request, string|null $classification): array {
 		$this->derivation->assertKnownCategory(classification: $classification);
 
 		$this->record->assignClassification(request: $request, classification: $classification);

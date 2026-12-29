@@ -99,7 +99,7 @@ class NominationDerivation {
 	 *
 	 * @return string|null The category.
 	 */
-	private function categoryOf(NominationRun $run): ?string {
+	private function categoryOf(NominationRun $run): string|null {
 		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $run->archive),
 			data: $run->object->getObject(),
@@ -118,7 +118,7 @@ class NominationDerivation {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function assertKnownCategory(?string $classification): void {
+	public function assertKnownCategory(string|null $classification): void {
 		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
 			throw new ValidationException(
 				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'
@@ -133,7 +133,7 @@ class NominationDerivation {
 	 *
 	 * @return array<string, string|null> The appraisal, period, rule, row and source; all null without a row.
 	 */
-	private function fromSelectionList(?string $classification): array {
+	private function fromSelectionList(string|null $classification): array {
 		$entry = $this->entryFor(classification: $classification);
 		if ($entry === null) {
 			return self::NOTHING_FOUND;
@@ -157,7 +157,7 @@ class NominationDerivation {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function entryFor(?string $classification): ?array {
+	public function entryFor(string|null $classification): array|null {
 		if ($classification === null) {
 			return null;
 		}
@@ -241,7 +241,7 @@ class NominationDerivation {
 	 *
 	 * @return string|null The date, when it could be counted.
 	 */
-	private function disposalDateOf(NominationRun $run, ?string $period): ?string {
+	private function disposalDateOf(NominationRun $run, string|null $period): string|null {
 		if ($period === null) {
 			return null;
 		}
@@ -259,7 +259,7 @@ class NominationDerivation {
 	 *
 	 * @return bool True when the record cannot be nominated for it.
 	 */
-	private function cannotBeCounted(array $found, ?string $disposalDate): bool {
+	private function cannotBeCounted(array $found, string|null $disposalDate): bool {
 		return $found['period'] !== null
 			&& $disposalDate === null
 			&& in_array($found['appraisal'], Appraisal::RETAIN_PERMANENTLY_ALIASES, true) === false;
@@ -288,7 +288,7 @@ class NominationDerivation {
 	 *
 	 * @return string The reason.
 	 */
-	private function missingSourceReason(?string $classification): string {
+	private function missingSourceReason(string|null $classification): string {
 		$where = ', and neither the schema\'s `archive` block nor its '
 			. '`x-openregister-archival` retention block names a default nomination';
 
@@ -308,7 +308,7 @@ class NominationDerivation {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function finalDeclaration(Schema $schema): ?array {
+	public function finalDeclaration(Schema $schema): array|null {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$annotation = ($configuration['x-openregister-lifecycle'] ?? null);
 		if (is_array($annotation) === false) {
@@ -338,7 +338,7 @@ class NominationDerivation {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function graphFinal(array $annotation): ?array {
+	private function graphFinal(array $annotation): array|null {
 		$graph = ($annotation['graph'] ?? null);
 		if (is_array($graph) === false) {
 			return null;

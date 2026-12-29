@@ -101,6 +101,7 @@ class ObjectFavouriteControllerTest extends TestCase {
 				$this->objects,
 				$this->favourites,
 				$this->logger,
+				new \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints($this->objects, $this->logger),
 			)
 		);
 	}//end controller()
@@ -164,6 +165,7 @@ class ObjectFavouriteControllerTest extends TestCase {
 				$objects,
 				$this->favourites,
 				$this->logger,
+				new \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints($objects, $this->logger),
 			)
 		);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $plain->star('r', 's', 'x')->getStatus());

@@ -5,12 +5,12 @@
  *
  * Assembles, signs and hands out the data-subject export bundle for a case, and
  * assembles the regulator dossier. It reuses
- * {@see DataSubjectRequestService::assembleAccessExport} for subject-data
+ * {@see DataSubjectRequestServiceInterface::assembleAccessExport} for subject-data
  * discovery/assembly (never re-implemented, ADR-011), renders the assembled data
  * as a PDF disclosure document, and signs it through the injected
  * {@see PadesSigner} seam (default {@see UnsignedPadesSigner} — SHA-256 hash,
  * `signed:false`). The bundle-generation action is audited on the case (pinned
- * to the DSAR processing activity via {@see CaseObjectAccessor}), and a
+ * to the DSAR processing activity via {@see CaseObjectAccessorInterface}), and a
  * single-use, time-boxed, case-scoped download token is minted for one-time
  * secure retrieval.
  *
@@ -34,8 +34,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr\Export;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;

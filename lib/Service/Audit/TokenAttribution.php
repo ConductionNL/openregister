@@ -187,6 +187,19 @@ class TokenAttribution implements TokenAttributionInterface {
 			return null;
 		}
 
+		return self::identityOf(context: $context);
+	}//end attributableIdentity()
+
+	/**
+	 * The context's identity, when it resolves and can be attributed.
+	 *
+	 * @param TokenContext $context The request-scoped token context.
+	 *
+	 * @return TokenIdentity|null The identity, or null.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function identityOf(TokenContext $context): ?TokenIdentity {
 		try {
 			$identity = $context->identity();
 		} catch (Throwable $resolutionFailed) {
@@ -198,7 +211,7 @@ class TokenAttribution implements TokenAttributionInterface {
 		}
 
 		return $identity;
-	}//end attributableIdentity()
+	}//end identityOf()
 
 	/**
 	 * Whether a row carries a stored request or response payload.
@@ -237,17 +250,26 @@ class TokenAttribution implements TokenAttributionInterface {
 		}
 
 		foreach ($value as $key => $nested) {
-			if (is_string($key) === true && in_array($key, self::PAYLOAD_KEYS, true) === true) {
-				return true;
-			}
-
-			if (self::hasPayloadKey(value: $nested) === true) {
+			if (self::isPayloadKey(key: $key) === true || self::hasPayloadKey(value: $nested) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end hasPayloadKey()
+
+	/**
+	 * Whether an array key names a stored payload.
+	 *
+	 * @param int|string $key The key.
+	 *
+	 * @return bool True for one of the payload keys.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function isPayloadKey(int|string $key): bool {
+		return is_string($key) === true && in_array($key, self::PAYLOAD_KEYS, true) === true;
+	}//end isPayloadKey()
 
 	/**
 	 * Whether a row's consumer column disagrees with its sealed consumer.

@@ -67,7 +67,7 @@ final class ObjectQuotaRefusalTest extends TestCase {
 	public function testTheListenerKeepsItsCodesAndMessages(): void {
 		$this->assertSame(ObjectQuotaRefusal::ERROR_CODE, ObjectQuotaListener::ERROR_CODE);
 		$this->assertSame(ObjectQuotaRefusal::ERROR_CODE_UNCHECKED, ObjectQuotaListener::ERROR_CODE_UNCHECKED);
-		$this->assertSame((new ObjectQuotaRefusal(schema: 'melding', held: 3, limit: 5))->message(), ObjectQuotaListener::exceededMessage(count: 3, limit: 5, schema: 'melding'));
+		$this->assertSame((new ObjectQuotaRefusal(schema: 'melding', held: 3, limit: 5))->message(), ObjectQuotaListener::exceededMessage(held: ['count' => 3, 'limit' => 5], schema: 'melding'));
 		$this->assertSame((new ObjectQuotaRefusal(schema: 'melding'))->message(), ObjectQuotaListener::uncheckedMessage(schema: 'melding'));
 	}//end testTheListenerKeepsItsCodesAndMessages()
 }//end class

@@ -110,13 +110,25 @@ final class StoredVector {
 	) {
 		$this->entityType  = $subject->entityType;
 		$this->entityId    = $subject->entityId;
-		$this->embedding   = $payload->embedding;
-		$this->model       = $payload->model;
-		$this->dimensions  = $payload->dimensions;
+		$this->copyPayload(payload: $payload);
 		$this->chunkIndex  = $position->chunkIndex;
 		$this->totalChunks = $position->totalChunks;
 		$this->chunkText   = $position->chunkText;
 		$this->metadata    = $metadata;
 
 	}//end __construct()
+
+	/**
+	 * Copy the embedding, its model and its dimensions.
+	 *
+	 * @param VectorPayload $payload The embedding and the model that made it.
+	 *
+	 * @return void
+	 */
+	private function copyPayload(VectorPayload $payload): void {
+		$this->embedding  = $payload->embedding;
+		$this->model      = $payload->model;
+		$this->dimensions = $payload->dimensions;
+
+	}//end copyPayload()
 }//end class

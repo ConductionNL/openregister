@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 
 /**
  * Named draft versions of an object: list, create, merge and delete them.
@@ -44,17 +45,14 @@ interface ObjectDraftVersionsInterface {
 	/**
 	 * Store a new draft version of an object: the changes against its live data, under a key and a name.
 	 *
-	 * @param ObjectEntity         $object  The live object.
-	 * @param string               $key     The draft key, unique per object.
-	 * @param string               $name    The display name; the key when blank.
-	 * @param array<string, mixed> $changes The changed fields.
-	 * @param string               $actor   Who made the draft.
+	 * @param ObjectEntity $object The live object.
+	 * @param NewDraft     $new    The draft key (unique per object), its name (the key when blank), the changed fields and who made it.
 	 *
 	 * @return DraftVersion
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion;
+	public function createDraftVersion(ObjectEntity $object, NewDraft $new): DraftVersion;
 
 	/**
 	 * The live data with a draft version's changes on top.

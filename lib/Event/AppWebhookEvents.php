@@ -128,26 +128,40 @@ final class AppWebhookEvents {
 	): bool {
 		self::scopeToRequest();
 
+		$entry = ['class' => $event, 'name' => $name, 'description' => $description, 'category' => $category, 'payload' => $payload];
+		return self::admit(dispatcher: $dispatcher, entry: $entry);
+
+	}//end declare()
+
+	/**
+	 * Record a catalogue entry and subscribe the webhook listener to its event, once per request.
+	 *
+	 * An event already declared keeps its first entry; one that cannot be
+	 * declared with its payload method is refused and not recorded.
+	 *
+	 * @param IEventDispatcher                                                                         $dispatcher The live event dispatcher.
+	 * @param array{class: string, name: string, description: string, category: string, payload: string} $entry      The catalogue entry.
+	 *
+	 * @return bool True when the event is declared, false when the declaration was refused.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 */
+	private static function admit(IEventDispatcher $dispatcher, array $entry): bool {
+		$event = $entry['class'];
 		if (isset(self::$declared[$event]) === true) {
 			return true;
 		}
 
-		if (self::isDeclarable(event: $event, payload: $payload) === false) {
+		if (self::isDeclarable(event: $event, payload: $entry['payload']) === false) {
 			return false;
 		}
 
 		$dispatcher->addServiceListener($event, AppEventWebhookListenerInterface::class);
-		self::$declared[$event] = [
-			'class' => $event,
-			'name' => $name,
-			'description' => $description,
-			'category' => $category,
-			'payload' => $payload,
-		];
+		self::$declared[$event] = $entry;
 
 		return true;
 
-	}//end declare()
+	}//end admit()
 
 	/**
 	 * Whether a class may be declared with that payload method.
@@ -166,6 +180,19 @@ final class AppWebhookEvents {
 			return false;
 		}
 
+		return self::isUsablePayload(event: $event, payload: $payload);
+
+	}//end isDeclarable()
+
+	/**
+	 * Whether the payload method exists and can be called on an instance without arguments.
+	 *
+	 * @param string $event   The event class name, known to exist.
+	 * @param string $payload The payload method name.
+	 *
+	 * @return bool True when it is a public, non-static method with no required parameter.
+	 */
+	private static function isUsablePayload(string $event, string $payload): bool {
 		if (method_exists($event, $payload) === false) {
 			return false;
 		}
@@ -175,8 +202,7 @@ final class AppWebhookEvents {
 		return $method->isPublic() === true
 			&& $method->isStatic() === false
 			&& $method->getNumberOfRequiredParameters() === 0;
-
-	}//end isDeclarable()
+	}//end isUsablePayload()
 
 	/**
 	 * The payload of a declared app event.

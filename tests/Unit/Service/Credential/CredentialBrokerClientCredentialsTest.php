@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -277,7 +278,7 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 				clientService: $clientService,
 				logger: $this->createMock(LoggerInterface::class),
 				tokens: new CredentialTokenSources(
-					clientCredentials: $exchange
+					oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange)
 				)
 			),
 			objectGrants: null

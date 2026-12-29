@@ -41,7 +41,7 @@ interface SchemaAuthorizationRulesInterface {
 	 *
 	 * @return bool True when the flag changes.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function changesOrphanCleanup(Schema $schema, array $document): bool;
 

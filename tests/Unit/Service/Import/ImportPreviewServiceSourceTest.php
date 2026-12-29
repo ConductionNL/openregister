@@ -168,7 +168,7 @@ class ImportPreviewServiceSourceTest extends TestCase {
 		$matchResolver->method('matchesOf')->willReturn([]);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($this->previewMapper, $rowMapper, new SourceRowReader(), $this->logger),
+			new ImportPreviewStore($this->previewMapper, $rowMapper, $this->logger),
 			new ImportPreviewMatching(
 				$matchResolver,
 				$this->createMock(MappingEngine::class),

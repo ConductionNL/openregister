@@ -220,16 +220,30 @@ final class OoxmlPackage {
 		$relationships = [];
 		foreach (iterator_to_array($dom->getElementsByTagNameNS(self::NS_RELS, 'Relationship')) as $element) {
 			assert($element instanceof DOMElement);
-			$target = null;
-			if (strtolower($element->getAttribute('TargetMode')) !== 'external') {
-				$target = OoxmlPartNames::resolve(source: $part, target: $element->getAttribute('Target'));
-			}
-
-			$relationships[] = ['id' => $element->getAttribute('Id'), 'type' => $element->getAttribute('Type'), 'target' => $target];
+			$relationships[] = self::relationship(part: $part, element: $element);
 		}
 
 		return $relationships;
 	}//end relationships()
+
+	/**
+	 * One relationship of a part, with an internal target resolved to a part name.
+	 *
+	 * @param string     $part    The source part name.
+	 * @param DOMElement $element The `Relationship` element.
+	 *
+	 * @return array{id: string, type: string, target: string|null} `target` is null for an external one.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private static function relationship(string $part, DOMElement $element): array {
+		$target = null;
+		if (strtolower($element->getAttribute('TargetMode')) !== 'external') {
+			$target = OoxmlPartNames::resolve(source: $part, target: $element->getAttribute('Target'));
+		}
+
+		return ['id' => $element->getAttribute('Id'), 'type' => $element->getAttribute('Type'), 'target' => $target];
+	}//end relationship()
 
 	/**
 	 * Remove relationships of a part by id.

@@ -45,7 +45,7 @@ use ReflectionNamedType;
 final class OutboundMailLinkRecorderPortTest extends TestCase {
 
 	public function testIntegrationsBindsThePortToTheWriter(): void {
-		$this->assertSame(OutboundMailLinkWriter::class, IntegrationWiring::BINDINGS[OutboundMailLinkRecorderInterface::class]);
+		$this->assertSame(OutboundMailLinkWriter::class, IntegrationWiring::bindings()[OutboundMailLinkRecorderInterface::class]);
 		$this->assertTrue(is_subclass_of(OutboundMailLinkWriter::class, OutboundMailLinkRecorderInterface::class));
 	}
 

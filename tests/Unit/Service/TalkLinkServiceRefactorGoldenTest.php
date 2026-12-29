@@ -379,7 +379,7 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 			);
 		}
 
-		return new TalkLinkService($mapper, $container, $l10n, $this->createMock(SchemaMapperInterface::class), new LinkServiceRuntime($apps, $session, $logger));
+		return new TalkLinkService($mapper, new \OCA\OpenRegister\Service\TalkLink\TalkGateway($container, new LinkServiceRuntime($apps, $session, $logger)), $l10n, $this->createMock(SchemaMapperInterface::class));
 	}//end service()
 
 	/**

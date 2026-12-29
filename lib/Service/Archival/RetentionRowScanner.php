@@ -37,15 +37,12 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Db\Register;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pages every table a retention decision can live in and hands back the matches.
- *
- * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class RetentionRowScanner {
 
@@ -73,6 +70,41 @@ class RetentionRowScanner {
 	private const SCAN_BATCH_SIZE = 500;
 
 	/**
+	 * The legacy blob table objects were stored in before magic tables.
+	 */
+	private const LEGACY_TABLE = 'openregister_objects';
+
+	/**
+	 * The legacy blob table as a source descriptor.
+	 */
+	private const LEGACY_SOURCE = [
+		'table' => self::LEGACY_TABLE,
+		'label' => self::LEGACY_TABLE,
+		'select' => '*',
+		'idColumn' => 'id',
+		'retentionColumn' => 'retention',
+		'legacy' => true,
+		'register' => null,
+		'schema' => null,
+	];
+
+	/**
+	 * The magic tables' own retention column.
+	 *
+	 * Magic tables prefix every metadata column with an underscore so a
+	 * schema-declared property can never collide with one. `MagicMapper` keeps
+	 * that prefix private, so the column this sweep reads is named here.
+	 */
+	private const MAGIC_RETENTION_COLUMN = '_retention';
+
+	/**
+	 * How many magic tables one "holds a retention row" probe asks about, as one UNION ALL.
+	 *
+	 * The same bound as MagicMapper's own row probe (UNION_ARM_BATCH_SIZE).
+	 */
+	private const HOLDING_PROBE_CHUNK = 50;
+
+	/**
 	 * Database connection for the row scans.
 	 *
 	 * @var IDBConnection
@@ -80,34 +112,37 @@ class RetentionRowScanner {
 	private readonly IDBConnection $db;
 
 	/**
-	 * Row hydrator.
+	 * The magic-table sources of one register.
 	 *
-	 * @var ObjectReaderInterface
+	 * @var RetentionMagicSources
 	 */
-	private readonly ObjectReaderInterface $objectReader;
+	private readonly RetentionMagicSources $magicSources;
 
 	/**
-	 * Where a retention decision can be stored.
+	 * Row hydrator.
 	 *
-	 * @var RetentionSourceCatalogue
+	 * @var RetentionRowHydrator
 	 */
-	private readonly RetentionSourceCatalogue $catalogue;
+	private readonly RetentionRowHydrator $hydrator;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param RetentionScanStores $stores The database and the repositories the scan walks.
 	 * @param LoggerInterface     $logger Logger for skipped sources and truncated runs.
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
 		RetentionScanStores $stores,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->db = $stores->db;
-		$this->objectReader = $stores->objects;
-		$this->catalogue = new RetentionSourceCatalogue(stores: $stores, logger: $logger);
+		$this->magicSources = new RetentionMagicSources(
+			registers: $stores->catalog->registers(),
+			schemas: $stores->catalog->schemas(),
+			tables: $stores->catalog->tables(),
+			logger: $logger
+		);
+		$this->hydrator = new RetentionRowHydrator(objectReader: $stores->objects);
 	}//end __construct()
 
 	/**
@@ -150,7 +185,7 @@ class RetentionRowScanner {
 		$cap = ($maxMatches ?? self::MAX_MATCHES_PER_RUN);
 		$run = ['objects' => [], 'scanned' => 0, 'truncated' => false];
 
-		foreach ($this->catalogue->sources() as $source) {
+		foreach ($this->retentionSources() as $source) {
 			$criteria = new RetentionScanCriteria(accept: $accept(...), remaining: ($cap - count($run['objects'])));
 			$outcome = $this->scanRetentionSource(scan: new SourceScan(source: $source, criteria: $criteria));
 
@@ -208,6 +243,117 @@ class RetentionRowScanner {
 			['app' => 'openregister', 'matched' => $matched, 'cap' => $cap, 'scanned' => $run['scanned'], 'truncated' => true]
 		);
 	}//end warnTruncated()
+
+	/**
+	 * Every table a retention decision can be stored in, in scan order.
+	 *
+	 * The legacy blob table goes first: it is a single table, it is empty on a
+	 * migrated install so it costs one query, and on an install that never
+	 * started the blob migration it is the only place anything lives.
+	 *
+	 * @return array<int, array<string, mixed>> Source descriptors.
+	 */
+	private function retentionSources(): array {
+		return array_merge([self::LEGACY_SOURCE], $this->sourcesHoldingRetention(sources: $this->magicSources->all()));
+	}//end retentionSources()
+
+	/**
+	 * The magic sources that hold at least one retention row, in their scan order.
+	 *
+	 * Almost every magic table holds none, and paging one costs a query of its own. One
+	 * `LIMIT 1` probe per table, as a UNION ALL per chunk of tables, says which hold one;
+	 * the others would have contributed no row, so leaving them out changes nothing the
+	 * scan answers. When the probe fails every source is kept, as before.
+	 *
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
+	 *
+	 * @return array<int, array<string, mixed>> The sources that hold a retention row.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 */
+	private function sourcesHoldingRetention(array $sources): array {
+		if (count($sources) < 2) {
+			return $sources;
+		}
+
+		try {
+			$holding = $this->holdingPositions(sources: $sources);
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Retention probe failed, scanning every table: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+			return $sources;
+		}
+
+		return array_values(array_intersect_key($sources, $holding));
+	}//end sourcesHoldingRetention()
+
+	/**
+	 * The positions of the sources that hold a retention row, probed one chunk of tables at a time.
+	 *
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
+	 *
+	 * @return array<int, true> The positions that hold a row, as keys.
+	 *
+	 * @throws \Throwable When a probe cannot be run.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 */
+	private function holdingPositions(array $sources): array {
+		$holding = [];
+		foreach (array_chunk($sources, self::HOLDING_PROBE_CHUNK, true) as $chunk) {
+			foreach ($this->positionsHoldingRetention(chunk: $chunk) as $position) {
+				$holding[$position] = true;
+			}
+		}
+
+		return $holding;
+	}//end holdingPositions()
+
+	/**
+	 * The positions, among the chunk's keys, of the tables that hold a retention row.
+	 *
+	 * @param array<int, array<string, mixed>> $chunk Magic-table sources keyed by their position.
+	 *
+	 * @return array<int, int> The positions.
+	 *
+	 * @throws \Throwable When the probe cannot be run.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 */
+	private function positionsHoldingRetention(array $chunk): array {
+		$stmt = $this->db->prepare($this->holdingProbeSql(chunk: $chunk));
+		$stmt->execute();
+		$positions = [];
+		while (is_array($row = $stmt->fetch()) === true) {
+			$positions[] = (int)$row['probe_index'];
+		}
+
+		$stmt->closeCursor();
+		return $positions;
+	}//end positionsHoldingRetention()
+
+	/**
+	 * The probe for one chunk: a UNION ALL of one `LIMIT 1` lookup per table, each answering its position.
+	 *
+	 * @param array<int, array<string, mixed>> $chunk Magic-table sources keyed by their position.
+	 *
+	 * @return string The SQL of the probe.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 */
+	private function holdingProbeSql(array $chunk): string {
+		$qb     = $this->db->getQueryBuilder();
+		$column = $qb->getColumnName(self::MAGIC_RETENTION_COLUMN);
+		$arms   = [];
+		foreach ($chunk as $position => $source) {
+			$arms[] = 'SELECT ' . (int)$position . ' AS probe_index FROM (SELECT 1 AS held FROM '
+				. $qb->getTableName((string)$source['table']) . ' WHERE ' . $column . ' IS NOT NULL LIMIT 1) probe_' . (int)$position;
+		}
+
+		return implode(' UNION ALL ', $arms);
+	}//end holdingProbeSql()
 
 	/**
 	 * Page one source, hydrate its retention rows and keep the matches.
@@ -298,7 +444,7 @@ class RetentionRowScanner {
 		foreach ($rows as $row) {
 			$scan->outcome['scanned']++;
 
-			$object = $this->hydrateRetentionRow(source: $scan->source, row: $row);
+			$object = $this->hydrator->hydrate(source: $scan->source, row: $row);
 			if ($object === null || $scan->criteria->accepts(object: $object) === false) {
 				continue;
 			}
@@ -311,36 +457,4 @@ class RetentionRowScanner {
 
 		return false;
 	}//end collect()
-
-	/**
-	 * Turn one scanned row into an object, or null when it cannot be read.
-	 *
-	 * 🔴 THE LEGACY ROW IS HYDRATED IN PLACE, NOT LOOKED UP.
-	 * `MagicMapper::find()` without a register and schema searches the MAGIC
-	 * tables only, so feeding it an id read out of the blob table looks the id
-	 * up in a different id space entirely — it finds the wrong object or none
-	 * at all. The row is already in hand; hydrate that.
-	 *
-	 * @param array<string, mixed> $source The source descriptor.
-	 * @param array<string, mixed> $row    The scanned row.
-	 *
-	 * @return ObjectEntity|null The object, or null when it cannot be loaded.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `Entity::fromRow()` is Nextcloud's own
-	 *              row constructor, not a collaborator that could be injected.
-	 */
-	private function hydrateRetentionRow(array $source, array $row): ?ObjectEntity {
-		try {
-			if ($source['legacy'] === true) {
-				return ObjectEntity::fromRow($row);
-			}
-
-			return $this->objectReader->findUnscoped(
-				identifier: $row[$source['idColumn']],
-				table: new RegisterSchema(register: $source['register'], schema: $source['schema'])
-			);
-		} catch (Exception $e) {
-			return null;
-		}
-	}//end hydrateRetentionRow()
 }//end class

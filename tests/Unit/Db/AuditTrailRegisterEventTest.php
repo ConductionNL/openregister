@@ -321,7 +321,7 @@ class AuditTrailRegisterEventTest extends TestCase {
 	 */
 	private function rowOf(AuditTrail $entry, int $id): array {
 		$row = ['id' => $id];
-		foreach (AuditTrailFieldTypes::TYPES as $field => $type) {
+		foreach (AuditTrailFieldTypes::types() as $field => $type) {
 			$value = (fn (): mixed => $this->{$field})->call($entry);
 			if ($type === 'json' && $value !== null) {
 				$value = json_encode($value);

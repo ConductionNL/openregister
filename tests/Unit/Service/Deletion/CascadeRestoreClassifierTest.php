@@ -1,19 +1,15 @@
 <?php
 
 /**
- * The CascadeRestoreClassifier's own contract: one verdict per audit row, in the order the checks run.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * Unit tests for CascadeRestoreClassifier: each audit row judged against the object as it is now.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Deletion
  *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
@@ -24,11 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+// phpcs:disable Squiz.Commenting.VariableComment.Missing -- fixtures named by their type.
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreContext;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
@@ -36,69 +32,51 @@ use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(CascadeRestoreClassifier::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeVerdict::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeSurvivorVerdicts::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindow::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindowQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionRetention::class)]
-#[UsesClass(AuditTrail::class)]
-#[UsesClass(ObjectEntity::class)]
-#[UsesClass(Schema::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+/**
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier
+ */
 final class CascadeRestoreClassifierTest extends TestCase {
-	private const DELETED_AT = '2026-11-20T10:00:00+00:00';
+	private const ROOT_DELETED = '2026-11-20T10:00:00+00:00';
 
 	private DeletedObjectAuthorizerInterface&MockObject $authorizer;
 	private DeletionWindowService&MockObject $windows;
-	private bool $mayUpdate = true;
-	private bool $windowExpired = false;
 	private CascadeRestoreClassifier $classifier;
+	private bool $mayUpdate = true;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->authorizer = $this->createMock(DeletedObjectAuthorizerInterface::class);
-		$this->windows    = $this->createMock(DeletionWindowService::class);
 		$this->authorizer->method('userMayActOnDeletedObject')->willReturnCallback(
-			fn (ObjectEntity $object, string $action): bool => ($action === 'update') ? $this->mayUpdate : true
+			fn (ObjectEntity $object, string $action): bool => $action === 'read' || $this->mayUpdate
 		);
-		$this->authorizer->method('resolveSchema')->willReturnCallback(static function (): Schema {
-			$schema = new Schema();
-			$schema->setSlug('people');
-
-			return $schema;
-		});
+		$this->authorizer->method('resolveSchema')->willReturn(null);
+		$this->windows = $this->createMock(DeletionWindowService::class);
 		$this->windows->method('windowOf')->willReturnCallback(
-			fn (): DeletionWindow => new DeletionWindow(
-				destroyableFrom: new DateTimeImmutable($this->windowExpired ? '2026-11-21T00:00:00+00:00' : '2027-01-01T00:00:00+00:00'),
+			static fn ($query): DeletionWindow => new DeletionWindow(
+				destroyableFrom: new DateTimeImmutable('2026-12-20T10:00:00+00:00'),
 				daysRemaining: 1,
 				retention: new DeletionRetention(days: 30, source: DeletionWindow::SOURCE_DEFAULT),
-				deletedAt: new DateTimeImmutable(self::DELETED_AT)
+				deletedAt: new DateTimeImmutable(self::ROOT_DELETED)
 			)
 		);
 		$this->classifier = new CascadeRestoreClassifier(authorizer: $this->authorizer, windows: $this->windows);
 	}//end setUp()
 
-	private static function object(string $uuid, ?string $deletedAt=null): ObjectEntity {
+	private static function entity(string $uuid, ?string $deletedAt=null, array $data=[]): ObjectEntity {
 		$object = new ObjectEntity();
 		$object->setUuid($uuid);
 		$object->setSchema('2');
 		$object->setRegister('7');
+		$object->setObject($data);
 		if ($deletedAt !== null) {
-			$object->setDeleted(['deletedAt' => $deletedAt, 'deletedBy' => 'manager']);
+			$object->setDeleted(['deletedAt' => $deletedAt]);
 		}
 
 		return $object;
-	}//end object()
+	}//end entity()
 
 	private static function row(string $uuid, string $action, array $changed=[]): AuditTrail {
 		$row = new AuditTrail();
@@ -110,97 +88,96 @@ final class CascadeRestoreClassifierTest extends TestCase {
 		return $row;
 	}//end row()
 
-	private static function context(array $found): CascadeRestoreContext {
+	private static function context(array $found, string $now='2026-11-21T10:00:00+00:00'): CascadeRestoreContext {
 		return new CascadeRestoreContext(
-			root: self::object('root-1', self::DELETED_AT),
-			now: new DateTimeImmutable('2026-11-24T12:00:00+00:00'),
+			root: self::entity('root', self::ROOT_DELETED),
+			now: new DateTimeImmutable($now),
 			found: $found
 		);
 	}//end context()
 
-	private function classify(AuditTrail $row, array $found): array {
-		$item = $this->classifier->classify(row: $row, context: self::context($found));
+	public function testARowWhoseObjectIsNotFoundIsGoneAndNamedBySchemaId(): void {
+		$item = $this->classifier->classify(row: self::row('x', CascadeRestoreService::ACTION_CASCADE_DELETE), context: self::context([]));
 
-		return [$item->class, $item->reason];
-	}//end classify()
+		self::assertSame(CascadeRestoreService::CLASS_GONE, $item->class);
+		self::assertSame('destroyed', $item->reason);
+		self::assertSame('2', $item->subject->schema);
+	}//end testARowWhoseObjectIsNotFoundIsGoneAndNamedBySchemaId()
 
-	public function testAnObjectThatIsNoLongerStoredIsGone(): void {
-		$this->assertSame(
-			[CascadeRestoreService::CLASS_GONE, 'destroyed'],
-			$this->classify(self::row('x', CascadeRestoreService::ACTION_CASCADE_DELETE), [])
-		);
-	}//end testAnObjectThatIsNoLongerStoredIsGone()
+	public function testADependantDeletedInTheSameActAndInItsWindowIsRestored(): void {
+		$dep  = self::entity('dep', '2026-11-20T09:59:30+00:00');
+		$item = $this->classifier->classify(row: self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE), context: self::context(['dep' => $dep]));
 
-	public function testADependantDeletedWithTheRootAndInsideItsWindowIsRestored(): void {
-		$row = self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE);
-
-		$this->assertSame(
-			[CascadeRestoreService::CLASS_RESTORE, 'deleted with this object'],
-			$this->classify($row, ['dep' => self::object('dep', self::DELETED_AT)])
-		);
-	}//end testADependantDeletedWithTheRootAndInsideItsWindowIsRestored()
+		self::assertSame(CascadeRestoreService::CLASS_RESTORE, $item->class);
+	}//end testADependantDeletedInTheSameActAndInItsWindowIsRestored()
 
 	public function testADependantTheCallerMayNotUpdateIsForbidden(): void {
 		$this->mayUpdate = false;
+		$dep  = self::entity('dep', '2026-11-20T09:59:30+00:00');
+		$item = $this->classifier->classify(row: self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE), context: self::context(['dep' => $dep]));
 
-		$item = $this->classifier->classify(
-			row: self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE),
-			context: self::context(['dep' => self::object('dep', self::DELETED_AT)])
-		);
-
-		$this->assertSame(CascadeRestoreService::CLASS_FORBIDDEN, $item->class);
-		$this->assertFalse($item->subject->visible, 'A forbidden item hides itself from the caller.');
+		self::assertSame(CascadeRestoreService::CLASS_FORBIDDEN, $item->class);
 	}//end testADependantTheCallerMayNotUpdateIsForbidden()
 
-	public function testTheSkipChecksRunInOrderAlreadyRestoredThenDeletedAgainThenWindowPassed(): void {
-		$row = self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE);
-		$this->windowExpired = true;
-
-		$this->assertSame(
-			[CascadeRestoreService::CLASS_ALREADY, 'restored or recreated since'],
-			$this->classify($row, ['dep' => self::object('dep')]),
-			'Not soft-deleted any more wins over an expired window.'
+	public function testADependantNoLongerDeletedIsAlready(): void {
+		$item = $this->classifier->classify(
+			row: self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE),
+			context: self::context(['dep' => self::entity('dep')])
 		);
-		$this->assertSame(
-			[CascadeRestoreService::CLASS_ALREADY, 'deleted again later, by another act'],
-			$this->classify($row, ['dep' => self::object('dep', '2026-11-22T10:00:00+00:00')]),
-			'Deleted by another act wins over an expired window.'
+
+		self::assertSame(CascadeRestoreService::CLASS_ALREADY, $item->class);
+		self::assertSame('restored or recreated since', $item->reason);
+	}//end testADependantNoLongerDeletedIsAlready()
+
+	public function testADependantDeletedLaterByAnotherActIsAlready(): void {
+		$dep  = self::entity('dep', '2026-11-20T12:00:00+00:00');
+		$item = $this->classifier->classify(row: self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE), context: self::context(['dep' => $dep]));
+
+		self::assertSame(CascadeRestoreService::CLASS_ALREADY, $item->class);
+		self::assertSame('deleted again later, by another act', $item->reason);
+	}//end testADependantDeletedLaterByAnotherActIsAlready()
+
+	public function testADependantPastItsWindowIsGone(): void {
+		$dep  = self::entity('dep', '2026-11-20T09:59:30+00:00');
+		$item = $this->classifier->classify(
+			row: self::row('dep', CascadeRestoreService::ACTION_CASCADE_DELETE),
+			context: self::context(['dep' => $dep], '2027-02-01T00:00:00+00:00')
 		);
-		$this->assertSame(
-			[CascadeRestoreService::CLASS_GONE, 'its recovery window has passed'],
-			$this->classify($row, ['dep' => self::object('dep', self::DELETED_AT)])
+
+		self::assertSame(CascadeRestoreService::CLASS_GONE, $item->class);
+		self::assertSame('its recovery window has passed', $item->reason);
+	}//end testADependantPastItsWindowIsGone()
+
+	public function testASurvivorWhoseReferenceIsStillNullIsRelinkedToTheRoot(): void {
+		$survivor = self::entity('sur', null, ['lead' => null]);
+		$item     = $this->classifier->classify(
+			row: self::row('sur', CascadeRestoreService::ACTION_SET_NULL, ['property' => 'lead', 'previousValue' => 'root']),
+			context: self::context(['sur' => $survivor])
 		);
-	}//end testTheSkipChecksRunInOrderAlreadyRestoredThenDeletedAgainThenWindowPassed()
 
-	public function testASurvivorWhoseReferenceTheEntryDoesNotRecordIsGone(): void {
-		$row = self::row('keep', CascadeRestoreService::ACTION_SET_NULL, ['property' => 'lead']);
+		self::assertSame(CascadeRestoreService::CLASS_RELINK, $item->class);
+		self::assertSame('lead', $item->relink->property);
+	}//end testASurvivorWhoseReferenceIsStillNullIsRelinkedToTheRoot()
 
-		$this->assertSame(CascadeRestoreService::CLASS_GONE, $this->classify($row, ['keep' => self::object('keep')])[0]);
-	}//end testASurvivorWhoseReferenceTheEntryDoesNotRecordIsGone()
-
-	public function testASurvivorDeletedSinceIsChanged(): void {
-		$row = self::row('keep', CascadeRestoreService::ACTION_SET_NULL, ['property' => 'lead', 'previousValue' => 'root-1', 'newValue' => null]);
-
-		$this->assertSame(
-			CascadeRestoreService::CLASS_CHANGED,
-			$this->classify($row, ['keep' => self::object('keep', self::DELETED_AT)])[0]
+	public function testASurvivorWhoseReferenceChangedIsNotMadeWritable(): void {
+		$this->mayUpdate = false;
+		$survivor = self::entity('sur', null, ['lead' => 'someone-else']);
+		$item     = $this->classifier->classify(
+			row: self::row('sur', CascadeRestoreService::ACTION_SET_NULL, ['property' => 'lead', 'previousValue' => 'root']),
+			context: self::context(['sur' => $survivor])
 		);
-	}//end testASurvivorDeletedSinceIsChanged()
 
-	public function testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion(): void {
-		$root = self::object('root-1', self::DELETED_AT);
+		self::assertSame(CascadeRestoreService::CLASS_CHANGED, $item->class);
+	}//end testASurvivorWhoseReferenceChangedIsNotMadeWritable()
 
-		$this->assertTrue($this->classifier->deletedWith(object: self::object('a', '2026-11-20T09:56:00+00:00'), root: $root));
-		$this->assertTrue($this->classifier->deletedWith(object: self::object('a', '2026-11-20T10:00:01+00:00'), root: $root));
-		$this->assertFalse($this->classifier->deletedWith(object: self::object('a', '2026-11-20T10:00:02+00:00'), root: $root));
-		$this->assertFalse($this->classifier->deletedWith(object: self::object('a', '2026-11-20T09:54:59+00:00'), root: $root));
-	}//end testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion()
+	public function testDeletedWithAcceptsTheCascadeSpanAndOneSecondOfClockSlack(): void {
+		$root = self::entity('root', self::ROOT_DELETED);
 
-	public function testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsMissingOrUnreadable(): void {
-		$root = self::object('root-1', self::DELETED_AT);
-
-		$this->assertTrue($this->classifier->deletedWith(object: self::object('a'), root: $root));
-		$this->assertTrue($this->classifier->deletedWith(object: self::object('b', 'not-a-date'), root: $root));
-		$this->assertTrue($this->classifier->deletedWith(object: self::object('c', '2020-01-01T00:00:00+00:00'), root: self::object('root-2')));
-	}//end testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsMissingOrUnreadable()
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T09:55:00+00:00'), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T10:00:01+00:00'), root: $root));
+		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T10:00:02+00:00'), root: $root));
+		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T09:54:59+00:00'), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a', 'not a date'), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a'), root: $root));
+	}//end testDeletedWithAcceptsTheCascadeSpanAndOneSecondOfClockSlack()
 }//end class

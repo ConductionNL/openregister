@@ -19,8 +19,8 @@
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\WebhookMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -62,7 +62,7 @@ class MultiTenancyTraitApplyActiveOrgFilterTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IGroupManager&MockObject $groupManager;
 	private IAppConfig&MockObject $appConfig;
-	private WebhookMapper $mapper;
+	private MapperTenancyInterface $mapper;
 
 	protected function setUp(): void {
 		$this->db = $this->createMock(IDBConnection::class);
@@ -71,11 +71,8 @@ class MultiTenancyTraitApplyActiveOrgFilterTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 
-		$this->mapper = new WebhookMapper(
-			$this->db,
-			new TenancyServices($this->organisationMapper, $this->userSession, $this->groupManager),
-			$this->appConfig
-		);
+		// Core's tenancy port hosts MultiTenancyTrait since the mappers outside Core take it as a port (Y51).
+		$this->mapper = (new MapperTenancy($this->db, $this->organisationMapper, $this->userSession, $this->groupManager))->forTable(tableName: 'openregister_webhooks', appConfig: $this->appConfig);
 	}//end setUp()
 
 	/**
@@ -96,7 +93,7 @@ class MultiTenancyTraitApplyActiveOrgFilterTest extends TestCase {
 		bool $allowNullOrg,
 		string $organisationColumn,
 	): void {
-		$method = new ReflectionMethod(WebhookMapper::class, 'applyActiveOrgFilter');
+		$method = new ReflectionMethod(MapperTenancy::class, 'applyActiveOrgFilter');
 		$method->setAccessible(true);
 		$scope = [
 			'activeOrgUuids' => $activeOrgUuids,

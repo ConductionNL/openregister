@@ -85,7 +85,7 @@ final class ReadableTrailBatch {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
-	public function row(int $index): ?array {
+	public function row(int $index): array|null {
 		$entry = ($this->batch[$index] ?? null);
 		if ($entry instanceof AuditTrail === false) {
 			return null;

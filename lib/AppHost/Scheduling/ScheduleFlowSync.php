@@ -181,13 +181,7 @@ class ScheduleFlowSync {
 			return null;
 		}
 
-		return new CompiledScheduleFlow(
-			release: $release,
-			scheduleId: $schedule->id,
-			enabled: $schedule->enabled,
-			cron: $cron,
-			node: $node
-		);
+		return new CompiledScheduleFlow(release: $release, scheduleId: $schedule->id, enabled: $schedule->enabled, cron: $cron, node: $node);
 	}//end compile()
 
 	/**
@@ -200,7 +194,7 @@ class ScheduleFlowSync {
 	 *
 	 * @return void
 	 */
-	private function applySchedule(?CompiledScheduleFlow $compiled, array $stored): void {
+	private function applySchedule(CompiledScheduleFlow|null $compiled, array $stored): void {
 		if ($compiled === null) {
 			return;
 		}

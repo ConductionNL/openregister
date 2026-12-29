@@ -73,7 +73,7 @@ class NominationRecord {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function assignClassification(NominationRecompute $request, ?string $classification): void {
+	public function assignClassification(NominationRecompute $request, string|null $classification): void {
 		$retention = ($request->object->getRetention() ?? []);
 		if (is_array($retention) === false) {
 			$retention = [];

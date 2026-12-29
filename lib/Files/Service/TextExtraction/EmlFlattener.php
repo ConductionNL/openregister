@@ -87,7 +87,7 @@ final class EmlFlattener {
 	private function headerLines(array $headers): array {
 		$lines = [];
 		foreach (self::FLAT_HEADERS as $key) {
-			$value = $headers[$key] ?? null;
+			$value = $this->flatValue(headers: $headers, key: $key);
 			if ($value === null || $value === '' || $value === []) {
 				continue;
 			}
@@ -97,6 +97,41 @@ final class EmlFlattener {
 
 		return $lines;
 	}//end headerLines()
+
+	/**
+	 * One header's value for the flat path; From carries the sender's decoded name.
+	 *
+	 * @param array<string, mixed> $headers The parsed headers.
+	 * @param string               $key     The header key.
+	 *
+	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md
+	 */
+	private function flatValue(array $headers, string $key): mixed {
+		if ($key !== 'from') {
+			return $headers[$key] ?? null;
+		}
+
+		return self::withSenderName(address: $headers['from'] ?? null, name: $headers['fromName'] ?? null);
+	}//end flatValue()
+
+	/**
+	 * `Name <address>` when the sender has a name, else the address unchanged.
+	 *
+	 * @param mixed $address The From address.
+	 * @param mixed $name    The decoded display name.
+	 *
+	 * @return mixed The From value.
+	 */
+	private static function withSenderName(mixed $address, mixed $name): mixed {
+		$name = trim((string)$name);
+		if (is_string($address) === false || $address === '' || $name === '') {
+			return $address;
+		}
+
+		return $name.' <'.$address.'>';
+	}//end withSenderName()
 
 	/**
 	 * Render one header value for the flat path.
@@ -232,7 +267,18 @@ final class EmlFlattener {
 			subject: $stripped
 		) ?? $stripped;
 
-		$text = strip_tags(string: $withBreaks);
+		return self::plainText(markup: $withBreaks);
+	}//end htmlToText()
+
+	/**
+	 * The text of markup without tags: entities decoded, whitespace runs collapsed, trimmed.
+	 *
+	 * @param string $markup The markup, with its breaks already turned into newlines.
+	 *
+	 * @return string The plain text.
+	 */
+	private static function plainText(string $markup): string {
+		$text = strip_tags(string: $markup);
 		$text = html_entity_decode(string: $text, flags: (ENT_QUOTES | ENT_HTML5), encoding: 'UTF-8');
 
 		// Collapse whitespace runs.
@@ -240,5 +286,5 @@ final class EmlFlattener {
 		$text = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: $text) ?? $text;
 
 		return trim(string: $text);
-	}//end htmlToText()
+	}//end plainText()
 }//end class

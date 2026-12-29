@@ -57,4 +57,30 @@ class Version1Date20261113160000Test extends TestCase {
 
 		$this->assertSame($schema, (new Version1Date20261113160000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
 	}
+
+	public function testAChangelogWithoutTheNoticeColumnsGetsBoth(): void {
+		$added     = [];
+		$changelog = $this->createTableMock();
+		$changelog->method('hasColumn')->willReturn(false);
+		$changelog->method('addColumn')->willReturnCallback(function (string $column) use (&$added) {
+			$added[] = $column;
+			return $this->createMock(IColumn::class);
+		});
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->method('getTable')->with('openregister_schema_changelog')->willReturn($changelog);
+
+		(new Version1Date20261113160000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+
+		$this->assertSame(['notice_sent_to', 'notice_sent_at'], $added);
+	}
+
+	public function testWithoutAChangelogOnlyTheFollowerTableIsTouched(): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnCallback(fn (string $name): bool => $name === 'openregister_schema_followers');
+		$schema->expects($this->never())->method('getTable');
+		$schema->expects($this->never())->method('createTable');
+
+		$this->assertSame($schema, (new Version1Date20261113160000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
 }

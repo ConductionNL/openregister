@@ -39,7 +39,7 @@ final class AppImportJobOwnersBindingTest extends TestCase {
 
 	public function testTheRecorderAnswersThePort(): void {
 		self::assertTrue(is_subclass_of(AppImportJobRecorder::class, AppImportJobOwnersInterface::class));
-		self::assertSame(AppImportJobRecorder::class, ContractBindings::BINDINGS[AppImportJobOwnersInterface::class] ?? null);
+		self::assertSame(AppImportJobRecorder::class, ContractBindings::bindings()[AppImportJobOwnersInterface::class] ?? null);
 	}
 
 	public function testThePortNamesTheAppThatRecordedTheJob(): void {

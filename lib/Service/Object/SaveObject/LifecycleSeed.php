@@ -86,8 +86,8 @@ final class LifecycleSeed {
 	 * @return array{from: string, parentPath: string, field: string}|null The seed.
 	 */
 	private static function specOf(Schema $schema): ?array {
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false || is_array($annotation['initial'] ?? null) === false) {
+		$annotation = self::annotationWithInitial(schema: $schema);
+		if ($annotation === null) {
 			return null;
 		}
 
@@ -102,6 +102,22 @@ final class LifecycleSeed {
 
 		return $seed;
 	}//end specOf()
+
+	/**
+	 * The schema's lifecycle annotation, when it is an object with an `initial` object.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array|null The annotation, or null when there is none or it has no `initial` object.
+	 */
+	private static function annotationWithInitial(Schema $schema): ?array {
+		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false || is_array($annotation['initial'] ?? null) === false) {
+			return null;
+		}
+
+		return $annotation;
+	}//end annotationWithInitial()
 
 	/**
 	 * Whether a field holds a value.

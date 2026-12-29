@@ -81,16 +81,8 @@ class ObjectSlugBackfillWriter {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
 	public function write(ObjectSlugChangeSet $planned): int {
-		$tally = ['applied' => [], 'skipped' => 0];
-		$failure = null;
-		try {
-			foreach (array_chunk($planned->changes, self::WRITE_CHUNK) as $chunk) {
-				$this->writeChunk(chunk: $planned->withChanges(changes: $chunk), tally: $tally);
-			}
-		} catch (Throwable $e) {
-			$failure = $e;
-		}
-
+		$tally   = ['applied' => [], 'skipped' => 0];
+		$failure = $this->writeChunks(planned: $planned, tally: $tally);
 		$applied = $tally['applied'];
 		$skipped = $tally['skipped'];
 
@@ -107,6 +99,26 @@ class ObjectSlugBackfillWriter {
 
 		return $skipped;
 	}//end write()
+
+	/**
+	 * Write the plan chunk by chunk, stopping at the first chunk that fails.
+	 *
+	 * @param ObjectSlugChangeSet                       $planned The planned writes and their table.
+	 * @param array{applied: list<array>, skipped: int} $tally   Steps written and skipped, by reference.
+	 *
+	 * @return Throwable|null Why a chunk failed, or null when every chunk was written.
+	 */
+	private function writeChunks(ObjectSlugChangeSet $planned, array &$tally): ?Throwable {
+		try {
+			foreach (array_chunk($planned->changes, self::WRITE_CHUNK) as $chunk) {
+				$this->writeChunk(chunk: $planned->withChanges(changes: $chunk), tally: $tally);
+			}
+		} catch (Throwable $e) {
+			return $e;
+		}
+
+		return null;
+	}//end writeChunks()
 
 	/**
 	 * Write one chunk of the plan in one transaction.
@@ -211,13 +223,25 @@ class ObjectSlugBackfillWriter {
 			return null;
 		}
 
+		return $this->changedWarning(step: $step, chunk: $chunk);
+	}//end writeStep()
+
+	/**
+	 * The skip warning for a step whose row's slug changed meanwhile.
+	 *
+	 * @param array               $step  The step: uuid, old and new slug.
+	 * @param ObjectSlugChangeSet $chunk The chunk's table.
+	 *
+	 * @return string The warning
+	 */
+	private function changedWarning(array $step, ObjectSlugChangeSet $chunk): string {
 		return sprintf(
 			'[ObjectSlug] Backfill skipped object %s in register %s / schema %s: its slug changed while the backfill ran',
 			$step['uuid'],
 			(string)$chunk->register->getSlug(),
 			(string)$chunk->schema->getSlug()
 		);
-	}//end writeStep()
+	}//end changedWarning()
 
 	/**
 	 * Whether another live object took the planned slug after the plan was made.

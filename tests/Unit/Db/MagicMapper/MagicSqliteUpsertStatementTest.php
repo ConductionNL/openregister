@@ -157,10 +157,11 @@ final class MagicSqliteUpsertStatementTest extends TestCase {
 		$run->isSqlite      = true;
 		$run->fullTableName = self::TABLE;
 		$run->columns       = self::COLUMNS;
+		$run->freezeSlug    = $freezeSlug;
 
 		$placeholders = '('.implode(', ', array_fill(0, count(self::COLUMNS), '?')).')';
 
-		return (new MagicUpsertStatement())->sql(run: $run, valuesClause: $placeholders, freezeSlug: $freezeSlug);
+		return (new MagicUpsertStatement())->sql(run: $run, valuesClause: $placeholders);
 	}//end statement()
 
 	/**

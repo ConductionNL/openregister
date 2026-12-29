@@ -1,0 +1,20 @@
+{
+    "uuid": "string",
+    "sourceId": "integer",
+    "executionId": "string",
+    "externalId": "string",
+    "status": "string",
+    "objectUuid": "string",
+    "contentHash": "string",
+    "rawData": "json",
+    "errorMessage": "string",
+    "attempts": "integer",
+    "organisation": "string",
+    "conflictReason": "string",
+    "tombstoned": "boolean",
+    "tombstonedAt": "datetime",
+    "lastAppliedAt": "datetime",
+    "resolutions": "json",
+    "updated": "datetime",
+    "created": "datetime"
+}

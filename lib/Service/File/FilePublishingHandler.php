@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
+use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
@@ -56,36 +57,13 @@ class FilePublishingHandler {
 	private ?FileHandlerSupportInterface $fileService = null;
 
 	/**
-	 * The checks a file passes before it is published.
-	 *
-	 * @var PublicationGuards
-	 */
-	private readonly PublicationGuards $guards;
-
-	/**
-	 * Writes and removes the public shares and publication windows.
-	 *
-	 * @var PublicShareWriter
-	 */
-	private readonly PublicShareWriter $shares;
-
-	/**
-	 * Finds the files to publish and zips an object's files.
-	 *
-	 * @var PublishedFileAccess
-	 */
-	private readonly PublishedFileAccess $files;
-
-	/**
 	 * Constructor for FilePublishingHandler.
 	 *
 	 * @param MagicObjectFinderInterface $objectEntityMapper Object entity mapper for fetching objects.
 	 * @param FileMapperInterface $fileMapper File mapper for share operations.
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IServerContainer $container Container, for the lazily resolved party indicator guard.
+	 * @param IServerContainer $container Container, for the checks resolved at the act and the ZIP builder.
 	 * @param PublishedDigestService $publishedDigests Records and seals the digest of a file made public.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly MagicObjectFinderInterface $objectEntityMapper,
@@ -94,9 +72,6 @@ class FilePublishingHandler {
 		private readonly IServerContainer $container,
 		private readonly PublishedDigestService $publishedDigests,
 	) {
-		$this->guards = new PublicationGuards(container: $container, logger: $logger);
-		$this->shares = new PublicShareWriter(fileMapper: $fileMapper, logger: $logger);
-		$this->files  = new PublishedFileAccess(logger: $logger, container: $container);
 	}//end __construct()
 
 	/**
@@ -124,7 +99,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The published file node.
 	 *
-	 * Fails with an Exception: if publishing fails, or the depublication date is not in the future.
+	 * @throws Exception If publishing fails, or the depublication date is not in the future.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
@@ -134,64 +109,28 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
 	 */
 	public function publishFile(ObjectEntity|string $object, string|int $file, ?DateTime $depublished=null): File {
-		$now = new DateTime();
-		$depublished = $this->shares->futureDepublicationInUtc(depublished: $depublished, now: $now);
-		$object      = $this->objectOf(object: $object);
+		$parts    = $this->parts();
+		$shares   = $parts->shares();
+		$window   = $shares->window(depublished: $depublished);
+		$object   = $this->objectOf(object: $object);
+		$fileNode = $parts->guard()->publishableFileNode(object: $object, file: $file);
 
-		$fileNode = $this->publishableFileNode(object: $object, file: $file);
-
-		$window = ['published' => $now, 'depublished' => $depublished];
-		$this->sealAndShare(request: ['object' => $object, 'fileNode' => $fileNode, 'window' => $window]);
+		// NO SEAL, NO PUBLICATION. The window and the share are written inside the
+		// unit of work that records the file's digest and the `file.published`
+		// audit row, as its last step: when the digest or the audit row cannot be
+		// written the share is never created, and when the share cannot be
+		// created the digest and the audit row are rolled back with it.
+		$this->publishedDigests->publishSealed(
+			object: $object,
+			file: $fileNode,
+			makePublic: static function () use ($shares, $fileNode, $window): void {
+				$shares->open(fileNode: $fileNode, window: $window);
+			}
+		);
 		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
-		$this->guards->scheduleOriginalCustody(fileNode: $fileNode, object: $object);
+		$parts->custody()->scheduleOnPublication(fileNode: $fileNode, object: $object);
 		return $fileNode;
 	}//end publishFile()
-
-	/**
-	 * Record the digest and the audit row, then write the window and create the share.
-	 *
-	 * @param array<string, mixed> $request The `object`, the `fileNode` to publish and the `window` (`published`, `depublished`).
-	 *
-	 * @return void
-	 */
-	private function sealAndShare(array $request): void {
-		$request['fileService'] = $this->fileService;
-		$this->shares->publishSealedWithWindow(digests: $this->publishedDigests, request: $request);
-	}//end sealAndShare()
-
-	/**
-	 * Find the file to publish and refuse it when a party indicator, a restriction or the redaction verdict forbids publication.
-	 *
-	 * @param ObjectEntity $object The object the file belongs to.
-	 * @param string|int   $file   The file ID or path.
-	 *
-	 * @return File The file node that may be published.
-	 *
-	 * Fails with an Exception: when the file is not found or may not be published.
-	 */
-	private function publishableFileNode(ObjectEntity $object, string|int $file): File {
-		// AN INDICATOR ON A PARTY IS EVALUATED WHERE THE ACT HAPPENS.
-		//
-		// Making a file on an object publicly readable IS the publication a
-		// protected address refuses. Checking it in the component that draws
-		// the chip would leave the refusal to whoever remembered to read a
-		// banner; checking it here means the share is never created. The
-		// guard is resolved lazily because FileService already sits in this
-		// handler's graph through a setter for exactly the same reason: a
-		// constructor dependency on the party model would close that cycle.
-		$this->guards->assertPublicationAllowed(
-			objectUuid: (string)($object->getUuid() ?? '')
-		);
-
-		$this->debug(message: "[FilePublishingHandler] publishFile: Original file parameter received: '$file'");
-		$fileNode = $this->files->find(fileService: $this->fileService, request: ['operation' => 'publishFile', 'object' => $object, 'file' => $file]);
-		$this->debug(message: '[FilePublishingHandler] publishFile: Creating share link for file: ' . $fileNode->getPath());
-
-		$this->guards->assertNotRestricted(fileNode: $fileNode);
-		$this->guards->assertRedactionVerdictPermits(fileNode: $fileNode);
-
-		return $fileNode;
-	}//end publishableFileNode()
 
 	/**
 	 * The object, looked up when given by id.
@@ -230,7 +169,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The unpublished file node.
 	 *
-	 * Fails with an Exception: if unpublishing fails.
+	 * @throws Exception If unpublishing fails.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
@@ -242,12 +181,14 @@ class FilePublishingHandler {
 		$object = $this->objectOf(object: $object);
 
 		$this->debug(message: "[FilePublishingHandler] unpublishFile: Original file path received: '$filePath'");
-		$file = $this->files->find(fileService: $this->fileService, request: ['operation' => 'unpublishFile', 'object' => $object, 'file' => $filePath]);
+		$parts = $this->parts();
+		$file  = $parts->guard()->find(object: $object, file: $filePath, operation: 'unpublishFile');
 
 		$this->debug(message: '[FilePublishingHandler] unpublishFile: Removing share links for file: ' . $file->getPath());
-		$this->shares->removePublicShares(file: $file);
+		$shares = $parts->shares();
+		$shares->removePublicShares(file: $file);
 		$this->publishedDigests->closePublication(fileId: (int)$file->getId());
-		$this->shares->closeWindow(fileId: (int)$file->getId());
+		$shares->closeWindow(fileId: (int)$file->getId());
 		$this->debug(message: '[FilePublishingHandler] unpublishFile: Successfully unpublished file: ' . $file->getName());
 		return $file;
 	}//end unpublishFile()
@@ -261,7 +202,7 @@ class FilePublishingHandler {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * Fails with an Exception: if ZIP creation fails.
+	 * @throws Exception If ZIP creation fails.
 	 *
 	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
 	 *
@@ -270,8 +211,7 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
-		$request = ['mapper' => $this->objectEntityMapper, 'object' => $object, 'zipName' => $zipName, 'publishedOnly' => true];
-		return $this->files->zip(fileService: $this->fileService, request: $request);
+		return $this->parts()->zip()->build(object: $object, zipName: $zipName, publishedOnly: true);
 	}//end createObjectFilesZip()
 
 	/**
@@ -283,7 +223,7 @@ class FilePublishingHandler {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * Fails with an Exception: if ZIP creation fails.
+	 * @throws Exception If ZIP creation fails.
 	 *
 	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
 	 *
@@ -292,7 +232,21 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function createObjectAllFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
-		$request = ['mapper' => $this->objectEntityMapper, 'object' => $object, 'zipName' => $zipName, 'publishedOnly' => false];
-		return $this->files->zip(fileService: $this->fileService, request: $request);
+		return $this->parts()->zip()->build(object: $object, zipName: $zipName, publishedOnly: false);
 	}//end createObjectAllFilesZip()
+
+	/**
+	 * The collaborators this handler hands its work to.
+	 *
+	 * @return FilePublishingParts The parts.
+	 */
+	private function parts(): FilePublishingParts {
+		return new FilePublishingParts(
+			objectEntityMapper: $this->objectEntityMapper,
+			fileMapper: $this->fileMapper,
+			logger: $this->logger,
+			container: $this->container,
+			fileService: $this->fileService
+		);
+	}//end parts()
 }//end class

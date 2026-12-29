@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Files\Db\ChunkMapper::findEntitiesPublic
  * @uses   \OCA\OpenRegister\Files\Db\ChunkMapper
+ * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  * @uses   \OCA\OpenRegister\Files\Db\Chunk
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

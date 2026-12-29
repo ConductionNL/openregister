@@ -268,20 +268,32 @@ class McpProviderBridge implements ToolInterface {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	private function sanitiseSchema(array $schema): array {
-		if (isset($schema['type']) === true && is_array($schema['type']) === true) {
-			$schema['type'] = $this->collapseType(types: $schema['type']);
-		}
-
-		if (isset($schema['properties']) === true && is_array($schema['properties']) === true) {
+		$schema = $this->collapsed(node: $schema);
+		if (is_array(($schema['properties'] ?? null)) === true) {
 			foreach ($schema['properties'] as $name => $prop) {
-				if (is_array($prop) === true && isset($prop['type']) === true && is_array($prop['type']) === true) {
-					$schema['properties'][$name]['type'] = $this->collapseType(types: $prop['type']);
+				if (is_array($prop) === true) {
+					$schema['properties'][$name] = $this->collapsed(node: $prop);
 				}
 			}
 		}
 
 		return $schema;
 	}//end sanitiseSchema()
+
+	/**
+	 * A schema node with a nullable type list collapsed into one string type.
+	 *
+	 * @param array<string,mixed> $node The schema or one of its properties.
+	 *
+	 * @return array<string,mixed> The node, its `type` collapsed when it was a list.
+	 */
+	private function collapsed(array $node): array {
+		if (isset($node['type']) === true && is_array($node['type']) === true) {
+			$node['type'] = $this->collapseType(types: $node['type']);
+		}
+
+		return $node;
+	}//end collapsed()
 
 	/**
 	 * Collapse a JSON-Schema nullable type array into a single string.

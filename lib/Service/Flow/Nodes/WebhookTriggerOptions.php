@@ -68,7 +68,7 @@ final class WebhookTriggerOptions {
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
 	 */
-	public static function objectOf(array $config, string $key): ?array {
+	public static function objectOf(array $config, string $key): array|null {
 		$value = self::decoded(value: ($config[$key] ?? null));
 		if ($value === null) {
 			return null;

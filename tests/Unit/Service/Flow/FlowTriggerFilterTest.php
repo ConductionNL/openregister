@@ -70,6 +70,22 @@ final class FlowTriggerFilterTest extends TestCase {
 	}//end testAFlowWithoutAMatchingTriggerIsAccepted()
 
 	/**
+	 * A visibility filter starts the flow only for a firing whose visibility it lists.
+	 *
+	 * @return void
+	 */
+	public function testTheVisibilityFilterMatchesOnlyListedVisibilities(): void {
+		$graph = $this->graph(['event' => 'object.updated', 'visibility' => ['public']]);
+
+		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['visibility' => 'public']));
+		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['visibility' => 'internal']));
+		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: []));
+		$this->assertTrue(
+			$this->filter->accepts(graph: $this->graph(['event' => 'object.updated']), event: 'object.updated', context: ['visibility' => 'internal'])
+		);
+	}//end testTheVisibilityFilterMatchesOnlyListedVisibilities()
+
+	/**
 	 * A transition filter starts the flow only when every list it holds contains the transition's value.
 	 *
 	 * @return void

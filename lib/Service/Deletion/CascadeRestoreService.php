@@ -39,6 +39,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * in one transaction, and refuses the whole act when the caller may not write
  * one of them.
  *
+ * Reading the evidence, classifying and writing live in
+ * {@see CascadeEvidenceReader}, {@see CascadeRestoreClassifier} and
+ * {@see CascadeRestoreWriter}; this class composes them.
+ *
  * Two classes protect other people's work: an object deleted again later, or
  * restored since, is `already`; a reference someone has set to another value
  * since is `changed`. Neither is touched.
@@ -91,42 +95,40 @@ class CascadeRestoreService {
 	public const CASCADE_SPAN_SECONDS = 300;
 
 	/**
-	 * Classifies each audit row of the cascade.
+	 * Reads the audit rows and the objects they name.
+	 *
+	 * @var CascadeEvidenceReader
+	 */
+	private readonly CascadeEvidenceReader $evidence;
+
+	/**
+	 * Classifies each row against the object as it is now.
 	 *
 	 * @var CascadeRestoreClassifier
 	 */
 	private readonly CascadeRestoreClassifier $classifier;
 
 	/**
-	 * Reads the cascade's audit rows and stored objects.
+	 * Writes the restore in one transaction.
 	 *
-	 * @var CascadeEvidence
+	 * @var CascadeRestoreWriter
 	 */
-	private readonly CascadeEvidence $evidence;
-
-	/**
-	 * Restores the dependants and re-links the survivors.
-	 *
-	 * @var CascadeRelinker
-	 */
-	private readonly CascadeRelinker $relinker;
+	private readonly CascadeRestoreWriter $writer;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CascadeRestoreStore              $store      The trail the delete wrote to, the object store, the patch
-	 *                                                     path a relink writes through and the transaction.
-	 * @param DeletedObjectAuthorizerInterface $authorizer The caller's rights on each object.
-	 * @param DeletionWindowService            $windows    The recovery window of each dependant.
+	 * @param CascadeRestoreStore      $store      The trail the delete wrote to, the object store, the patch
+	 *                                             path a relink writes through and the transaction.
+	 * @param CascadeRestoreClassifier $classifier Judges each object against the caller's rights and its window.
 	 */
 	public function __construct(
-		private readonly CascadeRestoreStore $store,
-		DeletedObjectAuthorizerInterface $authorizer,
-		DeletionWindowService $windows,
+		CascadeRestoreStore $store,
+		CascadeRestoreClassifier $classifier,
 	) {
-		$this->classifier = new CascadeRestoreClassifier(authorizer: $authorizer, windows: $windows);
-		$this->evidence   = new CascadeEvidence(store: $store);
-		$this->relinker   = new CascadeRelinker(store: $store);
+		$this->evidence   = new CascadeEvidenceReader(store: $store);
+		$this->classifier = $classifier;
+		$this->writer     = new CascadeRestoreWriter(store: $store);
 	}//end __construct()
 
 	/**
@@ -143,10 +145,14 @@ class CascadeRestoreService {
 	 */
 	public function preview(ObjectEntity $root, ?DateTimeImmutable $now=null): CascadeRestorePlan {
 		$rootUuid = (string)$root->getUuid();
-		$rows     = $this->evidence->cascadeEvidence(rootUuid: $rootUuid);
-		$context  = $this->evidence->contextOf(root: $root, evidence: ['rows' => $rows, 'now' => $now]);
+		$rows     = $this->evidence->rows(rootUuid: $rootUuid);
+		$context  = new CascadeRestoreContext(
+			root: $root,
+			now: ($now ?? new DateTimeImmutable()),
+			found: $this->evidence->found(rows: $rows, rootUuid: $rootUuid)
+		);
 		$items    = [];
-		foreach ($this->evidence->distinctRows(rows: $rows, rootUuid: $rootUuid) as $row) {
+		foreach ($this->evidence->distinct(rows: $rows, rootUuid: $rootUuid) as $row) {
 			$items[] = $this->classifier->classify(row: $row, context: $context);
 		}
 
@@ -171,11 +177,14 @@ class CascadeRestoreService {
 	 */
 	public function restore(ObjectEntity $root, bool $cascade): CascadeRestoreResult {
 		if ($cascade === false) {
-			$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
-
-			return new CascadeRestoreResult(dependants: [], relinked: 0);
+			return $this->writer->restoreRoot(root: $root);
 		}
 
-		return $this->relinker->restoreInOneTransaction(root: $root, plan: $this->preview(root: $root));
+		$plan = $this->preview(root: $root);
+		if ($plan->isForbidden() === true) {
+			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
+		}
+
+		return $this->writer->restoreAll(root: $root, plan: $plan);
 	}//end restore()
 }//end class

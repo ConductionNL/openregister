@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\BulkAction;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\BulkJobMember;
-use OCA\OpenRegister\Db\BulkJobMemberMapperInterface;
+use OCA\OpenRegister\Db\BulkJobMemberReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -77,11 +77,11 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	/**
 	 * Constructor.
 	 *
-	 * @param BulkJobMemberMapperInterface $memberMapper The original job's outcomes.
+	 * @param BulkJobMemberReaderInterface $memberMapper The original job's outcomes.
 	 * @param BulkObjectAccess             $access       The object write path and the log.
 	 */
 	public function __construct(
-		private readonly BulkJobMemberMapperInterface $memberMapper,
+		private readonly BulkJobMemberReaderInterface $memberMapper,
 		private readonly BulkObjectAccess $access,
 	) {
 	}//end __construct()
@@ -234,12 +234,26 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 			return BulkActionResult::skipped(reason: $skip);
 		}
 
+		return $this->rehearseOrWrite(step: $step, restore: ($record->getPriorValues() ?? []));
+	}//end apply()
+
+	/**
+	 * On a rehearsal, report that the values would go back; on a commit, write them back.
+	 *
+	 * @param BulkStep             $step    The member, rehearsal or commit, and the actor.
+	 * @param array<string, mixed> $restore The prior values to write back.
+	 *
+	 * @return BulkActionResult What happened, or what would happen.
+	 *
+	 * @spec openspec/specs/bulk-action-jobs/spec.md
+	 */
+	private function rehearseOrWrite(BulkStep $step, array $restore): BulkActionResult {
 		if ($step->commit === false) {
 			return BulkActionResult::applied();
 		}
 
-		return $this->write(step: $step, restore: ($record->getPriorValues() ?? []));
-	}//end apply()
+		return $this->write(step: $step, restore: $restore);
+	}//end rehearseOrWrite()
 
 	/**
 	 * Why the object is left as it is, or null when the prior values go back.
@@ -277,24 +291,12 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 * @return BulkActionResult What happened.
 	 */
 	private function write(BulkStep $step, array $restore): BulkActionResult {
-		$object = $step->object;
 		try {
-			$this->access->objects->patchObject(
-				patch: new ObjectPatch(
-					objectId: (string)$object->getUuid(),
-					data: $restore,
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					currentUser: $step->actor
-				)
-			);
+			$this->access->objects->patchObject(patch: self::restorePatch(step: $step, restore: $restore));
 		} catch (\Throwable $exception) {
 			$this->access->logger->warning(
 				message: '[BulkAction] Restoring the prior value failed for object',
-				context: [
-					'action' => self::ID,
-					'object' => $object->getUuid(),
-					'error' => $exception->getMessage(),
-				]
+				context: ['action' => self::ID, 'object' => $step->object->getUuid(), 'error' => $exception->getMessage()]
 			);
 
 			return BulkActionResult::failed(message: $exception->getMessage());
@@ -302,6 +304,25 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 
 		return BulkActionResult::applied();
 	}//end write()
+
+	/**
+	 * The patch that writes the prior values back to the member, as the job's user.
+	 *
+	 * @param BulkStep             $step    The member and the user the job runs as.
+	 * @param array<string, mixed> $restore The values to write back.
+	 *
+	 * @return ObjectPatch The patch.
+	 */
+	private static function restorePatch(BulkStep $step, array $restore): ObjectPatch {
+		$object = $step->object;
+
+		return new ObjectPatch(
+			objectId: (string)$object->getUuid(),
+			data: $restore,
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+			currentUser: $step->actor
+		);
+	}//end restorePatch()
 
 	/**
 	 * The properties somebody changed after the original job wrote them.
