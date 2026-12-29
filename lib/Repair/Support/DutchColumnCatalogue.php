@@ -172,21 +172,13 @@ final class DutchColumnCatalogue {
 			return $this->sqliteTableNames();
 		}
 
-		try {
-			$stmt = $this->executed(
-				sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
-				bindings: ['pattern' => '%openregister\_table\_%']
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not list tables; skipping.',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'table_name');
-	}//end shardTables()
+		return $this->namesFrom(
+			sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
+			bindings: ['pattern' => '%openregister\_table\_%'],
+			column: 'table_name',
+			context: []
+		);
+	}//end openRegisterTableNames()
 
 	/**
 	 * List the column names of a table.
@@ -194,32 +186,28 @@ final class DutchColumnCatalogue {
 	 * @param string $table Table name.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	public function columnsOf(string $table): array {
 		if ($this->isSqlite() === true) {
 			return $this->sqliteColumnsOf(table: $table);
 		}
 
-		try {
-			$stmt = $this->executed(
-				sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
-				bindings: ['table' => $table]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not read columns; skipping table.',
-				['table' => $table, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'column_name');
+		return $this->namesFrom(
+			sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
+			bindings: ['table' => $table],
+			column: 'column_name',
+			context: ['table' => $table]
+		);
 	}//end columnsOf()
 
 	/**
 	 * Whether the connection is SQLite, which has no information_schema.
 	 *
 	 * @return bool
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	private function isSqlite(): bool {
 		try {
@@ -233,22 +221,16 @@ final class DutchColumnCatalogue {
 	 * Every table name containing the shard marker, read from `sqlite_master`.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	private function sqliteTableNames(): array {
-		try {
-			$stmt = $this->executed(
-				sql: "SELECT name AS table_name FROM sqlite_master WHERE type = 'table' AND name LIKE :pattern ORDER BY name",
-				bindings: ['pattern' => '%openregister_table_%']
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not list tables; skipping.',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'table_name');
+		return $this->namesFrom(
+			sql: "SELECT name AS table_name FROM sqlite_master WHERE type = 'table' AND name LIKE :pattern ORDER BY name",
+			bindings: ['pattern' => '%openregister_table_%'],
+			column: 'table_name',
+			context: []
+		);
 	}//end sqliteTableNames()
 
 	/**
@@ -257,23 +239,48 @@ final class DutchColumnCatalogue {
 	 * @param string $table Table name.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	private function sqliteColumnsOf(string $table): array {
+		return $this->namesFrom(
+			sql: 'SELECT name AS column_name FROM pragma_table_info(:table)',
+			bindings: ['table' => $table],
+			column: 'column_name',
+			context: ['table' => $table]
+		);
+	}//end sqliteColumnsOf()
+
+	/**
+	 * Run a catalogue query and return one column of it; a failed query is logged and yields no names.
+	 *
+	 * @param string                $sql      The query.
+	 * @param array<string, string> $bindings The named values.
+	 * @param string                $column   The column holding the name.
+	 * @param array<string, string> $context  Extra log context (the table, when one is read).
+	 *
+	 * @return array<int, string> The names.
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
+	 */
+	private function namesFrom(string $sql, array $bindings, string $column, array $context): array {
 		try {
-			$stmt = $this->executed(
-				sql: 'SELECT name AS column_name FROM pragma_table_info(:table)',
-				bindings: ['table' => $table]
-			);
+			$stmt = $this->executed(sql: $sql, bindings: $bindings);
 		} catch (\Throwable $e) {
+			$what = 'list tables; skipping.';
+			if ($context !== []) {
+				$what = 'read columns; skipping table.';
+			}
+
 			$this->logger->warning(
-				'RenameDutchColumns: could not read columns; skipping table.',
-				['table' => $table, 'exception' => $e->getMessage()]
+				'RenameDutchColumns: could not ' . $what,
+				($context + ['exception' => $e->getMessage()])
 			);
 			return [];
 		}
 
-		return self::namesIn(stmt: $stmt, column: 'column_name');
-	}//end sqliteColumnsOf()
+		return self::namesIn(stmt: $stmt, column: $column);
+	}//end namesFrom()
 
 	/**
 	 * Prepare a statement, bind its named values in order and execute it.
