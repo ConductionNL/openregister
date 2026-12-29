@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -47,4 +48,26 @@ final readonly class RegisterSearch {
 		public array $extend = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * The mapper listing this search asks for: no limit means unbounded, no offset means the first row.
+	 *
+	 * @param bool $multitenancy Whether the listing is narrowed to the active organisation.
+	 *
+	 * @return RegisterListing The listing to hand to the register mapper.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public function listing(bool $multitenancy): RegisterListing {
+		return new RegisterListing(
+			query: new ListQuery(
+				limit: ($this->query->limitOrNull() ?? ListQuery::UNBOUNDED),
+				offset: ($this->query->offset ?? 0),
+				filters: $this->query->filters
+			),
+			searchConditions: $this->searchConditions,
+			searchParams: $this->searchParams,
+			multitenancy: $multitenancy
+		);
+	}//end listing()
 }//end class
