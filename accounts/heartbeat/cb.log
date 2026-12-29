@@ -996,3 +996,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T14:13:51Z cb-1 run-end 37m reason:other: review queue emptied by siblings, second coverage slice pair done, pcov unusable stories:ConductionNL/launchpad#4672
 2026-12-29T14:20:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:30:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:02:30Z cb-8 end ConductionNL/humaniq#2046 server rule for half host-object references pushed (75e4999), claim kept; reviews: learniq#4135 FIXED, versioniq#1507 APPROVE, learniq#4132 APPROVE; planninq#1874 closed (criterion met); shillinq#4284 released (waits on openregister#21469/#21482/#21507)
+- 2026-12-29T15:02:30Z cb-8 run-end 32m reason:other: 45-minute window used stories:ConductionNL/humaniq#2046,ConductionNL/planninq#1874,ConductionNL/shillinq#4284
