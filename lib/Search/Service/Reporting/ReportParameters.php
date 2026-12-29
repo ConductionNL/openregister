@@ -51,6 +51,14 @@ final class ReportParameters {
 	public const MARKER = '$param';
 
 	/**
+	 * The key under which bind() hands the typed values to a `classify` section,
+	 * whose rule conditions read them as `$<name>` operands.
+	 *
+	 * @var string
+	 */
+	public const SECTION_VALUES = '@parameterValues';
+
+	/**
 	 * Bind the supplied values into the template's filters.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -70,7 +78,10 @@ final class ReportParameters {
 		}
 
 		if (is_array($template['sections'] ?? null) === true) {
-			$template['sections'] = array_map(fn (mixed $section): mixed => $this->withFilters(entry: $section, bound: $bound), $template['sections']);
+			$template['sections'] = array_map(
+				fn (mixed $section): mixed => self::withValues(section: $this->withFilters(entry: $section, bound: $bound), bound: $bound),
+				$template['sections']
+			);
 		}
 
 		return $template;
@@ -275,6 +286,26 @@ final class ReportParameters {
 	private function isText(mixed $value): bool {
 		return is_string($value) === true || is_int($value) === true;
 	}//end isText()
+
+	/**
+	 * A `classify` section with the typed values its rule conditions read as `$<name>`.
+	 *
+	 * Bound values always replace whatever the template itself wrote under the key.
+	 *
+	 * @param mixed                $section The section.
+	 * @param array<string, mixed> $bound   The typed values.
+	 *
+	 * @return mixed The section, unchanged when it is not a classify section.
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	private static function withValues(mixed $section, array $bound): mixed {
+		if (is_array($section) === true && ($section['type'] ?? null) === 'classify') {
+			$section[self::SECTION_VALUES] = $bound;
+		}
+
+		return $section;
+	}//end withValues()
 
 	/**
 	 * A data source or section with the markers in its filters replaced.
