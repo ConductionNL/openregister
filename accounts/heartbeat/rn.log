@@ -1557,6 +1557,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T15:02:23Z rn-5 start
 - 2026-12-29T15:15:08Z rn-5 end ConductionNL/thematiq#3757 slice PR 4110; reviewed learniq#4140 (approved)
 - 2026-12-29T15:15:08Z rn-5 run-end 17m reason:other: auto-mode refusal delayed one call; review queue empty except conflicts stories:ConductionNL/thematiq#3757
+- 2026-12-29T15:23:46Z rn-2 run-end 42m reason:other: review claims mostly lost to sibling workers, queue near empty stories:reviews portaliq#5866,larpinq#1661,openregister#21640,humaniq#2060; conflict fixes pipelinq#6150,launchpad#4884,openregister#18996,#18990,#19004,#19035,#20289,portaliq#5587
+- 2026-12-29T15:19:23Z rn-5 run-end 25m reason:other: no further ready item fitted; two slices (thematiq PRs 4110, 4111) and one review (learniq#4140) done stories:ConductionNL/thematiq#3757
 2026-12-29T15:18:45Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:58:41Z rn-7 end ConductionNL/openregister#18556 reviews: approved learniq#4151, openregister#19884, #18537, #18556, launchpad#5150; fixed pipelinq#6339 (baseline conflict); changes on openregister#19886 and pipelinq#6035 (superseded); accepted portaliq#5649 for rn-1
 - 2026-12-29T15:58:41Z rn-7 run-end 43m reason:other: 45-minute window used stories:ConductionNL/learniq#4151,ConductionNL/pipelinq#6339,ConductionNL/openregister#19886,ConductionNL/pipelinq#6035,ConductionNL/openregister#19884,ConductionNL/openregister#18537,ConductionNL/openregister#18556,ConductionNL/launchpad#5150,ConductionNL/portaliq#5649
+2026-12-29T15:24:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

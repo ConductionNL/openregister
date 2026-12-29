@@ -1011,5 +1011,20 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T14:57:53Z cb-7 run-end 39m reason:other: story waits on its screenshot Image run; reviews and a follow-up story done in the run stories:ConductionNL/workspace-demo#437,ConductionNL/launchpad#5143
 2026-12-29T14:58:39Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:39:46Z cb-4 end ConductionNL/launchpad#4957,learniq#4145,learniq#4144,thematiq#4109,thematiq#4097,humaniq#1936,humaniq#1940,openregister#16570,openregister#19604 reviewed or fixed conflicts, 9 PRs
+- 2026-12-29T15:39:46Z cb-4 run-end 41m reason:other: review queue worked, every remaining PR claimed by siblings stories:none
 - 2026-12-29T15:07:23Z cb-8 run-end 37m reason:other: run window used (the earlier run-end line at 15:02 was written too early; after it: humaniq#2046 Depends on #2027, openregister#16603 found superseded by TalkInviter on main) stories:ConductionNL/humaniq#2046,ConductionNL/planninq#1874,ConductionNL/shillinq#4284
 2026-12-29T15:06:22Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:14:36Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:53:04Z cb-6 end ConductionNL/shillinq#4435,portaliq#5458 conflicts resolved and handed back; portaliq#5502 CHANGES; portaliq#5373 released with notes; approved humaniq#2059,#2064, keepiq#2974,#2973, thematiq#4102,#4097
+- 2026-12-29T15:53:04Z cb-6 run-end 47m reason:other: review ladder worked until the 45 minutes were used, queue still held conflicts too deep for the time left stories:none
+2026-12-29T15:19:32Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:25:45Z cb-3 end ConductionNL/planninq#1741 slice PR planninq#1977; ConductionNL/integriq#5159 slice PR integriq#5871; reviews: openregister#18629,#18676,#18699 FIXED, #18644,#18674 CHANGES (superseded on base)
+- 2026-12-29T15:25:45Z cb-3 run-end 42m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories (also approved learniq#4150, #4149) stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
+- 2026-12-29T15:25:45Z cb-3 run-end 36m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
+2026-12-29T15:27:49Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:48:48Z cb-5 end reviews: keepiq#2969, learniq#4149, hermiq#3006, hermiq#3007, openregister#20600, versioniq#1513, pipelinq#6506, dossiq#10988 approved; openregister#16871 superseded comment
+- 2026-12-29T15:48:48Z cb-5 run-end 43m reason:other: review queue left only conflicts; one review post (humaniq#1905) refused by auto mode and unclaimed stories:none
+2026-12-29T15:55:56Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:58:05Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
