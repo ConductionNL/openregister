@@ -1717,6 +1717,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T22:15:13Z rn-3 run-end 45m reason:other: review post refused once by auto mode (opencatalogi#4162 unclaimed); remaining queue claimed by siblings stories:nextcloud-vue#3768,thematiq#3757
 - 2026-12-29T22:10:24Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:49:21Z rn-6 end ConductionNL/openregister#20193 review released after refused post; done this run: approved openregister#21850, #21852, launchpad#5217, pipelinq#6527 (promotion); fixed+handed back openregister#18279, #19209, #20511, #20098; changes (duplicates of tests already on the stream) keepiq#2891, versioniq#1452/#1454, planninq#1930/#1931, learniq#4052, integriq#5715
+- 2026-12-29T22:49:21Z rn-6 run-end 41m reason:other: auto mode refused one review post (openregister#20193), unclaimed stories:none
 2026-12-29T22:17:20Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:22:56Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:34:20Z rn-1 start
