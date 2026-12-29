@@ -1955,4 +1955,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T07:11:36Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T07:15:48Z rc-5 note: run-end reason above is other: 45 minutes used
 2026-12-29T07:18:24Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:30:16Z rc-6 end ConductionNL/stackiq#3284 PR #3576 moves 3 CmdbWorkbookReader helpers out (phpmd limit); 6 reviews posted, launchpad#5115 conflict fixed
+- 2026-12-29T07:30:16Z rc-6 run-end 43m reason:other: story built, claim kept; reviews done (opencatalogi#4052, keepiq#2908, pipelinq#5589, filinq#3407-3409, humaniq#2024/2026) stories:ConductionNL/stackiq#3284
 2026-12-29T07:29:17Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
