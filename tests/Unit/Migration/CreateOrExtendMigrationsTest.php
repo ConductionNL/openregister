@@ -33,6 +33,17 @@ class CreateOrExtendMigrationsTest extends TestCase {
 		. 'executeQuery|executeUpdate|getQueryBuilder|Server::get|\\\\OC::|getColumn\(/';
 
 	/**
+	 * Steps the discovery finds that derive a table from another one instead of creating or extending it.
+	 *
+	 * Version1Date20261228140000 copies the live audit table's columns into the archive table, so on an
+	 * empty schema there is nothing to copy and it creates nothing, and it never extends the archive.
+	 * AuditTrailArchiveTableTest covers it on its own.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DERIVED = ['Version1Date20261228140000'];
+
+	/**
 	 * What each created table received.
 	 *
 	 * @var array<string, array<string, array>>
@@ -56,6 +67,10 @@ class CreateOrExtendMigrationsTest extends TestCase {
 		foreach (glob(__DIR__ . '/../../../lib/Migration/Version*.php') as $file) {
 			$source = (string) file_get_contents($file);
 			if (str_contains($source, 'createTable(') === false || str_contains($source, 'getTable(') === false) {
+				continue;
+			}
+
+			if (in_array(basename($file, '.php'), self::DERIVED, true) === true) {
 				continue;
 			}
 

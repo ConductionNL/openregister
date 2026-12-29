@@ -6771,6 +6771,12 @@ Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.p
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+BackgroundJob/AuditArchiveJob.php,,BackgroundJob,,,,,Compliance
+Migration/Version1Date20261228140000.php,,Migration,,,,,Compliance
+Service/Audit/AuditArchiveMover.php,,Service,,,,,Compliance
+Service/Audit/AuditArchiveStore.php,,Service,,,,,Compliance
+Service/Audit/AuditChainWindow.php,,Service,,,,,Compliance
+Kernel/Contracts/AuditArchiveAge.php,,Kernel,,,,,Kernel
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel

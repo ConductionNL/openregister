@@ -72,6 +72,7 @@ use InvalidArgumentException;
  *     overall cyclomatic complexity sits one step above the default threshold (51 vs 50) after
  *     the wave-3 C6 admin-only gates on index()/show() were added. Splitting the controller
  *     would force a route-table reshuffle without removing any actual branching.
+ * @SuppressWarnings(PHPMD.TooManyMethods) The archive read adds one endpoint and one helper to the same audit-trail surface.
  */
 class AuditTrailController extends Controller {
 	use HandlesExceptionsTrait;
@@ -113,6 +114,13 @@ class AuditTrailController extends Controller {
 	private readonly ?ExplicitRevealTrailMaskerInterface $revealMasker;
 
 	/**
+	 * The archive reads, or null where the archive is not wired.
+	 *
+	 * @var \OCA\OpenRegister\Service\Audit\AuditArchiveStore|null
+	 */
+	private readonly ?\OCA\OpenRegister\Service\Audit\AuditArchiveStore $archiveStore;
+
+	/**
 	 * The auditor group that reads the instance-wide trails besides administrators (#2001).
 	 *
 	 * @var AuditorGroupInterface|null
@@ -151,6 +159,7 @@ class AuditTrailController extends Controller {
 		$this->logger = $services->log->logger;
 		$this->auditPage = $services->log->auditPage;
 		$this->revealMasker = $services->readers->revealMasker;
+		$this->archiveStore = $services->readers->archive;
 		$this->desks = new AuditTrailDesks(services: $services, request: $request);
 	}//end __construct()
 
@@ -279,6 +288,54 @@ class AuditTrailController extends Controller {
 
 		return $this->desks->offsetPages->offsetPage(category: $category);
 	}//end index()
+
+	/**
+	 * Read one page of the audit archive, newest first.
+	 *
+	 * Same gate as index(): administrators and the auditor group.
+	 *
+	 * @return JSONResponse The archived rows and the cursor of the next page.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 */
+	public function archive(): JSONResponse {
+		$denial = $this->requireAuditorOrAdmin();
+		if ($denial !== null) {
+			return $denial;
+		}
+
+		if ($this->archiveStore === null) {
+			return new JSONResponse(data: ['error' => 'The audit archive is not available'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new JSONResponse(data: $this->archivePage(store: $this->archiveStore, params: $this->request->getParams()));
+	}//end archive()
+
+	/**
+	 * One archive page for the request parameters, with explicit-reveal values masked.
+	 *
+	 * @param \OCA\OpenRegister\Service\Audit\AuditArchiveStore $store  The archive reads.
+	 * @param array<string, mixed>                                  $params The request parameters.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 */
+	private function archivePage(\OCA\OpenRegister\Service\Audit\AuditArchiveStore $store, array $params): array {
+		$page = $store->archivePage(
+			filters: array_filter(array_intersect_key($params, array_flip(['register', 'schema', 'object_uuid', 'action', 'user'])), 'is_scalar'),
+			page: ['limit' => (int)($params['limit'] ?? $params['_limit'] ?? 50), 'cursor' => (int)($params['cursor'] ?? $params['_cursor'] ?? 0)]
+		);
+		if ($this->revealMasker !== null) {
+			$page['results'] = $this->revealMasker->mask(entries: $page['results']);
+		}
+
+		return $page;
+	}//end archivePage()
 
 	/**
 	 * The 400 for a category that is neither domain nor administrative.

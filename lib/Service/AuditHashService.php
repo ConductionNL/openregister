@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Audit\AuditChainWindow;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealWindowInterface;
@@ -90,6 +91,8 @@ use InvalidArgumentException;
  *     unkeyedEntries: int,
  *     unsealedAfterCutover: int
  * }
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The archive window helper adds one more collaborator to the chain walk.
  *
  * @spec openspec/specs/audit-hash-chain/spec.md
  */
@@ -169,6 +172,20 @@ class AuditHashService implements
 	 * @var integer
 	 */
 	private const SWEEP_BATCH_SIZE = 500;
+
+	/**
+	 * Whether the audit archive table exists; null until first asked.
+	 *
+	 * @var boolean|null
+	 */
+	private ?bool $archiveExists = null;
+
+	/**
+	 * The highest archived id the current chain walk verified, or null when it read none.
+	 *
+	 * @var integer|null
+	 */
+	private ?int $archiveBoundaryId = null;
 
 	/**
 	 * Most ids in one IN list when a seal reads the payload of unsealed rows.
@@ -1635,6 +1652,7 @@ class AuditHashService implements
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
 	 *     tombstoneLedger: array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}|null,
+	 *     archiveBoundaryId: int|null,
 	 *     range?: array{from: int, to: int}
 	 * }
 	 *
@@ -1643,6 +1661,7 @@ class AuditHashService implements
 	 */
 	#[\Override]
 	public function verifyChain(?int $from = null, ?int $to = null): array {
+		$this->archiveBoundaryId = null;
 		$walk = $this->startChainWalk(from: $from, to: $to);
 
 		// Walk in windows rather than one unbounded query. The DB is not the
@@ -1956,35 +1975,92 @@ class AuditHashService implements
 	 *
 	 * @return array<int, array<string, mixed>> The window's rows, oldest first.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditChainWindow holds the pure merge of the two windows.
+	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function readChainWindow(int $afterId, ?int $to): array {
-		$result = $this->chainWindowQuery(afterId: $afterId, to: $to)->executeQuery();
+		$range = ['afterId' => $afterId, 'to' => $to];
+		$rows  = $this->fetchWindow(qb: $this->chainWindowQuery(range: $range, table: AuditChainWindow::LIVE));
+		if ($this->hasArchive() === false) {
+			return $rows;
+		}
+
+		$archived = $this->fetchWindow(qb: $this->chainWindowQuery(range: $range, table: AuditChainWindow::ARCHIVE));
+		$window   = array_slice(AuditChainWindow::merge(live: $rows, archive: $archived), 0, self::SWEEP_BATCH_SIZE);
+		$reads   = ['archive' => $archived, 'window' => $window];
+		$this->archiveBoundaryId = AuditChainWindow::lastArchivedId(reads: $reads, current: $this->archiveBoundaryId);
+
+		return $window;
+	}//end readChainWindow()
+
+	/**
+	 * Run a window query and return its rows.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function fetchWindow(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
 		$rows = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
-	}//end readChainWindow()
+	}//end fetchWindow()
+
+	/**
+	 * Whether the audit archive table exists, read once per service.
+	 *
+	 * @return bool
+	 */
+	private function hasArchive(): bool {
+		if ($this->archiveExists === null) {
+			$this->archiveExists = $this->db->tableExists(AuditChainWindow::ARCHIVE);
+		}
+
+		return $this->archiveExists;
+	}//end hasArchive()
+
+	/**
+	 * The nearer predecessor row of a live candidate and the archive's own, when there is an archive.
+	 *
+	 * @param int                        $id   The entry ID.
+	 * @param array<string, mixed>|false $live The live candidate, or false.
+	 *
+	 * @return array<string, mixed>|false
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditChainWindow::latest() is the pure pick of the nearer predecessor.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 */
+	private function withArchivedPredecessor(int $id, array|false $live): array|false {
+		if ($this->hasArchive() === false) {
+			return $live;
+		}
+
+		return AuditChainWindow::latest(live: $live, archive: $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::ARCHIVE)));
+	}//end withArchivedPredecessor()
 
 	/**
 	 * The query for the next window of audit rows, in id order, up to an optional last id.
 	 *
-	 * @param int      $afterId The id the window starts after.
-	 * @param int|null $to      The last id to read, or null for no end.
+	 * @param array{afterId: int, to: int|null} $range The id the window starts after, and the last id to read (null for no end).
+	 * @param string                            $table The live audit table or the archive.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function chainWindowQuery(int $afterId, ?int $to): IQueryBuilder {
+	private function chainWindowQuery(array $range, string $table=AuditChainWindow::LIVE): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
-			->from('openregister_audit_trails')
-			->where($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
+			->from($table)
+			->where($qb->expr()->gt('id', $qb->createNamedParameter($range['afterId'], IQueryBuilder::PARAM_INT)))
 			->orderBy('id', 'ASC')
 			->setMaxResults(self::SWEEP_BATCH_SIZE);
 
-		if ($to !== null) {
+		if ($range['to'] !== null) {
 			$qb->andWhere(
-				$qb->expr()->lte('id', $qb->createNamedParameter($to, IQueryBuilder::PARAM_INT))
+				$qb->expr()->lte('id', $qb->createNamedParameter($range['to'], IQueryBuilder::PARAM_INT))
 			);
 		}
 
@@ -2018,6 +2094,7 @@ class AuditHashService implements
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
 	 *     tombstoneLedger: array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}|null,
+	 *     archiveBoundaryId: int|null,
 	 *     range?: array{from: int|null, to: int|null}
 	 * }
 	 */
@@ -2086,6 +2163,7 @@ class AuditHashService implements
 			'unsealedAfterCutover' => $walk['unsealedAfterCutover'],
 			'sealCutoverId' => $this->sealCutoverId(),
 			'tombstoneLedger' => $ledger,
+			'archiveBoundaryId' => $this->archiveBoundaryId,
 		];
 	}//end keyAndCutoverFields()
 
@@ -2126,10 +2204,7 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function getHashBefore(int $id): ?string {
-		$result = $this->hashBeforeQuery(id: $id)->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
+		$row = $this->withArchivedPredecessor(id: $id, live: $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::LIVE)));
 		if ($row === false || $row['hash'] === null || $row['hash'] === '') {
 			return null;
 		}
@@ -2140,15 +2215,16 @@ class AuditHashService implements
 	/**
 	 * The query for the hash of the last sealed row before an id.
 	 *
-	 * @param int $id The id.
+	 * @param int    $id    The id.
+	 * @param string $table The live audit table or the archive.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function hashBeforeQuery(int $id): IQueryBuilder {
+	private function hashBeforeQuery(int $id, string $table=AuditChainWindow::LIVE): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 
-		$qb->select('hash')
-			->from('openregister_audit_trails')
+		$qb->select('id', 'hash')
+			->from($table)
 			->where(
 				$qb->expr()->lt('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT))
 			)
@@ -2161,6 +2237,21 @@ class AuditHashService implements
 
 		return $qb;
 	}//end hashBeforeQuery()
+
+	/**
+	 * The first row a query returns, or false.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<string, mixed>|false
+	 */
+	private function fetchFirst(IQueryBuilder $qb): array|false {
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+
+		return $row;
+	}//end fetchFirst()
 
 	/**
 	 * Map a database row to entity-compatible array with camelCase keys.

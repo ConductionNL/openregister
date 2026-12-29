@@ -47,6 +47,7 @@ interface AuditResealInterface {
 	 *     keyBoundaryIntact: bool,
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
+	 *     archiveBoundaryId?: int|null,
 	 *     range?: array{from: int, to: int}
 	 * }
 	 *

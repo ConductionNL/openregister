@@ -424,6 +424,7 @@ class AuditHashSweepGoldenTest extends TestCase {
 				'unsealedAfterCutover' => 0,
 				'sealCutoverId' => null,
 				'tombstoneLedger' => null,
+				'archiveBoundaryId' => null,
 				'range' => ['from' => 2, 'to' => 9],
 			],
 			$this->service->verifyChain(2, 9)
@@ -456,6 +457,7 @@ class AuditHashSweepGoldenTest extends TestCase {
 				'unsealedAfterCutover' => 0,
 				'sealCutoverId' => null,
 				'tombstoneLedger' => null,
+				'archiveBoundaryId' => null,
 				'range' => ['from' => 2, 'to' => 5],
 			],
 			$this->service->verifyChain(null, 5)
@@ -485,8 +487,66 @@ class AuditHashSweepGoldenTest extends TestCase {
 				'unsealedAfterCutover' => 0,
 				'sealCutoverId' => null,
 				'tombstoneLedger' => null,
+				'archiveBoundaryId' => null,
 			],
 			$this->service->verifyChain()
 		);
 	}//end testOpenWalkHasNoRange()
+
+	/**
+	 * A walk merges the archive and the live table by id and names the boundary it crossed.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAWalkCrossesTheArchiveBoundary(): void {
+		$this->db->method('tableExists')->willReturn(true);
+		[$archived, $live] = $this->chainAcrossTheArchive(liveOver: null);
+		$this->results = [['all' => $live], ['all' => $archived]];
+
+		$report = $this->service->verifyChain();
+
+		$this->assertTrue($report['valid']);
+		$this->assertSame(3, $report['entriesVerified']);
+		$this->assertNull($report['brokenAt']);
+		$this->assertSame(2, $report['archiveBoundaryId']);
+	}//end testAWalkCrossesTheArchiveBoundary()
+
+	/**
+	 * A first live row that does not follow the last archived row breaks the chain there.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 *
+	 * @return void
+	 */
+	public function testABreakAtTheArchiveBoundaryIsReported(): void {
+		$this->db->method('tableExists')->willReturn(true);
+		[$archived, $live] = $this->chainAcrossTheArchive(liveOver: 'not-the-archived-hash');
+		$this->results = [['all' => $live], ['all' => $archived]];
+
+		$report = $this->service->verifyChain();
+
+		$this->assertFalse($report['valid']);
+		$this->assertSame(3, $report['brokenAt']);
+		$this->assertSame(2, $report['archiveBoundaryId']);
+	}//end testABreakAtTheArchiveBoundaryIsReported()
+
+	/**
+	 * Rows 1 and 2 in the archive and row 3 live, chained from genesis.
+	 *
+	 * @param string|null $liveOver The hash row 3 is sealed over; null for row 2's own.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>}
+	 */
+	private function chainAcrossTheArchive(?string $liveOver): array {
+		$rowOne = $this->row(1);
+		$rowOne['hash'] = $this->hashOf($rowOne, $this->service->getGenesisHash());
+		$rowTwo = $this->row(2);
+		$rowTwo['hash'] = $this->hashOf($rowTwo, $rowOne['hash']);
+		$rowThree = $this->row(3);
+		$rowThree['hash'] = $this->hashOf($rowThree, ($liveOver ?? $rowTwo['hash']));
+
+		return [[$rowOne, $rowTwo], [$rowThree]];
+	}//end chainAcrossTheArchive()
 }//end class

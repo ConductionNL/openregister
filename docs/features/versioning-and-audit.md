@@ -158,6 +158,12 @@ existed verify exactly as before.
 - Background jobs enforce the minimum retention period before any physical removal
 - Audit trail is included in e-Depot SIP packages for permanent archival
 
+### The audit archive
+
+Old entries can move out of the live table to keep it fast. Set `audit.archiveAfter` (an ISO 8601 duration such as `P2Y`, empty switches archiving off) in the audit settings. A background job then moves entries older than that into the archive table, in one transaction per batch, so an entry is never in both places and never in neither. Hash verification reads the archive before the live table, and the report names the boundary id.
+
+Read the archive with `GET /apps/openregister/api/audit-trails/archive`. It is open to administrators and the auditor group, like the main list. Rows come newest first by id. The filters are `register`, `schema`, `object_uuid`, `action` and `user`. Page with `limit` (at most 500) and `cursor`: the answer holds `results`, `limit`, `cursor` and `nextCursor`, and `nextCursor` is null on the last page.
+
 ## Schema, Register and Organisation Edits
 
 Every create, update and delete of a schema, a register or an organisation writes one sealed row on the same hash-chained audit trail, whichever door the write came through: the API, `updateFromArray`, a tool provider, a configuration import or a repair step. The row is written by a listener on the entity's own event, so a door added later is covered without changes.
