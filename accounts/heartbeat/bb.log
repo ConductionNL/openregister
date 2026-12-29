@@ -2181,3 +2181,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:03:12Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:04:54Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:22:11Z bb-4 end ConductionNL/keepiq#2458 slice DashboardSetupStatus, PR keepiq#3016
+- 2026-12-29T21:22:11Z bb-4 run-end 30m reason:other: auto mode refused one review post (openregister#21807 unclaimed), then one coverage slice done stories:ConductionNL/keepiq#2458
