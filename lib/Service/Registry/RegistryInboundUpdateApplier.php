@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Applies an inbound registry update to the subscribed objects.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 class RegistryInboundUpdateApplier {
 
@@ -79,7 +79,7 @@ class RegistryInboundUpdateApplier {
 	 *         applied, so a caller cannot misread a rejected update as a
 	 *         smaller accepted one).
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function apply(InboundUpdate $update): array {
 		$rows = $this->subscriptionMapper->findLiveByIdentity(
@@ -113,7 +113,7 @@ class RegistryInboundUpdateApplier {
 	 *
 	 * @return bool Whether the update's properties may be applied to the row.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function settleRequested(InboundUpdate $update, RegistrySubscription $row): bool {
 		if ($row->getState() !== RegistrySubscription::STATE_REQUESTED) {
@@ -174,7 +174,7 @@ class RegistryInboundUpdateApplier {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	private function applyToRow(InboundUpdateRun $run, RegistrySubscription $row): void {
 		if ($this->refusedByGuard(run: $run, row: $row) === true) {
@@ -229,7 +229,7 @@ class RegistryInboundUpdateApplier {
 	 *
 	 * @return ObjectEntity|null The patched object, or null when the write failed (then recorded as refused).
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	private function patchRow(InboundUpdateRun $run, RegistrySubscription $row): ?ObjectEntity {
 		try {
@@ -275,7 +275,7 @@ class RegistryInboundUpdateApplier {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	private function recordApplied(InboundUpdateRun $run, RegistrySubscription $row): void {
 		$row->recordInboundUpdate(source: $run->update->eventReference);
