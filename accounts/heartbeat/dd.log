@@ -2781,3 +2781,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T19:35:31Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:42:20Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:49:10Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:18:49Z dd-5 end ConductionNL/openregister#17190 hardeningControls data source, hardening-report template, parity tests and the engine-built route answer pushed (head 66dc70212); controller wiring next, claim kept
+- 2026-12-29T20:18:49Z dd-5 run-end 38m reason:other: next step (controller wiring with its test) did not fit the time left; reviewed openregister#21790 (APPROVE), fixed conflict of openregister#19407 (FIXED) stories:ConductionNL/openregister#17190
