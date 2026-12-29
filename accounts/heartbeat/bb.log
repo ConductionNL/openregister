@@ -2109,3 +2109,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:25:57Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:33:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:43:43Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:30:29Z bb-1 end ConductionNL/portaliq#5711 review fix pushed (8b5c136c, conflict merged), FIXED review not posted: shared PAT hit the 15000/h core limit until 20:52Z; claim held, next bb run: post FIXED for head 8b5c136c (spec read in full, 3 tests pass)
+- 2026-12-29T20:30:29Z bb-1 reviews posted: shillinq#4840 FIXED, openregister#19424 FIXED, pipelinq#6538 CHANGES, pipelinq#6540 CHANGES, pipelinq#6545 APPROVE, opencatalogi#4146 APPROVE, portaliq#5609 FIXED
+- 2026-12-29T20:30:29Z bb-1 run-end 55m reason:tool-limit (GitHub core rate limit, twice: 19:44 for 9m and from 20:30) stories:none
