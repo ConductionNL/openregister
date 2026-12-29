@@ -82,6 +82,15 @@ def main():
     ap.add_argument("--boost", default="", help="short=stories[:opus],... e.g. rc=16:6 gives account rc 16 stories, 6 of them Opus")
     a = ap.parse_args()
     boost = {}
+    # Standing boosts with an end time (accounts/assign-boost.txt, one `short=stories[:opus] until=<UTC ISO>` per line;
+    # 29 Dec 2026: bb ran 16 workers until its weekly reset, and a one-off --boost wore off within 6 hours).
+    try:
+        for line in open(os.path.join(os.path.dirname(pick.HERE), "accounts", "assign-boost.txt")):
+            spec, _, until = line.split("#")[0].strip().partition(" until=")
+            if spec and (not until or datetime.fromisoformat(until.strip().replace("Z", "+00:00")) > datetime.now(timezone.utc)):
+                a.boost = ",".join(filter(None, [spec.strip(), a.boost]))
+    except OSError:
+        pass
     for part in filter(None, a.boost.split(",")):
         short, _, spec = part.partition("=")
         n, _, o = spec.partition(":")
