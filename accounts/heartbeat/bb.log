@@ -1925,3 +1925,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T15:42:11Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:53:25Z bb-1 end ConductionNL/openregister#21403 PR #21684 open (rows items); reviews approved: launchpad#5152, learniq#4168, stackiq#3622; accepted keepiq#2817
+- 2026-12-29T16:53:25Z bb-1 run-end 68m reason:other: account GitHub rate limit spent 16:21-16:52, waited for reset to post last review stories:ConductionNL/openregister#21403
