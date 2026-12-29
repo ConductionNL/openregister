@@ -1858,3 +1858,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T14:11:58Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:19:31Z bb-6 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:07:57Z bb-6 end ConductionNL/larpinq#1453 PaymentFollowUp slice up as larpinq#1661; reviewed learniq#4124, #4128, #4134 and openregister#21584 (all approved)
+- 2026-12-29T15:07:57Z bb-6 run-end 50m reason:other: review queue and slices heavily contended by sibling workers, rate limit hit for 8 min stories:ConductionNL/larpinq#1453
