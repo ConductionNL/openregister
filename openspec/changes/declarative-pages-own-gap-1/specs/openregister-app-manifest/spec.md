@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: The objects and organisations pages are declared index pages
+
+The `objects` and `organisation` pages SHALL be declared in `src/manifest.json` as `index` pages, and SHALL NOT be `type: "custom"` pages with their own component. Every function either page offered SHALL stay reachable on the same route with the same rights check.
+
+#### Scenario: The objects page takes its register and schema from the address
+- **GIVEN** the page `objects` on `/objects/:register?/:schema?`
+- **WHEN** it loads with a register and schema in the address
+- **THEN** the manifest declares it as `index` with `register: "@route.register"` and `schema: "@route.schema"`, and it lists that schema's objects
+- **AND** the registry has no `ObjectsIndex` page component
+
+#### Scenario: The objects page asks for a register and schema
+- **GIVEN** the page `objects`
+- **WHEN** it loads on `/objects` with no register or schema in the address
+- **THEN** a register and schema picker shows in place of the list
+- **AND** choosing a schema opens `/objects/<register>/<schema>`
+
+#### Scenario: Another schema in the address lists that schema
+- **GIVEN** the objects page open on one register and schema
+- **WHEN** the address changes to another schema
+- **THEN** the list reloads with that schema's columns and objects, not the previous ones
+
+#### Scenario: The organisations page is an index with quota and status columns
+- **GIVEN** the page `organisation` on `/organisation`
+- **WHEN** it loads
+- **THEN** the manifest declares it as `index` over the organisations source, with `status` and `quota` columns drawn by registered column widgets
+- **AND** switching the active organisation is a row action, and the active organisation shows below the page header
+- **AND** the registry has no `OrganisationsIndex` page component
+
+#### Scenario: A record the reader may not see shows the shared not-found state
+- **GIVEN** an object or organisation id that does not exist, or that the reader may not see
+- **WHEN** its detail page loads
+- **THEN** the shared not-found state renders
