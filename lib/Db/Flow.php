@@ -571,7 +571,7 @@ class Flow extends Entity implements JsonSerializable {
 	 * Constructor: declare field types so the mapper hydrates them correctly.
 	 */
 	public function __construct() {
-		foreach (FlowFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

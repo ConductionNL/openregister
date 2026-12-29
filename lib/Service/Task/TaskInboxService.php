@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Log\LoggerInterface;
 
@@ -64,7 +64,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper              $tasks    The datastore queries.
+	 * @param TaskMapperInterface     $tasks    The datastore queries.
 	 * @param LoggerInterface         $logger   Failure reporting.
 	 * @param TaskInboxSubjectSources $subjects Where a row's subject context and delivery state come
 	 *                                          from; each source is optional, and an absent one leaves
@@ -73,7 +73,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *                                          absent source leaves its flag at its neutral value.
 	 */
 	public function __construct(
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 		private readonly LoggerInterface $logger,
 		private readonly TaskInboxSubjectSources $subjects = new TaskInboxSubjectSources(),
 		private readonly TaskInboxRowFlags $flags = new TaskInboxRowFlags(),

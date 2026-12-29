@@ -32,7 +32,9 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaTeardownGuard;
 use OCA\OpenRegister\Service\WholeTableRows;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
@@ -199,7 +201,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 
 		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(tables: $this->mapper, reader: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registers, schemaMapper: $this->schemas, auditTrailMapper: $this->audit),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $this->mapper, reader: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registers, schemaMapper: $this->schemas), auditTrailMapper: $this->audit),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
@@ -272,7 +274,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 		$mapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willThrowException(new RuntimeException('gone away'));
 		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registers, schemaMapper: $this->schemas, auditTrailMapper: $this->audit),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registers, schemaMapper: $this->schemas), auditTrailMapper: $this->audit),
 			$this->createMock(LoggerInterface::class)
 		);
 

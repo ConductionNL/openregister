@@ -70,9 +70,8 @@ final class AggregationReportQuery {
 	 * The filter narrowed to objects created in `from`..`to`, both inclusive;
 	 * a `_created` condition the caller already sent is kept beside it.
 	 *
-	 * @param array<string, mixed> $filter The resolved filter map.
-	 * @param string               $from   The range start, or ''.
-	 * @param string               $to     The range end, or ''.
+	 * @param array<string, mixed>            $filter The resolved filter map.
+	 * @param array{from: string, to: string} $period The range start and end, each possibly ''.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -82,8 +81,8 @@ final class AggregationReportQuery {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	public function withCreatedRange(array $filter, string $from, string $to): array {
-		$range = AggregateReportPeriods::createdRange(from: $from, to: $to);
+	public function withCreatedRange(array $filter, array $period): array {
+		$range = AggregateReportPeriods::createdRange(from: $period['from'], to: $period['to']);
 		if ($range === []) {
 			return $filter;
 		}
@@ -120,20 +119,19 @@ final class AggregationReportQuery {
 	/**
 	 * The metric over the objects created in one period, or the refusal.
 	 *
-	 * @param AggregationRun                       $run    The references and the filter.
-	 * @param array{metric: string, field: mixed}  $entry  The one metric.
-	 * @param array{from: string, to: string}      $period The period.
+	 * @param AggregationRun                                            $run    The references and the filter.
+	 * @param array{metric: string, field: mixed, from: string, to: string} $metric The one metric and the period it covers.
 	 *
 	 * @return array<string, mixed>|JSONResponse The runner's envelope, or the refusal.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	public function periodResult(AggregationRun $run, array $entry, array $period): array|JSONResponse {
+	public function periodResult(AggregationRun $run, array $metric): array|JSONResponse {
 		try {
 			$query = AggregationQuery::create(
-				metric: $entry['metric'],
-				field: $entry['field'],
-				filter: $this->withCreatedRange(filter: $run->filter, from: $period['from'], to: $period['to'])
+				metric: $metric['metric'],
+				field: $metric['field'],
+				filter: $this->withCreatedRange(filter: $run->filter, period: ['from' => $metric['from'], 'to' => $metric['to']])
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

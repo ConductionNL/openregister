@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
+ * @uses \OCA\OpenRegister\Service\Rbac\RelationshipTerms
  * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules

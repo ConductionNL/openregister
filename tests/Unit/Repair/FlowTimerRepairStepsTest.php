@@ -26,6 +26,7 @@ use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCA\OpenRegister\Repair\SeedFlowTimerRegister;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -131,7 +132,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 		$done->setState(Task::STATE_COMPLETED);
 		$store->tasks['task-done'] = $done;
 
-		$check = new CheckFlowTimerInvariants(timers: $timers, tasks: $store->taskMapper(), logger: new NullLogger());
+		$check = new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $timers, tasks: $store->taskMapper()), logger: new NullLogger());
 		self::assertSame(['armedWithoutFireAt' => 1, 'suspendedWithClock' => 1, 'orphaned' => 2], $check->measure());
 
 		$output = $this->createMock(IOutput::class);
@@ -146,7 +147,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 		$store = new InMemoryTimerStore(db: $this->createMock(IDBConnection::class));
 		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains('0 armed without fire_at, 0 suspended with fire_at or running_since, 0 orphaned'));
-		(new CheckFlowTimerInvariants(timers: $store->timerMapper(), tasks: $store->taskMapper(), logger: new NullLogger()))->run($output);
+		(new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $store->timerMapper(), tasks: $store->taskMapper()), logger: new NullLogger()))->run($output);
 	}//end testACleanStoreReportsInfo()
 
 	private function timer(string $uuid, string $state, string $subject): FlowTimer {

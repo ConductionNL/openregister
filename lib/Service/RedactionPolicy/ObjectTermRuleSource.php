@@ -129,26 +129,53 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 		$objects = [];
 		$offset  = 0;
 		do {
-			$page = $this->objectService->findAll(
-				[
-					'filters' => ['register' => self::REGISTER, 'schema' => $schema],
-					'limit'   => self::PAGE,
-					'offset'  => $offset,
-				]
-			);
-			foreach ($page as $object) {
-				$row = self::asArray(object: $object);
-				if ($row !== null) {
-					$objects[] = $row;
-				}
-			}
-
+			$page     = $this->objectService->findAll($this->pageQuery(schema: $schema, offset: $offset));
+			$objects  = array_merge($objects, self::rowsOf(page: $page));
 			$offset  += self::PAGE;
 			$fullPage = count($page) === self::PAGE;
 		} while ($fullPage === true);
 
 		return $objects;
 	}//end objectsOf()
+
+	/**
+	 * The query for one page of a schema's objects in the policy register.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param int    $offset Where the page starts.
+	 *
+	 * @return array{filters: array{register: string, schema: string}, limit: int, offset: int} The query.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 */
+	private function pageQuery(string $schema, int $offset): array {
+		return [
+			'filters' => ['register' => self::REGISTER, 'schema' => $schema],
+			'limit'   => self::PAGE,
+			'offset'  => $offset,
+		];
+	}//end pageQuery()
+
+	/**
+	 * The objects of one page as arrays, leaving out what is not an object.
+	 *
+	 * @param array<int, mixed> $page The page as findAll returns it.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 */
+	private static function rowsOf(array $page): array {
+		$rows = [];
+		foreach ($page as $object) {
+			$row = self::asArray(object: $object);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * An object as the array the index reads, or null for anything else.

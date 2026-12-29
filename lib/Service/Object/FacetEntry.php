@@ -122,10 +122,7 @@ final class FacetEntry {
 	 */
 	public function build(array $facetData): array {
 		$type = $facetData['type'] ?? 'terms';
-		$buckets = [];
-		foreach ($facetData['buckets'] ?? [] as $bucket) {
-			$buckets[] = self::bucket(bucket: $bucket);
-		}
+		$buckets = array_values(array_map(static fn ($bucket): array => self::bucket(bucket: $bucket), ($facetData['buckets'] ?? [])));
 
 		$entry = $this->head(type: $type);
 		$entry['data'] = ['type' => $type, 'total_count' => count($buckets), 'buckets' => $buckets];

@@ -44,4 +44,58 @@ final class ContextChatCandidate {
 		public readonly Schema $schema,
 	) {
 	}//end __construct()
+
+	/**
+	 * A human-readable title for the content item: the object's name, else its summary,
+	 * else its uuid.
+	 *
+	 * @return string The title.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	public function title(): string {
+		$data = $this->object->getObject();
+
+		$name = ($data['name'] ?? $this->object->getName() ?? null);
+		if (is_string($name) === true && $name !== '') {
+			return $name;
+		}
+
+		$summary = ($data['summary'] ?? $this->object->getSummary() ?? null);
+		if (is_string($summary) === true && $summary !== '') {
+			return $summary;
+		}
+
+		return (string)($this->object->getUuid() ?? 'Untitled object');
+	}//end title()
+
+	/**
+	 * A flat text rendering of the object's non-writeOnly, non-relation scalar properties,
+	 * for the content item's plain-text `content`. Richer per-field control is deferred
+	 * (see design.md Open Questions).
+	 *
+	 * @return string The rendered content.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	public function content(): string {
+		$writeOnly = $this->schema->getWriteOnlyProperties();
+		$lines     = [];
+
+		foreach ($this->object->getObject() as $key => $value) {
+			if ($key === '@self' || in_array($key, $writeOnly, true) === true) {
+				continue;
+			}
+
+			if (is_scalar($value) === false) {
+				// Skip relations/nested objects/arrays — text rendering
+				// covers scalar properties only.
+				continue;
+			}
+
+			$lines[] = $key . ': ' . (string) $value;
+		}
+
+		return implode(PHP_EOL, $lines);
+	}//end content()
 }//end class

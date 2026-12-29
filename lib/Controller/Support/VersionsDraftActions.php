@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\DraftVersion;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

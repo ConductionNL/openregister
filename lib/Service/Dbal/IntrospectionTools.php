@@ -31,16 +31,22 @@ use OCA\OpenRegister\Service\Schema\SchemaDiffService;
  */
 final class IntrospectionTools {
 	/**
+	 * Classifies structural drift between runs. Stateless, so this class builds it itself.
+	 *
+	 * @var SchemaDiffService
+	 */
+	public readonly SchemaDiffService $diffService;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param DbalConnectionFactory $connectionFactory Opens the DBAL connection for a source.
 	 * @param SqlTypeMapper         $typeMapper        SQL column → JSON-Schema mapping.
-	 * @param SchemaDiffService     $diffService       Classifies structural drift between runs.
 	 */
 	public function __construct(
 		public readonly DbalConnectionFactory $connectionFactory,
 		public readonly SqlTypeMapper $typeMapper,
-		public readonly SchemaDiffService $diffService,
 	) {
+		$this->diffService = new SchemaDiffService();
 	}//end __construct()
 }//end class

@@ -181,29 +181,55 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 
 		$next = [];
 		foreach ($candidates as $candidate) {
-			$cron = $this->crons->cronOf(candidate: $candidate);
-			if ($cron === null) {
-				continue;
-			}
-
-			$uuid = (string)$candidate['id'];
-			$baseline = $this->appConfig->getValueString(self::APP_ID, self::LAST_FIRE_KEY . $uuid, '');
-			if ($baseline === '') {
-				$baseline = (string)($candidate['since'] ?? '');
-			}
-
-			if ($baseline === '') {
-				$baseline = $now->format(DATE_ATOM);
-			}
-
-			$run = $this->crons->nextAfter(candidate: $candidate, baseline: $baseline);
+			$run = $this->nextRunOf(candidate: $candidate, now: $now);
 			if ($run !== null) {
-				$next[$uuid] = $run;
+				$next[(string)$candidate['id']] = $run;
 			}
 		}
 
 		return $next;
 	}//end nextRuns()
+
+	/**
+	 * One flow's next run, or null when its cron cannot be read.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The moment to read against.
+	 *
+	 * @return DateTimeInterface|null The next run, or null.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	private function nextRunOf(array $candidate, DateTimeInterface $now): ?DateTimeInterface {
+		if ($this->crons->cronOf(candidate: $candidate) === null) {
+			return null;
+		}
+
+		return $this->crons->nextAfter(candidate: $candidate, baseline: $this->readBaseline(candidate: $candidate, now: $now));
+	}//end nextRunOf()
+
+	/**
+	 * The moment a flow's schedule counts from, read only: its last fire, else its last save, else now.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The moment to read against.
+	 *
+	 * @return string The baseline as an ATOM timestamp.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	private function readBaseline(array $candidate, DateTimeInterface $now): string {
+		$baseline = $this->appConfig->getValueString(self::APP_ID, self::LAST_FIRE_KEY . (string)$candidate['id'], '');
+		if ($baseline === '') {
+			$baseline = (string)($candidate['since'] ?? '');
+		}
+
+		if ($baseline === '') {
+			$baseline = $now->format(DATE_ATOM);
+		}
+
+		return $baseline;
+	}//end readBaseline()
 
 	/**
 	 * Fire one candidate when it is a valid schedule, due, and not still running.

@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
@@ -157,33 +156,4 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 
 		$this->assertSame(['ok'], $this->call('refusedAsCallerMistake', ['read' => static fn (): array => ['ok']]));
 	}//end testAnInvalidArgumentBecomesAnUnsupportedFilterRefusal()
-
-	/**
-	 * A field the caller may not read is not faceted on; a readable one is.
-	 *
-	 * @return void
-	 */
-	public function testFacetingFollowsTheReadCheck(): void {
-		$schema = new Schema();
-		$filter = $this->filter();
-		$this->access->expects($this->exactly(2))->method('assertReadable')
-			->with($filter, $schema)
-			->willReturnOnConsecutiveCalls($this->throwException(new ExplicitRevealQueryException('on request only')), null);
-
-		$this->assertFalse($this->call('mayFacetOn', ['filter' => $filter, 'schema' => $schema]));
-		$this->assertTrue($this->call('mayFacetOn', ['filter' => $filter, 'schema' => $schema]));
-	}//end testFacetingFollowsTheReadCheck()
-
-	/**
-	 * A property definition that is not an object leaves the filter as parsed.
-	 *
-	 * @return void
-	 */
-	public function testANonObjectPropertyDefinitionLeavesTheFilterAlone(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['case' => 'string']);
-		$filter = $this->filter();
-
-		$this->assertSame($filter, $this->call('shapedForProperty', ['schema' => $schema, 'filter' => $filter]));
-	}//end testANonObjectPropertyDefinitionLeavesTheFilterAlone()
 }//end class

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
@@ -61,6 +62,15 @@ use InvalidArgumentException;
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class CoreListenerRegistrar {
+
+	/**
+	 * The interfaces callers outside the component type against, bound to their Core class.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const BINDINGS = [
+		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
+	];
 
 	/**
 	 * Slot => the (event, listener) lines it registers, in their order.
@@ -114,6 +124,7 @@ final class CoreListenerRegistrar {
 		// A move takes the row away without a delete: a code-list value others hold is refused there as well.
 		'conceptLeavingGuard' => [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]],
 		// Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach.
+		// The listener's interface is bound in uniqueConstraints(), so only Core names the listener class.
 		'uniqueConstraints' => [
 			[ObjectCreatingEvent::class, UniqueConstraintListener::class],
 			[ObjectUpdatingEvent::class, UniqueConstraintListener::class],
@@ -166,6 +177,20 @@ final class CoreListenerRegistrar {
 	}//end slot()
 
 	/**
+	 * Named uniqueness constraints: bind the listener's interface, then register the slot's lines.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function uniqueConstraints(IRegistrationContext $context): void {
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+		self::slot(context: $context, slot: 'uniqueConstraints');
+	}//end uniqueConstraints()
+
+	/**
 	 * The facet cache follows a draft event the caller names.
 	 *
 	 * The draft events are chosen in ListenerRegistrar::registerDraftListeners(),
@@ -209,7 +234,7 @@ final class CoreListenerRegistrar {
 	 */
 	public static function teamResources(IRegistrationContext $context): void {
 		$context->registerTeamResourceProvider(ObjectTeamResourceProvider::class);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
 	}//end teamResources()
 
 	/**

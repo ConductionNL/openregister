@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Support;
 
+use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCP\IRequest;
 
 /**
@@ -90,4 +91,21 @@ final class AnonymizeRequestOptions {
 
 		return filter_var($preserveOptionParam, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 	}//end preserveStructure()
+
+	/**
+	 * The document anonymisation for a plan, with the options of this request.
+	 *
+	 * @param array $plan The planned entities (index 0) and profile (index 1).
+	 *
+	 * @return DocumentAnonymization The anonymisation to run.
+	 */
+	public function documentFor(array $plan): DocumentAnonymization {
+		return new DocumentAnonymization(
+			entities: $plan[0],
+			scope: $this->scope(),
+			fileKey: $this->dossierKey(),
+			preserveStructure: $this->preserveStructure(),
+			profile: $plan[1]
+		);
+	}//end documentFor()
 }//end class

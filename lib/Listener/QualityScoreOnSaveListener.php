@@ -35,8 +35,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Throwable;
@@ -106,20 +106,34 @@ class QualityScoreOnSaveListener implements IEventListener {
 	private function process(ObjectEntity $object): void {
 		$schema = $this->loadSchema(object: $object);
 		$quality = ($this->getQuality(schema: $schema) ?? []);
-		$rules = ($quality['rules'] ?? null);
-		if (is_array($rules) === false || count($rules) === 0) {
+		$score = $this->scoreByQuality(object: $object, quality: $quality);
+		if ($score === null) {
 			return;
 		}
 
-		$score = $this->score(object: $object, rules: $rules);
-		if ($score !== null) {
-			$status = $this->scorer->status(score: $score, thresholds: $this->thresholdsOf(quality: $quality));
-			$assessment = ['score' => $score, 'status' => $status];
-			$this->writeAssessment(object: $object, assessment: $assessment);
-			$candidates = $this->candidateFields(quality: $quality, assessment: $assessment);
-			$this->writeBodyFields(object: $object, fields: $this->bodyFields(schema: $schema, candidates: $candidates));
-		}
+		$status = $this->scorer->status(score: $score, thresholds: $this->thresholdsOf(quality: $quality));
+		$assessment = ['score' => $score, 'status' => $status];
+		$this->writeAssessment(object: $object, assessment: $assessment);
+		$candidates = $this->candidateFields(quality: $quality, assessment: $assessment);
+		$this->writeBodyFields(object: $object, fields: $this->bodyFields(schema: $schema, candidates: $candidates));
 	}//end process()
+
+	/**
+	 * The object's score by the rules of a quality block.
+	 *
+	 * @param ObjectEntity $object The object being saved.
+	 * @param array<string, mixed> $quality The schema's quality block.
+	 *
+	 * @return float|null The score, or null when there are no rules or scoring failed.
+	 */
+	private function scoreByQuality(ObjectEntity $object, array $quality): ?float {
+		$rules = ($quality['rules'] ?? null);
+		if (is_array($rules) === false || count($rules) === 0) {
+			return null;
+		}
+
+		return $this->score(object: $object, rules: $rules);
+	}//end scoreByQuality()
 
 	/**
 	 * Score the data, or log and answer null when the scorer fails.

@@ -37,7 +37,6 @@ namespace OCA\OpenRegister\Files\Service\File\Pdf;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
-use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use Psr\Log\LoggerInterface;
 use Throwable;
 

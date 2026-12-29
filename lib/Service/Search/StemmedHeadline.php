@@ -55,6 +55,20 @@ class StemmedHeadline {
 	public const STOP = "\x02";
 
 	/**
+	 * The query that marks stemmed matches: configuration, text, configuration, search, options.
+	 *
+	 * @var string
+	 */
+	private const HEADLINE_QUERY = 'SELECT ts_headline(CAST(? AS regconfig), ?, plainto_tsquery(CAST(? AS regconfig), ?), ?)';
+
+	/**
+	 * The ts_headline options: every match marked between START and STOP.
+	 *
+	 * @var string
+	 */
+	private const HEADLINE_OPTIONS = 'StartSel=' . self::START . ', StopSel=' . self::STOP . ', HighlightAll=true';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection            $db     The database asked.
@@ -86,12 +100,22 @@ class StemmedHeadline {
 			return null;
 		}
 
+		return self::withMatch(
+			answer: $this->headline(params: [$configuration, $text, $configuration, $search, self::HEADLINE_OPTIONS])
+		);
+	}//end marked()
+
+	/**
+	 * The ts_headline answer for the given query parameters, or null when the query fails.
+	 *
+	 * @param array<int, string> $params The configuration, text, configuration, search and options.
+	 *
+	 * @return mixed The fetched value, or null.
+	 */
+	private function headline(array $params): mixed {
 		try {
-			$result = $this->db->executeQuery(
-				'SELECT ts_headline(CAST(? AS regconfig), ?, plainto_tsquery(CAST(? AS regconfig), ?), ?)',
-				[$configuration, $text, $configuration, $search, 'StartSel=' . self::START . ', StopSel=' . self::STOP . ', HighlightAll=true']
-			);
-			$marked = $result->fetchOne();
+			$result = $this->db->executeQuery(self::HEADLINE_QUERY, $params);
+			$answer = $result->fetchOne();
 			$result->closeCursor();
 		} catch (Throwable $e) {
 			$this->logger->debug(
@@ -101,8 +125,8 @@ class StemmedHeadline {
 			return null;
 		}
 
-		return self::withMatch(answer: $marked);
-	}//end marked()
+		return $answer;
+	}//end headline()
 
 	/**
 	 * The saved configuration when it stems and there is a text and a search to mark; null otherwise.
@@ -162,10 +186,24 @@ class StemmedHeadline {
 			return null;
 		}
 
-		$length = mb_strlen($marked);
-		if ($length <= $maxLength) {
+		if (mb_strlen($marked) <= $maxLength) {
 			return self::escapeMarked(marked: $marked);
 		}
+
+		return self::window(marked: $marked, maxLength: $maxLength);
+	}//end passage()
+
+	/**
+	 * The escaped window of a marked text longer than $maxLength, around its first match.
+	 *
+	 * @param string $marked    The marked text, with at least one START.
+	 * @param int    $maxLength The longest passage before escaping and marking.
+	 *
+	 * @return string The window with `<mark>` around each match and an ellipsis where it was cut.
+	 */
+	private static function window(string $marked, int $maxLength): string {
+		$first  = (int) mb_strpos($marked, self::START);
+		$length = mb_strlen($marked);
 
 		// Room for an ellipsis on both sides keeps the quoted text within the bound.
 		$size  = ($maxLength - 2);
@@ -173,7 +211,7 @@ class StemmedHeadline {
 		$cut   = self::escapeMarked(marked: self::balanced(window: mb_substr($marked, $start, $size)));
 
 		return self::ellipsisIf(cut: $start > 0) . $cut . self::ellipsisIf(cut: $start + $size < $length);
-	}//end passage()
+	}//end window()
 
 	/**
 	 * An ellipsis where the window cut the text, nothing where it did not.

@@ -33,7 +33,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -59,7 +58,6 @@ use OCA\OpenRegister\Service\Import\MappedSheet;
 use OCA\OpenRegister\Service\Import\MappingErrorRow;
 use OCA\OpenRegister\Service\Import\RowImportTarget;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PhpOffice\PhpSpreadsheet\Reader\Csv;
@@ -649,12 +647,23 @@ class ImportService implements ObjectImporterInterface {
 			$job = $this->withRegisterBundleSchemas(decoded: $decoded, job: $job);
 		}
 
-		if ($job['schema'] === null && count($job['bundleSchemas']) < 2) {
+		if (self::lacksSchema(job: $job) === true) {
 			throw new InvalidArgumentException('JSON import requires a specific schema');
 		}
 
 		return $job;
 	}//end withJsonImportTarget()
+
+	/**
+	 * Whether a JSON import job has no schema and no bundle of several schemas to save into.
+	 *
+	 * @param array<string, mixed> $job The job.
+	 *
+	 * @return bool
+	 */
+	private static function lacksSchema(array $job): bool {
+		return $job['schema'] === null && count($job['bundleSchemas']) < 2;
+	}//end lacksSchema()
 
 	/**
 	 * A register bundle imported into a given register: the bundle's schemas found in

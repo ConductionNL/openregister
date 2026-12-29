@@ -97,11 +97,22 @@ class BagRefreshJob extends TimedJob {
 			return;
 		}
 
+		$this->load(source: $source);
+	}//end run()
+
+	/**
+	 * Load the BAG extract from the configured source and log the outcome.
+	 *
+	 * @param string $source The extract's URL or path.
+	 *
+	 * @return void
+	 */
+	private function load(string $source): void {
 		try {
 			$counts = $this->container->get(BagBulkLoader::class)->loadFrom(source: $source);
 			$this->logger->info(message: '[BagRefreshJob] BAG extract loaded', context: $counts);
 		} catch (Throwable $e) {
 			$this->logger->error(message: '[BagRefreshJob] BAG extract load failed: ' . $e->getMessage());
 		}
-	}//end run()
+	}//end load()
 }//end class

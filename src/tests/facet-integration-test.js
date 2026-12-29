@@ -54,6 +54,17 @@ async function testBasicFacets() {
 	}
 }
 
+// The facet configuration the custom and the buildSearchQuery tests send
+const CUSTOM_FACET_CONFIG = {
+	_facets: {
+		'@self': {
+			register: { type: 'terms' },
+			schema: { type: 'terms' },
+			created: { type: 'date_histogram', interval: 'month' },
+		},
+	},
+}
+
 // Test 3: Custom Facet Configuration
 /**
  * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-request-configuration-via-facets-parameter
@@ -61,24 +72,29 @@ async function testBasicFacets() {
 async function testCustomFacets() {
 	console.info('Testing custom facet configuration...')
 
-	const customConfig = {
-		_facets: {
-			'@self': {
-				register: { type: 'terms' },
-				schema: { type: 'terms' },
-				created: { type: 'date_histogram', interval: 'month' },
-			},
-		},
-	}
-
 	try {
-		const facets = await objectStore.getFacets(customConfig)
+		const facets = await objectStore.getFacets(CUSTOM_FACET_CONFIG)
 		console.info('Custom facets:', facets)
 
 		return facets
 	} catch (error) {
 		console.error('Custom facet test failed:', error)
 	}
+}
+
+/**
+ * Enable the first object field facet, if the store has one.
+ */
+async function enableFirstObjectFieldFacet() {
+	const objectFields = Object.keys(objectStore.availableObjectFieldFacets)
+	if (objectFields.length === 0) {
+		return
+	}
+
+	const firstField = objectFields[0]
+	const fieldConfig = objectStore.availableObjectFieldFacets[firstField]
+	await objectStore.updateActiveFacet(firstField, fieldConfig.facet_types[0], true)
+	console.info(`Enabled ${firstField} facet`)
 }
 
 // Test 4: Active Facet Management
@@ -93,18 +109,7 @@ async function testActiveFacets() {
 		await objectStore.updateActiveFacet('@self.register', 'terms', true)
 		console.info('Enabled register facet')
 
-		// Enable an object field facet (if available)
-		const objectFields = Object.keys(objectStore.availableObjectFieldFacets)
-		if (objectFields.length > 0) {
-			const firstField = objectFields[0]
-			const fieldConfig = objectStore.availableObjectFieldFacets[firstField]
-			await objectStore.updateActiveFacet(
-				firstField,
-				fieldConfig.facet_types[0],
-				true,
-			)
-			console.info(`Enabled ${firstField} facet`)
-		}
+		await enableFirstObjectFieldFacet()
 
 		console.info('Current active facets:', objectStore.activeFacets)
 		console.info('Current facet results:', objectStore.currentFacets)
@@ -155,26 +160,23 @@ async function testObjectListWithoutFacets() {
 	}
 }
 
+// The steps of the complete workflow, in order
+const WORKFLOW_STEPS = [
+	['Discovering facetable fields...', () => testFacetDiscovery()],
+	['Getting object list with facets...', () => testObjectListWithFacets()],
+	['Enabling active facets...', () => testActiveFacets()],
+	['Testing custom facet configuration...', () => testCustomFacets()],
+]
+
 // Test 7: Complete Workflow Test
 async function testCompleteWorkflow() {
 	console.info('Testing complete facet workflow...')
 
 	try {
-		// Step 1: Discover facetable fields
-		console.info('1. Discovering facetable fields...')
-		await testFacetDiscovery()
-
-		// Step 2: Get initial object list with facets
-		console.info('2. Getting object list with facets...')
-		await testObjectListWithFacets()
-
-		// Step 3: Enable some facets
-		console.info('3. Enabling active facets...')
-		await testActiveFacets()
-
-		// Step 4: Test custom configuration
-		console.info('4. Testing custom facet configuration...')
-		await testCustomFacets()
+		for (const [index, [label, run]] of WORKFLOW_STEPS.entries()) {
+			console.info(`${index + 1}. ${label}`)
+			await run()
+		}
 
 		console.info('Complete workflow test finished successfully!')
 	} catch (error) {
@@ -188,6 +190,13 @@ function checkStoreState() {
 	console.info('Loading:', objectStore.facetsLoading)
 	console.info('Has facets:', objectStore.hasFacets)
 	console.info('Has facetable fields:', objectStore.hasFacetableFields)
+	logFacetKeys()
+	console.info('Active facets:', objectStore.activeFacets)
+	console.info('================================')
+}
+
+// Log the keys of the facets the store has available and current
+function logFacetKeys() {
 	console.info(
 		'Available metadata facets:',
 		Object.keys(objectStore.availableMetadataFacets),
@@ -197,8 +206,124 @@ function checkStoreState() {
 		Object.keys(objectStore.availableObjectFieldFacets),
 	)
 	console.info('Current facets:', Object.keys(objectStore.currentFacets))
-	console.info('Active facets:', objectStore.activeFacets)
-	console.info('================================')
+}
+
+// The facets the user's URL asks for
+const EXPECTED_FACETS = ['register', 'schema', 'created']
+
+/**
+ * Log what a facet response holds, before its facet sections.
+ *
+ * @param {object} data The response data
+ */
+function logResponseShape(data) {
+	console.info('Response keys:', Object.keys(data))
+	console.info('Has facets:', !!data.facets)
+	console.info('Has facetable:', !!data.facetable)
+	console.info('Results count:', data.results?.length || 0)
+	console.info('Total:', data.total)
+}
+
+/**
+ * Log the keys of a response's facets and of its facetable fields.
+ *
+ * @param {object} data The response data
+ */
+function logFacetSections(data) {
+	if (data.facets) {
+		console.info('Facet keys:', Object.keys(data.facets))
+		if (data.facets['@self']) {
+			console.info('Metadata facet keys:', Object.keys(data.facets['@self']))
+		}
+	}
+
+	logFacetableFields(data.facetable)
+}
+
+/**
+ * Log the keys of the facetable fields a response offers, if it has any.
+ *
+ * @param {object} [facetable] The response's facetable section
+ */
+function logFacetableFields(facetable) {
+	if (!facetable) {
+		return
+	}
+
+	console.info('Facetable fields available:')
+	console.info('- @self fields:', Object.keys(facetable['@self'] || {}))
+	console.info('- object fields:', Object.keys(facetable.object_fields || {}))
+}
+
+/**
+ * Log which of the expected metadata facets a response has, and the verdict.
+ *
+ * @param {object} data The response data
+ */
+function reportExpectedFacets(data) {
+	let foundFacets = 0
+
+	if (data.facets && data.facets['@self']) {
+		EXPECTED_FACETS.forEach((facet) => {
+			if (data.facets['@self'][facet]) {
+				foundFacets++
+				console.info(`✓ Found ${facet} facet`)
+			} else {
+				console.info(`✗ Missing ${facet} facet`)
+			}
+		})
+	}
+
+	if (foundFacets === EXPECTED_FACETS.length) {
+		console.info('🎉 SUCCESS: All expected facets found!')
+	} else {
+		console.info(
+			`⚠️ PARTIAL: Found ${foundFacets}/${EXPECTED_FACETS.length} expected facets`,
+		)
+	}
+}
+
+/**
+ * Log a failed response's status and its body.
+ *
+ * @param {Response} response The failed response
+ */
+async function logHttpError(response) {
+	console.error('HTTP Error:', response.status, response.statusText)
+	const errorText = await response.text()
+	console.error('Error response:', errorText)
+}
+
+/**
+ * Log the shape of a facet response, its facet sections and the expected facets.
+ *
+ * @param {object} data The response data
+ */
+function logFacetResponse(data) {
+	logResponseShape(data)
+	logFacetSections(data)
+	reportExpectedFacets(data)
+}
+
+// This is the exact URL the user reported as not working
+const USER_URL =
+	'/index.php/apps/openregister/api/v1/objects/4/22?_limit=20&_page=1&_facetable=true&_facets[@self][register][type]=terms&_facets[@self][schema][type]=terms&_facets[@self][created][type]=date_histogram&_facets[@self][created][interval]=month'
+
+/**
+ * Fetch the user's URL; undefined, after logging the error, when it does not answer well.
+ *
+ * @return {Promise<object|undefined>} The response data
+ */
+async function fetchUserURLData() {
+	console.info('Fetching:', USER_URL)
+	const response = await fetch(USER_URL)
+
+	if (!response.ok) {
+		await logHttpError(response)
+		return undefined
+	}
+
+	return response.json()
 }
 
 /**
@@ -208,73 +333,13 @@ function checkStoreState() {
 async function testExactUserURL() {
 	console.info('=== Testing Exact User URL ===')
 
-	// This is the exact URL the user reported as not working
-	const testUrl =
-		'/index.php/apps/openregister/api/v1/objects/4/22?_limit=20&_page=1&_facetable=true&_facets[@self][register][type]=terms&_facets[@self][schema][type]=terms&_facets[@self][created][type]=date_histogram&_facets[@self][created][interval]=month'
-
 	try {
-		console.info('Fetching:', testUrl)
-		const response = await fetch(testUrl)
-
-		if (!response.ok) {
-			console.error('HTTP Error:', response.status, response.statusText)
-			const errorText = await response.text()
-			console.error('Error response:', errorText)
+		const data = await fetchUserURLData()
+		if (data === undefined) {
 			return
 		}
 
-		const data = await response.json()
-
-		console.info('Response keys:', Object.keys(data))
-		console.info('Has facets:', !!data.facets)
-		console.info('Has facetable:', !!data.facetable)
-		console.info('Results count:', data.results?.length || 0)
-		console.info('Total:', data.total)
-
-		if (data.facets) {
-			console.info('Facet keys:', Object.keys(data.facets))
-			if (data.facets['@self']) {
-				console.info(
-					'Metadata facet keys:',
-					Object.keys(data.facets['@self']),
-				)
-			}
-		}
-
-		if (data.facetable) {
-			console.info('Facetable fields available:')
-			console.info(
-				'- @self fields:',
-				Object.keys(data.facetable['@self'] || {}),
-			)
-			console.info(
-				'- object fields:',
-				Object.keys(data.facetable.object_fields || {}),
-			)
-		}
-
-		// Check if we got the expected facet structure
-		const expectedFacets = ['register', 'schema', 'created']
-		let foundFacets = 0
-
-		if (data.facets && data.facets['@self']) {
-			expectedFacets.forEach((facet) => {
-				if (data.facets['@self'][facet]) {
-					foundFacets++
-					console.info(`✓ Found ${facet} facet`)
-				} else {
-					console.info(`✗ Missing ${facet} facet`)
-				}
-			})
-		}
-
-		if (foundFacets === expectedFacets.length) {
-			console.info('🎉 SUCCESS: All expected facets found!')
-		} else {
-			console.info(
-				`⚠️ PARTIAL: Found ${foundFacets}/${expectedFacets.length} expected facets`,
-			)
-		}
+		logFacetResponse(data)
 
 		return data
 	} catch (error) {
@@ -284,24 +349,38 @@ async function testExactUserURL() {
 }
 
 /**
- * Test the controller's new buildSearchQuery method
- * This simulates what happens when the controller processes facet parameters
+ * Log whether a built query kept the facet configuration and the facetable flag.
+ *
+ * @param {object} query The built query
  */
-function testBuildSearchQuery() {
-	console.info('=== Testing buildSearchQuery Logic ===')
+function reportBuiltQuery(query) {
+	// Check if facet configuration is preserved
+	if (query._facets && query._facets['@self']) {
+		console.info('✓ Facet configuration preserved')
+		console.info('Facet fields:', Object.keys(query._facets['@self']))
+	} else {
+		console.info('✗ Facet configuration missing')
+	}
 
+	if (query._facetable === 'true') {
+		console.info('✓ Facetable discovery enabled')
+	} else {
+		console.info('✗ Facetable discovery not enabled')
+	}
+}
+
+/**
+ * What buildSearchQuery makes of the parameters of the user's URL.
+ *
+ * @return {object} The built query
+ */
+function mockBuiltQuery() {
 	// Simulate the parameters from the user's URL
 	const mockParams = {
 		_limit: '20',
 		_page: '1',
 		_facetable: 'true',
-		_facets: {
-			'@self': {
-				register: { type: 'terms' },
-				schema: { type: 'terms' },
-				created: { type: 'date_histogram', interval: 'month' },
-			},
-		},
+		_facets: CUSTOM_FACET_CONFIG._facets,
 	}
 
 	// Simulate what buildSearchQuery does
@@ -318,21 +397,20 @@ function testBuildSearchQuery() {
 		}
 	})
 
+	return query
+}
+
+/**
+ * Test the controller's new buildSearchQuery method
+ * This simulates what happens when the controller processes facet parameters
+ */
+function testBuildSearchQuery() {
+	console.info('=== Testing buildSearchQuery Logic ===')
+
+	const query = mockBuiltQuery()
+
 	console.info('Built query:', JSON.stringify(query, null, 2))
-
-	// Check if facet configuration is preserved
-	if (query._facets && query._facets['@self']) {
-		console.info('✓ Facet configuration preserved')
-		console.info('Facet fields:', Object.keys(query._facets['@self']))
-	} else {
-		console.info('✗ Facet configuration missing')
-	}
-
-	if (query._facetable === 'true') {
-		console.info('✓ Facetable discovery enabled')
-	} else {
-		console.info('✗ Facetable discovery not enabled')
-	}
+	reportBuiltQuery(query)
 
 	return query
 }
