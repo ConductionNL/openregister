@@ -1221,7 +1221,7 @@ Event/ViewDeletedEvent.php,14,Event,Event,Event/ViewDeletedEvent.php,0,,Kernel
 Event/ViewUpdatedEvent.php,22,Event,Event,Event/ViewUpdatedEvent.php,0,,Kernel
 Event/WriteVetoState.php,25,Event,Event,Event/WriteVetoState.php,0,,Kernel
 Exception/AnalyzeRequestRejectedException.php,26,Exception,Exception,Exception/AnalyzeRequestRejectedException.php,0,,Kernel
-Exception/AppendOnlyException.php,35,Exception,Exception,Exception/AppendOnlyException.php,0,,Kernel
+Exception/AppendOnlyException.php,35,Exception,Exception,Exception/AppendOnlyException.php,0,,Core
 Exception/ArchivalImmutableException.php,39,Exception,Exception,Exception/ArchivalImmutableException.php,9,,Kernel
 Exception/TokenRateLimitExceededException.php,19,Exception,Exception,Exception/TokenRateLimitExceededException.php,0,,Kernel
 Exception/ArchiveNotOfferedException.php,15,Exception,Exception,Exception/ArchiveNotOfferedException.php,0,,Core
