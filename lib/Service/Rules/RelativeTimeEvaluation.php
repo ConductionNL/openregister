@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * business-unit offset silently counted on the wall clock is a different
  * deadline. Hours and calendar days need no calendar and never resolve one.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class RelativeTimeEvaluation {
 
@@ -71,7 +71,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function isRelativeTime(mixed $node): bool {
 		return $this->condition->isRelativeTime(node: $node);
@@ -90,7 +90,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @throws ConditionRefusedException When the condition, its calendar or the date cannot be read.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function holds(mixed $node, ConditionEvaluation $evaluation): bool {
 		$calendar = $this->calendarFor(node: $node, organisation: $evaluation->organisation);
@@ -119,7 +119,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function comparisonFor(mixed $node, ?string $organisation = null): ?array {
 		if ($this->condition->isRelativeTime(node: $node) === false) {
@@ -145,7 +145,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @return string|null The reason, naming the calendar when it is the calendar that is missing.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function refusalAtSave(mixed $node): ?string {
 		try {
