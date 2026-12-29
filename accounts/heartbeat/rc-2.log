@@ -1981,3 +1981,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T17:36:24Z rc-2 pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
 2026-12-29T18:10:36Z rc-2 end ConductionNL/openregister#16632,ConductionNL/shillinq#4179,ConductionNL/learniq#3559,ConductionNL/humaniq#1718 reviewed (approve); pipelinq#5691 given back unreviewed
 - 2026-12-29T18:10:36Z rc-2 run-end 38m reason:other: review queue tool timed out on every later list call and the safety check refused a review post whose body claimed a full read of pipelinq#5691 (given back unreviewed with unclaim); no story built stories:none
+2026-12-29T20:35:21Z rc-2 start
+2026-12-29T20:35:21Z rc-2 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
