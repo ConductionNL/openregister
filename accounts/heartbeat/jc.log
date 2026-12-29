@@ -1143,3 +1143,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T15:23:13Z jc-4 run-end 38m reason:other: ladder steps 1-2 only reviews and conflicts; remaining queue items were claimed by siblings or too large stories:ConductionNL/openregister#18761,ConductionNL/openregister#17296,ConductionNL/openregister#16617
 2026-12-29T15:08:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:14:10Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:29:33Z jc-1 start
+pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
