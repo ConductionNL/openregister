@@ -4144,7 +4144,7 @@ components:
       - ".*/lib/Controller/Support/InboundMessageViewing[.]php"
       - ".*/lib/Controller/Support/RedactionReviewCaller[.]php"
       - ".*/lib/Controller/Support/RedactionReviewMarkServices[.]php"
-      - ".*/lib/Db/(DecisionMetadataChange|DecisionMetadataEdit|EntityRelation|EntityRelationDecisionNotices|EntityRelationDecisionRules|EntityRelationDecisionStore|EntityRelationDecisionWriter|EntityRelationMapper|EntityRelationRows|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php"
+      - ".*/lib/Db/(DecisionMetadataChange|DecisionMetadataEdit|EntityRelation|EntityRelationDecisionNotices|EntityRelationDecisionRules|EntityRelationDecisionStore|EntityRelationDecisionWriter|EntityRelationLinkSwap|EntityRelationMapper|EntityRelationQueries|EntityRelationRows|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php"
       - ".*/lib/Db/EntityRelation/[^/]*"
       - ".*/lib/Event/(AbstractObjectFileEvent|FileAddedEvent|FileCopiedEvent|FileLockedEvent|FileMovedEvent|FileRenamedEvent|FileRestrictionAdmitEvent|FileUnlockedEvent|FileVersionRestoredEvent)[.]php"
       - ".*/lib/Exception/(ChunkMatcherException|EmlParseException|FileActionRefusedException|ManualEntityException|ObjectFileAccessDeniedException|ObjectFolderConflictException|OfficeOpenRefusedException|PdfAnonymisationException|RedactionNotPublishableException|ReviewRequiredException|SanitizationException|TextDisclosureNotRecordedException)[.]php"

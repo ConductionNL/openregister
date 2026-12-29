@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -83,6 +82,20 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationRows $rows;
 
 	/**
+	 * Fetches rows and builds the mention conditions of the reads.
+	 *
+	 * @var EntityRelationQueries
+	 */
+	private readonly EntityRelationQueries $queries;
+
+	/**
+	 * Guards the compare-and-swap of a relation's decision link.
+	 *
+	 * @var EntityRelationLinkSwap
+	 */
+	private readonly EntityRelationLinkSwap $linkSwap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection                 $db          Database connection.
@@ -100,6 +113,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
+		$this->queries        = new EntityRelationQueries();
+		$this->linkSwap       = new EntityRelationLinkSwap(db: $db, tableName: 'openregister_entity_relations');
 		$this->decisionWriter = new EntityRelationDecisionWriter(
 			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
 			notices: $notices,
@@ -177,7 +192,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return array_map(
 			static fn (array $row): int => (int) ($row['file_id'] ?? 0),
-			$this->fetchAllRows(qb: $qb)
+			$this->queries->allRows(qb: $qb)
 		);
 	}//end findFileIdsWithEntities()
 
@@ -296,7 +311,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
 			fn (array $row): array => $this->rows->normaliseAnonymised(row: $row),
-			$this->fetchAllRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
+			$this->queries->allRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
 		);
 	}//end findAnonymisedEntitiesWithBasesForFile()
 
@@ -322,21 +337,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $qb;
 	}//end anonymisedEntitiesQuery()
-
-	/**
-	 * Run a select and return all its rows, closing the cursor.
-	 *
-	 * @param IQueryBuilder $qb The select to run.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function fetchAllRows(IQueryBuilder $qb): array {
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
-		return $rows;
-	}//end fetchAllRows()
 
 	/**
 	 * Build a `(entity_value → {id, type})` map for every entity relation on a file.
@@ -368,7 +368,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
-		return $this->rows->entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
+		return $this->rows->entityIdsByValue(rows: $this->queries->allRows(qb: $qb));
 	}//end findEntityIdsByValueForFile()
 
 	/**
@@ -430,7 +430,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				)
 			);
 
-		return $this->fetchAllRows(qb: $qb);
+		return $this->queries->allRows(qb: $qb);
 	}//end relationPositionRows()
 
 	/**
@@ -458,51 +458,13 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->where(
 				$qb->expr()->andX(
 					$qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					...$this->mentionConditions(qb: $qb, mention: $mention)
+					...$this->queries->mentionConditions(qb: $qb, mention: $mention)
 				)
 			)
 			->setMaxResults(1);
 
-		return self::findsAnyRow(qb: $qb);
+		return $this->queries->anyRow(qb: $qb);
 	}//end existsForFileAtPosition()
-
-	/**
-	 * Whether a query finds at least one row.
-	 *
-	 * @param IQueryBuilder $qb The query.
-	 *
-	 * @return bool
-	 */
-	private static function findsAnyRow(IQueryBuilder $qb): bool {
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return ($row !== false);
-	}//end findsAnyRow()
-
-	/**
-	 * The equality conditions on a mention's entity, chunk and span, in that order.
-	 *
-	 * @param IQueryBuilder $qb      The query the conditions are for.
-	 * @param EntityMention $mention The entity, chunk and span within the chunk.
-	 *
-	 * @return array<int, mixed> The four conditions.
-	 */
-	private function mentionConditions(IQueryBuilder $qb, EntityMention $mention): array {
-		$columns = [
-			'entity_id' => $mention->entityId,
-			'chunk_id' => $mention->chunkId,
-			'position_start' => $mention->positionStart,
-			'position_end' => $mention->positionEnd,
-		];
-		$conditions = [];
-		foreach ($columns as $column => $value) {
-			$conditions[] = $qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_INT));
-		}
-
-		return $conditions;
-	}//end mentionConditions()
 
 	/**
 	 * Insert multiple relation rows in a single pass.
@@ -697,7 +659,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return array_values(
 			array_filter(
-				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->fetchAllRows(qb: $qb)),
+				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->queries->allRows(qb: $qb)),
 				static fn (string $value): bool => $value !== ''
 			)
 		);
@@ -798,7 +760,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
+			$this->linkSwap->swap(relation: $relation, link: ['decisionUuid' => $decisionUuid, 'expectedUuid' => $expectedUuid]);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
@@ -822,57 +784,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $this->find(id: (int)$relation->getId());
 	}//end storedRow()
-
-	/**
-	 * The update that points one relation at a decision, before its guard.
-	 *
-	 * @param EntityRelation $relation     The relation.
-	 * @param string         $decisionUuid The decision's uuid.
-	 *
-	 * @return IQueryBuilder The update.
-	 */
-	private function decisionLinkUpdate(EntityRelation $relation, string $decisionUuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('decision_uuid', $qb->createNamedParameter($decisionUuid))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($relation->getId(), IQueryBuilder::PARAM_INT)));
-
-		return $qb;
-	}//end decisionLinkUpdate()
-
-	/**
-	 * Run a link update only while the stored link is still the expected one.
-	 *
-	 * @param IQueryBuilder $qb           The link update.
-	 * @param string|null   $expectedUuid The link the caller read before deciding (null: none).
-	 *
-	 * @return void
-	 *
-	 * @throws DecisionConflictException When the stored link changed in the meantime.
-	 */
-	private function swapStoredLink(IQueryBuilder $qb, ?string $expectedUuid): void {
-		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
-
-		if ($qb->executeStatement() === 0) {
-			throw new DecisionConflictException(message: 'The relation was decided by somebody else in the meantime.');
-		}
-	}//end swapStoredLink()
-
-	/**
-	 * The condition "the stored decision link is still what the caller read".
-	 *
-	 * @param IQueryBuilder $qb The query builder the condition is for.
-	 * @param string|null $expectedUuid The link the caller read; null or empty means none.
-	 *
-	 * @return ICompositeExpression|string The condition for `andWhere()`.
-	 */
-	private function storedLinkIs(IQueryBuilder $qb, ?string $expectedUuid): ICompositeExpression|string {
-		if ($expectedUuid !== null && $expectedUuid !== '') {
-			return $qb->expr()->eq('decision_uuid', $qb->createNamedParameter($expectedUuid));
-		}
-
-		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
-	}//end storedLinkIs()
 
 	/**
 	 * One column list of entity-relation-columns.json beside this class, read once

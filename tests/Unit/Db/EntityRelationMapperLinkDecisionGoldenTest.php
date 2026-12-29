@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationLinkSwap;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCP\AppFramework\Db\QBMapper;
@@ -45,8 +46,13 @@ class EntityRelationMapperLinkDecisionGoldenTest extends TestCase {
 			->onlyMethods(['update'])
 			->getMock();
 		$mapper->method('update')->willReturnArgument(0);
-		(new ReflectionProperty(QBMapper::class, 'db'))->setValue($mapper, $this->recordingDb());
+		$db = $this->recordingDb();
+		(new ReflectionProperty(QBMapper::class, 'db'))->setValue($mapper, $db);
 		(new ReflectionProperty(QBMapper::class, 'tableName'))->setValue($mapper, 'openregister_entity_relations');
+		(new ReflectionProperty(EntityRelationMapper::class, 'linkSwap'))->setValue(
+			$mapper,
+			new EntityRelationLinkSwap(db: $db, tableName: 'openregister_entity_relations')
+		);
 
 		return $mapper;
 	}//end mapper()
