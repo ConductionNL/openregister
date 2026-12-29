@@ -17,7 +17,6 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/specs/actions/spec.md
  * @spec openspec/specs/deprecate-published-metadata/spec.md
  * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-14
  * @spec openspec/specs/mock-registers/spec.md#requirement-schema-compliance-with-adr-006
@@ -95,25 +94,6 @@ class OasService implements OasServiceInterface {
 	 */
 	private OasIntegrityValidator $integrityValidator;
 
-	/**
-	 * Properties every object schema describes before its own.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const CORE_PROPERTIES = [
-		'_self' => [
-			'$ref' => '#/components/schemas/_self',
-			'readOnly' => true,
-			'description' => 'Object metadata including timestamps, ownership, and system information',
-		],
-		'id' => [
-			'type' => 'string',
-			'format' => 'uuid',
-			'readOnly' => true,
-			'example' => '123e4567-e89b-12d3-a456-426614174000',
-			'description' => 'The unique identifier for the object.',
-		],
-	];
 
 	/**
 	 * Description of the `_upsertOn` query parameter.
@@ -122,6 +102,35 @@ class OasService implements OasServiceInterface {
 	 */
 	private const UPSERT_ON_DESCRIPTION = 'Create or update by a key this schema declares unique: the record holding the key is updated (200), '
 		.'or created when none does (201). Needs a signed-in caller; cannot be combined with _failIfExists.';
+
+	/**
+	 * The OpenAPI fragments every generated document reuses, in oas-fragments.json beside
+	 * this class, by name:
+	 * - CORE_PROPERTIES: the properties every object schema describes before its own.
+	 * - UPSERT_ERRORS: the error responses only the upsert answers, by status.
+	 * - ITEM_OPERATIONS: the operations on one object: summary and description formats,
+	 *   operationId verb, id parameter suffix.
+	 * - FILE_UPLOAD_CONTENT: the request content of a file upload.
+	 * - MERGE_PATCH_BODY: the body of a PATCH, a JSON merge patch (RFC 7396) of the
+	 *   object with nothing in it required.
+	 * - ERROR_CONTENT: the JSON body of every error response, the shared Error schema.
+	 * - CONTEXT_DOCUMENT_RESPONSE: the 200 response of a JSON-LD `@context` document endpoint.
+	 * - JSON_LD_COLLECTION_SCHEMA and JSON_LD_OBJECT_SCHEMA: the JSON-LD response schemas
+	 *   of a collection (`@graph`) and of a single object.
+	 * - COMMON_QUERY_PARAMETERS: the query parameters every object operation accepts.
+	 * - SEARCH_QUERY_PARAMETER: the full-text search parameter of a collection operation.
+	 * - WHERE_QUERY_PARAMETER: the condition tree of a collection operation.
+	 *
+	 * @var string
+	 */
+	private const FRAGMENTS_FILE = __DIR__ . '/oas-fragments.json';
+
+	/**
+	 * The decoded fragments, read once per process.
+	 *
+	 * @var array<string, array<array-key, mixed>>|null
+	 */
+	private static ?array $fragments = null;
 
 	/**
 	 * The `_upsertOn` query parameter, without its schema (the enum is the schema's own keys).
@@ -135,32 +144,7 @@ class OasService implements OasServiceInterface {
 		'description' => self::UPSERT_ON_DESCRIPTION,
 	];
 
-	/**
-	 * Error responses only the upsert answers, by status.
-	 *
-	 * @var array<int, string>
-	 */
-	private const UPSERT_ERRORS = [
-		'401' => 'Upsert: the caller is not signed in.',
-		'409' => 'Upsert: more than one record holds the key (the matches are listed), or a record you cannot change holds it.',
-		'503' => 'Upsert: the key could not be looked up or locked; nothing was written. Retry after the Retry-After seconds.',
-	];
 
-	/**
-	 * Operations on one object: summary and description formats, operationId verb, id parameter suffix.
-	 *
-	 * @var array<string, array{0: string, 1: string, 2: string, 3: string}>
-	 */
-	private const ITEM_OPERATIONS = [
-		'get' => ['Get a %s object by ID', 'get', 'Retrieve a specific %s object by its unique identifier', ' object'],
-		'update' => ['Update a %s object', 'update', 'Update an existing %s object with the provided data', ' object to update'],
-		'delete' => ['Delete a %s object', 'delete', 'Delete a specific %s object by its unique identifier', ' object to delete'],
-		'logs' => ['Get audit logs for a %s object', 'getLogs', 'Retrieve the audit trail for a specific %s object', ' object'],
-		'getFiles' => ['Get files for a %s object', 'getFiles', 'Retrieve all files associated with a specific %s object', ' object'],
-		'uploadFile' => ['Upload a file for a %s object', 'uploadFile', 'Upload a new file and associate it with a specific %s object', ' object'],
-		'lock' => ['Lock a %s object', 'lock', 'Lock a specific %s object to prevent concurrent modifications', ' object to lock'],
-		'unlock' => ['Unlock a %s object', 'unlock', 'Remove the lock from a specific %s object', ' object to unlock'],
-	];
 
 	/**
 	 * Description of a found object after its title, naming both representations.
@@ -170,43 +154,8 @@ class OasService implements OasServiceInterface {
 	private const OBJECT_FOUND_NOTE = ' found. Send `Accept: application/ld+json` to receive the JSON-LD '
 		. 'representation (`@context`/`@id`/`@type`); the default `application/json` representation is unchanged (json-ld-output).';
 
-	/**
-	 * Request content of a file upload.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const FILE_UPLOAD_CONTENT = [
-		'multipart/form-data' => [
-			'schema' => [
-				'type' => 'object',
-				'properties' => ['file' => ['type' => 'string', 'format' => 'binary', 'description' => 'The file to upload']],
-			],
-		],
-	];
 
-	/**
-	 * The body of a PATCH: a JSON merge patch (RFC 7396) of the object, nothing in it required.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const MERGE_PATCH_BODY = [
-		'required' => true,
-		'content' => [
-			'application/merge-patch+json' => [
-				'schema' => ['type' => 'object'],
-			],
-			'application/json' => [
-				'schema' => ['type' => 'object'],
-			],
-		],
-	];
 
-	/**
-	 * The JSON body of every error response: the shared Error schema.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const ERROR_CONTENT = ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]];
 
 	/**
 	 * The tail of a collection response's description, after "List of <schema>".
@@ -218,113 +167,11 @@ class OasService implements OasServiceInterface {
 		. 'document (pagination under `or:` terms); the default '
 		. '`application/json` representation is unchanged (json-ld-output).';
 
-	/**
-	 * The 200 response of a JSON-LD `@context` document endpoint.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const CONTEXT_DOCUMENT_RESPONSE = [
-		'description' => 'JSON-LD context document of the form `{"@context": {…}}`.',
-		'content' => ['application/ld+json' => ['schema' => ['type' => 'object', 'properties' => ['@context' => ['type' => 'object']]]]],
-	];
 
-	/**
-	 * The JSON-LD `@graph` response schema of a collection.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const JSON_LD_COLLECTION_SCHEMA = [
-		'type' => 'object',
-		'description' => 'JSON-LD @graph serialization of the collection.',
-		'properties' => [
-			'@context' => ['type' => 'string', 'format' => 'uri'],
-			'@graph' => ['type' => 'array', 'items' => ['type' => 'object']],
-			'or:total' => ['type' => 'integer'],
-		],
-	];
 
-	/**
-	 * The JSON-LD response schema of a single object.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const JSON_LD_OBJECT_SCHEMA = [
-		'type' => 'object',
-		'description' => 'JSON-LD serialization of the object.',
-		'properties' => [
-			'@context' => ['type' => 'string', 'format' => 'uri'],
-			'@id' => ['type' => 'string', 'format' => 'uri'],
-			'@type' => ['type' => 'string'],
-		],
-	];
 
-	/**
-	 * The query parameters every object operation accepts.
-	 *
-	 * @var array<int, array<string, mixed>>
-	 */
-	private const COMMON_QUERY_PARAMETERS = [
-		[
-			'name' => '_extend',
-			'in' => 'query',
-			'required' => false,
-			'description' => 'Comma-separated list of properties to extend.',
-			'schema' => ['type' => 'string'],
-			'example' => 'property1,property2,property3',
-		],
-		[
-			'name' => '_filter',
-			'in' => 'query',
-			'required' => false,
-			'description' => 'Comma-separated list of properties to include in the response. ',
-			'schema' => ['type' => 'string'],
-			'example' => 'id,name,description',
-		],
-		[
-			'name' => '_unset',
-			'in' => 'query',
-			'required' => false,
-			'description' => 'Comma-separated list of properties to remove from the response.',
-			'schema' => ['type' => 'string'],
-			'example' => 'internalField1,internalField2',
-		],
-	];
 
-	/**
-	 * The full-text search parameter of a collection operation.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const SEARCH_QUERY_PARAMETER = [
-		'name' => '_search',
-		'in' => 'query',
-		'required' => false,
-		'description' => 'Full-text search query to filter objects in the collection.',
-		'schema' => ['type' => 'string'],
-		'example' => 'search term',
-	];
 
-	/**
-	 * The condition tree of a collection operation: AND/OR groups of the same
-	 * filters the flat query parameters take, as URL-encoded JSON. A reserved
-	 * parameter, never a property filter.
-	 *
-	 * @var array<string, mixed>
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private const WHERE_QUERY_PARAMETER = [
-		'name' => '_where',
-		'in' => 'query',
-		'required' => false,
-		'description' => 'A condition tree as JSON: a group {"type": "AND"|"OR", "children": [...]} whose children are groups or '
-			. 'leaves {"field", "operator", "value"}. A leaf takes the operators of a flat filter (eq, ne, gt, gte, lt, lte, in, '
-			. 'notIn, isnull, like, inOrEmpty). At most 5 groups deep and 200 leaves. A malformed tree, or a leaf on an undeclared or '
-			. 'encrypted property, is refused with 400 and the JSON path of the node.',
-		'schema' => ['type' => 'string'],
-		'example' => '{"type":"OR","children":[{"field":"place","operator":"eq","value":"Zuiddrecht"},'
-			. '{"field":"industry","operator":"isnull","value":true}]}',
-	];
 
 	/**
 	 * What the RBAC declarations mean for the document.
@@ -464,7 +311,26 @@ class OasService implements OasServiceInterface {
 	private function generateOas(?string $registerId, bool $strict): array {
 		$this->report = new OasValidationReport();
 		$this->oas    = $this->getBaseOas();
+		$this->addRegisters(registerId: $registerId);
 
+		$this->assertOasValid(strict: $strict);
+		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
+
+		return $this->oas;
+	}//end generateOas()
+
+	/**
+	 * Add the registers to describe, their schemas as components and their paths to the document.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When a register cannot be read.
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	private function addRegisters(?string $registerId): void {
 		$registers = $this->registersFor(registerId: $registerId);
 		$schemas   = $this->schemasOfRegisters(registers: $registers);
 		$this->anchorServerUrls();
@@ -477,12 +343,7 @@ class OasService implements OasServiceInterface {
 		// register title, so two registers sharing a schema stay unique.
 		$prefixed = ($registerId === null && count($registers) > 1);
 		$this->addAllRegisterPaths(registers: $registers, context: ['schemas' => $schemas, 'prefixed' => $prefixed]);
-
-		$this->assertOasValid(strict: $strict);
-		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
-
-		return $this->oas;
-	}//end generateOas()
+	}//end addRegisters()
 
 	/**
 	 * Declare the RBAC scopes, then add the paths of every register.
@@ -788,7 +649,6 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/actions/spec.md
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
@@ -802,15 +662,28 @@ class OasService implements OasServiceInterface {
 		}
 
 		foreach ($this->report->getIssues() as $issue) {
-			$context = ['path' => $issue['path'], 'code' => $issue['code']];
-			if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
-				$this->sources->logger->error('OAS validation: ' . $issue['message'], $context);
-				continue;
-			}
-
-			$this->sources->logger->warning('OAS validation: ' . $issue['message'], $context);
+			$this->logIssue(issue: $issue);
 		}
 	}//end logValidationIssues()
+
+	/**
+	 * Log one validation issue: an error as an error, anything else as a warning.
+	 *
+	 * @param array<string, mixed> $issue The issue, with its message, path, code and severity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
+	 */
+	private function logIssue(array $issue): void {
+		$context = ['path' => $issue['path'], 'code' => $issue['code']];
+		if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
+			$this->sources->logger->error('OAS validation: ' . $issue['message'], $context);
+			return;
+		}
+
+		$this->sources->logger->warning('OAS validation: ' . $issue['message'], $context);
+	}//end logIssue()
 
 	/**
 	 * Get the base OAS file as array
@@ -848,6 +721,23 @@ class OasService implements OasServiceInterface {
 		// 'lock' - Locking mechanism, typically used internally.
 		// 'unlock' - Unlocking mechanism, typically used internally.
 	];
+
+	/**
+	 * One OpenAPI fragment from oas-fragments.json.
+	 *
+	 * @param string $name The fragment's name, such as CORE_PROPERTIES.
+	 *
+	 * @return array<array-key, mixed> The fragment.
+	 *
+	 * @spec exclude Data table moved out of the class into a JSON file, not a capability of its own.
+	 */
+	private static function fragment(string $name): array {
+		if (self::$fragments === null) {
+			self::$fragments = json_decode((string) file_get_contents(self::FRAGMENTS_FILE), true, 32, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$fragments[$name];
+	}//end fragment()
 
 	/**
 	 * The extended endpoints this generation documents, read from the whitelist.
@@ -929,7 +819,7 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
 	private function describableProperties(object $schema): array {
-		$cleanProperties = self::CORE_PROPERTIES;
+		$cleanProperties = self::fragment(name: 'CORE_PROPERTIES');
 
 		// 🔴 A FIELD NAME IS INFORMATION, AND THE GOVERNED NAMES ARE THE ONES
 		// WORTH PROTECTING. `onderzoek_integriteit`, `schuldhulpverlening`,
@@ -973,12 +863,7 @@ class OasService implements OasServiceInterface {
 			'get' => $this->finishOperation(operation: $this->createGetCollectionOperation(schema: $schema), groupsKey: 'readGroups'),
 			'post' => $this->finishOperation(operation: $this->createPostOperation(schema: $schema), groupsKey: 'createGroups'),
 		];
-		$this->oas['paths'][$basePath . '/{id}'] = [
-			'get' => $this->finishOperation(operation: $this->createGetOperation(schema: $schema), groupsKey: 'readGroups'),
-			'put' => $this->finishOperation(operation: $this->createPutOperation(schema: $schema), groupsKey: 'updateGroups'),
-			'patch' => $this->finishOperation(operation: $this->createPatchOperation(schema: $schema), groupsKey: 'updateGroups'),
-			'delete' => $this->finishOperation(operation: $this->createDeleteOperation(schema: $schema), groupsKey: 'deleteGroups'),
-		];
+		$this->oas['paths'][$basePath . '/{id}'] = $this->itemOperations(schema: $schema);
 
 		// A schema with an identity is also addressed by its key (modelling-composite-identity 4.1).
 		$byKey = OasByKeyPaths::pathItem(schema: $schema, itemPath: $this->oas['paths'][$basePath . '/{id}']);
@@ -986,6 +871,24 @@ class OasService implements OasServiceInterface {
 			$this->oas['paths'][$basePath . '/by-key'] = $byKey;
 		}
 	}//end addCrudPaths()
+
+	/**
+	 * The operations on one object of a schema: read, replace, update and delete.
+	 *
+	 * @param object $schema The schema.
+	 *
+	 * @return array<string, array<string, mixed>> The path item, by HTTP method.
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	private function itemOperations(object $schema): array {
+		return [
+			'get' => $this->finishOperation(operation: $this->createGetOperation(schema: $schema), groupsKey: 'readGroups'),
+			'put' => $this->finishOperation(operation: $this->createPutOperation(schema: $schema), groupsKey: 'updateGroups'),
+			'patch' => $this->finishOperation(operation: $this->createPatchOperation(schema: $schema), groupsKey: 'updateGroups'),
+			'delete' => $this->finishOperation(operation: $this->createDeleteOperation(schema: $schema), groupsKey: 'deleteGroups'),
+		];
+	}//end itemOperations()
 
 	/**
 	 * The operation with the register's operationId prefix and the schema's groups under the given key applied.
@@ -1080,24 +983,39 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
 	private function contextOperation(string $registerSlug, ?string $schemaSlug): array {
-		$names       = $this->propertySanitizer->names;
-		$operationId = 'getContext' . $names->pascalCase(string: $registerSlug);
-		$subject     = 'register ' . $registerSlug;
-		$scope       = 'register-wide';
-		if ($schemaSlug !== null) {
-			$operationId .= $names->pascalCase(string: $schemaSlug);
-			$subject      = $schemaSlug;
-			$scope        = 'per-schema';
-		}
+		[$operationId, $subject, $scope] = $this->contextNaming(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 
 		return [
 			'summary' => 'JSON-LD context for ' . $subject,
 			'operationId' => $operationId,
 			'tags' => ['JSON-LD'],
 			'description' => 'Dereferenceable ' . $scope . ' JSON-LD @context document.',
-			'responses' => ['200' => self::CONTEXT_DOCUMENT_RESPONSE, '404' => $this->errorResponse(description: 'Register or schema not found')],
+			'responses' => [
+				'200' => self::fragment(name: 'CONTEXT_DOCUMENT_RESPONSE'),
+				'404' => $this->errorResponse(description: 'Register or schema not found'),
+			],
 		];
 	}//end contextOperation()
+
+	/**
+	 * The operationId, the summary subject and the scope word of one JSON-LD context document.
+	 *
+	 * @param string      $registerSlug The register's slug.
+	 * @param string|null $schemaSlug   The schema's slug, or null for the register-wide document.
+	 *
+	 * @return array{0: string, 1: string, 2: string} The operationId, subject and scope.
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md
+	 */
+	private function contextNaming(string $registerSlug, ?string $schemaSlug): array {
+		$names       = $this->propertySanitizer->names;
+		$operationId = 'getContext' . $names->pascalCase(string: $registerSlug);
+		if ($schemaSlug === null) {
+			return [$operationId, 'register ' . $registerSlug, 'register-wide'];
+		}
+
+		return [$operationId . $names->pascalCase(string: $schemaSlug), $schemaSlug, 'per-schema'];
+	}//end contextNaming()
 
 	/**
 	 * Add extended paths for a schema using whitelist approach
@@ -1162,10 +1080,14 @@ class OasService implements OasServiceInterface {
 	 */
 	private function createCommonQueryParameters(bool $isCollection = false, ?object $schema = null): array {
 		if ($isCollection === false) {
-			return self::COMMON_QUERY_PARAMETERS;
+			return self::fragment(name: 'COMMON_QUERY_PARAMETERS');
 		}
 
-		$parameters = [...self::COMMON_QUERY_PARAMETERS, self::SEARCH_QUERY_PARAMETER, self::WHERE_QUERY_PARAMETER];
+		$parameters = [
+			...self::fragment(name: 'COMMON_QUERY_PARAMETERS'),
+			self::fragment(name: 'SEARCH_QUERY_PARAMETER'),
+			self::fragment(name: 'WHERE_QUERY_PARAMETER'),
+		];
 		if ($schema === null) {
 			return $parameters;
 		}
@@ -1240,7 +1162,7 @@ class OasService implements OasServiceInterface {
 	 * @return array<string, mixed> OpenAPI response object
 	 */
 	private function errorResponse(string $description): array {
-		return ['description' => $description, 'content' => self::ERROR_CONTENT];
+		return ['description' => $description, 'content' => self::fragment(name: 'ERROR_CONTENT')];
 	}//end errorResponse()
 
 	/**
@@ -1331,7 +1253,7 @@ class OasService implements OasServiceInterface {
 		$page  = ['type' => 'object', 'properties' => ['results' => ['type' => 'array', 'items' => $items]]];
 		return [
 			'application/json' => ['schema' => ['allOf' => [['$ref' => '#/components/schemas/PaginatedResponse'], $page]]],
-			'application/ld+json' => ['schema' => self::JSON_LD_COLLECTION_SCHEMA],
+			'application/ld+json' => ['schema' => self::fragment(name: 'JSON_LD_COLLECTION_SCHEMA')],
 		];
 	}//end paginatedContent()
 
@@ -1349,7 +1271,7 @@ class OasService implements OasServiceInterface {
 		$operation['parameters'] = array_merge($operation['parameters'], $this->createCommonQueryParameters());
 
 		$content = $this->schemaRefContent(schemaName: $this->schemaNameOf(schema: $schema));
-		$content['application/ld+json'] = ['schema' => self::JSON_LD_OBJECT_SCHEMA];
+		$content['application/ld+json'] = ['schema' => self::fragment(name: 'JSON_LD_OBJECT_SCHEMA')];
 
 		return $operation + [
 			'responses' => [
@@ -1410,7 +1332,7 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
 	private function itemOperation(object $schema, string $kind): array {
-		[$summary, $verb, $description, $idSuffix] = self::ITEM_OPERATIONS[$kind];
+		[$summary, $verb, $description, $idSuffix] = self::fragment(name: 'ITEM_OPERATIONS')[$kind];
 		$title = $schema->getTitle();
 
 		return [
@@ -1456,7 +1378,7 @@ class OasService implements OasServiceInterface {
 		$operation['operationId'] = 'patch' . $this->propertySanitizer->names->pascalCase(string: $title);
 		$operation['description'] = 'Change only the fields sent; fields left out keep their stored value';
 		$operation['parameters'][0]['description'] = 'Unique identifier of the ' . $title . ' object to patch';
-		$operation['requestBody'] = self::MERGE_PATCH_BODY;
+		$operation['requestBody'] = self::fragment(name: 'MERGE_PATCH_BODY');
 
 		return $operation;
 	}//end createPatchOperation()
@@ -1546,7 +1468,7 @@ class OasService implements OasServiceInterface {
 			'description' => 'Upsert: the record holding the key was updated.',
 			'content' => $operation['responses']['201']['content'],
 		];
-		foreach (self::UPSERT_ERRORS as $status => $description) {
+		foreach (self::fragment(name: 'UPSERT_ERRORS') as $status => $description) {
 			$operation['responses'][$status] = $this->errorResponse(description: $description);
 		}
 
@@ -1622,7 +1544,7 @@ class OasService implements OasServiceInterface {
 	 */
 	private function createPostFileOperation(object $schema): array {
 		return $this->itemOperation(schema: $schema, kind: 'uploadFile') + [
-			'requestBody' => ['required' => true, 'content' => self::FILE_UPLOAD_CONTENT],
+			'requestBody' => ['required' => true, 'content' => self::fragment(name: 'FILE_UPLOAD_CONTENT')],
 			'responses' => [
 				'201' => ['description' => 'File uploaded successfully', 'content' => $this->schemaRefContent(schemaName: 'File')],
 				'404' => $this->notFoundResponse(schema: $schema),

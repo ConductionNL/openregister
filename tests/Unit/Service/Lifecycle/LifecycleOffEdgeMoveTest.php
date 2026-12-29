@@ -31,18 +31,19 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPlatform;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -83,9 +84,12 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		$this->actions = new LifecycleActionContext();
 		$this->marks   = new LifecycleOffEdgeMarks();
 		$this->move    = new LifecycleOffEdgeMove(
-			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary($this->actions), $this->createMock(LifecycleActionProviderRegistry::class)),
-			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+			services: new TransitionEngineServices(
+				subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+				dispatch: new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary($this->actions), $this->createMock(LifecycleActionProviderRegistry::class)),
+				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class)
+			),
 			marks: $this->marks
 		);
 	}//end setUp()
@@ -207,22 +211,97 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		);
 
 		$move = new LifecycleOffEdgeMove(
-			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch(
-				$this->createMock(IEventDispatcher::class),
-				new LifecycleWriteBoundary($this->actions),
-				$this->createMock(LifecycleActionProviderRegistry::class),
-				new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+			services: new TransitionEngineServices(
+				subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+				dispatch: new TransitionDispatch(
+					$this->createMock(IEventDispatcher::class),
+					new LifecycleWriteBoundary($this->actions),
+					$this->createMock(LifecycleActionProviderRegistry::class),
+					new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class))
+				),
+				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class),
+				stringTypes: $restorer
 			),
-			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
-			marks: $this->marks,
-			stringTypes: $restorer
+			marks: $this->marks
 		);
 
 		$move->moveOffTheEdges(objectId: self::UUID, toState: 'closed', app: 'dossiq', reason: 'close by hand');
 
 		$this->assertSame(['status' => 'closed', 'code' => '12', 'template' => 'tpl-1', 'id' => self::UUID], $saved);
 	}//end testAnEdgeStateIsKnownAndStringTypedValuesAreRestoredExceptTheField()
+
+	/**
+	 * Reproduces the refused Jira import (24 Dec): a stored case of type A, imported as a case of
+	 * type B in B's first state. Judged by the stored type, B's state is unknown and the move is
+	 * refused; moved with the new case type, B's edges know it, and the case type and the state are
+	 * saved together.
+	 *
+	 * @return void
+	 */
+	public function testAStateIsJudgedByTheCaseTypeItMovesWith(): void {
+		$object = new ObjectEntity();
+		$object->setUuid(self::UUID);
+		$object->setRegister('5');
+		$object->setSchema('7');
+		$object->setObject(['status' => 'a-first', 'caseType' => 'type-a']);
+		$this->objects->method('find')->willReturn($object);
+
+		$schema = new Schema();
+		$schema->setConfiguration([
+			'x-openregister-lifecycle' => [
+				'field' => 'status',
+				'edges' => ['schema' => 'tpl', 'match' => ['caseType' => 'caseType'], 'list' => 'transitions'],
+			],
+		]);
+		$this->schemas->method('find')->willReturn($schema);
+
+		$templateA = new ObjectEntity();
+		$templateA->setUuid('tpl-a');
+		$templateA->setObject(['caseType' => 'type-a', 'transitions' => json_encode([['id' => 'a1', 'from' => 'a-first', 'to' => 'a-second']])]);
+		$templateB = new ObjectEntity();
+		$templateB->setUuid('tpl-b');
+		$templateB->setObject(['caseType' => 'type-b', 'transitions' => json_encode([['id' => 'b1', 'from' => 'b-first', 'to' => 'b-second']])]);
+		$store = $this->createMock(ObjectOperationsInterface::class);
+		$store->method('findAll')->willReturn([$templateA, $templateB]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+
+		$saved = [];
+		$this->objects->method('saveObject')->willReturnCallback(
+			static function (array $data) use (&$saved): ObjectEntity {
+				$saved = $data;
+				return new ObjectEntity();
+			}
+		);
+
+		$move = new LifecycleOffEdgeMove(
+			services: new TransitionEngineServices(
+				subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+				dispatch: new TransitionDispatch(
+					$this->createMock(IEventDispatcher::class),
+					new LifecycleWriteBoundary($this->actions),
+					$this->createMock(LifecycleActionProviderRegistry::class),
+					new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class))
+				),
+				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class)
+			),
+			marks: $this->marks
+		);
+
+		try {
+			$move->moveOffTheEdges(objectId: self::UUID, toState: 'b-first', app: 'openregister', reason: 'import');
+			$this->fail('judged by the stored case type, the new type\'s state is unknown');
+		} catch (LifecycleOffEdgeRefusedException $refused) {
+			$this->assertStringContainsString('"b-first" is not a state this lifecycle knows', $refused->getMessage());
+		}
+
+		$move->moveOffTheEdgesWith(objectId: self::UUID, move: ['toState' => 'b-first', 'app' => 'openregister', 'reason' => 'import', 'with' => ['caseType' => 'type-b']]);
+
+		$this->assertSame('b-first', $saved['status']);
+		$this->assertSame('type-b', $saved['caseType'], 'the case type is saved with the state');
+	}//end testAStateIsJudgedByTheCaseTypeItMovesWith()
 
 	public function testTheInitialStateAndAStatesBlockAreKnown(): void {
 		$annotation           = self::lifecycle();

@@ -56,9 +56,11 @@ permission evaluated before the file content is returned.
 
 #### Scenario: Download without object read permission is denied
 
+@e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Controller\FilesControllerObjectAccessTest::testANonMemberCannotFetchAManagedFileById
 - **WHEN** an authenticated user requests a file by id whose parent object they
   are not permitted to read
-- **THEN** the request is rejected with HTTP 403
+- **THEN** the request is answered with HTTP 404, the same as for a file that
+  does not exist, so the answer does not reveal that the file exists
 - **AND** the file content is not returned
 
 ### Requirement: GraphiQL explorer does not relax CSP for non-admins

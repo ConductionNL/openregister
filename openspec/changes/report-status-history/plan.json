@@ -1,0 +1,36 @@
+{
+  "change": "report-status-history",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17184,
+  "feature_branch": "feature/17184/report-status-history",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. OpenSpec change.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. statusHistory as a data source over the audit trail of a chosen field.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Index what the query needs (the existing object_uuid index).",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Unit tests for every scenario.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "5. Template documentation with an example.",
+      "status": "done"
+    }
+  ]
+}

@@ -53,7 +53,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
+ * @spec openspec/specs/private-object-scope/spec.md
  */
 
 declare(strict_types=1);
@@ -220,11 +220,11 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return bool True when the caller is an owner or an administrator.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
+	 * @spec openspec/specs/private-object-scope/spec.md
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	#[\Override]
-	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool {
+	public function admitsUnconditionally(string|null $userId, array $userGroups, string|null $objectOwner, array|null $authorization = null): bool {
 		return $this->isAdministrator(userId: $userId, userGroups: $userGroups) === true
 			|| $this->admitsByGroup(userGroups: $userGroups, authorization: $authorization) === true
 			|| $this->isNamedOwner(userId: $userId, objectOwner: $objectOwner) === true;
@@ -338,7 +338,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return string A SQL predicate that is true for rows that are not private.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
+	 * @spec openspec/specs/private-object-scope/spec.md
 	 */
 	#[\Override]
 	public function notPrivateSql(AuthorizationColumn $column, bool $defaultPrivate): string {

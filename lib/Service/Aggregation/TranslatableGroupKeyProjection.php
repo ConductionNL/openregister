@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Aggregation;
 use OCA\OpenRegister\Service\Object\TranslationScope;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 
 /**
  * Projects each translatable group key of the grouped rows.
@@ -46,7 +46,7 @@ final class TranslatableGroupKeyProjection {
 	/**
 	 * Constructor.
 	 *
-	 * @param TranslationHandler $translations       Resolves a language-keyed map to the negotiated language.
+	 * @param TranslationHandlerInterface $translations       Resolves a language-keyed map to the negotiated language.
 	 * @param Schema             $schema             The schema being aggregated.
 	 * @param Register           $register           The owning register (language config).
 	 * @param array<int, string> $translatableFields The grouped fields that ARE translatable, in group order.
@@ -56,7 +56,7 @@ final class TranslatableGroupKeyProjection {
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public function __construct(
-		private readonly TranslationHandler $translations,
+		private readonly TranslationHandlerInterface $translations,
 		private readonly Schema $schema,
 		private readonly Register $register,
 		private readonly array $translatableFields,
@@ -132,7 +132,7 @@ final class TranslatableGroupKeyProjection {
 	 *
 	 * Normalizes the raw key to a language-keyed map (native path yields a
 	 * JSON string, PHP path an array), then delegates to
-	 * {@see TranslationHandler::resolveTranslationsForRender()} by wrapping
+	 * {@see TranslationHandlerInterface::resolveTranslationsForRender()} by wrapping
 	 * the map under the grouped field name and reading the resolved value
 	 * back. Non-map keys (already scalar, e.g. legacy untranslated rows) are
 	 * returned unchanged.

@@ -148,7 +148,7 @@ final class RefusedRowNumbers {
 	private function carries(array $refused, array $parsed): bool {
 		$compared = 0;
 		foreach ($parsed as $key => $value) {
-			if ($value === null || $value === '' || $value === [] || str_starts_with((string)$key, '@') === true) {
+			if (self::isSkipped(key: $key, value: $value) === true) {
 				continue;
 			}
 
@@ -161,6 +161,18 @@ final class RefusedRowNumbers {
 
 		return $compared > 0;
 	}//end carries()
+
+	/**
+	 * Whether a parsed value is left out of the comparison: empty, or under a metadata key.
+	 *
+	 * @param int|string $key   The parsed object's key.
+	 * @param mixed      $value Its value.
+	 *
+	 * @return bool True for null, '', [] or a key starting with `@`.
+	 */
+	private static function isSkipped(int|string $key, mixed $value): bool {
+		return $value === null || $value === '' || $value === [] || str_starts_with((string)$key, '@') === true;
+	}//end isSkipped()
 
 	/**
 	 * Whether a stored value is the parsed one; a scalar may come back as its string.

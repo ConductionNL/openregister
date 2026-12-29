@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ class FlowMapperNodeTypeLikeProbe extends FlowMapper {
  * The node-type lookup on the json `nodes` column: the column is cast to
  * text before LIKE, because PostgreSQL has no LIKE operator on json.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowMapperNodeTypeLikeTest extends TestCase {
 

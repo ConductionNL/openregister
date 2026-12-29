@@ -124,6 +124,19 @@ class FlowRunAuthorizationTest extends TestCase {
 	}//end testTheOwnerMayRunTheirOwnFlow()
 
 	/**
+	 * The owner is compared trimmed: stray whitespace around a stored owner uid does not lock its owner out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-running-a-flow-is-decided-per-flow-in-one-place-req-frh-001
+	 */
+	public function testTheOwnerIsComparedTrimmed(): void {
+		$authorization = new FlowRunAuthorization(access: $this->access(uid: 'anja'));
+
+		$this->assertTrue($authorization->mayRun(flow: $this->flow(owner: ' anja ')));
+	}//end testTheOwnerIsComparedTrimmed()
+
+	/**
 	 * 🔴 Holding `flow.update` no longer runs somebody else's flow (Ruben,
 	 * 5 Dec 2026): running a flow that is not yours takes a `run` share.
 	 *

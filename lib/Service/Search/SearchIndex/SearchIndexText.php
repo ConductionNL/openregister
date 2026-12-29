@@ -96,11 +96,24 @@ final class SearchIndexText {
 			return (string) $value;
 		}
 
+		return self::jsonPart(value: $value);
+	}//end part()
+
+	/**
+	 * An array or object as JSON text; empty when it is empty or cannot be encoded.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The JSON text.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
+	 */
+	private static function jsonPart(mixed $value): string {
 		$json = json_encode($value, (JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
 		if ($json === false || $json === '[]' || $json === '{}') {
 			return '';
 		}
 
 		return $json;
-	}//end part()
+	}//end jsonPart()
 }//end class

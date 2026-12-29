@@ -23,14 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use InvalidArgumentException;
-use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalItems;
-use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
+use OCA\OpenRegister\Db\FlowRun\FlowRunTableParts;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -60,7 +57,13 @@ use OCP\IDBConnection;
  * @spec openspec/specs/flow-queue-fairness/spec.md
  */
 class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
-	use StoredMomentTrait;
+	/**
+	 * Terminal handling, filter narrowing and row folding (its support), the
+	 * stored-column reads, the per-flow summary reads and the retention deletes.
+	 *
+	 * @var FlowRunTableParts
+	 */
+	private readonly FlowRunTableParts $table;
 
 	/**
 	 * Constructor.
@@ -75,9 +78,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	public function __construct(
 		IDBConnection $db,
-		private readonly ?RecordEventsInterface $entityEvents = null,
+		?RecordEventsInterface $entityEvents = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_flow_runs', entityClass: FlowRun::class);
+		$this->table = new FlowRunTableParts(db: $db, table: $this->getTableName(), entityEvents: $entityEvents);
 
 	}//end __construct()
 
@@ -108,18 +112,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function update(Entity $entity): FlowRun {
-		if ($entity instanceof FlowRun === false) {
-			throw new InvalidArgumentException('FlowRunMapper persists FlowRun entities only.');
-		}
-
-		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
-		$written = parent::update(entity: (new FlowRunTerminalItems())->persistable(run: $entity));
-		$updated = (new FlowRunTerminalItems())->returned(original: $entity, written: $written);
-
-		if ($this->entityEvents !== null && $updated->isTerminal() === true) {
-			$ending = new FlowRunEnding(runUuid: (string)$updated->getUuid(), status: (string)$updated->getStatus());
-			$this->entityEvents->flowRunTerminal(ending: $ending->withFailedWrites(count: $updated->failedWrites()));
-		}
+		$written = parent::update(entity: $this->table->support->persistable(entity: $entity));
+		$updated = $this->table->support->finish(original: $entity, written: $written);
 
 		return $updated;
 	}//end update()
@@ -237,8 +231,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	public function findAllRuns(FlowRunListing $listing, FlowRunViewer $viewer): array {
 		$qb = $this->listingPage(listing: $listing);
 
-		$this->narrowToFilter(qb: $qb, filter: $listing->filter);
-		$this->scopeToVisible(qb: $qb, viewer: $viewer);
+		$this->table->support->narrowToFilter(qb: $qb, filter: $listing->filter);
+		$this->table->support->scopeToVisible(qb: $qb, viewer: $viewer);
 
 		return $this->findEntities(query: $qb);
 	}//end findAllRuns()
@@ -254,40 +248,24 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function outcomeOf(FlowRun $run): string {
-		if ((string)$run->getStatus() !== FlowRun::STATUS_STOPPED || $run->getLog() !== null) {
-			return $run->getOutcome();
-		}
-
-		$withLog = clone $run;
-		$withLog->setLog($this->storedLog(runId: (int)$run->getId()));
-
-		return $withLog->getOutcome();
+		return $this->table->storedColumns->outcomeOf(run: $run);
 	}//end outcomeOf()
 
 	/**
-	 * The log column of one run as stored, an empty list when it holds none.
+	 * How far a suspended run got, per step that keeps progress; null for any other run.
 	 *
-	 * @param int $runId The run.
+	 * @param FlowRun $run The run, read with or without its context.
 	 *
-	 * @return array<mixed> The log.
+	 * @return array<string, array>|null The progress by step id, or null.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
 	 */
-	private function storedLog(int $runId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('log')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($runId, IQueryBuilder::PARAM_INT)));
+	#[\Override]
+	public function progressOf(FlowRun $run): ?array {
+		return $this->table->storedColumns->progressOf(run: $run);
+	}//end progressOf()
 
-		$result = $qb->executeQuery();
-		$raw = $result->fetchOne();
-		$result->closeCursor();
 
-		$log = json_decode((string)$raw, true);
-		if (is_array($log) === false) {
-			return [];
-		}
-
-		return $log;
-	}//end storedLog()
 
 	/**
 	 * The newest-first page of a run history, before narrowing and scoping.
@@ -310,187 +288,9 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end listingPage()
 
 	/**
-	 * Narrow a run list by every filter of a run history read.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param FlowRunFilter $filter The filters.
-	 *
-	 * @return void
-	 */
-	private function narrowToFilter(IQueryBuilder $qb, FlowRunFilter $filter): void {
-		$this->narrowToFlow(qb: $qb, flowId: $filter->flowId);
-		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flowIds);
-		$this->narrowToSince(qb: $qb, since: $filter->since);
-		$this->narrowToStatus(qb: $qb, status: $filter->status);
-	}//end narrowToFilter()
-
-	/**
-	 * Narrow a run list to one flow.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param string|null   $flowId One flow; null or empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToFlow(IQueryBuilder $qb, string|null $flowId): void {
-		if ($flowId !== null && $flowId !== '') {
-			$qb->andWhere($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)));
-		}
-	}//end narrowToFlow()
-
-	/**
-	 * Narrow a run list to a set of flows.
-	 *
-	 * @param IQueryBuilder      $qb      The query being built.
-	 * @param array<int, string> $flowIds Any of these flows; empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToFlowSet(IQueryBuilder $qb, array $flowIds): void {
-		if (empty($flowIds) === false) {
-			$qb->andWhere($qb->expr()->in('flow_id', $qb->createNamedParameter(array_values($flowIds), IQueryBuilder::PARAM_STR_ARRAY)));
-		}
-	}//end narrowToFlowSet()
-
-	/**
-	 * Narrow a run list to runs created since a moment.
-	 *
-	 * @param IQueryBuilder $qb    The query being built.
-	 * @param DateTime|null $since Only runs created at or after this moment.
-	 *
-	 * @return void
-	 */
-	private function narrowToSince(IQueryBuilder $qb, DateTime|null $since): void {
-		if ($since !== null) {
-			$qb->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
-		}
-	}//end narrowToSince()
-
-	/**
-	 * Narrow a run list to one status.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param string|null   $status One status; null or empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToStatus(IQueryBuilder $qb, string|null $status): void {
-		if ($status !== null && $status !== '') {
-			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
-		}
-	}//end narrowToStatus()
-
-	/**
-	 * Per flow: its most recent run and how many runs started since a moment.
-	 *
-	 * The read behind a flow list's "last run" and "runs this week" columns.
-	 * Both halves apply the same visibility rule as {@see findAllRuns}, so the
-	 * numbers a list shows never count a run its history would hide. Every
-	 * requested flow gets an entry, a flow with no visible run included, so a
-	 * caller can tell "never ran" from "not asked".
-	 *
-	 * @param FlowActivityWindow $window The flows to summarise and the moment to count from.
-	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
-	 *
-	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> Keyed by flow id.
-	 *
-	 * @spec openspec/specs/flow-run-summary/spec.md
-	 */
-	#[\Override]
-	public function summarizeByFlow(FlowActivityWindow $window, FlowRunViewer $viewer): array {
-		$summary = $this->emptySummaries(flowIds: $window->flowIds);
-		if ($summary === []) {
-			return [];
-		}
-
-		$ids = array_keys($summary);
-		$ids = array_map(static fn ($id): string => (string)$id, $ids);
-
-		$counts = $this->countSinceByFlow(window: new FlowActivityWindow(flowIds: $ids, since: $window->since), viewer: $viewer);
-		$summary = $this->withRunCounts(summary: $summary, counts: $counts);
-
-		$runs = $this->latestRunsByFlow(flowIds: $ids, viewer: $viewer);
-		return $this->withLatestRuns(summary: $summary, runs: $runs);
-	}//end summarizeByFlow()
-
-	/**
-	 * One empty summary entry per distinct, non-blank flow id.
-	 *
-	 * @param array<int, mixed> $flowIds The requested flows.
-	 *
-	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> Keyed by flow id.
-	 */
-	private function emptySummaries(array $flowIds): array {
-		$summary = [];
-		foreach ($flowIds as $flowId) {
-			$flowId = trim((string)$flowId);
-			if ($flowId !== '') {
-				$summary[$flowId] = ['lastRun' => null, 'runsSince' => 0];
-			}
-		}
-
-		return $summary;
-	}//end emptySummaries()
-
-	/**
-	 * Write each requested flow's run count into its summary.
-	 *
-	 * @param array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> $summary The summaries.
-	 * @param array<string, int>                                                      $counts  Run counts by flow id.
-	 *
-	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> The summaries.
-	 */
-	private function withRunCounts(array $summary, array $counts): array {
-		foreach ($counts as $flowId => $count) {
-			if (isset($summary[$flowId]) === true) {
-				$summary[$flowId]['runsSince'] = $count;
-			}
-		}
-
-		return $summary;
-	}//end withRunCounts()
-
-	/**
-	 * Write each requested flow's newest run into its summary.
-	 *
-	 * @param array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> $summary The summaries.
-	 * @param array<int, FlowRun>                                                     $runs    The newest runs.
-	 *
-	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> The summaries.
-	 */
-	private function withLatestRuns(array $summary, array $runs): array {
-		foreach ($runs as $run) {
-			$flowId = (string)$run->getFlowId();
-			if (isset($summary[$flowId]) === false) {
-				continue;
-			}
-
-			$summary[$flowId]['lastRun'] = $this->lastRunSummary(run: $run);
-		}
-
-		return $summary;
-	}//end withLatestRuns()
-
-	/**
-	 * The fields a summary shows of a flow's newest run.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return array<string, mixed> The run's summary fields.
-	 */
-	private function lastRunSummary(FlowRun $run): array {
-		return [
-			'uuid' => $run->getUuid(),
-			'status' => $run->getStatus(),
-			'outcome' => $run->getOutcome(),
-			'error' => $run->getError(),
-			'created' => $run->getCreated()?->format(DateTime::ATOM),
-			'updated' => $run->getUpdated()?->format(DateTime::ATOM),
-		];
-	}//end lastRunSummary()
-
-	/**
 	 * How many visible runs each flow started since a moment.
+	 *
+	 * The count half of a flow summary ({@see FlowRun\FlowRunActivitySummary}).
 	 *
 	 * @param FlowActivityWindow $window The flows to count and the moment to count from.
 	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
@@ -501,49 +301,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function countSinceByFlow(FlowActivityWindow $window, FlowRunViewer $viewer): array {
-		$qb = $this->runsSinceCountQuery(window: $window);
-		$this->scopeToVisible(qb: $qb, viewer: $viewer);
-
-		return $this->countsByFlow(qb: $qb);
+		return $this->table->flowCounts->countSince(window: $window, viewer: $viewer);
 	}//end countSinceByFlow()
 
-	/**
-	 * The per-flow count of runs created since a moment, before scoping.
-	 *
-	 * @param FlowActivityWindow $window The flows to count and the moment to count from.
-	 *
-	 * @return IQueryBuilder The query.
-	 */
-	private function runsSinceCountQuery(FlowActivityWindow $window): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('flow_id')
-			->selectAlias($qb->func()->count('id'), 'total')
-			->from($this->getTableName())
-			->where($qb->expr()->in('flow_id', $qb->createNamedParameter($window->flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($window->since, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->groupBy('flow_id');
 
-		return $qb;
-	}//end runsSinceCountQuery()
-
-	/**
-	 * Run a per-flow count query.
-	 *
-	 * @param IQueryBuilder $qb The query.
-	 *
-	 * @return array<string, int> Run count keyed by flow id.
-	 */
-	private function countsByFlow(IQueryBuilder $qb): array {
-		$counts = [];
-		$result = $qb->executeQuery();
-		while (($row = $result->fetch()) !== false) {
-			$counts[(string)$row['flow_id']] = (int)$row['total'];
-		}
-
-		$result->closeCursor();
-
-		return $counts;
-	}//end countsByFlow()
 
 	/**
 	 * The newest visible run of each flow, without its marking.
@@ -562,35 +323,9 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function latestRunsByFlow(array $flowIds, FlowRunViewer $viewer): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectAlias($qb->func()->max('id'), 'latest')
-			->from($this->getTableName())
-			->where($qb->expr()->in('flow_id', $qb->createNamedParameter($flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
-			->groupBy('flow_id');
-
-		$this->scopeToVisible(qb: $qb, viewer: $viewer);
-
-		return $this->summaryRowsFor(latest: $this->latestIds(qb: $qb));
+		return $this->summaryRowsFor(latest: $this->table->flowCounts->latestIds(flowIds: $flowIds, viewer: $viewer));
 	}//end latestRunsByFlow()
 
-	/**
-	 * Run the newest-id-per-flow query.
-	 *
-	 * @param IQueryBuilder $qb The query.
-	 *
-	 * @return array<int, int> The newest run id of each flow.
-	 */
-	private function latestIds(IQueryBuilder $qb): array {
-		$latest = [];
-		$result = $qb->executeQuery();
-		while (($row = $result->fetch()) !== false) {
-			$latest[] = (int)$row['latest'];
-		}
-
-		$result->closeCursor();
-
-		return $latest;
-	}//end latestIds()
 
 	/**
 	 * The summary columns of these runs; no query when there are none.
@@ -611,57 +346,6 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 
 		return $this->findEntities(query: $rows);
 	}//end summaryRowsFor()
-
-	/**
-	 * Narrow a run query to what one caller may see.
-	 *
-	 * Extracted so the LIST and the SINGLE-RUN reads apply the same predicate
-	 * rather than each carrying its own copy. Two copies of one access rule do
-	 * not stay identical, and the copy that drifts is the one nobody is looking
-	 * at — a divergence here does not throw, it just answers with somebody
-	 * else's run, correctly formatted, HTTP 200.
-	 *
-	 * A null `$requesterUid` applies NO scoping. That is an administrator's
-	 * semantics and must never be reached by falling through from a missing
-	 * session; callers resolve "no identity" to a refusal before calling.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param FlowRunViewer $viewer The caller and the flows the caller owns.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-object-attribution/spec.md
-	 */
-	private function scopeToVisible(IQueryBuilder $qb, FlowRunViewer $viewer): void {
-		if ($viewer->requesterUid === null) {
-			return;
-		}
-
-		$visible = $qb->expr()->orX(
-			$qb->expr()->eq('triggered_by', $qb->createNamedParameter($viewer->requesterUid))
-		);
-
-		if (empty($viewer->ownedFlowIds) === false) {
-			$visible->add(self::inFlows(qb: $qb, flowIds: $viewer->ownedFlowIds));
-		}
-
-		$qb->andWhere($visible);
-	}//end scopeToVisible()
-
-	/**
-	 * The condition that a run belongs to one of the flows.
-	 *
-	 * @param IQueryBuilder      $qb      The query.
-	 * @param array<int, string> $flowIds The flows.
-	 *
-	 * @return mixed The condition.
-	 */
-	private static function inFlows(IQueryBuilder $qb, array $flowIds): mixed {
-		return $qb->expr()->in(
-			'flow_id',
-			$qb->createNamedParameter($flowIds, IQueryBuilder::PARAM_STR_ARRAY)
-		);
-	}//end inFlows()
 
 	/**
 	 * The suspended runs whose subject is this object.
@@ -725,7 +409,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)))
 			->setMaxResults(1);
 
-		$this->scopeToVisible(qb: $qb, viewer: $viewer);
+		$this->table->support->scopeToVisible(qb: $qb, viewer: $viewer);
 
 		return ($this->findEntities(query: $qb)[0] ?? null);
 	}//end findByUuidVisibleTo()
@@ -752,13 +436,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function deleteTerminalOlderThan(DateTime $cutoff, ?string $flowId = null): array {
-		$qb = $this->selectTerminalUuidsBefore(cutoff: $cutoff);
-
-		if ($flowId !== null && $flowId !== '') {
-			$qb->andWhere($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)));
-		}
-
-		return $this->deleteSelectedRuns(select: $qb);
+		return $this->table->retention->terminalOlderThan(cutoff: $cutoff, flowId: $flowId);
 	}//end deleteTerminalOlderThan()
 
 	/**
@@ -845,17 +523,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function deleteByFlow(string $flowId): array {
-		if ($flowId === '') {
-			// Never let an empty id widen into "every run on the instance".
-			return [];
-		}
-
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uuid')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)));
-
-		return $this->deleteSelectedRuns(select: $qb);
+		return $this->table->retention->byFlow(flowId: $flowId);
 	}//end deleteByFlow()
 
 	/**
@@ -873,74 +541,11 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function deleteTerminalOlderThanExcluding(DateTime $cutoff, array $excludeFlowIds): array {
-		$qb = $this->selectTerminalUuidsBefore(cutoff: $cutoff);
-
-		if (empty($excludeFlowIds) === false) {
-			$qb->andWhere(
-				$qb->expr()->notIn(
-					'flow_id',
-					$qb->createNamedParameter($excludeFlowIds, IQueryBuilder::PARAM_STR_ARRAY)
-				)
-			);
-		}
-
-		return $this->deleteSelectedRuns(select: $qb);
+		return $this->table->retention->terminalOlderThanExcluding(cutoff: $cutoff, excludeFlowIds: $excludeFlowIds);
 	}//end deleteTerminalOlderThanExcluding()
 
-	/**
-	 * A select of the uuids of terminal runs last updated before a cutoff.
-	 *
-	 * @param DateTime $cutoff Runs updated before this are selected.
-	 *
-	 * @return IQueryBuilder The select, open for more conditions.
-	 */
-	private function selectTerminalUuidsBefore(DateTime $cutoff): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uuid')
-			->from($this->getTableName())
-			->where($qb->expr()->lt('updated', $qb->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($qb->expr()->in('status', $qb->createNamedParameter(FlowRun::TERMINAL, IQueryBuilder::PARAM_STR_ARRAY)));
 
-		return $qb;
-	}//end selectTerminalUuidsBefore()
 
-	/**
-	 * Run a select of run uuids, then delete those runs in one statement.
-	 *
-	 * @param IQueryBuilder $select A select of the `uuid` column.
-	 *
-	 * @return array<int, string> The uuids of the deleted runs.
-	 */
-	private function deleteSelectedRuns(IQueryBuilder $select): array {
-		$uuids = $this->selectedUuids(select: $select);
-		if (empty($uuids) === true) {
-			return [];
-		}
-
-		$del = $this->db->getQueryBuilder();
-		$del->delete($this->getTableName())
-			->where($del->expr()->in('uuid', $del->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)));
-		$del->executeStatement();
-		return $uuids;
-	}//end deleteSelectedRuns()
-
-	/**
-	 * Run a select of the `uuid` column and return the uuids as strings.
-	 *
-	 * @param IQueryBuilder $select The select.
-	 *
-	 * @return array<int, string> The uuids.
-	 */
-	private function selectedUuids(IQueryBuilder $select): array {
-		$result = $select->executeQuery();
-		$uuids = [];
-		while (($row = $result->fetch()) !== false) {
-			$uuids[] = (string)$row['uuid'];
-		}
-
-		$result->closeCursor();
-		return $uuids;
-	}//end selectedUuids()
 
 	/**
 	 * The runs that are still going, newest first.
@@ -974,19 +579,19 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * @return array<int, FlowRun> The non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function findActive(FlowRunSubjectScope $scope, int $limit = 25): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($this->hasActiveStatus(qb: $qb))
+			->where($this->table->support->hasActiveStatus(qb: $qb))
 			->orderBy('id', 'DESC')
 			->setMaxResults($limit);
 
-		$this->narrowToOrganisation(qb: $qb, organisation: $scope->organisation);
-		$this->narrowToSubject(qb: $qb, subject: $scope->subject);
+		$this->table->support->narrowToOrganisation(qb: $qb, organisation: $scope->organisation);
+		$this->table->support->narrowToSubject(qb: $qb, subject: $scope->subject);
 
 		return $this->findEntities(query: $qb);
 	}//end findActive()
@@ -1013,13 +618,13 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * STARVED in the queue reads as "still going", so the guard refuses every
 	 * later tick of that flow and the whole schedule stops. That is a real
 	 * failure, not a hypothetical — it is why queued runs now expire
-	 * ({@see expireQueuedBefore}) rather than waiting indefinitely.
+	 * ({@see FlowRun\FlowRunQueueExpirer}) rather than waiting indefinitely.
 	 *
 	 * @param string $flowId The flow's uuid.
 	 *
 	 * @return boolean True when a non-terminal run exists for this flow.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
 	#[\Override]
@@ -1032,7 +637,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb->select('id')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)))
-			->andWhere($this->hasActiveStatus(qb: $qb))
+			->andWhere($this->table->support->hasActiveStatus(qb: $qb))
 			->setMaxResults(1);
 
 		$result = $qb->executeQuery();
@@ -1095,19 +700,19 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * @return integer The number of non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function countActive(?string $organisation = null, ?string $subject = null): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*) AS `total`'))
 			->from($this->getTableName())
-			->where($this->hasActiveStatus(qb: $qb));
+			->where($this->table->support->hasActiveStatus(qb: $qb));
 
-		$this->narrowToOrganisation(qb: $qb, organisation: $organisation);
-		$this->narrowToSubject(qb: $qb, subject: $subject);
+		$this->table->support->narrowToOrganisation(qb: $qb, organisation: $organisation);
+		$this->table->support->narrowToSubject(qb: $qb, subject: $subject);
 
-		return $this->fetchTotal(qb: $qb);
+		return $this->table->support->fetchTotal(qb: $qb);
 	}//end countActive()
 
 	/**
@@ -1130,7 +735,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return array<int, FlowRun> The terminal runs, newest first.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function findCompletedForSubject(FlowRunSubjectScope $scope, int $limit = 25): array {
@@ -1144,7 +749,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->orderBy('id', 'DESC')
 			->setMaxResults($limit);
 
-		$this->whereTerminalForSubject(qb: $qb, scope: $scope);
+		$this->table->support->whereTerminalForSubject(qb: $qb, scope: $scope);
 
 		return $this->findEntities(query: $qb);
 	}//end findCompletedForSubject()
@@ -1160,7 +765,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return integer The number of terminal runs on the subject.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function countCompletedForSubject(string $organisation, string $subject): int {
@@ -1172,90 +777,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb->select($qb->createFunction('COUNT(*) AS `total`'))
 			->from($this->getTableName());
 
-		$this->whereTerminalForSubject(qb: $qb, scope: new FlowRunSubjectScope(organisation: $organisation, subject: $subject));
+		$this->table->support->whereTerminalForSubject(qb: $qb, scope: new FlowRunSubjectScope(organisation: $organisation, subject: $subject));
 
-		return $this->fetchTotal(qb: $qb);
+		return $this->table->support->fetchTotal(qb: $qb);
 	}//end countCompletedForSubject()
-
-	/**
-	 * Narrow an active-run query to one organisation, when one is given.
-	 *
-	 * @param IQueryBuilder $qb           The query being built.
-	 * @param string|null   $organisation The organisation; null or empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToOrganisation(IQueryBuilder $qb, ?string $organisation): void {
-		if ($organisation === null || $organisation === '') {
-			return;
-		}
-
-		$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)));
-	}//end narrowToOrganisation()
-
-	/**
-	 * Add the subject predicate when a subject was asked for.
-	 *
-	 * One place for both the row read and the count, so the two cannot drift
-	 * apart on what "this subject's runs" means. A null or empty subject adds
-	 * nothing, which is what makes the unfiltered read bit-identical to before.
-	 *
-	 * @param IQueryBuilder $qb The query being built.
-	 * @param string|null $subject The subject object uuid, or null for no filter.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
-	 */
-	private function narrowToSubject(IQueryBuilder $qb, ?string $subject): void {
-		if ($subject === null || $subject === '') {
-			return;
-		}
-
-		$qb->andWhere($qb->expr()->eq('subject_uuid', $qb->createNamedParameter($subject)));
-	}//end narrowToSubject()
-
-	/**
-	 * The three predicates of the completed-runs read: terminal, this organisation, this subject.
-	 *
-	 * Order is a correctness statement, not an optimisation: the organisation
-	 * predicate is unconditional, so a guessed subject uuid from another
-	 * tenant matches zero rows rather than leaking one.
-	 *
-	 * @param IQueryBuilder       $qb    The query being built.
-	 * @param FlowRunSubjectScope $scope The caller's organisation and the subject object uuid, both non-empty.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
-	 */
-	private function whereTerminalForSubject(IQueryBuilder $qb, FlowRunSubjectScope $scope): void {
-		$qb->where(
-			$qb->expr()->in(
-				'status',
-				$qb->createNamedParameter(FlowRun::TERMINAL, IQueryBuilder::PARAM_STR_ARRAY)
-			)
-		)
-			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($scope->organisation)))
-			->andWhere($qb->expr()->eq('subject_uuid', $qb->createNamedParameter($scope->subject)));
-	}//end whereTerminalForSubject()
-
-	/**
-	 * Run a COUNT(*) query and return its one number.
-	 *
-	 * @param IQueryBuilder $qb A query selecting `COUNT(*) AS total`.
-	 *
-	 * @return integer The count.
-	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
-	 */
-	private function fetchTotal(IQueryBuilder $qb): int {
-		$result = $qb->executeQuery();
-		$total = (int)$result->fetchOne();
-		$result->closeCursor();
-
-		return $total;
-	}//end fetchTotal()
 
 	/**
 	 * Suspended runs that are due to resume.
@@ -1278,27 +803,12 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_SUSPENDED)))
 			->andWhere($qb->expr()->isNotNull('resume_at'))
-			->andWhere(self::resumesBy(qb: $qb, now: $now))
+			->andWhere($this->table->support->resumesBy(qb: $qb, now: $now))
 			->orderBy('resume_at', 'ASC')
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
 	}//end findDue()
-
-	/**
-	 * The condition that a run's resume moment has come.
-	 *
-	 * @param IQueryBuilder $qb  The query.
-	 * @param DateTime      $now The moment.
-	 *
-	 * @return mixed The condition.
-	 */
-	private static function resumesBy(IQueryBuilder $qb, DateTime $now): mixed {
-		return $qb->expr()->lte(
-			'resume_at',
-			$qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-		);
-	}//end resumesBy()
 
 	/**
 	 * Runs left in `running` by a worker pass that never came back.
@@ -1328,7 +838,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_RUNNING)))
-			->andWhere($this->untouchedSince(qb: $qb, before: $before))
+			->andWhere($this->table->support->untouchedSince(qb: $qb, before: $before))
 			->orderBy('updated', 'ASC')
 			->setMaxResults($limit);
 
@@ -1371,7 +881,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_SUSPENDED)))
 			->andWhere($qb->expr()->isNull('resume_at'))
-			->andWhere($this->untouchedSince(qb: $qb, before: $before))
+			->andWhere($this->table->support->untouchedSince(qb: $qb, before: $before))
 			->orderBy('updated', 'ASC')
 			->setMaxResults($limit);
 
@@ -1451,47 +961,14 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function findQueued(int $limit = 25): array {
-		if ($limit < 1) {
-			return [];
-		}
+		$shares = $this->table->fairShares(
+			waitingFlows: fn (int $flows): array => $this->flowsWithQueuedRuns(limit: $flows),
+			queuedRuns: fn (string $flowId, int $runs): array => $this->queuedForFlow(flowId: $flowId, limit: $runs)
+		);
 
-		$flowIds = $this->flowsWithQueuedRuns(limit: $limit);
-		if ($flowIds === []) {
-			return [];
-		}
-
-		return $this->claimShares(flowIds: $flowIds, limit: $limit);
+		return $shares->take(limit: $limit);
 	}//end findQueued()
 
-	/**
-	 * Take up to one share of queued runs from each flow, in order, within the limit.
-	 *
-	 * @param array<int, string> $flowIds The flows, longest-waiting first; never empty.
-	 * @param integer            $limit   Maximum runs to take in total.
-	 *
-	 * @return array<int, FlowRun> The queued runs.
-	 *
-	 * @spec openspec/specs/flow-queue-fairness/spec.md
-	 */
-	private function claimShares(array $flowIds, int $limit): array {
-		// Ceil, not floor: with more waiting flows than batch slots a floor
-		// would be zero and the pass would claim nothing at all.
-		$share = (int)ceil($limit / count($flowIds));
-		$runs = [];
-
-		foreach ($flowIds as $flowId) {
-			$remaining = ($limit - count($runs));
-			if ($remaining < 1) {
-				break;
-			}
-
-			foreach ($this->queuedForFlow(flowId: $flowId, limit: min($share, $remaining)) as $run) {
-				$runs[] = $run;
-			}
-		}
-
-		return $runs;
-	}//end claimShares()
 
 	/**
 	 * The flows that have queued runs, the longest-waiting flow first.
@@ -1520,26 +997,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->orderBy('oldest_id', 'ASC')
 			->setMaxResults($limit);
 
-		return self::flowIdsOf(result: $qb->executeQuery());
+		return $this->table->support->flowIds(qb: $qb);
 	}//end flowsWithQueuedRuns()
-
-	/**
-	 * The flow ids a result's rows carry, in order; the cursor is closed.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return array<int, string> The flow ids.
-	 */
-	private static function flowIdsOf(IResult $result): array {
-		$flowIds = [];
-		while (($row = $result->fetch()) !== false) {
-			$flowIds[] = (string)$row['flow_id'];
-		}
-
-		$result->closeCursor();
-
-		return $flowIds;
-	}//end flowIdsOf()
 
 	/**
 	 * One flow's queued runs, oldest first.
@@ -1564,80 +1023,19 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end queuedForFlow()
 
 	/**
-	 * Abandon runs that have waited in `queued` past their sell-by date.
-	 *
-	 * A queued run is an intention to do something NOW. Running a schedule tick
-	 * from last Tuesday does not catch the flow up, it replays a decision
-	 * against a world that has moved on — and a poll, a reminder or a sync that
-	 * fires days late is usually worse than one that never fired, because
-	 * nothing downstream expects it any more.
-	 *
-	 * FAILED rather than deleted, and failed one row at a time in capped
-	 * batches rather than in a single sweeping statement. The status carries an
-	 * explanation, the run stays visible on every surface that lists runs, and
-	 * the existing retry endpoint turns it back into work if a person decides
-	 * the tick still matters. That is the same call `reapStale()` makes for
-	 * abandoned `running` rows, for the same reason: a cron job may say "this
-	 * did not happen", never "this should happen anyway".
-	 *
-	 * This also unwedges the SCHEDULER. `hasActiveRun()` counts `queued`, so a
-	 * starved run makes the singleton guard refuse every later tick of its own
-	 * flow ({@see FlowScheduleService}) — one stuck run silently stops the
-	 * whole schedule. Expiring it lets the next tick fire.
-	 *
-	 * @param FlowRunQueueExpiry $expiry The cut-off, the recorded reason and the batch cap.
-	 *
-	 * @return array<int, FlowRun> The runs that were expired.
-	 *
-	 * @spec openspec/specs/flow-queue-fairness/spec.md
-	 */
-	#[\Override]
-	public function expireQueuedBefore(FlowRunQueueExpiry $expiry): array {
-		if ($expiry->limit < 1) {
-			return [];
-		}
-
-		return $this->expireStillQueued(runs: $this->queuedBefore(expiry: $expiry), reason: $expiry->reason);
-	}//end expireQueuedBefore()
-
-	/**
-	 * Fail every run of a list that is still queued, all at one moment.
-	 *
-	 * @param array<int, FlowRun> $runs   The queued runs read for expiry.
-	 * @param string              $reason Written to each expired run's error.
-	 *
-	 * @return array<int, FlowRun> The runs that were expired.
-	 */
-	private function expireStillQueued(array $runs, string $reason): array {
-		$expired = [];
-		$now = new DateTime();
-
-		foreach ($runs as $run) {
-			// Re-checked rather than assumed: the row was read outside a
-			// transaction and a worker pass may have started it since.
-			if ($run->getStatus() !== FlowRun::STATUS_QUEUED) {
-				continue;
-			}
-
-			$run->setStatus(FlowRun::STATUS_FAILED);
-			$run->setError($reason);
-			$run->setUpdated($now);
-			$expired[] = $this->update(entity: $run);
-		}
-
-		return $expired;
-	}//end expireStillQueued()
-
-	/**
 	 * Queued runs created before a cut-off, oldest first.
 	 *
-	 * @param FlowRunQueueExpiry $expiry The cut-off and the batch cap.
+	 * The read behind a queue-expiry pass ({@see FlowRun\FlowRunQueueExpirer}).
+	 *
+	 * @param DateTime $before Runs created before this moment.
+	 * @param integer  $limit  Maximum runs to return.
 	 *
 	 * @return array<int, FlowRun> The runs.
 	 *
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
-	protected function queuedBefore(FlowRunQueueExpiry $expiry): array {
+	#[\Override]
+	public function queuedBefore(DateTime $before, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -1645,11 +1043,11 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->andWhere(
 				$qb->expr()->lt(
 					'created',
-					$qb->createNamedParameter($expiry->before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+					$qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
 				)
 			)
 			->orderBy('id', 'ASC')
-			->setMaxResults($expiry->limit);
+			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
 	}//end queuedBefore()
@@ -1673,7 +1071,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
 			->where($qb->expr()->in('status', $qb->createNamedParameter(FlowRun::TERMINAL, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($this->untouchedSince(qb: $qb, before: $before));
+			->andWhere($this->table->support->untouchedSince(qb: $qb, before: $before));
 
 		return (int)$qb->executeStatement();
 	}//end pruneBefore()
@@ -1700,39 +1098,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->set('flow_version', $qb->createNamedParameter($version, IQueryBuilder::PARAM_INT))
 			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowUuid)))
 			->andWhere($qb->expr()->isNull('flow_version'))
-			->andWhere($this->hasActiveStatus(qb: $qb));
+			->andWhere($this->table->support->hasActiveStatus(qb: $qb));
 
 		return (int)$qb->executeStatement();
 	}//end pinUnversionedActive()
-
-	/**
-	 * The condition that a run has one of the active statuses.
-	 *
-	 * @param IQueryBuilder $qb The query the condition is for.
-	 *
-	 * @return string The condition.
-	 */
-	private function hasActiveStatus(IQueryBuilder $qb): string {
-		return $qb->expr()->in(
-			'status',
-			$qb->createNamedParameter(FlowRun::ACTIVE, IQueryBuilder::PARAM_STR_ARRAY)
-		);
-	}//end hasActiveStatus()
-
-	/**
-	 * The condition that a run was last touched before a moment.
-	 *
-	 * @param IQueryBuilder $qb     The query the condition is for.
-	 * @param DateTime      $before The moment.
-	 *
-	 * @return string The condition.
-	 */
-	private function untouchedSince(IQueryBuilder $qb, DateTime $before): string {
-		return $qb->expr()->lt(
-			'updated',
-			$qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-		);
-	}//end untouchedSince()
 
 	/**
 	 * Per flow, how many of its runs created in the window ended in each status.
@@ -1740,17 +1109,15 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * One grouped query over (flow_id, created), index `or_flowrun_flow_created_idx`,
 	 * whatever the number of runs. Only the window's organisation is counted.
 	 *
-	 * @param array<int, string> $flowIds      The flows to count.
-	 * @param string             $organisation Count only this organisation's runs.
-	 * @param DateTime           $from         Runs created from this moment.
-	 * @param DateTime           $to           Runs created up to this moment.
+	 * @param array<int, string> $flowIds The flows to count.
+	 * @param FlowRunWindow      $window  Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id; flows without runs are absent.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array {
+	public function countByStatusInWindow(array $flowIds, FlowRunWindow $window): array {
 		if ($flowIds === []) {
 			return [];
 		}
@@ -1759,29 +1126,11 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb->select('flow_id', 'status')
 			->selectAlias($qb->func()->count('id'), 'total')
 			->from($this->getTableName());
-		$this->narrowToProgressWindow(qb: $qb, flowIds: $flowIds, organisation: $organisation, between: [$from, $to]);
+		$this->narrowToProgressWindow(qb: $qb, query: [$flowIds, $window]);
 		$qb->groupBy('flow_id', 'status');
 
-		return self::statusCountsOf(result: $qb->executeQuery());
+		return $this->table->support->statusCounts(qb: $qb);
 	}//end countByStatusInWindow()
-
-	/**
-	 * Run counts by status, keyed by flow id, from a grouped result; the cursor is closed.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return array<string, array<string, int>> The counts.
-	 */
-	private static function statusCountsOf(IResult $result): array {
-		$counts = [];
-		while (($row = $result->fetch()) !== false) {
-			$counts[(string)$row['flow_id']][(string)$row['status']] = (int)$row['total'];
-		}
-
-		$result->closeCursor();
-
-		return $counts;
-	}//end statusCountsOf()
 
 	/**
 	 * When each completed run of the window was created, by run uuid.
@@ -1790,61 +1139,37 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * ({@see FlowRunStepMapper::lastFinishedByRun()}). Reads two columns, one
 	 * query.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
+	public function completedRunStartsInWindow(string $flowId, FlowRunWindow $window): array {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'created')->from($this->getTableName());
-		$this->narrowToProgressWindow(qb: $qb, flowIds: [$flowId], organisation: $organisation, between: [$from, $to]);
+		$this->narrowToProgressWindow(qb: $qb, query: [[$flowId], $window]);
 		$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_COMPLETED)));
 
-		return $this->startsOf(result: $qb->executeQuery());
+		return $this->table->support->starts(qb: $qb);
 	}//end completedRunStartsInWindow()
-
-	/**
-	 * Creation moments keyed by run uuid, from a result; rows without either are skipped and the cursor is closed.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return array<string, DateTime> The moments.
-	 */
-	private function startsOf(IResult $result): array {
-		$starts = [];
-		while (($row = $result->fetch()) !== false) {
-			$created = $this->storedMoment(value: $row['created'] ?? null);
-			if ($created !== null && (string)($row['uuid'] ?? '') !== '') {
-				$starts[(string)$row['uuid']] = $created;
-			}
-		}
-
-		$result->closeCursor();
-
-		return $starts;
-	}//end startsOf()
 
 	/**
 	 * Narrow a run query to the window's flows, organisation and creation window.
 	 *
-	 * @param IQueryBuilder             $qb           The query being built.
-	 * @param array<int, string>        $flowIds      The flows.
-	 * @param string                    $organisation The organisation.
-	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
+	 * @param IQueryBuilder                                   $qb    The query being built.
+	 * @param array{0: array<int, string>, 1: FlowRunWindow} $query The flows and the window.
 	 *
 	 * @return void
 	 */
-	private function narrowToProgressWindow(IQueryBuilder $qb, array $flowIds, string $organisation, array $between): void {
+	private function narrowToProgressWindow(IQueryBuilder $qb, array $query): void {
+		[$flowIds, $window] = $query;
 		$qb->where($qb->expr()->in('flow_id', $qb->createNamedParameter($flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)))
-			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($between[0], IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($between[1], IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($window->organisation)))
+			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($window->to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 	}//end narrowToProgressWindow()
 }//end class

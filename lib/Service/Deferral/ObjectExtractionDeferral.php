@@ -66,21 +66,29 @@ final class ObjectExtractionDeferral implements ObjectExtractionDeferralInterfac
 	}//end isDeferralEnabled()
 
 	/**
-	 * Buffer one object for a chunk extraction job, coalesced on its id.
+	 * Buffer one object for a chunk extraction job, coalesced on its uuid when known, else its id.
 	 *
-	 * @param int $objectId The object id.
+	 * @param int    $objectId   The object id.
+	 * @param string $objectUuid The object uuid; empty when unknown.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
 	#[\Override]
-	public function deferObjectExtraction(int $objectId): void {
+	public function deferObjectExtraction(int $objectId, string $objectUuid = ''): void {
+		$entry     = ['id' => $objectId];
+		$dedupeKey = (string)$objectId;
+		if ($objectUuid !== '') {
+			$entry['uuid'] = $objectUuid;
+			$dedupeKey     = $objectUuid;
+		}
+
 		$this->deferral->defer(
 			jobClass: JobHandles::OBJECT_TEXT_EXTRACTION_CHUNK,
-			entry: ['id' => $objectId],
+			entry: $entry,
 			chunkSize: $this->chunkSize(),
-			dedupeKey: (string)$objectId
+			dedupeKey: $dedupeKey
 		);
 	}//end deferObjectExtraction()
 

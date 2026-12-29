@@ -37,14 +37,17 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
@@ -68,6 +71,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
@@ -291,7 +295,7 @@ class ExampleSetCatalogueGoldenTest extends ExampleSetTestCase {
 			'app config without value' => $alpha(['appConfig' => [['key' => 'k']]]),
 			'app config array value' => $alpha(['appConfig' => [['key' => 'k', 'value' => []]]]),
 			'app config generate not true' => $alpha(['appConfig' => [['key' => 'k', 'generate' => 1]]]),
-			'app config bad type' => $alpha(['appConfig' => [['key' => 'k', 'value' => 'v', 'type' => 'bool']]]),
+			'app config bad type' => $alpha(['appConfig' => [['key' => 'k', 'value' => 'v', 'type' => 'float']]]),
 			'app config int not int' => $alpha(['appConfig' => [['key' => 'k', 'value' => '1.5', 'type' => 'int']]]),
 			'app config int generated' => $alpha(['appConfig' => [['key' => 'k', 'generate' => true, 'type' => 'int']]]),
 			'app config atLeast generated' => $alpha(['appConfig' => [['key' => 'k', 'generate' => true, 'type' => 'int', 'atLeast' => true]]]),

@@ -29,12 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\AccessLink;
-use OCA\OpenRegister\Db\AccessLinkMapperInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
-use OCA\OpenRegister\Service\Sharing\AccessLinkService;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
-use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
+use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLink;
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -156,7 +153,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 			return 'an access link needs an expiry (expiresAt)';
 		}
 
-		return $this->dateRefusal(field: 'expiresAt', value: $data['expiresAt'], context: $context, isEnd: true);
+		return $this->dateRefusal(field: 'expiresAt', value: $data['expiresAt'], notBefore: ($context['today'] ?? null));
 	}//end refusalIn()
 
 	/**
@@ -173,45 +170,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		$data   = $row->data;
 		$object = (string) $data['object'];
 		try {
-			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->mint(data: $data));
+			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->minter()->mint(data: $data));
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
 		return ['error' => '', 'entry' => ['id' => (int) $link['id'], 'uuid' => (string) $link['uuid'], 'object' => $object]];
 	}//end write()
-
-	/**
-	 * Mint the link as the declared account, once the guard says that account may publish the object at a link;
-	 * run inside the acting scope.
-	 *
-	 * @param array<string, mixed> $data The filled link fields: the object's uuid, the declared account (createdBy),
-	 *                                   the capabilities, the expiry and the label.
-	 *
-	 * @return array<string, mixed> The minted link.
-	 *
-	 * @throws ExampleSetException When the guard refuses.
-	 */
-	private function mint(array $data): array {
-		$object    = (string) $data['object'];
-		$createdBy = (string) $data['createdBy'];
-		if ($this->guard()->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
-			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
-		}
-
-		return $this->links()->mint(
-			new LinkMintRequest(
-				minter: $createdBy,
-				subjectType: AccessLink::SUBJECT_OBJECT,
-				subjectId: $object,
-				terms: new AccessLinkTerms(
-					capabilities: array_values((array) ($data['capabilities'] ?? [])),
-					expiresAt: (string) $data['expiresAt'],
-					label: $this->labelOf(data: $data)
-				)
-			)
-		);
-	}//end mint()
 
 	/**
 	 * Whether a minted link is gone: no row, another row under its id, or revoked.
@@ -224,9 +189,9 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 */
 	#[\Override]
 	public function lost(array $entry): bool {
-		$link = $this->held(entry: $entry);
+		$link = $this->link(entry: $entry);
 
-		return $link === null || $link->getRevokedAt() !== null;
+		return $link === null || $link->revoked === true;
 	}//end lost()
 
 	/**
@@ -245,12 +210,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		}
 
 		try {
-			$link = $this->mapper()->findById(id: (int) ($entry['id'] ?? 0));
-			if ($link === null || $link->getUuid() !== (string) ($entry['uuid'] ?? '')) {
-				return 'removed';
-			}
-
-			$this->mapper()->delete($link);
+			$this->held()->removeLink(id: (int) ($entry['id'] ?? 0), uuid: (string) ($entry['uuid'] ?? ''));
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -299,15 +259,15 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 			return null;
 		}
 
-		$link = $this->held(entry: $entry);
+		$link = $this->link(entry: $entry);
 		if ($link === null) {
 			return null;
 		}
 
 		return [
-			'id'   => (int) $link->getId(),
-			'uuid' => (string) $link->getUuid(),
-			'url'  => $this->links()->linkUrl(anchor: (string) $link->getAnchor()),
+			'id'   => $link->id,
+			'uuid' => $link->uuid,
+			'url'  => $link->url,
 		];
 	}//end minted()
 
@@ -331,40 +291,19 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end standIn()
 
 	/**
-	 * The live row of a recorded link, or null when there is none under its id and uuid.
+	 * The live link of a recorded entry, or null when there is none under its id and uuid.
 	 *
 	 * @param array<string, mixed> $entry A record entry from write().
 	 *
-	 * @return AccessLink|null
+	 * @return HeldAccessLink|null
 	 */
-	private function held(array $entry): ?AccessLink {
+	private function link(array $entry): ?HeldAccessLink {
 		try {
-			$link = $this->mapper()->findById(id: (int) ($entry['id'] ?? 0));
+			return $this->held()->heldLink(id: (int) ($entry['id'] ?? 0), uuid: (string) ($entry['uuid'] ?? ''));
 		} catch (Throwable) {
 			return null;
 		}
-
-		if ($link === null || $link->getUuid() !== (string) ($entry['uuid'] ?? '')) {
-			return null;
-		}
-
-		return $link;
-	}//end held()
-
-	/**
-	 * The declared label, or null when the row names none.
-	 *
-	 * @param array<string, mixed> $data The filled link fields.
-	 *
-	 * @return string|null
-	 */
-	private function labelOf(array $data): ?string {
-		if (isset($data['label']) === false) {
-			return null;
-		}
-
-		return (string) $data['label'];
-	}//end labelOf()
+	}//end link()
 
 	/**
 	 * Why declared capabilities cannot be minted, or ''.
@@ -379,8 +318,8 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		}
 
 		foreach ($capabilities as $capability) {
-			if (is_string($capability) === false || in_array($capability, AccessLink::CAPABILITIES, true) === false) {
-				return 'capability '.(string) json_encode($capability).' is not one of '.implode(', ', AccessLink::CAPABILITIES);
+			if (is_string($capability) === false || in_array($capability, AccessLinkInterface::CAPABILITIES, true) === false) {
+				return 'capability '.(string) json_encode($capability).' is not one of '.implode(', ', AccessLinkInterface::CAPABILITIES);
 			}
 		}
 
@@ -388,31 +327,22 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end capabilitiesRefusal()
 
 	/**
-	 * The link service.
+	 * The step that mints a link.
 	 *
-	 * @return AccessLinkService
+	 * @return ExampleSetAccessLinkMint
 	 */
-	private function links(): AccessLinkService {
-		return $this->container->get(AccessLinkService::class);
-	}//end links()
+	private function minter(): ExampleSetAccessLinkMint {
+		return new ExampleSetAccessLinkMint(container: $this->container);
+	}//end minter()
 
 	/**
-	 * The mint guard, which asks whether the acting account may read the object.
+	 * The stored links, by id and uuid.
 	 *
-	 * @return AccessLinkMintGuard
+	 * @return HeldAccessLinksInterface
 	 */
-	private function guard(): AccessLinkMintGuard {
-		return $this->container->get(AccessLinkMintGuard::class);
-	}//end guard()
-
-	/**
-	 * The link mapper.
-	 *
-	 * @return AccessLinkMapperInterface
-	 */
-	private function mapper(): AccessLinkMapperInterface {
-		return $this->container->get(AccessLinkMapperInterface::class);
-	}//end mapper()
+	private function held(): HeldAccessLinksInterface {
+		return $this->container->get(HeldAccessLinksInterface::class);
+	}//end held()
 
 	/**
 	 * The scope that runs a call as a cast account.

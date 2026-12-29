@@ -48,6 +48,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiContractServiceInterface;
+use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -145,6 +146,7 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function capabilities(): JSONResponse {
 		if ($this->userSession->isLoggedIn() === true) {
@@ -172,6 +174,7 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function versions(): JSONResponse {
 		return new JSONResponse(
@@ -229,6 +232,18 @@ class ApiSurfaceController extends Controller {
 			return $this->withdrawn(versionId: $declared->id, successor: $declared->successor);
 		}
 
+		return $this->contractOf(declared: $declared);
+
+	}//end contract()
+
+	/**
+	 * The contract document of a served version, or 500 when it cannot be generated.
+	 *
+	 * @param ApiVersion $declared The served version.
+	 *
+	 * @return JSONResponse
+	 */
+	private function contractOf($declared): JSONResponse {
 		try {
 			$document = $this->contracts->documentFor(
 				version: $declared,
@@ -239,8 +254,7 @@ class ApiSurfaceController extends Controller {
 		}
 
 		return new JSONResponse(data: $document);
-
-	}//end contract()
+	}//end contractOf()
 
 	/**
 	 * The answer for a version this instance does not declare.

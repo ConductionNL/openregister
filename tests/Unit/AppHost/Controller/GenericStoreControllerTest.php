@@ -44,6 +44,7 @@ use OCA\OpenRegister\AppHost\Store\GenericStoreInstaller;
 use OCA\OpenRegister\AppHost\Store\Source\GitHubStoreSource;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreInstallLedger;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
@@ -1210,7 +1211,7 @@ class GenericStoreControllerTest extends TestCase {
 			value: ['typeId' => 'openregister.configset', 'repo' => 'a/b', 'source' => 's', 'bundle' => []]
 		);
 		$this->catalog->method('install')->willReturn(['success' => true, 'components' => []]);
-		$this->ledger->expects($this->once())->method('record')->with('larpinq', 'a-set', 'world-1');
+		$this->ledger->expects($this->once())->method('record')->with('larpinq', new StoreInstallChoice(slug: 'a-set', target: 'world-1'));
 
 		$this->assertTrue($this->controller(appId: 'larpinq')->install(slug: 'a-set')->getData()['success']);
 	}//end testAWholeInstallIsRecordedWithItsTarget()

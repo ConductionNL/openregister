@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation;
+use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -49,7 +50,7 @@ class AdoptRegistersOfAMissingOrganisationSqliteTest extends TestCase {
 		$config->method('getValueString')->willReturn($default);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
-		return new AdoptRegistersOfAMissingOrganisation($this->database->idbConnection(), $config, $logger);
+		return new AdoptRegistersOfAMissingOrganisation(new OrganisationAdoptionStore(db: $this->database->idbConnection(), config: $config), $logger);
 	}
 
 	/**

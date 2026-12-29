@@ -30,6 +30,10 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * deleted object had and the new one does not would come back with it. This
  * clears those property columns and the deletion marker, so the row holds the
  * new object and nothing else.
+ *
+ * A write that carries a deletion marker of its own is not a re-creation: it
+ * keeps the object deleted (a second DELETE of a soft-deleted object, say), so
+ * it is written as it is. Clearing its marker would bring the object back.
  */
 final class MagicTombstoneReuse {
 	/**
@@ -40,6 +44,9 @@ final class MagicTombstoneReuse {
 	/**
 	 * The row to write over a stored row: unchanged over a live row, the new object only over a deleted one.
 	 *
+	 * A row that is itself deleted is written unchanged over a deleted row too: it re-marks the
+	 * deleted object, it does not re-create it.
+	 *
 	 * @param array<string, mixed>|null $stored The stored row, or null when there is none.
 	 * @param array<string, mixed> $row The prepared row of the new object.
 	 *
@@ -47,11 +54,28 @@ final class MagicTombstoneReuse {
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
 	 */
-	public function rowOver(?array $stored, array $row): array {
-		if ($stored === null || $this->isDeleted(row: $stored) === false) {
+	public function rowOver(array|null $stored, array $row): array {
+		if ($stored === null || $this->isDeleted(row: $stored) === false || $this->isDeleted(row: $row) === true) {
 			return $row;
 		}
 
+		$row = self::withLeftoversCleared(stored: $stored, row: $row);
+		$row[self::METADATA_PREFIX . 'deleted'] = null;
+
+		return $row;
+	}//end rowOver()
+
+	/**
+	 * The new row with every data column the deleted row had and the new one lacks set to null.
+	 *
+	 * @param array<string, mixed> $stored The deleted stored row.
+	 * @param array<string, mixed> $row    The prepared row of the new object.
+	 *
+	 * @return array<string, mixed> The row, so no value of the deleted object survives.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
+	 */
+	private static function withLeftoversCleared(array $stored, array $row): array {
 		$leftovers = array_diff(array_map('strval', array_keys($stored)), array_map('strval', array_keys($row)));
 		foreach ($leftovers as $column) {
 			if (str_starts_with($column, self::METADATA_PREFIX) === false) {
@@ -59,10 +83,8 @@ final class MagicTombstoneReuse {
 			}
 		}
 
-		$row[self::METADATA_PREFIX . 'deleted'] = null;
-
 		return $row;
-	}//end rowOver()
+	}//end withLeftoversCleared()
 
 	/**
 	 * Whether a stored row is soft-deleted.
@@ -75,6 +97,9 @@ final class MagicTombstoneReuse {
 	 */
 	public function isDeleted(array $row): bool {
 		$marker = ($row[self::METADATA_PREFIX . 'deleted'] ?? null);
+		if (is_array($marker) === true) {
+			return $marker !== [];
+		}
 
 		return $marker !== null && $marker !== '' && $marker !== '[]' && $marker !== 'null';
 	}//end isDeleted()

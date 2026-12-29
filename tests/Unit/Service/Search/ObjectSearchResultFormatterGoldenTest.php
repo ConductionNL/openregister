@@ -103,7 +103,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**

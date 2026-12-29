@@ -30,6 +30,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
  * @uses \OCA\OpenRegister\Service\Portal\PortalPartyResolver
  * @uses \OCA\OpenRegister\Service\TaskService

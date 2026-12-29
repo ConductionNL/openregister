@@ -113,7 +113,19 @@ class McpStepConfig {
 			throw new UnexpectedValueException(message: $this->l10n->t('The credential of an MCP tool step is named by its id.'));
 		}
 
-		$resultKey = ($config['resultKey'] ?? '');
+		$this->assertResultKey(resultKey: ($config['resultKey'] ?? ''));
+	}//end assertOptionalKeys()
+
+	/**
+	 * Refuse a result key that is set but is not a plain field name.
+	 *
+	 * @param mixed $resultKey The configured result key; an empty string means none.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the result key is malformed.
+	 */
+	private function assertResultKey(mixed $resultKey): void {
 		if ($resultKey === '') {
 			return;
 		}
@@ -121,7 +133,7 @@ class McpStepConfig {
 		if (is_string($resultKey) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $resultKey) !== 1) {
 			throw new UnexpectedValueException(message: $this->l10n->t('The result field of an MCP tool step must be a plain field name.'));
 		}
-	}//end assertOptionalKeys()
+	}//end assertResultKey()
 
 	/**
 	 * The arguments object: an array, or a JSON object written in the form.
@@ -135,21 +147,32 @@ class McpStepConfig {
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
 	public function arguments(array $config): array {
-		$arguments = ($config['arguments'] ?? []);
-		if (is_string($arguments) === true && trim($arguments) === '') {
-			$arguments = [];
-		}
-
-		if (is_string($arguments) === true) {
-			$arguments = json_decode($arguments, true);
-		}
-
-		if ($arguments === null || is_array($arguments) === false || ($arguments !== [] && array_is_list($arguments) === true)) {
+		$arguments = self::decodedArguments(arguments: ($config['arguments'] ?? []));
+		if (is_array($arguments) === false || ($arguments !== [] && array_is_list($arguments) === true)) {
 			throw new UnexpectedValueException(message: $this->l10n->t('The arguments of an MCP tool step must be a JSON object.'));
 		}
 
 		return $arguments;
 	}//end arguments()
+
+	/**
+	 * The arguments as configured, with a JSON string decoded and a blank string read as none.
+	 *
+	 * @param mixed $arguments The configured arguments.
+	 *
+	 * @return mixed The decoded arguments; null for a string that is not valid JSON.
+	 */
+	private static function decodedArguments(mixed $arguments): mixed {
+		if (is_string($arguments) === false) {
+			return $arguments;
+		}
+
+		if (trim($arguments) === '') {
+			return [];
+		}
+
+		return json_decode($arguments, true);
+	}//end decodedArguments()
 
 	/**
 	 * The configured credential id, or null for none.

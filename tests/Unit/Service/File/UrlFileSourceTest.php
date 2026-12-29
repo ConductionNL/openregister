@@ -24,13 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use DateTime;
 use DateTimeZone;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\File\FetchedFile;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
+use OCA\OpenRegister\Service\File\UrlFileIntake;
+use OCA\OpenRegister\Service\File\UrlFileProvenance;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
-use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
@@ -48,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
  * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
  * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface
  * @uses   \OCA\OpenRegister\Service\SecurityService
  * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
@@ -82,10 +84,13 @@ class UrlFileSourceTest extends TestCase {
 	 */
 	private LoggerInterface&MockObject $logger;
 
+	private UploadCeilingInterface&MockObject $ceiling;
+
 	protected function setUp(): void {
 		$this->opener = $this->createMock(UrlStreamOpener::class);
 		$this->metadataManager = $this->createMock(IFilesMetadataManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->ceiling = $this->createMock(UploadCeilingInterface::class);
 	}
 
 	private function source(): UrlFileSource {
@@ -93,10 +98,12 @@ class UrlFileSourceTest extends TestCase {
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-10-05T09:30:00', new DateTimeZone('UTC')));
 
 		return new UrlFileSource(
-			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
-			$this->metadataManager,
-			$clock,
+			new UrlFileIntake(
+				new UrlFileFetcher($this->opener),
+				new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
+				$this->ceiling
+			),
+			new UrlFileProvenance($this->metadataManager, $clock),
 			$this->logger,
 		);
 	}
@@ -196,44 +203,15 @@ class UrlFileSourceTest extends TestCase {
 		$this->assertFalse($this->source()->remember(42, new FetchedFile('b', self::PUBLIC_URL, 'now', 'abc')));
 	}
 
-	public function testTheCeilingIsTheLowerPhpUploadLimit(): void {
-		$upload = ini_get('upload_max_filesize');
-		$post = ini_get('post_max_size');
-		$expected = UrlFileSource::DEFAULT_CEILING_BYTES;
-		$limits = array_filter(
-			array_map(
-				static fn (string $v): ?int => \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::toBytes($v),
-				[(string)$upload, (string)$post]
-			),
-			static fn (?int $b): bool => $b !== null && $b > 0
-		);
-		if ($limits !== []) {
-			$expected = min($limits);
-		}
+	public function testTheCeilingIsTheReportedUploadLimit(): void {
+		$this->ceiling->method('uploadCeilingBytes')->willReturn(2097152);
 
-		$this->assertSame($expected, UrlFileSource::ceilingBytes());
-		$this->assertGreaterThan(0, UrlFileSource::ceilingBytes());
-	}
-	public function testWithoutAPhpUploadLimitTheCeilingIsTheDefault(): void {
-		FunctionShadow::override('ini_get', static fn (array $args, callable $real): mixed => '');
-
-		try {
-			$this->assertSame(UrlFileSource::DEFAULT_CEILING_BYTES, UrlFileSource::ceilingBytes());
-		} finally {
-			FunctionShadow::reset();
-		}
+		$this->assertSame(2097152, $this->source()->ceilingBytes());
 	}
 
-	public function testTheCeilingIsTheLowerOfThePhpLimits(): void {
-		FunctionShadow::override(
-			'ini_get',
-			static fn (array $args, callable $real): mixed => ['upload_max_filesize' => '8M', 'post_max_size' => '2M'][$args[0]] ?? $real(...$args)
-		);
+	public function testWithoutAReportedLimitTheCeilingIsTheDefault(): void {
+		$this->ceiling->method('uploadCeilingBytes')->willReturn(null);
 
-		try {
-			$this->assertSame(2097152, UrlFileSource::ceilingBytes());
-		} finally {
-			FunctionShadow::reset();
-		}
+		$this->assertSame(UrlFileSource::DEFAULT_CEILING_BYTES, $this->source()->ceilingBytes());
 	}
 }

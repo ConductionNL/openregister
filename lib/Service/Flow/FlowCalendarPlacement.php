@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -25,11 +25,12 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 
 /**
  * What FlowCalendarIndex::place() writes, moves or removes a moment for.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 final class FlowCalendarPlacement {
 
@@ -41,7 +42,7 @@ final class FlowCalendarPlacement {
 	 * @param string               $objectUuid The record.
 	 * @param array<string, mixed> $data       The record's data.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function __construct(
 		public readonly Flow $flow,
@@ -56,7 +57,7 @@ final class FlowCalendarPlacement {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function config(): array {
 		return (array)($this->node['config'] ?? []);
@@ -67,7 +68,7 @@ final class FlowCalendarPlacement {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function dateValue(): string {
 		$value = ($this->data[(string)($this->config()['dateProperty'] ?? '')] ?? null);
@@ -83,7 +84,7 @@ final class FlowCalendarPlacement {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function flowUuid(): string {
 		return (string)$this->flow->getUuid();
@@ -94,11 +95,22 @@ final class FlowCalendarPlacement {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function nodeId(): string {
 		return (string)$this->node['id'];
 	}//end nodeId()
+
+	/**
+	 * The flow and the trigger node, as the moment index looks a moment up by.
+	 *
+	 * @return FlowMomentKey
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 */
+	public function momentKey(): FlowMomentKey {
+		return new FlowMomentKey(flowUuid: $this->flowUuid(), nodeId: $this->nodeId());
+	}//end momentKey()
 
 	/**
 	 * A new, unsaved moment for this placement, due at the given time.
@@ -107,7 +119,7 @@ final class FlowCalendarPlacement {
 	 *
 	 * @return FlowMoment
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function momentDueAt(DateTime $due): FlowMoment {
 		$moment = new FlowMoment();

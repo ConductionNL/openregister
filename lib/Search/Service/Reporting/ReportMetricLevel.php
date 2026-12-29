@@ -75,26 +75,54 @@ final class ReportMetricLevel {
 	 * @throws InvalidArgumentException When the entry has no level or a non-numeric min.
 	 */
 	private static function threshold(mixed $entry): array {
-		if (is_array($entry) === false) {
-			throw new InvalidArgumentException('Every threshold MUST name a `level`');
+		$level = self::levelName(entry: $entry);
+
+		return ['level' => $level, 'min' => self::minimum(min: ($entry['min'] ?? null), level: $level)];
+	}//end threshold()
+
+	/**
+	 * The level an entry names, trimmed.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the entry is not a map or names no level.
+	 */
+	private static function levelName(mixed $entry): string {
+		$level = '';
+		if (is_array($entry) === true) {
+			$level = trim((string)($entry['level'] ?? ''));
 		}
 
-		$level = trim((string)($entry['level'] ?? ''));
 		if ($level === '') {
 			throw new InvalidArgumentException('Every threshold MUST name a `level`');
 		}
 
-		$min = ($entry['min'] ?? null);
+		return $level;
+	}//end levelName()
+
+	/**
+	 * An entry's optional min as a number.
+	 *
+	 * @param mixed  $min   The entry's `min`.
+	 * @param string $level The level it belongs to, for the message.
+	 *
+	 * @return float|null
+	 *
+	 * @throws InvalidArgumentException When the min is set and not numeric.
+	 */
+	private static function minimum(mixed $min, string $level): float|null {
 		if ($min === null) {
-			return ['level' => $level, 'min' => null];
+			return null;
 		}
 
 		if (is_numeric($min) === false) {
 			throw new InvalidArgumentException(sprintf('Threshold "%s" has a `min` that is not a number', $level));
 		}
 
-		return ['level' => $level, 'min' => (float)$min];
-	}//end threshold()
+		return (float)$min;
+	}//end minimum()
 
 	/**
 	 * The level a value reaches, or null without thresholds or a value.
@@ -106,7 +134,7 @@ final class ReportMetricLevel {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public static function levelOf(?float $value, array $thresholds): ?string {
+	public static function levelOf(float|null $value, array $thresholds): string|null {
 		if ($value === null) {
 			return null;
 		}

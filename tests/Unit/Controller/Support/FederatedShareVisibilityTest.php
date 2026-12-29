@@ -26,6 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\FederatedShareVisibility;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
+use OCA\OpenRegister\Controller\Support\FederationShareLimits;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
+use OCA\OpenRegister\Controller\Support\FederationShareStore;
+use OCA\OpenRegister\Controller\Support\FederationShares;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -73,12 +77,20 @@ class FederatedShareVisibilityTest extends TestCase {
 		$this->creatorProperties = $this->createMock(SharedObjectPropertiesInterface::class);
 		$this->visibility        = new FederatedShareVisibility(
 			new FederationControllerServices(
-				shareMapper: $this->createMock(FederatedShareMapperInterface::class),
-				objectService: $this->createMock(ObjectOperationsInterface::class),
-				shareService: $this->createMock(FederationShareServiceInterface::class),
-				throttler: $this->createMock(IThrottler::class),
-				creatorProperties: $this->creatorProperties,
-				remoteRecipients: $this->gate
+				shares: new FederationShares(
+					store: new FederationShareStore(
+						shareMapper: $this->createMock(FederatedShareMapperInterface::class),
+						shareService: $this->createMock(FederationShareServiceInterface::class)
+					),
+					objectService: $this->createMock(ObjectOperationsInterface::class)
+				),
+				limits: new FederationShareLimits(
+					throttler: $this->createMock(IThrottler::class),
+					principals: new FederationSharePrincipals(
+						creatorProperties: $this->creatorProperties,
+						remoteRecipients: $this->gate
+					)
+				)
 			)
 		);
 	}
@@ -198,5 +210,21 @@ class FederatedShareVisibilityTest extends TestCase {
 		$this->creatorProperties->expects($this->never())->method('readable');
 		$rendered = $this->visibility->rendered($this->share(), $this->object('a', 'org-1', ['title' => 'x']));
 		$this->assertSame('x', $rendered['title']);
+	}
+
+	/**
+	 * A share that names its fields serves only those and the object's identity (REQ-FSE-006).
+	 *
+	 * @return void
+	 */
+	public function testAShareThatNamesItsFieldsServesOnlyThose(): void {
+		$share = $this->share();
+		$share->setFields(['title']);
+
+		$rendered = $this->visibility->rendered($share, $this->object('a', 'org-1', ['title' => 'x', 'internalNote' => 'y']));
+
+		$this->assertSame('x', $rendered['title']);
+		$this->assertArrayNotHasKey('internalNote', $rendered);
+		$this->assertSame('a', $rendered['@self']['id']);
 	}
 }

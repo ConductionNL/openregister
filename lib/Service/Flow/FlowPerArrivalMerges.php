@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Finds and warns about per-arrival merges.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 final class FlowPerArrivalMerges {
 
@@ -78,7 +78,7 @@ final class FlowPerArrivalMerges {
 	 *
 	 * @return array<int, array{merge: string, consumer: string}> The pairs.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function perArrivalConsumers(array $flow): array {
 		$nodes = $this->merges->nodes(flow: $flow);
@@ -102,7 +102,7 @@ final class FlowPerArrivalMerges {
 	 *
 	 * @return array<int, array<string, string>> The warnings.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function perArrivalWarnings(array $flow): array {
 		return array_map(

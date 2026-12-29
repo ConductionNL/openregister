@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabulary;
 use PHPUnit\Framework\TestCase;
 
@@ -38,7 +39,7 @@ final class PropertyVocabularyDirectTest extends TestCase {
 		$this->assertFalse($vocabulary->hasType('String'));
 		$this->assertFalse($vocabulary->hasType('ncfile'));
 		$this->assertFalse($vocabulary->hasType(''));
-		$this->assertSame(array_keys(PropertyValidatorHandler::TYPES), $vocabulary->typeNames());
+		$this->assertSame(array_keys(PropertyVocabularyTables::types()), $vocabulary->typeNames());
 		$this->assertContainsOnly('string', $vocabulary->typeNames());
 	}//end testTypesAreKnownByTheirExactName()
 
@@ -58,7 +59,7 @@ final class PropertyVocabularyDirectTest extends TestCase {
 		$formats = $vocabulary->formatsFor('string');
 		$this->assertNotContains('', $formats);
 		$this->assertSame(array_keys($formats), range(0, (count($formats) - 1)));
-		$this->assertSame(count(PropertyValidatorHandler::STRING_FORMATS) - 1, count($formats));
+		$this->assertSame(count(PropertyVocabularyTables::stringFormats()) - 1, count($formats));
 		$this->assertContains('bsn', $formats);
 		$this->assertSame([], $vocabulary->formatsFor('number'));
 		$this->assertSame([], $vocabulary->formatsFor('String'));

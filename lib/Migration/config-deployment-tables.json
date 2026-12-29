@@ -1,0 +1,451 @@
+{
+    "comments": {
+        "openregister_config_drafts.base_value": "The live value the draft was taken against, so a set approved on one reading of the instance cannot be deployed onto a different one.",
+        "openregister_config_deployments.restores_uuid": "Set only on a rollback, and the reason this table never needs an update: undoing is a new row, not an edit of the row being undone.",
+        "openregister_config_values.deployment_uuid": "Null means no deployment ever moved this value, which the explainer reports as predating the first deployment rather than as unknown."
+    },
+    "tables": {
+        "openregister_config_sets": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "state": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "open"
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "approved_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "approved_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "deployment_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_cfgset_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_cfgset_state": [
+                    [
+                        "state"
+                    ],
+                    false
+                ],
+                "idx_or_cfgset_author": [
+                    [
+                        "created_by",
+                        "state"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_config_drafts": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "set_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "layer": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "instance"
+                    }
+                ],
+                "layer_ref": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "config_key": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 191
+                    }
+                ],
+                "base_value": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "base_present": [
+                    "boolean",
+                    {
+                        "notnull": false,
+                        "default": false
+                    }
+                ],
+                "draft_value": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "removes": [
+                    "boolean",
+                    {
+                        "notnull": false,
+                        "default": false
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_cfgdraft_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_cfgdraft_set": [
+                    [
+                        "set_uuid"
+                    ],
+                    false
+                ],
+                "idx_or_cfgdraft_addr": [
+                    [
+                        "layer",
+                        "config_key"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_config_deployments": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "set_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "author": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "approver": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "deployed_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "deployed_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "restores_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "changes": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "change_count": [
+                    "integer",
+                    {
+                        "notnull": false,
+                        "default": 0
+                    }
+                ],
+                "state": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "applied"
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_cfgdep_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_cfgdep_set": [
+                    [
+                        "set_uuid"
+                    ],
+                    false
+                ],
+                "idx_or_cfgdep_restores": [
+                    [
+                        "restores_uuid"
+                    ],
+                    false
+                ],
+                "idx_or_cfgdep_when": [
+                    [
+                        "deployed_at"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_config_values": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "layer": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "instance"
+                    }
+                ],
+                "layer_ref": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "config_key": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 191
+                    }
+                ],
+                "config_value": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "deployment_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "bundle_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "updated_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_cfgval_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_cfgval_addr": [
+                    [
+                        "layer",
+                        "layer_ref",
+                        "config_key"
+                    ],
+                    false
+                ],
+                "idx_or_cfgval_key": [
+                    [
+                        "config_key"
+                    ],
+                    false
+                ],
+                "idx_or_cfgval_dep": [
+                    [
+                        "deployment_uuid"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

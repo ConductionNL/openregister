@@ -280,6 +280,21 @@ class StoreManifest {
 	) {
 		$this->appId         = $appId;
 		$this->enabled       = $enabled;
+		$this->copyContent(content: $content);
+		$this->installAuth   = $permissions->installAuth;
+		$this->configurable  = $permissions->configurable;
+		$this->publishFields = $permissions->publishFields;
+		$this->publishGroups = $permissions->publishGroups;
+	}//end __construct()
+
+	/**
+	 * Copy the target, catalogue and discovery keys onto their own properties.
+	 *
+	 * @param StoreManifestContent $content Target, catalogue and discovery.
+	 *
+	 * @return void
+	 */
+	private function copyContent(StoreManifestContent $content): void {
 		$this->schema        = $content->target->schema;
 		$this->register      = $content->target->register;
 		$this->localRegister = $content->target->localRegister;
@@ -291,11 +306,7 @@ class StoreManifest {
 		$this->types         = $content->discovery->types;
 		$this->source        = $content->discovery->source;
 		$this->topics        = $content->discovery->topics;
-		$this->installAuth   = $permissions->installAuth;
-		$this->configurable  = $permissions->configurable;
-		$this->publishFields = $permissions->publishFields;
-		$this->publishGroups = $permissions->publishGroups;
-	}//end __construct()
+	}//end copyContent()
 
 	/**
 	 * Parse the `store` block out of a leaf app's manifest.

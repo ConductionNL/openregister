@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConfigLookup;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterResolverService;
+use OCA\OpenRegister\Service\Resolver\ActiveTenantWatch;
 use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCA\OpenRegister\Service\Resolver\Exception\MissingConfigException;
 use OCA\OpenRegister\Service\Resolver\Exception\PropertyNotFoundException;
@@ -75,8 +76,7 @@ class RegisterResolverServiceTest extends TestCase {
 		$this->resolver = new RegisterResolverService(
 			appConfig: $this->appConfig,
 			mappers: new RegisterSchemaMappers($this->registerMapper, $this->schemaMapper),
-			organisationService: $this->organisationService,
-			logger: $this->logger
+			tenant: new ActiveTenantWatch(organisationService: $this->organisationService, logger: $this->logger)
 		);
 
 	}//end setUp()

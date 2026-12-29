@@ -658,7 +658,6 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 
 		return new MdtoXmlGenerator(
 			new MdtoValueSources($appConfig, $eventMapper, $sourceReader),
-			$writer,
 			$bestandGenerator,
 			$preconditions,
 			$objects === null ? null : new MdtoContainment($objects, $sourceReader, new NullLogger()),
@@ -684,7 +683,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 			}
 		);
 
-		return new MdtoSupplements($dispatcher, new MdtoDocumentWriter(), $logger ?? new NullLogger());
+		return new MdtoSupplements($dispatcher, $logger ?? new NullLogger());
 	}//end supplements()
 
 	/**

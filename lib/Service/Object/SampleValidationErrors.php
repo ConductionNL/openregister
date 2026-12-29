@@ -65,7 +65,26 @@ final class SampleValidationErrors {
 
 		$formatter = new ErrorFormatter();
 		[$errors, $handled] = self::missingRequired(error: $tree, formatter: $formatter);
-		foreach ($formatter->format($tree) as $pointer => $messages) {
+		$errors = array_merge($errors, self::schemaErrors(formatted: $formatter->format($tree), handled: $handled));
+
+		if ($errors === []) {
+			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => 'schema']];
+		}
+
+		return $errors;
+	}//end fromValidation()
+
+	/**
+	 * One schema error per formatted message that the missing-required pass did not already report.
+	 *
+	 * @param array<mixed>  $formatted The formatter's messages, keyed by JSON pointer.
+	 * @param array<string> $handled   Pointer and message pairs already reported, joined by a newline.
+	 *
+	 * @return array<int, array{property: ?string, message: string, rule: string}> The errors.
+	 */
+	private static function schemaErrors(array $formatted, array $handled): array {
+		$errors = [];
+		foreach ($formatted as $pointer => $messages) {
 			foreach ((array) $messages as $message) {
 				if (in_array((string) $pointer . "\n" . (string) $message, $handled, true) === true) {
 					continue;
@@ -75,12 +94,8 @@ final class SampleValidationErrors {
 			}
 		}
 
-		if ($errors === []) {
-			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => 'schema']];
-		}
-
 		return $errors;
-	}//end fromValidation()
+	}//end schemaErrors()
 
 	/**
 	 * A row per missing required property, named by its own path.

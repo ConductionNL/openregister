@@ -200,7 +200,7 @@ class FlowTestRunControllerTest extends TestCase {
 
 		// queueRun() must receive the pins on the context so the engine can read them.
 		$this->runner->expects($this->once())->method('queueRun')
-			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->trigger == 'test' && $o->context == ['pins' => $pins]))
+			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->trigger == 'test' && $o->context == ['pins' => $pins, FlowRunQueueOptions::HELD_BY_CALLER => true]))
 			->willReturn(new FlowRun());
 		$done = new FlowRun();
 		$done->setStatus(FlowRun::STATUS_COMPLETED);
@@ -217,7 +217,7 @@ class FlowTestRunControllerTest extends TestCase {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);
 
 		$this->runner->expects($this->once())->method('queueRun')
-			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->context == ['pins' => [], 'mode' => 'dry-run']))
+			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->context == ['pins' => [], FlowRunQueueOptions::HELD_BY_CALLER => true, 'mode' => 'dry-run']))
 			->willReturn(new FlowRun());
 		$this->runner->method('executePass')->willReturn(new FlowRun());
 

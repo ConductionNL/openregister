@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
  * @uses   \OCA\OpenRegister\Exception\CalendarDateKindException
  * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateLayout
+ * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateExtent
  * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateTerm
  * @uses \OCA\OpenRegister\Service\Calendar\DateDeclarationRun
  */

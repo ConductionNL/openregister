@@ -447,29 +447,28 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			'principal' => $grant->getPrincipal(),
 			'actingAs' => $grant->getActingAs(),
 			'scope' => ($grant->getScope() ?? []),
-			...$this->moments(grant: $grant),
+			...self::moments(grant: $grant),
 			'grantedBy' => $grant->getGrantedBy(),
 			// Quoted, attributed, and never interpolated into the sentence the
 			// system speaks in its own voice.
 			'statedReason' => $grant->getReason(),
-			'summary' => sprintf(
-				'%s is asking to act with your account\'s rights.',
-				(string)$grant->getPrincipal()
-			),
+			'summary' => sprintf('%s is asking to act with your account\'s rights.', (string)$grant->getPrincipal()),
 		];
 	}//end describe()
 
 	/**
-	 * A grant's moments, ISO 8601, and whether it is standing.
+	 * When the request expires, was made, was answered and was revoked, as ISO 8601 or null, and whether it is standing.
 	 *
 	 * Only a standing grant over a service account is granted with no expiry;
 	 * an answered request always gets one.
 	 *
-	 * @param DelegationGrant $grant The grant.
+	 * @param DelegationGrant $grant The request.
 	 *
-	 * @return array<string, string|boolean|null> The moments and the standing flag.
+	 * @return array<string, string|boolean|null> The moments, keyed as describe() shows them.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function moments(DelegationGrant $grant): array {
+	private static function moments(DelegationGrant $grant): array {
 		return [
 			'expiresAt' => $grant->getExpiresAt()?->format('c'),
 			'requestedAt' => $grant->getRequestedAt()?->format('c'),

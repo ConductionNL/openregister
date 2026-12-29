@@ -89,6 +89,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring
  * @uses \OCA\OpenRegister\Service\NotificationsServiceBindings
@@ -99,6 +100,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ComplianceServiceBindings
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRegistrar
  * @uses \OCA\OpenRegister\Service\Rbac\RbacWiring
+ * @uses \OCA\OpenRegister\Service\Rbac\RbacHierarchyWiring
  * @uses \OCA\OpenRegister\Service\ServiceBootstrap
  * @uses \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses \OCA\OpenRegister\Service\WritePhase
@@ -125,9 +127,9 @@ class ComponentRegistrarWiringTest extends TestCase
     public static function components(): array
     {
         return [
-            'files'         => [FilesRegistrar::BINDINGS],
+            'files'         => [FilesRegistrar::bindings()],
             'mcp'           => [McpRegistrar::BINDINGS],
-            'notifications' => [NotificationsRegistrar::BINDINGS],
+            'notifications' => [NotificationsRegistrar::bindings()],
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
             'platform mappers' => [PlatformMapperRegistrar::BINDINGS],
             'platform services' => [PlatformServiceRegistrar::BINDINGS],
@@ -137,7 +139,7 @@ class ComponentRegistrarWiringTest extends TestCase
             'files mappers' => [FilesMapperRegistrar::BINDINGS],
             'integrations mappers' => [IntegrationsMapperRegistrar::BINDINGS],
             'processes mappers' => [ProcessesMapperRegistrar::BINDINGS],
-            'search'        => [SearchRegistrar::BINDINGS],
+            'search'        => [SearchRegistrar::bindings()],
         ];
     }//end components()
 

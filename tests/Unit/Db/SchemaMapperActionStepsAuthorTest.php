@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Listener\SchemaDeclarationChecksListener;
@@ -60,6 +61,10 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Db\SchemaMapper
  * @covers \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\PartyAnnotationRule
+ * @uses \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
+ * @uses \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
+ * @uses \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses \OCA\OpenRegister\Db\EntityChangeDetector
  * @uses \OCA\OpenRegister\Db\RequestIdentityMap
@@ -237,9 +242,9 @@ final class SchemaMapperActionStepsAuthorTest extends TestCase {
 
 		$listener   = new SchemaDeclarationChecksListener(logger: new NullLogger(), container: $this->container(holdsSendEmail: $holdsSendEmail, withGuard: $withGuard));
 		$dispatcher = $this->createMock(IEventDispatcher::class);
-		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			static function (object $event) use ($listener): void {
-				if ($event instanceof SchemaDeclarationChecksEvent) {
+		$dispatcher->method('dispatch')->willReturnCallback(
+			static function (string $eventName, object $event) use ($listener): void {
+				if ($eventName === SchemaDeclarationChecksInterface::class && $event instanceof SchemaDeclarationChecksEvent) {
 					$listener->handle($event);
 				}
 			}

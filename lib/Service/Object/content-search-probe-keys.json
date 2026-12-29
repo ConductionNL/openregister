@@ -1,0 +1,27 @@
+{
+    "_about": "ContentSearchProbes' dropped keys: `dropped` are the paging, facet, field and scope keys the metadata-arm probe removes from the query, `droppedSelf` the scope keys it removes from `@self`.",
+    "dropped": [
+        "_limit",
+        "_offset",
+        "_page",
+        "_facetable",
+        "_facets",
+        "_aggregations",
+        "_extend",
+        "_fields",
+        "_content_search",
+        "_register",
+        "_registers",
+        "_schema",
+        "_schemas",
+        "register",
+        "schema",
+        "_ids"
+    ],
+    "droppedSelf": [
+        "register",
+        "registers",
+        "schema",
+        "schemas"
+    ]
+}

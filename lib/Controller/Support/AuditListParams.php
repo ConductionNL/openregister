@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
+use OCA\OpenRegister\Support\NameList;
 use OCP\IRequest;
 
 /**
@@ -39,35 +40,12 @@ final class AuditListParams {
 	 * Request parameters that steer paging, sorting, routing or the export and
 	 * are therefore never a column filter.
 	 *
-	 * @var list<string>
+	 * `cursor` and `_cursor` are listed because the scoped list's cursor is where a walk resumes,
+	 * not a column; `category` because index() validates and sets it itself (REQ-HSA-011).
+	 *
+	 * The names are in audit-non-filter-params.json, beside this class, read through NameList.
 	 */
-	private const NON_FILTER_PARAMS = [
-		'limit',
-		'_limit',
-		'offset',
-		'_offset',
-		'page',
-		'_page',
-		'search',
-		'_search',
-		'sort',
-		'_sort',
-		'order',
-		'_order',
-		'_route',
-		'id',
-		'register',
-		'schema',
-		'format',
-		'from',
-		'to',
-		'identifier',
-		// The scoped list's cursor is where a walk resumes, not a column.
-		'cursor',
-		'_cursor',
-		// Validated and set by index() itself (REQ-HSA-011).
-		'category',
-	];
+	private const NON_FILTER_PARAMS_FILE = __DIR__ . '/audit-non-filter-params.json';
 
 	/**
 	 * The request.
@@ -232,7 +210,7 @@ final class AuditListParams {
 	 * @return array<string,mixed>
 	 */
 	public function buildFiltersFromParams(array $params): array {
-		$systemKeys = self::NON_FILTER_PARAMS;
+		$systemKeys = NameList::read(file: self::NON_FILTER_PARAMS_FILE);
 
 		return array_filter(
 			$params,
@@ -413,7 +391,7 @@ final class AuditListParams {
 	 *
 	 * @return string|null The category, or null when the request names an unknown one.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function requestedCategory(): ?string {
 		$asked = $this->request->getParam('category');

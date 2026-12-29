@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarIndexListener implements IEventListener {
 
@@ -61,24 +61,12 @@ class FlowCalendarIndexListener implements IEventListener {
 	 *
 	 * @listener-placement inline — one indexed lookup and at most one row write per calendar trigger on the schema.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
 		try {
-			if ($event instanceof ObjectDeletedEvent) {
-				$this->index->remove(objectUuid: (string)$event->getObject()->getUuid());
-				return;
-			}
-
-			if ($event instanceof ObjectUpdatedEvent) {
-				$this->index->index(object: $event->getNewObject());
-				return;
-			}
-
-			if ($event instanceof ObjectCreatedEvent) {
-				$this->index->index(object: $event->getObject());
-			}
+			$this->updateIndex(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowCalendarIndexListener] Could not update the calendar-trigger index: ' . $e->getMessage(),
@@ -86,4 +74,27 @@ class FlowCalendarIndexListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Remove a deleted object from the calendar-trigger index, or index a created or updated one.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return void
+	 */
+	private function updateIndex(Event $event): void {
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->index->remove(objectUuid: (string)$event->getObject()->getUuid());
+			return;
+		}
+
+		if ($event instanceof ObjectUpdatedEvent) {
+			$this->index->index(object: $event->getNewObject());
+			return;
+		}
+
+		if ($event instanceof ObjectCreatedEvent) {
+			$this->index->index(object: $event->getObject());
+		}
+	}//end updateIndex()
 }//end class

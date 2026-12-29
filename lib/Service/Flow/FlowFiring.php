@@ -192,7 +192,7 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function withTokensTaken(array $tokensTaken): self {
 		$copy = clone $this;
@@ -207,7 +207,7 @@ class FlowFiring {
 	 *
 	 * @return int The tokens.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function tokensTakenFrom(string $place): int {
 		return max(1, (int)($this->tokensTaken[$place] ?? 1));
