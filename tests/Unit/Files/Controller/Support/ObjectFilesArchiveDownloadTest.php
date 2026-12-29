@@ -15,7 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\Support\ObjectFilesArchiveDownload;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IUser;

@@ -13,6 +13,7 @@
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
@@ -408,7 +409,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Use hardDelete=true to avoid requiring a logged-in user for soft delete
-		$deleted = $this->mapper->deleteObjectEntity($inserted, $register, $schema, true, false);
+		$deleted = $this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: true, dispatchEvents: false));
 		$this->assertInstanceOf(ObjectEntity::class, $deleted);
 	}
 
@@ -679,6 +680,94 @@ class MagicMapperIntegrationTest extends TestCase {
 
 		$names = array_map(static fn (ObjectEntity $o): ?string => ($o->getObject()['name'] ?? null), $results);
 		$this->assertSame(['Past', 'Undated', 'Future'], $names);
+	}
+
+	/**
+	 * A list sorted on a plain text property answers on every database (REQ-CIO-001).
+	 *
+	 * The order is lower-cased first, with the raw column as the tie-break. On
+	 * MySQL and MariaDB that tie-break once passed an already-quoted column to
+	 * addOrderBy(), which broke the query and emptied the list (#10590). This
+	 * runs on every leg of the database matrix. Which of `Alpha` and `alpha`
+	 * comes first is left to the database's collation; both must come before
+	 * `beta`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testSearchSortsPlainTextCaseInsensitively(): void {
+		$register = $this->createTestRegister();
+		$schema = $this->createTestSchema();
+
+		$this->assertTextSortOrder(register: $register, schema: $schema, property: 'name');
+	}
+
+	/**
+	 * A list sorted on a translatable text property answers on every database (REQ-CIO-001).
+	 *
+	 * The same three values as the plain test, on a property marked
+	 * translatable, whose order runs through a different SQL path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testSearchSortsTranslatableTextCaseInsensitively(): void {
+		$register = $this->createTestRegister();
+		$schema = $this->schemaMapper->createFromArray([
+			'title' => 'PHPUnit Magic Translatable Sort Schema ' . uniqid(),
+			'description' => 'Schema for the translatable text sort test',
+			'properties' => [
+				'name' => [
+					'type' => 'string',
+					'title' => 'Name',
+					'maxLength' => 255,
+					'translatable' => true,
+				],
+			],
+		]);
+		$this->createdSchemaIds[] = $schema->getId();
+
+		$this->assertTextSortOrder(register: $register, schema: $schema, property: 'name');
+	}
+
+	/**
+	 * Insert `beta`, `Alpha` and `alpha` under $property and check the ascending order.
+	 *
+	 * @param Register $register The register to write into.
+	 * @param Schema   $schema   The schema that declares $property as text.
+	 * @param string   $property The property to sort on.
+	 *
+	 * @return void
+	 */
+	private function assertTextSortOrder(Register $register, Schema $schema, string $property): void {
+		$this->mapper->ensureTableForRegisterSchema($register, $schema);
+		$this->trackTable(register: $register, schema: $schema);
+
+		foreach (['beta', 'Alpha', 'alpha'] as $value) {
+			$entity = new ObjectEntity();
+			$entity->setUuid(Uuid::v4()->toRfc4122());
+			$entity->setRegister((string)$register->getId());
+			$entity->setSchema((string)$schema->getId());
+			$entity->setObject([$property => $value]);
+			$this->mapper->insertObjectIn(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				insert: new MagicObjectInsert(entity: $entity, dispatchEvents: false)
+			);
+		}
+
+		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
+			new RegisterSchema(register: $register, schema: $schema),
+			['_order' => [$property => 'ASC']]
+		);
+
+		$values = array_map(static fn (ObjectEntity $o): mixed => ($o->getObject()[$property] ?? null), $results);
+		$this->assertCount(expectedCount: 3, haystack: $values, message: 'A text sort must not empty the list.');
+		$this->assertSame(expected: 'beta', actual: $values[2]);
+		$firstTwo = [$values[0], $values[1]];
+		sort($firstTwo);
+		$this->assertSame(expected: ['Alpha', 'alpha'], actual: $firstTwo);
 	}
 
 	public function testCountObjectsInTable(): void {
@@ -1232,7 +1321,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setObject(['name' => 'WillBeDeleted', 'age' => 99]);
 
 		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
-		$this->mapper->deleteObjectEntity($inserted, $register, $schema, true, false);
+		$this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: true, dispatchEvents: false));
 
 		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
 		$this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $uuid));
@@ -1916,7 +2005,7 @@ class MagicMapperIntegrationTest extends TestCase {
 
 		// Soft delete requires a user session for marking who deleted it
 		$this->expectException(\Exception::class);
-		$this->mapper->deleteObjectEntity($inserted, $register, $schema, false, false);
+		$this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: false, dispatchEvents: false));
 	}
 
 	public function testDeleteObjectsByUuidsHardDelete(): void {

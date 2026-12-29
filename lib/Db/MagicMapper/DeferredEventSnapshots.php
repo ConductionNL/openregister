@@ -130,6 +130,26 @@ class DeferredEventSnapshots {
 			return null;
 		}
 
+		$payload = $this->readPayload(snapshotId: $snapshotId);
+		$this->forget(snapshotId: $snapshotId);
+		$decoded = self::decodedPayload(payload: $payload);
+		if ($decoded === null) {
+			return null;
+		}
+
+		return self::objectOf(payload: $decoded);
+	}//end take()
+
+	/**
+	 * The stored payload of one snapshot, or false when none is kept.
+	 *
+	 * @param int $snapshotId The snapshot id.
+	 *
+	 * @return mixed The payload column.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function readPayload(int $snapshotId): mixed {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('payload')
 			->from(self::TABLE)
@@ -138,11 +158,35 @@ class DeferredEventSnapshots {
 		$payload = $result->fetchOne();
 		$result->closeCursor();
 
+		return $payload;
+	}//end readPayload()
+
+	/**
+	 * Delete one snapshot, so it is used once.
+	 *
+	 * @param int $snapshotId The snapshot id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function forget(int $snapshotId): void {
 		$delete = $this->db->getQueryBuilder();
 		$delete->delete(self::TABLE)
 			->where($delete->expr()->eq('id', $delete->createNamedParameter($snapshotId, IQueryBuilder::PARAM_INT)));
 		$delete->executeStatement();
+	}//end forget()
 
+	/**
+	 * A stored payload decoded to the object's state, or null when it is empty or not a JSON object.
+	 *
+	 * @param mixed $payload The payload column.
+	 *
+	 * @return array<string, mixed>|null The decoded state.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private static function decodedPayload(mixed $payload): ?array {
 		if (is_string($payload) === false || $payload === '') {
 			return null;
 		}
@@ -152,8 +196,8 @@ class DeferredEventSnapshots {
 			return null;
 		}
 
-		return self::objectOf(payload: $decoded);
-	}//end take()
+		return $decoded;
+	}//end decodedPayload()
 
 	/**
 	 * The stored form of an object: its row id, uuid, metadata and data, kept apart.
@@ -192,19 +236,45 @@ class DeferredEventSnapshots {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	public static function objectOf(array $payload): ObjectEntity {
-		$object = new ObjectEntity();
-		$self   = $payload['self'] ?? [];
-		if (is_array($self) === true) {
-			unset($self['id']);
-			$object->hydrate(object: $self);
-		}
+		$object = self::hydratedFrom(self: ($payload['self'] ?? []));
 
-		$data = $payload['object'] ?? [];
+		$data = ($payload['object'] ?? []);
 		if (is_array($data) === false) {
 			$data = [];
 		}
 
 		$object->setObject($data);
+		self::restoreKeys(object: $object, payload: $payload);
+
+		return $object;
+	}//end objectOf()
+
+	/**
+	 * A new object hydrated from a stored metadata block, without its row id.
+	 *
+	 * @param mixed $self The stored `self` block; anything but an array leaves the object empty.
+	 *
+	 * @return ObjectEntity
+	 */
+	private static function hydratedFrom(mixed $self): ObjectEntity {
+		$object = new ObjectEntity();
+		if (is_array($self) === true) {
+			unset($self['id']);
+			$object->hydrate(object: $self);
+		}
+
+		return $object;
+	}//end hydratedFrom()
+
+	/**
+	 * Put the stored uuid and row id back on a rebuilt object, when they have the right type.
+	 *
+	 * @param ObjectEntity         $object  The rebuilt object.
+	 * @param array<string, mixed> $payload What payloadOf() gave.
+	 *
+	 * @return void
+	 */
+	private static function restoreKeys(ObjectEntity $object, array $payload): void {
 		if (is_string($payload['uuid'] ?? null) === true) {
 			$object->setUuid($payload['uuid']);
 		}
@@ -212,7 +282,5 @@ class DeferredEventSnapshots {
 		if (is_int($payload['id'] ?? null) === true) {
 			$object->setId($payload['id']);
 		}
-
-		return $object;
-	}//end objectOf()
+	}//end restoreKeys()
 }//end class

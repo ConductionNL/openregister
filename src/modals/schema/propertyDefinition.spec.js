@@ -80,6 +80,14 @@ describe('mergePropertyDefinition', () => {
 	})
 })
 
+const NUMBER_BOUNDS = {
+	minimum: 0,
+	maximum: 0,
+	multipleOf: 0,
+	exclusiveMin: 0,
+	exclusiveMax: 0,
+}
+
 describe('typeChangeResets', () => {
 	it('resets nothing when the type stays', () => {
 		expect(typeChangeResets('string', 'string')).toEqual({})
@@ -88,29 +96,48 @@ describe('typeChangeResets', () => {
 	it('gives a boolean a boolean default and the others a string again', () => {
 		expect(typeChangeResets('boolean', 'string')).toEqual({
 			default: false,
+			...NUMBER_BOUNDS,
 			minItems: 0,
 			maxItems: 0,
 		})
 		expect(typeChangeResets('string', 'boolean')).toEqual({
 			default: '',
+			...NUMBER_BOUNDS,
 			minItems: 0,
 			maxItems: 0,
 		})
 	})
 
-	it('resets the number bounds when the type becomes integer', () => {
+	it('resets the number bounds when a number becomes text', () => {
+		expect(typeChangeResets('string', 'number')).toEqual({
+			...NUMBER_BOUNDS,
+			minItems: 0,
+			maxItems: 0,
+		})
+	})
+
+	it('resets the number bounds when an integer becomes a boolean or an array', () => {
+		expect(typeChangeResets('boolean', 'integer')).toEqual({
+			default: false,
+			...NUMBER_BOUNDS,
+			minItems: 0,
+			maxItems: 0,
+		})
+		expect(typeChangeResets('array', 'integer')).toEqual(NUMBER_BOUNDS)
+	})
+
+	it('keeps the number bounds between number and integer', () => {
 		expect(typeChangeResets('integer', 'number')).toEqual({
-			minimum: 0,
-			maximum: 0,
-			multipleOf: 0,
-			exclusiveMin: 0,
-			exclusiveMax: 0,
+			minItems: 0,
+			maxItems: 0,
+		})
+		expect(typeChangeResets('number', 'integer')).toEqual({
 			minItems: 0,
 			maxItems: 0,
 		})
 	})
 
 	it('keeps the array bounds when the type becomes array', () => {
-		expect(typeChangeResets('array', 'string')).toEqual({})
+		expect(typeChangeResets('array', 'string')).toEqual(NUMBER_BOUNDS)
 	})
 })

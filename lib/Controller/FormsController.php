@@ -387,10 +387,7 @@ class FormsController extends Controller {
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function upload(string $formId): JSONResponse {
 		$property = trim((string)$this->request->getParam('property', ''));
-		$file = $this->request->getUploadedFile('file');
-		if (is_array($file) === false) {
-			$file = [];
-		}
+		$file = $this->uploadedFile();
 
 		try {
 			$form = $this->resolveForm(formId: $formId);
@@ -408,6 +405,20 @@ class FormsController extends Controller {
 
 		return new JSONResponse(data: $issued, statusCode: 201);
 	}//end upload()
+
+	/**
+	 * The multipart `file` of this request, or an empty array when none was sent.
+	 *
+	 * @return array<string, mixed> The uploaded file's descriptor.
+	 */
+	private function uploadedFile(): array {
+		$file = $this->request->getUploadedFile('file');
+		if (is_array($file) === false) {
+			return [];
+		}
+
+		return $file;
+	}//end uploadedFile()
 
 	/**
 	 * Whether the form's audience turns this visitor away: anonymous, and the form is not public.

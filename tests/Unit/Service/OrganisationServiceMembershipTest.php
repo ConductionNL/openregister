@@ -153,6 +153,11 @@ class OrganisationServiceMembershipTest extends TestCase {
 
 	private function memberOfTwoWithActive(string $active): void {
 		$orgs = ['org-x' => $this->organisation(uuid: 'org-x'), 'org-y' => $this->organisation(uuid: 'org-y')];
+		// Each organisation keeps a second member, so alice leaving one is not its last member leaving.
+		foreach ($orgs as $organisation) {
+			$organisation->setUsers(['alice', 'bob']);
+		}
+
 		$this->mapper->method('findByUserId')->with('alice')->willReturn(array_values($orgs));
 		$this->mapper->method('findByUuid')->willReturnCallback(static fn (string $uuid): Organisation => $orgs[$uuid]);
 		$this->config->method('getUserValue')->willReturnCallback(

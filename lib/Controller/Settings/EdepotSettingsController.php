@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller\Settings;
 use OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -100,9 +100,9 @@ class EdepotSettingsController extends Controller {
 	/**
 	 * Reports connection test outcomes to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.
@@ -224,7 +224,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return string `zip` or `bagit`.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function packageFormat(): string {
 		$format = $this->appConfig->getValueString('openregister', self::CONFIG_KEYS['packageFormat'], self::PACKAGE_FORMATS[0]);
@@ -242,7 +242,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return JSONResponse|null The rejection, or null when no format or a known one is asked.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function invalidPackageFormat(array $params): ?JSONResponse {
 		if (isset($params['packageFormat']) === false

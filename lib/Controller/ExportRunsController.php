@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunViewer;
@@ -52,20 +52,18 @@ class ExportRunsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string            $appName      The app name.
 	 * @param IRequest          $request      The request.
 	 * @param ExportRunRecorder $runs         The export runs.
 	 * @param IUserSession      $userSession  Resolves the caller.
 	 * @param ExportRightService $rights      Decides whether the caller sees every run.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -111,16 +109,9 @@ class ExportRunsController extends Controller {
 	 * @return JSONResponse The runs, with the requested page and filters echoed
 	 */
 	private function runPage(IUser $user, array $filters): JSONResponse {
-		$limit = (int)($this->request->getParam(key: 'limit') ?? 50);
-		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
-
 		$results = $this->runs->listVisible(
 			viewer: $this->viewerOf(user: $user),
-			query: new ListQuery(
-				limit: max(1, min($limit, 200)),
-				offset: max(0, $offset),
-				filters: array_merge($filters, (new ExportRunFilters(request: $this->request))->period(filters: $filters))
-			)
+			query: (new ExportRunFilters(request: $this->request))->listQuery(filters: $filters)
 		);
 
 		return $this->pageResponse(results: $results, filters: $filters);
@@ -185,16 +176,40 @@ class ExportRunsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$found = $this->runs->openForDownload(
-			uuid: $uuid,
-			callerUid: $user->getUID(),
-			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
-		);
+		$found = $this->runForDownload(uuid: $uuid, user: $user);
 		if ($found['status'] !== Http::STATUS_OK || isset($found['file']) === false) {
 			return new JSONResponse(data: ['error' => ($found['error'] ?? 'No export with this id.')], statusCode: $found['status']);
 		}
 
-		$file = $found['file'];
+		return $this->streamed(uuid: $uuid, file: $found['file']);
+	}//end download()
+
+	/**
+	 * The export run with this uuid when the caller may download it: their own, or any run for one who sees every run.
+	 *
+	 * @param string $uuid The run uuid.
+	 * @param IUser  $user The signed-in caller.
+	 *
+	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file,
+	 *     or the refusal.
+	 */
+	private function runForDownload(string $uuid, IUser $user): array {
+		return $this->runs->openForDownload(
+			uuid: $uuid,
+			callerUid: $user->getUID(),
+			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
+		);
+	}//end runForDownload()
+
+	/**
+	 * The run's file streamed as a download under its own name and mime type, counting the download; 410 when it cannot be opened.
+	 *
+	 * @param string           $uuid The run uuid.
+	 * @param \OCP\Files\File $file The export file.
+	 *
+	 * @return Response
+	 */
+	private function streamed(string $uuid, $file): Response {
 		$handle = $file->fopen('r');
 		if (is_resource($handle) === false) {
 			return new JSONResponse(data: ['error' => 'The file of this export could not be opened.'], statusCode: Http::STATUS_GONE);
@@ -207,5 +222,5 @@ class ExportRunsController extends Controller {
 		$response->addHeader('Content-Disposition', 'attachment; filename="'.rawurlencode((string)$file->getName()).'"');
 
 		return $response;
-	}//end download()
+	}//end streamed()
 }//end class

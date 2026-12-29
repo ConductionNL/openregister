@@ -92,9 +92,7 @@ final class BreakGlassPolicy {
 		return new BreakGlassTake(
 			grantee: $history->grantee,
 			verbs: $declaration->verbs,
-			takenAt: $history->now,
-			until: $history->now + $declaration->durationSeconds,
-			chainStart: $history->now
+			moments: new BreakGlassMoments(takenAt: $history->now, until: $history->now + $declaration->durationSeconds, chainStart: $history->now)
 		);
 	}//end freshTake()
 
@@ -121,9 +119,7 @@ final class BreakGlassPolicy {
 		return new BreakGlassTake(
 			grantee: $fresh->grantee,
 			verbs: $fresh->verbs,
-			takenAt: $fresh->takenAt,
-			until: $until,
-			chainStart: $current->chainStart
+			moments: new BreakGlassMoments(takenAt: $fresh->takenAt, until: $until, chainStart: $current->chainStart)
 		);
 	}//end extended()
 
@@ -150,18 +146,40 @@ final class BreakGlassPolicy {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
-	public function currentRun(BreakGlassHistory $history): ?BreakGlassTake {
+	public function currentRun(BreakGlassHistory $history): BreakGlassTake|null {
 		$current = null;
 		foreach ($history->priorTakes as $take) {
-			if (($take instanceof BreakGlassTake) === false || $take->grantee !== $history->grantee || $take->holdsAt(now: $history->now) === false) {
-				continue;
-			}
-
-			if ($current === null || $take->until > $current->until) {
+			if (self::holdsFor(take: $take, history: $history) === true && self::endsLater(take: $take, current: $current) === true) {
 				$current = $take;
 			}
 		}
 
 		return $current;
 	}//end currentRun()
+
+	/**
+	 * Whether an earlier take is this grantee's and still holds at the history's moment.
+	 *
+	 * @param mixed             $take    One entry of the earlier takes.
+	 * @param BreakGlassHistory $history The grantee, the earlier takes and the moment.
+	 *
+	 * @return bool True when the take is the grantee's and holds now.
+	 *
+	 * @psalm-assert-if-true BreakGlassTake $take
+	 */
+	private static function holdsFor(mixed $take, BreakGlassHistory $history): bool {
+		return ($take instanceof BreakGlassTake) === true && $take->grantee === $history->grantee && $take->holdsAt(now: $history->now) === true;
+	}//end holdsFor()
+
+	/**
+	 * Whether a take ends after the one found so far, or is the first found.
+	 *
+	 * @param BreakGlassTake      $take    The take being considered.
+	 * @param BreakGlassTake|null $current The take ending last so far, or null.
+	 *
+	 * @return bool True when the take replaces the current one.
+	 */
+	private static function endsLater(BreakGlassTake $take, BreakGlassTake|null $current): bool {
+		return $current === null || $take->until > $current->until;
+	}//end endsLater()
 }//end class

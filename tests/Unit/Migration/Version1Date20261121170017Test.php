@@ -60,6 +60,18 @@ class Version1Date20261121170017Test extends TestCase {
 		$this->assertSame($schema, $this->change(schema: $schema));
 	}
 
+	public function testWithoutTheActionColumnOnlyTheColumnIsAdded(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnMap([['trigger_object', false], ['action', false]]);
+		$table->method('hasIndex')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')->willReturn($this->createMock(IColumn::class));
+		$table->expects($this->never())->method('addIndex');
+
+		$schema = $this->schema(hasTable: true, table: $table);
+
+		$this->assertSame($schema, $this->change(schema: $schema));
+	}
+
 	private function change(ISchemaWrapper $schema): ?ISchemaWrapper {
 		return (new Version1Date20261121170017())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
 	}

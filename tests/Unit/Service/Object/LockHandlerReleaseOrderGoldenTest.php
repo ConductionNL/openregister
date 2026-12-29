@@ -140,7 +140,7 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 		$holderSession->method('getUser')->willReturn($user);
 		$object->lock($holderSession, 'step', 3600, $runUuid);
 
-		$this->magic->method('findAcrossAllSources')->willReturnCallback(
+		$this->magic->method('findAcross')->willReturnCallback(
 			function (...$args) use ($object): array {
 				$this->events[] = 'find:' . json_encode(array_slice($args, 1));
 				return ['object' => $object, 'register' => $this->register, 'schema' => $this->schema];
@@ -224,7 +224,7 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 	}
 
 	public function testAnUnknownIdentifierReleasesTheAdvisoryLock(): void {
-		$this->magic->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('none'));
+		$this->magic->method('findAcross')->willThrowException(new DoesNotExistException('none'));
 		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertTrue($this->handler()->unlock(
@@ -234,7 +234,7 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 	}
 
 	public function testTheAdvisoryFlagSkipsTheLookup(): void {
-		$this->magic->expects($this->never())->method('findAcrossAllSources');
+		$this->magic->expects($this->never())->method('findAcross');
 
 		$this->assertTrue($this->handler()->unlock(
 			request: new UnlockRequest(identifier: 'pending-key', advisory: true, runUuid: null, break: false)

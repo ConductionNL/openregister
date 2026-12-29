@@ -322,9 +322,11 @@ final class JourneyRepeatingWriteCheck {
 		$findings = [];
 		foreach ($this->targetsOf(write: $write) as $value => $target) {
 			if (trim((string)($target['register'] ?? '')) === '' || trim((string)($target['schema'] ?? '')) === '') {
-				$findings[] = $this->finding(
-					code: self::TARGET_INVALID,
-					message: $this->l10n->t('%s: the target needs a register and a schema.', [$value]),
+				$findings[] = $this->aboutProduct(
+					finding: $this->finding(
+						code: self::TARGET_INVALID,
+						message: $this->l10n->t('%s: the target needs a register and a schema.', [$value])
+					),
 					product: $value
 				);
 			}
@@ -347,15 +349,12 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
-		$targets  = $this->targetsOf(write: $write);
-		$findings = [];
-		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
-			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
-			}
-		}
+		// Compared as text, as the targets' keys are read: the value "1" matches the key 1.
+		$missing = array_diff($list->valuesOf(itemField: $targetBy), array_keys($this->targetsOf(write: $write)));
 
-		return $findings;
+		return array_values(
+			array_map(fn (string $value): array => $this->missingTargetFinding(value: $value, targetBy: $targetBy), $missing)
+		);
 	}//end missingTargetFindings()
 
 	/**
@@ -367,9 +366,11 @@ final class JourneyRepeatingWriteCheck {
 	 * @return array<string, string> The finding.
 	 */
 	private function missingTargetFinding(string $value, string $targetBy): array {
-		return $this->finding(
-			code: self::TARGET_MISSING,
-			message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
+		return $this->aboutProduct(
+			finding: $this->finding(
+				code: self::TARGET_MISSING,
+				message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy])
+			),
 			product: $value
 		);
 	}//end missingTargetFinding()
@@ -402,18 +403,24 @@ final class JourneyRepeatingWriteCheck {
 	/**
 	 * One finding.
 	 *
-	 * @param string      $code    The code.
-	 * @param string      $message What the author reads.
-	 * @param string|null $product The target value it is about, when it is about one.
+	 * @param string $code    The code.
+	 * @param string $message What the author reads.
 	 *
-	 * @return array<string, string> The finding: code, message and product when given.
+	 * @return array<string, string> The finding: code and message.
 	 */
-	private function finding(string $code, string $message, ?string $product=null): array {
-		$finding = ['code' => $code, 'message' => $message];
-		if ($product !== null) {
-			$finding['product'] = $product;
-		}
-
-		return $finding;
+	private function finding(string $code, string $message): array {
+		return ['code' => $code, 'message' => $message];
 	}//end finding()
+
+	/**
+	 * A finding that is about one target value.
+	 *
+	 * @param array<string, string> $finding The finding.
+	 * @param string                $product The target value it is about.
+	 *
+	 * @return array<string, string> The finding with the product added.
+	 */
+	private function aboutProduct(array $finding, string $product): array {
+		return ($finding + ['product' => $product]);
+	}//end aboutProduct()
 }//end class

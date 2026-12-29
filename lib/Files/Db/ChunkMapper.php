@@ -24,7 +24,6 @@ use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IDBConnection;
@@ -46,9 +45,6 @@ use OCA\OpenRegister\Db\QueryPage;
  *
  * @template-extends QBMapper<Chunk>
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Data-mapper surface: each method is one
- *   query over openregister_chunks (counts, source lookups, work queues, keyword search);
- *   splitting the mapper would scatter the table's query surface without reducing complexity.
  */
 class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOverviewInterface, ChunkStoreInterface {
 
@@ -66,6 +62,8 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param LoggerInterface|null         $logger     PSR-3 logger (nullable for BC with existing constructions).
 	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
 	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -89,6 +87,47 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	}//end findEntitiesPublic()
 
 	/**
+	 * An object's chunks, keyed by the object's uuid rather than its numeric id.
+	 *
+	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function objectChunks(): ObjectChunks {
+		return new ObjectChunks(chunks: $this, db: $this->db);
+	}//end objectChunks()
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return Chunk[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function findByObjectUuid(string $objectUuid): array {
+		return $this->objectChunks()->find(objectUuid: $objectUuid);
+	}//end findByObjectUuid()
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function deleteByObjectUuid(string $objectUuid): void {
+		$this->objectChunks()->delete(objectUuid: $objectUuid);
+	}//end deleteByObjectUuid()
+
+	/**
 	 * Find chunks by source reference.
 	 *
 	 * @param string $sourceType Source type identifier.
@@ -107,7 +146,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId))
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb))
 			->orderBy('chunk_index', 'ASC');
 
 		return $this->findEntities(query: $qb);
@@ -128,7 +167,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function deleteBySource(string $sourceType, int $sourceId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId))
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb))
 			->executeStatement();
 	}//end deleteBySource()
 
@@ -171,7 +210,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('MAX(updated_at)'), 'max_updated_at')
 			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId));
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb));
 
 		$result = $qb->executeQuery();
 		$value = $result->fetchOne();
@@ -438,7 +477,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param KeywordChunkSearch $search The query text, the result cap, optional filters and the fallback flag.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
@@ -447,20 +486,4 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function searchByKeyword(KeywordChunkSearch $search): array {
 		return $this->keywords->search(search: $search);
 	}//end searchByKeyword()
-
-	/**
-	 * The condition that a chunk belongs to the given source.
-	 *
-	 * @param IQueryBuilder $qb         The query the condition is for.
-	 * @param string        $sourceType Source type identifier.
-	 * @param int           $sourceId   Source identifier.
-	 *
-	 * @return ICompositeExpression
-	 */
-	private function isFromSource(IQueryBuilder $qb, string $sourceType, int $sourceId): ICompositeExpression {
-		return $qb->expr()->andX(
-			$qb->expr()->eq('source_type', $qb->createNamedParameter($sourceType, IQueryBuilder::PARAM_STR)),
-			$qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT))
-		);
-	}//end isFromSource()
 }//end class

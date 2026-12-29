@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -145,7 +146,7 @@ class HarvestPipelineServiceTest extends TestCase {
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -355,7 +356,7 @@ class HarvestPipelineServiceTest extends TestCase {
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class),
 			new HarvestHttpClient($this->createMock(Client::class))

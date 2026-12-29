@@ -18,7 +18,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\ObjectEntity;
 
 use Exception;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
+use OCA\OpenRegister\Exception\LockedException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -145,11 +147,46 @@ class ObjectLockingTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testIsRunLock(): void {
+	public function testOnlyARunKindPayloadIsARunLock(): void {
 		$locking = new ObjectLocking();
 
 		$this->assertTrue($locking->isRunLock(lock: ['kind' => 'run']));
 		$this->assertFalse($locking->isRunLock(lock: ['kind' => 'user']));
 		$this->assertFalse($locking->isRunLock(lock: []));
-	}//end testIsRunLock()
+	}//end testOnlyARunKindPayloadIsARunLock()
+	/**
+	 * The refusal for a held lock is a 423 LockedException that names the holder.
+	 *
+	 * @return void
+	 */
+	public function testHeldElsewhereNamesTheHolder(): void {
+		$object = new ObjectEntity();
+		$object->setLocked(['user' => 'alice', 'kind' => ObjectLocking::KIND_USER, 'expiration' => (new \DateTime('+1 hour'))->format('c')]);
+
+		$refusal = (new ObjectLocking())->heldElsewhere(object: $object);
+
+		$this->assertInstanceOf(LockedException::class, $refusal);
+		$this->assertSame(423, $refusal->getCode());
+		$this->assertSame('alice', $refusal->getLockedBy());
+		$this->assertSame('Object is locked by ' . $object->describeLockHolder(), $refusal->getMessage());
+		$this->assertSame((string)$object->describeLockHolder(), $refusal->getHolder());
+	}//end testHeldElsewhereNamesTheHolder()
+
+	/**
+	 * Taking a lock another user holds throws that refusal from the entity.
+	 *
+	 * @return void
+	 */
+	public function testTheEntityRefusesALockHeldByAnotherUser(): void {
+		$object = new ObjectEntity();
+		$object->acquireLockAs(ownerId: 'alice');
+
+		try {
+			$object->acquireLockAs(ownerId: 'bob');
+			$this->fail('bob must not take alice\'s lock');
+		} catch (LockedException $refusal) {
+			$this->assertSame('alice', $refusal->getLockedBy());
+			$this->assertStringStartsWith('Object is locked by ', $refusal->getMessage());
+		}
+	}//end testTheEntityRefusesALockHeldByAnotherUser()
 }//end class

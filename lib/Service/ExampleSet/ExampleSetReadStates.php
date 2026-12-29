@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Container\ContainerInterface;
 
@@ -131,28 +130,16 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		return $this->userObjectWrite(
-			write: fn () => $this->mapper()->markSeen(sighting: $this->sighting(data: $data)),
+			write: fn () => $this->mapper()->markSeen(
+				userId: (string) $data['user'],
+				objectUuid: (string) $data['objectUuid'],
+				register: $this->textOrNull(value: ($data['register'] ?? null)),
+				schema: $this->textOrNull(value: ($data['schema'] ?? null)),
+				seenAt: ExampleSetDateValue::moment(value: ($data['seenAt'] ?? null))
+			),
 			data: $data
 		);
 	}//end write()
-
-	/**
-	 * The sighting a row records: its user and object, the register and schema when given, and the moment or none.
-	 *
-	 * @param array<string, mixed> $data The row's filled fields.
-	 *
-	 * @return ObjectReadState The sighting.
-	 */
-	private function sighting(array $data): ObjectReadState {
-		$sighting = new ObjectReadState();
-		$sighting->setUserId((string) $data['user']);
-		$sighting->setObjectUuid((string) $data['objectUuid']);
-		$sighting->setRegister($this->textOrNull(value: ($data['register'] ?? null)));
-		$sighting->setSchema($this->textOrNull(value: ($data['schema'] ?? null)));
-		$sighting->setLastSeenAt(ExampleSetDateValue::moment(value: ($data['seenAt'] ?? null)));
-
-		return $sighting;
-	}//end sighting()
 
 	/**
 	 * Whether a written read state is no longer there.

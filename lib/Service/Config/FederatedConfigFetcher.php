@@ -54,21 +54,20 @@ final class FederatedConfigFetcher {
 	/**
 	 * The discovery cards of the configs published under a topic; none for a blank topic.
 	 *
-	 * @param string         $topic        The discovery topic.
-	 * @param string|null    $credentialId Optional broker credential for an authenticated search.
-	 * @param BrokerIdentity $identity     The app and acting user a brokered search names.
+	 * @param string                $topic  The discovery topic.
+	 * @param GitHubReadAccess|null $access Who the search is made as; anonymous as OpenRegister when null.
 	 *
 	 * @return array The cards.
 	 *
 	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
-	public function cards(string $topic, ?string $credentialId, BrokerIdentity $identity): array {
+	public function cards(string $topic, ?GitHubReadAccess $access): array {
 		$topic = trim($topic);
 		if ($topic === '') {
 			return [];
 		}
 
-		return $this->discovery->cards(topic: $topic, access: new GitHubReadAccess(credentialId: $credentialId, identity: $identity));
+		return $this->discovery->cards(topic: $topic, access: ($access ?? new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of())));
 	}//end cards()
 
 	/**

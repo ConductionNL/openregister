@@ -85,6 +85,7 @@ class FederationController extends Controller {
 		'sharedWith'        => null,
 		'remoteInstanceUrl' => null,
 		'crosses'           => null,
+		'fields'            => null,
 	];
 
 	/**
@@ -386,12 +387,7 @@ class FederationController extends Controller {
 		}
 
 		try {
-			$objects = $this->pages->served(
-				share: $share,
-				limit: (int)$this->request->getParam('_limit', 50),
-				offset: (int)$this->request->getParam('_offset', 0),
-				search: $this->request->getParam('_search')
-			);
+			$objects = $this->requestedPage(share: $share);
 		} catch (Throwable $e) {
 			return $this->serverError(log: '[Federation] serve objects failed: ' . self::failureOf(error: $e), error: 'Could not read shared objects');
 		}
@@ -400,6 +396,26 @@ class FederationController extends Controller {
 
 		return new JSONResponse(data: ['results' => $objects, 'total' => count($objects)]);
 	}//end objects()
+
+	/**
+	 * The page of a share's objects this request asks for (`_limit`, `_offset`, `_search`).
+	 *
+	 * @param FederatedShare $share The accepted share.
+	 *
+	 * @return array<int, array<string, mixed>> The objects on that page.
+	 *
+	 * @throws Throwable When the objects cannot be read.
+	 */
+	private function requestedPage(FederatedShare $share): array {
+		return $this->pages->served(
+			share: $share,
+			page: [
+				'limit' => (int)$this->request->getParam('_limit', 50),
+				'offset' => (int)$this->request->getParam('_offset', 0),
+				'search' => $this->request->getParam('_search'),
+			]
+		);
+	}//end requestedPage()
 
 	/**
 	 * A failure as logged: its class, message and where it was thrown.

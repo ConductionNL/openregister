@@ -10,7 +10,7 @@
  * lifecycle. The two are kept apart by path, not by hope (design — Risks).
  *
  * Structural guarantees, in order of importance:
- * - No verb mutates before {@see TaskAuthorizationService::assertMay()} has
+ * - No verb mutates before {@see TaskAuthorizationServiceInterface::assertMay()} has
  *   passed, and a denial is itself audited (`authorized: false`).
  * - Every mutation and its audit entry commit in ONE transaction: a
  *   completed task without its audit entry is not a reachable state.
@@ -128,7 +128,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskAuthorizationService $authorization The per-verb, fail-closed
+	 * @param TaskAuthorizationServiceInterface $authorization The per-verb, fail-closed
 	 *                                                decisions.
 	 * @param TaskLifecycleServices $services The tables, the commit (transaction,
 	 *                                        logger, after-commit announcer),
@@ -141,7 +141,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                               meaning {@see TaskGuards} documents.
 	 */
 	public function __construct(
-		private readonly TaskAuthorizationService $authorization,
+		private readonly TaskAuthorizationServiceInterface $authorization,
 		private readonly TaskLifecycleServices $services,
 		?TaskGuards $guards=null,
 	) {
@@ -706,22 +706,32 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$act = new TaskAct(verb: 'claim', actor: $actor);
 		$task = $this->openTaskFor(act: $act, uuid: $uuid);
 
-		return $this->transactional(
-			mutation: function () use ($task, $act): Task {
-				$won = $this->services->tables->tasks->claim(taskId: (int)$task->getId(), uid: (string)$act->actor);
-				if ($won === false) {
-					throw new TaskConflictException(
-						message: sprintf("Task '%s' was not claimable: another claim won, or the task is no longer open.", (string)$task->getUuid())
-					);
-				}
-
-				$fresh = $this->services->tables->tasks->findByUuid(uuid: (string)$task->getUuid());
-				$this->appendAudit(task: $fresh, act: $act);
-
-				return $fresh;
-			}
-		);
+		return $this->transactional(mutation: fn (): Task => $this->claimOpen(task: $task, act: $act));
 	}//end claim()
+
+	/**
+	 * Claim an open task for the act's actor and audit it; the caller runs this in a transaction.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The claim act; its actor becomes the assignee.
+	 *
+	 * @throws TaskConflictException When another claim won, or the task is no longer open.
+	 *
+	 * @return Task The claimed task, read back.
+	 */
+	private function claimOpen(Task $task, TaskAct $act): Task {
+		$won = $this->services->tables->tasks->claim(taskId: (int)$task->getId(), uid: (string)$act->actor);
+		if ($won === false) {
+			throw new TaskConflictException(
+				message: sprintf("Task '%s' was not claimable: another claim won, or the task is no longer open.", (string)$task->getUuid())
+			);
+		}
+
+		$fresh = $this->services->tables->tasks->findByUuid(uuid: (string)$task->getUuid());
+		$this->appendAudit(task: $fresh, act: $act);
+
+		return $fresh;
+	}//end claimOpen()
 
 	/**
 	 * Unclaim: the assignee returns the task to its pool.
@@ -1023,31 +1033,58 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			return 0;
 		}
 
-		$open = $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid);
 		$act = $this->runTerminationAct(runUuid: $runUuid, runStatus: $runStatus);
-		$terminated = 0;
-		$failed = [];
-		foreach ($open as $task) {
-			// One task's failure must not orphan the rest of the run's
-			// tasks: each is its own transaction, and a failure is logged
-			// and counted, then the loop continues.
-			try {
-				if ($this->terminateRunTask(task: $task, act: $act) === true) {
-					$terminated++;
-				}
-			} catch (Throwable $failure) {
-				$failed[] = (string)$task->getUuid();
-				$this->services->commit->logger->error(
-					'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
-					['task' => $task->getUuid(), 'run' => $runUuid, 'exception' => $failure]
-				);
-			}
-		}
-
+		[$terminated, $failed] = $this->terminateOpenTasks(
+			open: $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid),
+			act: $act
+		);
 		$this->warnUntouched(runUuid: $runUuid, failed: $failed);
 
 		return $terminated;
 	}//end terminateForRun()
+
+	/**
+	 * Terminate each of a run's open tasks; one task's failure must not orphan the rest.
+	 *
+	 * @param array<int, Task> $open The run's open tasks.
+	 * @param TaskAct          $act  The terminate act.
+	 *
+	 * @return array{0: int, 1: array<int, string>} How many were terminated, and the uuids left open by a failure.
+	 */
+	private function terminateOpenTasks(array $open, TaskAct $act): array {
+		$terminated = 0;
+		$failed     = [];
+		foreach ($open as $task) {
+			$outcome = $this->attemptRunTask(task: $task, act: $act);
+			if ($outcome === null) {
+				$failed[] = (string)$task->getUuid();
+			}
+
+			$terminated += (int)($outcome === true);
+		}
+
+		return [$terminated, $failed];
+	}//end terminateOpenTasks()
+
+	/**
+	 * Terminate one of a run's open tasks; a failure is logged, then the caller goes on with the next task.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The terminate act; its actor names the run.
+	 *
+	 * @return bool|null True when this call terminated it, false when somebody else closed it first, null when it failed.
+	 */
+	private function attemptRunTask(Task $task, TaskAct $act): ?bool {
+		try {
+			return $this->terminateRunTask(task: $task, act: $act);
+		} catch (Throwable $failure) {
+			$this->services->commit->logger->error(
+				'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
+				['task' => $task->getUuid(), 'run' => $task->getRunUuid(), 'exception' => $failure]
+			);
+			return null;
+		}
+	}//end attemptRunTask()
 
 	/**
 	 * The act that terminates a run's open tasks, with the propagation source as actor.
@@ -1550,6 +1587,26 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->services->tables->tasks->findByKey(key: $key);
 	}//end findByKey()
+
+	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return, clamped to 1..500.
+	 *
+	 * @return array<int, Task> The open tasks; empty for a blank kind.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	#[\Override]
+	public function findOpenByKind(string $kind, int $limit=100): array {
+		$kind = trim($kind);
+		if ($kind === '') {
+			return [];
+		}
+
+		return $this->services->tables->tasks->findOpenByKind(kind: $kind, limit: min(500, max(1, $limit)));
+	}//end findOpenByKind()
 
 	/**
 	 * Resolve, authorize and audit a verb's task WITHOUT running the verb.

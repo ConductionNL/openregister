@@ -151,6 +151,21 @@ class DocumentBodyParser {
 			return null;
 		}
 
+		$this->startPart(part: $part);
+		$this->walk(container: $body, depth: 0);
+		$this->closeSection();
+
+		return ['title' => $this->title, 'sections' => $this->sections, 'truncated' => $this->truncated];
+	}//end parsePart()
+
+	/**
+	 * Reset the walk's state for a new part: its styles and relationships, and nothing parsed yet.
+	 *
+	 * @param DocumentPart $part The part about to be walked.
+	 *
+	 * @return void
+	 */
+	private function startPart(DocumentPart $part): void {
 		$this->styles = new DocumentStyleMap(styles: $part->styles, numbering: $part->numbering);
 		$this->relationships = $part->relationships;
 		$this->title = '';
@@ -160,12 +175,7 @@ class DocumentBodyParser {
 		$this->openListNumId = null;
 		$this->blockCount = 0;
 		$this->truncated = false;
-
-		$this->walk(container: $body, depth: 0);
-		$this->closeSection();
-
-		return ['title' => $this->title, 'sections' => $this->sections, 'truncated' => $this->truncated];
-	}//end parsePart()
+	}//end startPart()
 
 	/**
 	 * Walk the block-level children of a container: body, content control, custom XML or text box.
@@ -306,7 +316,10 @@ class DocumentBodyParser {
 			return;
 		}
 
-		$read = $this->contentReader->table(table: $table, relationships: $this->relationships, depth: ($depth + 1));
+		$read = $this->contentReader->table(
+			table: $table,
+			run: new BlockReadRun(relationships: $this->relationships, depth: ($depth + 1))
+		);
 
 		$this->appendBlock(block: ['type' => 'table', 'rows' => $read->rows]);
 		foreach ($read->images as $image) {

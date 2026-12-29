@@ -35,6 +35,18 @@ use OCP\Migration\SimpleMigrationStep;
  * because the table already existed.
  */
 class Version1Date20251106000001 extends SimpleMigrationStep {
+
+	/**
+	 * The agents columns, in order: name => [type, comment]. Each is nullable with a null default.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const AGENT_COLUMNS = [
+		'request_quota' => [Types::INTEGER, 'API request quota per day (0 = unlimited)'],
+		'token_quota'   => [Types::INTEGER, 'Token quota per request (0 = unlimited)'],
+		'groups'        => [Types::JSON, 'Nextcloud group IDs with access to this agent'],
+	];
+
 	/**
 	 * Add missing columns to agents table
 	 *
@@ -54,64 +66,39 @@ class Version1Date20251106000001 extends SimpleMigrationStep {
 
 		$output->info(message: '🔧 Adding missing columns to agents table...');
 
-		if ($schema->hasTable('openregister_agents') === true) {
-			$table = $schema->getTable('openregister_agents');
-			$updated = false;
-
-			// Add request_quota column if missing.
-			if ($table->hasColumn('request_quota') === false) {
-				$table->addColumn(
-					'request_quota',
-					Types::INTEGER,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'API request quota per day (0 = unlimited)',
-					]
-				);
-				$output->info(message: '   ✓ Added request_quota column');
-				$updated = true;
-			}
-
-			// Add token_quota column if missing.
-			if ($table->hasColumn('token_quota') === false) {
-				$table->addColumn(
-					'token_quota',
-					Types::INTEGER,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'Token quota per request (0 = unlimited)',
-					]
-				);
-				$output->info(message: '   ✓ Added token_quota column');
-				$updated = true;
-			}
-
-			// Add groups column if missing.
-			if ($table->hasColumn('groups') === false) {
-				$table->addColumn(
-					'groups',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'Nextcloud group IDs with access to this agent',
-					]
-				);
-				$output->info(message: '   ✓ Added groups column');
-				$updated = true;
-			}
-
-			if ($updated === false) {
-				$output->info(message: 'ℹ️  All columns already exist');
-				return $schema;
-			}
-
-			$output->info(message: '✅ Missing columns added successfully to agents table');
+		if ($schema->hasTable('openregister_agents') === false) {
 			return $schema;
-		}//end if
+		}
 
+		if ($this->addMissingColumns(table: $schema->getTable('openregister_agents'), output: $output) === false) {
+			$output->info(message: 'ℹ️  All columns already exist');
+			return $schema;
+		}
+
+		$output->info(message: '✅ Missing columns added successfully to agents table');
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each agents column the table lacks, writing a line for each one added.
+	 *
+	 * @param mixed   $table  The agents table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool Whether any column was added.
+	 */
+	private function addMissingColumns(mixed $table, IOutput $output): bool {
+		$added = false;
+		foreach (self::AGENT_COLUMNS as $name => [$type, $comment]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, ['notnull' => false, 'default' => null, 'comment' => $comment]);
+			$output->info(message: '   ✓ Added ' . $name . ' column');
+			$added = true;
+		}
+
+		return $added;
+	}//end addMissingColumns()
 }//end class

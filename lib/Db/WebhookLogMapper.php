@@ -220,15 +220,37 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
 			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
 
+		$this->selectBucketCounts(qb: $qb, boundsMs: $boundsMs);
+		$qb->from($this->getTableName());
+
+		return $this->firstRow(qb: $qb);
+	}//end durationRow()
+
+	/**
+	 * Select, per bound, how many timed deliveries took at most that long, as `le_<bound>`.
+	 *
+	 * @param IQueryBuilder   $qb       The aggregate query being built.
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return void
+	 */
+	private function selectBucketCounts(IQueryBuilder $qb, array $boundsMs): void {
 		foreach ($boundsMs as $bound) {
 			$qb->selectAlias(
 				$qb->createFunction('SUM(CASE WHEN duration_ms <= '.(int) $bound.' THEN 1 ELSE 0 END)'),
 				'le_'.(int) $bound
 			);
 		}
+	}//end selectBucketCounts()
 
-		$qb->from($this->getTableName());
-
+	/**
+	 * The first row the query returns, empty when it returns none.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function firstRow(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$row    = $result->fetch();
 		$result->closeCursor();
@@ -238,7 +260,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 		}
 
 		return $row;
-	}//end durationRow()
+	}//end firstRow()
 
 	/**
 	 * The successful and failed delivery attempts logged since an instant.

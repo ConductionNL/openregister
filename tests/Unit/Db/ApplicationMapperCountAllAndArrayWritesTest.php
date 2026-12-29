@@ -19,9 +19,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Application;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Db\ApplicationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -59,15 +59,13 @@ final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 	 * @return ApplicationMapper&MockObject
 	 */
 	private function mapper(bool $refuse=false, ?Application $stored=null): ApplicationMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ApplicationMapper::class)
-			->setConstructorArgs([
-				$this->recordingDb(),
-				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
-				$this->createMock(EntityEventsInterface::class),
-			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationScope', 'insert', 'update', 'find'])
+			->setConstructorArgs([$this->recordingDb(), new \OCA\OpenRegister\Db\ApplicationMapperServices($tenancy, $this->createMock(EntityEventsInterface::class))])
+			->onlyMethods(['insert', 'update', 'find'])
 			->getMock();
-		$mapper->method('verifyRbacPermission')->willReturnCallback(
+		$tenancy->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($refuse): void {
 				$this->steps[] = 'rbac '.$action.' '.$entityType;
 				if ($refuse === true) {
@@ -75,7 +73,7 @@ final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationScope')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (): void {
 				$this->steps[] = 'organisation filter';
 			}

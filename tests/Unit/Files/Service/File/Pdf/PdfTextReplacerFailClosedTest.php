@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
-use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeter;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +38,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
  * @uses \OCA\OpenRegister\Exception\PdfAnonymisationException
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
@@ -45,7 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  */
 class PdfTextReplacerFailClosedTest extends TestCase {
 
@@ -91,7 +92,7 @@ class PdfTextReplacerFailClosedTest extends TestCase {
 	public function testNoOpOnUnloadableBytesMeasuresZeroTags(): void {
 		$inspector = $this->createMock(PdfStructureInspector::class);
 		$inspector->expects($this->never())->method('countStructElements');
-		$replacer = new PdfTextReplacer(logger: new NullLogger(), structureMeter: new PdfStructureMeter(structureInspector: $inspector));
+		$replacer = new PdfTextReplacer(logger: new NullLogger(), structure: new PdfStructureMeasure(inspector: $inspector));
 
 		$result = $replacer->replaceInPdf(
 			pdfBytes: 'not a pdf at all',
@@ -112,7 +113,7 @@ class PdfTextReplacerFailClosedTest extends TestCase {
 		$inspector = $this->createMock(PdfStructureInspector::class);
 		$inspector->expects($this->once())->method('countStructElements')
 			->willThrowException(new RuntimeException('inspection broke'));
-		$replacer = new PdfTextReplacer(logger: new NullLogger(), structureMeter: new PdfStructureMeter(structureInspector: $inspector));
+		$replacer = new PdfTextReplacer(logger: new NullLogger(), structure: new PdfStructureMeasure(inspector: $inspector));
 		$pdf = self::buildFixture(bodyText: 'Aanvraag van Jan Jansen.');
 
 		$result = $replacer->replaceInPdf(pdfBytes: $pdf, plan: new RedactionPlan(substitutions: [], strict: false));
@@ -130,7 +131,7 @@ class PdfTextReplacerFailClosedTest extends TestCase {
 	public function testNoOpReportsTheInspectorsCount(): void {
 		$inspector = $this->createMock(PdfStructureInspector::class);
 		$inspector->method('countStructElements')->willReturn(4);
-		$replacer = new PdfTextReplacer(logger: new NullLogger(), structureMeter: new PdfStructureMeter(structureInspector: $inspector));
+		$replacer = new PdfTextReplacer(logger: new NullLogger(), structure: new PdfStructureMeasure(inspector: $inspector));
 		$pdf = self::buildFixture(bodyText: 'Aanvraag van Jan Jansen.');
 
 		$result = $replacer->replaceInPdf(pdfBytes: $pdf, plan: new RedactionPlan(substitutions: [], strict: false));

@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
 
 /**
  * Judges one consent-shaped property's write append-only and fills the evidence of new entries.

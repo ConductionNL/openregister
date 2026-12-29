@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 
 /**
  * Applies the mapping guard rails of design.md section 8 to mapped property definitions.
@@ -57,6 +58,23 @@ final class OpenRegisterMapper {
 	 * @var array<int, array{path: string, message: string}>
 	 */
 	private array $warnings = [];
+
+	/**
+	 * The names of the properties an importer marked required on the property itself.
+	 *
+	 * @param array<string, mixed> $properties The mapped properties.
+	 *
+	 * @return array<int, string> The names, in property order.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function requiredNames(array $properties): array {
+		$marked = array_filter(
+			$properties,
+			static fn (mixed $definition): bool => is_array($definition) === true && ($definition['required'] ?? false) === true
+		);
+		return array_map('strval', array_keys($marked));
+	}//end requiredNames()
 
 	/**
 	 * Guard a mapped property map and the source's required list.
@@ -192,7 +210,7 @@ final class OpenRegisterMapper {
 		}
 
 		$format = $definition['format'];
-		if (is_string($format) === true && in_array($format, PropertyValidatorHandler::STRING_FORMATS, true) === true) {
+		if (is_string($format) === true && in_array($format, PropertyVocabularyTables::stringFormats(), true) === true) {
 			return $definition;
 		}
 

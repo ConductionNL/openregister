@@ -43,16 +43,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\FieldAssignment;
-use OCA\OpenRegister\Service\Flow\FlowFieldPath;
-use OCA\OpenRegister\Service\Flow\FlowItemOptions;
-use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use RuntimeException;
+use OCP\IUserManager;
 use UnexpectedValueException;
 
 /**
@@ -74,15 +72,35 @@ class ExtendInputNode extends ObjectNodeBase implements
 	public const NODE_ID = 'openregister.extend-input';
 
 	/**
+	 * Resolves the acting identity the reads run as.
+	 *
+	 * @var ExtendRunAsOwner
+	 */
+	private readonly ExtendRunAsOwner $owners;
+
+	/**
+	 * Replaces the references in an item's configured fields.
+	 *
+	 * @var ExtendReferenceResolver
+	 */
+	private readonly ExtendReferenceResolver $references;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ExtendReferenceReader $references   Resolves the acting identity and reads the referenced objects.
-	 * @param FlowNodePresentation  $presentation Translations and the palette icon.
+	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing).
+	 * @param IUserManager              $userManager  Resolves the acting identity.
+	 * @param FlowNodePresentation      $presentation Translations and the palette icon.
+	 * @param LookupReadInterface       $lookups      Labels the reads as lookups.
 	 */
 	public function __construct(
-		private readonly ExtendReferenceReader $references,
+		ObjectOperationsInterface $objects,
+		IUserManager $userManager,
 		private readonly FlowNodePresentation $presentation,
+		LookupReadInterface $lookups,
 	) {
+		$this->owners     = new ExtendRunAsOwner(userManager: $userManager, presentation: $presentation);
+		$this->references = new ExtendReferenceResolver(reads: new ExtendReferenceReads(objects: $objects, lookups: $lookups), presentation: $presentation);
 	}//end __construct()
 
 	/**
@@ -193,7 +211,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return array The items, each with its references replaced by the objects.
 	 *
-	 * @throws RuntimeException When the run has no usable acting identity, or a reference does not resolve.
+	 * @throws \RuntimeException When the run has no usable acting identity, or a reference does not resolve.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
@@ -202,60 +220,12 @@ class ExtendInputNode extends ObjectNodeBase implements
 			return [];
 		}
 
-		$scope = $this->scope(call: $call);
+		$scope = $this->owners->scope(properties: $this->properties(config: $call->config), context: $call->context);
 
-		$out = [];
-		foreach ($call->items as $index => $item) {
-			$out[] = FlowItems::item(
-				json: $this->extendJson(json: (array)($item[FlowItems::JSON] ?? []), scope: $scope),
-				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index)
-			);
-		}
-
-		return $out;
+		return $this->references->extendItems(items: $call->items, scope: $scope);
 	}//end execute()
 
-	/**
-	 * The fields to extend and the identity to read as, both checked before any item is touched.
-	 *
-	 * @param FlowNodeCall $call The step configuration and the run context.
-	 *
-	 * @return ExtendReferenceScope
-	 *
-	 * @throws UnexpectedValueException When no field, or a field that is not text, is named.
-	 * @throws RuntimeException         When the run has no usable acting identity.
-	 */
-	private function scope(FlowNodeCall $call): ExtendReferenceScope {
-		$properties = $this->properties(config: $call->config);
 
-		return new ExtendReferenceScope(properties: $properties, owner: $this->references->owner(context: $call->context));
-	}//end scope()
-
-	/**
-	 * One item's record with the references in each configured field replaced by the objects.
-	 *
-	 * @param array                $json  The item's record.
-	 * @param ExtendReferenceScope $scope The fields and the acting identity.
-	 *
-	 * @return array The extended record.
-	 *
-	 * @throws RuntimeException When a reference does not resolve.
-	 */
-	private function extendJson(array $json, ExtendReferenceScope $scope): array {
-		foreach ($scope->properties as $property) {
-			$value = FlowFieldPath::read(json: $json, path: $property);
-			if (self::holdsReferences(value: $value) === false) {
-				continue;
-			}
-
-			FlowFieldPath::assign(
-				json: $json,
-				write: new FieldAssignment(path: $property, value: $this->references->extend(owner: $scope->owner, value: $value, property: $property))
-			);
-		}
-
-		return $json;
-	}//end extendJson()
 
 	/**
 	 * What kind of step this is: it reads from the register.
@@ -360,42 +330,13 @@ class ExtendInputNode extends ObjectNodeBase implements
 		return trim($property);
 	}//end trimmedProperty()
 
-	/**
-	 * Whether a value is a reference or a list of references to resolve.
-	 *
-	 * Absent, null and empty hold none; a keyed array is an object already.
-	 *
-	 * @param mixed $value The field's value.
-	 *
-	 * @return bool True when there is something to resolve.
-	 */
-	private static function holdsReferences(mixed $value): bool {
-		if (self::isReference(value: $value) === true) {
-			return true;
-		}
 
-		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
-			return false;
-		}
 
-		foreach ($value as $entry) {
-			if (self::isReference(value: $entry) === false) {
-				return false;
-			}
-		}
 
-		return true;
-	}//end holdsReferences()
 
-	/**
-	 * Whether a value is one reference: non-empty text or an id.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a reference.
-	 */
-	private static function isReference(mixed $value): bool {
-		return is_int($value) === true || (is_string($value) === true && trim($value) !== '');
-	}//end isReference()
+
+
+
+
 
 }//end class

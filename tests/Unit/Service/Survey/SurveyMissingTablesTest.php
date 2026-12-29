@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
+use OCA\OpenRegister\Service\Survey\SurveySubject;
 use OCA\OpenRegister\Service\Survey\SurveyInvitations;
 use OCA\OpenRegister\Service\Survey\SurveyRecords;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SurveyPlace::class)]
 #[CoversClass(SurveyRecords::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
+#[UsesClass(SurveySubject::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(ObjectEntity::class)]
 final class SurveyMissingTablesTest extends TestCase {
@@ -64,7 +66,7 @@ final class SurveyMissingTablesTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('This register holds no survey invitations.');
 		$invitations->invite(
-			new SurveyInvitationRequest(register: '7', survey: 's-1', subjectObject: 'case-1', respondent: 'jan@example.org', expiresAt: '2026-12-25T10:00:00+00:00', minter: 'admin')
+			new SurveyInvitationRequest(subject: new SurveySubject(register: '7', survey: 's-1', subjectObject: 'case-1'), respondent: 'jan@example.org', expiresAt: '2026-12-25T10:00:00+00:00', minter: 'admin')
 		);
 	}//end testAnInvitationToARegisterWithoutAnInvitationSchemaIsRefused()
 

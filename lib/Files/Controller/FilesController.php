@@ -49,7 +49,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\OfficeOpenRefusedException;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeOpenRequest;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
@@ -95,7 +95,7 @@ use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileOverwrite;
 use OCA\OpenRegister\Service\File\FileRename;
 use OCA\OpenRegister\Service\File\FileTransfer as AttachedFileTransfer;
-use OCA\OpenRegister\Support\ContentDisposition;
+use OCA\OpenRegister\Files\Service\File\ContentDisposition;
 
 /**
  * FilesController handles file operations for objects in registers
@@ -337,7 +337,7 @@ class FilesController extends Controller {
 	 * The file-action endpoints carry `@NoAdminRequired`, so without an explicit
 	 * body guard any authenticated user could invoke them against an arbitrary
 	 * object id (classic IDOR, OWASP A01:2021). For authenticated callers the
-	 * object rule decides, through {@see ObjectFileAccess}: a read needs read on
+	 * object rule decides, through {@see ObjectFileAccessInterface}: a read needs read on
 	 * the object and answers 404 without it; a change needs update and answers
 	 * 403 for a reader who may not update. Both throw
 	 * {@see ObjectFileAccessDeniedException}, mapped by {@see self::accessDenied()}.
@@ -1476,13 +1476,9 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
-		$url = $this->postedSourceUrl(data: $this->request->getParams());
-		$fetched = $this->urlSource()->fetch(url: $url, fileName: $posted->fileName);
+		$fetched = $this->urlSource()->fetch(url: $this->postedSourceUrl(data: $this->request->getParams()), fileName: $posted->fileName);
 		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
-		$file = $this->fileService->addFile(
-			target: new FileTarget(object: $object),
-			upload: new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags)
-		);
+		$file    = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $this->fetchedUpload(posted: $posted, fetched: $fetched));
 		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->guards->access->fileAuditHandler?->logFileAction(
@@ -1495,6 +1491,18 @@ class FilesController extends Controller {
 		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
 		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end addFetchedFile()
+
+	/**
+	 * The upload of a fetched file: the posted name, share and tags with the fetched bytes.
+	 *
+	 * @param FileUpload  $posted  What was posted, its content not used.
+	 * @param FetchedFile $fetched The fetched file.
+	 *
+	 * @return FileUpload The upload to store.
+	 */
+	private function fetchedUpload(FileUpload $posted, FetchedFile $fetched): FileUpload {
+		return new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags);
+	}//end fetchedUpload()
 
 	/**
 	 * The URL file source, when this instance can fetch files from a URL.
@@ -1927,13 +1935,20 @@ class FilesController extends Controller {
 	 * @return array{name: mixed, type: mixed, tmp_name: mixed, error: mixed, size: mixed} The file.
 	 */
 	private function uploadAt(array $files, int $index): array {
-		return [
-			'name' => ($this->uploadColumn(column: $files['name'] ?? null, index: $index) ?? ''),
-			'type' => ($this->uploadColumn(column: $files['type'] ?? null, index: $index) ?? ''),
-			'tmp_name' => ($this->uploadColumn(column: $files['tmp_name'] ?? null, index: $index) ?? ''),
-			'error' => ($this->uploadNumber(column: $files['error'] ?? null, index: $index) ?? UPLOAD_ERR_NO_FILE),
-			'size' => ($this->uploadNumber(column: $files['size'] ?? null, index: $index) ?? 0),
-		];
+		// Each column with its default; a numeric default marks a numeric column.
+		$defaults = ['name' => '', 'type' => '', 'tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE, 'size' => 0];
+		$file     = [];
+		foreach ($defaults as $key => $default) {
+			$column = ($files[$key] ?? null);
+			$entry  = $this->uploadColumn(column: $column, index: $index);
+			if (is_int($default) === true) {
+				$entry = $this->uploadNumber(column: $column, index: $index);
+			}
+
+			$file[$key] = ($entry ?? $default);
+		}
+
+		return $file;
 	}//end uploadAt()
 
 	/**

@@ -26,13 +26,12 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use Exception;
 use JsonSerializable;
-use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
+use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides;
-use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IUserSession;
 
@@ -1227,7 +1226,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	/**
 	 * Write the current user's follow marker.
 	 *
-	 * Write-only on purpose: `mergeTransientRenderFields()` reads the property
+	 * Write-only on purpose: `ObjectEntityJson::transient()` reads the property
 	 * directly, so a public getter would have no caller. This entity is already
 	 * at PHPMD's public-member ceiling, and a getter nothing calls is what it is
 	 * there to stop.
@@ -1274,7 +1273,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * Write the current user's unread marker.
 	 *
 	 * Write-only, for the same reason as `setWatching()` above:
-	 * `mergeTransientRenderFields()` reads the property directly, so a public
+	 * `ObjectEntityJson::transient()` reads the property directly, so a public
 	 * getter would have no caller and this entity is already at PHPMD's
 	 * public-member ceiling.
 	 *
@@ -1310,7 +1309,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	/**
 	 * Write when the reader last opened this object.
 	 *
-	 * Write-only, like setWatching(): mergeTransientRenderFields() reads the
+	 * Write-only, like setWatching(): ObjectEntityJson::transient() reads the
 	 * property directly. Surfaced in the @self envelope as `viewedAt`.
 	 *
 	 * @param string|null $viewedAt ISO 8601 moment of the reader's latest read.
@@ -1326,14 +1325,14 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	/**
 	 * Write how many children the reader may list under this object.
 	 *
-	 * Write-only, like setViewedAt(): mergeTransientRenderFields() reads the
+	 * Write-only, like setViewedAt(): ObjectEntityJson::transient() reads the
 	 * property directly. Surfaced in the @self envelope as `childCount`.
 	 *
 	 * @param int|null $childCount The number of readable children.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
 	 */
 	public function setChildCount(?int $childCount): void {
 		$this->childCount = $childCount;
@@ -1342,14 +1341,14 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	/**
 	 * Mark that the reader may not read this object's parent.
 	 *
-	 * Write-only, like setChildCount(): mergeTransientRenderFields() reads the
+	 * Write-only, like setChildCount(): ObjectEntityJson::transient() reads the
 	 * property directly. Surfaced in the @self envelope as `parentHidden`.
 	 *
 	 * @param bool|null $parentHidden True when the parent is hidden from the reader.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	public function setParentHidden(?bool $parentHidden): void {
 		$this->parentHidden = $parentHidden;
@@ -1358,7 +1357,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	/**
 	 * Write the name of the file whose text matched a content search.
 	 *
-	 * Write-only, like setViewedAt(): mergeTransientRenderFields() reads the
+	 * Write-only, like setViewedAt(): ObjectEntityJson::transient() reads the
 	 * property directly. Surfaced in the @self envelope as `matchedFile`.
 	 *
 	 * @param string|null $matchedFile The file name.
@@ -1404,7 +1403,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	/**
 	 * Write what the reader may do with this object.
 	 *
-	 * Write-only, like setWatching(): mergeTransientRenderFields() reads the
+	 * Write-only, like setWatching(): ObjectEntityJson::transient() reads the
 	 * property directly. Surfaced in the @self envelope as `can`.
 	 *
 	 * @param array<string, bool>|null $can The reader's rights, e.g. `['update' => true]`.
@@ -1422,7 +1421,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<string, bool>|null
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	public function getCan(): ?array {
 		return $this->can;
@@ -1432,7 +1431,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {
-		foreach (ObjectEntityFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ObjectEntityFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -1452,24 +1451,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 */
 	#[\Override]
 	protected function getter(string $name): mixed {
-		// Array fields that should return [] instead of null when unset.
-		$arrayEmptyDefaults = [
-			'files',
-			'relations',
-			'authorization',
-			'validation',
-			'quality',
-			'deleted',
-			'archived',
-			'frozen',
-			'groups',
-			'geo',
-			'retention',
-			'tmlo',
-		];
-
 		// If this is an array field and it's null, return empty array.
-		if (in_array($name, $arrayEmptyDefaults) === true && property_exists($this, $name) === true) {
+		if (in_array($name, ObjectEntityJson::EMPTY_AS_ARRAY, true) === true && property_exists($this, $name) === true) {
 			return $this->$name ?? [];
 		}
 
@@ -1580,7 +1563,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @return static Returns the hydrated entity
 	 */
 	public function hydrate(array $object): static {
-		(new EmptyJsonHydration())->hydrate(entity: $this, object: $object);
+		(new ObjectEntityJson())->hydrate(entity: $this, object: $object);
 
 		return $this;
 	}//end hydrate()
@@ -1674,91 +1657,18 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *     deleted: array|null}
 	 */
 	public function getObjectArray(array $object = []): array {
-		// Use getters to ensure our custom getter logic is applied (e.g., [] for null arrays).
-		$objectArray = array_merge(
-			$this->identityArray(),
-			$this->ownershipArray(),
-			$this->lifecycleArray()
-		);
+		$json   = new ObjectEntityJson();
+		$fields = get_object_vars($this);
 
-		$objectArray = $this->mergeTransientRenderFields(objectArray: $objectArray);
+		$objectArray = (new ObjectTransientFields())->merge(
+			objectArray: $json->metadata(fields: $fields),
+			fields: $json->transient(fields: $fields),
+			unreadCounts: $this->unreadCounts
+		);
 
 		// Use the '@self' values when the object metadata is extended.
 		return (new ObjectSelfOverrides(ownOrganisation: $this->organisation))->apply(objectArray: $objectArray, object: $object);
 	}//end getObjectArray()
-
-
-	/**
-	 * What the object is and where it lives: identity, register and schema.
-	 *
-	 * @return array<string, mixed> The identity part of the object array.
-	 */
-	private function identityArray(): array {
-		return [
-			'id' => $this->uuid,
-			'slug' => $this->slug,
-			'name' => $this->name ?? $this->uuid,
-			// No fallback: the row id is not a description, and showed as "1" on cards.
-			'description' => $this->description,
-			'summary' => $this->summary,
-			'image' => $this->image,
-			'uri' => $this->uri,
-			'version' => $this->version,
-			'register' => $this->register,
-			'schema' => $this->schema,
-			'schemaVersion' => $this->schemaVersion,
-		];
-	}//end identityArray()
-
-	/**
-	 * What the object holds and who holds it: files, relations, lock, owner and access.
-	 *
-	 * @return array<string, mixed> The ownership part of the object array.
-	 */
-	private function ownershipArray(): array {
-		return [
-			'files' => $this->getFiles(),
-			'relations' => $this->getRelations(),
-			'locked' => $this->getLocked(),
-			'owner' => $this->owner,
-			'organisation' => $this->organisation,
-			'groups' => $this->getGroups(),
-			'authorization' => $this->getAuthorization(),
-			'folder' => $this->folder,
-			'application' => $this->application,
-			'validation' => $this->getValidation(),
-			'quality' => $this->getQuality(),
-			'geo' => $this->getGeo(),
-			'retention' => $this->getRetention(),
-			'tmlo' => $this->getTmlo(),
-		];
-	}//end ownershipArray()
-
-	/**
-	 * Where the object is in its life: size, timestamps and the deleted, archived and frozen states.
-	 *
-	 * @return array<string, mixed> The lifecycle part of the object array.
-	 */
-	private function lifecycleArray(): array {
-		return [
-			'size' => $this->size,
-			'updated' => $this->getFormattedDate(date: $this->updated),
-			'lastUserActivity' => $this->getFormattedDate(date: $this->lastUserActivity),
-			'created' => $this->getFormattedDate(date: $this->created),
-			'deleted' => $this->getDeleted(),
-			'archived' => $this->getArchived(),
-			'frozen' => $this->getFrozen(),
-			'status' => $this->status,
-			'source' => $this->source,
-			'mail' => $this->getMail(),
-			'contacts' => $this->getContacts(),
-			'notes' => $this->getNotes(),
-			'todos' => $this->getTodos(),
-			'calendar' => $this->getCalendar(),
-			'talk' => $this->getTalk(),
-			'deck' => $this->getDeck(),
-		];
-	}//end lifecycleArray()
 
 	/**
 	 * The record as an access rule's `match` reads it: its data, with `@self` set from its own metadata.
@@ -1778,7 +1688,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	public function getMatchEnvelope(): array {
 		$envelope = $this->getObject();
 		$metadata = $this->getObjectArray();
-		$metadata['expires'] = $this->getFormattedDate(date: $this->expires);
+		$metadata['expires'] = ObjectEntityJson::isoDate(date: $this->expires);
 		// Conditions read the stored value, as the list reads the column: no display fallback.
 		$metadata['name'] = $this->name;
 		$metadata['description'] = $this->description;
@@ -1820,79 +1730,6 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 
 		return $filtered;
 	}//end filterAsRecord()
-
-	/**
-	 * Merge the transient, render-layer-populated `@self` fields; see ObjectTransientFields.
-	 *
-	 * @param array<string, mixed> $objectArray The array built so far.
-	 *
-	 * @return array<string, mixed> The array with any set transient fields merged in.
-	 */
-	private function mergeTransientRenderFields(array $objectArray): array {
-		return (new ObjectTransientFields())->merge(
-			objectArray: $objectArray,
-			fields: array_merge($this->renderedFields(), $this->readerFields()),
-			unreadCounts: $this->unreadCounts
-		);
-	}//end mergeTransientRenderFields()
-
-	/**
-	 * The transient fields the render layer derived for the object itself.
-	 *
-	 * @return array<string, mixed> Field values keyed by their name in @self, null when not rendered.
-	 */
-	private function renderedFields(): array {
-		return [
-			'relevance'               => $this->relevance,
-			'urn'                     => $this->urn,
-			'translationCompleteness' => $this->translationCompleteness,
-			'_retention'              => $this->archivalRetention,
-			'_clocks'                 => $this->retentionClocks,
-			'registry'                => $this->registryState,
-			'fieldRules'              => $this->fieldRules,
-			'key'                     => $this->identityKey,
-			'confidentiality'         => $this->confidentiality,
-			'matchedFile'             => $this->matchedFile,
-			'matchedFileId'           => $this->matchedFileId,
-			'matchedMember'           => $this->matchedMember,
-			'droppedProperties'       => $this->droppedProperties,
-		];
-	}//end renderedFields()
-
-	/**
-	 * The transient fields that answer for the current reader.
-	 *
-	 * @return array<string, mixed> Field values keyed by their name in @self, null when not rendered.
-	 */
-	private function readerFields(): array {
-		return [
-			'watching'                => $this->watching,
-			'watcherCount'            => $this->watcherCount,
-			'unread'                  => $this->unread,
-			'watchNotify'             => $this->watchNotify,
-			'favourite'               => $this->watching,
-			'viewedAt'                => $this->viewedAt,
-			'childCount'              => $this->childCount,
-			'parentHidden'            => $this->parentHidden,
-			'can'                     => $this->can,
-			'readOnlyProperties'      => $this->readOnlyProperties,
-		];
-	}//end readerFields()
-
-	/**
-	 * Format DateTime object to ISO 8601 string or return null
-	 *
-	 * @param DateTime|null $date The date to format
-	 *
-	 * @return string|null The formatted date or null
-	 */
-	private function getFormattedDate(?DateTime $date): ?string {
-		if ($date === null) {
-			return null;
-		}
-
-		return $date->format('c');
-	}//end getFormattedDate()
 
 	/**
 	 * Holder kind for a lock taken by a flow run.
@@ -2088,7 +1925,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		if ($this->isLocked() === true) {
 			if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
 				// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
-				throw (new LockedException(message: sprintf('Object is locked by %s', (string)$this->describeLockHolder())))->heldOn(object: $this);
+				throw (new ObjectLocking())->heldElsewhere(object: $this);
 			}
 
 			$payload = (new ObjectLocking())->extension(payload: $payload, lock: $this->getLocked());
@@ -2119,21 +1956,16 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function unlock(IUserSession $userSession, string|null $runUuid = null, bool $break = false): bool {
-		if ($break === true) {
-			if ($this->isLocked() === true) {
-				$this->setLocked(null);
-			}
-
-			return true;
-		}
-
 		if ($this->isLocked() === false) {
 			return true;
 		}
 
-		$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
-		if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
-			throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+		// Breaking a lock skips the holder check; a normal unlock is refused when someone else holds it.
+		if ($break === false) {
+			$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
+			if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
+				throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+			}
 		}
 
 		$this->setLocked(null);
@@ -2424,12 +2256,10 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			throw new Exception('No user logged in');
 		}
 
-		$now = new DateTime();
-
 		$this->setFrozen(
 			[
 				'by' => $currentUser->getUID(),
-				'at' => $now->format('c'),
+				'at' => (new DateTime())->format('c'),
 				'reason' => $terms->reason,
 				'state' => $terms->state,
 			]

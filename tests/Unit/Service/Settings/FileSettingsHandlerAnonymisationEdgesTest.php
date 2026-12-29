@@ -14,15 +14,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
+use OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
- * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @covers \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
@@ -47,6 +48,21 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 	private function call(FileSettingsHandler $handler, string $method, array $args): mixed {
 		return (new \ReflectionMethod(FileSettingsHandler::class, $method))->invokeArgs($handler, $args);
 	}//end call()
+
+	/**
+	 * Stored review and four-eyes flags read as strict booleans, the retention normalised.
+	 *
+	 * @return void
+	 */
+	public function testStoredFlagsReadAsBooleans(): void {
+		$settings = (new AnonymisationSettingsForm(rules: new FileSettingRules(), stored: []))->readableAnonymisation(
+			stored: [FileSettingsHandler::REQUIRE_REVIEW_KEY => 'yes', 'fourEyes' => true, 'originalRetention' => 'forever-ish']
+		);
+
+		$this->assertFalse($settings[FileSettingsHandler::REQUIRE_REVIEW_KEY]);
+		$this->assertTrue($settings['fourEyes']);
+		$this->assertSame(FileSettingsHandler::normaliseRetention('forever-ish'), $settings['originalRetention']);
+	}//end testStoredFlagsReadAsBooleans()
 
 	/**
 	 * A save without pattern sets keeps the stored list.

@@ -35,7 +35,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -90,35 +89,40 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	private const CACHE_PREFIX = 'openregister_mapping_';
 
 	/**
+	 * Logger for cache diagnostics, also handed to the tenancy port.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * MappingMapper constructor
 	 *
 	 * Initializes mapper with database connection and multi-tenancy/RBAC dependencies.
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
-	 * @param IDBConnection $db Database connection
-	 * @param MapperTenancyInterface $tenancy Multi-tenancy and RBAC checks (Core's port)
-	 * @param ICacheFactory $cacheFactory Cache factory for distributed caching
-	 * @param LoggerInterface $logger Logger for cache diagnostics
+	 * @param TenantedTable         $table    Database connection and the tenancy port (Core's port)
+	 * @param MappingMapperServices $services Cache factory for distributed caching and the logger for cache diagnostics
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		IDBConnection $db,
 		// Core's port resolves the active organisation's membership through its organisation
 		// MAPPER for the RBAC check; without it the check can only fail closed and would deny
 		// every non-admin write to mappings. openregister#2833.
-		MapperTenancyInterface $tenancy,
-		ICacheFactory $cacheFactory,
-		private readonly LoggerInterface $logger,
+		TenantedTable $table,
+		MappingMapperServices $services,
 	) {
+		$this->logger = $services->logger;
+
 		// Call parent constructor to initialize base mapper with table name and entity class.
-		parent::__construct(db: $db, tableName: 'openregister_mappings', entityClass: Mapping::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_mappings', entityClass: Mapping::class);
 
 		// Bind the tenancy port to this table, with the logger the trait used to read; no app config, as before.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_mappings', logger: $this->logger);
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_mappings', logger: $this->logger);
 
 		// Initialize distributed cache for invalidation on write operations.
-		$this->initialiseCache(cacheFactory: $cacheFactory);
+		$this->initialiseCache(cacheFactory: $services->cacheFactory);
 	}//end __construct()
 
 	/**
@@ -212,28 +216,8 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		$qb->select('*')
 			->from($this->getTableName());
 
-		// Step 3: If it's a string but can be converted to a numeric value, check if it's actually numeric.
-		// Default: for numeric values, search in id column.
-		$qb->where(
-			$qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT))
-		);
-		if (is_string($id) === true && ctype_digit($id) === false) {
-			// For non-numeric strings, search in uuid and slug columns.
-			//
-			// NOT in `id`. This branch is reached only when $id is non-numeric, so
-			// an id comparison could never match anyway — but on Postgres it does
-			// worse than not match: `id = 'some-uuid'` raises "invalid input syntax
-			// for type bigint" and takes the WHOLE disjunction down with it. Every
-			// lookup by uuid or slug therefore threw, and callers that wrap the
-			// lookup in a catch read that as "no such mapping".
-			$qb->resetQueryPart('where');
-			$qb->where(
-				$qb->expr()->orX(
-					$qb->expr()->eq('uuid', $qb->createNamedParameter($id)),
-					$qb->expr()->eq('slug', $qb->createNamedParameter($id))
-				)
-			);
-		}
+		// Step 3: Match the id, or the uuid or slug for a non-numeric string.
+		self::whereIdentifier(qb: $qb, id: $id);
 
 		// Step 4: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access mappings from their organisation.
@@ -243,6 +227,35 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		// Step 5: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
 	}//end find()
+
+	/**
+	 * Match a mapping by database id, or by uuid or slug when the identifier is a non-numeric string.
+	 *
+	 * The id condition is set first and replaced for a non-numeric string, which
+	 * is NOT compared with `id`. An id comparison could
+	 * never match it anyway, but on Postgres it does worse than not match:
+	 * `id = 'some-uuid'` raises "invalid input syntax for type bigint" and takes
+	 * the WHOLE disjunction down with it. Every lookup by uuid or slug therefore
+	 * threw, and callers that wrap the lookup in a catch read that as "no such
+	 * mapping".
+	 *
+	 * @param IQueryBuilder $qb The query to add the condition to.
+	 * @param int|string    $id The mapping id, uuid or slug.
+	 *
+	 * @return void
+	 */
+	private static function whereIdentifier(IQueryBuilder $qb, int|string $id): void {
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		if (is_string($id) === true && ctype_digit($id) === false) {
+			$qb->resetQueryPart('where');
+			$qb->where(
+				$qb->expr()->orX(
+					$qb->expr()->eq('uuid', $qb->createNamedParameter($id)),
+					$qb->expr()->eq('slug', $qb->createNamedParameter($id))
+				)
+			);
+		}
+	}//end whereIdentifier()
 
 	/**
 	 * Find mappings by reference
@@ -309,25 +322,9 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		// Check RBAC permissions.
 		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'mapping');
 
+		// Hydrate the entity with the data and its create defaults.
 		$mapping = new Mapping();
-
-		// Generate UUID if not provided.
-		if (isset($data['uuid']) === false || empty($data['uuid']) === true) {
-			$data['uuid'] = Uuid::v4()->toRfc4122();
-		}
-
-		// Set version if not provided.
-		if (isset($data['version']) === false || empty($data['version']) === true) {
-			$data['version'] = '0.0.1';
-		}
-
-		// Set timestamps.
-		$now = new DateTime();
-		$data['created'] = $now;
-		$data['updated'] = $now;
-
-		// Hydrate the entity with data.
-		$mapping->hydrate($data);
+		$mapping->hydrate(self::withCreateDefaults(data: $data));
 
 		// Set organisation from session.
 		$this->tenancy->setOrganisationOnCreate(entity: $mapping);
@@ -340,6 +337,32 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 
 		return $mapping;
 	}//end createFromArray()
+
+	/**
+	 * Mapping data with what a new mapping gets when the caller left it out.
+	 *
+	 * A uuid and version 0.0.1 when missing or empty; created and updated are
+	 * always set to now.
+	 *
+	 * @param array $data The mapping data.
+	 *
+	 * @return array The data with the defaults filled in.
+	 */
+	private static function withCreateDefaults(array $data): array {
+		if (isset($data['uuid']) === false || empty($data['uuid']) === true) {
+			$data['uuid'] = Uuid::v4()->toRfc4122();
+		}
+
+		if (isset($data['version']) === false || empty($data['version']) === true) {
+			$data['version'] = '0.0.1';
+		}
+
+		$now = new DateTime();
+		$data['created'] = $now;
+		$data['updated'] = $now;
+
+		return $data;
+	}//end withCreateDefaults()
 
 	/**
 	 * Update a mapping from array data

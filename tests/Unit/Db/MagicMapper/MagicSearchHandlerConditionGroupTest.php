@@ -63,7 +63,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Exception\ConditionGroupException
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses   \OCA\OpenRegister\Support\NullFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NullFilter
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicSearchHandlerConditionGroupTest extends TestCase {
@@ -129,6 +129,7 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 		$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => self::composite(type: 'OR', parts: $parts));
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':' . json_encode($value));
 		$qb->method('andWhere')->willReturnCallback(

@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use OCA\OpenRegister\Db\FlowRun\FlowRunFairShares;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTableParts;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -292,17 +292,16 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * The count half of a flow summary ({@see FlowRun\FlowRunActivitySummary}).
 	 *
-	 * @param array<int, string> $flowIds The flows to count.
-	 * @param DateTime           $since   The moment to count from.
-	 * @param FlowRunViewer      $viewer  The caller and the flows they own; a null requester means no scoping.
+	 * @param FlowActivityWindow $window The flows to count and the moment to count from.
+	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
 	 *
 	 * @return array<string, int> Run count keyed by flow id; flows without runs are absent.
 	 *
 	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	#[\Override]
-	public function countSinceByFlow(array $flowIds, DateTime $since, FlowRunViewer $viewer): array {
-		return $this->table->flowCounts->countSince(flowIds: $flowIds, since: $since, viewer: $viewer);
+	public function countSinceByFlow(FlowActivityWindow $window, FlowRunViewer $viewer): array {
+		return $this->table->flowCounts->countSince(window: $window, viewer: $viewer);
 	}//end countSinceByFlow()
 
 
@@ -580,7 +579,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * @return array<int, FlowRun> The non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function findActive(FlowRunSubjectScope $scope, int $limit = 25): array {
@@ -625,7 +624,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return boolean True when a non-terminal run exists for this flow.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
 	#[\Override]
@@ -701,7 +700,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * @return integer The number of non-terminal runs.
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function countActive(?string $organisation = null, ?string $subject = null): int {
@@ -736,7 +735,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return array<int, FlowRun> The terminal runs, newest first.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function findCompletedForSubject(FlowRunSubjectScope $scope, int $limit = 25): array {
@@ -766,7 +765,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return integer The number of terminal runs on the subject.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function countCompletedForSubject(string $organisation, string $subject): int {
@@ -962,7 +961,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function findQueued(int $limit = 25): array {
-		$shares = new FlowRunFairShares(
+		$shares = $this->table->fairShares(
 			waitingFlows: fn (int $flows): array => $this->flowsWithQueuedRuns(limit: $flows),
 			queuedRuns: fn (string $flowId, int $runs): array => $this->queuedForFlow(flowId: $flowId, limit: $runs)
 		);
@@ -1110,17 +1109,15 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * One grouped query over (flow_id, created), index `or_flowrun_flow_created_idx`,
 	 * whatever the number of runs. Only the window's organisation is counted.
 	 *
-	 * @param array<int, string> $flowIds      The flows to count.
-	 * @param string             $organisation Count only this organisation's runs.
-	 * @param DateTime           $from         Runs created from this moment.
-	 * @param DateTime           $to           Runs created up to this moment.
+	 * @param array<int, string> $flowIds The flows to count.
+	 * @param FlowRunWindow      $window  Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id; flows without runs are absent.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array {
+	public function countByStatusInWindow(array $flowIds, FlowRunWindow $window): array {
 		if ($flowIds === []) {
 			return [];
 		}
@@ -1129,7 +1126,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb->select('flow_id', 'status')
 			->selectAlias($qb->func()->count('id'), 'total')
 			->from($this->getTableName());
-		$this->narrowToProgressWindow(qb: $qb, flowIds: $flowIds, organisation: $organisation, between: [$from, $to]);
+		$this->narrowToProgressWindow(qb: $qb, query: [$flowIds, $window]);
 		$qb->groupBy('flow_id', 'status');
 
 		return $this->table->support->statusCounts(qb: $qb);
@@ -1142,21 +1139,19 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * ({@see FlowRunStepMapper::lastFinishedByRun()}). Reads two columns, one
 	 * query.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
+	public function completedRunStartsInWindow(string $flowId, FlowRunWindow $window): array {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'created')->from($this->getTableName());
-		$this->narrowToProgressWindow(qb: $qb, flowIds: [$flowId], organisation: $organisation, between: [$from, $to]);
+		$this->narrowToProgressWindow(qb: $qb, query: [[$flowId], $window]);
 		$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_COMPLETED)));
 
 		return $this->table->support->starts(qb: $qb);
@@ -1165,17 +1160,16 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	/**
 	 * Narrow a run query to the window's flows, organisation and creation window.
 	 *
-	 * @param IQueryBuilder             $qb           The query being built.
-	 * @param array<int, string>        $flowIds      The flows.
-	 * @param string                    $organisation The organisation.
-	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
+	 * @param IQueryBuilder                                   $qb    The query being built.
+	 * @param array{0: array<int, string>, 1: FlowRunWindow} $query The flows and the window.
 	 *
 	 * @return void
 	 */
-	private function narrowToProgressWindow(IQueryBuilder $qb, array $flowIds, string $organisation, array $between): void {
+	private function narrowToProgressWindow(IQueryBuilder $qb, array $query): void {
+		[$flowIds, $window] = $query;
 		$qb->where($qb->expr()->in('flow_id', $qb->createNamedParameter($flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)))
-			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($between[0], IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($between[1], IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($window->organisation)))
+			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($window->to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 	}//end narrowToProgressWindow()
 }//end class

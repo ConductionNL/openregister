@@ -405,9 +405,11 @@ abstract class ExampleSetTestCase extends TestCase {
 			TaskAuditMapperInterface::class => $this->taskAuditMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
 				tasks: $this->taskService(),
-				mapper: $this->taskMapper(),
-				audit: $this->taskAuditMapper(),
-				calendar: $this->taskProjector(),
+				rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(
+					mapper: $this->taskMapper(),
+					audit: $this->taskAuditMapper(),
+					calendar: $this->taskProjector()
+				),
 				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
 			),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface::class => new \OCA\OpenRegister\Service\Case\CasePlanSeeds(
@@ -1488,8 +1490,8 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
 		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$reader->method('markSeen')->willReturnCallback(
-			function (ObjectReadState $sighting): void {
-				$this->readStates[$sighting->getUserId().' '.$sighting->getObjectUuid()] = ($sighting->getLastSeenAt() ?? new \DateTime());
+			function (string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?\DateTime $seenAt=null): void {
+				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
 			}
 		);
 		$reader->method('readState')->willReturnCallback(fn (string $userId, string $objectUuid): ?ObjectReadState => (isset($this->readStates[$userId.' '.$objectUuid]) === true ? new ObjectReadState() : null));
@@ -1692,8 +1694,16 @@ abstract class ExampleSetTestCase extends TestCase {
 				return true;
 			}
 		);
+		$config->method('getValueBool')->willReturnCallback(fn (string $app, string $key, bool $default = false): bool => (($this->appValues[$app][$key] ?? ($default ? '1' : '0')) === '1'));
+		$config->method('setValueBool')->willReturnCallback(
+			function (string $app, string $key, bool $value): bool {
+				$this->appValues[$app][$key] = ($value ? '1' : '0');
+				$this->appTypes[$app][$key]  = 'bool';
+				return true;
+			}
+		);
 		$config->method('deleteKey')->willReturnCallback(function (string $app, string $key): void {
-			unset($this->appValues[$app][$key], $this->sensitive[$app][$key]);
+			unset($this->appValues[$app][$key], $this->sensitive[$app][$key], $this->appTypes[$app][$key]);
 		});
 
 		return $config;

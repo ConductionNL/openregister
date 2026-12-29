@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -97,11 +96,7 @@ final class FlowRunConsentGate {
 			return $run;
 		}
 
-		$parking = new FlowConsentParking(
-			runs: $this->runs,
-			delegation: $this->container->get(DelegationService::class),
-			logger: $this->logger
-		);
+		$parking = FlowConsentParking::resolved(runs: $this->runs, container: $this->container, logger: $this->logger);
 
 		return $parking->parkFor(
 			run: $run,

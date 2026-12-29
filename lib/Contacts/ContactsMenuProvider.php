@@ -161,7 +161,7 @@ class ContactsMenuProvider implements IProvider {
 		}
 
 		$this->injectActions(
-			run: new ContactMenuRun(entry: $entry, matches: $matches, primaryEmail: $contact->email, fullName: (string) $contact->name)
+			run: new ContactMenuRun(entry: $entry, found: new ContactMatches(contact: $contact, matches: $matches))
 		);
 	}//end doProcess()
 

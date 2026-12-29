@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Db\FlowRun;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -53,8 +52,7 @@ final class FlowDirectNodeCall {
 	 *
 	 * A step that throws is recorded as a failed outcome, never rethrown.
 	 *
-	 * @param FlowRun      $run     The run.
-	 * @param object       $subject The subject.
+	 * @param FlowRunPass  $pinned  The run and the subject it is about.
 	 * @param array        $step    The node, with the caller's config applied.
 	 * @param FlowRunGuard $guard   The run's liveness handle.
 	 * @param array        $context The node context.
@@ -65,8 +63,9 @@ final class FlowDirectNodeCall {
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
-	public function invoke(FlowRun $run, object $subject, array $step, FlowRunGuard $guard, array $context): void {
-		$items = FlowItems::fromSubject(subject: $subject);
+	public function invoke(FlowRunPass $pinned, array $step, FlowRunGuard $guard, array $context): void {
+		$run = $pinned->run;
+		$items = FlowItems::fromSubject(subject: $pinned->subject);
 		$nodeId = (string)(($run->getContext() ?? [])[FlowRunServiceInterface::NODE_ID_CONTEXT_KEY] ?? '');
 		$hop = new FlowNodeHop(nodeId: $nodeId, stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
 		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));

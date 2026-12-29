@@ -20,7 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 
 use OCA\OpenRegister\Db\AccessLink;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -67,9 +68,7 @@ class DeclaredObjectLinkMintTest extends TestCase {
 		$result = $mint->mintObjectLink(
 			minter: 'esra.demir',
 			objectUuid: 'obj-1',
-			capabilities: ['read'],
-			expiresAt: '2027-01-31T00:00:00+00:00',
-			label: 'Voor Sanne'
+			terms: new AccessLinkTerms(capabilities: ['read'], expiresAt: '2027-01-31T00:00:00+00:00', label: 'Voor Sanne')
 		);
 
 		$this->assertSame(['uuid' => 'link-1'], $result);

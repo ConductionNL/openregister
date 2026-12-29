@@ -173,16 +173,28 @@ class NlPatternSet implements JurisdictionPatternSet {
 				continue;
 			}
 
-			$entities[] = [
-				'type' => EntityVocabulary::ENTITY_TYPE_SSN,
-				'value' => $candidate,
-				'category' => EntityVocabulary::CATEGORY_SENSITIVE_PII,
-				'position_start' => $offset,
-				'position_end' => $offset + strlen($candidate),
-				'confidence' => self::BSN_CONFIDENCE,
-			];
+			$entities[] = self::bsnEntity(candidate: $candidate, offset: $offset);
 		}
 
 		return $entities;
 	}//end detectBsns()
+
+	/**
+	 * The entity of one valid BSN found in the text.
+	 *
+	 * @param string $candidate The BSN as written, with its dots or spaces.
+	 * @param int    $offset    Where it starts in the text, in bytes.
+	 *
+	 * @return array<string, mixed> The entity.
+	 */
+	private static function bsnEntity(string $candidate, int $offset): array {
+		return [
+			'type' => EntityVocabulary::ENTITY_TYPE_SSN,
+			'value' => $candidate,
+			'category' => EntityVocabulary::CATEGORY_SENSITIVE_PII,
+			'position_start' => $offset,
+			'position_end' => $offset + strlen($candidate),
+			'confidence' => self::BSN_CONFIDENCE,
+		];
+	}//end bsnEntity()
 }//end class

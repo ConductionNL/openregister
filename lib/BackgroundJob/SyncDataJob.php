@@ -82,21 +82,32 @@ class SyncDataJob extends TimedJob {
 		$this->logger->info(message: '[SyncDataJob] Starting data sync job');
 
 		try {
-			$sources = $this->jobSources(sources: $this->services->sources->enabled->findBySyncEnabled());
-			$now = new DateTime();
-			$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
-
-			$this->logger->info(
-				message: sprintf('[SyncDataJob] %d source(s) enabled, %d due', count($sources), count($due))
-			);
-
-			foreach ($due as $source) {
-				$this->syncSource(source: $source);
-			}
+			$this->syncDueSources();
 		} catch (Throwable $e) {
 			$this->logger->error(message: '[SyncDataJob] Data sync job failed: ' . $e->getMessage());
 		}
 	}//end run()
+
+	/**
+	 * Sync every source on this job whose schedule is due now.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the sources cannot be listed or scheduled; run() logs it.
+	 */
+	private function syncDueSources(): void {
+		$sources = $this->jobSources(sources: $this->services->sources->enabled->findBySyncEnabled());
+		$now     = new DateTime();
+		$due     = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
+
+		$this->logger->info(
+			message: sprintf('[SyncDataJob] %d source(s) enabled, %d due', count($sources), count($due))
+		);
+
+		foreach ($due as $source) {
+			$this->syncSource(source: $source);
+		}
+	}//end syncDueSources()
 
 	/**
 	 * The sources this job still schedules: those without a harvest flow.
@@ -110,7 +121,7 @@ class SyncDataJob extends TimedJob {
 	 *
 	 * @return Source[] Those without a flow.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	private function jobSources(array $sources): array {
 		$onJob = array_values(
@@ -120,18 +131,31 @@ class SyncDataJob extends TimedJob {
 			)
 		);
 
-		if ($onJob !== []) {
-			$this->logger->warning(
-				message: sprintf(
-					'[SyncDataJob] %d source(s) are still scheduled by this job rather than a harvest flow: %s',
-					count($onJob),
-					implode(', ', array_map(static fn (Source $source): string => (string)$source, $onJob))
-				)
-			);
-		}
+		$this->warnStillOnJob(onJob: $onJob);
 
 		return $onJob;
 	}//end jobSources()
+
+	/**
+	 * Name, in one warning, the sources still scheduled by this job rather than a harvest flow; none says nothing.
+	 *
+	 * @param Source[] $onJob The sources without a flow.
+	 *
+	 * @return void
+	 */
+	private function warnStillOnJob(array $onJob): void {
+		if ($onJob === []) {
+			return;
+		}
+
+		$this->logger->warning(
+			message: sprintf(
+				'[SyncDataJob] %d source(s) are still scheduled by this job rather than a harvest flow: %s',
+				count($onJob),
+				implode(', ', array_map(static fn (Source $source): string => (string)$source, $onJob))
+			)
+		);
+	}//end warnStillOnJob()
 
 	/**
 	 * Sync a single source through the harvest pipeline.

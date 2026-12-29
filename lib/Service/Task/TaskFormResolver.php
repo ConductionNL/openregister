@@ -82,6 +82,13 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	public const STATE_UNAVAILABLE = 'unavailable';
 
 	/**
+	 * Finds the step a task was created by in its run's graph.
+	 *
+	 * @var TaskStepGraph
+	 */
+	private readonly TaskStepGraph $graph;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TaskFormResolverServices $services The run, flow, published-graph and form-link readers.
@@ -93,7 +100,7 @@ class TaskFormResolver implements TaskFormResolverInterface {
 		private readonly TaskFormReader $reader,
 		private readonly IL10N $l10n,
 	) {
-
+		$this->graph = new TaskStepGraph(services: $services, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -236,114 +243,8 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-form-a-task-presents-is-the-one-its-flow-version-declared
 	 */
 	private function stepDeclaration(TaskInterface $task, FlowRun $run): TaskForm {
-		$nodeId = trim((string)$task->getNodeId());
-		$config = self::configOf(nodes: $this->nodesOf(run: $run), nodeId: $nodeId);
-		if ($config !== null) {
-			return $this->reader->fromConfig(config: $config);
-		}
-
-		throw new UnexpectedValueException(
-			$this->l10n->t(
-				'Version %1$s of flow %2$s has no step "%3$s", so the form of task %4$s cannot be resolved.',
-				[$this->versionLabel(run: $run), (string)$run->getFlowId(), $nodeId, (string)$task->getUuid()]
-			)
-		);
+		return $this->reader->fromConfig(config: $this->graph->stepConfig(task: $task, run: $run));
 	}//end stepDeclaration()
-
-	/**
-	 * The config of the first node carrying the step's id.
-	 *
-	 * @param array<int, mixed> $nodes The graph's node entries.
-	 * @param string $nodeId The step's id.
-	 *
-	 * @return array<string, mixed>|null The step's config, or null when no node carries the id.
-	 */
-	private static function configOf(array $nodes, string $nodeId): ?array {
-		foreach ($nodes as $node) {
-			if (self::isStep(node: $node, nodeId: $nodeId) === true) {
-				return (array)($node['config'] ?? []);
-			}
-		}
-
-		return null;
-	}//end configOf()
-
-	/**
-	 * Whether a node entry is the step with this id.
-	 *
-	 * @param mixed $node A node entry.
-	 * @param string $nodeId The step's id.
-	 *
-	 * @return bool True when the entry is a node whose trimmed id matches.
-	 *
-	 * @psalm-assert-if-true array $node
-	 * @phpstan-assert-if-true array<string, mixed> $node
-	 */
-	private static function isStep(mixed $node, string $nodeId): bool {
-		return is_array($node) === true && trim((string)($node['id'] ?? '')) === $nodeId;
-	}//end isStep()
-
-	/**
-	 * The nodes of the graph a run walks: its pinned version, or the live
-	 * document for the one dispatch that may walk a draft, the interactive
-	 * test run, which carries no pin because there is no published version
-	 * to pin.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return array<int, mixed> The node entries.
-	 *
-	 * @throws UnexpectedValueException When the pinned version cannot be resolved.
-	 */
-	private function nodesOf(FlowRun $run): array {
-		if ($run->getFlowVersion() === null) {
-			return $this->liveNodesOf(run: $run);
-		}
-
-		return $this->pinnedNodesOf(run: $run);
-	}//end nodesOf()
-
-	/**
-	 * The nodes of the published version a run is pinned to.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return array<int, mixed> The node entries.
-	 *
-	 * @throws UnexpectedValueException When the pinned version cannot be resolved.
-	 */
-	private function pinnedNodesOf(FlowRun $run): array {
-		$graph = $this->services->published->ofRun(run: $run);
-		if ($graph === null) {
-			throw new UnexpectedValueException(
-				$this->l10n->t(
-					'Version %1$s of flow %2$s cannot be resolved, so the form of this task cannot be shown.',
-					[$this->versionLabel(run: $run), (string)$run->getFlowId()]
-				)
-			);
-		}
-
-		return (array)($graph['nodes'] ?? []);
-	}//end pinnedNodesOf()
-
-	/**
-	 * The nodes of the live flow document an unpinned test run walks.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return array<int, mixed> The node entries.
-	 *
-	 * @throws UnexpectedValueException When the flow no longer exists.
-	 */
-	private function liveNodesOf(FlowRun $run): array {
-		try {
-			return ($this->services->flows->findByUuid(uuid: (string)$run->getFlowId())->getNodes() ?? []);
-		} catch (Throwable) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('Flow %1$s no longer exists.', [(string)$run->getFlowId()])
-			);
-		}
-	}//end liveNodesOf()
 
 	/**
 	 * The native form against the live schema: per field, render or broken-with-reason.
@@ -402,24 +303,36 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	private function fieldDescriptions(Schema $schema, array $declared): array {
 		$fields = [];
 		foreach ($declared as $order => $field) {
-			$reason = $this->reader->unrenderableReason(schema: $schema, field: $field['field']);
-			$described = [
-				'field' => $field['field'],
-				'required' => $field['required'],
-				'order' => $order,
-				'renderable' => ($reason === null),
-				'reason' => $reason,
-			];
-			if (($field['answer'] ?? false) === true) {
-				// Kept on the task, not written to the subject.
-				$described['answer'] = true;
-			}
-
-			$fields[] = $described;
+			$fields[] = $this->describeField(schema: $schema, field: ['order' => $order] + $field);
 		}
 
 		return $fields;
 	}//end fieldDescriptions()
+
+	/**
+	 * One declared field as the form describes it: whether it can be rendered, and why not.
+	 *
+	 * @param Schema               $schema The schema the field belongs to.
+	 * @param array<string, mixed> $field  The declared field (`field`, `required`, `answer`?) and its `order`.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function describeField(Schema $schema, array $field): array {
+		$reason    = $this->reader->unrenderableReason(schema: $schema, field: $field['field']);
+		$described = [
+			'field' => $field['field'],
+			'required' => $field['required'],
+			'order' => $field['order'],
+			'renderable' => ($reason === null),
+			'reason' => $reason,
+		];
+		if (($field['answer'] ?? false) === true) {
+			// Kept on the task, not written to the subject.
+			$described['answer'] = true;
+		}
+
+		return $described;
+	}//end describeField()
 
 	/**
 	 * Ready when every field renders, broken otherwise.
@@ -568,19 +481,4 @@ class TaskFormResolver implements TaskFormResolverInterface {
 		return array_merge($shape, $values);
 	}//end externalShape()
 
-	/**
-	 * A run's version for a message: its number, or "draft" for an unpinned test run.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return string The label.
-	 */
-	private function versionLabel(FlowRun $run): string {
-		$version = $run->getFlowVersion();
-		if ($version === null) {
-			return 'draft';
-		}
-
-		return (string)$version;
-	}//end versionLabel()
 }//end class

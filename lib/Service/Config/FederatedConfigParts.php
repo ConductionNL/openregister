@@ -26,8 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
+use UnexpectedValueException;
+
 /**
- * The publisher, fetcher, trust settings and installer of federated configuration sharing.
+ * The publisher, fetcher, trust settings and installer of federated configuration sharing, and the type lookup they share.
  *
  * @spec openspec/specs/federated-config-sharing/spec.md
  */
@@ -64,11 +66,13 @@ final class FederatedConfigParts {
 	 * Build every part from the engine's collaborators.
 	 *
 	 * @param FederatedConfigTransport      $transport The broker, the signer and the HTTP client.
+	 * @param ShareableConfigTypeRegistry   $registry  The contributed shareable types.
 	 * @param FederatedConfigRuntime        $runtime   The org settings store, the logger and the user session.
 	 * @param FederatedConfigRepoTools|null $repoTools The repository reader and tree committer; each is built when null.
 	 */
 	public function __construct(
 		FederatedConfigTransport $transport,
+		private readonly ShareableConfigTypeRegistry $registry,
 		FederatedConfigRuntime $runtime,
 		?FederatedConfigRepoTools $repoTools = null,
 	) {
@@ -87,4 +91,24 @@ final class FederatedConfigParts {
 			repoReader: $repoTools?->repoReader
 		);
 	}//end __construct()
+
+	/**
+	 * Resolve a type or fail loudly.
+	 *
+	 * @param string $typeId The type id.
+	 *
+	 * @return IShareableConfigType The type.
+	 *
+	 * @throws UnexpectedValueException When no type owns the id.
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	public function type(string $typeId): IShareableConfigType {
+		$type = $this->registry->get(id: $typeId);
+		if ($type === null) {
+			throw new UnexpectedValueException(sprintf('No shareable configuration type "%s".', $typeId));
+		}
+
+		return $type;
+	}//end type()
 }//end class

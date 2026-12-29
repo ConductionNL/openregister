@@ -53,11 +53,33 @@ class FederatedConfigPartsTest extends TestCase {
 
 		$parts = new FederatedConfigParts(
 			transport: new FederatedConfigTransport($this->createMock(CredentialBrokerService::class), $signer, $this->createMock(IClientService::class)),
+			registry: $this->createMock(\OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry::class),
 			runtime: new FederatedConfigRuntime($config, new NullLogger())
 		);
 
 		$this->assertTrue($parts->trust->allowsSource(source: 'acme/configs'));
 		$this->assertFalse($parts->trust->allowsSource(source: 'other/configs'));
-		$this->assertSame([], $parts->fetcher->cards(topic: ' ', credentialId: null, identity: \OCA\OpenRegister\Service\Config\BrokerIdentity::of()));
+		$this->assertSame([], $parts->fetcher->cards(topic: ' ', access: null));
 	}//end testThePartsShareTheRuntimeSettings()
+
+	/**
+	 * A registered type is found; an unknown id is refused with its name.
+	 *
+	 * @return void
+	 */
+	public function testTheTypeLookupFindsOrRefuses(): void {
+		$type     = $this->createMock(\OCA\OpenRegister\Service\Config\IShareableConfigType::class);
+		$registry = $this->createMock(\OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry::class);
+		$registry->method('get')->willReturnCallback(static fn (string $id) => ($id === 'demo.type' ? $type : null));
+		$parts = new FederatedConfigParts(
+			transport: new FederatedConfigTransport($this->createMock(CredentialBrokerService::class), $this->createMock(BundleSigner::class), $this->createMock(IClientService::class)),
+			registry: $registry,
+			runtime: new FederatedConfigRuntime($this->createMock(IAppConfig::class), new NullLogger())
+		);
+
+		$this->assertSame($type, $parts->type(typeId: 'demo.type'));
+		$this->expectException(\UnexpectedValueException::class);
+		$this->expectExceptionMessage('No shareable configuration type "nope".');
+		$parts->type(typeId: 'nope');
+	}//end testTheTypeLookupFindsOrRefuses()
 }//end class

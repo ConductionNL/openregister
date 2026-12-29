@@ -43,9 +43,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
-use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -92,7 +92,7 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 * @param IAppManager          $appManager           Resolves the app's namespace and path.
 	 * @param AppContainerFinderInterface $containers         Reaches the app's own DI container.
 	 * @param AppConfigurationImportInterface $configurationService Imports on the fallback path.
-	 * @param RegisterDocumentLoaderInterface $documents Reads the app's register document and fragments.
+	 * @param RegisterDocumentsInterface $documents Reads the app's register document and fragments.
 	 *
 	 * @return void
 	 */
@@ -100,7 +100,7 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 		private readonly IAppManager $appManager,
 		private readonly AppContainerFinderInterface $containers,
 		private readonly AppConfigurationImportInterface $configurationService,
-		private readonly RegisterDocumentLoaderInterface $documents,
+		private readonly RegisterDocumentsInterface $documents,
 	) {
 	}//end __construct()
 

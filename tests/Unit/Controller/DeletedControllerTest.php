@@ -366,7 +366,7 @@ class DeletedControllerTest extends TestCase {
 		$object->setDeleted(null);
 		$this->objectMapper->method('find')->willReturn($object);
 
-		$result = $this->controller->destroy('uuid-123');
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroy('uuid-123');
 
 		$this->assertEquals(400, $result->getStatus());
 		$this->assertEquals('Object is not deleted', $result->getData()['error']);
@@ -384,7 +384,7 @@ class DeletedControllerTest extends TestCase {
 		// The row is physically removed.
 		$this->objectMapper->expects($this->once())->method('delete')->with($object)->willReturn($object);
 
-		$result = $this->controller->destroy('uuid-123');
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroy('uuid-123');
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -397,7 +397,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->method('find')
 			->willThrowException(new \Exception('Error'));
 
-		$result = $this->controller->destroy('bad-uuid');
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroy('bad-uuid');
 
 		$this->assertEquals(500, $result->getStatus());
 	}
@@ -407,7 +407,7 @@ class DeletedControllerTest extends TestCase {
 		// able to permanently delete soft-deleted objects.
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$result = $this->controller->destroy('uuid-123');
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroy('uuid-123');
 
 		$this->assertEquals(401, $result->getStatus());
 	}
@@ -419,7 +419,7 @@ class DeletedControllerTest extends TestCase {
 				['ids', [], []],
 			]);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(400, $result->getStatus());
 	}
@@ -429,7 +429,7 @@ class DeletedControllerTest extends TestCase {
 		// able to bulk-wipe soft-deleted objects.
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(401, $result->getStatus());
 	}
@@ -561,14 +561,14 @@ class DeletedControllerTest extends TestCase {
 		$this->bulkAsOwner(owns: true);
 		$this->objectMapper->expects($this->once())->method('delete');
 
-		$this->assertSame(1, $this->controller->destroyMultiple()->getData()['deleted']);
+		$this->assertSame(1, DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple()->getData()['deleted']);
 	}
 
 	public function testABulkDestroyWithoutTheRightDestroysNothing(): void {
 		$this->bulkAsOwner(owns: false);
 		$this->objectMapper->expects($this->never())->method('delete');
 
-		$this->assertSame(1, $this->controller->destroyMultiple()->getData()['failed']);
+		$this->assertSame(1, DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple()->getData()['failed']);
 	}
 
 	public function testRestoreMultipleException(): void {
@@ -612,7 +612,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->expects($this->exactly(3))->method('delete')->willReturnArgument(0);
 		$this->objectMapper->method('find')->willReturnCallback(static fn (string $uuid): ObjectEntity => $deleted[$uuid]);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -632,7 +632,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->method('findMultipleAcrossAllMagicTables')
 			->willThrowException(new \Exception('Error'));
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(500, $result->getStatus());
 	}

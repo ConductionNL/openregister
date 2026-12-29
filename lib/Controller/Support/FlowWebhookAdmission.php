@@ -22,16 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
 use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
-use Throwable;
 
 /**
  * Finds the live trigger node of a token and checks the call's credential.
@@ -55,6 +51,13 @@ final class FlowWebhookAdmission {
 	public const SECRET_HEADER = 'X-OpenRegister-Secret';
 
 	/**
+	 * Finds the live trigger node of an address token.
+	 *
+	 * @var FlowWebhookLiveTarget
+	 */
+	private readonly FlowWebhookLiveTarget $live;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowWebhookTargets     $targets The trigger lookup.
@@ -64,6 +67,7 @@ final class FlowWebhookAdmission {
 		private readonly FlowWebhookTargets $targets,
 		private readonly FlowWebhookCallReaders $call,
 	) {
+		$this->live = new FlowWebhookLiveTarget(targets: $targets);
 	}//end __construct()
 
 	/**
@@ -80,21 +84,20 @@ final class FlowWebhookAdmission {
 	/**
 	 * The trigger, its live node and the acting identity, or the refusal.
 	 *
-	 * @param string   $token   The address token.
-	 * @param string   $raw     The raw body.
-	 * @param IRequest $request The call.
+	 * @param string              $token    The address token.
+	 * @param FlowWebhookDelivery $delivery The call as it arrived.
 	 *
 	 * @return JSONResponse|array The refusal, or the admitted target.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
-	public function admitted(string $token, string $raw, IRequest $request): JSONResponse|array {
-		$target = $this->liveTarget(token: $token);
+	public function admitted(string $token, FlowWebhookDelivery $delivery): JSONResponse|array {
+		$target = $this->live->find(token: $token);
 		if ($target === null) {
 			return self::notFound();
 		}
 
-		$refusal = $this->refusal(target: $target, raw: $raw, request: $request);
+		$refusal = $this->refusal(target: $target, delivery: $delivery);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -112,34 +115,13 @@ final class FlowWebhookAdmission {
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function challenge(string $token): ?string {
-		$target = $this->liveTarget(token: $token);
+		$target = $this->live->find(token: $token);
 		if ($target === null) {
 			return null;
 		}
 
 		return WebhookChallenge::answer(config: (array)($target['node']['config'] ?? []), query: $this->call->incoming()->query());
 	}//end challenge()
-
-	/**
-	 * The trigger stored for an address token with its live node and identity, or null when either is gone.
-	 *
-	 * @param string $token The address token.
-	 *
-	 * @return array|null The trigger, node, identity and app.
-	 */
-	private function liveTarget(string $token): ?array {
-		$trigger = $this->targets->secrets->find(token: $token);
-		if ($trigger === null) {
-			return null;
-		}
-
-		$live = $this->liveNode(trigger: $trigger, token: $token);
-		if ($live === null) {
-			return null;
-		}
-
-		return ['trigger' => $trigger] + $live;
-	}//end liveTarget()
 
 	/**
 	 * The 404 every refused call gets.
@@ -151,109 +133,22 @@ final class FlowWebhookAdmission {
 	}//end notFound()
 
 	/**
-	 * The live trigger node of a flow and the identity it runs as.
-	 *
-	 * @param array  $trigger The stored trigger.
-	 * @param string $token   The address token.
-	 *
-	 * @return array|null The node and identity, or null when the flow cannot be dispatched.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `FlowCredentialIdentity::resolve()` is a named constructor.
-	 */
-	private function liveNode(array $trigger, string $token): ?array {
-		$flow = $this->dispatchableFlow(flowId: $trigger['flow']);
-		if ($flow === null) {
-			return null;
-		}
-
-		$node = self::nodeWith(nodes: ($flow->getNodes() ?? []), want: ['id' => $trigger['node'], 'token' => $token]);
-		if ($node === null) {
-			return null;
-		}
-
-		return [
-			'node'     => $node,
-			'identity' => (string)FlowCredentialIdentity::resolve(flow: $flow, runAs: trim((string)($node['config']['runAs'] ?? ''))),
-			'app'      => trim((string)$flow->getApp()),
-		];
-	}//end liveNode()
-
-	/**
-	 * The flow with this uuid when it exists and may be dispatched, else null.
-	 *
-	 * @param string $flowId The flow uuid.
-	 *
-	 * @return Flow|null
-	 */
-	private function dispatchableFlow(string $flowId): ?Flow {
-		try {
-			$flow = $this->targets->flows->findByUuid(uuid: $flowId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($flow->canDispatch() === false) {
-			return null;
-		}
-
-		return $flow;
-	}//end dispatchableFlow()
-
-	/**
-	 * The webhook node with this id and token.
-	 *
-	 * @param array $nodes The flow's nodes.
-	 * @param array $want  The wanted id and token.
-	 *
-	 * @return array|null
-	 */
-	private static function nodeWith(array $nodes, array $want): ?array {
-		foreach ($nodes as $node) {
-			if (self::isWantedNode(node: $node, want: $want) === true) {
-				return $node;
-			}
-		}
-
-		return null;
-	}//end nodeWith()
-
-	/**
-	 * Whether a node is the wanted webhook trigger.
-	 *
-	 * @param mixed $node The node.
-	 * @param array $want The wanted id and token.
-	 *
-	 * @return boolean
-	 */
-	private static function isWantedNode(mixed $node, array $want): bool {
-		return is_array($node) === true
-			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
-			&& (string)($node['id'] ?? '') === $want['id']
-			&& (string)($node['config']['token'] ?? '') === $want['token'];
-	}//end isWantedNode()
-
-	/**
 	 * The refusal of a call, or null when its credential is good.
 	 *
-	 * @param array    $target  The trigger, node and identity.
-	 * @param string   $raw     The raw body.
-	 * @param IRequest $request The call.
+	 * @param array               $target   The trigger, node and identity.
+	 * @param FlowWebhookDelivery $delivery The call as it arrived.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function refusal(array $target, string $raw, IRequest $request): ?JSONResponse {
+	private function refusal(array $target, FlowWebhookDelivery $delivery): ?JSONResponse {
 		$secret = $target['trigger']['secret'];
 		$config = (array)($target['node']['config'] ?? []);
 
 		return match (WebhookAuthentication::of(config: $config)) {
 			TriggerWebhookNode::AUTH_NONE => null,
-			TriggerWebhookNode::AUTH_SECRET => self::secretRefusal(secret: $secret, given: (string)$request->getHeader(self::SECRET_HEADER)),
-			TriggerWebhookNode::AUTH_SIGNATURE => self::signatureRefusal(
-				secret: $secret,
-				raw: $raw,
-				header: (string)$request->getHeader(self::SIGNATURE_HEADER)
-			),
-			TriggerWebhookNode::AUTH_PROFILE => $this->profileCallRefusal(target: $target, raw: $raw),
+			TriggerWebhookNode::AUTH_SECRET => self::secretRefusal(secret: $secret, given: $delivery->header(name: self::SECRET_HEADER)),
+			TriggerWebhookNode::AUTH_SIGNATURE => self::signatureRefusal(secret: $secret, delivery: $delivery),
+			TriggerWebhookNode::AUTH_PROFILE => $this->profileCallRefusal(target: $target, raw: $delivery->raw),
 			default => self::notFound(),
 		};
 	}//end refusal()
@@ -293,14 +188,13 @@ final class FlowWebhookAdmission {
 	/**
 	 * Refuse unless the body carries a valid signature.
 	 *
-	 * @param string $secret The shared secret.
-	 * @param string $raw    The raw body.
-	 * @param string $header The signature header.
+	 * @param string              $secret   The shared secret.
+	 * @param FlowWebhookDelivery $delivery The call as it arrived.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private static function signatureRefusal(string $secret, string $raw, string $header): ?JSONResponse {
-		if ($secret !== '' && self::signed(raw: $raw, secret: $secret, header: $header) === true) {
+	private static function signatureRefusal(string $secret, FlowWebhookDelivery $delivery): ?JSONResponse {
+		if ($secret !== '' && $delivery->signedWith(secret: $secret) === true) {
 			return null;
 		}
 
@@ -322,22 +216,4 @@ final class FlowWebhookAdmission {
 
 		return new JSONResponse(['error' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 	}//end secretRefusal()
-
-	/**
-	 * Whether the header is the HMAC-SHA256 of the body.
-	 *
-	 * @param string $raw    The raw body.
-	 * @param string $secret The shared secret.
-	 * @param string $header The signature header.
-	 *
-	 * @return boolean
-	 */
-	private static function signed(string $raw, string $secret, string $header): bool {
-		$given = strtolower(trim($header));
-		if (str_starts_with($given, 'sha256=') === true) {
-			$given = substr($given, 7);
-		}
-
-		return $given !== '' && hash_equals(hash_hmac('sha256', $raw, $secret), $given) === true;
-	}//end signed()
 }//end class

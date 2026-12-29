@@ -15,8 +15,7 @@ use OCA\OpenRegister\Db\QualityAuditMapperInterface;
 use OCA\OpenRegister\Db\QualityAuditRunMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
@@ -44,8 +43,7 @@ final class QualityAuditServiceTargetFaultsTest extends TestCase {
 
 		$service = new QualityAuditService(
 			new QualityAuditStores($this->createMock(QualityAuditMapperInterface::class), $this->createMock(QualityAuditRunMapperInterface::class)),
-			$this->getMockBuilder(QualityAuditEvaluator::class)->disableOriginalConstructor()->getMock(),
-			$this->createMock(ObjectOperationsInterface::class),
+			$this->getMockBuilder(QualityAuditPassRunner::class)->disableOriginalConstructor()->getMock(),
 			new QualityScopeMappers($schemas, $registers),
 			$this->createMock(LoggerInterface::class)
 		);

@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCP\IConfig;
-use OCP\IUserSession;
 
 /**
  * What the dispatcher reads to decide whom a rule reaches: the object's schema
@@ -39,22 +36,16 @@ final readonly class RuleAudience {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface         $schemaMapper Resolves the object's schema.
+	 * @param SchemaMapperInterface         $schemaMapper      Resolves the object's schema.
 	 * @param NotificationRecipientResolver $recipientResolver The shared recipient resolver.
-	 * @param ?RegisterMapperInterface      $registerMapper Resolves the object's register (default originApp, languages).
-	 * @param ?IConfig                      $config User config for the recipient's language.
-	 * @param ?NoteTriggerContext           $notes The note's author and excerpt, and the author exclusion, of a `noteAdded` firing.
-	 * @param ?ReadableRecipients           $readable The read check a `noteAdded` firing's recipients pass.
-	 * @param ?IUserSession                 $userSession The session of the user who caused the event, for `excludeActor` entries.
+	 * @param AudienceContext               $context           The register mapper, user config and session read around the event.
+	 * @param NoteReach                     $noteReach         The note context and read check of a `noteAdded` firing.
 	 */
 	public function __construct(
 		public SchemaMapperInterface $schemaMapper,
 		public NotificationRecipientResolver $recipientResolver,
-		public RegisterMapperInterface|null $registerMapper = null,
-		public IConfig|null $config = null,
-		public NoteTriggerContext|null $notes = null,
-		public ReadableRecipients|null $readable = null,
-		public IUserSession|null $userSession = null,
+		public AudienceContext $context=new AudienceContext(),
+		public NoteReach $noteReach=new NoteReach(),
 	) {
 	}//end __construct()
 }//end class

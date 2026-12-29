@@ -100,7 +100,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		FederatedConfigRuntime $runtime,
 		?FederatedConfigRepoTools $repoTools = null,
 	) {
-		$this->parts = new FederatedConfigParts(transport: $transport, runtime: $runtime, repoTools: $repoTools);
+		$this->parts = new FederatedConfigParts(transport: $transport, registry: $registry, runtime: $runtime, repoTools: $repoTools);
 	}//end __construct()
 
 	/**
@@ -138,7 +138,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function bundle(string $typeId, array $selection): array {
-		return $this->typeOrFail(typeId: $typeId)->serialise(selection: $selection);
+		return $this->parts->type(typeId: $typeId)->serialise(selection: $selection);
 	}//end bundle()
 
 	/**
@@ -165,7 +165,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			bundle: $bundle,
 			source: $source,
 			prepare: $prepare,
-			resolve: fn (string $id): IShareableConfigType => $this->typeOrFail(typeId: $id)
+			resolve: fn (string $id) => $this->parts->type(typeId: $id)
 		);
 	}//end install()
 
@@ -196,7 +196,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $actingUserId = null
 	): array {
 		return $this->parts->publisher->publishTo(
-			type: $this->typeOrFail(typeId: $typeId),
+			type: $this->parts->type(typeId: $typeId),
 			selection: $selection,
 			target: $target,
 			credentialId: $credentialId,
@@ -240,9 +240,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * browse UI — never installs.
 	 *
 	 * @param string $topic The discovery topic to search for.
-	 * @param string|null $credentialId Optional broker credential for an authenticated search.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param GitHubReadAccess|null $access Who the search is made as: a broker credential and the app and
+	 *                                      acting user it names; anonymous as OpenRegister when null.
 	 *
 	 * @return array<int, array<string, mixed>> The discovered repositories as
 	 *                                          `{repo, name, description, url, stars, updated, topics}` cards.
@@ -250,12 +249,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	#[\Override]
-	public function discover(string $topic, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array {
-		return $this->parts->fetcher->cards(
-			topic: $topic,
-			credentialId: $credentialId,
-			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
-		);
+	public function discover(string $topic, ?GitHubReadAccess $access = null): array {
+		return $this->parts->fetcher->cards(topic: $topic, access: $access);
 	}//end discover()
 
 	/**
@@ -291,8 +286,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $repo The `owner/repo`.
 	 * @param string $path The bundle file path within the repo.
 	 * @param string|null $credentialId Optional broker credential for an authenticated read.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param BrokerIdentity|null $identity The app and acting user a brokered read names; OpenRegister when null.
 	 *
 	 * @return array The decoded bundle.
 	 *
@@ -305,14 +299,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		string $repo,
 		string $path,
 		?string $credentialId = null,
-		?string $appId = null,
-		?string $actingUserId = null
+		?BrokerIdentity $identity = null
 	): array {
 		return $this->parts->fetcher->bundle(
 			repo: $repo,
 			path: $path,
 			credentialId: $credentialId,
-			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
+			identity: ($identity ?? BrokerIdentity::of())
 		);
 	}//end fetchBundle()
 
@@ -424,22 +417,4 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public function isSourceAllowed(string $source): bool {
 		return $this->parts->trust->allowsSource(source: $source);
 	}//end isSourceAllowed()
-
-	/**
-	 * Resolve a type or fail loudly.
-	 *
-	 * @param string $typeId The type id.
-	 *
-	 * @return IShareableConfigType The type.
-	 *
-	 * @throws UnexpectedValueException When no type owns the id.
-	 */
-	private function typeOrFail(string $typeId): IShareableConfigType {
-		$type = $this->registry->get(id: $typeId);
-		if ($type === null) {
-			throw new UnexpectedValueException(sprintf('No shareable configuration type "%s".', $typeId));
-		}
-
-		return $type;
-	}//end typeOrFail()
 }//end class

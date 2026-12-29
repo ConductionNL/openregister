@@ -88,11 +88,7 @@ class DerivedToolInvocation {
 		$this->auditTrailMapper = $services->auditTrailMapper;
 		$this->logger = $services->logger;
 		$this->results = new DerivedToolResults();
-		$this->verbs = new DerivedToolVerbs(
-			objectService: $services->objectService,
-			arguments: new DerivedToolArguments(),
-			results: $this->results
-		);
+		$this->verbs = new DerivedToolVerbs(objectService: $services->objectService);
 	}//end __construct()
 
 	/**

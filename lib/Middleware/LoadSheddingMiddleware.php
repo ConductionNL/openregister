@@ -32,8 +32,8 @@ namespace OCA\OpenRegister\Middleware;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
-use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemStatement;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement;
 use OCA\OpenRegister\Service\Resilience\DatabasePressureMeter;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCP\AppFramework\Controller;
@@ -195,12 +195,12 @@ class LoadSheddingMiddleware extends Middleware {
 	}//end refusal()
 
 	/**
-	 * The problem details of a refusal for an open breaker.
+	 * The problem details body that names the unavailable dependency.
 	 *
 	 * @param string $dependency The dependency whose breaker is open.
-	 * @param int $retryAfter Seconds until it may be tried again.
+	 * @param int    $retryAfter Seconds until the breaker may close.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The problem body.
 	 */
 	private function problemFor(string $dependency, int $retryAfter): array {
 		return $this->problems->build(

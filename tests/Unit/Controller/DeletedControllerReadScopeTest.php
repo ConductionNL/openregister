@@ -229,7 +229,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->auditTrails->method('findObjectActions')->willReturn([$this->destructionRecord(actor: 'recordmanager')]);
 
-		$response = $this->controller->destructionRecord('destroyed-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('destroyed-1');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(0, $response->getData()['total']);
@@ -246,7 +246,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->auditTrails->method('findObjectActions')->willReturn([$this->destructionRecord(actor: 'recordmanager')]);
 
-		$response = $this->controller->destructionRecord('destroyed-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('destroyed-1');
 
 		$this->assertSame(1, $response->getData()['total']);
 	}//end testTheActorReadsTheirOwnDestructionRecord()
@@ -261,7 +261,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->auditTrails->method('findObjectActions')->willReturn([$this->destructionRecord(actor: 'recordmanager')]);
 
-		$this->assertSame(1, $this->controller->destructionRecord('destroyed-1')->getData()['total']);
+		$this->assertSame(1, DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('destroyed-1')->getData()['total']);
 	}//end testAdminReadsEveryDestructionRecord()
 
 	/**
@@ -274,7 +274,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('not found'));
 
-		$this->assertSame(404, $this->controller->destructionPreview('trashed-1')->getStatus());
+		$this->assertSame(404, DeletedControllerFactory::destructionOf($this->controller)->destructionPreview('trashed-1')->getStatus());
 	}//end testPreviewOfAnUnreadableObjectIsNotFound()
 
 	/**

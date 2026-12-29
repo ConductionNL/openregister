@@ -140,7 +140,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->expects($this->never())->method('openSet');
 		$drafts->expects($this->never())->method('draftValue');
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 
 		$this->assertNull($gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]));
 		$this->assertFalse($gate->isDrafting());
@@ -167,7 +167,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$store = $this->store();
 		$store->expects($this->never())->method('write');
 
-		$gate = new SettingsDraftGate($drafts, $store, new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $store, $this->appConfig(), 'openregister');
 		$pending = $gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]);
 
 		$this->assertIsArray($pending);
@@ -196,7 +196,6 @@ final class SettingsDraftGateTest extends TestCase {
 		$gate = new SettingsDraftGate(
 			$drafts,
 			$this->store($live),
-			new SettingsDomainMap(),
 			$this->appConfig(),
 			'openregister'
 		);
@@ -224,7 +223,7 @@ final class SettingsDraftGateTest extends TestCase {
 			}
 		);
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$gate->draftIfEnabled(
 			SettingsDomainMap::DOMAIN_SETTINGS,
 			[
@@ -255,7 +254,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->expects($this->once())->method('openSet')->willReturn($this->openSet('set-new'));
 		$drafts->method('draftValue')->willReturn(new ConfigurationDraft());
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]);
 
 		$this->assertSame('set-new', $this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY]);
@@ -284,7 +283,7 @@ final class SettingsDraftGateTest extends TestCase {
 			}
 		);
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, $payload);
 
 		$this->appConfigValues['rbac'] = (string)json_encode($staged['rbac']);
@@ -300,7 +299,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->expects($this->never())->method('openSet');
 		$drafts->expects($this->never())->method('draftValue');
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 
 		$this->assertTrue($gate->isDrafting());
 		$this->assertNull($gate->draftIfEnabled('no-such-domain', ['enabled' => false]));
@@ -314,7 +313,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->expects($this->never())->method('openSet');
 		$drafts->expects($this->never())->method('draftValue');
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$pending = $gate->draftIfEnabled(SettingsDomainMap::DOMAIN_SETTINGS, ['unrelated' => true]);
 
 		$this->assertSame(
@@ -345,7 +344,7 @@ final class SettingsDraftGateTest extends TestCase {
 			}
 		);
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$pending = $gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]);
 
 		$this->assertSame(['set-old'], $targets);
@@ -365,7 +364,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->method('loadSet')->willThrowException(new DeploymentRefusedException('unknown-set', 'no such set'));
 		$drafts->expects($this->once())->method('openSet')->willReturn($this->openSet('set-new'));
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 
 		$this->assertSame('set-new', $gate->targetSet()->getUuid());
 		$this->assertSame('set-new', $this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY]);
