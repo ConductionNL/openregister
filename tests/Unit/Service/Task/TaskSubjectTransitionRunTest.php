@@ -26,16 +26,17 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCA\OpenRegister\Service\Task\TaskSubjectTransition;
 use OCA\OpenRegister\Service\Task\TaskSubjectTransitionRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 
 /**
  * A task's subject transition: run with the task's data, and every engine refusal told apart as denied or refused.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskSubjectTransitionRun
- * @uses   \OCA\OpenRegister\Service\Task\TaskSubjectTransition
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransitionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransition::class)]
 class TaskSubjectTransitionRunTest extends TestCase {
 
 	private static function target(): TaskSubjectTransition {
