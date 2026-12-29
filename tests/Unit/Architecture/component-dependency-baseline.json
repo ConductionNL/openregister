@@ -865,7 +865,7 @@
   "lib/Repair/RegisterRiskLevelMetadata.php -> lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Repair/SeedAppVirtualSchemas.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Repair/SeedDirectoryVirtualSchemas.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
+  "lib/Repair/SeedFlowTimerRegister.php -> lib/Kernel/Contracts/Processes/FlowTimerRegisterPathInterface.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/IntakeSourceRegisterSlugsInterface.php",
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/RegisterDescriptorImport.php",

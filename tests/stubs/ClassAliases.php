@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Repair {
+	interface FlowTimerRegisterPathInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
