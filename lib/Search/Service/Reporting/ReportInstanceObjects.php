@@ -95,6 +95,22 @@ final class ReportInstanceObjects {
 			throw new InvalidArgumentException('A report section with `scope: instance` can only count; `'.$query->metric.'` is not available.');
 		}
 
+		$answers = $this->answers(query: $query);
+		if ($query->groupBy === null) {
+			return ['count' => $this->total(answers: $answers)];
+		}
+
+		return ['groups' => $this->mergedGroups(answers: $answers)];
+	}//end run()
+
+	/**
+	 * The answer of every pair the reader may aggregate.
+	 *
+	 * @param AggregationQuery $query The query.
+	 *
+	 * @return list<array<string, mixed>> The runner's envelopes.
+	 */
+	private function answers(AggregationQuery $query): array {
 		$answers = [];
 		foreach ($this->pairs() as [$register, $schema]) {
 			$answer = $this->answer(register: $register, schema: $schema, query: $query);
@@ -103,12 +119,8 @@ final class ReportInstanceObjects {
 			}
 		}
 
-		if ($query->groupBy === null) {
-			return ['count' => $this->total(answers: $answers)];
-		}
-
-		return ['groups' => $this->mergedGroups(answers: $answers)];
-	}//end run()
+		return $answers;
+	}//end answers()
 
 	/**
 	 * Every register and schema pair of the instance that holds objects, as references.

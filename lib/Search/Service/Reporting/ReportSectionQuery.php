@@ -82,10 +82,7 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
-		if ($source->instance === true) {
-			$this->instanceObjects()->assertCountable(source: $source, section: $section);
-		}
-
+		$this->refuseUncountable(source: $source, section: $section);
 		if ($source->statusField !== null) {
 			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
 		}
@@ -102,6 +99,22 @@ class ReportSectionQuery {
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
+
+	/**
+	 * Refuse an instance-wide section that asks for more than a count; any other section passes.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is instance-wide and cannot be counted, or no runner is wired.
+	 */
+	private function refuseUncountable(ReportSectionSource $source, array $section): void {
+		if ($source->instance === true) {
+			$this->instanceObjects()->assertCountable(source: $source, section: $section);
+		}
+	}//end refuseUncountable()
 
 	/**
 	 * The instance-wide runner; refused when it is not wired.

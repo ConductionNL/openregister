@@ -245,10 +245,7 @@ final class ReportSectionSource {
 	 */
 	private function assertScope(): void {
 		if ($this->instance === true) {
-			if ($this->type !== 'objects' || $this->register !== '' || $this->schema !== '') {
-				throw new InvalidArgumentException('A report section with `scope: instance` MUST count `objects` and name no register or schema.');
-			}
-
+			$this->assertInstanceScope();
 			return;
 		}
 
@@ -256,6 +253,19 @@ final class ReportSectionSource {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
 	}//end assertScope()
+
+	/**
+	 * Refuse an instance-wide section that does not count objects or still names a register or schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it does.
+	 */
+	private function assertInstanceScope(): void {
+		if ($this->type !== 'objects' || $this->register !== '' || $this->schema !== '') {
+			throw new InvalidArgumentException('A report section with `scope: instance` MUST count `objects` and name no register or schema.');
+		}
+	}//end assertInstanceScope()
 
 	/**
 	 * A filter value as a map; anything else is no filter.
