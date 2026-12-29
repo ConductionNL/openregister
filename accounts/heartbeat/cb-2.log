@@ -286,3 +286,4 @@
 2026-12-29T00:45:12Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:27:11Z cb-2 end ConductionNL/openregister#21195,#20957,#21185,#19959,#21210 hermiq#2963,#2962 reviewed (all approved); accepted openregister#20131; no story built, claims on 7 other reviews lost to siblings
 - 2026-12-29T01:27:11Z cb-2 run-end 48m reason:other: review queue drained by siblings, hermiq coverage slice found no untested small class, own-account stories wait on other PRs stories:ConductionNL/openregister#20131
+2026-12-29T09:44:30Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT verdict=NO-GRAPHQL
