@@ -34,6 +34,10 @@ every platform report onto the engine; this change does it for the quality stati
   3. `SUM`, `AVG`, `MIN` and `MAX` of a key inside a metadata column are taken over
      the per-object values, as `MEDIAN` already is, because the aggregation runner reads columns
      and `@self.quality.score` is a key inside the `quality` json column.
+- Two smaller fixes the template needs: the data source's `register` and `schema` may be
+  `{"$param": ...}` markers (binding reaches only `filters` today), and the `report-templates`
+  schema lists `histogram` as a section type (the engine renders one, but the schema's enum
+  refuses a stored template that has it).
 - The histogram needs no engine change: the engine's buckets already hold their lower bound and
   not their upper bound (`under 0.1`, `0.1 to under 0.2`, ..., `0.9+`), which are the old
   `[min, max)` buckets with the last one closed, because a score is never above 1. The route
