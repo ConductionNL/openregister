@@ -138,7 +138,7 @@ class ReferenceBatch {
 			return;
 		}
 
-		$slug = $decision['schema'];
+		$slug = (string) ($decision['schema'] ?? '');
 		if ($decision['mode'] !== 'bound') {
 			$title = (string) $reference['title'];
 			$item  = ['document' => null, 'depth' => $reference['depth'] + 1, 'url' => (string) $reference['resolvedUrl']];
