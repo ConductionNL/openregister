@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\QualifiedCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
 
 /**
@@ -84,11 +85,69 @@ final class ShapeCompiler {
 			);
 		}
 
-		return ['shapes' => $compiled];
+		return ['shapes' => $this->withQualifiedSiblings(compiled: $compiled)];
 	}//end compile()
 
 	/**
-	 * The shapes a shape-based component of these constraints names (sh:not, sh:and, sh:or, sh:xone).
+	 * Give each qualified count constraint the qualified value shapes of its sibling property shapes.
+	 *
+	 * Siblings are the other property shapes of every shape that names this one under sh:property;
+	 * sh:qualifiedValueShapesDisjoint uses them.
+	 *
+	 * @param array<string, array<string, mixed>> $compiled The compiled shapes by id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function withQualifiedSiblings(array $compiled): array {
+		$own = [];
+		foreach ($compiled as $id => $shape) {
+			$own[$id] = $this->qualifiedShapes(constraints: $shape['constraints']);
+		}
+
+		$siblings = [];
+		foreach ($compiled as $parent) {
+			foreach ($parent['properties'] as $property) {
+				foreach ($parent['properties'] as $other) {
+					if ($other !== $property) {
+						$siblings[$property] = array_merge(($siblings[$property] ?? []), ($own[$other] ?? []));
+					}
+				}
+			}
+		}
+
+		foreach ($siblings as $id => $terms) {
+			foreach ($compiled[$id]['constraints'] as $index => [$iri, $parameters]) {
+				if (isset($parameters['http://www.w3.org/ns/shacl#qualifiedValueShape']) === true) {
+					$parameters[QualifiedCountConstraint::SIBLINGS] = array_values(
+						array_filter($terms, static fn (array $term): bool => in_array($term, ($own[$id] ?? []), true) === false)
+					);
+					$compiled[$id]['constraints'][$index] = [$iri, $parameters];
+				}
+			}
+		}
+
+		return $compiled;
+	}//end withQualifiedSiblings()
+
+	/**
+	 * The qualified value shapes a shape's constraints declare.
+	 *
+	 * @param list<array{0: string, 1: array<string, list<array<string, string>>>}> $constraints The constraints.
+	 *
+	 * @return list<array<string, string>>
+	 */
+	private function qualifiedShapes(array $constraints): array {
+		foreach ($constraints as [, $parameters]) {
+			if (isset($parameters['http://www.w3.org/ns/shacl#qualifiedValueShape']) === true) {
+				return $parameters['http://www.w3.org/ns/shacl#qualifiedValueShape'];
+			}
+		}
+
+		return [];
+	}//end qualifiedShapes()
+
+	/**
+	 * The shapes a shape-based component of these constraints names (logical, sh:node, sh:qualifiedValueShape).
 	 *
 	 * @param Graph                                                         $shapes      The shapes graph.
 	 * @param list<array{0: string, 1: array<string, list<array<string, string>>>}> $constraints The shape's constraints.

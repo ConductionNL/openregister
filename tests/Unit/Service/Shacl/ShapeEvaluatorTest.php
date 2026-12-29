@@ -189,6 +189,17 @@ TTL;
 				'http://www.w3.org/ns/shacl#AndConstraintComponent' => ['http://www.w3.org/ns/shacl#and'],
 				'http://www.w3.org/ns/shacl#OrConstraintComponent' => ['http://www.w3.org/ns/shacl#or'],
 				'http://www.w3.org/ns/shacl#XoneConstraintComponent' => ['http://www.w3.org/ns/shacl#xone'],
+				'http://www.w3.org/ns/shacl#NodeConstraintComponent' => ['http://www.w3.org/ns/shacl#node'],
+				'http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent' => [
+					'http://www.w3.org/ns/shacl#qualifiedMinCount',
+					'http://www.w3.org/ns/shacl#qualifiedValueShape',
+					'http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint',
+				],
+				'http://www.w3.org/ns/shacl#QualifiedMaxCountConstraintComponent' => [
+					'http://www.w3.org/ns/shacl#qualifiedMaxCount',
+					'http://www.w3.org/ns/shacl#qualifiedValueShape',
+					'http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint',
+				],
 			],
 			$registry->table()
 		);
