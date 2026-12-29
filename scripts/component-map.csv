@@ -3683,6 +3683,7 @@ Service/Outbound/ProxySettings.php,116,Service,Integrations,Integrations/Service
 Service/PageSearch.php,22,Service,Integrations,Integrations/Service/PageSearch.php,0,,Integrations
 Service/Party/PartyAnnotationValidator.php,91,Service,Service,Service/Party/PartyAnnotationValidator.php,0,,Processes
 Service/Party/PartyDefinition.php,88,Service,Work,Work/Service/Party/PartyDefinition.php,0,309,Processes
+Service/Party/PartyDefinitionReader.php,63,Service,Work,Work/Service/Party/PartyDefinitionReader.php,0,,Processes
 Service/Party/PartyIndicatorGuard.php,80,Service,Work,Work/Service/Party/PartyIndicatorGuard.php,1,312,Processes
 Service/Party/PartyLinkWriter.php,83,Service,Work,Work/Service/Party/PartyLinkWriter.php,0,,Processes
 Service/Party/PartyAddressUnion.php,,Service,Work,Work/Service/Party/PartyAddressUnion.php,0,,Processes

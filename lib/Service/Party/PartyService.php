@@ -45,7 +45,7 @@ use Throwable;
  *   its place in the tree, and which party an inbound address belongs to. Each
  *   reads the same declaration, so splitting them would mean four classes
  *   resolving it four times and able to disagree.
- * @SuppressWarnings(PHPMD.StaticAccess) `PartyDefinition::fromSchema()` is the
+ * @SuppressWarnings(PHPMD.StaticAccess) `PartyDefinitionReader::fromSchema()` is the
  *   value object's named constructor; there is no instance to call it on.
  */
 class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueInterface {
@@ -247,7 +247,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 */
 	private function loadDefinition(string $schemaId): ?PartyDefinition {
 		try {
-			return PartyDefinition::fromSchema(schema: $this->catalog->schemas()->find($schemaId));
+			return PartyDefinitionReader::fromSchema(schema: $this->catalog->schemas()->find($schemaId));
 		} catch (Throwable) {
 			return null;
 		}
@@ -264,7 +264,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	public function partySchemas(): array {
 		$found = [];
 		foreach ($this->catalog->schemas()->findAll() as $schema) {
-			$definition = PartyDefinition::fromSchema(schema: $schema);
+			$definition = PartyDefinitionReader::fromSchema(schema: $schema);
 			if ($definition !== null) {
 				$found[] = ['schema' => $schema, 'definition' => $definition, 'tables' => $this->tablesOf(schemaId: (int)$schema->getId())];
 			}
