@@ -2313,3 +2313,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T00:12:43Z dd-4 run-end 40m reason:other: review queue left only large feature PRs or ones claimed by siblings stories:ConductionNL/openregister#17477,ConductionNL/openregister#16482,ConductionNL/openregister#19907,ConductionNL/openregister#19218,ConductionNL/openregister#19259,ConductionNL/openregister#21163
 2026-12-29T00:14:12Z dd-1 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:21:09Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
