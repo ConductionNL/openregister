@@ -1611,3 +1611,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T04:11:35Z bb-8 run-end 40m reason:other: review queue held by siblings, too little time for a third slice stories:ConductionNL/openregister#16979,ConductionNL/.github#1177,ConductionNL/portaliq#5380
 2026-12-29T04:19:05Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:26:25Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
