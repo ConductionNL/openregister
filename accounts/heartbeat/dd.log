@@ -2644,3 +2644,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T14:01:20Z dd-2 end ConductionNL/openregister#21578 reviewed: FIXED (ratchet: UnresolvedHostException mapped to Kernel, baseline +1 file), handed back to cx-7
 2026-12-29T14:01:20Z dd-2 end ConductionNL/openregister#17037 coverage slice DraftFinderLookup: PR #21585 into feature/test-coverage; BreakGlassTakeSteps checked, already covered (story comment)
 - 2026-12-29T14:01:20Z dd-2 run-end 40m reason:other: 45-minute window used (review FIXED, one coverage slice, tables#151 review lock held by a sibling) stories:ConductionNL/openregister#17037
+2026-12-29T14:03:35Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
