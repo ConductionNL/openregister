@@ -65,11 +65,7 @@ class ReportRecordedFields {
 	public function value(array $entry, string $field): mixed {
 		$value = ($entry['changed'] ?? null);
 		foreach (explode('.', substr($field, strlen(self::PREFIX))) as $step) {
-			if (is_array($value) === false || array_key_exists($step, $value) === false) {
-				return null;
-			}
-
-			$value = $value[$step];
+			$value = $this->step(value: $value, key: $step);
 		}
 
 		return $value;
@@ -102,6 +98,8 @@ class ReportRecordedFields {
 	 * @param mixed $wanted The filter value: a list, `['ne' => x]` or a single value.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function meets(mixed $value, mixed $wanted): bool {
 		if (is_array($wanted) === true && array_key_exists('ne', $wanted) === true) {
@@ -114,4 +112,22 @@ class ReportRecordedFields {
 
 		return $value === $wanted;
 	}//end meets()
+
+	/**
+	 * The member of a value under a key, null when the value is no array or has no such member.
+	 *
+	 * @param mixed  $value The value.
+	 * @param string $key   The key.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private function step(mixed $value, string $key): mixed {
+		if (is_array($value) === true && array_key_exists($key, $value) === true) {
+			return $value[$key];
+		}
+
+		return null;
+	}//end step()
 }//end class

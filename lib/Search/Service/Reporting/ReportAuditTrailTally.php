@@ -53,6 +53,8 @@ class ReportAuditTrailTally {
 	 *
 	 * @param ReportSectionRun $run The section.
 	 * @param callable         $key Names the group of an entry.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly ReportSectionRun $run,
@@ -68,6 +70,8 @@ class ReportAuditTrailTally {
 	 * @param array<string, mixed> $filters The filters on recorded fields.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function addWhen(array $entry, array $filters): void {
 		if ($filters === [] || (new ReportRecordedFields())->matches(entry: $entry, filters: $filters) === true) {
@@ -79,6 +83,8 @@ class ReportAuditTrailTally {
 	 * The count of each group, or its figure for a metric.
 	 *
 	 * @return array<string, int|float|null>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function result(): array {
 		if ($this->metric === null) {
@@ -96,6 +102,8 @@ class ReportAuditTrailTally {
 	 * @param array<string, mixed> $entry The entry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function add(array $entry): void {
 		$group = ($this->key)($entry);
@@ -113,6 +121,8 @@ class ReportAuditTrailTally {
 	 * @param array<string, mixed> $entry The entry.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function numberOf(array $entry): ?float {
 		if ($this->metric === null) {

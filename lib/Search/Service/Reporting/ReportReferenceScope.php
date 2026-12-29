@@ -49,6 +49,8 @@ class ReportReferenceScope {
 	 *
 	 * @param string   $field    The recorded field holding the reference, such as `changed.agentId`.
 	 * @param callable $readable Gives the readable subset of the uuids it is given, or null when unknown.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly string $field,
@@ -90,6 +92,8 @@ class ReportReferenceScope {
 	 * @param iterable<array<string, mixed>> $entries The entries.
 	 *
 	 * @return array<int, array{entry: array<string, mixed>, uuid: string}>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function referencing(iterable $entries): array {
 		$held = [];

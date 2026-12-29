@@ -52,6 +52,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	 * Create the walk.
 	 *
 	 * @param AuditTrailMapperInterface $mapper The audit trail mapper.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $mapper,
@@ -88,6 +90,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	 * @param int                  $page    The page, from 0.
 	 *
 	 * @return array<int, mixed> The entries.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function page(array $columns, int $page): array {
 		return $this->mapper->findTrail(
@@ -101,6 +105,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	 * @param array<int, mixed> $batch The entries of one page.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function rows(array $batch): array {
 		$entries = array_filter($batch, fn (mixed $entry): bool => $entry instanceof AuditTrail && $this->isRead(entry: $entry) === false);
@@ -114,6 +120,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	 * @param AuditTrail $entry The entry.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function isRead(AuditTrail $entry): bool {
 		return in_array(strtolower((string)$entry->getAction()), self::READ_ACTIONS, true);
@@ -125,6 +133,8 @@ class ReferencedAuditTrailEntries implements ReferencedAuditTrailInterface {
 	 * @param AuditTrail $entry The entry.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function row(AuditTrail $entry): array {
 		$row = array_diff_key($entry->jsonSerialize(), array_flip(ReadableAuditTrailLister::WITHHELD_FIELDS));

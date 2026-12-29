@@ -150,6 +150,8 @@ final class ReportSectionSource {
 	 * @param mixed $value The raw `scope`.
 	 *
 	 * @return array{field: string, register: string, schema: string}
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function referenceFields(mixed $value): array {
 		$scope = self::map(value: $value);
@@ -163,6 +165,8 @@ final class ReportSectionSource {
 	 * @param array{field: string, register: string, schema: string} $reference The scope.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function isComplete(array $reference): bool {
 		return (new ReportRecordedFields())->names(field: $reference['field']) === true && $reference['register'] !== '' && $reference['schema'] !== '';
@@ -175,6 +179,8 @@ final class ReportSectionSource {
 	 * @param array<int, array<string, mixed>> $sources The sources, most specific first.
 	 *
 	 * @return string The value, or '' when no source has the key.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function firstText(string $key, array $sources): string {
 		foreach ($sources as $source) {
@@ -196,6 +202,8 @@ final class ReportSectionSource {
 	 * @param array<string, mixed> $dataSource The template's data source.
 	 *
 	 * @return array<string, mixed> The inherited filters.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function inheritedFilters(array $section, array $dataSource): array {
 		if (isset($section['register']) === true || isset($section['schema']) === true) {
@@ -251,6 +259,8 @@ final class ReportSectionSource {
 	 * @param mixed $value The raw `statusHistory`.
 	 *
 	 * @return mixed
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function fieldNameOf(mixed $value): mixed {
 		if (is_array($value) === true) {
@@ -268,6 +278,8 @@ final class ReportSectionSource {
 	 * @return string
 	 *
 	 * @throws InvalidArgumentException When the type is not one of TYPES.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function typeOf(array $dataSource): string {
 		$type = (string)($dataSource['type'] ?? 'objects');
@@ -285,6 +297,8 @@ final class ReportSectionSource {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When an object source names no register or schema.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function assertScope(): void {
 		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
@@ -298,6 +312,8 @@ final class ReportSectionSource {
 	 * @param mixed $value The raw filters.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function map(mixed $value): array {
 		if (is_array($value) === false) {

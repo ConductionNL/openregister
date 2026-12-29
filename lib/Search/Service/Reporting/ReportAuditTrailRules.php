@@ -33,6 +33,8 @@ class ReportAuditTrailRules {
 	 * Constructor.
 	 *
 	 * @param ReportSectionRun $run The section run.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly ReportSectionRun $run,
@@ -45,6 +47,8 @@ class ReportAuditTrailRules {
 	 * @return string|null
 	 *
 	 * @throws InvalidArgumentException When the metric or a recorded path is not allowed.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function metric(): ?string {
 		$metric = (new ReportRecordedMetric())->of(section: $this->run->section);
@@ -60,6 +64,8 @@ class ReportAuditTrailRules {
 	 * The source's filters on trail columns.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function columns(): array {
 		return array_filter(
@@ -73,6 +79,8 @@ class ReportAuditTrailRules {
 	 * The source's filters on recorded fields, applied to each entry after the walk.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function recorded(): array {
 		return array_diff_key($this->run->source->filter, $this->columns());
@@ -84,6 +92,8 @@ class ReportAuditTrailRules {
 	 * @param string $field The field.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function isRecorded(string $field): bool {
 		return (new ReportRecordedFields())->names(field: $field);
@@ -96,18 +106,16 @@ class ReportAuditTrailRules {
 	 * @param string               $field The recorded field.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function labelOf(array $entry, string $field): string {
 		$value = (new ReportRecordedFields())->value(entry: $entry, field: $field);
-		if (is_bool($value) === true) {
-			return var_export($value, true);
+		if (is_scalar($value) === false) {
+			return '';
 		}
 
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
+		return $this->text(value: $value);
 	}//end labelOf()
 
 	/**
@@ -116,6 +124,8 @@ class ReportAuditTrailRules {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section reads another recorded path.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function assertScopedPaths(): void {
 		$reference = $this->run->source->reference;
@@ -132,4 +142,21 @@ class ReportAuditTrailRules {
 			}
 		}
 	}//end assertScopedPaths()
+
+	/**
+	 * A scalar as text: a boolean as `true` or `false`.
+	 *
+	 * @param bool|float|int|string $value The scalar.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private function text(bool|float|int|string $value): string {
+		if ($value === true || $value === false) {
+			return var_export($value, true);
+		}
+
+		return (string)$value;
+	}//end text()
 }//end class

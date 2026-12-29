@@ -56,6 +56,8 @@ class ReportAuditTrailCounts {
 	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
 	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
 	 * @param IUserSession                $userSession Whose rights the count runs with.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly ReadableAuditTrailInterface $trail,
@@ -95,6 +97,8 @@ class ReportAuditTrailCounts {
 	 * @return array<string, int|float|null> By group.
 	 *
 	 * @throws InvalidArgumentException When the walk is longer than the trail allows one caller.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function counted(ReportSectionRun $run, callable $key): array {
 		$tally    = new ReportAuditTrailTally(run: $run, key: $key);
@@ -118,6 +122,8 @@ class ReportAuditTrailCounts {
 	 * @param ReportSectionRun $run The section run.
 	 *
 	 * @return iterable<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function entries(ReportSectionRun $run): iterable {
 		$filters = $this->filters(run: $run);
@@ -138,6 +144,8 @@ class ReportAuditTrailCounts {
 	 * @return callable(array<string, mixed>): string
 	 *
 	 * @throws InvalidArgumentException When the type or grouping field is not one the trail has.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function keyOf(ReportSectionRun $run): callable {
 		if ($run->type() === 'total') {
@@ -161,6 +169,8 @@ class ReportAuditTrailCounts {
 	 * @return callable(array<string, mixed>): string
 	 *
 	 * @throws InvalidArgumentException When the section is not grouped by a field the trail has.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function groupKey(ReportSectionRun $run): callable {
 		$field = (string)($run->section['groupBy'] ?? '');
@@ -183,6 +193,8 @@ class ReportAuditTrailCounts {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is not grouped or the field is unknown.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function assertGroupable(ReportSectionRun $run, string $field): void {
 		$column = in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true);
@@ -204,6 +216,8 @@ class ReportAuditTrailCounts {
 	 * @param array<int|string, int> $counts The entries per key.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function groups(ReportSectionRun $run, array $counts): array {
 		if ($run->type() === 'total') {
@@ -224,6 +238,8 @@ class ReportAuditTrailCounts {
 	 * @param array<int|string, int> $counts The entries per bucket label.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function series(ReportSectionRun $run, array $counts): array {
 		$series = $run->period->labelledSeries(groups: [], gap: $run->interval());
@@ -241,6 +257,8 @@ class ReportAuditTrailCounts {
 	 * @param array<int|string, int> $counts The entries per group.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function ranked(ReportSectionRun $run, array $counts): array {
 		$groups = [];
@@ -266,6 +284,8 @@ class ReportAuditTrailCounts {
 	 *
 	 * @throws InvalidArgumentException When a filter names a field the trail cannot be filtered on.
 	 * @throws \RuntimeException When the named register or schema does not exist.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function filters(ReportSectionRun $run): array {
 		$columns = (new ReportAuditTrailRules(run: $run))->columns();
@@ -285,6 +305,8 @@ class ReportAuditTrailCounts {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a column is not one of FILTER_FIELDS.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function assertKnownColumns(array $columns): void {
 		$unknown = array_diff($columns, self::FILTER_FIELDS);
@@ -305,6 +327,8 @@ class ReportAuditTrailCounts {
 	 * @return string
 	 *
 	 * @throws NotAuthorizedException When nobody is signed in.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function userId(): string {
 		$user = $this->userSession->getUser();

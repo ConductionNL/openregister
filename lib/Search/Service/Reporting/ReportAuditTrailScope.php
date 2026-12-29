@@ -36,6 +36,8 @@ class ReportAuditTrailScope {
 	 *
 	 * @param SchemaLookupInterface        $lookup     Resolves a register or schema reference.
 	 * @param ReportReferencedEntries|null $referenced The entries a reference scope counts; null where it cannot be checked.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly SchemaLookupInterface $lookup,
@@ -91,6 +93,8 @@ class ReportAuditTrailScope {
 	 * @return array{field: string, register: int, schema: int}
 	 *
 	 * @throws RuntimeException When the register or schema is not found.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function target(ReportSectionSource $source): array {
 		$reference = (array)$source->reference;
@@ -111,6 +115,8 @@ class ReportAuditTrailScope {
 	 * @return array<string, int>
 	 *
 	 * @throws Exception When a reference does not resolve.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function resolved(ReportSectionSource $source): array {
 		if ($source->register !== '' && $source->schema !== '') {

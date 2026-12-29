@@ -35,6 +35,8 @@ class ReportReferencedEntries {
 	 *
 	 * @param ReferencedAuditTrailInterface $walk   The trail walked by column filters.
 	 * @param MagicRbacPredicateInterface   $access Tells which referenced objects the signed-in user may read.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly ReferencedAuditTrailInterface $walk,
@@ -49,6 +51,8 @@ class ReportReferencedEntries {
 	 * @param array                $target  The scope: its recorded `field` and the `register` and `schema` ids of the referenced object.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function entries(array $filters, array $target): array {
 		$access = $this->access;

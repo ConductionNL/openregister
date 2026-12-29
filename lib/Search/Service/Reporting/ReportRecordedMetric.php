@@ -95,6 +95,8 @@ class ReportRecordedMetric {
 	 * @param array<int, float> $values The numbers.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function percentileOf(string $metric, array $values): ?float {
 		$distribution = new ReportDistribution();
@@ -129,6 +131,8 @@ class ReportRecordedMetric {
 	 * @return string
 	 *
 	 * @throws InvalidArgumentException When the metric is unknown.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function name(string $metric): string {
 		if (in_array(strtolower($metric), self::PLAIN, true) === true) {
