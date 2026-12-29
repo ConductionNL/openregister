@@ -2765,3 +2765,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T18:57:53Z dd-1 end ConductionNL/openregister#21683 approved; #17324 conflict merged and FIXED; #19231 conflict merged, CHANGES (unkeyed pseudonym hash); #16628 composer.json fix pushed (ef8390aa), review post refused by auto mode, unclaimed
 - 2026-12-29T18:57:53Z dd-1 run-end 44m reason:other: review queue empty, assigned stories waiting on open PRs, every #21587 slice held stories:ConductionNL/openregister#21683,ConductionNL/openregister#17324,ConductionNL/openregister#19231,ConductionNL/openregister#16628
 2026-12-29T19:03:26Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:47:21Z dd-8 end ConductionNL/openregister#21506 #21691 conflict resolved, #21696 closed as superseded, stream-vs-main phpmd leaves 2 pairs (one new: SchemaConfigurationEntry::is ShortMethodName)
+- 2026-12-29T19:47:21Z dd-8 run-end 45m reason:other: time used, story continues stories:ConductionNL/openregister#21506
