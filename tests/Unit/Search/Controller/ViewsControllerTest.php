@@ -60,8 +60,7 @@ class ViewsControllerTest extends TestCase {
 		$this->controller = new ViewsController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				$this->viewService,
-				$this->viewPresentationService,
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices($this->viewService, $this->viewPresentationService),
 				$this->logger,
 				$this->viewers,
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()

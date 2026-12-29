@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
+use OCA\OpenRegister\Db\MagicMapper\HiddenParents;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -113,13 +114,17 @@ final class RootScopeTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					$db,
-					$logger,
-					$this->createMock(MagicRbacHandler::class),
-					$this->createMock(MagicOrganizationHandler::class),
-					$this->createMock(SchemaTypeConverter::class),
-					$this->createMock(DateTimeNormalizer::class),
-					$this->createMock(RelatedRowQueryApplier::class),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $logger,
+						schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+						dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery'])
@@ -156,7 +161,7 @@ final class RootScopeTest extends TestCase {
 	private function rootPage(MagicSearchHandler $handler, array $query, Schema $schema): array {
 		$page   = $this->listQuery(table: 't');
 		$scope  = new ReflectionMethod(MagicSearchHandler::class, 'applyRootScope');
-		$hidden = $scope->invoke($handler, $page, new TableQuery(query: $query, tableSearch: self::search(schema: $schema)));
+		$hidden = $scope->invoke($handler, $page, new TableQuery(query: $query, tableSearch: self::search(schema: $schema)))?->uuids;
 		$page->select('t._uuid')->orderBy('t._uuid');
 		$uuids = array_map(static fn (array $row): string => (string) $row['_uuid'], $page->executeQuery()->fetchAll());
 
@@ -259,7 +264,7 @@ final class RootScopeTest extends TestCase {
 		}
 
 		$mark = new ReflectionMethod(MagicSearchHandler::class, 'markHiddenParents');
-		$mark->invoke($this->handler(), array_values($objects), ['root-b', 'gone'], self::search(schema: self::schema()));
+		$mark->invoke($this->handler(), array_values($objects), new HiddenParents(parent: 'parentDepartment', uuids: ['root-b', 'gone']));
 
 		$flags = array_map(static fn (ObjectEntity $o): ?bool => ($o->jsonSerialize()['@self']['parentHidden'] ?? null), $objects);
 		$this->assertSame(['b-1' => true, 'ghost-1' => true, 'root-a' => null, 'linked' => true], $flags);
@@ -271,7 +276,7 @@ final class RootScopeTest extends TestCase {
 		$object->setObject(['parentDepartment' => 'root-b']);
 
 		$mark = new ReflectionMethod(MagicSearchHandler::class, 'markHiddenParents');
-		$mark->invoke($this->handler(), [$object], null, self::search(schema: self::schema()));
+		$mark->invoke($this->handler(), [$object], null);
 
 		$this->assertArrayNotHasKey('parentHidden', $object->jsonSerialize()['@self']);
 	}

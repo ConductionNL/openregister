@@ -44,6 +44,8 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheCodec::class)]
 final class SchemaCacheHandlerRowsGoldenTest extends TestCase {
 
 	/**

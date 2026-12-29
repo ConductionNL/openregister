@@ -70,16 +70,6 @@ final class ObjectFileMoveCounts {
 	 * @spec exclude reporting plumbing, not a capability of its own
 	 */
 	public function planSentence(array $plan): string {
-		$storages = [];
-		foreach ($plan['storages'] as $kind => $homes) {
-			$storages[] = $homes . ' on ' . $kind . ' storage';
-		}
-
-		$where = 'none';
-		if ($storages !== []) {
-			$where = implode(', ', $storages);
-		}
-
 		$encryption = 'off';
 		if ($plan['encrypted'] === true) {
 			$encryption = 'on (files are re-encrypted for the openregister account)';
@@ -88,11 +78,33 @@ final class ObjectFileMoveCounts {
 		return sprintf(
 			'Dry run, nothing moved: %d homes to move (%s), %d folders and %d files under them, %d homes that cannot be read; server-side encryption %s',
 			$plan['homes'],
-			$where,
+			self::storagesPhrase(storages: $plan['storages']),
 			$plan['folders'],
 			$plan['files'],
 			$plan['unreadable'],
 			$encryption
 		);
 	}//end planSentence()
+
+	/**
+	 * The homes per storage kind as a phrase, `none` when there are none.
+	 *
+	 * @param array<string, int> $storages The number of homes per storage kind.
+	 *
+	 * @return string Such as `3 on local storage, 1 on s3 storage`.
+	 *
+	 * @spec exclude reporting plumbing, not a capability of its own
+	 */
+	private static function storagesPhrase(array $storages): string {
+		$parts = [];
+		foreach ($storages as $kind => $homes) {
+			$parts[] = $homes . ' on ' . $kind . ' storage';
+		}
+
+		if ($parts === []) {
+			return 'none';
+		}
+
+		return implode(', ', $parts);
+	}//end storagesPhrase()
 }//end class

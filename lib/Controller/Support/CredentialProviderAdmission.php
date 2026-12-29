@@ -56,7 +56,7 @@ final class CredentialProviderAdmission {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
-	public function usableAllowedApps(string $provider, array $allowed): ?array {
+	public function usableAllowedApps(string $provider, array $allowed): array|null {
 		if ($this->services->vault->catalogue->get($provider) !== null) {
 			return $allowed;
 		}
@@ -66,13 +66,25 @@ final class CredentialProviderAdmission {
 			return null;
 		}
 
-		$state = $declared->resolve(identifier: $provider);
+		return self::admittedOrigin(state: $declared->resolve(identifier: $provider));
+	}//end usableAllowedApps()
+
+	/**
+	 * The declaring app of an admitted provider, as the only allowed app, or null when it is not admitted.
+	 *
+	 * @param array $state The provider's resolved state.
+	 *
+	 * @return array<int, string>|null
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 */
+	private static function admittedOrigin(array $state): array|null {
 		if ($state['status'] !== DeclaredProviderResolver::STATUS_ADMITTED || $state['origin'] === '') {
 			return null;
 		}
 
 		return [$state['origin']];
-	}//end usableAllowedApps()
+	}//end admittedOrigin()
 
 	/**
 	 * Whether an update adds an app other than the declaring one to a declared provider's credential.

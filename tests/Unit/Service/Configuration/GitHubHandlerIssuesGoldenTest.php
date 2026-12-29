@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -91,13 +93,16 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		$appConfig->method('getValueString')->with('openregister', 'github_api_token', '')->willReturn($token);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $appConfig,
-			config: $this->createMock(IConfig::class),
+		$githubLogger = $this->createMock(LoggerInterface::class);
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $appConfig,
+				config: $this->createMock(IConfig::class),
+				logger: $githubLogger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class),
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		return ['result' => $handler->listIssues(selection: new GitHubIssueSelection(...$args)), 'requests' => $requests];
@@ -151,13 +156,16 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $this->createMock(IAppConfig::class),
-			config: $this->createMock(IConfig::class),
+		$githubLogger = $this->createMock(LoggerInterface::class);
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $this->createMock(IAppConfig::class),
+				config: $this->createMock(IConfig::class),
+				logger: $githubLogger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class),
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		$this->assertSame(['items' => []], $handler->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r', labels: ['bug'])));

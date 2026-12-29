@@ -503,14 +503,14 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$mapper = $this->mapper();
 		$old = $this->object();
 		$new = $this->object();
-		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $old);
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $old);
 
 		$this->call($mapper, 'announceInsert', inserted: $new, target: $this->table());
 
 		$this->assertSame([ObjectUpdatedEvent::class], $this->dispatchedClasses());
 		$this->assertSame($new, $this->dispatched[0]->getNewObject());
 		$this->assertSame($old, $this->dispatched[0]->getOldObject());
-		$this->assertNull((new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->getValue($mapper));
+		$this->assertNull((new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)));
 		$this->assertSame([], $this->queued);
 	}//end testAnnounceInsertOfAReplacedRowIsAnUpdate()
 
@@ -521,13 +521,13 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 */
 	public function testAnnounceInsertIsWithheldDuringASystemOperation(): void {
 		$mapper = $this->mapper();
-		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $this->object());
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $this->object());
 
 		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
 
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame([], $this->queued);
-		$this->assertNull((new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->getValue($mapper));
+		$this->assertNull((new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)));
 	}//end testAnnounceInsertIsWithheldDuringASystemOperation()
 
 	/**

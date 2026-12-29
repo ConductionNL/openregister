@@ -128,7 +128,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 	}//end withinScope()
 
 	private function byApplication(): ?Schema {
-		return (new ReflectionMethod(ImportHandler::class, 'resolveSchemaByApplication'))->invoke($this->handler, ['slug' => 'page'], 'zaakapp');
+		return (new ReflectionMethod(ImportHandler::class, 'appSchemaBySlug'))->invoke($this->handler)->resolveSchemaByApplication(data: ['slug' => 'page'], appId: 'zaakapp');
 	}//end byApplication()
 
 	public function testASchemaInTheRegisterScopeIsReused(): void {

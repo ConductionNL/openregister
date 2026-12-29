@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Config\BundleSigner;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -212,7 +213,7 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 					new ConfigPublishTarget(($scenario['repo'] ?? 'o/r'), '/dir/set.json', ($scenario['branch'] ?? 'main'), ($scenario['private'] ?? false)),
 					'cred-1'
 				),
-				'discover' => $service->discover(($scenario['topic'] ?? 'demo'), ($scenario['credentialId'] ?? null)),
+				'discover' => $service->discover(($scenario['topic'] ?? 'demo'), GitHubReadAccess::of(credentialId: ($scenario['credentialId'] ?? null))),
 				default => $service->fetchBundle(($scenario['repo'] ?? 'o/r'), ($scenario['path'] ?? 'b.json'), ($scenario['credentialId'] ?? null)),
 			};
 		} catch (\Throwable $e) {

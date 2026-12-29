@@ -24,6 +24,8 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheTable::class)]
 final class SchemaCacheHandlerUnreadableRowTest extends TestCase {
 
 	/**

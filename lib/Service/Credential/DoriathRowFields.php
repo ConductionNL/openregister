@@ -57,17 +57,28 @@ final class DoriathRowFields {
 				continue;
 			}
 
-			if (is_bool($value) === true) {
-				$value = var_export($value, true);
-			} else if (is_scalar($value) === false) {
-				$value = (string)json_encode($value);
-			}
-
-			$members[(string)$name] = ['value' => (string)$value, 'secret' => true];
+			$members[(string)$name] = ['value' => self::memberText(value: $value), 'secret' => true];
 		}
 
 		return $members;
 	}//end additionalMembers()
+
+	/**
+	 * One member's value as text: a boolean as `true`/`false`, an array or object as JSON.
+	 *
+	 * @param mixed $value The decoded member value, never null.
+	 *
+	 * @return string The text.
+	 */
+	private static function memberText(mixed $value): string {
+		if (is_bool($value) === true) {
+			return var_export($value, true);
+		} else if (is_scalar($value) === false) {
+			return (string)json_encode($value);
+		}
+
+		return (string)$value;
+	}//end memberText()
 
 	/**
 	 * Read one string column of a duck-typed Doriath row ('' when absent or unreadable).

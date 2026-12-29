@@ -137,27 +137,55 @@ export function planKey(reference) {
 }
 
 /**
+ * A parse error's message with its line in front, when the parser gave one.
+ *
+ * @param {number|undefined} line The line, if any.
+ * @param {string} message The parser's message.
+ * @return {string} "Line 42: ..." with a line, else the message.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+ */
+function lineMessage(line, message) {
+	if (!line) {
+		return message
+	}
+	// Rendered as text by Vue, so the parser's quotes must not be HTML-escaped here.
+	return t(
+		'openregister',
+		'Line {line}: {message}',
+		{ line, message },
+		undefined,
+		{ escape: false },
+	)
+}
+
+/**
+ * The text of an error, per error code that has its own text.
+ * A lookup that failed is not a refusal of the address: it says so in the reader's language.
+ */
+const ERROR_TEXT = new Map([
+	[
+		'host_unresolved',
+		() => t(
+			'openregister',
+			'This address could not be looked up. Try again in a moment.',
+		),
+	],
+	['rdf_parse_failed', lineMessage],
+])
+
+/**
  * The text of a parse error the way the wizard shows it under the field.
  *
  * @param {SchemaImportError|Error} error The error.
- * @return {string} "Line 42: ..." for a parse error with a line, else the message.
+ * @return {string} "Line 42: ..." for a parse error with a line, the lookup message for an unresolved host, else the message.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */
 export function parseErrorText(error) {
-	const line = error?.detail?.line
 	const message = error?.detail?.message || error?.message || ''
-	if (error?.code === 'rdf_parse_failed' && line) {
-		// Rendered as text by Vue, so the parser's quotes must not be HTML-escaped here.
-		return t(
-			'openregister',
-			'Line {line}: {message}',
-			{ line, message },
-			undefined,
-			{ escape: false },
-		)
-	}
-	return message
+	const text = ERROR_TEXT.get(error?.code)
+	return text ? text(error?.detail?.line, message) : message
 }
 
 /** The browse result before any browse. */

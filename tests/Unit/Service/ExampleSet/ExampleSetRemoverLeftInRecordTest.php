@@ -43,6 +43,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows

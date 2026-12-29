@@ -146,7 +146,7 @@ class PurposeAttribution implements PurposeAttributionInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function claimActivity(AuditTrail $auditTrail, ?string $activityUuid): void {
+	private function claimActivity(AuditTrail $auditTrail, string|null $activityUuid): void {
 		if ($activityUuid === null || $activityUuid === '') {
 			return;
 		}
