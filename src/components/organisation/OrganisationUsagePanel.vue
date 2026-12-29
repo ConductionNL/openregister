@@ -4,14 +4,14 @@
 -->
 <template>
 	<section
-		v-if="organisation"
+		v-if="record"
 		class="usagePanel"
 		data-testid="organisation-usage-panel">
 		<div class="usagePanelHeader">
 			<div>
 				<span class="usagePanelLabel">{{ t('openregister', 'Quota') }}</span>
 				<h3 class="usagePanelName">
-					{{ organisation.name }}
+					{{ record.name }}
 				</h3>
 			</div>
 			<div class="usagePanelActions">
@@ -47,7 +47,7 @@
 		</p>
 		<OrganisationLifecycleDialog
 			v-if="pendingAction"
-			:organisation="organisation"
+			:organisation="record"
 			:action="pendingAction"
 			@done="onDone"
 			@close="pendingAction = null" />
@@ -57,6 +57,7 @@
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
 import { showSuccess } from '@nextcloud/dialogs'
+import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
@@ -86,6 +87,15 @@ export default {
 			type: Object,
 			default: null,
 		},
+
+		/**
+		 * The record a detail page's `widget-<id>` slot hands its widget.
+		 * On the organisation detail page that is the organisation.
+		 */
+		object: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	emits: ['changed'],
@@ -95,19 +105,24 @@ export default {
 	},
 
 	computed: {
+		/** @return {object|null} The organisation shown: the prop, else the page's record */
+		record() {
+			return this.organisation ?? this.object ?? null
+		},
+
 		/** @return {Array<string>} The lifecycle actions, for an administrator only */
 		lifecycleActions() {
-			return getCurrentUser()?.isAdmin === true ? lifecycleActionsFor(this.organisation) : []
+			return getCurrentUser()?.isAdmin === true ? lifecycleActionsFor(this.record) : []
 		},
 
 		/** @return {Array<object>} The quota lines */
 		rows() {
-			return usagePanelRows(this.organisation)
+			return usagePanelRows(this.record)
 		},
 
 		/** @return {string} The lifecycle line */
 		statusLine() {
-			return lifecycleLine(this.organisation)
+			return lifecycleLine(this.record)
 		},
 	},
 
@@ -124,11 +139,13 @@ export default {
 		onDone(result) {
 			const action = this.pendingAction
 			this.pendingAction = null
-			showSuccess(lifecycleDoneMessage({ action, name: result?.name ?? this.organisation?.name ?? '' }))
+			showSuccess(lifecycleDoneMessage({ action, name: result?.name ?? this.record?.name ?? '' }))
 			/**
 			 * The organisation changed; the page reloads it.
 			 */
 			this.$emit('changed', result)
+			// On the detail page the record comes from the page, which re-reads it on this event.
+			emit('cn:page:refresh', { source: 'organisation-usage-panel', id: result?.id ?? this.record?.id })
 		},
 	},
 }

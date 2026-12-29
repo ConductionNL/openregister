@@ -13,6 +13,10 @@ jest.mock('./components/organisation/ActiveOrganisationBanner.vue', () => ({
 	__esModule: true,
 	default: { name: 'ActiveOrganisationBanner' },
 }))
+jest.mock('./components/organisation/OrganisationUsagePanel.vue', () => ({
+	__esModule: true,
+	default: { name: 'OrganisationUsagePanel' },
+}))
 jest.mock('./views/dashboard/DashboardIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'Dashboard' },
@@ -213,7 +217,10 @@ const EXPECTED = [
 ]
 
 // Registry entries that fill a page's slot rather than routing a page.
-const WIDGETS = [['ActiveOrganisationBanner', 'ActiveOrganisationBanner']]
+const WIDGETS = [
+	['ActiveOrganisationBanner', 'ActiveOrganisationBanner'],
+	['OrganisationUsagePanel', 'OrganisationUsagePanel'],
+]
 
 describe('page registry', () => {
 	it('registers exactly the expected page and widget keys', () => {

@@ -123,4 +123,11 @@ export default {
 			() => import('./components/organisation/ActiveOrganisationBanner.vue'),
 		),
 	},
+	// Fills the organisation detail page's usage widget slot (manifest `slots`).
+	OrganisationUsagePanel: {
+		kind: 'widget',
+		component: defineAsyncComponent(
+			() => import('./components/organisation/OrganisationUsagePanel.vue'),
+		),
+	},
 }

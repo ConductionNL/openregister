@@ -24,3 +24,9 @@ Points to settle before the manifest entry:
 - Set as active depends on `isActive` from nextcloud-vue#3801. Until OpenRegister's nc-vue dependency includes it, `isActive` is undefined and the action stays hidden. Bump the dependency first.
 - The lifecycle actions and the usage panel need the organisation detail page (`entitySource: "organisations"` on `detail`); today they exist only in the old component.
 - The manifest PHP tests (`tests/Unit/Architecture/AppManifestShellTest.php` and its neighbours) have not been run in this sandbox. The full jest suite passes.
+
+## State after dd-7's second run (29 Dec 2026)
+
+The organisation detail page exists: `organisationDetail` on `/organisation/:id`, a `detail` page over the `organisations` entity source, with a Details facts widget and the usage panel as a `type: "custom"` widget filled through the page's `widget-usage` slot. That slot hands the widget the record as `object`, so `OrganisationUsagePanel` takes `object` beside `organisation`, and after a lifecycle action it emits `cn:page:refresh` on `@nextcloud/event-bus` (now a direct dependency, at the version the lock already had), which makes the page re-read the organisation. The index's `rowRoute` opens it. The panel is registered as a `kind: "widget"` entry, and `AppManifestShellTest::testEveryRegistryEntryIsAKindPageEntry` now accepts exactly the two slot widgets; it passes, as do all 11 tests of that class.
+
+Still open: 1.4 (`objects`, waits for nextcloud-vue#3799 in a release), 1.6 (delete `OrganisationsIndex` and `ObjectsIndex`), the nc-vue bump for `isActive` (#3801), Playwright checks and screenshots.

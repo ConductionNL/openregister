@@ -135,6 +135,7 @@
       },
       "config": {
         "entitySource": "organisations",
+        "rowRoute": "organisationDetail",
         "description": "Manage your organisations and switch between them",
         "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/",
         "columns": [
@@ -201,6 +202,73 @@
             "label": "Add user",
             "icon": "AccountMultiplePlus",
             "handler": "addUserToOrganisation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "organisationDetail",
+      "route": "/organisation/:id",
+      "type": "detail",
+      "title": "Organisation",
+      "_note": "One organisation, read through the organisations entity source (story #21665). The usage panel with the admin-only lifecycle actions is OpenRegister's OrganisationUsagePanel widget, mounted through the widget-usage slot under the Quota title, which hands it the record as `object`; after an action it emits cn:page:refresh, so the page re-reads the organisation.",
+      "slots": {
+        "widget-usage": "OrganisationUsagePanel"
+      },
+      "config": {
+        "entitySource": "organisations",
+        "statusPill": {
+          "field": "status"
+        },
+        "breadcrumb": {
+          "label": "Organisations",
+          "route": "organisation"
+        },
+        "notFoundRoute": "/organisation",
+        "notFoundRouteLabel": "Organisations",
+        "layout": [
+          {
+            "id": "1",
+            "widgetId": "facts",
+            "gridX": 0,
+            "gridY": 0,
+            "gridWidth": 6
+          },
+          {
+            "id": "2",
+            "widgetId": "usage",
+            "gridX": 6,
+            "gridY": 0,
+            "gridWidth": 6
+          }
+        ],
+        "widgets": [
+          {
+            "id": "facts",
+            "type": "facts",
+            "title": "Details",
+            "content": {
+              "fields": [
+                {
+                  "path": "description",
+                  "label": "Description"
+                },
+                {
+                  "path": "slug",
+                  "label": "Slug"
+                },
+                {
+                  "path": "created",
+                  "label": "Created",
+                  "format": "date"
+                }
+              ]
+            }
+          },
+          {
+            "id": "usage",
+            "type": "custom",
+            "title": "Quota"
           }
         ]
       }
