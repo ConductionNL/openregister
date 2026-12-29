@@ -181,7 +181,7 @@ class RecordImportService {
 			return $data;
 		}
 
-		$matches = $this->existing(request: $request, property: $identifier, value: $data[$identifier]);
+		$matches = $this->existing(request: $request, data: $data);
 		if (count($matches) > 1) {
 			return sprintf('More than one object has %s "%s"; this row is not imported.', $identifier, (string)$data[$identifier]);
 		}
@@ -242,21 +242,21 @@ class RecordImportService {
 	}//end reportFileRead()
 
 	/**
-	 * The uuids of the objects in the import's register and schema whose identifying property has this value.
+	 * The uuids of the objects in the import's register and schema whose identifying property has the row's value.
 	 *
 	 * Two are enough to know the value is not unique.
 	 *
-	 * @param RecordImportRequest $request  The import.
-	 * @param string              $property The identifying property.
-	 * @param mixed               $value    Its value in the row.
+	 * @param RecordImportRequest  $request The import; its mapping names the identifying property.
+	 * @param array<string, mixed> $data    The row as object data, with a value for that property.
 	 *
 	 * @return list<string> The uuids.
 	 */
-	private function existing(RecordImportRequest $request, string $property, mixed $value): array {
-		$found = $this->objects->searchObjects(
+	private function existing(RecordImportRequest $request, array $data): array {
+		$property = (string)$request->mapping->identifier;
+		$found    = $this->objects->searchObjects(
 			query: [
 				'@self'   => ['register' => (int)$request->register->getId(), 'schema' => (int)$request->schema->getId()],
-				$property => $value,
+				$property => $data[$property],
 				'_limit'  => 2,
 			]
 		);

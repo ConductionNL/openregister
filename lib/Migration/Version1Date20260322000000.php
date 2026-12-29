@@ -22,7 +22,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -33,20 +35,19 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260322000000 extends SimpleMigrationStep {
 	/**
-	 * The file that describes the tenant usage table: one row per organisation and period with its usage
-	 * counters, and the organisation, period and unique organisation-period indexes.
-	 *
-	 * @var string
-	 */
-	/**
 	 * The organisations table that gains the lifecycle and environment columns.
 	 *
 	 * @var string
 	 */
 	private const ORGANISATIONS_TABLE = 'openregister_organisations';
 
+	/**
+	 * The file that describes the tenant usage table: one row per organisation and period with its usage
+	 * counters, and the organisation, period and unique organisation-period indexes.
+	 *
+	 * @var string
+	 */
 	private const TABLE_FILE = __DIR__ . '/tenant-usage-table.json';
-
 
 	/**
 	 * The JSON file beside this migration that holds the organisation lifecycle columns it adds (name => [type, options]).
@@ -99,8 +100,11 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 	/**
 	 * Add each organisation column the table does not have yet.
 	 *
-	 * @param object  $table  The organisations table.
-	 * @param IOutput $output Migration output
+	 * The native type stays `object`: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param ITable|Table $table  The organisations table.
+	 * @param IOutput      $output Migration output
 	 *
 	 * @return bool Whether any column was added
 	 */

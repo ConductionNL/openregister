@@ -134,8 +134,8 @@ class DeclaredProviderDecisions {
 			throw new DeclaredProviderDecisionRefused(message: 'A decision needs the deciding administrator.', status: 401);
 		}
 
-		$declaration = $this->decidable(identifier: $identifier);
-		$current     = $this->resolver->resolve(identifier: $identifier)['status'];
+		$declared = $this->decidable(identifier: $identifier);
+		$current  = $this->resolver->resolve(identifier: $identifier)['status'];
 		if (in_array($current, self::FROM[$decision], true) === false) {
 			throw new DeclaredProviderDecisionRefused(
 				message: 'The declared provider is ' . $current . '; it cannot be ' . $decision . '.',
@@ -143,7 +143,7 @@ class DeclaredProviderDecisions {
 			);
 		}
 
-		$this->write(record: $this->record(declaration: $declaration, verdict: ['status' => $decision, 'by' => $decidedBy, 'note' => $note]));
+		$this->write(record: $this->record(declaration: $declared, decided: ['status' => $decision, 'decidedBy' => $decidedBy, 'decisionNote' => $note]));
 		$this->approvals->forget(identifier: $identifier);
 
 		return $this->resolver->resolve(identifier: $identifier);
@@ -181,23 +181,22 @@ class DeclaredProviderDecisions {
 	/**
 	 * The approval record of a decision: who decided, when, on which digest, and what they saw.
 	 *
-	 * @param array{app: string, entry: array<string, mixed>}   $declaration The declaration.
-	 * @param array{status: string, by: string, note: string}   $verdict     The decision, the deciding administrator
-	 *        and the note.
+	 * @param array{app: string, entry: array<string, mixed>}                $declaration The declaration.
+	 * @param array{status: string, decidedBy: string, decisionNote: string} $decided     The decision, the deciding administrator and the note.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function record(array $declaration, array $verdict): array {
+	private function record(array $declaration, array $decided): array {
 		$entry = $declaration['entry'];
 
 		return [
 			'providerIdentifier' => (string)$entry['identifier'],
 			'declaringApp'       => $declaration['app'],
 			'declarationDigest'  => $this->validator->digest(entry: $entry),
-			'status'             => $verdict['status'],
-			'decidedBy'          => $verdict['by'],
+			'status'             => $decided['status'],
+			'decidedBy'          => $decided['decidedBy'],
 			'decidedAt'          => gmdate(DATE_ATOM),
-			'decisionNote'       => trim($verdict['note']),
+			'decisionNote'       => trim($decided['decisionNote']),
 			'baseUrl'            => (string)$entry['baseUrl'],
 			'allowRulesSnapshot' => array_map(
 				static fn (array $rule): array => ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']],

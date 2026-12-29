@@ -66,6 +66,16 @@ final class NlGovErrorRules {
 	private const EXAMPLES = 3;
 
 	/**
+	 * What the paths breaking each rule do wrong, after the count, keyed by rule.
+	 *
+	 * @var array<string, string>
+	 */
+	private const WHAT = [
+		'/core/error-handling/problem-details' => 'error responses do not declare '.self::PROBLEM_JSON.' with the Error schema',
+		'/core/error-handling/invalid-input'   => 'POST, PUT or PATCH operations declare no 400 response',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NlGovFindings $findings Where the findings go.
@@ -88,13 +98,11 @@ final class NlGovErrorRules {
 		$operations = $this->operations(oas: $oas);
 		$this->report(
 			ruleId: '/core/error-handling/problem-details',
-			paths: $this->notProblemPaths(oas: $oas, operations: $operations),
-			what: 'error responses do not declare '.self::PROBLEM_JSON.' with the Error schema'
+			paths: $this->notProblemPaths(oas: $oas, operations: $operations)
 		);
 		$this->report(
 			ruleId: '/core/error-handling/invalid-input',
-			paths: self::noBadRequestPaths(operations: $operations),
-			what: 'POST, PUT or PATCH operations declare no 400 response'
+			paths: self::noBadRequestPaths(operations: $operations)
 		);
 	}//end check()
 
@@ -206,13 +214,12 @@ final class NlGovErrorRules {
 	/**
 	 * Write one finding for a rule, when any path breaks it.
 	 *
-	 * @param string       $ruleId The rule.
+	 * @param string       $ruleId The rule, a key of WHAT.
 	 * @param list<string> $paths  The paths that break it, in document order.
-	 * @param string       $what   What they do wrong, after the count.
 	 *
 	 * @return void
 	 */
-	private function report(string $ruleId, array $paths, string $what): void {
+	private function report(string $ruleId, array $paths): void {
 		if ($paths === []) {
 			return;
 		}
@@ -222,7 +229,7 @@ final class NlGovErrorRules {
 			$examples .= ', ...';
 		}
 
-		$this->findings->add(ruleId: $ruleId, path: $paths[0], message: sprintf('%d %s (%s).', count($paths), $what, $examples));
+		$this->findings->add(ruleId: $ruleId, path: $paths[0], message: sprintf('%d %s (%s).', count($paths), self::WHAT[$ruleId], $examples));
 	}//end report()
 
 	/**
