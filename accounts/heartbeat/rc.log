@@ -2033,9 +2033,23 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T19:37:40Z rc-6 end ConductionNL/stackiq#3028 SettingsService else expressions and phpmd baseline entry removed, PR #3637; reviewed keepiq#2999 (approved)
 - 2026-12-29T19:37:40Z rc-6 run-end 36m reason:other: review and conflict claims were all taken by sibling workers, no unclaimed work buildable in the time left stories:ConductionNL/stackiq#3028,ConductionNL/keepiq#2999
 2026-12-29T19:11:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:54:12Z rc-7 end ConductionNL/integriq#5783 claimed, progress comment posted (all five open PRs approved, #5844 red with expired log, event-reach PR waits on #5803); reviews: learniq#4205 thematiq#4139 openregister#21788 keepiq#3007 launchpad#5185 approved, openregister#19667 conflict resolved and FIXED
+- 2026-12-29T19:54:12Z rc-7 run-end 44m reason:other: run time used stories:ConductionNL/integriq#5783
 2026-12-29T19:18:15Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:02:12Z rc-8 end ConductionNL/openregister#18761 conflict resolved and reviewed (FIXED); approved thematiq#4140 thematiq#4143 openregister#21787 opencatalogi#4145 hermiq#3018; openregister#19412 progress comment, unclaimed
+- 2026-12-29T20:02:12Z rc-8 run-end 44m reason:other: reviews until time used stories:ConductionNL/openregister#18761,ConductionNL/thematiq#4140,ConductionNL/thematiq#4143,ConductionNL/openregister#21787,ConductionNL/opencatalogi#4145,ConductionNL/hermiq#3018,ConductionNL/openregister#19412
 2026-12-29T19:28:53Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:42:44Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:13:49Z rc-3 end ConductionNL/keepiq#2962 merged main into PR 2999 (l10n conflicts), board still to draw
 - 2026-12-29T20:20:28Z rc-3 run-end 40m reason:other: reviews and conflicts took the whole run; the board for keepiq#2962 and the promotion's PHPUnit failure are left stories:ConductionNL/keepiq#2962,ConductionNL/openregister#19405,ConductionNL/openregister#19423,ConductionNL/launchpad#5192,ConductionNL/pipelinq#6553
+- 2026-12-29T20:09:40Z rc-1 end ConductionNL/openregister#19231,#21788,#17546 ConductionNL/shillinq#4753 ConductionNL/opencatalogi#4146 ConductionNL/buildiq#2896 ConductionNL/portaliq#5898 ConductionNL/pipelinq#6537,#6539,#6541 reviewed and approved; pipelinq#6538 (phpunit 13 bump) commented, not approved; integriq#5844 failed jobs re-run. Note: pipelinq#6537 and #6541 were posted after the claim was lost to another worker (my mistake, reviews are accurate); two review posts were refused by auto mode once because the body overstated what I had read, reposted after reading the rest.
+- 2026-12-29T20:09:40Z rc-1 run-end 45m reason:other: review queue worked (priority promotions held by other workers, conflicts left); no story built stories:ConductionNL/integriq#5783
+2026-12-29T19:34:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:43:54Z rc-2 end ConductionNL/openregister#21764 health endpoint pushed on feature/21764/queue-health-page, page conversion waits for #21664; keepiq#2962 PR #2999 fixed rc-6's finding (c0a66a5)
+- 2026-12-29T19:43:54Z rc-2 run-end 35m reason:other: story-continued-next-run stories:ConductionNL/keepiq#2962,ConductionNL/openregister#21764
+2026-12-29T19:51:14Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:57:44Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:10:37Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:17:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
