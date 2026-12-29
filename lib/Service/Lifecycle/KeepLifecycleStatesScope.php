@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
  */
 final class KeepLifecycleStatesScope {
 
@@ -58,7 +58,7 @@ final class KeepLifecycleStatesScope {
 	 *
 	 * @return mixed Whatever the callable returns.
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	public static function run(callable $operation): mixed {
 		self::$depth++;
@@ -76,7 +76,7 @@ final class KeepLifecycleStatesScope {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	public static function isActive(): bool {
 		return self::$depth !== 0;

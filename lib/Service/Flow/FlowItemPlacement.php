@@ -133,7 +133,7 @@ class FlowItemPlacement {
 	 *
 	 * @return array<string, array> The items per place.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function seedRun(FlowRunStart $start, Workflow $workflow): array {
 		return $this->seed(

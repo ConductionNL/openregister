@@ -51,7 +51,7 @@ class OAuth2TokenSetTest extends TestCase {
 				'expires_in' => 3600,
 				'token_type' => 'Bearer',
 				'scope' => 'read:accounts write:statuses',
-			], options: new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00')))->withAccount(id: '42', handle: '@example@mastodon.example', displayName: 'Example');
+			], options: new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00')))->withAccountOf(account: ['id' => '42', 'handle' => '@example@mastodon.example', 'displayName' => 'Example']);
 
 		$decoded = OAuth2TokenSet::fromStoredJson(stored: $set->toStoredJson());
 

@@ -47,6 +47,7 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use DateTime;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -71,6 +72,20 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * @var array<int, string>
 	 */
 	private const FLOW_COLUMNS = ['name', 'trigger', 'enabled', 'nodes', 'edges', 'owner'];
+
+	/**
+	 * The legacy columns copied as they are, as a string or null.
+	 *
+	 * @var array<int, string>
+	 */
+	private const COPIED_TEXT_COLUMNS = ['name', 'description', 'trigger', 'trigger_register', 'trigger_schema', 'cron', 'notes'];
+
+	/**
+	 * The legacy columns copied as JSON text, or null.
+	 *
+	 * @var array<int, string>
+	 */
+	private const COPIED_JSON_COLUMNS = ['nodes', 'edges', 'limits'];
 
 	/**
 	 * Crons at or below this many minutes are not carried across enabled.
@@ -432,35 +447,43 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	private function insertFlow(array $row, array $flow): void {
-		$now = new DateTime();
-		$qb = $this->db->getQueryBuilder();
+		$now    = new DateTime();
+		$qb     = $this->db->getQueryBuilder();
+		$values = [
+			'uuid'         => $qb->createNamedParameter((string)$row['_uuid']),
+			'app'          => $qb->createNamedParameter($flow['app']),
+			'enabled'      => $qb->createNamedParameter($flow['enabled'], 'boolean'),
+			'owner'        => $qb->createNamedParameter($this->str(value: ($row['owner'] ?? ($row['_owner'] ?? null)))),
+			'organisation' => $qb->createNamedParameter($this->str(value: ($row['_organisation'] ?? null))),
+			'created'      => $qb->createNamedParameter($now, 'datetime'),
+			'updated'      => $qb->createNamedParameter($now, 'datetime'),
+		];
 
-		$qb->insert('openregister_flows')
-			->values(
-				[
-					'uuid' => $qb->createNamedParameter((string)$row['_uuid']),
-					'name' => $qb->createNamedParameter($this->str(value: ($row['name'] ?? null))),
-					'description' => $qb->createNamedParameter($this->str(value: ($row['description'] ?? null))),
-					'app' => $qb->createNamedParameter($flow['app']),
-					'enabled' => $qb->createNamedParameter($flow['enabled'], 'boolean'),
-					'trigger' => $qb->createNamedParameter($this->str(value: ($row['trigger'] ?? null))),
-					'trigger_register' => $qb->createNamedParameter($this->str(value: ($row['trigger_register'] ?? null))),
-					'trigger_schema' => $qb->createNamedParameter($this->str(value: ($row['trigger_schema'] ?? null))),
-					'cron' => $qb->createNamedParameter($this->str(value: ($row['cron'] ?? null))),
-					'nodes' => $qb->createNamedParameter($this->json(value: ($row['nodes'] ?? null))),
-					'edges' => $qb->createNamedParameter($this->json(value: ($row['edges'] ?? null))),
-					'limits' => $qb->createNamedParameter($this->json(value: ($row['limits'] ?? null))),
-					'notes' => $qb->createNamedParameter($this->str(value: ($row['notes'] ?? null))),
-					'owner' => $qb->createNamedParameter($this->str(value: ($row['owner'] ?? ($row['_owner'] ?? null)))),
-					'organisation' => $qb->createNamedParameter($this->str(value: ($row['_organisation'] ?? null))),
-					'created' => $qb->createNamedParameter($now, 'datetime'),
-					'updated' => $qb->createNamedParameter($now, 'datetime'),
-				]
-			);
-
+		$qb->insert('openregister_flows')->values($values + $this->copiedValues(qb: $qb, row: $row));
 		$qb->executeStatement();
 
 	}//end insertFlow()
+
+	/**
+	 * The named parameters of the columns copied from the legacy row: text as a string or null, JSON as text or null.
+	 *
+	 * @param IQueryBuilder        $qb  The insert being built.
+	 * @param array<string, mixed> $row The legacy row.
+	 *
+	 * @return array<string, string> Column name to named parameter.
+	 */
+	private function copiedValues(IQueryBuilder $qb, array $row): array {
+		$text = array_map(
+			fn (string $column): string => $qb->createNamedParameter($this->str(value: ($row[$column] ?? null))),
+			self::COPIED_TEXT_COLUMNS
+		);
+		$json = array_map(
+			fn (string $column): string => $qb->createNamedParameter($this->json(value: ($row[$column] ?? null))),
+			self::COPIED_JSON_COLUMNS
+		);
+
+		return array_combine(self::COPIED_TEXT_COLUMNS, $text) + array_combine(self::COPIED_JSON_COLUMNS, $json);
+	}//end copiedValues()
 
 	/**
 	 * Normalise a stored scalar to a string or null.

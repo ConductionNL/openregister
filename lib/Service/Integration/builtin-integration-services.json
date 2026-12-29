@@ -106,7 +106,6 @@
                 "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupSource",
                 {
                     "http": "OCA\\OpenRegister\\Service\\ObjectSource\\OpenConnectorHttpProvider",
-                    "degrade": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterDegrade",
                     "caches": "OCP\\ICacheFactory",
                     "time": "OCP\\AppFramework\\Utility\\ITimeFactory"
                 }
