@@ -103,6 +103,10 @@ class UnsubscribeHeaders {
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-openregister-owns-one-shared-list-unsubscribe-helper-req-ero-005
 	 */
 	private function setHeaders(IMessage $message, string $url): bool {
+		if (method_exists($message, 'getSymfonyEmail') === false) {
+			return false;
+		}
+
 		try {
 			$this->replaceHeaders(headers: $message->getSymfonyEmail()->getHeaders(), url: $url);
 		} catch (Throwable $e) {

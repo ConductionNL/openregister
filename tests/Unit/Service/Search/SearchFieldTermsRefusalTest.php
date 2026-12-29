@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Service\Schemas\PropertyTitles;
+use OCA\OpenRegister\Service\Search\SearchFieldSchema;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
 use PHPUnit\Framework\TestCase;
 
@@ -33,7 +34,7 @@ final class SearchFieldTermsRefusalTest extends TestCase {
 		$terms      = ['status:open', 'title:a title:b', 'title:"" fiets', 'title:a OR fiets'];
 		foreach ($terms as $term) {
 			try {
-				(new SearchFieldTerms())->split($term, $properties, null);
+				(new SearchFieldTerms())->split($term, new SearchFieldSchema(properties: $properties, language: null));
 				$this->fail('Refusal expected for '.$term);
 			} catch (SearchTermSyntaxException $e) {
 				$this->assertSame($term, $e->getTerm(), $term);
@@ -49,10 +50,10 @@ final class SearchFieldTermsRefusalTest extends TestCase {
 	public function testAPropertyWithoutTitlesResolvesByItsTechnicalNameOnly(): void {
 		$properties = ['status' => 'string', 'title' => ['type' => 'string', PropertyTitles::KEY => 'Titel']];
 
-		$byName = (new SearchFieldTerms())->split('status:open title:x', $properties, 'nl');
+		$byName = (new SearchFieldTerms())->split('status:open title:x', new SearchFieldSchema(properties: $properties, language: 'nl'));
 		$this->assertSame(['status' => 'open', 'title' => 'x'], $byName->filters);
 
-		$byLabel = (new SearchFieldTerms())->split('titel:x', $properties, 'nl');
+		$byLabel = (new SearchFieldTerms())->split('titel:x', new SearchFieldSchema(properties: $properties, language: 'nl'));
 		$this->assertSame([], $byLabel->filters);
 		$this->assertSame('titel:x', $byLabel->remaining);
 	}//end testAPropertyWithoutTitlesResolvesByItsTechnicalNameOnly()
@@ -65,7 +66,7 @@ final class SearchFieldTermsRefusalTest extends TestCase {
 	public function testAnEmptyRegionalLabelFallsBackToTheBaseLanguage(): void {
 		$properties = ['status' => ['type' => 'string', PropertyTitles::KEY => ['NL-be' => '', 'nl' => 'Toestand']]];
 
-		$result = (new SearchFieldTerms())->split('TOESTAND:open AND AND fiets AND', $properties, 'nl-BE');
+		$result = (new SearchFieldTerms())->split('TOESTAND:open AND AND fiets AND', new SearchFieldSchema(properties: $properties, language: 'nl-BE'));
 
 		$this->assertSame(['status' => 'open'], $result->filters);
 		$this->assertSame('fiets', $result->remaining);

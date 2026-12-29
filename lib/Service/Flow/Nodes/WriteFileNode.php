@@ -32,16 +32,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCP\IL10N;
-use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
-use RuntimeException;
 
 /**
  * Writes one file per item onto an object, as the run's acting user.
@@ -68,37 +64,17 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	public const ENCODING_BASE64 = 'base64';
 
 	/**
-	 * Localiser.
-	 *
-	 * @var IL10N
-	 */
-	private readonly IL10N $l10n;
-
-	/**
-	 * URL generator for the icon.
-	 *
-	 * @var IURLGenerator
-	 */
-	private readonly IURLGenerator $urls;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface   $objects      Finds the object and runs as the acting user.
-	 * @param FlowFileWrite               $writer       Checks the right, scans the bytes and writes the file.
-	 * @param FlowFilePlan                $plan         Turns the items into planned writes.
-	 * @param FlowNodePresentation        $presentation Localiser and URL generator.
+	 * @param WriteFileExecution   $execution    Plans and writes the files as the acting user.
+	 * @param FlowNodePresentation $presentation Localiser and URL generator.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly FlowFileWrite $writer,
-		private readonly FlowFilePlan $plan,
-		FlowNodePresentation $presentation,
+		private readonly WriteFileExecution $execution,
+		private readonly FlowNodePresentation $presentation,
 	) {
-		$this->l10n = $presentation->l10n;
-		$this->urls = $presentation->urls;
 	}//end __construct()
 
 	/**
@@ -122,7 +98,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
-		return $this->l10n->t('Write a file');
+		return $this->presentation->l10n->t('Write a file');
 	}//end getDisplayName()
 
 	/**
@@ -134,7 +110,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 */
 	#[\Override]
 	public function getDescription(): string {
-		return $this->l10n->t('Save content from the item as a file on the object. A file with the same name is replaced.');
+		return $this->presentation->l10n->t('Save content from the item as a file on the object. A file with the same name is replaced.');
 	}//end getDescription()
 
 	/**
@@ -146,7 +122,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 */
 	#[\Override]
 	public function getIcon(): string {
-		return $this->urls->imagePath('core', 'filetypes/text.svg');
+		return $this->presentation->urls->imagePath('core', 'filetypes/text.svg');
 	}//end getIcon()
 
 	/**
@@ -188,13 +164,13 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			$this->fileNameField(),
 			[
 				'key' => 'content',
-				'label' => $this->l10n->t('Content'),
+				'label' => $this->presentation->l10n->t('Content'),
 				'type' => 'text',
-				'help' => $this->l10n->t('Such as {{document.data}}. Empty uses the item\'s "content" field.'),
+				'help' => $this->presentation->l10n->t('Such as {{document.data}}. Empty uses the item\'s "content" field.'),
 			],
 			$this->encodingField(),
 			$this->objectField(),
-			['key' => 'share', 'label' => $this->l10n->t('Share a new file by link'), 'type' => 'boolean'],
+			['key' => 'share', 'label' => $this->presentation->l10n->t('Share a new file by link'), 'type' => 'boolean'],
 		];
 	}//end configForm()
 
@@ -206,10 +182,10 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	private function fileNameField(): array {
 		return [
 			'key' => 'fileName',
-			'label' => $this->l10n->t('File name'),
+			'label' => $this->presentation->l10n->t('File name'),
 			'type' => 'text',
 			'required' => true,
-			'help' => $this->l10n->t('Such as "receipt-{{number}}.pdf". It can use fields of the item.'),
+			'help' => $this->presentation->l10n->t('Such as "receipt-{{number}}.pdf". It can use fields of the item.'),
 		];
 	}//end fileNameField()
 
@@ -221,11 +197,11 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	private function encodingField(): array {
 		return [
 			'key' => 'encoding',
-			'label' => $this->l10n->t('The content is'),
+			'label' => $this->presentation->l10n->t('The content is'),
 			'type' => 'select',
 			'options' => [
-				['value' => self::ENCODING_TEXT, 'label' => $this->l10n->t('Text, written as it is')],
-				['value' => self::ENCODING_BASE64, 'label' => $this->l10n->t('Base64, decoded first')],
+				['value' => self::ENCODING_TEXT, 'label' => $this->presentation->l10n->t('Text, written as it is')],
+				['value' => self::ENCODING_BASE64, 'label' => $this->presentation->l10n->t('Base64, decoded first')],
 			],
 		];
 	}//end encodingField()
@@ -238,9 +214,9 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	private function objectField(): array {
 		return [
 			'key' => 'uuid',
-			'label' => $this->l10n->t('Object'),
+			'label' => $this->presentation->l10n->t('Object'),
 			'type' => 'text',
-			'help' => $this->l10n->t('Which object gets the file. Leave empty for the object the step receives.'),
+			'help' => $this->presentation->l10n->t('Which object gets the file. Leave empty for the object the step receives.'),
 		];
 	}//end objectField()
 
@@ -274,7 +250,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return array<int, array<string, mixed>> The items, each with `writtenFile`.
 	 *
-	 * @throws RuntimeException When any write cannot be done.
+	 * @throws \RuntimeException When any write cannot be done.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
 	 */
@@ -285,10 +261,8 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 		}
 
 		$this->validateConfig(config: $call->config);
-		$writes = $this->plan->all(items: $items, config: $call->config);
-		$actor  = $this->writer->actingUser(context: $call->context);
 
-		return $this->objects->runAs($actor, fn (): array => $this->writer->writeAll(items: $items, writes: $writes, actor: $actor));
+		return $this->execution->run(call: $call);
 	}//end execute()
 
 	/**

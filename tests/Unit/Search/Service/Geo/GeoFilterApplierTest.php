@@ -115,4 +115,32 @@ class GeoFilterApplierTest extends TestCase {
 		];
 		$this->assertNull($this->applier->extractGeometry($row, null));
 	}//end testCoercionRejectsNonGeoJsonShapes()
+
+	/**
+	 * A near filter adds `_geo_distance` in metres and puts the nearest first;
+	 * a row without a point goes last, and without a near filter nothing moves.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	public function testANearFilterPutsTheNearestFirstWithItsDistance(): void {
+		$applier = new GeoFilterApplier(new GeoSpatialEvaluator());
+		$rows = [
+			['id' => 'far', 'locatie' => ['type' => 'Point', 'coordinates' => [5.12, 52.093]]],
+			['id' => 'none', 'title' => 'no geometry'],
+			['id' => 'near', 'locatie' => ['type' => 'Point', 'coordinates' => [5.12, 52.091]]],
+		];
+		$near = GeoFilter::fromNearAndRadius(['lon' => 5.12, 'lat' => 52.09, 'radius' => 500]);
+
+		$sorted = $applier->nearestFirst($rows, [$near]);
+
+		$this->assertSame(['near', 'far', 'none'], array_column($sorted, 'id'));
+		$this->assertEqualsWithDelta(111.2, $sorted[0]['_geo_distance'], 0.1);
+		$this->assertEqualsWithDelta(333.6, $sorted[1]['_geo_distance'], 0.1);
+		$this->assertArrayNotHasKey('_geo_distance', $sorted[2]);
+
+		$bbox = GeoFilter::fromBbox('5.0,52.0,5.2,52.2');
+		$this->assertSame($rows, $applier->nearestFirst($rows, [$bbox]));
+	}//end testANearFilterPutsTheNearestFirstWithItsDistance()
 }//end class

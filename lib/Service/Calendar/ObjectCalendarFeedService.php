@@ -125,28 +125,24 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private function renderAs(IUser $user, CalendarFeedToken $token): ?string {
 		return $this->asUserOrNull(
 			user: $user,
-			work: fn (): ?string => $this->renderAsCurrentUser(token: $token),
-			what: 'Feed render'
+			work: new CalendarFeedWork(what: 'Feed render', run: fn (): ?string => $this->renderAsCurrentUser(token: $token))
 		);
 	}//end renderAs()
 
 	/**
 	 * Run work as a user; a failure is logged and answers null.
 	 *
-	 * @param IUser         $user The user to run as.
-	 * @param callable(): T $work The work.
-	 * @param string        $what What the work is, for the log line.
+	 * @param IUser            $user The user to run as.
+	 * @param CalendarFeedWork $work The work, and what it is for the log line.
 	 *
-	 * @return T|null The work's result, or null when it failed.
-	 *
-	 * @template T
+	 * @return mixed The work's result, or null when it failed.
 	 */
-	private function asUserOrNull(IUser $user, callable $work, string $what): mixed {
+	private function asUserOrNull(IUser $user, CalendarFeedWork $work): mixed {
 		try {
-			return $this->sources->objects()->runAs($user, $work);
+			return $this->sources->objects()->runAs($user, $work->run);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
-				'[ObjectCalendarFeedService] ' . $what . ' failed: ' . $failure->getMessage(),
+				'[ObjectCalendarFeedService] ' . $work->what . ' failed: ' . $failure->getMessage(),
 				['exception' => $failure]
 			);
 			return null;
@@ -201,8 +197,10 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		return $this->asUserOrNull(
 			user: $user,
-			work: fn (): ?ObjectDateEvents => $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId),
-			what: 'Event generation'
+			work: new CalendarFeedWork(
+				what: 'Event generation',
+				run: fn (): ?ObjectDateEvents => $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId)
+			)
 		);
 	}//end eventsFor()
 

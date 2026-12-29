@@ -76,6 +76,47 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#1.1
  */
 class Version1Date20260706100000 extends SimpleMigrationStep {
+
+	/**
+	 * The most common non-null dimension among existing vector rows.
+	 */
+	private const MODAL_DIMENSION_SQL = 'SELECT embedding_dimensions FROM *PREFIX*openregister_vectors '
+		. 'WHERE embedding_dimensions IS NOT NULL '
+		. 'GROUP BY embedding_dimensions ORDER BY COUNT(*) DESC LIMIT 1';
+
+	/**
+	 * The sidecar table; %1$s is the sidecar, %2$s the main vectors table and %3$d the dimension.
+	 */
+	private const SIDECAR_DDL = 'CREATE TABLE IF NOT EXISTS %1$s ('
+		. 'vector_id BIGINT PRIMARY KEY REFERENCES %2$s (id) ON DELETE CASCADE, '
+		. 'embedding vector(%3$d) NOT NULL'
+		. ')';
+
+	/**
+	 * The warning when the sidecar table cannot be created; %1$s is the sidecar and %2$s the database's error.
+	 */
+	private const SIDECAR_FAILED_WARNING = 'Failed to create pgvector ANN sidecar table %1$s: %2$s. Vector search stays on the PHP fallback.';
+
+	/**
+	 * The warning when the HNSW index cannot be created; %1$s is the sidecar and %2$s the database's error.
+	 */
+	private const HNSW_FAILED_WARNING = 'Failed to create HNSW index on %1$s.embedding: %2$s'
+		. '. KNN queries fall back to a sequential scan on the sidecar '
+		. '(pgvector >= 0.5.0 is required for HNSW).';
+
+	/**
+	 * The warning when an empty dbtableprefix keeps the sidecar from being created.
+	 */
+	private const EMPTY_PREFIX_WARNING = 'Skipping pgvector ANN sidecar table: empty dbtableprefix would expose the '
+		. 'vector-typed table to Doctrine schema introspection. Vector search stays '
+		. 'on the PHP fallback.';
+
+	/**
+	 * The warning when pgvector is missing and cannot be created; %s is the database's error.
+	 */
+	private const EXTENSION_MISSING_WARNING = 'pgvector extension is not installed and could not be created ('
+		. '%s). Skipping ANN sidecar table; vector search stays on the PHP fallback. '
+		. 'Run CREATE EXTENSION vector; as a superuser and re-run this migration to enable it.';
 	/**
 	 * Fallback embedding dimension when no model is configured and no rows exist.
 	 */
@@ -117,36 +158,40 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$platform = $this->connection->getDatabasePlatform();
-
-		if (str_contains(get_class($platform), 'PostgreSQL') === false) {
-			$output->info('Skipping pgvector ANN sidecar table: unsupported database platform (PostgreSQL only)');
-			return;
-		}
-
-		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
-
-		if ($prefix === '') {
-			// With an empty table prefix Nextcloud's migration filter matches
-			// every table, so the sidecar cannot be hidden from Doctrine
-			// introspection (whose type system does not know `vector`).
-			$output->warning(
-				'Skipping pgvector ANN sidecar table: empty dbtableprefix would expose the '
-				. 'vector-typed table to Doctrine schema introspection. Vector search stays '
-				. 'on the PHP fallback.'
-			);
-			return;
-		}
-
-		if ($this->ensureVectorExtension(output: $output) === false) {
+		$prefix = $this->sidecarPrefix(output: $output);
+		if ($prefix === null || $this->ensureVectorExtension(output: $output) === false) {
 			return;
 		}
 
 		$dimension = $this->resolveConfiguredDimension();
-
-		$this->createSidecarTable(prefix: $prefix, dimension: $dimension, output: $output);
+		$this->createSidecarTable(output: $output, table: ['prefix' => $prefix, 'dimension' => $dimension]);
 		$this->createHnswIndex(output: $output);
 	}//end postSchemaChange()
+
+	/**
+	 * The table prefix for the sidecar, or null when this database cannot carry it (written to the output).
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return string|null The prefix, or null on a non-PostgreSQL platform or an empty prefix.
+	 */
+	private function sidecarPrefix(IOutput $output): ?string {
+		if (str_contains(get_class($this->connection->getDatabasePlatform()), 'PostgreSQL') === false) {
+			$output->info('Skipping pgvector ANN sidecar table: unsupported database platform (PostgreSQL only)');
+			return null;
+		}
+
+		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
+		if ($prefix === '') {
+			// With an empty table prefix Nextcloud's migration filter matches
+			// every table, so the sidecar cannot be hidden from Doctrine
+			// introspection (whose type system does not know `vector`).
+			$output->warning(self::EMPTY_PREFIX_WARNING);
+			return null;
+		}
+
+		return $prefix;
+	}//end sidecarPrefix()
 
 	/**
 	 * Create the pgvector extension when missing, tolerating privilege failures.
@@ -166,26 +211,28 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 			return true;
 		} catch (Exception $e) {
 			// Creation failed (usually privileges); check whether it already exists.
-			try {
-				$result = $this->connection->executeQuery(
-					"SELECT 1 FROM pg_extension WHERE extname = 'vector'"
-				);
-				if ($result->fetchOne() !== false) {
-					return true;
-				}
-			} catch (Exception $inner) {
-				// Fall through to the warning below.
+			if ($this->vectorExtensionInstalled() === true) {
+				return true;
 			}
 
-			$output->warning(
-				'pgvector extension is not installed and could not be created ('
-				. $e->getMessage()
-				. '). Skipping ANN sidecar table; vector search stays on the PHP fallback. '
-				. 'Run CREATE EXTENSION vector; as a superuser and re-run this migration to enable it.'
-			);
+			$output->warning(sprintf(self::EXTENSION_MISSING_WARNING, $e->getMessage()));
 			return false;
-		}//end try
+		}
 	}//end ensureVectorExtension()
+
+	/**
+	 * Whether pgvector is installed already; a failed check counts as no.
+	 *
+	 * @return bool True when pg_extension lists `vector`.
+	 */
+	private function vectorExtensionInstalled(): bool {
+		try {
+			$result = $this->connection->executeQuery("SELECT 1 FROM pg_extension WHERE extname = 'vector'");
+			return $result->fetchOne() !== false;
+		} catch (Exception $inner) {
+			return false;
+		}
+	}//end vectorExtensionInstalled()
 
 	/**
 	 * Resolve the pgvector dimension from the configured embedding model.
@@ -266,12 +313,7 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	 */
 	private function modalRowDimension(): ?int {
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT embedding_dimensions FROM *PREFIX*openregister_vectors '
-				. 'WHERE embedding_dimensions IS NOT NULL '
-				. 'GROUP BY embedding_dimensions ORDER BY COUNT(*) DESC LIMIT 1'
-			);
-			$modal = $result->fetchOne();
+			$modal = $this->connection->executeQuery(self::MODAL_DIMENSION_SQL)->fetchOne();
 		} catch (Exception $e) {
 			return null;
 		}
@@ -286,41 +328,28 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	/**
 	 * Create the sidecar table when missing (idempotent).
 	 *
-	 * @param string $prefix Nextcloud table prefix (used for the FK target)
-	 * @param int $dimension Vector dimension
-	 * @param IOutput $output Migration output
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $table  The Nextcloud table prefix, used for the FK target (`prefix`), and the vector
+	 *                                     dimension (`dimension`).
+	 *
+	 * @psalm-param array{prefix: string, dimension: int} $table
 	 *
 	 * @return void
 	 */
-	private function createSidecarTable(string $prefix, int $dimension, IOutput $output): void {
+	private function createSidecarTable(IOutput $output, array $table): void {
 		$sidecar = PgVectorPlatform::SIDECAR_TABLE;
-		$mainTable = $prefix . 'openregister_vectors';
-
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT 1 FROM information_schema.tables WHERE table_name = :tbl',
-				['tbl' => $sidecar]
-			);
-
-			if ($result->fetchOne() !== false) {
+			if ($this->exists(sql: 'SELECT 1 FROM information_schema.tables WHERE table_name = :tbl', params: ['tbl' => $sidecar]) === true) {
 				$output->info("pgvector ANN sidecar table $sidecar already exists");
 				return;
 			}
 
-			$this->connection->executeStatement(
-				"CREATE TABLE IF NOT EXISTS $sidecar ("
-				. "vector_id BIGINT PRIMARY KEY REFERENCES $mainTable (id) ON DELETE CASCADE, "
-				. "embedding vector($dimension) NOT NULL"
-				. ')'
-			);
-
-			$output->info("Created pgvector ANN sidecar table $sidecar (vector($dimension), cascade to $mainTable)");
+			$mainTable = $table['prefix'] . 'openregister_vectors';
+			$this->connection->executeStatement(sprintf(self::SIDECAR_DDL, $sidecar, $mainTable, $table['dimension']));
+			$output->info("Created pgvector ANN sidecar table $sidecar (vector({$table['dimension']}), cascade to $mainTable)");
 		} catch (Exception $e) {
-			$output->warning(
-				'Failed to create pgvector ANN sidecar table ' . $sidecar . ': ' . $e->getMessage()
-				. '. Vector search stays on the PHP fallback.'
-			);
-		}//end try
+			$output->warning(sprintf(self::SIDECAR_FAILED_WARNING, $sidecar, $e->getMessage()));
+		}
 	}//end createSidecarTable()
 
 	/**
@@ -335,31 +364,30 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function createHnswIndex(IOutput $output): void {
-		$sidecar = PgVectorPlatform::SIDECAR_TABLE;
+		$sidecar   = PgVectorPlatform::SIDECAR_TABLE;
 		$indexName = 'idx_or_vec_ann_hnsw';
-
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT 1 FROM pg_indexes WHERE indexname = :idx',
-				['idx' => $indexName]
-			);
-
-			if ($result->fetchOne() !== false) {
+			if ($this->exists(sql: 'SELECT 1 FROM pg_indexes WHERE indexname = :idx', params: ['idx' => $indexName]) === true) {
 				$output->info("HNSW index $indexName already exists");
 				return;
 			}
 
-			$this->connection->executeStatement(
-				"CREATE INDEX $indexName ON $sidecar USING hnsw (embedding vector_cosine_ops)"
-			);
-
+			$this->connection->executeStatement("CREATE INDEX $indexName ON $sidecar USING hnsw (embedding vector_cosine_ops)");
 			$output->info("Created HNSW index $indexName on $sidecar.embedding");
 		} catch (Exception $e) {
-			$output->warning(
-				'Failed to create HNSW index on ' . $sidecar . '.embedding: ' . $e->getMessage()
-				. '. KNN queries fall back to a sequential scan on the sidecar '
-				. '(pgvector >= 0.5.0 is required for HNSW).'
-			);
-		}//end try
+			$output->warning(sprintf(self::HNSW_FAILED_WARNING, $sidecar, $e->getMessage()));
+		}
 	}//end createHnswIndex()
+
+	/**
+	 * Whether a lookup query answers a row.
+	 *
+	 * @param string               $sql    The query, selecting 1 when the thing exists.
+	 * @param array<string, mixed> $params Its named parameters.
+	 *
+	 * @return bool True when the query answered a row.
+	 */
+	private function exists(string $sql, array $params): bool {
+		return $this->connection->executeQuery($sql, $params)->fetchOne() !== false;
+	}//end exists()
 }//end class

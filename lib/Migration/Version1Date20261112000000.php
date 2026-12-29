@@ -48,6 +48,30 @@ use OCP\Migration\IOutput;
 class Version1Date20261112000000 extends TargetedMigrationStep {
 
 	/**
+	 * The binding table's columns, in order: name => [type, options].
+	 */
+	private const COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'uuid'         => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'bundle'       => [Types::STRING, ['notnull' => true, 'length' => 128]],
+		'subject'      => [Types::STRING, ['notnull' => true, 'length' => 128]],
+		'subject_type' => [Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'schema']],
+		'created_by'   => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'created'      => [Types::DATETIME, ['notnull' => false]],
+		'updated'      => [Types::DATETIME, ['notnull' => false]],
+	];
+
+	/**
+	 * The binding table's indexes, in order: name => [columns, unique]. One
+	 * binding per subject, so the subject index is unique.
+	 */
+	private const INDEXES = [
+		'idx_or_cfgbind_uuid'    => [['uuid'], true],
+		'idx_or_cfgbind_subject' => [['subject'], true],
+		'idx_or_cfgbind_bundle'  => [['bundle'], false],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -70,21 +94,7 @@ class Version1Date20261112000000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_config_bindings');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('bundle', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('subject', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('subject_type', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'schema']);
-		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_cfgbind_uuid');
-		$table->addUniqueIndex(['subject'], 'idx_or_cfgbind_subject');
-		$table->addIndex(['bundle'], 'idx_or_cfgbind_bundle');
-
+		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_config_bindings');
 		$output->info('Created openregister_config_bindings table');
 
 		return $schema;

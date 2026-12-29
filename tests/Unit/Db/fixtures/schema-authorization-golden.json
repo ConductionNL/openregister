@@ -1,7 +1,7 @@
 {
     "validate empty": true,
     "validate unknown action": {
-        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'fly' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants"
+        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'fly' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants, noteAs"
     },
     "validate rules not a list": {
         "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Authorization rules for action 'read' in schema must be an array"
@@ -80,20 +80,20 @@
     "validate reveal explicit": true,
     "validate declared action": true,
     "validate half declared action": {
-        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'half' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants, approve"
+        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'half' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants, noteAs, approve"
     },
     "validate property not an array": {
         "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Authorization for property 'p' must be an array"
     },
     "validate property unknown action": {
-        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'fly' in property 'p'. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants"
+        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'fly' in property 'p'. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants, noteAs"
     },
     "validate property bad rule": {
         "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Conditional authorization rule for action 'read' in property 'p' must have a 'group' key"
     },
     "validate property ok": true,
     "validate schema before property": {
-        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'fly' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants"
+        "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'fly' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants, noteAs"
     },
     "validate first refusal wins": {
         "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Group ID in authorization for action 'read' in schema must be a non-empty string"
@@ -111,6 +111,7 @@
     "validate canonical addFiles": true,
     "validate canonical deleteFiles": true,
     "validate canonical readGrants": true,
+    "validate canonical noteAs": true,
     "validate control roles as text": {
         "threw": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Authorization 'roles' in schema must be a map of role name to group ids"
     },

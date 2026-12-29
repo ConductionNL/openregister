@@ -28,7 +28,7 @@ use OCP\BackgroundJob\IJobList;
 /**
  * The durable transfer records and the scheduler that runs them.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferDispatch {
 	/**
@@ -37,7 +37,7 @@ final class TransferDispatch {
 	 * @param TransferRecordServiceInterface $transferRecords Durable transfer-record persistence.
 	 * @param IJobList                       $jobList         Background-job scheduler (dispatch execution).
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly TransferRecordServiceInterface $transferRecords,

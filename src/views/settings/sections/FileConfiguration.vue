@@ -1954,7 +1954,7 @@ export default {
 		 * detector version, and its training use and retention.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 		 */
 		disclosureRows() {
 			return disclosureRows(this.backendState, BACKEND_LABELS)
@@ -1964,7 +1964,7 @@ export default {
 		 * The training-use values a statement can hold.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		trainingUses() {
 			return TRAINING_USES
@@ -2089,7 +2089,7 @@ export default {
 		 *
 		 * @param {string} use excluded, permitted or unknown
 		 * @return {string}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		trainingUseLabel(use) {
 			const labels = {
@@ -2105,7 +2105,7 @@ export default {
 		 *
 		 * @param {object} row A disclosure row.
 		 * @return {{trainingUse: string, retention: string}}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		statementDraft(row) {
 			return this.statementDrafts[row.name] || row.statement
@@ -2117,7 +2117,7 @@ export default {
 		 * @param {object} row A disclosure row.
 		 * @param {string} field trainingUse or retention
 		 * @param {string} value The new value.
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		setStatementDraft(row, field, value) {
 			this.statementDrafts = {
@@ -2132,7 +2132,7 @@ export default {
 		 *
 		 * @param {object} row A disclosure row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		async saveStatement(row) {
 			const draft = this.statementDraft(row)

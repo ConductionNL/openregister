@@ -195,7 +195,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
 	 */
 	public function testThePeriodOnANamedDateFieldReachesTheValidator(): void {
 		$params = ['field' => 'district', 'dateField' => 'startDate', 'from' => '2027-03-01', 'to' => '2027-04-01'];

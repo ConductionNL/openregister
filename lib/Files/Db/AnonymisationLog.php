@@ -9,7 +9,7 @@
  * {@see \OCA\OpenRegister\Files\Service\File\SanitizationReport} produced by the
  * Office document sanitiser. It is `null` for non-Office anonymisation runs
  * (PDF, plain text) per spec
- * `openspec/changes/office-document-sanitization/specs/office-document-sanitization/spec.md`
+ * `openspec/specs/office-document-sanitization/spec.md`
  * — see "Sanitisation report MUST be persisted on the anonymisation log".
  *
  * Per ADR-005 the entity stores ONLY counts and structural detail — never
@@ -312,7 +312,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>|null The record, or null when absent.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public function getDetectorArray(): ?array {
 		if ($this->detector === null) {

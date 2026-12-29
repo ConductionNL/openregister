@@ -161,6 +161,10 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 				return ExplicitRevealRules::explicitProperties(schema: $schema);
 			}
 
+			public static function mask(mixed $value): string {
+				return ExplicitRevealRules::mask(value: $value);
+			}
+
 			public static function maskChanges(?Schema $schema, array $changed): array {
 				return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 			}

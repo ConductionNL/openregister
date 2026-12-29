@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
  * check is skipped, and evaluation still refuses what it cannot count — the
  * save-time check is the early answer, not the only guard.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class RelativeTimeCalendarCheck {
 
@@ -67,7 +67,7 @@ final class RelativeTimeCalendarCheck {
 	 *
 	 * @throws \Exception When a condition is refused.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function check(Schema $schema): void {
 		$nodes = self::nodesOf(schema: $schema);

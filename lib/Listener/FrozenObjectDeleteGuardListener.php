@@ -97,8 +97,13 @@ class FrozenObjectDeleteGuardListener implements IEventListener {
 
 		$this->vetoAsConflict(
 			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $this->lockedMessage(userId: $userId, frozenAt: $frozenAt)],
-			detail: ['frozenBy' => $userId, 'frozenAt' => $frozenAt, 'uuid' => $object->getUuid()]
+			refusal: [
+				'code' => self::ERROR_CODE,
+				'message' => $this->lockedMessage(userId: $userId, frozenAt: $frozenAt),
+				'frozenBy' => $userId,
+				'frozenAt' => $frozenAt,
+				'uuid' => $object->getUuid(),
+			]
 		);
 	}//end refuseFrozen()
 

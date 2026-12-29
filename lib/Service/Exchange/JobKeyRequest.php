@@ -44,4 +44,21 @@ final class JobKeyRequest {
 		public readonly string $organisation,
 	) {
 	}//end __construct()
+
+	/**
+	 * The broker record the job's one-use key is stored under: a job key of this
+	 * organisation, owned by the administrator, named for the job (never a secret).
+	 *
+	 * @return BrokeredKeyRecord The record.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 */
+	public function record(): BrokeredKeyRecord {
+		return new BrokeredKeyRecord(
+			provider: BrokeredKeys::JOB_PROVIDER,
+			name: 'Job key ' . $this->jobName,
+			organisation: $this->organisation,
+			owner: $this->uid
+		);
+	}//end record()
 }//end class

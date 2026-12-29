@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Applies and reverts the seed hooks of one set.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 class ExampleSetSeedHooks {
 	/**
@@ -74,18 +74,18 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return array<string, string> Per app: `applied`, or why it failed.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function apply(string $set, array $plan, string $password=''): array {
 		$records = $this->records(set: $set);
 		$outcome = [];
-		$base    = ['accounts' => self::accounts(plan: $plan), 'password' => $password];
+		$base    = ['set' => $set, 'accounts' => self::accounts(plan: $plan), 'password' => $password];
 		foreach (self::seeded(plan: $plan) as $fragment) {
 			$app           = (string) ($fragment['app'] ?? '');
-			$ran           = $this->run(set: $set, fragment: $fragment, base: $base);
+			$ran           = $this->run(fragment: $fragment, base: $base);
 			$outcome[$app] = $ran['outcome'];
 			if (array_key_exists('made', $ran) === true) {
-				$records[$app] = self::kept(entry: ($records[$app] ?? []), seed: $ran['seed'], made: $ran['made']);
+				$records[$app] = self::kept(entry: ($records[$app] ?? []), ran: $ran);
 			}
 		}
 
@@ -111,7 +111,7 @@ class ExampleSetSeedHooks {
 	 * The options one hook gets: the set's accounts, the seed's own options, and the run password when one was chosen.
 	 *
 	 * @param array<string, mixed> $seed The fragment's seed block.
-	 * @param array<string, mixed> $base The `accounts` and `password` of the run; '' is no password.
+	 * @param array<string, mixed> $base The `accounts` and `password` of the run ('' is no password); its `set` is not passed on.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -127,13 +127,12 @@ class ExampleSetSeedHooks {
 	/**
 	 * Run the seed hook one fragment names; a failure is logged and named, so one bad hook cannot stop the others.
 	 *
-	 * @param string               $set      The set id.
 	 * @param array<string, mixed> $fragment The fragment, with its seed block.
-	 * @param array<string, mixed> $base     The `accounts` and `password` of the run.
+	 * @param array<string, mixed> $base     The `set`, `accounts` and `password` of the run; the set id is only logged.
 	 *
 	 * @return array{seed: array<string, mixed>, outcome: string, made?: mixed} `applied` with what the hook made, or `failed: <reason>`.
 	 */
-	private function run(string $set, array $fragment, array $base): array {
+	private function run(array $fragment, array $base): array {
 		$seed = (array) $fragment['seed'];
 		try {
 			$hook = $this->hook(name: (string) $seed['hook']);
@@ -141,7 +140,7 @@ class ExampleSetSeedHooks {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ExampleSetSeedHooks] A seed hook failed',
-				['app' => AppIdentity::APP_ID, 'set' => $set, 'hook' => $seed['hook'], 'exception' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'set' => $base['set'], 'hook' => $seed['hook'], 'exception' => $e->getMessage()]
 			);
 			return ['seed' => $seed, 'outcome' => 'failed: '.$e->getMessage()];
 		}
@@ -156,7 +155,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function refusals(array $plan): array {
 		$refusals = [];
@@ -183,7 +182,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function revert(string $set): void {
 		foreach ($this->records(set: $set) as $app => $entry) {
@@ -221,7 +220,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public static function accounts(array $plan): array {
 		$accounts = [];
@@ -238,20 +237,31 @@ class ExampleSetSeedHooks {
 	/**
 	 * One app's record with a new call's result added: empty and repeated results are not kept.
 	 *
-	 * @param array<string, mixed> $entry The app's record so far.
-	 * @param array<string, mixed> $seed  The fragment's seed block.
-	 * @param array<string, mixed> $made  What the call returned.
+	 * @param array<string, mixed>                                 $entry The app's record so far.
+	 * @param array{seed: array<string, mixed>, made: array<mixed>} $ran   The applied run: the fragment's seed block and what the call returned.
 	 *
 	 * @return array{hook: string, seed: string, made: list<array<string, mixed>>}
 	 */
-	private static function kept(array $entry, array $seed, array $made): array {
+	private static function kept(array $entry, array $ran): array {
+		$made = self::madeBy(ran: $ran);
 		$kept = array_values(array_filter((array) ($entry['made'] ?? []), 'is_array'));
 		if ($made !== [] && in_array($made, $kept, true) === false) {
 			$kept[] = $made;
 		}
 
-		return ['hook' => (string) $seed['hook'], 'seed' => (string) $seed['seed'], 'made' => $kept];
+		return ['hook' => (string) $ran['seed']['hook'], 'seed' => (string) $ran['seed']['seed'], 'made' => $kept];
 	}//end kept()
+
+	/**
+	 * What an applied hook made, refused with a TypeError when the hook returned no array.
+	 *
+	 * @param array{made: array<mixed>} $ran The applied run.
+	 *
+	 * @return array<mixed> What the call returned.
+	 */
+	private static function madeBy(array $ran): array {
+		return $ran['made'];
+	}//end madeBy()
 
 	/**
 	 * Resolve a hook from the server container; it must have apply() and revert().

@@ -108,7 +108,7 @@ class VectorSearchFacade {
 		);
 		$candidates = self::inFiles(results: $this->vectors->semanticSearch(request: $request), fileIds: $fileIds);
 
-		return $this->rows(candidates: $candidates, views: $views, limit: $limit, score: 'similarity');
+		return self::rows(kept: array_slice($this->readable(candidates: $candidates, views: $views), 0, $limit), score: 'similarity');
 	}//end searchSemantic()
 
 	/**
@@ -140,7 +140,7 @@ class VectorSearchFacade {
 		$fused = $this->vectors->hybridSearch(request: $request);
 		$candidates = self::inFiles(results: ($fused['results'] ?? []), fileIds: $fileIds);
 
-		return $this->rows(candidates: $candidates, views: $views, limit: $limit, score: 'combined_score');
+		return self::rows(kept: array_slice($this->readable(candidates: $candidates, views: $views), 0, $limit), score: 'combined_score');
 	}//end searchHybrid()
 
 	/**
@@ -178,20 +178,28 @@ class VectorSearchFacade {
 	}//end embedTexts()
 
 	/**
-	 * Candidates narrowed to the views and to what the caller may open, as rows.
+	 * Candidates narrowed to the views and to what the caller may open, still ranked.
 	 *
 	 * @param array<int, array<string, mixed>> $candidates Ranked candidates.
 	 * @param array<int, int|string>           $views      View ids.
-	 * @param int                              $limit      How many rows to keep.
-	 * @param string                           $score      The candidate key holding the score.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function readable(array $candidates, array $views): array {
+		return $this->filter->readable(results: $this->filter->inViews(results: $candidates, viewIds: $views));
+	}//end readable()
+
+	/**
+	 * The kept hits as result rows.
+	 *
+	 * @param array<int, array<string, mixed>> $kept  The hits to report, in rank order.
+	 * @param string                           $score The candidate key holding the score.
 	 *
 	 * @return array<int, array{entity_id: int|string, entity_type: string, chunk_text: string|null, similarity: float, metadata: array}>
 	 */
-	private function rows(array $candidates, array $views, int $limit, string $score): array {
-		$kept = $this->filter->readable(results: $this->filter->inViews(results: $candidates, viewIds: $views));
-
+	private static function rows(array $kept, string $score): array {
 		$rows = [];
-		foreach (array_slice($kept, 0, $limit) as $hit) {
+		foreach ($kept as $hit) {
 			$rows[] = self::rowOf(hit: $hit, score: $score);
 		}
 

@@ -51,6 +51,24 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525140000 extends SimpleMigrationStep {
 	/**
+	 * The columns of a newly created table, in order: name => [type, options].
+	 */
+	private const CREATE_COLUMNS = [
+		'id'          => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'   => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'bookmark_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'title'       => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'url'         => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'description' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'tags'        => [Types::JSON, ['notnull' => false, 'default' => null]],
+		'added_at'    => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'linked_by'   => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'   => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
 	 * The table this step creates or extends.
 	 */
 	private const TABLE_NAME = 'openregister_bookmark_links';
@@ -108,18 +126,9 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	private function createBookmarkLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_bookmark_links');
 
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('bookmark_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-		$table->addColumn('url', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('description', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('tags', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('added_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $options]) {
+			$table->addColumn($name, $type, $options);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'bookmark_id'], 'idx_bm_object_bm');
@@ -140,26 +149,31 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendBookmarkLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable(self::TABLE_NAME);
-		$changed = false;
+		$table   = $schema->getTable(self::TABLE_NAME);
+		$changed = $this->addSchemaId(table: $table, output: $output);
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_bm_schema');
-			$output->info('Added schema_id column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($this->addMissingColumns(table: $table, output: $output, columns: self::BOOKMARK_COLUMNS) === true) {
-			$changed = true;
-		}
-
-		return $changed;
+		// The other Tier-2 columns are added whether or not schema_id was.
+		return $this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::BOOKMARK_COLUMNS]) === true || $changed;
 	}//end extendBookmarkLinksTable()
+
+	/**
+	 * Add the schema_id column with its index when the column is missing.
+	 *
+	 * @param object  $table  The bookmark links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		if ($table->hasColumn('schema_id') === true) {
+			return false;
+		}
+
+		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+		$table->addIndex(['schema_id'], 'idx_bm_schema');
+		$output->info('Added schema_id column to openregister_bookmark_links');
+		return true;
+	}//end addSchemaId()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.
@@ -167,15 +181,18 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
 	 * Table. Both answer hasColumn() and addColumn().
 	 *
-	 * @param object                                                  $table   The table (ITable or Doctrine Table).
-	 * @param IOutput                                                 $output  Migration output.
-	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 * @param IOutput              $output  Migration output.
+	 * @param array<string, mixed> $missing The table (`table`, an ITable or Doctrine Table) and its columns
+	 *                                      (`columns`, column name to type and options).
+	 *
+	 * @psalm-param array{table: object, columns: array<string, array{0: string, 1: array<string, mixed>}>} $missing
 	 *
 	 * @return bool True when a column was added.
 	 */
-	private function addMissingColumns(object $table, IOutput $output, array $columns): bool {
+	private function addMissingColumns(IOutput $output, array $missing): bool {
+		$table   = $missing['table'];
 		$changed = false;
-		foreach ($columns as $name => [$type, $options]) {
+		foreach ($missing['columns'] as $name => [$type, $options]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

@@ -74,6 +74,39 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	];
 
 	/**
+	 * The columns of a freshly created table, in the order they are created.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const CREATE_COLUMNS = [
+		'id'               => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid'      => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id'      => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'        => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'mail_account_id'  => [Types::INTEGER, ['notnull' => true]],
+		'mail_message_id'  => [Types::INTEGER, ['notnull' => true]],
+		'mail_message_uid' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'subject'          => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'sender'           => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'mail_date'        => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'metadata'         => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'linked_by'        => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'        => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The plain indexes of a freshly created table, name to columns, in the order they are created.
+	 *
+	 * @var array<string, list<string>>
+	 */
+	private const CREATE_INDEXES = [
+		'idx_email_object'          => ['object_uuid'],
+		'idx_email_account_message' => ['mail_account_id', 'mail_message_id'],
+		'idx_email_sender'          => ['sender'],
+		'idx_email_schema'          => ['schema_id'],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -112,30 +145,18 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	 */
 	private function createEmailLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_email_links');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('mail_account_id', Types::INTEGER, ['notnull' => true]);
-		$table->addColumn('mail_message_id', Types::INTEGER, ['notnull' => true]);
-		$table->addColumn('mail_message_uid', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('subject', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-		$table->addColumn('sender', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('mail_date', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('metadata', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $columnOptions]) {
+			$table->addColumn($name, $type, $columnOptions);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(
 			['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'],
 			'idx_email_object_message'
 		);
-		$table->addIndex(['object_uuid'], 'idx_email_object');
-		$table->addIndex(['mail_account_id', 'mail_message_id'], 'idx_email_account_message');
-		$table->addIndex(['sender'], 'idx_email_sender');
-		$table->addIndex(['schema_id'], 'idx_email_schema');
+		foreach (self::CREATE_INDEXES as $indexName => $columns) {
+			$table->addIndex($columns, $indexName);
+		}
 
 		$output->info('Created openregister_email_links table (Tier-2 schema)');
 	}//end createEmailLinksTable()
@@ -154,15 +175,24 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	 * @return bool True when a column or index was added.
 	 */
 	private function extendEmailLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable(self::TABLE_NAME);
-		$changed = false;
+		$table   = $schema->getTable(self::TABLE_NAME);
+		$changed = $this->addSchemaId(table: $table, output: $output);
+		$changed = ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::EMAIL_COLUMNS]) || $changed);
+		return ($this->addMessageIndex(table: $table, output: $output) || $changed);
+	}//end extendEmailLinksTable()
 
+	/**
+	 * Add the schema_id column and its index, each when missing.
+	 *
+	 * @param object  $table  The email links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column or the index was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		$changed = false;
 		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
+			$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
 			$output->info('Added schema_id column to openregister_email_links');
 			$changed = true;
 		}
@@ -173,21 +203,26 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($this->addMissingColumns(table: $table, output: $output, columns: self::EMAIL_COLUMNS) === true) {
-			$changed = true;
-		}
-
-		if ($table->hasIndex('idx_email_object_message') === false) {
-			$table->addUniqueIndex(
-				['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'],
-				'idx_email_object_message'
-			);
-			$output->info('Added idx_email_object_message unique index to openregister_email_links');
-			$changed = true;
-		}
-
 		return $changed;
-	}//end extendEmailLinksTable()
+	}//end addSchemaId()
+
+	/**
+	 * Add the unique (object, account, message id, message uid) index when missing.
+	 *
+	 * @param object  $table  The email links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the index was added.
+	 */
+	private function addMessageIndex(object $table, IOutput $output): bool {
+		if ($table->hasIndex('idx_email_object_message') === true) {
+			return false;
+		}
+
+		$table->addUniqueIndex(['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'], 'idx_email_object_message');
+		$output->info('Added idx_email_object_message unique index to openregister_email_links');
+		return true;
+	}//end addMessageIndex()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.
@@ -195,15 +230,18 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
 	 * Table. Both answer hasColumn() and addColumn().
 	 *
-	 * @param object                                                  $table   The table (ITable or Doctrine Table).
-	 * @param IOutput                                                 $output  Migration output.
-	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 * @param IOutput              $output  Migration output.
+	 * @param array<string, mixed> $missing The table (`table`, an ITable or Doctrine Table) and its columns
+	 *                                      (`columns`, column name to type and options).
+	 *
+	 * @psalm-param array{table: object, columns: array<string, array{0: string, 1: array<string, mixed>}>} $missing
 	 *
 	 * @return bool True when a column was added.
 	 */
-	private function addMissingColumns(object $table, IOutput $output, array $columns): bool {
+	private function addMissingColumns(IOutput $output, array $missing): bool {
+		$table   = $missing['table'];
 		$changed = false;
-		foreach ($columns as $name => [$type, $options]) {
+		foreach ($missing['columns'] as $name => [$type, $options]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

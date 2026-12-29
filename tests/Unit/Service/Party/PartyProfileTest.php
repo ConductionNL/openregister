@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A party schema that declares a shipped profile is checked against it.
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+ * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
  */
 class PartyProfileTest extends TestCase {
 
