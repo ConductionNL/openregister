@@ -343,7 +343,7 @@ final class ObjectNotePosting {
 	 */
 	private function consume(array $note, string $dedupe): bool {
 		$present = $this->presentOn(uuid: $note['uuid']);
-		$known = $this->byId->known(note: $note, dedupe: $dedupe, present: $present);
+		$known = $this->byId->known(note: $note, present: $present);
 		if ($known !== null) {
 			return $known;
 		}

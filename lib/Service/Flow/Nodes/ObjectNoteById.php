@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 /**
  * Finds the named note among the notes on its object, so skip, sync and retire can treat it as a known note.
+ *
+ * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
  */
 final class ObjectNoteById {
 
@@ -35,6 +37,8 @@ final class ObjectNoteById {
 	 * @param array $note The note.
 	 *
 	 * @return bool True for `dedupe: noteId`.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function applies(array $note): bool {
 		return ($note['dedupe'] ?? 'none') === self::MODE;
@@ -86,18 +90,19 @@ final class ObjectNoteById {
 
 		return [($note['externalId'] ?? '') => $named];
 	}//end ids()
+
 	/**
 	 * Whether a note is already on the object, for the two dedupe modes that find a note by id.
 	 *
-	 * @param array  $note    The note.
-	 * @param string $dedupe  The step's dedupe mode.
-	 * @param array  $present The notes on the object.
+	 * @param array $note    The note, with the step's `dedupe` mode.
+	 * @param array $present The notes on the object.
 	 *
 	 * @return bool|null True or false for `externalId` and `noteId`; null for the other modes.
 	 *
 	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
 	 */
-	public function known(array $note, string $dedupe, array $present): ?bool {
+	public function known(array $note, array $present): ?bool {
+		$dedupe = ($note['dedupe'] ?? 'none');
 		if ($dedupe === 'externalId') {
 			return $note['externalId'] !== null && isset($present['ids'][$note['externalId']]) === true;
 		}
@@ -115,6 +120,8 @@ final class ObjectNoteById {
 	 * @param array $note The note.
 	 *
 	 * @return bool True when the note has a source id or the step finds notes by note id.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function linkable(array $note): bool {
 		return ($note['externalId'] ?? null) !== null || $this->applies(note: $note);

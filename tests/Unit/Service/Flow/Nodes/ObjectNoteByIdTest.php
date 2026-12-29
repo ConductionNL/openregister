@@ -72,11 +72,11 @@ class ObjectNoteByIdTest extends TestCase {
 	public function testKnownAnswersForBothIdModesOnly(): void {
 		$byId = new ObjectNoteById();
 
-		$this->assertTrue($byId->known(['externalId' => 'c-1'], 'externalId', self::PRESENT));
-		$this->assertFalse($byId->known(['externalId' => null], 'externalId', self::PRESENT));
-		$this->assertTrue($byId->known(['dedupe' => 'noteId', 'noteId' => 3], 'noteId', self::PRESENT));
-		$this->assertFalse($byId->known(['dedupe' => 'noteId', 'noteId' => 7], 'noteId', self::PRESENT));
-		$this->assertNull($byId->known(['message' => 'First'], 'message', self::PRESENT));
+		$this->assertTrue($byId->known(['dedupe' => 'externalId', 'externalId' => 'c-1'], self::PRESENT));
+		$this->assertFalse($byId->known(['dedupe' => 'externalId', 'externalId' => null], self::PRESENT));
+		$this->assertTrue($byId->known(['dedupe' => 'noteId', 'noteId' => 3], self::PRESENT));
+		$this->assertFalse($byId->known(['dedupe' => 'noteId', 'noteId' => 7], self::PRESENT));
+		$this->assertNull($byId->known(['dedupe' => 'message', 'message' => 'First'], self::PRESENT));
 	}//end testKnownAnswersForBothIdModesOnly()
 
 	/**
