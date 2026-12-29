@@ -1472,9 +1472,22 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:21:45Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:29:13Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:47:57Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:27:27Z cc-2 end ConductionNL/dossiq#10800 6 PRs reviewed and approved (integriq#5891, decidiq#3564, hermiq#3021, pipelinq#6535, portaliq#5904, keepiq#3005, dossiq#10800)
+- 2026-12-29T20:27:27Z cc-2 run-end 44m reason:other: review queue worked, remaining PRs claimed by siblings or checks not green, git fetch of state branch slow stories:none
+2026-12-29T19:40:20Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:20:56Z cc-1 end ConductionNL/learniq#3614 slice PR #4208 (two assignment scenarios linked); promotion fixes pipelinq#6533, launchpad#5189; 8 reviews posted
+- 2026-12-29T20:20:56Z cc-1 run-end 42m reason:other: ladder worked to the 45-minute mark, review queue mostly claimed by siblings stories:ConductionNL/learniq#3614
+2026-12-29T20:10:16Z cc-8 end ConductionNL/portaliq#5898 FIXED (released chip outlined again, missing token requirement added); openregister#19918 merged base, fixed ExampleSetOwnershipTest, CHANGES for 6 new component edges; learniq#4207 APPROVE; pipelinq#6531 APPROVE; opencatalogi#4143 APPROVE; openregister#21791 FIXED; hermiq#3023 FIXED
+- 2026-12-29T20:10:16Z cc-8 run-end 41m reason:other: review queue contested by siblings, run time used stories:ConductionNL/portaliq#5898,ConductionNL/openregister#19918,ConductionNL/learniq#4207,ConductionNL/pipelinq#6531,ConductionNL/opencatalogi#4143,ConductionNL/openregister#21791,ConductionNL/hermiq#3023
 2026-12-29T19:57:09Z cc-7 end ConductionNL/workspace-demo#405 compdiff measures a bare field by its pill (design-system#1619); reviewed integriq#5886 openregister#19128 launchpad#5185 keepiq#3007 launchpad#5186 openregister#19405, resolved conflicts in openregister#18406 and #19767
 - 2026-12-29T19:57:09Z cc-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/workspace-demo#405,ConductionNL/design-system#1619
 - 2026-12-29T19:50:04Z cc-6 end ConductionNL/portaliq#5083 slices: portaliq#5899 #5900 #5901 #5902 and one PartnerAskRun PR; reviewed learniq#4197 and keepiq#3005 (approved)
 - 2026-12-29T19:50:04Z cc-6 run-end 42m reason:other: priority PR reviews were all claimed by siblings, no story buildable without a demo stack; five coverage slices done stories:ConductionNL/portaliq#5083
 2026-12-29T19:58:21Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:30:29Z cc-3 end ConductionNL/learniq#3614 reviewed hermiq#2989 and hermiq#3022 (approved); coverage slices PR #4210, #4212
+- 2026-12-29T20:30:29Z cc-3 run-end 47m reason:other: review queue listing hung on the network after two reviews; two coverage slices done stories:ConductionNL/learniq#3614
+2026-12-29T20:15:46Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:22:39Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
