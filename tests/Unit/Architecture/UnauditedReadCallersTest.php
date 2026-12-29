@@ -51,7 +51,7 @@ class UnauditedReadCallersTest extends TestCase {
 	private const ALLOWED = [
 		'lib/Service/ObjectService.php' => 'The facade of findSilent() itself, delegating to the GetObject handler.',
 		'lib/Controller/ObjectsController.php' => 'PUT and PATCH read the stored object before the write; the write is audited and its result is what the caller gets.',
-		'lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php' => 'The update tool reads the stored object to merge into; the save that follows is audited.',
+		'lib/Mcp/BuiltIn/DerivedToolVerbs.php' => 'The update tool reads the stored object to merge into; the save that follows is audited.',
 		'lib/Service/Object/CorrectionService.php' => 'Reads the record a correction rewrites; the correction is saved and recorded on the audit trail.',
 		'lib/BackgroundJob/OriginalRetentionJob.php' => 'System job deciding whether an original may go; the deletion it makes is audited.',
 		'lib/Service/Operations/ReindexSelectionService.php' => 'System reindex; the object goes to the search index, not to a caller.',
