@@ -951,3 +951,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T12:20:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:28:02Z cb-2 run-end 46m reason:time-used stories:ConductionNL/keepiq#2723,reviews:12
 2026-12-29T12:27:25Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:38:00Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:17:24Z cb-1 end ConductionNL/keepiq#2723 phpmd fix pushed (trait split, awaiting CI); reviewed learniq#4102, thematiq#4097, stackiq#3599, pipelinq#6478, thematiq#4102, openregister#21570, portaliq#5851, portaliq#5853 (all APPROVE)
+- 2026-12-29T13:20:45Z cb-1 run-end 44m reason:other: review queue emptied by siblings (many claims lost); keepiq#2723 awaits CI on 5ed763d stories:ConductionNL/keepiq#2723
