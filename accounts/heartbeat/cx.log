@@ -2118,3 +2118,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-29T08:02:25Z cx-1 end ConductionNL/openregister#16965 reviews: approved #21400 #21398 #21405, FIXED #21408 (edit metadata merge reordered keys, 5a5d3bdd); slice PR #21412 (EmailLinkReconciler::settle 4->3); .github#1185 unassigned (session cannot reach the 20 apps)
 - 2026-12-29T08:02:25Z cx-1 run-end 37m reason:other: budget window near end, next slice did not fit stories:ConductionNL/openregister#16965,ConductionNL/.github#1185
 - 2026-12-29T08:10:22Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:15:19Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
