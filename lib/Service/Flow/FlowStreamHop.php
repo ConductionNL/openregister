@@ -177,7 +177,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return array The terminal run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function ended(array $entry): array {
 		$pass = $this->pass;

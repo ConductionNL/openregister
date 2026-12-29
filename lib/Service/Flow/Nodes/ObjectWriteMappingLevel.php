@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 /**
  * The mapping at one level and the dotted path that level sits at, for messages.
  *
- * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 final readonly class ObjectWriteMappingLevel {
 	/**
@@ -34,7 +34,7 @@ final readonly class ObjectWriteMappingLevel {
 	 * @param array<mixed, mixed> $fields The mapping at this level.
 	 * @param string              $prefix The dotted path of this level; empty at the top.
 	 *
-	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function __construct(
 		public array $fields,
@@ -49,7 +49,7 @@ final readonly class ObjectWriteMappingLevel {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function pathOf(int|string $key): string {
 		return $this->prefix.(string)$key;
@@ -63,7 +63,7 @@ final readonly class ObjectWriteMappingLevel {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function under(int|string $key, array $fields): self {
 		return new self(fields: $fields, prefix: $this->pathOf(key: $key).'.');

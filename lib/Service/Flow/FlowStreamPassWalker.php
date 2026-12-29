@@ -257,7 +257,7 @@ class FlowStreamPassWalker {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
 	 * is a stateless helper over its arguments; there is nothing to inject.

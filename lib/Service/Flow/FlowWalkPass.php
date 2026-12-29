@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -94,7 +94,7 @@ final class FlowWalkPass {
 	 *
 	 * @return array{status: string, log: array, context: array, items: array} The envelope.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function result(string $status): array {
 		return ['status' => $status, 'log' => $this->log, 'context' => $this->context, 'items' => $this->items];
