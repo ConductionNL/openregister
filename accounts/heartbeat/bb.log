@@ -1572,3 +1572,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T02:20:47Z bb-1 end ConductionNL/nextcloud-vue#3752 built, PR #3753 open; approved 14 PRs (pipelinq#6443, keepiq#2887, stackiq#3525/3526/3527/3529, thematiq#4048/4049/4050/4054, versioniq#1430, learniq#4027/4028/4030/4031)
 - 2026-12-29T02:20:47Z bb-1 run-end 39m reason:other: review queue emptied for bb-1 (rest claimed by siblings or authored by bb workers), coverage by name saturated in keepiq/versioniq/stackiq/humaniq, one story built stories:ConductionNL/nextcloud-vue#3752
 2026-12-29T02:26:05Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T02:30:50Z bb-5 end ConductionNL/pipelinq#6320 duplicate of #6373, released; approved openregister#21249, #21248, learniq#4032, versioniq#1434
+- 2026-12-29T02:30:50Z bb-5 run-end 40m reason:other: review queue emptied, story already built on open PR stories:ConductionNL/pipelinq#6320
