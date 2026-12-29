@@ -191,19 +191,31 @@ final class BulkWriteEvents {
 			$entity = clone $run->rowExisting;
 		}
 
-		$business = $row;
-		unset($business['@self']);
-		if ($run->rowExisting !== null) {
-			$business = array_merge($run->rowExisting->getObject(), $business);
-		}
-
-		$entity->setObject($business);
+		$entity->setObject(self::businessOf(row: $row, run: $run));
 		$entity->setUuid((string)$run->rowUuid);
 		$entity->setSchema((string)$run->rowSchema?->getId());
 		self::stampRegisterAndOwner(entity: $entity, run: $run);
 
 		return $entity;
 	}//end entityFor()
+
+	/**
+	 * The row's business data, merged into the stored object's when the row updates one.
+	 *
+	 * @param array            $row The row.
+	 * @param BulkSafeguardRun $run The safeguard pass.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function businessOf(array $row, BulkSafeguardRun $run): array {
+		$business = $row;
+		unset($business['@self']);
+		if ($run->rowExisting === null) {
+			return $business;
+		}
+
+		return array_merge($run->rowExisting->getObject(), $business);
+	}//end businessOf()
 
 	/**
 	 * Set the row's register, and the acting user as owner of a new row.

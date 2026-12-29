@@ -211,24 +211,25 @@ final class ObjectFileProperties {
 			}
 		}
 
-		return $write['schema'] !== null && $object->getImage() !== null && $this->imageIsAFile(schema: $write['schema']) === true;
+		return $this->imageToClear(object: $object, schema: $write['schema']);
 	}//end changesSaved()
 
 	/**
-	 * Whether the schema's objectImageField points to a file property.
+	 * Whether the object holds an image that clearImage() would clear: its schema's objectImageField is a file property.
 	 *
-	 * @param Schema $schema The schema.
+	 * @param ObjectEntity $object The saved object.
+	 * @param Schema|null  $schema The schema, or null for a schemaless write.
 	 *
 	 * @return bool
 	 */
-	private function imageIsAFile(Schema $schema): bool {
-		$field = ($schema->getConfiguration()['objectImageField'] ?? null);
-		if ($field === null) {
+	private function imageToClear(ObjectEntity $object, ?Schema $schema): bool {
+		$field = ($schema?->getConfiguration()['objectImageField'] ?? null);
+		if ($field === null || $object->getImage() === null) {
 			return false;
 		}
 
 		return ($schema->getProperties()[$field]['type'] ?? '') === 'file';
-	}//end imageIsAFile()
+	}//end imageToClear()
 
 	/**
 	 * Clear the image metadata when objectImageField points to a file property.
