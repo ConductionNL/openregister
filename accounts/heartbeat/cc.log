@@ -1469,3 +1469,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:21:45Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:29:13Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:40:20Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:20:56Z cc-1 end ConductionNL/learniq#3614 slice PR #4208 (two assignment scenarios linked); promotion fixes pipelinq#6533, launchpad#5189; 8 reviews posted
+- 2026-12-29T20:20:56Z cc-1 run-end 42m reason:other: ladder worked to the 45-minute mark, review queue mostly claimed by siblings stories:ConductionNL/learniq#3614
