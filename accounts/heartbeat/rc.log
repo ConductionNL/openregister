@@ -1870,3 +1870,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T04:26:54Z rc-5 run-end 33m reason:other: review queue emptied by sibling claims, coverage slices exhausted for apps checked; one review post refused by the safety check and unclaimed stories:ConductionNL/stackiq#3284,ConductionNL/pipelinq#6379,ConductionNL/learniq#4044,ConductionNL/versioniq#1449
 - 2026-12-29T04:28:08Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:28:52Z rc-4 end ConductionNL/keepiq#2459 PR #2897 into feature/refactoring (three controller actions split, one split reverted for phpmd class complexity); reviews approved: versioniq#1447, dossiq#10906, openregister#21294 #21293 #21306 #21302, pipelinq#5694 #5895
+- 2026-12-29T04:28:52Z rc-4 run-end 39m reason:other: review queue emptied (remaining PRs claimed by siblings), one refactor PR opened stories:ConductionNL/keepiq#2459
