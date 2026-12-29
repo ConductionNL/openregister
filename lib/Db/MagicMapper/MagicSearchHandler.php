@@ -1735,7 +1735,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $schema->getId()
 		);
 		if ($this->organisationlessRowsAdmitted(schema: $schema, posture: $posture) === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -4410,7 +4410,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $boundary->schemaId
 		);
 		if ($boundary->withOrgless === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
