@@ -1015,4 +1015,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T15:06:22Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:19:32Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:25:45Z cb-3 end ConductionNL/planninq#1741 slice PR planninq#1977; ConductionNL/integriq#5159 slice PR integriq#5871; reviews: openregister#18629,#18676,#18699 FIXED, #18644,#18674 CHANGES (superseded on base)
-- 2026-12-29T15:25:45Z cb-3 run-end 36m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
+- 2026-12-29T15:25:45Z cb-3 run-end 42m reason:other: review queue emptied by siblings, no untested non-trivial class left in the slice stories (also approved learniq#4150, #4149) stories:ConductionNL/planninq#1741,ConductionNL/integriq#5159
