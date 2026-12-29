@@ -2125,3 +2125,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:58:55Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:03:27Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:55:21Z bb-16 end ConductionNL/openregister#21767 opened #21795 (modularity ratchet fix); approved pipelinq#6532; humaniq#1748 slices #2103 #2104 #2106
+- 2026-12-29T20:55:21Z bb-16 run-end 51m reason:other: GitHub core rate limit hit at 20:30 and cleared 20:53; the slices and PRs listed were finished stories:ConductionNL/humaniq#1748,ConductionNL/openregister#21767
