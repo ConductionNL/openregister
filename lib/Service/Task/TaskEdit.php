@@ -50,6 +50,19 @@ class TaskEdit {
 	public const FIELDS = ['title', 'description', 'dueAt', 'priority', 'metadata'];
 
 	/**
+	 * The metadata keys the flow sets and the engine enforces, which an edit may not touch.
+	 *
+	 * `outcomes` limits the completion outcomes, `form` and `upload` what a
+	 * completion is checked against, `completeVia` the channels it may come
+	 * through, `consumedAt`/`consumedBy` the one-time consumption guard and
+	 * `cycle` the portal round. Letting the people working a task rewrite them
+	 * would let them do what the flow did not allow.
+	 *
+	 * @var array<int, string>
+	 */
+	public const ENGINE_METADATA_KEYS = ['outcomes', 'form', 'upload', 'completeVia', 'consumedAt', 'consumedBy', 'cycle'];
+
+	/**
 	 * Apply an edit to a task.
 	 *
 	 * @param Task $task The task to change.
@@ -146,13 +159,20 @@ class TaskEdit {
 	 *
 	 * @return array<string, mixed>|null The merged metadata, or null when no key is left.
 	 *
-	 * @throws TaskValidationException When the edit is not a map of keys.
+	 * @throws TaskValidationException When the edit is not a map of keys, or names a key the engine enforces.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
 	private static function mergedMetadata(?array $current, mixed $changes): ?array {
 		if (is_array($changes) === false || ($changes !== [] && array_is_list($changes) === true)) {
 			throw new TaskValidationException(message: "Field 'metadata' must be a map of keys to values.");
+		}
+
+		$reserved = array_values(array_intersect(array_map('strval', array_keys($changes)), self::ENGINE_METADATA_KEYS));
+		if ($reserved !== []) {
+			throw new TaskValidationException(
+				message: sprintf("Field 'metadata' may not change the engine's own keys; refused: %s.", implode(', ', $reserved))
+			);
 		}
 
 		$merged = ($current ?? []);

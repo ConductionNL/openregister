@@ -141,4 +141,26 @@ class TaskEditMetadataTest extends TestCase {
 		$this->assertSame('Advice on the permit', $task->getTitle());
 		$this->assertSame(['route' => 'consultation'], $task->getMetadata());
 	}//end testMetadataThatIsNotAMapIsRefused()
+	/**
+	 * Every key the engine enforces is refused, set or removed, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testTheEnginesOwnKeysAreRefused(): void {
+		foreach (TaskEdit::ENGINE_METADATA_KEYS as $key) {
+			foreach ([['approved'], null] as $value) {
+				$task = $this->task(['route' => 'consultation', 'outcomes' => ['received']]);
+
+				try {
+					(new TaskEdit())->apply($task, ['title' => 'Changed', 'metadata' => ['processedAt' => 'now', $key => $value]]);
+					$this->fail('Expected the refusal of ' . $key . '.');
+				} catch (TaskValidationException $e) {
+					$this->assertSame("Field 'metadata' may not change the engine's own keys; refused: " . $key . '.', $e->getMessage());
+				}
+
+				$this->assertSame('Advice on the permit', $task->getTitle());
+				$this->assertSame(['route' => 'consultation', 'outcomes' => ['received']], $task->getMetadata());
+			}
+		}
+	}//end testTheEnginesOwnKeysAreRefused()
 }//end class

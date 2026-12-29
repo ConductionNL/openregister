@@ -4,11 +4,12 @@
 
 `PATCH /api/flow-tasks/{uuid}` SHALL change the `title`, `description`, `dueAt`, `priority` and `metadata` it is given and
 nothing else. `metadata` SHALL be merged key by key: each key the edit names is set, a key set to null is removed, and
-keys the edit does not name are kept. The caller SHALL be the assignee, a member of the candidate pool or an
+keys the edit does not name are kept. The keys the flow sets and the engine enforces (`outcomes`, `form`, `upload`,
+`completeVia`, `consumedAt`, `consumedBy`, `cycle`) SHALL NOT be set or removed by an edit. The caller SHALL be the assignee, a member of the candidate pool or an
 administrator, checked before anything is written; any other caller SHALL be refused (403 when they may read the task,
 404 otherwise) with the task unchanged and the denial audited. An unknown field, an emptied title, a due date that is not
-an ISO date or lies after the expiry, a priority on no known scale and a `metadata` value that is not a map of keys SHALL
-be refused with 400. A change SHALL be audited as `edit`, naming the changed fields, in the same transaction.
+an ISO date or lies after the expiry, a priority on no known scale and a `metadata` value that is not a map of keys or that names one of the engine's
+keys SHALL be refused with 400. A change SHALL be audited as `edit`, naming the changed fields, in the same transaction.
 
 #### Scenario: The assignee moves the due date
 
@@ -44,3 +45,10 @@ be refused with 400. A change SHALL be audited as `edit`, naming the changed fie
 - **WHEN** an edit sends `metadata` as a string, a number or a list
 - **THEN** the edit is refused and nothing is written, the other fields of the same edit included
 - @e2e exclude {a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskEditMetadataTest::testMetadataThatIsNotAMapIsRefused}
+
+#### Scenario: An edit may not change the keys the engine enforces
+
+- **GIVEN** a task whose flow offers only the outcome `received` (`metadata.outcomes`)
+- **WHEN** its assignee sends `{ "metadata": { "outcomes": ["approved"] } }`, or sets `outcomes` to null
+- **THEN** the edit is refused and the task keeps its outcomes, so it can still only be completed as `received`
+- @e2e exclude {a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskEditMetadataTest::testTheEnginesOwnKeysAreRefused}
