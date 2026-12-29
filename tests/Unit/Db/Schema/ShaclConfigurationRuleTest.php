@@ -137,4 +137,22 @@ class ShaclConfigurationRuleTest extends TestCase
 		$this->assertSame(expected: 'shapes_too_large', actual: $many->getErrorCode());
 		$this->assertSame(expected: ['slices' => 21], actual: $many->getDetail());
 	}//end testTheCapsAreShapesTooLarge()
+
+	/**
+	 * An oversized slice is refused on its size before its body is parsed.
+	 *
+	 * @return void
+	 */
+	public function testAnOversizedSliceIsNotParsed(): void {
+		$bodies = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class);
+		$bodies->expects($this->never())->method('refuseUnparseable');
+		$slice = array_merge(ConfigurationEntryRulesTest::slice(), ['body' => str_repeat('#', ShaclConfigurationRule::SLICE_BYTES + 1)]);
+
+		try {
+			(new ShaclConfigurationRule(bodies: $bodies))->validate(value: ['shapes' => [$slice]]);
+			$this->fail(message: 'An oversized slice was accepted.');
+		} catch (ShaclConfigurationException $refusal) {
+			$this->assertSame(expected: 'shapes_too_large', actual: $refusal->getErrorCode());
+		}
+	}//end testAnOversizedSliceIsNotParsed()
 }//end class

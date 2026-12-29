@@ -212,6 +212,12 @@ class ShaclConfigurationRule
 		}
 
 		$this->oneOf(value: $slice['format'], allowed: self::FORMATS, path: $path.'.format');
+		// The cap comes before the parse, so an oversized body is never parsed.
+		$bytes = strlen($slice['body']);
+		if ($bytes > self::SLICE_BYTES) {
+			throw $this->tooLarge(message: 'A shapes slice is at most 256 KiB; attach a smaller shapes file.', detail: ['key' => $path, 'bytes' => $bytes]);
+		}
+
 		$this->bodies?->refuseUnparseable(body: $slice['body'], format: $slice['format'], key: $path);
 		if (is_string($slice['sha256']) === false || preg_match('/^[0-9a-f]{64}$/', $slice['sha256']) !== 1) {
 			throw $this->invalid(key: $path.'.sha256', message: $path.'.sha256 must be a sha256 in lower-case hex.');
@@ -223,11 +229,6 @@ class ShaclConfigurationRule
 
 		$this->iris(value: $slice['targetIris'], path: $path.'.targetIris');
 		$this->source(value: $slice['source'], path: $path.'.source');
-
-		$bytes = strlen($slice['body']);
-		if ($bytes > self::SLICE_BYTES) {
-			throw $this->tooLarge(message: 'A shapes slice is at most 256 KiB; attach a smaller shapes file.', detail: ['key' => $path, 'bytes' => $bytes]);
-		}
 
 		return $bytes;
 	}//end slice()
