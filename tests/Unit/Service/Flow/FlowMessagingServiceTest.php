@@ -623,11 +623,17 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($this->fluentNotification());
 		$this->notificationManager->expects($this->exactly(1))->method('notify');
 
-		$report = $this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob', 'carol'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(), stepName: 'openregister.send-notification'));
+		$context = $this->contextFor();
+		$report  = $this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob', 'carol'], 'message' => 'hi'], items: $this->itemsOf(), context: $context, stepName: 'openregister.send-notification'));
 
 		$this->assertSame(1, $report['rateLimited']['count']);
 		$this->assertSame(['bob'], $report['rateLimited']['sample']);
 		$this->assertSame(['carol'], $report['delivered']['sample']);
+
+		// The reason reaches the run log entry, not only the return value.
+		$detail = $context[FlowStepReport::CONTEXT_KEY]->take();
+		$this->assertSame(1, $detail['messaging']['rateLimited']['count']);
+		$this->assertSame(['bob'], $detail['messaging']['rateLimited']['sample']);
 	}//end testDeclarativeFillBlocksTheFlowSendTheBudgetIsShared()
 
 	// ---- Failures and the run log -----------------------------------------

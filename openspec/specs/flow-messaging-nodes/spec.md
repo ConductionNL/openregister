@@ -121,6 +121,7 @@ engine's specs consistently refuse.
 - **WHEN** a flow send addresses the same recipient in the same window
 - **THEN** the flow send MUST be rate-limited
 - **AND** the reason MUST be recorded on the run log entry
+- @e2e exclude a shared rate-limit bucket with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceTest::testDeclarativeFillBlocksTheFlowSendTheBudgetIsShared (bob's bucket filled under declarative rule ids rate-limits the flow send, carol still receives, and the run log entry names bob as rate-limited; seen red with the rate-limited count kept off the run log)
 
 #### Scenario: An exploding recipient list is refused, not sent
 
