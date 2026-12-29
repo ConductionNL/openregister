@@ -45,7 +45,7 @@ class NotificationTemplatingReservedTest extends TestCase {
 			values: new PlaceholderValues(data: [], context: ['_uuid' => self::UUID])
 		);
 
-		self::assertSame('Uw referentie: 3F2A9C1E', $text);
+		self::assertSame(expected: 'Uw referentie: 3F2A9C1E', actual: $text);
 	}//end testReferenceIsTheFirstEightHexCharactersUpperCase()
 
 	/**
@@ -54,15 +54,15 @@ class NotificationTemplatingReservedTest extends TestCase {
 	 * @return void
 	 */
 	public function testUuidFillsInAsItselfWithoutARelationLookup(): void {
-		$objects = $this->createMock(ObjectOperationsInterface::class);
-		$objects->expects(self::never())->method('find');
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects->expects(self::never())->method(constraint: 'find');
 
-		$text = (new NotificationTemplating($this->createMock(LoggerInterface::class), $objects))->render(
+		$text = (new NotificationTemplating(logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $objects))->render(
 			template: 'Id {{_uuid}}',
 			values: new PlaceholderValues(data: [], context: ['_uuid' => self::UUID])
 		);
 
-		self::assertSame('Id ' . self::UUID, $text);
+		self::assertSame(expected: 'Id ' . self::UUID, actual: $text);
 	}//end testUuidFillsInAsItselfWithoutARelationLookup()
 
 	/**
@@ -79,7 +79,7 @@ class NotificationTemplatingReservedTest extends TestCase {
 			)
 		);
 
-		self::assertSame('3F2A9C1E ' . self::UUID, $text);
+		self::assertSame(expected: '3F2A9C1E ' . self::UUID, actual: $text);
 	}//end testAnObjectPropertyOfTheSameNameDoesNotWin()
 
 	/**
@@ -93,7 +93,7 @@ class NotificationTemplatingReservedTest extends TestCase {
 			values: new PlaceholderValues(data: ['_reference' => 'from-data'], context: [])
 		);
 
-		self::assertSame('Ref {{ _reference }}', $text);
+		self::assertSame(expected: 'Ref {{ _reference }}', actual: $text);
 	}//end testWithoutAUuidThePlaceholderStays()
 
 	/**
@@ -104,11 +104,10 @@ class NotificationTemplatingReservedTest extends TestCase {
 	public function testUnansweredCountsReservedNamesOnlyFromTheContext(): void {
 		$template = '{{ _reference }} {{ _uuid }}';
 
-		self::assertSame([], $this->templating()->unanswered(template: $template, values: new PlaceholderValues(data: [], context: ['_uuid' => self::UUID])));
-		self::assertSame(
-			['_reference', '_uuid'],
-			$this->templating()->unanswered(template: $template, values: new PlaceholderValues(data: ['_reference' => 'x', '_uuid' => 'y'], context: []))
-		);
+		$answered = $this->templating()->unanswered(template: $template, values: new PlaceholderValues(data: [], context: ['_uuid' => self::UUID]));
+		self::assertSame(expected: [], actual: $answered);
+		$fromData = new PlaceholderValues(data: ['_reference' => 'x', '_uuid' => 'y'], context: []);
+		self::assertSame(expected: ['_reference', '_uuid'], actual: $this->templating()->unanswered(template: $template, values: $fromData));
 	}//end testUnansweredCountsReservedNamesOnlyFromTheContext()
 
 	/**
@@ -117,6 +116,6 @@ class NotificationTemplatingReservedTest extends TestCase {
 	 * @return NotificationTemplating
 	 */
 	private function templating(): NotificationTemplating {
-		return new NotificationTemplating($this->createMock(LoggerInterface::class));
+		return new NotificationTemplating(logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end templating()
 }//end class
