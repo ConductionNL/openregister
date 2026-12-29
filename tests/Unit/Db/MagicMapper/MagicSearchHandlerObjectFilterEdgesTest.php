@@ -77,13 +77,17 @@ class MagicSearchHandlerObjectFilterEdgesTest extends TestCase {
 		);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $this->createMock(LoggerInterface::class),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class),
-			relatedRows: $relatedRows
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $relatedRows
+			)
 		);
 	}//end handler()
 

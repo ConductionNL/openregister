@@ -1773,7 +1773,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
-	private function verifyTombstone(array $walk, array $row, ?array $ledger): array {
+	private function verifyTombstone(array $walk, array $row, array|null $ledger): array {
 		$id = (int)$row['id'];
 		if ($ledger !== null && self::provesTombstone(entry: ($ledger[$id] ?? null), row: $row) === false) {
 			$walk['brokenAt'] = $id;
@@ -2044,7 +2044,7 @@ class AuditHashService implements
 	 *
 	 * @return bool True when the chain is valid.
 	 */
-	private static function chainValid(array $walk, bool $boundaryIntact, ?array $ledger): bool {
+	private static function chainValid(array $walk, bool $boundaryIntact, array|null $ledger): bool {
 		$ledgerValid = ($ledger === null || $ledger['valid'] === true);
 
 		return ($walk['brokenAt'] === null && $boundaryIntact === true && $walk['unsealedAfterCutover'] === 0 && $ledgerValid === true);

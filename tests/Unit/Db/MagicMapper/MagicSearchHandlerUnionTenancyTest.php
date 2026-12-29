@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+ * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
  */
 
 declare(strict_types=1);
@@ -117,13 +117,17 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handler()
 

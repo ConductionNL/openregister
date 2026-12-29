@@ -34,7 +34,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the two nullable columns that make a calendar link public.
  *
- * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
+ * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
  */
 class Version1Date20261207080000 extends TargetedMigrationStep {
 
@@ -52,7 +52,7 @@ class Version1Date20261207080000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -62,19 +62,14 @@ class Version1Date20261207080000 extends TargetedMigrationStep {
 		}
 
 		$table   = $schema->getTable('openregister_calendar_links');
-		$changed = false;
-		foreach (self::COLUMNS as $column) {
-			if ($table->hasColumn($column) === false) {
-				$table->addColumn($column, Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-				$changed = true;
-			}
+		$missing = array_filter(self::COLUMNS, fn (string $column): bool => $table->hasColumn($column) === false);
+		foreach ($missing as $column) {
+			$table->addColumn($column, Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
 		}
 
-		if ($changed === false) {
-			return $schema;
+		if ($missing !== []) {
+			$output->info('Added public_summary and public_location to openregister_calendar_links');
 		}
-
-		$output->info('Added public_summary and public_location to openregister_calendar_links');
 
 		return $schema;
 	}//end changeTargetedSchema()

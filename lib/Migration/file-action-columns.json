@@ -1,0 +1,54 @@
+{
+    "file_action_columns": {
+        "description": [
+            "text",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "File description for metadata enrichment"
+            }
+        ],
+        "category": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null,
+                "comment": "File category for classification and filtering"
+            }
+        ],
+        "locked_by": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null,
+                "comment": "User ID who locked the file"
+            }
+        ],
+        "locked_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Timestamp when the file lock was acquired"
+            }
+        ],
+        "lock_expires": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Timestamp when the file lock expires (TTL)"
+            }
+        ],
+        "download_count": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0,
+                "comment": "Cached download count for audit and analytics"
+            }
+        ]
+    }
+}

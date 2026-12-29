@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider;
@@ -124,7 +125,7 @@ class McpProviderDiscoveryAttributeCharacterisationTest extends TestCase
         $container = $this->container(
             [
                 'OCP\\App\\IAppManager'            => $appManager,
-                AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapperInterface::class),
+                ToolCallAuditInterface::class => $this->createMock(AuditTrailMapperInterface::class),
             ]
         );
         $discovery = new class($appContainers) extends McpProviderDiscovery {

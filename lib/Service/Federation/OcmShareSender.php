@@ -25,9 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Db\FederatedShare;
-use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationNotification;
-use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Federation\ICloudFederationShare;
 use OCP\Federation\ICloudIdManager;
 use OCP\IURLGenerator;
@@ -95,17 +93,15 @@ class OcmShareSender {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICloudFederationProviderManager $providerManager Sends shares and notifications.
-	 * @param ICloudFederationFactory         $factory         Builds the OCM share and notification.
-	 * @param ICloudIdManager                 $cloudIdManager  Tells a federated cloud id from a local name.
-	 * @param IURLGenerator                   $urlGenerator    This instance's address.
-	 * @param LoggerInterface                 $logger          Logger.
+	 * @param OcmTransport    $transport      Builds the OCM share and notification and sends them.
+	 * @param ICloudIdManager $cloudIdManager Tells a federated cloud id from a local name.
+	 * @param IURLGenerator   $urlGenerator   This instance's address.
+	 * @param LoggerInterface $logger         Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ICloudFederationProviderManager $providerManager,
-		private readonly ICloudFederationFactory $factory,
+		private readonly OcmTransport $transport,
 		private readonly ICloudIdManager $cloudIdManager,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly LoggerInterface $logger,
@@ -128,7 +124,7 @@ class OcmShareSender {
 		}
 
 		try {
-			$status = $this->providerManager->sendCloudShare($this->ocmShare(share: $share, shareWith: $shareWith))->getStatusCode();
+			$status = $this->transport->providerManager->sendCloudShare($this->ocmShare(share: $share, shareWith: $shareWith))->getStatusCode();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Federation] sending share ' . (string)$share->getId() . ' failed: ' . $e->getMessage());
 			return self::FAILED;
@@ -150,7 +146,7 @@ class OcmShareSender {
 	private function ocmShare(FederatedShare $share, string $shareWith): ICloudFederationShare {
 		$owner        = (string)$share->getOwner();
 		$ownerCloudId = $this->localCloudId(user: $owner);
-		$ocmShare     = $this->factory->getCloudFederationShare(
+		$ocmShare     = $this->transport->factory->getCloudFederationShare(
 			$shareWith,
 			$this->resourceName(share: $share),
 			'',
@@ -210,7 +206,7 @@ class OcmShareSender {
 		}
 
 		try {
-			$code = $this->providerManager->sendCloudNotification($target, $this->notification(share: $share, status: $status))->getStatusCode();
+			$code = $this->transport->providerManager->sendCloudNotification($target, $this->notification(share: $share, status: $status))->getStatusCode();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Federation] notifying share ' . (string)$share->getId() . ' ' . $status . ' failed: ' . $e->getMessage());
 			return false;
@@ -240,7 +236,7 @@ class OcmShareSender {
 	 * @return ICloudFederationNotification
 	 */
 	private function notification(FederatedShare $share, string $status): ICloudFederationNotification {
-		$notification = $this->factory->getCloudFederationNotification();
+		$notification = $this->transport->factory->getCloudFederationNotification();
 		$notification->setMessage(
 			(string)$this->notificationType(share: $share, status: $status),
 			self::RESOURCE_TYPE,

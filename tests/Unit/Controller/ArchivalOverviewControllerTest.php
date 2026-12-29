@@ -45,7 +45,6 @@ class ArchivalOverviewControllerTest extends TestCase {
 		$this->groups = $this->createMock(IGroupManager::class);
 
 		$this->controller = new ArchivalOverviewController(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->overview,
 			$this->session,

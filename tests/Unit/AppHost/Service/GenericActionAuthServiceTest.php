@@ -80,4 +80,17 @@ class GenericActionAuthServiceTest extends TestCase {
 		$this->expectException(OCSForbiddenException::class);
 		$svc->requireAction($this->user(), 'item.publish');
 	}//end testAdminOnlyEntryDeniesNonAdmin()
+	public function testAnAdminOnlyRefusalNamesTheActionAndAdminRights(): void {
+		$svc = $this->service('{"item.publish":["admin"]}', isAdmin: false, userGroups: ['editors']);
+		$this->expectException(OCSForbiddenException::class);
+		$this->expectExceptionMessage("Action 'item.publish' requires admin rights");
+		$svc->requireAction($this->user(), 'item.publish');
+	}//end testAnAdminOnlyRefusalNamesTheActionAndAdminRights()
+
+	public function testAGroupRefusalNamesTheActionAndTheGroups(): void {
+		$svc = $this->service('{"item.publish":["editors"]}', isAdmin: false, userGroups: ['viewers']);
+		$this->expectException(OCSForbiddenException::class);
+		$this->expectExceptionMessage("Action 'item.publish' not allowed for your groups");
+		$svc->requireAction($this->user(), 'item.publish');
+	}//end testAGroupRefusalNamesTheActionAndTheGroups()
 }//end class

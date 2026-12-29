@@ -81,11 +81,22 @@ class FlowCalendarWorker extends TimedJob {
 			return;
 		}
 
+		$this->reportQueued(queued: $queued);
+	}//end run()
+
+	/**
+	 * Log the calendar flow runs a tick queued, when it queued any.
+	 *
+	 * @param array<mixed> $queued The queued runs.
+	 *
+	 * @return void
+	 */
+	private function reportQueued(array $queued): void {
 		if ($queued !== []) {
 			$this->logger->info(
 				message: '[FlowCalendarWorker] Queued ' . count($queued) . ' calendar flow run(s)',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'runs' => $queued]
 			);
 		}
-	}//end run()
+	}//end reportQueued()
 }//end class

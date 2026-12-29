@@ -57,7 +57,7 @@ final class CodedValueRefusals {
 	 *
 	 * @return string|null The refusal message, or null when the value is allowed.
 	 */
-	public function violationFor(CodedValueSubject $subject, CodedValueMatch $match): ?string {
+	public function violationFor(CodedValueSubject $subject, CodedValueMatch $match): string|null {
 		return ($this->deprecatedViolation(subject: $subject, match: $match)
 			?? $this->windowViolation(subject: $subject, match: $match)
 			?? $this->leafViolation(subject: $subject, match: $match)

@@ -214,22 +214,44 @@ class FlowRunMigrationController extends Controller {
 			return $actor;
 		}
 
-		$reason = trim((string)$this->request->getParam('reason', ''));
-		if ($reason === '') {
-			return new JSONResponse(
-				['error' => 'Say why these runs are being moved. The reason is kept on each of them.'],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+		if (trim((string)$this->request->getParam('reason', '')) === '') {
+			return self::reasonMissing();
 		}
 
-		$request = new VersionRunsMigration(
+		return new JSONResponse($this->migrations->migrateRunsOfVersion(request: $this->runsMigration(flow: $flow, actor: $actor)));
+	}//end migrateRuns()
+
+	/**
+	 * The 422 for a move of runs that does not say why.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+	 */
+	private static function reasonMissing(): JSONResponse {
+		return new JSONResponse(
+			['error' => 'Say why these runs are being moved. The reason is kept on each of them.'],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end reasonMissing()
+
+	/**
+	 * The move the request asks for: the flow's runs on the source version, to the requested target.
+	 *
+	 * @param string $flow  The flow id.
+	 * @param IUser  $actor The authorised user moving them.
+	 *
+	 * @return VersionRunsMigration
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+	 */
+	private function runsMigration(string $flow, IUser $actor): VersionRunsMigration {
+		return new VersionRunsMigration(
 			flowId: $flow,
 			sourceVersion: (int)$this->request->getParam('sourceVersion', 0),
 			target: $this->services->versionMigrationTarget(request: $this->request, actorUid: $actor->getUID()),
 		);
-
-		return new JSONResponse($this->migrations->migrateRunsOfVersion(request: $request));
-	}//end migrateRuns()
+	}//end runsMigration()
 
 
 	/**

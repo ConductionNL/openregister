@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Export\Odt\OdtFont
+ * @covers \OCA\OpenRegister\Service\Export\Odt\WoffUnwrapper
  */
 class OdtFontWoffRefusalsTest extends TestCase {
 

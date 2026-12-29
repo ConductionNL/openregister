@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCP\IGroupManager;
@@ -36,6 +37,27 @@ use OCP\IUserSession;
  * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-8
  */
 final class TablesControllerServices {
+	/**
+	 * Magic mapper for table operations.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	public readonly MagicMapperInterface $magicMapper;
+
+	/**
+	 * Register mapper.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	public readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * Schema mapper.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	public readonly SchemaMapperInterface $schemaMapper;
+
 	/**
 	 * The shared register-scoped schema resolver.
 	 *
@@ -51,24 +73,23 @@ final class TablesControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param MagicMapperInterface    $magicMapper    Magic mapper for table operations
-	 * @param RegisterMapperInterface $registerMapper Register mapper
-	 * @param SchemaMapperInterface   $schemaMapper   Schema mapper
-	 * @param IUserSession            $userSession    Current user session
-	 * @param IGroupManager           $groupManager   Group manager for the admin check
+	 * @param RegisterSchemaCatalogInterface $catalog      The magic, register and schema mappers
+	 * @param IUserSession                   $userSession  Current user session
+	 * @param IGroupManager                  $groupManager Group manager for the admin check
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-8
 	 */
 	public function __construct(
-		public readonly MagicMapperInterface $magicMapper,
-		public readonly RegisterMapperInterface $registerMapper,
-		public readonly SchemaMapperInterface $schemaMapper,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 	) {
+		$this->magicMapper          = $catalog->tables();
+		$this->registerMapper       = $catalog->registers();
+		$this->schemaMapper         = $catalog->schemas();
 		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(
-			registerMapper: $registerMapper,
-			schemaMapper: $schemaMapper
+			registerMapper: $this->registerMapper,
+			schemaMapper: $this->schemaMapper
 		);
 	}//end __construct()
 

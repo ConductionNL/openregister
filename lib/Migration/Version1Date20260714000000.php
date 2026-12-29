@@ -53,6 +53,16 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 class Version1Date20260714000000 extends SimpleMigrationStep {
+
+	/**
+	 * The delivery columns, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const DELIVERY_COLUMNS = [
+		'delivery_mode' => [Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'files']],
+		'recipients'    => [Types::TEXT, ['notnull' => false]],
+	];
 	/**
 	 * Change the database schema.
 	 *
@@ -76,30 +86,7 @@ class Version1Date20260714000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(tableName: 'openregister_scheduled_reports');
-		$changed = false;
-
-		if ($table->hasColumn(name: 'delivery_mode') === false) {
-			$table->addColumn(
-				name: 'delivery_mode',
-				typeName: Types::STRING,
-				options: [
-					'notnull' => true,
-					'length' => 16,
-					'default' => 'files',
-				]
-			);
-			$changed = true;
-		}
-
-		if ($table->hasColumn(name: 'recipients') === false) {
-			$table->addColumn(
-				name: 'recipients',
-				typeName: Types::TEXT,
-				options: ['notnull' => false]
-			);
-			$changed = true;
-		}
+		$changed = $this->addMissingColumns(table: $schema->getTable(tableName: 'openregister_scheduled_reports'));
 
 		if ($changed === false) {
 			return $schema;
@@ -109,4 +96,23 @@ class Version1Date20260714000000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the delivery columns the table lacks.
+	 *
+	 * @param mixed $table The scheduled reports table.
+	 *
+	 * @return bool Whether any column was added.
+	 */
+	private function addMissingColumns(mixed $table): bool {
+		$changed = false;
+		foreach (self::DELIVERY_COLUMNS as $name => [$typeName, $columnOptions]) {
+			if ($table->hasColumn(name: $name) === false) {
+				$table->addColumn(name: $name, typeName: $typeName, options: $columnOptions);
+				$changed = true;
+			}
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

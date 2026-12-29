@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
@@ -118,8 +119,7 @@ class InstanceDeclaringNothingTest extends TestCase {
 		$registers->method('find')->willReturn($register);
 
 		$gate = new SecondFactorReadGate(
-			registry: $registry,
-			users: $this->createMock(IUserManager::class),
+			providers: new SecondFactorProviders(registry: $registry, users: $this->createMock(IUserManager::class)),
 			session: $this->createMock(ISession::class),
 			registers: $registers,
 			logger: $this->createMock(LoggerInterface::class)
@@ -138,7 +138,7 @@ class InstanceDeclaringNothingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoManageRuleGuardsNothing(): void {
-		$this->assertNull(LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: null, document: ['authorization' => []]));
-		$this->assertNull(LastAdministratorGuard::refusal(kind: 'register', name: 'Zaken', stored: [], document: ['authorization' => null]));
+		$this->assertNull(LastAdministratorGuard::refusal(definition: ['kind' => 'schema', 'name' => 'Zaak', 'stored' => null], document: ['authorization' => []]));
+		$this->assertNull(LastAdministratorGuard::refusal(definition: ['kind' => 'register', 'name' => 'Zaken', 'stored' => []], document: ['authorization' => null]));
 	}//end testNoManageRuleGuardsNothing()
 }//end class

@@ -59,7 +59,7 @@ final class UpdateFileGuardsTest extends TestCase {
 
 	public function testThePortResolvesToTheSameHandlerAsTheFilesInterface(): void {
 		$this->assertContains(FileAccountInterface::class, class_implements(FileOwnershipHandlerInterface::class));
-		$this->assertSame(FileOwnershipHandler::class, FilesRegistrar::BINDINGS[FileAccountInterface::class]);
-		$this->assertSame(FileOwnershipHandler::class, FilesRegistrar::BINDINGS[FileOwnershipHandlerInterface::class]);
+		$this->assertSame(FileOwnershipHandler::class, FilesRegistrar::bindings()[FileAccountInterface::class]);
+		$this->assertSame(FileOwnershipHandler::class, FilesRegistrar::bindings()[FileOwnershipHandlerInterface::class]);
 	}//end testThePortResolvesToTheSameHandlerAsTheFilesInterface()
 }//end class

@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\Schema
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator
+ * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticModeChecks
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionOptionsValidator
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleMessageValidator
