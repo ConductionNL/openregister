@@ -218,7 +218,6 @@
   "lib/Controller/TranslationController.php -> lib/Db/TranslationMapperInterface.php",
   "lib/Controller/TranslationController.php -> lib/Service/TranslationSearch.php",
   "lib/Controller/TranslationController.php -> lib/Service/TranslationStatusServiceInterface.php",
-  "lib/Db/Application.php -> lib/Db/AuthorizationRulesTrait.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/PurposeRefusal.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/SharedMasterDataRefusal.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/SlugBackfill.php",

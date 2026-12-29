@@ -768,7 +768,7 @@ Db/AuditTrailMapper.php,1811,Db,Compliance,Compliance/Db/AuditTrailMapper.php,29
 Db/AuditTrailMapperInterface.php,76,Db,Service,Service/Db/AuditTrailMapperInterface.php,0,,Core
 Db/AuditTrailPageQuery.php,114,Db,Compliance,Compliance/Db/AuditTrailPageQuery.php,0,,Compliance
 Db/AuditTrailPayloadHelper.php,62,Db,Compliance,Compliance/Db/AuditTrailPayloadHelper.php,0,,Compliance
-Db/AuthorizationRulesTrait.php,21,Db,Access,Access/Db/AuthorizationRulesTrait.php,0,,Core
+Db/AuthorizationRulesTrait.php,21,Db,Access,Access/Db/AuthorizationRulesTrait.php,0,,Kernel
 Db/BookmarkLink.php,48,Db,Integrations,Integrations/Db/BookmarkLink.php,0,,Integrations
 Db/BookmarkLinkMapper.php,23,Db,Integrations,Integrations/Db/BookmarkLinkMapper.php,0,,Integrations
 Db/BulkJob.php,113,Db,Flows,Flows/Db/BulkJob.php,0,212,Processes
