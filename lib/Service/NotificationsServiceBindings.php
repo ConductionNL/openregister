@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Service\Interaction\FavouriteService;
 use OCA\OpenRegister\Service\Interaction\FavouriteServiceInterface;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
@@ -47,5 +49,7 @@ final class NotificationsServiceBindings {
 		FavouriteServiceInterface::class => FavouriteService::class,
 		WatcherServiceInterface::class => WatcherService::class,
 		ObjectFollowsInterface::class => WatcherService::class,
+		ObjectWatchersInterface::class => WatcherService::class,
+		ObjectWatchMarkersInterface::class => WatcherService::class,
 	];
 }//end class

@@ -158,16 +158,16 @@
         }
     },
     "metric error beats everything": {
-        "error": "aggregation metric MUST be one of: count, sum, avg, min, max (got: x)"
+        "error": "aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: x)"
     },
     "metrics bad entry beats dateBucket": {
-        "error": "metrics entry has an invalid metric \"x\" (MUST be one of: count, sum, avg, min, max)"
+        "error": "metrics entry has an invalid metric \"x\" (MUST be one of: count, sum, avg, min, max, count_distinct)"
     },
     "metrics empty": {
         "error": "metrics list, when supplied, MUST NOT be empty"
     },
     "metrics entry bad metric": {
-        "error": "metrics entry has an invalid metric \"p95\" (MUST be one of: count, sum, avg, min, max)"
+        "error": "metrics entry has an invalid metric \"p95\" (MUST be one of: count, sum, avg, min, max, count_distinct)"
     },
     "metrics entry min empty field": {
         "error": "metrics entry \"min\" MUST specify a field"
@@ -209,9 +209,9 @@
         "error": "aggregation metric \"sum\" MUST specify a field"
     },
     "unknown metric": {
-        "error": "aggregation metric MUST be one of: count, sum, avg, min, max (got: median)"
+        "error": "aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: median)"
     },
     "upper-case metric": {
-        "error": "aggregation metric MUST be one of: count, sum, avg, min, max (got: SUM)"
+        "error": "aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: SUM)"
     }
 }

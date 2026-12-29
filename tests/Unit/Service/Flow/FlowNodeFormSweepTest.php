@@ -89,6 +89,8 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\EndNode
@@ -124,6 +126,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode

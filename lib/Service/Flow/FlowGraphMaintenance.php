@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
 /**
  * Reads stored flows as plain graphs and writes back one flow's nodes, so a repair step never names the flow mapper.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 final class FlowGraphMaintenance implements FlowGraphMaintenanceInterface {
 
@@ -51,7 +51,7 @@ final class FlowGraphMaintenance implements FlowGraphMaintenanceInterface {
 	 *
 	 * @return array<int, array{uuid: string, nodes: array, edges: array}> The graphs.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	#[\Override]
 	public function graphs(int $limit, int $offset): array {
@@ -68,7 +68,7 @@ final class FlowGraphMaintenance implements FlowGraphMaintenanceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	#[\Override]
 	public function replaceNodes(string $uuid, array $nodes): void {

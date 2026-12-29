@@ -64,7 +64,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *         `queued`, `busy`, `unknown-set` or `unknown-action`.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array;
 
