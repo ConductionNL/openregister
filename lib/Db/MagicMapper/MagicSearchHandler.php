@@ -97,6 +97,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Search handler requires many specialized query building methods
  * @SuppressWarnings(PHPMD.TooManyMethods)           Search requires per-operator and per-type conversion methods
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)     MagicMapper and its query helpers call these entry points
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Search handler bridges schema, register, and query builder layers
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
