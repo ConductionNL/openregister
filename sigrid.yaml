@@ -3136,6 +3136,7 @@ components:
       - ".*/lib/Service/ExampleSet/ExampleSetChangeFields[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetChangeFollower[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetChangeReadBack[.]php"
+      - ".*/lib/Service/ExampleSet/ExampleSetChangeResolver[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetChangeTarget[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetChanges[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetCheckRun[.]php"

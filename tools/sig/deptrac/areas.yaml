@@ -6236,6 +6236,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetChangeReadBack[.]php$'
         - type: directory
+          value: 'lib/Service/ExampleSet/ExampleSetChangeResolver[.]php$'
+        - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetChangeTarget[.]php$'
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetChanges[.]php$'
