@@ -1,50 +1,72 @@
 <?php
 
 /**
- * Tests the section type and time interval a section run reads from its section.
+ * Unit tests for ReportSectionRun: the section, its source and its period.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class ReportSectionRunTest extends TestCase {
+/**
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun
+ */
+class ReportSectionRunTest extends TestCase {
 
-	/**
-	 * A run of the given section over January 2026.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return ReportSectionRun
-	 */
-	private static function runOf(array $section): ReportSectionRun {
-		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'cases', 'schema' => 'case']], section: $section);
+	private static function sectionRun(array $section): ReportSectionRun {
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen']], section: $section);
 
-		return new ReportSectionRun(source: $source, section: $section, period: new ReportPeriod(from: '2026-01-01', to: '2026-01-31'));
+		return new ReportSectionRun($source, $section, new ReportPeriod('2026-01-01', '2026-03-31'));
 	}
 
 	public function testASectionWithoutATypeIsGrouped(): void {
-		$this->assertSame('grouped', self::runOf(section: [])->type());
+		$this->assertSame('grouped', self::sectionRun([])->type());
+		$this->assertSame('series', self::sectionRun(['type' => 'series'])->type());
+	}
+
+	public function testASectionThatCountsMayReadObjects(): void {
+		foreach (['grouped', 'total', 'series', 'metric'] as $type) {
+			self::sectionRun(['type' => $type])->assertCountsObjects();
+		}
+
+		$this->addToAssertionCount(1);
+	}
+
+	public function testAnEntryListOverObjectsIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only a section over the audit trail can list entries');
+
+		self::sectionRun(['type' => 'entries', 'columns' => ['action']])->assertCountsObjects();
 	}
 
 	public function testTheSectionsOwnTypeIsKept(): void {
-		$this->assertSame('total', self::runOf(section: ['type' => 'total'])->type());
-		$this->assertSame('timeseries', self::runOf(section: ['type' => 'timeseries'])->type());
+		$this->assertSame('total', self::sectionRun(['type' => 'total'])->type());
+		$this->assertSame('timeseries', self::sectionRun(['type' => 'timeseries'])->type());
 	}
 
 	public function testASectionWithoutAnIntervalCountsPerMonth(): void {
-		$this->assertSame('month', self::runOf(section: ['type' => 'timeseries'])->interval());
+		$this->assertSame('month', self::sectionRun(['type' => 'timeseries'])->interval());
 	}
 
 	/**
@@ -60,15 +82,15 @@ final class ReportSectionRunTest extends TestCase {
 
 	#[DataProvider('intervals')]
 	public function testTheIntervalIsReadInLowerCase(mixed $interval, string $expected): void {
-		$this->assertSame($expected, self::runOf(section: ['interval' => $interval])->interval());
+		$this->assertSame($expected, self::sectionRun(['interval' => $interval])->interval());
 	}
 
 	public function testTheRunCarriesItsSourceSectionAndPeriod(): void {
 		$section = ['type' => 'total', 'title' => 'All'];
-		$run = self::runOf(section: $section);
+		$run     = self::sectionRun($section);
 
 		$this->assertSame($section, $run->section);
-		$this->assertSame('cases', $run->source->register);
+		$this->assertSame('zaken', $run->source->register);
 		$this->assertInstanceOf(ReportPeriod::class, $run->period);
 	}
 }

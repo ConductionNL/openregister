@@ -1,12 +1,7 @@
 <?php
 
 /**
- * The periods a report section shows besides the requested one.
- *
- * A section with `years: N` is preceded by the same days in the N - 1 years
- * before, oldest first. One with `compareWithPreviousPeriod` is followed by
- * the period of the same length just before it, and one with
- * `compareWithPreviousYear` by the period one year earlier, in that order.
+ * The periods a report section shows beside the requested one.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -20,29 +15,66 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
+
 /**
- * Works out the earlier and the compared periods of one section.
+ * A `years` section shows the years before the period ahead of it; a section that compares
+ * shows the previous period and the previous year after it.
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md
  */
-class ReportSectionPeriods {
+final class ReportSectionPeriods {
+	/**
+	 * Constructor.
+	 *
+	 * @param int $mostYears The most years one section may show side by side.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 */
+	public function __construct(
+		private readonly int $mostYears = 20,
+	) {
+	}//end __construct()
+
+	/**
+	 * Refuse a `years` that is not a whole number from 1 to the most a section may show.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `years` is out of range or not a whole number.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 */
+	public function assertYears(array $section, int|string $index): void {
+		if (array_key_exists('years', $section) === false) {
+			return;
+		}
+
+		$years = $section['years'];
+		if (is_int($years) === false || $years < 1 || $years > $this->mostYears) {
+			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, $this->mostYears));
+		}
+	}//end assertYears()
 
 	/**
 	 * The years before the period a `years` section shows ahead of it, oldest first.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
+	 * @param ReportPeriod         $period  The requested period.
 	 *
 	 * @return array<int, ReportPeriod>
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	public function earlier(array $section, ReportPeriod $period): array {
 		if (is_int($section['years'] ?? null) === false) {
@@ -56,11 +88,11 @@ class ReportSectionPeriods {
 	 * The periods a section is compared with after the requested one: the previous period, then the previous year.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
+	 * @param ReportPeriod         $period  The requested period.
 	 *
 	 * @return array<int, ReportPeriod>
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	public function compared(array $section, ReportPeriod $period): array {
 		$compared = [];

@@ -28,6 +28,8 @@ use ReflectionMethod;
  * Locks which pairs `pairsInScope` keeps for every combination of register and schema filter.
  */
 #[CoversClass(MagicMapper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class MagicMapperPairsInScopeTest extends TestCase
 {
 
