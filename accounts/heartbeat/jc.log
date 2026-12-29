@@ -1233,3 +1233,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T19:14:03Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:32:55Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:11:10Z jc-2 end ConductionNL/keepiq#2977 personal activity page converted on feature/2977/declarative-pages (ebe5e12, 6dbf95d), progress comments posted; reviewed portaliq#5899 #5898 #5904, integriq#5889 #5890, keepiq#3006, openregister#21789, hermiq#3017 #3022, opencatalogi#4147; claimed stackiq#3616 (analysis comment)
+- 2026-12-29T20:11:10Z jc-2 run-end 40m reason:other: queue empty after reviews; auto mode refused one git merge in a token-URL clone (shillinq#4842 conflict, unclaimed) stories:ConductionNL/keepiq#2977,ConductionNL/stackiq#3616
