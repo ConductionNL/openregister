@@ -43,9 +43,10 @@ use OCP\IUserSession;
  */
 final class ReportSearchTrailCounts {
 	/**
-	 * The entry columns a section may filter on. A value is a column value, a list of them, `IS NULL` or `IS NOT NULL`.
+	 * The entry columns a section may filter on. A value is a column value, a list of them, `IS NULL` or `IS NOT NULL`;
+	 * `expired: true` keeps the entries whose expiry has passed at the render moment.
 	 */
-	public const FILTER_FIELDS = ['register', 'schema', 'user', 'expires'];
+	public const FILTER_FIELDS = ['register', 'schema', 'user', 'expires', 'expired'];
 
 	/**
 	 * The entry fields a grouped section may group by.
@@ -167,11 +168,28 @@ final class ReportSearchTrailCounts {
 		}
 
 		return new SearchTrailCriteria(
-			filters: $run->source->filter,
+			filters: $this->withExpiry(filters: $run->source->filter),
 			from: new DateTime($run->period->from . ' 00:00:00'),
 			to: new DateTime($run->period->to . ' 23:59:59'),
 		);
 	}//end criteria()
+
+	/**
+	 * The filters with `expired: true` read as an expiry before the render moment.
+	 *
+	 * @param array<string, mixed> $filters The section's filters.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withExpiry(array $filters): array {
+		$expired = ($filters['expired'] ?? false);
+		unset($filters['expired']);
+		if ($expired === true) {
+			$filters['expires'] = ['before' => (new DateTime())->format('Y-m-d H:i:s')];
+		}
+
+		return $filters;
+	}//end withExpiry()
 
 	/**
 	 * Refuse a reader who is not an administrator.

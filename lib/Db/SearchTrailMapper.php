@@ -571,6 +571,12 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @return void
 	 */
 	private function applyFilter(SearchTrailFilterRun $run, mixed $value): void {
+		if (is_array($value) === true && isset($value['before']) === true) {
+			// A moment bound, such as an expiry before now: `['before' => 'Y-m-d H:i:s']`.
+			$run->qb->andWhere($run->qb->expr()->lt($run->field, $run->qb->createNamedParameter((string)$value['before'])));
+			return;
+		}
+
 		if (is_array($value) === true) {
 			$this->applyAnyOfFilter(run: $run, values: $value);
 			return;

@@ -109,6 +109,22 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$this->assertSame(['expires' => 'IS NULL'], $this->asked[0]->filters);
 	}
 
+	public function testExpiredReadsAsAnExpiryBeforeTheRenderMoment(): void {
+		$before = date('Y-m-d H:i:s');
+		$this->counter(count: 2)->data($this->sectionRun(['type' => 'total'], ['expired' => true]));
+
+		$filters = $this->asked[0]->filters;
+		$this->assertArrayNotHasKey('expired', $filters);
+		$this->assertGreaterThanOrEqual($before, $filters['expires']['before']);
+		$this->assertLessThanOrEqual(date('Y-m-d H:i:s'), $filters['expires']['before']);
+	}
+
+	public function testExpiredFalseAddsNoExpiryFilter(): void {
+		$this->counter(count: 2)->data($this->sectionRun(['type' => 'total'], ['expired' => false]));
+
+		$this->assertSame([], $this->asked[0]->filters);
+	}
+
 	public function testAGroupedSectionCountsPerRegisterLargestFirst(): void {
 		$entries = [$this->entry(1, 10, 'ada'), $this->entry(2, 20, 'bob'), $this->entry(2, 21, 'ada'), $this->entry(3, 30, 'ada')];
 
