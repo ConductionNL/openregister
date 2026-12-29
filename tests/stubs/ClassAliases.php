@@ -41,6 +41,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Lifecycle {
+	interface StateFieldRulesInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}

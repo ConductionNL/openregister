@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 
 /**
  * What a state says about the fields of one object, already decided.

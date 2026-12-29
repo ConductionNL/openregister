@@ -761,7 +761,7 @@
   "lib/Listener/SchemaFlowImportListener.php -> lib/Listener/SchemaFlowImportListenerInterface.php",
   "lib/Listener/SchemaStructuralDeclarationChecks.php -> lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
   "lib/Listener/StateEntryFreezeListener.php -> lib/Listener/Support/EventSchemaLookup.php",
-  "lib/Listener/StateFieldRuleListener.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
+  "lib/Listener/StateFieldRuleListener.php -> lib/Kernel/Contracts/Core/StateFieldRulesInterface.php",
   "lib/Listener/Support/AssigneeFollowServices.php -> lib/Service/Schemas/SemanticRoleHandlerInterface.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLink.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLinkMapperInterface.php",

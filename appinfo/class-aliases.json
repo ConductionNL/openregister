@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Lifecycle\\StateFieldRulesInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\StateFieldRulesInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

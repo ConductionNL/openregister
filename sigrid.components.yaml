@@ -984,7 +984,6 @@ components:
       - ".*/lib/Service/JsonLd/[^/]*"
       - ".*/lib/Service/Lifecycle/StateFieldLists[.]php"
       - ".*/lib/Service/Lifecycle/StateFieldRules[.]php"
-      - ".*/lib/Service/Lifecycle/StateFieldRulesInterface[.]php"
       - ".*/lib/Service/Merge/[^/]*"
       - ".*/lib/Service/Oas/DynamicAnchorScan[.]php"
       - ".*/lib/Service/Oas/NlGovConformance[.]php"
