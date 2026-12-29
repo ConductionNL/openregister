@@ -19,7 +19,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -30,7 +29,6 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetOwnershipTest extends TestCase {
@@ -94,24 +92,21 @@ class ExampleSetOwnershipTest extends TestCase {
 
 	public function testTheOwnerIsReassignedAsSystemWithoutCascade(): void {
 		$grants = $this->createMock(ObjectGrantsInterface::class);
-		$grants->expects($this->once())->method('reassign')->with(
-			['obj-1'],
-			$this->callback(static fn (OwnershipReassignment $reassignment): bool => $reassignment->newOwner === 'bob' && $reassignment->cascade === false)
-		)->willReturn(['failed' => []]);
+		$grants->expects($this->once())->method('handOver')->with(['obj-1'], 'bob')->willReturn(['failed' => []]);
 
 		$this->assertSame('', $this->ownership(service: $this->systemRunner(), grants: $grants)->assignOwner('obj-1', 'bob'));
 	}
 
 	public function testFailedReassignmentsAreJoinedIntoOneRefusal(): void {
 		$grants = $this->createMock(ObjectGrantsInterface::class);
-		$grants->method('reassign')->willReturn(['failed' => [['id' => 'obj-1', 'reason' => 'locked'], ['id' => 'obj-1', 'reason' => 'no owner']]]);
+		$grants->method('handOver')->willReturn(['failed' => [['id' => 'obj-1', 'reason' => 'locked'], ['id' => 'obj-1', 'reason' => 'no owner']]]);
 
 		$this->assertSame('locked; no owner', $this->ownership(service: $this->systemRunner(), grants: $grants)->assignOwner('obj-1', 'bob'));
 	}
 
 	public function testAReassignmentThatThrowsGivesItsMessage(): void {
 		$grants = $this->createMock(ObjectGrantsInterface::class);
-		$grants->method('reassign')->willThrowException(new RuntimeException('grants unavailable'));
+		$grants->method('handOver')->willThrowException(new RuntimeException('grants unavailable'));
 
 		$this->assertSame('grants unavailable', $this->ownership(service: $this->systemRunner(), grants: $grants)->assignOwner('obj-1', 'bob'));
 	}
