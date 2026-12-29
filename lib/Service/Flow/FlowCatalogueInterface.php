@@ -74,4 +74,20 @@ interface FlowCatalogueInterface {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
 	public function sharedWithCaller(\OCA\OpenRegister\Kernel\Contracts\ListQuery $query): array;
+
+	/**
+	 * List the caller's flows in their active organisation, newest first.
+	 *
+	 * @param \OCA\OpenRegister\Kernel\Contracts\ListQuery $query The page, and the `app`, `applicationSlug` and `enabled` filters.
+	 *
+	 * @return array<int, Flow> The flows visible to the caller.
+	 */
+	public function listFlows(\OCA\OpenRegister\Kernel\Contracts\ListQuery $query): array;
+
+	/**
+	 * The caller's active organisation, or null when none resolves.
+	 *
+	 * @return string|null The organisation uuid.
+	 */
+	public function activeOrganisation(): ?string;
 }//end interface

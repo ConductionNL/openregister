@@ -43,7 +43,7 @@ use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
-use OCA\OpenRegister\Service\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\SecurityService;

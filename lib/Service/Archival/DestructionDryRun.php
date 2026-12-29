@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use DateTime;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\DisposalSweep;
@@ -183,7 +184,7 @@ class DestructionDryRun {
 	 */
 	private function readAncestor(string $uuid): ?ObjectEntity {
 		try {
-			$found = $this->objects->findAcrossAllSources(identifier: $uuid, includeDeleted: false, _rbac: false, _multitenancy: false)['object'];
+			$found = $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false)['object'];
 		} catch (Throwable $failure) {
 			$this->logger->info(
 				'[DestructionDryRun] The ancestor holding an object back could not be read to name it',

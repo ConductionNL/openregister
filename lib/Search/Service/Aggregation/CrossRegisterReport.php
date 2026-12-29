@@ -65,8 +65,8 @@ class CrossRegisterReport {
 	/**
 	 * The metric over every readable pair, in total and per register.
 	 *
-	 * @param string             $metric       The metric: count, sum, min or max (an average of averages is not one).
-	 * @param string|null        $field        The field the metric runs over; null for count.
+	 * @param AggregationQuery   $query        The metric (count, sum, min or max; an average of averages is not one)
+	 *                                         and the field it runs over, null for count.
 	 * @param array<int, string> $registerRefs Register slugs or ids to cover; every register when empty.
 	 *
 	 * @return array{total: int|float, byRegister: list<array<string, string|int|float>>} Each register entry
@@ -74,16 +74,21 @@ class CrossRegisterReport {
 	 *                                                                                   carries the figure under
 	 *                                                                                   the metric's name.
 	 *
-	 * @throws InvalidArgumentException When the metric or field is not a valid aggregation, or is avg.
+	 * @throws InvalidArgumentException When the metric is avg or count_distinct.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
-	public function totals(string $metric, ?string $field, array $registerRefs=[]): array {
+	public function totals(AggregationQuery $query, array $registerRefs=[]): array {
+		$metric = $query->metric;
 		if ($metric === 'avg') {
 			throw new InvalidArgumentException('avg cannot be combined across registers; ask for sum and count instead');
 		}
 
-		$query = AggregationQuery::create(metric: $metric, field: $field);
+		// The same value in two registers would count twice if the per-register figures were added.
+		if ($metric === AggregationQuery::METRIC_COUNT_DISTINCT) {
+			throw new InvalidArgumentException('count_distinct cannot be combined across registers; ask for it per register instead');
+		}
+
 		$byRegister = [];
 		foreach ($this->valuesPerRegister(registerRefs: $registerRefs, query: $query) as $register => $values) {
 			$byRegister[] = ['register' => (string)$register, $metric => self::combine(metric: $metric, values: $values)];

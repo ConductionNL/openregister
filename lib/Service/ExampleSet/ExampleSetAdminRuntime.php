@@ -27,14 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
 
 /**
- * App config, job list, set lock, crypto, clock and logger of the admin service.
+ * App config, run queue (job list, set lock and clock), crypto and logger of the admin service.
  *
  * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
@@ -42,21 +40,17 @@ final class ExampleSetAdminRuntime {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig      $appConfig Holds one run record per set.
-	 * @param IJobList        $jobs      Queues the run.
-	 * @param ExampleSetLock  $lock      One run of a set at a time.
-	 * @param ICrypto         $crypto    Seals the new passwords until they are read once.
-	 * @param ITimeFactory    $time      Stamps the run.
-	 * @param LoggerInterface $logger    Records a failed run.
+	 * @param IAppConfig         $appConfig Holds one run record per set.
+	 * @param ExampleSetRunQueue $queue     Queues the run, keeps one run per set and stamps it.
+	 * @param ICrypto            $crypto    Seals the new passwords until they are read once.
+	 * @param LoggerInterface    $logger    Records a failed run.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		public readonly IAppConfig $appConfig,
-		public readonly IJobList $jobs,
-		public readonly ExampleSetLock $lock,
+		public readonly ExampleSetRunQueue $queue,
 		public readonly ICrypto $crypto,
-		public readonly ITimeFactory $time,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

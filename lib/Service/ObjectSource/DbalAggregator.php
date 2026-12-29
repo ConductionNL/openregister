@@ -133,6 +133,7 @@ final class DbalAggregator {
 			'avg' => 'AVG(' . $col . ')',
 			'min' => 'MIN(' . $col . ')',
 			'max' => 'MAX(' . $col . ')',
+			'count_distinct' => 'COUNT(DISTINCT ' . $col . ')',
 			default => 'COUNT(*)',
 		};
 	}//end expression()

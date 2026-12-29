@@ -28,15 +28,18 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
@@ -63,6 +66,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience

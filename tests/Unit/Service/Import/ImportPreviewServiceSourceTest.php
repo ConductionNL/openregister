@@ -48,6 +48,11 @@ use Psr\Log\LoggerInterface;
  * Register and schema references, the every-50-rows checkpoint and the staged copy's removal.
  *
  * @covers \OCA\OpenRegister\Service\Import\ImportPreviewService
+ * @uses   \OCA\OpenRegister\Service\Import\ImportRowDecider
+ * @uses   \OCA\OpenRegister\Service\Import\ImportBatchWriter
+ * @uses   \OCA\OpenRegister\Service\Import\ImportSaveOptions
+ * @uses   \OCA\OpenRegister\Service\Import\ImportRowFrame
+ * @uses   \OCA\OpenRegister\Service\Import\ImportWriteSinks
  * @uses \OCA\OpenRegister\Db\ImportPreview
  * @uses \OCA\OpenRegister\Db\ImportPreviewRow
  * @uses \OCA\OpenRegister\Db\Register
@@ -63,7 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Import\ImportRowPayload
  * @uses \OCA\OpenRegister\Service\Import\ImportRun
  * @uses \OCA\OpenRegister\Service\Import\ImportSourceCheck
- * @uses \OCA\OpenRegister\Service\Import\MatchQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery
  * @uses \OCA\OpenRegister\Service\Import\MatchResolver
  * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Service\Import\SourceRowReader
@@ -163,7 +168,7 @@ class ImportPreviewServiceSourceTest extends TestCase {
 		$matchResolver->method('matchesOf')->willReturn([]);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($this->previewMapper, $rowMapper, new SourceRowReader(), $this->logger),
+			new ImportPreviewStore($this->previewMapper, $rowMapper, $this->logger),
 			new ImportPreviewMatching(
 				$matchResolver,
 				$this->createMock(MappingEngine::class),

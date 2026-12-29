@@ -183,7 +183,7 @@ class OAuth2RelayGuard implements OAuth2RelayGuardInterface {
 	 *
 	 * @return string|null The origin.
 	 */
-	private function originOf(string $entry): ?string {
+	private function originOf(string $entry): string|null {
 		$parts = parse_url(rtrim(strtolower(trim($entry)), '/'));
 		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
 			return null;

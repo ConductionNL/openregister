@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\BackfillTranslationSourceLanguageCommand;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\TranslationMapper;
+use OCA\OpenRegister\Db\TranslationSourceLanguageBackfillInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Console\Command\Command;
@@ -79,7 +79,7 @@ class BackfillTranslationSourceLanguageCommandGoldenTest extends TestCase {
 	private function runBackfill(array $input, array $pending, array $registers=[]): array {
 		$this->calls = [];
 
-		$translations = $this->createMock(TranslationMapper::class);
+		$translations = $this->createMock(TranslationSourceLanguageBackfillInterface::class);
 		$translations->method('countMissingSourceLanguage')->willReturnCallback(
 			function () use (&$pending): int {
 				$this->calls[] = 'count';

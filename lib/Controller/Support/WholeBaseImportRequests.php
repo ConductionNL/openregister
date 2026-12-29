@@ -36,7 +36,7 @@ use Throwable;
  * roll a completed one back. Importing a whole base creates a register, which only an
  * administrator may do, so every answer here is refused for anyone else.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class WholeBaseImportRequests {
 	/**
@@ -85,7 +85,7 @@ final class WholeBaseImportRequests {
 	 *
 	 * @return JSONResponse 200 with the plan, or 400 / 401 / 403 / 500.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function propose(): JSONResponse {
 		$refusal = $this->importRefusal(available: ($this->domain->basePlanner !== null));
@@ -109,7 +109,7 @@ final class WholeBaseImportRequests {
 	 *
 	 * @return JSONResponse 202 with the job, or 400 / 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function confirm(): JSONResponse {
 		$refusal = $this->importRefusal(available: ($this->domain->baseRun !== null));
@@ -134,7 +134,7 @@ final class WholeBaseImportRequests {
 	 *
 	 * @return JSONResponse 200 with the job and `report.rolledBack`, or 400 / 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function rollback(int $id): JSONResponse {
 		$uid     = $this->currentUid();

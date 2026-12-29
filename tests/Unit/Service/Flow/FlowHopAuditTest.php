@@ -43,6 +43,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowHopAudit
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter

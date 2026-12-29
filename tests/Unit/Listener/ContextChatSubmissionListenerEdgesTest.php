@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatCandidate
  * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices
+ * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatTargets
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
@@ -95,9 +96,8 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	private function listener(?ListenerDeferralInterface $deferral = null): ContextChatSubmissionListener {
 		return new ContextChatSubmissionListener(
 			new ContextChatSubmissionServices(
-				$this->container,
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($this->container, $this->userManager),
 				$this->schemaMapper,
-				$this->userManager,
 				$this->logger,
 				$deferral,
 			),

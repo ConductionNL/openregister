@@ -81,18 +81,18 @@ class CommandRunCarriersDirectTest extends TestCase {
 		$this->assertNull($run->referenceSpecs);
 	}
 
-	public function testAFailureIsCountedRecordedAndOptionallyPrinted(): void {
+	public function testAFailureIsCountedAndRecordedWithoutALine(): void {
 		$output = new BufferedOutput();
 		$run    = $this->rematerialise([], $output);
 		$this->assertSame(Command::SUCCESS, $run->exitCode());
 
 		$run->fail('u-1', 'invalid');
 		$this->assertSame(Command::FAILURE, $run->exitCode());
-		$run->fail('u-2', 'locked', 'Object u-2 is locked');
+		$run->fail('u-2', 'locked');
 
 		$this->assertSame(2, $run->failed);
 		$this->assertSame([['id' => 'u-1', 'reason' => 'invalid'], ['id' => 'u-2', 'reason' => 'locked']], $run->failures);
-		$this->assertSame("Object u-2 is locked\n", $output->fetch());
+		$this->assertSame('', $output->fetch());
 		$this->assertSame(Command::FAILURE, $run->exitCode());
 	}
 

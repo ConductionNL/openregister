@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\HardeningPosture;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
@@ -87,7 +87,7 @@ class HardeningReportServiceTest extends TestCase {
 			]
 		);
 
-		$capabilities = $this->createMock(ApiCapabilitiesService::class);
+		$capabilities = $this->createMock(UploadCeilingInterface::class);
 		$capabilities->method('uploadCeilingBytes')->willReturn($upload);
 
 		return new HardeningReportService(
@@ -197,7 +197,7 @@ class HardeningReportServiceTest extends TestCase {
 	/**
 	 * Each surface's address allowlist is reported, an unbound one as an empty list.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testTheAddressAllowlistsAreReported(): void {
 		$report = $this->service(stored: ['hardening_admin_addresses' => '192.0.2.0/24,2001:db8::/32'])->report();

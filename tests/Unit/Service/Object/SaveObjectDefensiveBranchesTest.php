@@ -149,7 +149,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\RouteUrlTemplate
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
@@ -641,6 +641,15 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$this->assertNull(
 			$this->call('guardClassificationFloor', self::saveCall(null, self::floorSchema(), ['vertrouwelijkheidaanduiding' => 'openbaar', 'documentType' => 'type-1']))
 		);
+	}
+
+	public function testAFloorThatCannotBeReadForAnotherReasonRefusesTheSave(): void {
+		$this->unified->expects($this->once())->method('find')->willThrowException(new RuntimeException('database gone'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('database gone');
+
+		$this->call('guardClassificationFloor', self::saveCall(null, self::floorSchema(), ['vertrouwelijkheidaanduiding' => 'openbaar', 'documentType' => 'type-1']));
 	}
 
 	public function testArchivalMetadataThatFailsKeepsTheObjectAndLogs(): void {

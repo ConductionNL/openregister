@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ReadableExportObjects;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
@@ -111,10 +113,9 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 				objects: $objects,
 				configurations: $this->createMock(ConfigurationMapper::class)
 			),
-			mappingMapper: $this->createMock(MappingMapper::class),
-			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(mappings: $this->createMock(MappingMapper::class), flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
 			logger: new NullLogger(),
-			readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups, reveal: self::maskingReveal())
+			scoping: new ExportHandlerScoping(readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups, reveal: self::maskingReveal()))
 		);
 
 		return $handler->exportConfig(input: $register, includeObjects: true)['components']['objects'];
@@ -158,6 +159,10 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 
 			public static function explicitProperties(?Schema $schema): array {
 				return ExplicitRevealRules::explicitProperties(schema: $schema);
+			}
+
+			public static function mask(mixed $value): string {
+				return ExplicitRevealRules::mask(value: $value);
 			}
 
 			public static function maskChanges(?Schema $schema, array $changed): array {

@@ -39,7 +39,7 @@ use OCA\OpenRegister\Exception\SchemaImportException;
  *
  * @spec openspec/specs/schema-import/spec.md
  */
-class SchemaOrgImporter implements SchemaDialectImporter {
+class SchemaOrgImporter extends SnapshotDialectImporter {
 
 	/**
 	 * The Schema.org `@vocab` base IRI written into the jsonld block.
@@ -105,7 +105,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	}//end dialect()
 
 	/**
-	 * {@inheritDoc}
+	 * The version of the bundled snapshot this importer reads until the live adapter replaces it.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 *
@@ -117,7 +117,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	}//end snapshotVersion()
 
 	/**
-	 * {@inheritDoc}
+	 * Search the bundled snapshot for types.
 	 *
 	 * @param string $query The search term.
 	 *
@@ -162,7 +162,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param string $reference The type IRI or bare name.
+	 * @param SourceReference $source The provider (its licence travels with the schema) and the reference (type IRI or bare name).
 	 * @param ImportOptions $options Import options.
 	 *
 	 * @return ImportedSchema The mapped schema.
@@ -170,27 +170,45 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 * @throws SchemaImportException When the type is unknown to the snapshot.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
 	 */
 	#[\Override]
-	public function import(string $reference, ImportOptions $options): ImportedSchema {
+	public function import(SourceReference $source, ImportOptions $options): ImportedSchema {
+		$class = $this->classOf(reference: $source->reference);
+
+		[$sourceProperties, $unknownRequested] = $this->requestedProperties(class: $class, options: $options);
+		[$properties, $termMap] = $this->mapProperties(sourceProperties: $sourceProperties);
+
+		return new ImportedSchema(record: [
+			'heading' => new ImportedSchemaHeading(title: $class['label'], description: $class['comment']),
+			'definition' => new ImportedSchemaDefinition(properties: $properties, jsonld: self::jsonLd(class: $class, termMap: $termMap)),
+			'importSource' => $this->importSource(class: $class, properties: $properties),
+			'unknownRequested' => $unknownRequested,
+			'license' => $source->provider->license,
+		]);
+	}//end import()
+
+	/**
+	 * The snapshot class a reference names.
+	 *
+	 * @param string $reference The type IRI or bare name.
+	 *
+	 * @return array<string, mixed> The snapshot class.
+	 *
+	 * @throws SchemaImportException When the type is unknown to the snapshot.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
+	 */
+	private function classOf(string $reference): array {
 		$class = $this->snapshot->findClass($reference);
 		if ($class === null) {
 			throw SchemaImportException::unknownReference($reference, $this->dialect());
 		}
 
-		[$sourceProperties, $unknownRequested] = $this->requestedProperties(class: $class, options: $options);
-		[$properties, $termMap] = $this->mapProperties(sourceProperties: $sourceProperties);
-
-		return new ImportedSchema(
-			heading: new ImportedSchemaHeading(title: $class['label'], description: $class['comment']),
-			definition: new ImportedSchemaDefinition(properties: $properties, jsonld: self::jsonLd(class: $class, termMap: $termMap)),
-			importSource: $this->importSource(class: $class, properties: $properties),
-			unknownRequested: $unknownRequested
-		);
-	}//end import()
-
+		return $class;
+	}//end classOf()
 	/**
 	 * The class's properties the import asked for, and the requested names the class lacks.
 	 *

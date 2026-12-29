@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -147,6 +148,20 @@ final class FindAllMappersGoldenTest extends TestCase {
 	}//end registerListing()
 
 	/**
+	 * The source list query one read case asks for: the page and column filters,
+	 * nulls read as "none" (the search conditions do not apply to sources).
+	 *
+	 * @param array<int, mixed> $args The case's limit, offset and filters.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function sourceQuery(array $args): ListQuery {
+		[$limit, $offset, $filters] = ($args + [null, null, []]);
+
+		return new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
+	}//end sourceQuery()
+
+	/**
 	 * The callers a read is made as.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -177,7 +192,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 
 			foreach (self::personas() as $who => $persona) {
 				$actual['application ' . $who . ': ' . $name] = $this->recorded(fn () => $this->applicationMapper(persona: $persona)->findAll(...$this->applicationArgs($args)));
-				$actual['source ' . $who . ': ' . $name] = $this->recorded(fn () => $this->sourceMapper(persona: $persona)->findAll(...$args));
+				$actual['source ' . $who . ': ' . $name] = $this->recorded(fn () => $this->sourceMapper(persona: $persona)->findList(query: self::sourceQuery(args: $args)));
 			}
 		}
 
@@ -424,7 +439,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function applicationMapper(array $persona): ApplicationMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new ApplicationMapper($this->connection(), new TenancyServices($organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+		return new ApplicationMapper($this->connection(), new \OCA\OpenRegister\Db\ApplicationMapperServices(new MapperTenancy($this->connection(), $organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))));
 	}//end applicationMapper()
 
 	/**
@@ -436,7 +451,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function sourceMapper(array $persona): SourceMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new SourceMapper($this->connection(), new TenancyServices($organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(IAppConfig::class));
+		return new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), new MapperTenancy($this->connection(), $organisations, $session, $groups)), new \OCA\OpenRegister\Db\SourceMapperServices(new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(IAppConfig::class)));
 	}//end sourceMapper()
 
 	/**

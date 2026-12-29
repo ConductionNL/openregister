@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use Doctrine\DBAL\Schema\Schema;
 use OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex;
+use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
 use OCP\IAppConfig;
@@ -79,7 +80,7 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 			private array $seen;
 
 			public function __construct(IDBConnection $db, IAppConfig $appConfig, private readonly int $shared, private readonly ISchemaWrapper $wrapper, array &$calls) {
-				parent::__construct(db: $db, appConfig: $appConfig, logger: new NullLogger());
+				parent::__construct(store: new RepairStore(db: $db, config: $appConfig), logger: new NullLogger());
 				$this->seen = &$calls;
 			}
 

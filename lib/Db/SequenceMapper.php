@@ -99,7 +99,7 @@ class SequenceMapper extends QBMapper implements SequenceMapperInterface {
 	 *
 	 * @return int Affected rows: 1 when the row moved, 0 when it was already high enough or absent.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	#[\Override]
 	public function raiseTo(SequenceScope $scope, int $minNextValue): int {

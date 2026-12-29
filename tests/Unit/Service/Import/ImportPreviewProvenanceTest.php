@@ -49,9 +49,8 @@ use OCA\OpenRegister\Service\Import\ImportPreviewRefusedException;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
-use OCA\OpenRegister\Service\Import\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException;
 use OCA\OpenRegister\Service\Import\MatchResolver;
-use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
@@ -241,7 +240,7 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->packService = $this->createMock(MigrationPackService::class);
 		$this->ledger = $this->getMockBuilder(ImportProvenanceLedger::class)->disableOriginalConstructor()->onlyMethods(['objectOf', 'record'])->getMock();
 
-		$this->store = new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger());
+		$this->store = new ImportPreviewStore($previewMapper, $rowMapper, new NullLogger());
 		$this->service = new ImportPreviewService(
 			$this->store,
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService, $this->ledger),

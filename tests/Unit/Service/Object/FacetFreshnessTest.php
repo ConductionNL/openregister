@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\FacetCacheInvalidationListener;
 use OCA\OpenRegister\Service\Object\FacetCacheVersion;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCA\OpenRegister\Tests\Unit\Support\FakeMemcache;
@@ -148,7 +149,7 @@ final class FacetFreshnessTest extends TestCase {
 				logger: $logger
 			),
 			$logger,
-			new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile()
+			new FacetPolicies(new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile())
 		);
 	}//end setUp()
 

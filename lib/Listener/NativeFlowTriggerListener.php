@@ -59,6 +59,14 @@ use Throwable;
  * @template-implements IEventListener<NodeCreatedEvent|NodeWrittenEvent|NodeDeletedEvent|UserCreatedEvent|UserDeletedEvent|ShareCreatedEvent|ShareDeletedEvent|TagAssignedEvent|TagUnassignedEvent>
  */
 class NativeFlowTriggerListener implements IEventListener {
+
+	/**
+	 * Turns a native event into its trigger id and payload.
+	 *
+	 * @var NativeFlowEventDescriber
+	 */
+	private readonly NativeFlowEventDescriber $describer;
+
 	/**
 	 * Constructor.
 	 *
@@ -69,9 +77,9 @@ class NativeFlowTriggerListener implements IEventListener {
 	public function __construct(
 		private readonly FlowTriggerServiceInterface $triggers,
 		private readonly IUserSession $userSession,
-		private readonly ISystemTagManager $tagManager,
+		ISystemTagManager $tagManager,
 	) {
-
+		$this->describer = new NativeFlowEventDescriber(tagManager: $tagManager);
 	}//end __construct()
 
 	/**
@@ -85,7 +93,7 @@ class NativeFlowTriggerListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		[$eventId, $payload] = $this->describe(event: $event);
+		[$eventId, $payload] = $this->describer->describe(event: $event);
 		if ($eventId === null) {
 			return;
 		}
@@ -97,209 +105,4 @@ class NativeFlowTriggerListener implements IEventListener {
 			context: ['payload' => $payload]
 		);
 	}//end handle()
-
-	/**
-	 * The trigger id and payload for a native event, or `[null, []]` when the
-	 * event is not one this listener fires.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return array{0: string|null, 1: array} The trigger id and its payload.
-	 */
-	private function describe(Event $event): array {
-		return $this->describeFile(event: $event)
-			?? $this->describeUser(event: $event)
-			?? $this->describeShare(event: $event)
-			?? $this->describeTag(event: $event)
-			?? [null, []];
-	}//end describe()
-
-	/**
-	 * The trigger id and payload of a file event, or null for another event.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}|null
-	 */
-	private function describeFile(Event $event): ?array {
-		$id = match (true) {
-			$event instanceof NodeCreatedEvent => 'file.created',
-			$event instanceof NodeWrittenEvent => 'file.updated',
-			$event instanceof NodeDeletedEvent => 'file.deleted',
-			default => null,
-		};
-		if ($id === null || ($event instanceof AbstractNodeEvent) === false) {
-			return null;
-		}
-
-		return [$id, $this->filePayload(node: $event->getNode())];
-	}//end describeFile()
-
-	/**
-	 * The trigger id and payload of a user event, or null for another event.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}|null
-	 */
-	private function describeUser(Event $event): ?array {
-		if ($event instanceof UserCreatedEvent) {
-			return ['user.created', ['uid' => $event->getUid()]];
-		}
-
-		if ($event instanceof UserDeletedEvent) {
-			return ['user.deleted', ['uid' => $event->getUser()->getUID()]];
-		}
-
-		return null;
-	}//end describeUser()
-
-	/**
-	 * The trigger id and payload of a share event, or null for another event.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}|null
-	 */
-	private function describeShare(Event $event): ?array {
-		if ($event instanceof ShareCreatedEvent) {
-			return ['share.created', $this->sharePayload(share: $event->getShare())];
-		}
-
-		if ($event instanceof ShareDeletedEvent) {
-			return ['share.deleted', $this->sharePayload(share: $event->getShare())];
-		}
-
-		return null;
-	}//end describeShare()
-
-	/**
-	 * The trigger id and payload of a tag event, or null for another event.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}|null
-	 */
-	private function describeTag(Event $event): ?array {
-		if ($event instanceof TagAssignedEvent) {
-			return ['tag.assigned', $this->tagPayload(event: $event)];
-		}
-
-		if ($event instanceof TagUnassignedEvent) {
-			return ['tag.unassigned', $this->tagPayload(event: $event)];
-		}
-
-		return null;
-	}//end describeTag()
-
-	/**
-	 * The payload describing a share event.
-	 *
-	 * @param IShare $share The share the event is about.
-	 *
-	 * @return array<string, mixed> The share payload.
-	 */
-	private function sharePayload(IShare $share): array {
-		return $this->readEach(
-			readers: [
-				'shareId' => static fn (): string => (string)$share->getId(),
-				'nodeId' => static fn (): int => $share->getNodeId(),
-				'shareType' => static fn (): int => (int)$share->getShareType(),
-				'sharedWith' => static fn (): string => (string)$share->getSharedWith(),
-				'path' => static fn (): string => $share->getNode()->getPath(),
-			]
-		);
-	}//end sharePayload()
-
-	/**
-	 * The payload describing a tag assign/unassign event.
-	 *
-	 * @param TagAssignedEvent|TagUnassignedEvent $event The tag event.
-	 *
-	 * @return array<string, mixed> The tag payload.
-	 */
-	private function tagPayload(TagAssignedEvent|TagUnassignedEvent $event): array {
-		return $this->readEach(
-			readers: [
-				'objectType' => static fn (): string => $event->getObjectType(),
-				'objectIds' => static fn (): array => $event->getObjectIds(),
-				'tags' => fn (): array => $this->tagRows(tagIds: $event->getTags()),
-			]
-		);
-	}//end tagPayload()
-
-	/**
-	 * The tags of a tag event as id and name; the event carries only ids.
-	 *
-	 * A tag deleted before the flow runs keeps its id with a null name.
-	 *
-	 * @param array<int> $tagIds The event's tag ids.
-	 *
-	 * @return list<array{id: string, name: string|null}> The tags.
-	 *
-	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#requirement-flows-fire-on-native-share-and-tag-events-req-st-001
-	 */
-	private function tagRows(array $tagIds): array {
-		$names = [];
-		try {
-			foreach ($this->tagManager->getTagsByIds($tagIds) as $tag) {
-				$names[$tag->getId()] = $tag->getName();
-			}
-		} catch (Throwable $e) {
-			$names = [];
-		}
-
-		$rows = [];
-		foreach ($tagIds as $tagId) {
-			$rows[] = ['id' => (string) $tagId, 'name' => $names[(string) $tagId] ?? null];
-		}
-
-		return $rows;
-	}//end tagRows()
-
-	/**
-	 * The payload describing a file event.
-	 *
-	 * Each field is read defensively: a node in mid-delete can throw on some
-	 * accessors, and losing the whole trigger over one unreadable field would be
-	 * worse than a payload with a gap.
-	 *
-	 * @param Node $node The file or folder the event is about.
-	 *
-	 * @return array<string, mixed> The file payload.
-	 */
-	private function filePayload(Node $node): array {
-		return $this->readEach(
-			readers: [
-				'fileId' => static fn (): int => $node->getId(),
-				'path' => static fn (): string => $node->getPath(),
-				'name' => static fn (): string => $node->getName(),
-				'mimetype' => static fn (): string => $node->getMimetype(),
-			]
-		);
-	}//end filePayload()
-
-	/**
-	 * Read each field of a payload, leaving out a field whose reader throws.
-	 *
-	 * Fields are read defensively: a node in mid-delete can throw on some
-	 * accessors, and losing the whole trigger over one unreadable field would be
-	 * worse than a payload with a gap.
-	 *
-	 * @param array<string, callable(): mixed> $readers The field readers, by key.
-	 *
-	 * @return array<string, mixed> The fields that could be read.
-	 */
-	private function readEach(array $readers): array {
-		$payload = [];
-		foreach ($readers as $key => $read) {
-			try {
-				$payload[$key] = $read();
-			} catch (Throwable $e) {
-				continue;
-			}
-		}
-
-		return $payload;
-	}//end readEach()
 }//end class

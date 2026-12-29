@@ -50,6 +50,13 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	private array $importers = [];
 
 	/**
+	 * The deprecated dialect routes, aliased onto the preset providers.
+	 *
+	 * @var PresetDialectAliases
+	 */
+	private readonly PresetDialectAliases $aliases;
+
+	/**
 	 * Constructor.
 	 *
 	 * Registers the bundled Schema.org and GGM importers over the committed,
@@ -58,14 +65,20 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
+	 * @param SchemaDialectImporter|null $jsonSchemaImporter The live JSON Schema importer (dialect json-schema), passed by ServiceRegistrar.
+	 * @param SchemaDialectImporter|null $openApiImporter    The live OpenAPI importer (dialect openapi), passed by ServiceRegistrar.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
 		private readonly ThreeWayMerge $merge,
+		private readonly ?SchemaDialectImporter $jsonSchemaImporter=null,
+		private readonly ?SchemaDialectImporter $openApiImporter=null,
 	) {
-		foreach (BundledImporters::bundled() as $importer) {
+		$this->aliases = new PresetDialectAliases();
+		$live = array_filter([$this->jsonSchemaImporter, $this->openApiImporter]);
+		foreach ([...BundledImporters::bundled(), ...$live] as $importer) {
 			$this->register(importer: $importer);
 		}
 	}//end __construct()
@@ -130,11 +143,11 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function discover(string $dialect, string $query): array {
-		$importer = $this->importerFor(dialect: $dialect);
+		$result = $this->aliases->browse(importer: $this->importerFor(dialect: $dialect), query: $query);
 		return [
 			'dialect' => $dialect,
-			'snapshotVersion' => $importer->snapshotVersion(),
-			'results' => $importer->discover($query),
+			'snapshotVersion' => $result->upstreamVersion->version,
+			'results' => $result->items,
 		];
 	}//end discover()
 
@@ -151,10 +164,11 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function snapshotInfo(string $dialect): array {
-		$importer = $this->importerFor(dialect: $dialect);
+		$version = $this->aliases->upstreamVersion(importer: $this->importerFor(dialect: $dialect));
 		return [
 			'dialect' => $dialect,
-			'snapshotVersion' => $importer->snapshotVersion(),
+			'snapshotVersion' => $version->version,
+			'upstreamVersion' => $version->toArray(),
 		];
 	}//end snapshotInfo()
 
@@ -173,7 +187,8 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function import(string $dialect, string $reference, ImportOptions $options): ImportedSchema {
-		return $this->importerFor(dialect: $dialect)->import($reference, $options);
+		$importer = $this->importerFor(dialect: $dialect);
+		return $importer->import($this->aliases->reference(importer: $importer, reference: $reference), $options);
 	}//end import()
 
 	/**
@@ -188,12 +203,10 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GgmSnapshot is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[\Override]
 	public function importGgmUpload(GgmUpload $upload, ImportOptions $options): ImportedSchema {
-		$importer = new GgmImporter(GgmSnapshot::fromNormalised($upload->normalised), $upload->sourceLabel);
-		return $importer->import($upload->reference, $options);
+		return (new GgmUploadImport(aliases: $this->aliases))->import(upload: $upload, options: $options);
 	}//end importGgmUpload()
 
 	/**
@@ -287,7 +300,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 			throw new SchemaImportException(message: 'Schema has no recorded import source to update from.', httpStatus: 422);
 		}
 
-		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions());
+		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions(record: []));
 	}//end freshImport()
 
 	/**

@@ -89,6 +89,7 @@ A run that does not resolve SHALL say so at its own address.
 - **GIVEN** a failed run with an error and an empty log
 - **WHEN** the run page renders
 - **THEN** the alert MUST show the run's error without naming a step
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/flowDetail.spec.js 'still shows the error of a failed run without a step log' (failure is the title and the run's error, no step)}
 
 #### Scenario: An unknown run says so
 
@@ -109,6 +110,7 @@ editor at `/flows/{flowId}?run={uuid}`.
 - **GIVEN** a failed run
 - **WHEN** a person clicks "Retry" and the API answers with a new run
 - **THEN** the page MUST navigate to that new run's address
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/flowDetail.spec.js 'offers retry on a finished run and opens the new run' (POST .../retry, then the router goes to flow-run-detail of the answered uuid)}
 
 #### Scenario: Resume is not offered on a finished run
 

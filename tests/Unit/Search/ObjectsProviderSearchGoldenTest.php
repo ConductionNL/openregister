@@ -173,7 +173,7 @@ class ObjectsProviderSearchGoldenTest extends TestCase {
 		$provider = new ObjectsProvider(
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			new \OCA\OpenRegister\Search\ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter($urlGenerator, $deepLinks, $preview), $logger)
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview), $logger)
 		);
 
 		try {

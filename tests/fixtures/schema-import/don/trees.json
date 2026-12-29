@@ -1,0 +1,15 @@
+{
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "truncated": false,
+  "tree": [
+    {"path": "assets", "type": "tree"},
+    {"path": "assets/schemas", "type": "tree"},
+    {"path": "assets/schemas/README.md", "type": "blob"},
+    {"path": "assets/schemas/don", "type": "tree"},
+    {"path": "assets/schemas/don/api.json", "type": "blob"},
+    {"path": "assets/schemas/don/apilifecycle.json", "type": "blob"},
+    {"path": "assets/schemas/don/organisation.json", "type": "blob"},
+    {"path": "assets/schemas/adr/2.2/problemdetails.schema.json", "type": "blob"},
+    {"path": "docs/other.json", "type": "blob"}
+  ]
+}

@@ -173,11 +173,11 @@ class ArithmeticAliasesTest extends TestCase {
 		foreach (CalculationEvaluator::ARITHMETIC_ALIASES as $word => $symbol) {
 			$this->assertTrue($catalogue->has($word), $word);
 			$this->assertSame(
-				CalculationEvaluator::OPERATORS[$symbol]['arity'],
-				CalculationEvaluator::OPERATORS[$word]['arity'],
+				CalculationEvaluator::operators()[$symbol]['arity'],
+				CalculationEvaluator::operators()[$word]['arity'],
 				$word
 			);
-			$this->assertSame('arithmetic', CalculationEvaluator::OPERATORS[$word]['category']);
+			$this->assertSame('arithmetic', CalculationEvaluator::operators()[$word]['category']);
 		}
 	}//end testTheCatalogueListsTheWords()
 }//end class

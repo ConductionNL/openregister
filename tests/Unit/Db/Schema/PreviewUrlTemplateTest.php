@@ -79,7 +79,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testFillingEncodesEachValue(): void {
 		self::assertSame(
 			'https://www.voorbeeld.nl/preview/9a1e?versie=her%20ziening&token=a%26b',
-			PreviewUrlTemplate::fill(template: self::TEMPLATE, uuid: '9a1e', version: 'her ziening', token: 'a&b')
+			PreviewUrlTemplate::fill(template: self::TEMPLATE, values: ['uuid' => '9a1e', 'version' => 'her ziening', 'token' => 'a&b'])
 		);
 	}
 

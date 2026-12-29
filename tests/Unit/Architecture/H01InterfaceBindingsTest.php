@@ -63,7 +63,7 @@ final class H01InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheBindingIsPresentAndImplemented(string $interface, string $class, string $map): void {
-		$this->assertSame($class, (constant($map . '::BINDINGS')[$interface] ?? null));
+		$this->assertSame($class, (\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($map)[$interface] ?? null));
 		$this->assertTrue(is_subclass_of($class, $interface));
 	}//end testTheBindingIsPresentAndImplemented()
 

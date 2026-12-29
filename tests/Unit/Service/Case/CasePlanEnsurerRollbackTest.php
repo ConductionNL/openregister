@@ -26,18 +26,16 @@ use OCA\OpenRegister\Db\CaseItemAuditMapperInterface;
 use OCA\OpenRegister\Db\CaseItemMapperInterface;
 use OCA\OpenRegister\Service\Case\CaseEnsureRun;
 use OCA\OpenRegister\Service\Case\CasePlanDefinition;
-use OCA\OpenRegister\Service\Case\CasePlanEnsurer;
+use OCA\OpenRegister\Service\Case\CasePlanEnsureWriter;
 use OCA\OpenRegister\Service\Case\CasePlanStore;
-use OCA\OpenRegister\Service\Case\CasePlanTransitions;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
-use ReflectionMethod;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Case\CasePlanEnsurer
+ * @covers \OCA\OpenRegister\Service\Case\CasePlanEnsureWriter
  * @uses   \OCA\OpenRegister\Service\Case\CasePlanStore
  */
 class CasePlanEnsurerRollbackTest extends TestCase {
@@ -54,15 +52,14 @@ class CasePlanEnsurerRollbackTest extends TestCase {
 		$db->expects($this->once())->method('commit')->willThrowException($failure);
 		$db->expects($this->once())->method('rollBack');
 
-		$ensurer = new CasePlanEnsurer(
+		$writer = new CasePlanEnsureWriter(
 			new CasePlanStore($this->createMock(CaseItemMapperInterface::class), $this->createMock(CaseItemAuditMapperInterface::class), $db, $this->createMock(LoggerInterface::class)),
-			$this->createMock(CasePlanDefinition::class),
-			$this->createMock(CasePlanTransitions::class)
+			$this->createMock(CasePlanDefinition::class)
 		);
 		$run = (new ReflectionClass(CaseEnsureRun::class))->newInstanceWithoutConstructor();
 
 		try {
-			(new ReflectionMethod(CasePlanEnsurer::class, 'write'))->invoke($ensurer, [], $run);
+			$writer->write([], $run);
 			$this->fail('The failed commit was swallowed');
 		} catch (RuntimeException $thrown) {
 			$this->assertSame($failure, $thrown);

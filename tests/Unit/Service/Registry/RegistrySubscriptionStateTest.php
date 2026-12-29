@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\RegistrySubscriptionMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
@@ -49,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * @covers \OCA\OpenRegister\Service\Registry\RegistrySubscriptionService
+ * @covers \OCA\OpenRegister\Service\Registry\RegistryIdentities
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\RegistrySubscription
  * @uses \OCA\OpenRegister\Db\Schema
@@ -82,8 +84,7 @@ class RegistrySubscriptionStateTest extends TestCase {
 		$this->service = new RegistrySubscriptionService(
 			$this->mapper,
 			$this->notifier,
-			new RegistryInboundServices($this->objects, $this->guard),
-			$this->logger
+			new RegistryInboundUpdateApplier($this->mapper, $this->notifier, new RegistryInboundServices($this->objects, $this->guard), $this->logger)
 		);
 	}
 

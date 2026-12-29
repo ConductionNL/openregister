@@ -108,7 +108,7 @@ class MagicMapperCreateTableIndexesGoldenTest extends TestCase {
 			$actual[$name] = $this->events;
 		}
 
-		$actual['metadata columns'] = MagicMetadataColumns::ALL;
+		$actual['metadata columns'] = MagicMetadataColumns::all();
 
 		if (getenv('UPDATE_GOLDEN') === '1') {
 			file_put_contents(self::FIXTURE, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");

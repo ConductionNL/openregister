@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(UnknownPatternSetException::class)]
 #[UsesClass(JurisdictionPatternSets::class)]
 #[UsesClass(FileSettingsHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
@@ -115,6 +118,28 @@ final class EntityPatternSetSettingTest extends TestCase {
 
 	public function testASubmittedListIsNormalised(): void {
 		$this->assertSame(['nl'], $this->setting('BE')->submitted([' NL ', 'nl']));
+	}
+
+	public function testToStoreValidatesASubmittedListOverTheStoredOne(): void {
+		$stored = ['entityPatternSets' => ['nl']];
+
+		$this->assertSame(['nl'], $this->setting('BE')->toStore(['entityPatternSets' => [' NL ']], ['entityPatternSets' => []]));
+		$this->assertSame([], $this->setting('NL')->toStore(['entityPatternSets' => []], $stored), 'an empty submitted list is stored, not replaced by the saved one');
+	}
+
+	public function testToStoreKeepsTheStoredListWhenTheSaveNamesNone(): void {
+		$this->assertSame(['nl'], $this->setting('BE')->toStore([], ['entityPatternSets' => ['nl']]));
+	}
+
+	public function testToStoreIsNullWhenNothingIsSubmittedOrSaved(): void {
+		$this->assertNull($this->setting('NL')->toStore([], []));
+		$this->assertNull($this->setting('NL')->toStore([], ['entityPatternSets' => 'nl']), 'a stored value that is no list is not kept');
+	}
+
+	public function testToStoreRefusesAnUnknownSubmittedCode(): void {
+		$this->expectException(UnknownPatternSetException::class);
+
+		$this->setting('NL')->toStore(['entityPatternSets' => ['xx']], ['entityPatternSets' => ['nl']]);
 	}
 
 	public function testTheHandlerReadsTheRegionDefaultUntilAListIsSaved(): void {

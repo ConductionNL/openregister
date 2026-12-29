@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
@@ -188,7 +189,11 @@ class DeletedListingTest extends TestCase {
 		$b      = $this->object('b');
 		$schema = new Schema();
 		$this->objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
-			->with(10, 20, false, false, $filter)->willReturn(['objects' => [5 => $a, 9 => $b], 'total' => 25]);
+			->with(
+				$this->callback(static fn (ListQuery $page): bool => $page->limit === 10 && $page->offset === 20),
+				['rbac' => false, 'multitenancy' => false],
+				$filter
+			)->willReturn(['objects' => [5 => $a, 9 => $b], 'total' => 25]);
 		$this->render->expects($this->once())->method('redactWriteOnlyFromRows')->with([$a, $b], false);
 		$this->authorizer->method('resolveSchema')->willReturn($schema);
 		$window = new DeletionWindow(
@@ -200,7 +205,8 @@ class DeletedListingTest extends TestCase {
 		$this->windows->method('windowOf')->willReturnCallback(
 			static fn (DeletionWindowQuery $query): ?DeletionWindow => ($query->object->getUuid() === 'a' && $query->schema === $schema) ? $window : null
 		);
-		$page = $this->listing()->listing(['limit' => 10, 'offset' => 20, 'page' => 3], $filter, false);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(true);
+		$page = $this->listing()->listing(['limit' => 10, 'offset' => 20, 'page' => 3], $filter);
 		$this->assertSame(25, $page['total']);
 		$this->assertSame([3, 3.0, 10, 20], [$page['page'], $page['pages'], $page['limit'], $page['offset']]);
 		$this->assertSame($window->toArray(), $page['results'][0]['deletionWindow']);
@@ -215,7 +221,8 @@ class DeletedListingTest extends TestCase {
 	 */
 	public function testAnUnlimitedPage(): void {
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturn(['objects' => [], 'total' => 7]);
-		$page = $this->listing()->listing(['limit' => null, 'offset' => null], new DeletedFilter(), true);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(false);
+		$page = $this->listing()->listing(['limit' => null, 'offset' => null], new DeletedFilter());
 		$this->assertSame([1, 1, null, null], [$page['page'], $page['pages'], $page['limit'], $page['offset']]);
 	}
 
@@ -236,7 +243,8 @@ class DeletedListingTest extends TestCase {
 				return 2;
 			}
 		);
-		$page = $this->listing(['_includeDestroyed' => true])->listing(['limit' => 10, 'offset' => 0], $filter, true);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(false);
+		$page = $this->listing(['_includeDestroyed' => true])->listing(['limit' => 10, 'offset' => 0], $filter);
 		$this->assertSame(5, $page['total']);
 		$this->assertSame('2026-11-01T00:00:00+00:00', $page['destroyedCoverageFrom']);
 	}
@@ -257,7 +265,8 @@ class DeletedListingTest extends TestCase {
 				return 0;
 			}
 		);
-		$this->listing(['_includeDestroyed' => 1])->listing(['limit' => 10, 'offset' => 0], $filter, false);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(true);
+		$this->listing(['_includeDestroyed' => 1])->listing(['limit' => 10, 'offset' => 0], $filter);
 		$this->assertSame([null], $actors);
 	}
 }

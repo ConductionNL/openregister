@@ -1,0 +1,51 @@
+{
+  "change": "remove-file-ownership-storage-rename",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17022,
+  "feature_branch": "feature/17022/remove-file-ownership-storage-rename",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Remove `FileValidationHandler::ownFile()` and `::getUser()`; drop the `FileMapperInterface` and `IUserSession` constructor dependencies.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Remove `FileMapper::setFileOwnership()` and the `FileMapperInterface` signature.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Reword `FileService::checkOwnership()` so the docblock no longer calls it a repair hack.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Replace the seven `ownFile()` unit tests with a guard that the methods no longer exist; drop the `setFileOwnership` expectations from the `checkOwnership()` tests.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Delta specs: `file-actions` (renamed; the `ownFile()` bullet replaced by a no-repair bullet) and `object-interactions` (the listing-repair scenario replaced by \"Listing never repairs ownership\").",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Rig check on Nextcloud 35: a sync with attachments run by `admin` logs no `ownFile` / `checkOwnership` lines and leaves `oc_storages` unchanged.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Delta specs carry the full requirement text with a \"(Previously: …)\" note; the file-actions requirement is renamed, its old title named a repair it now forbids.",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "After the 2.x release on a WOO environment: a sync with attachments leaves the log reader empty on `ownFile`.",
+      "status": "pending"
+    }
+  ]
+}

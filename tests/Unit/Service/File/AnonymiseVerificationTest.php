@@ -72,6 +72,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
@@ -88,7 +90,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymiseVerificationTest extends TestCase {

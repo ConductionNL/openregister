@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
  */
 class ExampleSetTasksWriteGoldenTest extends TestCase {
 	/**
@@ -96,9 +97,11 @@ class ExampleSetTasksWriteGoldenTest extends TestCase {
 			TaskMapper::class           => $mapper,
 			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
 				tasks: $service,
-				mapper: $mapper,
-				audit: $this->createMock(\OCA\OpenRegister\Db\TaskAuditMapperInterface::class),
-				calendar: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class),
+				rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(
+					mapper: $mapper,
+					audit: $this->createMock(\OCA\OpenRegister\Db\TaskAuditMapperInterface::class),
+					calendar: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class)
+				),
 				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->createMock(\OCA\OpenRegister\Db\FlowRunMapperInterface::class), flows: $this->createMock(\OCA\OpenRegister\Db\FlowMapperInterface::class))
 			),
 		});

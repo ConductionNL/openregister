@@ -20,6 +20,7 @@ the existing immutable hash-chained audit trail (`AuditTrailMapper`).
 - **WHEN** a jurisdiction pack is created on the `dsar-policy-packs` register
 - **THEN** it MUST be a plain OpenRegister object served by the existing object APIs
 - **AND** no bespoke PHP policy service or hard-coded threshold constant MUST be introduced to hold its values
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testAPackIsAPlainRegisterObject (phpunit, the shipped register JSON and the resolver)
 
 #### Scenario: Every pack property is human-labelled
 - **WHEN** the `dsarPolicyPack` schema is imported
@@ -61,6 +62,7 @@ this resolution.
 - **WHEN** a handler selects a `denialGround` key on a case whose active pack maps that key to a label and citation
 - **THEN** the label and statutory citation MUST come from the pack
 - **AND** the register JSON MUST NOT hold jurisdiction-specific denial wording
+- @e2e exclude {the AVG case page offers exactly the options the store builds from the active pack, so the wording is asserted where it is built: jest src/store/modules/avg.spec.js "maps denial grounds to options with label + citation" (label and citation come from the pack) and DsarRegisterJsonTest::testEveryDenialGroundKeyIsWordedByEveryPackAndNotByTheCase (every seeded pack words every ground, the case schema words none)}
 
 #### Scenario: A retention window resolves its duration from the pack
 - **WHEN** a case selects a named `retentionWindow` (e.g. `standard`)
@@ -107,10 +109,12 @@ not OR core.
 - **WHEN** OpenRegister is installed and seeded
 - **THEN** a jurisdiction-neutral default pack MUST exist with resolvable deadline/escalation/denial/retention values
 - **AND** its two seam selectors MUST point at the OR safe-default fail-closed provider
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testTheSeedShipsAWorkingFailClosedDefaultPack (phpunit, the shipped seed data)
 
 #### Scenario: Seed packs use only safe placeholders
 - **WHEN** the seed packs are inspected
 - **THEN** every id, token, role, and provider reference MUST be an obvious placeholder (nil UUID, `YOUR_TOKEN_HERE`, `<role-id>`, `<provider-id>`)
 - **AND** no realistic-looking secret or authoritative jurisdiction citation MUST be present
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testSeedPacksUseOnlySafePlaceholders (phpunit, the shipped seed data)
 
 @e2e On a fresh seeded install an administrator sees a default policy pack listed with a fail-closed configuration and an illustrative NL example pack.

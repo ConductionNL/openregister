@@ -27,6 +27,9 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Controller\ArchivalController;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
@@ -150,11 +153,17 @@ class ArchivalControllerLinkConflictsTest extends TestCase {
 					schemaMapper: $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock()
 				),
 				decisions: new ArchivalDecisions(
-					destructionService: $this->createMock(DestructionService::class),
-					legalHoldService: $this->createMock(LegalHoldService::class),
-					reviews: new DestructionReviewService(),
-					outcomes: $this->createMock(ReviewOutcomeService::class),
-					conflictRefresh: $refresh
+					destruction: new ArchivalDestruction(
+						destructionService: $this->createMock(DestructionService::class),
+						legalHoldService: $this->createMock(LegalHoldService::class)
+					),
+					review: new ArchivalReview(
+						outcomes: new ArchivalReviewOutcomes(
+							reviews: new DestructionReviewService(),
+							outcomes: $this->createMock(ReviewOutcomeService::class)
+						),
+						conflictRefresh: $refresh
+					)
 				),
 				nomination: new ArchivalNomination(nominations: $this->createMock(ArchivalNominationService::class), creator: $this->createMock(DestructionListCreator::class))
 			)
