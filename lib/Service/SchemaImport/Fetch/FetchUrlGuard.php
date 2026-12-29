@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 use Closure;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
+use OCA\OpenRegister\Service\Security\UnresolvedHostException;
 
 /**
  * Refuses a URL that is not a public http(s) address.
@@ -61,13 +62,22 @@ class FetchUrlGuard {
 	 *
 	 * @return void
 	 *
-	 * @throws SchemaFetchException unsafe_url.
+	 * @throws SchemaFetchException host_unresolved when the host could not be looked up, else unsafe_url.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public function assertSafe(string $url): void {
 		try {
 			($this->check)($url);
+		} catch (UnresolvedHostException $e) {
+			// A lookup that failed is not a security refusal: the fetch is still refused, but says why.
+			throw new SchemaFetchException(record: [
+				'errorCode' => 'host_unresolved',
+				'httpStatus' => 502,
+				'message' => 'This address could not be looked up. Try again in a moment.',
+				'detail' => ['url' => $url],
+				'previous' => $e,
+			]);
 		} catch (InvalidArgumentException $e) {
 			throw new SchemaFetchException(record: [
 				'errorCode' => 'unsafe_url',

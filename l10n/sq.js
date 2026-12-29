@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Ky veprim nuk mund të kthehet. Sigurohuni që asnjë koleksion nuk po përdor këtë ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Ky veprim nuk mund të kthehet. Sigurohuni që asnjë koleksion nuk po përdor këtë configset.",
     "This action will submit a deactivation request to your administrators." : "Ky veprim do të dërgojë një kërkesë çaktivizimi tek administratorët tuaj.",
+    "This address could not be looked up. Try again in a moment." : "Kjo adresë nuk mund të gjendej. Provoni sërish pas pak.",
     "This agent has a grant per app. Change it through the agents API." : "Ky agjent ka një leje për çdo aplikacion. Ndryshojeni përmes API-së së agjentëve.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Ky agjent nuk ka pamje ose mjete të konfigurueshme, por mund të rregulloni ende cilësimet RAG më poshtë.",
     "This analysis may take some time" : "Kjo analizë mund të marrë pak kohë",

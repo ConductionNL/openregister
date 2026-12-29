@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Questa azione non può essere annullata. Assicurati che nessuna collezione stia utilizzando questo ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Questa azione non può essere annullata. Si assicuri che nessuna raccolta stia utilizzando questo configset.",
     "This action will submit a deactivation request to your administrators." : "Questa azione invierà una richiesta di disattivazione ai suoi amministratori.",
+    "This address could not be looked up. Try again in a moment." : "Impossibile risolvere questo indirizzo. Riprova tra un momento.",
     "This agent has a grant per app. Change it through the agents API." : "Questo agente ha un'autorizzazione per app. Modificala tramite l'API degli agenti.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Questo agente non dispone di viste o strumenti configurabili, ma puoi comunque regolare le impostazioni RAG di seguito.",
     "This analysis may take some time" : "Questa analisi potrebbe richiedere del tempo",

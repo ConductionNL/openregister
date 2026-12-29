@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Această acțiune nu poate fi anulată. Asigurați-vă că nicio colecție nu folosește acest ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Această acțiune nu poate fi anulată. Asigurați-vă că nicio colecție nu folosește acest configset.",
     "This action will submit a deactivation request to your administrators." : "Această acțiune va trimite o solicitare de dezactivare către administratorii dumneavoastră.",
+    "This address could not be looked up. Try again in a moment." : "Această adresă nu a putut fi găsită. Încercați din nou peste câteva momente.",
     "This agent has a grant per app. Change it through the agents API." : "Acest agent are o permisiune pentru fiecare aplicație. Schimbați-o prin API-ul pentru agenți.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Acest agent nu are vizualizări sau instrumente configurabile, dar puteți ajusta totuși setările RAG de mai jos.",
     "This analysis may take some time" : "Această analiză poate dura ceva timp",

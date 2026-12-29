@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Tätä toimintoa ei voi peruuttaa. Varmista, ettei mikään kokoelma käytä tätä ConfigSetiä.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Tätä toimintoa ei voi peruuttaa. Varmista, ettei mikään kokoelma käytä tätä configsetiä.",
     "This action will submit a deactivation request to your administrators." : "Tämä toiminto lähettää poistopyynnön järjestelmänvalvojillesi.",
+    "This address could not be looked up. Try again in a moment." : "Tätä osoitetta ei voitu selvittää. Yritä hetken kuluttua uudelleen.",
     "This agent has a grant per app. Change it through the agents API." : "Tällä agentilla on sovelluskohtainen oikeus. Muuta sitä agenttien API:n kautta.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Tällä agentilla ei ole määritettäviä näkymiä tai työkaluja, mutta voit silti säätää RAG-asetuksia alla.",
     "This analysis may take some time" : "Tämä analyysi voi kestää jonkin aikaa",

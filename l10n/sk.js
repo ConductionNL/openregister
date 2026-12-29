@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Túto akciu nie je možné vrátiť späť. Uistite sa, že tento ConfigSet nepoužívajú žiadne kolekcie.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Túto akciu nie je možné vrátiť späť. Uistite sa, že tento ConfigSet nepoužívajú žiadne kolekcie.",
     "This action will submit a deactivation request to your administrators." : "Táto akcia odošle žiadosť o deaktiváciu vašim administrátorom.",
+    "This address could not be looked up. Try again in a moment." : "Túto adresu sa nepodarilo vyhľadať. Skúste to o chvíľu znova.",
     "This agent has a grant per app. Change it through the agents API." : "Tento agent má oprávnenie pre každú aplikáciu. Zmeňte ho cez API agentov.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Tento agent nemá žiadne konfigurovateľné zobrazenia ani nástroje, ale nastavenia RAG nižšie môžete stále upraviť.",
     "This analysis may take some time" : "Táto analýza môže chvíľu trvať",

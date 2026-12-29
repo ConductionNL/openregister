@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Αυτή η ενέργεια δεν μπορεί να αναιρεθεί. Βεβαιωθείτε ότι καμία συλλογή δεν χρησιμοποιεί αυτό το ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Αυτή η ενέργεια δεν μπορεί να αναιρεθεί. Βεβαιωθείτε ότι καμία συλλογή δεν χρησιμοποιεί αυτό το ConfigSet.",
     "This action will submit a deactivation request to your administrators." : "Αυτή η ενέργεια θα υποβάλει αίτημα απενεργοποίησης στους διαχειριστές σας.",
+    "This address could not be looked up. Try again in a moment." : "Δεν ήταν δυνατή η αναζήτηση αυτής της διεύθυνσης. Δοκιμάστε ξανά σε λίγο.",
     "This agent has a grant per app. Change it through the agents API." : "Αυτός ο πράκτορας έχει άδεια ανά εφαρμογή. Αλλάξτε την μέσω του API πρακτόρων.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Αυτός ο πράκτορας δεν διαθέτει διαμορφώσιμες προβολές ή εργαλεία, αλλά μπορείτε ωστόσο να προσαρμόσετε τις ρυθμίσεις RAG παρακάτω.",
     "This analysis may take some time" : "Αυτή η ανάλυση ενδέχεται να διαρκέσει κάποιο χρόνο",

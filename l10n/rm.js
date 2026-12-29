@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Questa acziun na po betg vegnir revocada. Garantì che naginas collecziuns dovran quest ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Questa acziun na po betg vegnir revocada. Fai segir che nagina collecziun n'utiliseschia quest ConfigSet.",
     "This action will submit a deactivation request to your administrators." : "Questa acziun trametta a Voss administraturs ina dumonda da deactivaziun.",
+    "This address could not be looked up. Try again in a moment." : "Betg reussì da tschertgar questa adressa. Empruvai anc ina giada en in mument.",
     "This agent has a grant per app. Change it through the agents API." : "Quest agent ha ina permissiun per app. Mida quella via l'API dals agents.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Quest agent n'ha naginas vistas u utensils configurabels, ma Vus pudais tuttina adattar las configuraziuns RAG sutvart.",
     "This analysis may take some time" : "Questa analisa po durar in tschert temp",

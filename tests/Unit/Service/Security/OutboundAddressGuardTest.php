@@ -245,4 +245,103 @@ class OutboundAddressGuardTest extends TestCase {
 		}
 
 	}//end testAFailedAaaaLookupKeepsTheAAnswers()
+
+
+	/**
+	 * A guard whose lookups answer from a list, one answer per call, and that does not wait.
+	 *
+	 * @param array<int, array<string>> $answers The answer of each lookup in turn; the last one repeats.
+	 *
+	 * @return OutboundAddressGuard&object{lookups: int}
+	 */
+	private static function scriptedGuard(array $answers): OutboundAddressGuard {
+		return new class($answers) extends OutboundAddressGuard {
+			/**
+			 * How many lookups were made.
+			 *
+			 * @var int
+			 */
+			public int $lookups = 0;
+
+			/**
+			 * Hold the answers.
+			 *
+			 * @param array<int, array<string>> $answers The answers in turn.
+			 */
+			public function __construct(private readonly array $answers) {
+			}
+
+			/**
+			 * The next answer.
+			 *
+			 * @param string $host The host name.
+			 *
+			 * @return array<string>
+			 */
+			protected function resolve(string $host): array {
+				$answer = $this->answers[min($this->lookups, count($this->answers) - 1)];
+				$this->lookups++;
+				return $answer;
+			}
+
+			/**
+			 * No wait in a test.
+			 *
+			 * @param int $retry The retry.
+			 *
+			 * @return void
+			 */
+			protected function pause(int $retry): void {
+			}
+		};
+
+	}//end scriptedGuard()
+
+
+	/**
+	 * A lookup that fails once and then answers gives the public address.
+	 *
+	 * @return void
+	 */
+	public function testALookupThatFailsOnceIsRetriedAndAllowed(): void {
+		$guard = self::scriptedGuard([[], ['93.184.216.34']]);
+
+		$addresses = $guard->addressesOf('static.example.org');
+
+		$this->assertSame(['93.184.216.34'], $addresses);
+		$this->assertFalse($guard->isInternal($addresses[0]));
+		$this->assertSame(2, $guard->lookups);
+
+	}//end testALookupThatFailsOnceIsRetriedAndAllowed()
+
+
+	/**
+	 * A lookup that keeps failing is asked at most twice more, then gives nothing.
+	 *
+	 * @return void
+	 */
+	public function testALookupThatKeepsFailingStopsAfterTwoRetries(): void {
+		$guard = self::scriptedGuard([[]]);
+
+		$this->assertSame([], $guard->addressesOf('flaky.example.org'));
+		$this->assertSame(1 + OutboundAddressGuard::LOOKUP_RETRIES, $guard->lookups);
+
+	}//end testALookupThatKeepsFailingStopsAfterTwoRetries()
+
+
+	/**
+	 * A private answer is not retried away: it is returned as it is and classified internal.
+	 *
+	 * @return void
+	 */
+	public function testAPrivateAnswerIsNotRetried(): void {
+		$guard = self::scriptedGuard([['10.0.0.5'], ['93.184.216.34']]);
+
+		$addresses = $guard->addressesOf('intranet.example.org');
+
+		$this->assertSame(['10.0.0.5'], $addresses);
+		$this->assertTrue($guard->isInternal($addresses[0]));
+		$this->assertSame(1, $guard->lookups);
+
+	}//end testAPrivateAnswerIsNotRetried()
 }//end class

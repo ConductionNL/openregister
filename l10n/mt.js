@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Din l-azzjoni ma tistax titreġġa' lura. Kun żgur li l-ebda ġabra mhi qed tuża dan il-ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Din l-azzjoni ma tistax titreġġa' lura. Kun żgur li l-ebda ġabra mhi qed tuża dan il-configset.",
     "This action will submit a deactivation request to your administrators." : "Din l-azzjoni se tibgħat talba ta' diżattivazzjoni lill-amministraturi tiegħek.",
+    "This address could not be looked up. Try again in a moment." : "Dan l-indirizz ma setax jinstab. Erġa' pprova fi ftit ħin.",
     "This agent has a grant per app. Change it through the agents API." : "Dan l-aġent għandu għotja għal kull app. Ibdilha permezz tal-API tal-aġenti.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Dan l-aġent m'għandux veduti jew għodod konfigurabbli, iżda xorta tista' taġġusta l-issettjar RAG hawn taħt.",
     "This analysis may take some time" : "Din l-analiżi tista' tieħu xi ħin",

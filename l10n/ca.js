@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Aquesta acció no es pot desfer. Assegureu-vos que cap col·lecció estigui usant aquest ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Aquesta acció no es pot desfer. Assegureu-vos que cap col·lecció estigui usant aquest configset.",
     "This action will submit a deactivation request to your administrators." : "Aquesta acció enviarà una sol·licitud de desactivació als vostres administradors.",
+    "This address could not be looked up. Try again in a moment." : "No s'ha pogut cercar aquesta adreça. Torneu-ho a provar d'aquí a un moment.",
     "This agent has a grant per app. Change it through the agents API." : "Aquest agent té una concessió per aplicació. Canvieu-la amb l'API d'agents.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Aquest agent no té vistes ni eines configurables, però podeu ajustar els paràmetres RAG a continuació.",
     "This analysis may take some time" : "Aquesta anàlisi pot trigar una estona",

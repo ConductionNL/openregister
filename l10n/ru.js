@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Это действие нельзя отменить. Убедитесь, что ни одна коллекция не использует этот набор конфигурации.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Это действие нельзя отменить. Убедитесь, что ни одна коллекция не использует этот набор конфигурации.",
     "This action will submit a deactivation request to your administrators." : "Это действие отправит запрос на деактивацию вашим администраторам.",
+    "This address could not be looked up. Try again in a moment." : "Не удалось найти этот адрес. Повторите попытку через минуту.",
     "This agent has a grant per app. Change it through the agents API." : "У этого агента разрешение по приложениям. Измените его через API агентов.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "У этого агента нет настраиваемых представлений или инструментов, но вы можете изменить настройки RAG ниже.",
     "This analysis may take some time" : "Этот анализ может занять некоторое время",

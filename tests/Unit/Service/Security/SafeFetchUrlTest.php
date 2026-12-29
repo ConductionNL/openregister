@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
+use OCA\OpenRegister\Service\Security\UnresolvedHostException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -69,6 +70,27 @@ class SafeFetchUrlTest extends TestCase {
 		$this->expectExceptionMessage($message);
 
 		SafeFetchUrl::assert(url: $url);
+	}
+
+	/**
+	 * A host that gives no address is refused as unresolved, which a caller can tell apart from an unsafe address.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableHostIsRefusedAsUnresolved(): void {
+		try {
+			SafeFetchUrl::assert(url: 'https://nothing-here.invalid/');
+			$this->fail('An unresolvable host was let through');
+		} catch (UnresolvedHostException $exception) {
+			$this->assertInstanceOf(InvalidArgumentException::class, $exception);
+		}
+
+		$this->expectException(InvalidArgumentException::class);
+		try {
+			SafeFetchUrl::assert(url: 'http://127.0.0.1/');
+		} catch (UnresolvedHostException $exception) {
+			$this->fail('A loopback address was refused as unresolved');
+		}
 	}
 
 	/**

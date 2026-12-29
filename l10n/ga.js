@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Ní féidir an gníomh seo a chealú. Cinntigh nach bhfuil aon bhailiúcháin ag baint úsáide as an ConfigSet seo.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Ní féidir an gníomh seo a chealú. Cinntigh nach bhfuil aon bhailiúcháin ag baint úsáide as an configset seo.",
     "This action will submit a deactivation request to your administrators." : "Cuirfidh an gníomh seo iarratas díghníomhachtaithe faoi bhráid do riarthóirí.",
+    "This address could not be looked up. Try again in a moment." : "Níorbh fhéidir an seoladh seo a aimsiú. Bain triail eile as i gceann nóiméid.",
     "This agent has a grant per app. Change it through the agents API." : "Tá deonú in aghaidh an aip ag an ngníomhaire seo. Athraigh é trí API na ngníomhairí.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Níl aon amhairc nó uirlisí inchumraithe ag an ngníomhaire seo, ach is féidir leat na socruithe RAG thíos a choigeartú fós.",
     "This analysis may take some time" : "D'fhéadfadh an anailís seo tamall a thógáil",

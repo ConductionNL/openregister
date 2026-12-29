@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Þessa aðgerð er ekki hægt að afturkalla. Gakktu úr skugga um að engin söfn noti þennan ConfigSet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Þessa aðgerð er ekki hægt að afturkalla. Gakktu úr skugga um að engin söfn noti þennan configset.",
     "This action will submit a deactivation request to your administrators." : "Þessi aðgerð mun senda óvirkjunarbeiðni til stjórnenda þinna.",
+    "This address could not be looked up. Try again in a moment." : "Ekki tókst að fletta upp þessu vistfangi. Reyndu aftur eftir smástund.",
     "This agent has a grant per app. Change it through the agents API." : "Þessi fulltrúi hefur heimild fyrir hvert forrit. Breyttu henni í gegnum API fulltrúa.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Þessi umboðsmaður hefur engin stillanleg yfirlit eða verkfæri, en þú getur ennþá stillt RAG stillingar hér að neðan.",
     "This analysis may take some time" : "Þessi greining gæti tekið nokkurn tíma",

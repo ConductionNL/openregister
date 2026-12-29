@@ -140,11 +140,18 @@ export function planKey(reference) {
  * The text of a parse error the way the wizard shows it under the field.
  *
  * @param {SchemaImportError|Error} error The error.
- * @return {string} "Line 42: ..." for a parse error with a line, else the message.
+ * @return {string} "Line 42: ..." for a parse error with a line, the lookup message for an unresolved host, else the message.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */
 export function parseErrorText(error) {
+	if (error?.code === 'host_unresolved') {
+		// A lookup that failed is not a refusal of the address: say so in the reader's language.
+		return t(
+			'openregister',
+			'This address could not be looked up. Try again in a moment.',
+		)
+	}
 	const line = error?.detail?.line
 	const message = error?.detail?.message || error?.message || ''
 	if (error?.code === 'rdf_parse_failed' && line) {

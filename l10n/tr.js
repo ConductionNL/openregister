@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Bu işlem geri alınamaz. Hiçbir koleksiyonun bu ConfigSet'i kullanmadığından emin olun.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Bu işlem geri alınamaz. Hiçbir koleksiyonun bu configset'i kullanmadığından emin olun.",
     "This action will submit a deactivation request to your administrators." : "Bu işlem, yöneticilerinize bir devre dışı bırakma isteği gönderecek.",
+    "This address could not be looked up. Try again in a moment." : "Bu adres çözümlenemedi. Biraz sonra yeniden deneyin.",
     "This agent has a grant per app. Change it through the agents API." : "Bu ajanın uygulama başına bir yetkisi var. Ajan API’si üzerinden değiştirin.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Bu ajanın yapılandırılabilir görünümü veya aracı yok, ancak aşağıdaki RAG ayarlarını yine de düzenleyebilirsiniz.",
     "This analysis may take some time" : "Bu analiz biraz zaman alabilir",

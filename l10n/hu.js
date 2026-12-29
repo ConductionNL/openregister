@@ -4963,6 +4963,7 @@ OC.L10N.register(
     "This action cannot be undone. Make sure no collections are using this ConfigSet." : "Ez a művelet nem vonható vissza. Győződjön meg arról, hogy egyetlen Gyűjtemény sem használja ezt a ConfigSetet.",
     "This action cannot be undone. Make sure no collections are using this configset." : "Ez a művelet nem vonható vissza. Győződjön meg arról, hogy egyetlen Gyűjtemény sem használja ezt a configsetet.",
     "This action will submit a deactivation request to your administrators." : "Ez a művelet deaktiválási kérelmet küld a rendszergazdáknak.",
+    "This address could not be looked up. Try again in a moment." : "Ezt a címet nem sikerült feloldani. Próbálja újra egy pillanat múlva.",
     "This agent has a grant per app. Change it through the agents API." : "Ennek az ügynöknek alkalmazásonkénti jogosultsága van. Az ügynökök API-ján keresztül módosíthatja.",
     "This agent has no configurable views or tools, but you can still adjust RAG settings below." : "Ennek az Ügynöknek nincsenek konfigurálható nézetei vagy eszközei, de a RAG beállításait továbbra is módosíthatja alább.",
     "This analysis may take some time" : "Ez az elemzés eltarthat egy ideig",
