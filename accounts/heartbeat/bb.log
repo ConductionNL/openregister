@@ -1976,3 +1976,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:50:17Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:58:07Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:52:55Z bb-3 end ConductionNL/openregister#21696 approved (main merge); openregister#19240 conflict fixed and handed back (FIXED)
+- 2026-12-29T17:52:55Z bb-3 run-end 60m reason:other: review queue contended, GitHub REST quota spent until 17:52 stories:none (reviews openregister#21696, #19240)
