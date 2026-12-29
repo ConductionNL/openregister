@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReservedValues;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Exact values and /patterns/ are reserved; a list that is not a list of non-empty strings, or a broken pattern, is refused.

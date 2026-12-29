@@ -21,13 +21,13 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261114200000: a nullable `journey` on the access links.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114200000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114200000::class)]
 class Version1Date20261114200000Test extends TestCase {
 	use SchemaTableMockTrait;
 

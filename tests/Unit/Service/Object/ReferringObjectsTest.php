@@ -28,6 +28,8 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ReferringObjects::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class ReferringObjectsTest extends TestCase {
 
 	public function testReadsTheSchemaTableForTheUuids(): void {

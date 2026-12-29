@@ -26,17 +26,17 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware
- * @uses \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
- * @uses \OCA\OpenRegister\Middleware\Support\LeanMinimalPlan
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanListenerManifest::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanMinimalPlan::class)]
 class LeanListenerManifestMiddlewareTest extends TestCase {
 
 	/**
