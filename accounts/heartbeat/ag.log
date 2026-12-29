@@ -434,3 +434,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T15:11:20Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:38:32Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:04:22Z ag-3 end ConductionNL/pipelinq#6506 approved; openregister#21652 review (read in full, approve) refused by the safety check, claim released
+- 2026-12-29T16:04:22Z ag-3 run-end 30m reason:other: review queue claimed by siblings, one review post refused by auto mode, no buildable story without a signed-in stack or tools stories:ConductionNL/pipelinq#6506
