@@ -2073,6 +2073,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T13:57:06Z rc-8 end ConductionNL/openregister#20360 slices PR #21581 (lib Gdpr+4 small dirs) and #21582 (tests Db/BackgroundJob/Mcp), duplicate #21576 closed; reviews approved learniq#4105 shillinq#5009 openregister#21585 dossiq#10980 portaliq#5861; new draft story shillinq#5010
 - 2026-12-29T13:57:06Z rc-8 run-end 41m reason:other: remaining queue PRs all claimed by siblings, priority PRs needed nothing from rc stories:ConductionNL/openregister#20360,ConductionNL/shillinq#5010
 2026-12-29T13:35:43Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:15:41Z rc-2 end review-queue 13 approvals posted (buildiq#2869,#2871,#2873; learniq#4105,#4106; dossiq#10978; shillinq#5011,#5012,#5013; openregister#21593,#21613; humaniq#2052; portaliq#5864)
+- 2026-12-29T14:15:41Z rc-2 run-end 41m reason:other: review queue left only PRs claimed by siblings; no own PRs needed action; no story built stories:none
 - 2026-12-29T13:46:48Z rc-7 end ConductionNL/.github#1332 aggregation stack merged onto the row routes branch as draft ConductionNL/tables#153 (suite 2779 green, psalm 0, build ok, live GraphQL ok); DOUBLE-WORK.md first pass; reviews pipelinq#6486, #6488 approved; merge of tables#151 refused by auto mode
 - 2026-12-29T13:46:48Z rc-7 run-end 37m reason:other: queue held by siblings, story waits on tables#151 merge (auto mode refused the worker merge) stories:ConductionNL/.github#1332
 - 2026-12-29T13:58:31Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2081,3 +2083,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T14:14:14Z rc-6 end ConductionNL/filinq#3085 two units refactored, PRs #3424 #3425
 - 2026-12-29T14:18:39Z rc-6 end ConductionNL/filinq#3085 four units refactored, PRs #3424 #3425 #3426 #3427
 - 2026-12-29T14:18:39Z rc-6 run-end 33m reason:other: one slice at a time with the story claim released between; no review waiting, siblings hold the other stories stories:ConductionNL/filinq#3085
+- 2026-12-29T14:14:14Z rc-6 run-end 18m reason:other: review queue's only PR was held by a sibling, most stories claimed by rc-1; two slices done, stopped early after context check stories:ConductionNL/filinq#3085
+2026-12-29T14:17:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
