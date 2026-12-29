@@ -42,11 +42,11 @@ final class BookmarkPeerMappers {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container App container the Bookmarks mappers are resolved from.
-	 * @param LinkServiceRuntime $runtime   Supplies the logger.
+	 * @param LinkServiceRuntimeInterface $runtime   Supplies the logger.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

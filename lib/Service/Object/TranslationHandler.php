@@ -286,22 +286,33 @@ class TranslationHandler implements TranslationHandlerInterface {
 		}
 
 		$target = $this->saveTarget(scope: $scope);
-		$chain  = [];
-		if ($stored !== [] && $target->hasTarget() === false) {
-			$chain = $this->languageChain(register: $scope->register);
-		}
-
+		$chain  = $this->storedReadChain(scope: $scope, needed: ($stored !== [] && $target->hasTarget() === false));
 		foreach ($this->presentProperties(objectData: $objectData, properties: $translatableProps) as $propName) {
-			$field = new TranslationSaveField(
-				target: $target->forProperty(property: (string)$propName),
-				storedMap: $this->storedLanguageMap(stored: ($stored[$propName] ?? null)),
-				readChain: $chain
-			);
+			$storedMap = $this->storedLanguageMap(stored: ($stored[$propName] ?? null));
+			$field     = new TranslationSaveField(target: $target->forProperty(property: (string)$propName), storedMap: $storedMap, readChain: $chain);
 			$objectData[$propName] = $this->valueForSave(value: $objectData[$propName], field: $field);
 		}
 
 		return $objectData;
 	}//end normalizeTranslationsForSave()
+
+	/**
+	 * The language chain a save compares stored language maps against, when it needs one.
+	 *
+	 * Only an update without a target language compares against what is stored.
+	 *
+	 * @param TranslationScope $scope  The register for language configuration.
+	 * @param bool             $needed Whether the save updates a stored object without a target language.
+	 *
+	 * @return list<string> The language chain, or an empty list when it is not needed.
+	 */
+	private function storedReadChain(TranslationScope $scope, bool $needed): array {
+		if ($needed === false) {
+			return [];
+		}
+
+		return $this->languageChain(register: $scope->register);
+	}//end storedReadChain()
 
 	/**
 	 * The properties the object data carries a non-null value for, in the given order.

@@ -169,7 +169,7 @@ class DestructionService implements DestructionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
 	public function approveList(array $destructionList, ApprovalRequest $request): array {
@@ -235,7 +235,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return int The number of entries.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	private static function destroyedOverConflict(array $destructionList): int {
 		$history = ($destructionList['decisions'] ?? []);

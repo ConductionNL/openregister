@@ -3887,7 +3887,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function pairPropertyColumns(array $pair): array {
 		$columns = [];
 		foreach ($this->schemaProperties(pair: $pair) as $propertyName => $propertyConfig) {
-			if (SchemaConfigurationEntry::is(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
+			if (SchemaConfigurationEntry::matches(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
 				$columns += [$this->sanitizeColumnName(name: $propertyName) => $propertyName];
 			}
 		}
@@ -3971,7 +3971,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		return array_filter(
 			$properties,
 			static fn ($config, $name): bool => is_array($config) === true
-				&& SchemaConfigurationEntry::is(name: $name, config: $config) === false,
+				&& SchemaConfigurationEntry::matches(name: $name, config: $config) === false,
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end unionPropertyConfigs()
@@ -4636,13 +4636,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$trgm    = $this->trgmProbe();
-		$indexer = new MagicTableIndexer(
+		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $trgm,
-			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
-		);
+			trgm: $this->trgmProbe(),
+			textSearchConfig: $this->textSearch?->active()
+		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
 
@@ -4663,13 +4662,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
-		$trgm    = $this->trgmProbe();
-		$indexer = new MagicTableIndexer(
+		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $trgm,
-			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
-		);
+			trgm: $this->trgmProbe(),
+			textSearchConfig: $this->textSearch?->active()
+		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
 
@@ -5976,7 +5974,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$existing   = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
 
-		$indexer    = new MagicTableIndexer(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe());
+		$indexer    = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 
 		return $indexer->describe(run: $run, schema: $schema, existing: $existing);
 	}//end tableIndexes()
@@ -6027,7 +6025,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function dropUnaskedIndexes(string $tableName, Schema $schema): void {
 		$run     = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe());
+		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		try {
 			$existing = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
@@ -13691,6 +13689,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findObject() with a MagicIdentifierFind instead.
 	 */
 	#[\Override]
 	public function find(
@@ -13703,8 +13703,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	): ObjectEntity {
 		$find  = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $register?->getId());
 		$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
-		$run   = fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
-		return $this->timedSelect(run: $run, table: $table);
+		return $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
 	}//end find()
 
 	/**
@@ -13720,7 +13719,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end timedSelect()
 
 	/**
-	 * Find an object by identifier: in its register+schema table when given, else across the magic tables (see find()).
+	 * Find an object by identifier, as one timed select: in its register+schema table when given, else across the magic tables.
 	 *
 	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count and, without a table, the register to narrow to.
 	 * @param RegisterSchema|null $table         The register and schema whose table to search, or null to scan.
@@ -13736,23 +13735,27 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
-		if ($table !== null) {
-			$entity = $this->findInTable(
-				table: $table,
-				find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
-				_rbac: $_rbac,
-				_multitenancy: $_multitenancy
-			);
-			$entity->setSource('orm');
-			return $entity;
-		}
+		$run = function () use ($find, $table, $_rbac, $_multitenancy): ObjectEntity {
+			if ($table !== null) {
+				$entity = $this->findInTable(
+					table: $table,
+					find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
+					_rbac: $_rbac,
+					_multitenancy: $_multitenancy
+				);
+				$entity->setSource('orm');
+				return $entity;
+			}
 
-		// A register WITHOUT a schema still bounds the search: only that
-		// register's magic tables can hold the object. Passing it turns an
-		// instance-wide union into a handful of branches.
-		$result = $this->findAcross(find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
-		$result['object']->setSource('orm');
-		return $result['object'];
+			// A register WITHOUT a schema still bounds the search: only that
+			// register's magic tables can hold the object. Passing it turns an
+			// instance-wide union into a handful of branches.
+			$result = $this->findAcross(find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			$result['object']->setSource('orm');
+			return $result['object'];
+		};
+
+		return $this->timedSelect(run: $run, table: $table);
 	}//end findObject()
 
 	/**

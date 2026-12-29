@@ -59,7 +59,12 @@ class MappingNativeValueTest extends TestCase {
 		$this->assertNotNull($expression, $rule.' is one expression');
 		$template = $this->twig->createTemplate($this->native->capturingTemplate($expression));
 
-		return $this->native->evaluate($template, $context, $keepScalars);
+		$value = $this->native->evaluate($template, $context);
+		if ($keepScalars === true) {
+			return $value;
+		}
+
+		return $this->native->scalarsAsText($value);
 	}
 
 	public function testTheCapturingTemplateWrapsTheExpression(): void {
@@ -73,6 +78,12 @@ class MappingNativeValueTest extends TestCase {
 		$this->assertSame(5, $this->evaluate('{{ n }}', ['n' => 5]));
 		$this->assertTrue($this->evaluate('{{ flag }}', ['flag' => true]));
 		$this->assertNull($this->evaluate('{{ none }}', ['none' => null]));
+	}
+
+	public function testScalarsAsTextKeepsAnArrayAndTextualisesAScalar(): void {
+		$this->assertSame(['a' => [1]], $this->native->scalarsAsText(['a' => [1]]));
+		$this->assertSame('2.5', $this->native->scalarsAsText(2.5));
+		$this->assertSame('', $this->native->scalarsAsText(null));
 	}
 
 	public function testWithoutKeepingScalarsAScalarBecomesItsText(): void {

@@ -977,7 +977,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return array|null The destruction list data or null on failure
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	#[\Override]
 	public function createDestructionList(array $objects): ?array {

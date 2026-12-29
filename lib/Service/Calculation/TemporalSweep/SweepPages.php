@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Calculation\TemporalSweep;
 /**
  * The page position in one schema table and the page budget of the whole run.
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 final class SweepPages {
 
@@ -65,7 +65,7 @@ final class SweepPages {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function start(int $offset): void {
 		$this->offset   = $offset;
@@ -77,7 +77,7 @@ final class SweepPages {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function hasPageLeft(): bool {
 		return $this->pagesLeft > 0;
@@ -90,7 +90,7 @@ final class SweepPages {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function advance(int $rows): void {
 		$this->offset += $rows;
