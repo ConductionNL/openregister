@@ -1796,6 +1796,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T12:44:09Z bb-6 end ConductionNL/keepiq#2458 PR keepiq#2949 opened (secrets folder-delete scenarios linked); hermiq#2604 run-audit-log slice not pushed (auto mode refused the push and PR)
 - 2026-12-29T12:44:09Z bb-6 run-end 38m reason:other: auto mode refused the hermiq push and PR step stories:ConductionNL/keepiq#2458,ConductionNL/hermiq#2604
 2026-12-29T12:25:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:44:49Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:21:02Z bb-1 end ConductionNL/planninq#1741 PR #1970 delete-edge tests; approved opencatalogi#4119 and thematiq#4099
+- 2026-12-29T13:21:02Z bb-1 run-end 56m reason:other: review queue held by siblings, then one coverage slice stories:ConductionNL/planninq#1741
 2026-12-29T12:47:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:50:11Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:27:48Z bb-2 end ConductionNL/.github#1355 PR .github#1356 opened; portaliq#5800 setup notes (claim kept); reviews: pipelinq#6477 APPROVE, openregister#21565 APPROVE, planninq#1971 APPROVE, keepiq#2955 CHANGES, keepiq#2958 CHANGES; keepiq#2960 opened, slice PR keepiq#2961
