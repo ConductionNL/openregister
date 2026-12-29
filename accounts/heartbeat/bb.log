@@ -1830,3 +1830,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T13:42:22Z bb-16 run-end 38m reason:other: review queue and ready stories claimed by siblings; four hermiq coverage slices pushed stories:ConductionNL/hermiq#2604
 - 2026-12-29T13:51:14Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:53:35Z bb-4 end ConductionNL/buildiq#2605 4 spec-link slices (PRs #2869-#2872, 49 scenarios) into feature/test-coverage; .github#1354 fix verified in browser, draft ConductionNL/tables#152; no review could be claimed (siblings took each first)
+- 2026-12-29T13:53:35Z bb-4 run-end 47m reason:other: slices pushed, next review/slice claims kept losing races to siblings stories:ConductionNL/.github#1354,ConductionNL/buildiq#2605
