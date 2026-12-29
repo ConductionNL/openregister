@@ -1478,3 +1478,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T19:50:04Z cc-6 run-end 42m reason:other: priority PR reviews were all claimed by siblings, no story buildable without a demo stack; five coverage slices done stories:ConductionNL/portaliq#5083
 2026-12-29T19:58:21Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:30:29Z cc-3 end ConductionNL/learniq#3614 reviewed hermiq#2989 and hermiq#3022 (approved); coverage slices PR #4210, #4212
+- 2026-12-29T20:30:29Z cc-3 run-end 47m reason:other: review queue listing hung on the network after two reviews; two coverage slices done stories:ConductionNL/learniq#3614
