@@ -447,6 +447,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function getObjectsCache(): array {
 		$result = [];
 		foreach ($this->objectsCache as $key => $object) {
@@ -2319,17 +2320,18 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function renderEntity(
 		ObjectEntity $entity,
 		array|string|null $_extend = [],
 		int $depth = 0,
-		?array $filter = [],
-		?array $fields = [],
-		?array $unset = [],
-		?array $registers = [],
-		?array $schemas = [],
-		?array $objects = [],
-		?array $visitedIds = [],
+		array|null $filter = [],
+		array|null $fields = [],
+		array|null $unset = [],
+		array|null $registers = [],
+		array|null $schemas = [],
+		array|null $objects = [],
+		array|null $visitedIds = [],
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): ObjectEntity {
@@ -2353,6 +2355,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function render(ObjectEntity $entity, RenderRequest $request, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
 		if (self::isVisited(entity: $entity, visitedIds: $request->path->visitedIds) === true) {
 			// @psalm-suppress NullableReturnStatement - setObject() returns $this (ObjectEntity) despite void annotation

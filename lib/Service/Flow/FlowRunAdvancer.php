@@ -44,6 +44,20 @@ use Throwable;
  */
 class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	/**
+	 * Persists a run that cannot proceed.
+	 *
+	 * @var FlowRunWriterInterface
+	 */
+	private readonly FlowRunWriterInterface $mapper;
+
+	/**
+	 * Records, once per pass, that the run revealed audited values.
+	 *
+	 * @var ProcessRevealAuditInterface|null
+	 */
+	private readonly ?ProcessRevealAuditInterface $processAudit;
+
+	/**
 	 * Resolves the flow and its subject, executes the run and logs.
 	 *
 	 * @var FlowExecution
@@ -60,17 +74,14 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunWriterInterface $mapper    Persists a run that cannot proceed.
-	 * @param FlowExecution          $execution Resolves the flow and its subject, executes the run and logs.
-	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per pass, that the run revealed audited values.
+	 * @param FlowRunAdvanceRecording $recording The run store and the reveal audit.
+	 * @param FlowExecution           $execution Resolves the flow and its subject, executes the run and logs.
 	 */
-	public function __construct(
-		private readonly FlowRunWriterInterface $mapper,
-		FlowExecution $execution,
-		private readonly ?ProcessRevealAuditInterface $processAudit = null,
-	) {
-		$this->execution = $execution;
-		$this->passes    = new FlowRunPassResolver(resolvers: $execution->resolvers);
+	public function __construct(FlowRunAdvanceRecording $recording, FlowExecution $execution) {
+		$this->mapper       = $recording->mapper;
+		$this->processAudit = $recording->processAudit;
+		$this->execution    = $execution;
+		$this->passes       = new FlowRunPassResolver(resolvers: $execution->resolvers);
 	}//end __construct()
 
 	/**
@@ -221,9 +232,8 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 * already committed the task and treats any failure here as "the worker
 	 * takes over", so it wants to see the error to log it.
 	 *
-	 * @param FlowRun $run The suspended run.
-	 * @param string $streamId The stream parked on the answered node.
-	 * @param int|string $budget `0`, `N`, or `"all"`.
+	 * @param FlowRun           $run     The suspended run.
+	 * @param FlowStreamAdvance $advance The stream parked on the answered node, and its budget: `0`, `N`, or `"all"`.
 	 *
 	 * @return FlowRun The run as it stands after the advance.
 	 *
@@ -231,7 +241,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
-	public function advanceStream(FlowRun $run, string $streamId, int|string $budget): FlowRun {
+	public function advanceStream(FlowRun $run, FlowStreamAdvance $advance): FlowRun {
 		$pass = $this->passes->resolvedPass(run: $run);
 		if (is_string($pass) === true) {
 			$run->setStatus(FlowRun::STATUS_FAILED);
@@ -245,7 +255,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 			run: $run,
 			operation: fn (): FlowRun => $this->execution->runner->advanceBranch(
 				pass: $pass,
-				advance: new FlowStreamAdvance(streamId: $streamId, budget: $budget)
+				advance: $advance
 			)
 		);
 	}//end advanceStream()

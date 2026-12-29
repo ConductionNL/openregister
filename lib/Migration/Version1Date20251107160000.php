@@ -39,6 +39,15 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251107160000 extends SimpleMigrationStep {
 	/**
+	 * Options of the uuid column.
+	 */
+	private const UUID_OPTIONS = [
+		'notnull' => false,
+		'length'  => 36,
+		'comment' => 'Unique identifier for external referencing',
+	];
+
+	/**
 	 * Add UUID column to file_texts table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -84,15 +93,7 @@ class Version1Date20251107160000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table->addColumn(
-			'uuid',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length'  => 36,
-				'comment' => 'Unique identifier for external referencing',
-			]
-		);
+		$table->addColumn('uuid', Types::STRING, self::UUID_OPTIONS);
 
 		if ($table->hasIndex('file_texts_uuid_idx') === false) {
 			$table->addIndex(['uuid'], 'file_texts_uuid_idx');

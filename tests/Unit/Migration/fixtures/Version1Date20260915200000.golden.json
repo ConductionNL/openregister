@@ -1,0 +1,366 @@
+{
+    "tables absent": [
+        [
+            "openregister_notif_broadcast",
+            "createTable"
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "subject",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "body",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "sender",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "starts_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "ends_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addUniqueIndex",
+            [
+                "uuid"
+            ],
+            "or_notif_bc_uuid"
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addIndex",
+            [
+                "starts_at",
+                "ends_at"
+            ],
+            "or_notif_bc_period"
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "createTable"
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "broadcast_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "seen_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addUniqueIndex",
+            [
+                "broadcast_uuid",
+                "user_id"
+            ],
+            "or_notif_bc_rcpt_once"
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addIndex",
+            [
+                "user_id"
+            ],
+            "or_notif_bc_rcpt_user"
+        ]
+    ],
+    "history present": [
+        [
+            "openregister_notification_history",
+            "addColumn",
+            "event_id",
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_notification_history",
+            "addIndex",
+            [
+                "event_id"
+            ],
+            "or_notif_event"
+        ],
+        [
+            "openregister_notif_broadcast",
+            "createTable"
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "subject",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "body",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "sender",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "starts_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "ends_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_broadcast",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addUniqueIndex",
+            [
+                "uuid"
+            ],
+            "or_notif_bc_uuid"
+        ],
+        [
+            "openregister_notif_broadcast",
+            "addIndex",
+            [
+                "starts_at",
+                "ends_at"
+            ],
+            "or_notif_bc_period"
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "createTable"
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "broadcast_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addColumn",
+            "seen_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addUniqueIndex",
+            [
+                "broadcast_uuid",
+                "user_id"
+            ],
+            "or_notif_bc_rcpt_once"
+        ],
+        [
+            "openregister_notif_bc_receipt",
+            "addIndex",
+            [
+                "user_id"
+            ],
+            "or_notif_bc_rcpt_user"
+        ]
+    ]
+}

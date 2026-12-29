@@ -92,6 +92,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function addProvider(ObjectSourceProviderInterface $provider): bool {
 		// Pending loaders go first, so the order of registration (and with it
 		// first-wins on a duplicate id) is the same as when they ran eagerly.
@@ -138,6 +139,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function get(string $id): ?ObjectSourceProviderInterface {
 		$this->runLoaders();
 		return $this->providers[$id] ?? null;
@@ -180,6 +182,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function addLoader(callable $loader): void {
 		$this->loaders[] = $loader;
 	}//end addLoader()
@@ -199,15 +202,25 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 		$this->loading = true;
 		try {
 			while ($this->loaders !== []) {
-				$loader = array_shift($this->loaders);
-				try {
-					$loader($this);
-				} catch (\Throwable $e) {
-					$this->logger->warning('[ObjectSourceRegistry] a provider loader failed: ' . $e->getMessage());
-				}
+				$this->runLoader(loader: array_shift($this->loaders));
 			}
 		} finally {
 			$this->loading = false;
 		}
 	}//end runLoaders()
+
+	/**
+	 * Run one loader; a loader that fails is logged and does not stop the others.
+	 *
+	 * @param callable $loader The loader, called with this registry.
+	 *
+	 * @return void
+	 */
+	private function runLoader(callable $loader): void {
+		try {
+			$loader($this);
+		} catch (\Throwable $e) {
+			$this->logger->warning('[ObjectSourceRegistry] a provider loader failed: ' . $e->getMessage());
+		}
+	}//end runLoader()
 }//end class

@@ -325,4 +325,15 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$store->write(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'flow_kill_switch'), new ConfigurationWrite(true, 'dep-9', 'admin'));
 	}//end testABooleanIsStoredTheWayTheSettingsReadersReadIt()
+
+	public function testAnInstanceFlagIsReadFromAppConfigAndIsOffByDefault(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->once())->method('getValueBool')
+			->with('openregister', 'configuration_four_eyes', false)
+			->willReturn(true);
+
+		$store = new ConfigurationValueStore($this->createMock(ConfigurationValueMapper::class), $appConfig);
+
+		$this->assertTrue($store->instanceFlag(configKey: 'configuration_four_eyes'));
+	}//end testAnInstanceFlagIsReadFromAppConfigAndIsOffByDefault()
 }//end class
