@@ -200,3 +200,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T06:59:03Z rn-2 run-end 35m reason:other: review queue empty, CI blocked org-wide by Actions billing, coverage slices not started stories:ConductionNL/openregister#21383,ConductionNL/openregister#21186,ConductionNL/pipelinq#6025,ConductionNL/portaliq#5733
 2026-12-29T10:18:27Z rn-2 end ConductionNL/decidiq#3238 3 coverage slices (PRs 3532, 3533, 3534); 5 reviews approved (thematiq#4082, portaliq#5825, openregister#21473, integriq#5832, opencatalogi#4112)
 - 2026-12-29T10:18:27Z rn-2 run-end 40m reason:other: review claims mostly lost to faster workers, remaining queue items taken by siblings stories:ConductionNL/decidiq#3238
+2026-12-29T11:41:22Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:51:35Z rn-2 run-end 22m reason:other: auto mode refused the APPROVE post on openregister#21386 (about 150 deleted files not read line by line), unclaimed; approved buildiq#2855 stories:none
+- 2026-12-29T12:04:52Z rn-2 end ConductionNL/humaniq#1913 three phpmd slices up as PRs #2041, #2042, #2043; approved buildiq#2855; two review posts (openregister#21386, integriq#5859) refused by auto mode and unclaimed
+- 2026-12-29T12:04:52Z rn-2 run-end 28m reason:other: auto mode refused two review posts; unclaimed both stories:ConductionNL/humaniq#1913
