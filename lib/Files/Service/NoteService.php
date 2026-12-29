@@ -568,7 +568,7 @@ class NoteService implements NoteServiceInterface {
 	public function lockNoteAsManager(int $noteId): array {
 		$comment = $this->lockService->apply(noteId: $noteId, mayManage: true);
 
-		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
+		return $this->withEditSummaries(notes: [$this->view->commentToArray(comment: $comment)])[0];
 	}//end lockNoteAsManager()
 
 	/**
