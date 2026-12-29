@@ -31,6 +31,7 @@ use OCA\OpenRegister\Lifecycle\Action\SetFieldsAction;
 use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\OpenRegister\Listener\LifecycleActionRecordListener;
+use OCA\OpenRegister\Service\AutomationRecordDraft;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder;
@@ -232,7 +233,7 @@ final class LifecycleActionRecordsTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[AutomationRecordWriter] could not record lifecycle-action "x" for object obj-1: table missing'
 		);
-		$record = AutomationRecordWriter::draft(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: $this->object());
+		$record = AutomationRecordDraft::of(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: $this->object());
 
 		(new AutomationRecordWriter($mapper, $this->logger))->write($record);
 
