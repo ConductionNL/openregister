@@ -7280,3 +7280,4 @@ Service/Object/SaveObject/SaveObjectTenancy.php,,Service,,,,,Core
 Service/Object/UniqueFieldScope.php,,Service,,,,,Core
 Service/Object/ValidationLookups.php,,Service,,,,,Core
 Service/Organisation/EntityOrganisationResolver.php,,Service,,,,,Core
+Service/Resolver/ActiveTenantWatch.php,,Service,,,,,Core
