@@ -1205,5 +1205,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T22:14:28Z cb-4 end openregister#21839,#21846 approved; #21841 and opencatalogi#4105 reviews refused by the safety check and unclaimed
 - 2026-12-29T22:14:28Z cb-4 run-end 16m reason:other: safety check refused two review posts, stopped after the second stories:ConductionNL/openregister#21839,ConductionNL/openregister#21846
 2026-12-29T22:19:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:58:09Z cb-7 end ConductionNL/openregister#19384 reviews: FIXED #19384 #20526 #20534 #20537 #20549 #20585; CHANGES (superseded) #20512 #20580 #20593; hold on #20933 (duplicate of #19556); new story openregister#21869, memory hydra#989
+- 2026-12-29T22:58:09Z cb-7 run-end 38m reason:other: review queue worked until the time was used stories:ConductionNL/openregister#21869
 2026-12-29T22:27:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:36:43Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:44:53Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
