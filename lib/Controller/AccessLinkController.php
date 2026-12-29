@@ -53,7 +53,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
-use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
+use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
 use OCP\IURLGenerator;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
