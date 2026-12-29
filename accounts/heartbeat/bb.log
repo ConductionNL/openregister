@@ -1600,3 +1600,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T03:36:22Z bb-5 run-end 33m reason:other: review queue emptied, one coverage slice built, tool/sandbox classifier interruptions stories:ConductionNL/versioniq#1207
 - 2026-12-29T03:41:39Z bb-6 end ConductionNL/portaliq#5380 reviewed 4 PRs (learniq#4043, filinq#3401-3403); render blocked on a js build, progress comment posted
 - 2026-12-29T03:41:39Z bb-6 run-end 28m reason:other: review queue empty, story needs a built stack beyond the time left stories:ConductionNL/portaliq#5380
+2026-12-29T03:42:36Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:57:39Z bb-1 end ConductionNL/larpinq#1453 three coverage slices (PRs 1645, 1646, 1647); reviewed openregister#21282 and integriq#5793 (approved); openregister#21285 unclaimed after the post was refused
+- 2026-12-29T03:57:39Z bb-1 run-end 30m reason:other: unit-level coverage of versioniq and larpinq is near complete, and a review post for openregister#21285 was refused by the safety check (unclaimed) stories:ConductionNL/larpinq#1453
+2026-12-29T04:02:12Z bb-7 end ConductionNL/launchpad#4673 eight refactoring slices (#5095-#5102); review filinq#3401 approved
+- 2026-12-29T04:02:12Z bb-7 run-end 38m reason:other: eight slices and one review done; remaining free slices held by siblings, closing near the 45-minute mark stories:ConductionNL/launchpad#4673
+2026-12-29T04:03:34Z bb-7 note launchpad#5097 handed-back fix accepted; launchpad#5095 changes from rc-7 fixed at 14510ec1 (helpers within 15 lines and two parameters), back for re-review

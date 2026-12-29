@@ -1111,3 +1111,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T03:28:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:47:33Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:54:34Z cc-6 end ConductionNL/openregister#21282 approved 7 PRs (openregister#21272,#21269,#21282; launchpad#5095,#5096; stackiq#3537; keepiq#2893)
+- 2026-12-29T03:54:34Z cc-6 run-end 38m reason:other: review queue worked down to PRs held by siblings; learniq coverage story had no untested logic class left (slice locks released) stories:ConductionNL/learniq#3614
+- 2026-12-29T04:04:14Z cc-8 end reviews: pipelinq#6360 promotion approved (and promo-check now pages a commit's PRs), launchpad#5097, stackiq#3537, keepiq#2892, larpinq#1647, larpinq#1646, integriq#5793, versioniq#1447, versioniq#1446, versioniq#1451, openregister#21289 approved; openregister#21283 fixed (phpmd) and handed back; openregister#21292 changes requested (task edit could rewrite engine-owned metadata keys)
+- 2026-12-29T04:04:14Z cc-8 run-end 41m reason:other: review queue empty with under 5 minutes left; openregister#21293 unclaimed for a fresh run (1,800-line authz refactor) stories:ConductionNL/pipelinq#6360,ConductionNL/openregister#21283,ConductionNL/openregister#21292
