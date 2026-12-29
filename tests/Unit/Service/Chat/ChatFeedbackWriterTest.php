@@ -12,10 +12,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Chat;
 use OCA\OpenRegister\Db\Conversation;
 use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
-use OCA\OpenRegister\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Service\Chat\ChatFeedbackWriter;
-use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -92,16 +90,10 @@ class ChatFeedbackWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testMessageInConversation(): void {
-		$message = new Message();
-		$message->setConversationId(7);
 		$messageMapper = $this->createMock(MessageMapperInterface::class);
-		$messageMapper->method('find')->willReturnCallback(function (int $id) use ($message) {
-			if ($id === 1) {
-				return $message;
-			}
-
-			throw new DoesNotExistException('none');
-		});
+		$messageMapper->method('belongsToConversation')->willReturnCallback(
+			fn (int $messageId, int $conversationId): bool => $messageId === 1 && $conversationId === (int) $this->conversation()->getId()
+		);
 
 		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), $messageMapper, $this->createMock(LoggerInterface::class));
 

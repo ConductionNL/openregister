@@ -30,8 +30,7 @@ namespace OCA\OpenRegister\Service\Chat;
 use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
-use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Kernel\Contracts\ChatMessageMembershipInterface;
 use OCP\AppFramework\Db\Entity;
 use Psr\Log\LoggerInterface;
 
@@ -46,14 +45,14 @@ class ChatFeedbackWriter {
 	 * Constructor.
 	 *
 	 * @param FeedbackMapperInterface $feedbackMapper Feedback persistence.
-	 * @param MessageMapperInterface  $messageMapper  Message persistence.
+	 * @param ChatMessageMembershipInterface $messageMapper Whether a message belongs to a conversation.
 	 * @param LoggerInterface         $logger         Logger.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		private readonly FeedbackMapperInterface $feedbackMapper,
-		private readonly MessageMapperInterface $messageMapper,
+		private readonly ChatMessageMembershipInterface $messageMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -69,11 +68,7 @@ class ChatFeedbackWriter {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function messageInConversation(Entity&ConversationInterface $conversation, int $messageId): bool {
-		try {
-			return $this->messageMapper->find($messageId)->getConversationId() === $conversation->getId();
-		} catch (DoesNotExistException) {
-			return false;
-		}
+		return $this->messageMapper->belongsToConversation(messageId: $messageId, conversationId: (int) $conversation->getId());
 	}//end messageInConversation()
 
 	/**

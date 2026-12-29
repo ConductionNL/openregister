@@ -89,6 +89,20 @@ final class MessageMapperQueriesTest extends TestCase {
 		$this->mapper()->find(99);
 	}//end testFindWithoutARowThrows()
 
+	public function testAMessageBelongsOnlyToItsOwnConversation(): void {
+		$this->queuedRows = [[self::row(3, 'hello')]];
+		$this->assertTrue($this->mapper()->belongsToConversation(3, 7));
+
+		$this->queuedRows = [[self::row(3, 'hello')]];
+		$this->assertFalse($this->mapper()->belongsToConversation(3, 8));
+	}//end testAMessageBelongsOnlyToItsOwnConversation()
+
+	public function testAnUnknownMessageBelongsToNoConversation(): void {
+		$this->queuedRows = [[]];
+
+		$this->assertFalse($this->mapper()->belongsToConversation(99, 7));
+	}//end testAnUnknownMessageBelongsToNoConversation()
+
 	public function testRecentMessagesAreAskedNewestFirstAndReturnedOldestFirst(): void {
 		$this->queuedRows = [[self::row(3, 'third'), self::row(2, 'second'), self::row(1, 'first')]];
 

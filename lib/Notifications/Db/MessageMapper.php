@@ -100,6 +100,25 @@ class MessageMapper extends QBMapper implements MessageMapperInterface {
 	}//end find()
 
 	/**
+	 * Whether the message exists and belongs to the conversation.
+	 *
+	 * @param int $messageId      The message id.
+	 * @param int $conversationId The conversation id.
+	 *
+	 * @return bool False for an unknown message.
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	#[\Override]
+	public function belongsToConversation(int $messageId, int $conversationId): bool {
+		try {
+			return $this->find(id: $messageId)->getConversationId() === $conversationId;
+		} catch (DoesNotExistException) {
+			return false;
+		}
+	}//end belongsToConversation()
+
+	/**
 	 * Find all messages in a conversation
 	 *
 	 * Retrieves all messages for a specific conversation with pagination support.

@@ -344,7 +344,7 @@ class ChatControllerTest extends TestCase {
 				['comment', '', 'Great answer!'],
 			]);
 		$this->conversationMapper->method('findByUuid')->willReturn($conversation);
-		$this->messageMapper->method('find')->willReturn($message);
+		$this->messageMapper->method('belongsToConversation')->willReturn(true);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->feedbackMapper->method('findByMessage')->willReturn(null);
 		$this->feedbackMapper->method('insert')->willReturn($feedback);
@@ -372,7 +372,7 @@ class ChatControllerTest extends TestCase {
 				['comment', '', 'Updated comment'],
 			]);
 		$this->conversationMapper->method('findByUuid')->willReturn($conversation);
-		$this->messageMapper->method('find')->willReturn($message);
+		$this->messageMapper->method('belongsToConversation')->willReturn(true);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->feedbackMapper->method('findByMessage')->willReturn($existingFeedback);
 		$this->feedbackMapper->method('update')->willReturn($existingFeedback);
@@ -396,7 +396,7 @@ class ChatControllerTest extends TestCase {
 				['comment', '', ''],
 			]);
 		$this->conversationMapper->method('findByUuid')->willReturn($conversation);
-		$this->messageMapper->method('find')->willReturn($message);
+		$this->messageMapper->method('belongsToConversation')->willReturn(false);
 
 		$result = $this->controller->sendFeedback('conv-uuid', 1);
 

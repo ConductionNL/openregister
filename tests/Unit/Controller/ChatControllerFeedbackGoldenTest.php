@@ -125,7 +125,7 @@ class ChatControllerFeedbackGoldenTest extends TestCase {
 			return $conversation;
 		});
 
-		$messageMapper = $this->createMock(MessageMapper::class);
+		$messageMapper = $this->getMockBuilder(MessageMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock();
 		$messageMapper->method('find')->willReturnCallback(function (int $id) use ($case) {
 			$this->calls[] = ['messageMapper.find' => [$id]];
 			$message = new Message();
