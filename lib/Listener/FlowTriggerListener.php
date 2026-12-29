@@ -52,6 +52,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
@@ -112,6 +113,11 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write starts no flow, so a resync cannot echo back to its source.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		if ($this->firedCaseOrNoteTrigger(event: $event) === true) {
 			return;
 		}

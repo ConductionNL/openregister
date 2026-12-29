@@ -38,6 +38,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportTemplateGenerator::class)]
+#[UsesClass(ReportTemplateServices::class)]
 #[CoversClass(JsonReportWriter::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(NotAuthorizedException::class)]
@@ -111,7 +113,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 		$generator = new ReportTemplateGenerator(
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
 			$render,
-			null,
+			new ReportTemplateServices(),
 			new ReportGroupedExtras(),
 			$auditChain
 		);

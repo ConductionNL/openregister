@@ -11,6 +11,13 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               `orderBy` (`value` or `key`), `direction` (`asc`, `desc`)
+ *               and `limit` keep the first N groups and sum the rest into
+ *               one row labelled `other` (a label, or false to leave the
+ *               rest out). Equal values keep a stable order by key. Top
+ *               five subjects:
+ *               `{"type": "grouped", "groupBy": "onderwerp", "orderBy":
+ *               "value", "direction": "desc", "limit": 5, "other": "Overig"}`;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -79,7 +86,8 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
+	 *                                         a template that names an audience is refused, without a renderer a package format is.
 	 * @param ReportGroupedExtras $grouped Rolls a grouped section up along its tree, lists its whole vocabulary and notes values
 	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
@@ -89,7 +97,7 @@ class ReportTemplateGenerator {
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
-		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
@@ -114,9 +122,14 @@ class ReportTemplateGenerator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$this->assertAudience(template: $template);
+		$this->services->assertAudience(template: $template);
 		if (array_key_exists('fiscalYearStart', $template) === true) {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
+		}
+
+		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
+			$render = $this->services->packageRender(format: $format);
+			return $render($template, $period);
 		}
 
 		$sections = $this->sections(template: $template);
@@ -136,28 +149,6 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
-
-	/**
-	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the user may not render the template.
-	 */
-	private function assertAudience(array $template): void {
-		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
-		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
-			return;
-		}
-
-		if ($this->audience === null) {
-			throw new NotAuthorizedException(message: 'You may not render this report template.');
-		}
-
-		$this->audience->assertAllowed(template: $template);
-	}//end assertAudience()
 
 	/**
 	 * One section as its resolved widgets: its period blocks around the requested period.
@@ -292,7 +283,7 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		$this->sectionQuery->assertGrouped(section: $section);
+		$this->sectionQuery->assertGrouped(section: $section, index: $index);
 	}//end assertGroupedSection()
 
 	/**
@@ -409,14 +400,9 @@ class ReportTemplateGenerator {
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
 		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
-		$shaping = new ReportGroupShaping(vocabulary: $this->grouped->vocabulary, rollUps: $this->grouped->rollUps);
-		$data    = $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
+		$shaping = new ReportGroupShaping(grouped: $this->grouped);
 
-		if ($this->grouped->multiValue !== null && $this->grouped->multiValue->applies(source: $run->source, section: $run->section) === true) {
-			$data['note'] = ReportMultiValueGroups::NOTE;
-		}
-
-		return $data;
+		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
 	}//end objectData()
 
 	/**
