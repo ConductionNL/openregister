@@ -124,7 +124,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 		$deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -142,7 +142,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->resultFormatter = new ObjectSearchResultFormatter($urlGenerator, $deepLinkRegistry, $previewFormatter);
+		$this->resultFormatter = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $previewFormatter);
 	}//end setUp()
 
 	/**

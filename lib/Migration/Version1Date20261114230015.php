@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\Migration\IOutput;
 /**
  * Add and backfill `openregister_audit_trails.category`.
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 class Version1Date20261114230015 extends TargetedMigrationStep {
 
@@ -71,7 +71,7 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -109,7 +109,7 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
@@ -132,25 +132,11 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 	 *
 	 * @return array{administrative: int, domain: int} The rows updated per category.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function backfill(): array {
-		$qb   = $this->connection->getQueryBuilder();
-		$like = [];
-		foreach (AuditCategory::ADMINISTRATIVE_PREFIXES as $prefix) {
-			$like[] = $qb->expr()->like(
-				'action',
-				$qb->createNamedParameter($this->connection->escapeLikeParameter($prefix) . '%', IQueryBuilder::PARAM_STR)
-			);
-		}
-
-		$qb->update(self::TABLE)
-			->set('category', $qb->createNamedParameter(AuditCategory::ADMINISTRATIVE, IQueryBuilder::PARAM_STR))
-			->where($qb->expr()->isNull('category'))
-			->andWhere($qb->expr()->orX(...$like));
-		$administrative = $qb->executeStatement();
-
-		$rest = $this->connection->getQueryBuilder();
+		$administrative = $this->markAdministrative();
+		$rest           = $this->connection->getQueryBuilder();
 		$rest->update(self::TABLE)
 			->set('category', $rest->createNamedParameter(AuditCategory::DOMAIN, IQueryBuilder::PARAM_STR))
 			->where($rest->expr()->isNull('category'));
@@ -158,4 +144,24 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 
 		return [AuditCategory::ADMINISTRATIVE => $administrative, AuditCategory::DOMAIN => $domain];
 	}//end backfill()
+
+	/**
+	 * Set `category` to administrative on every uncategorised row whose action has an administrative prefix.
+	 *
+	 * @return int The rows updated.
+	 */
+	private function markAdministrative(): int {
+		$qb   = $this->connection->getQueryBuilder();
+		$like = [];
+		foreach (AuditCategory::ADMINISTRATIVE_PREFIXES as $prefix) {
+			$pattern = $this->connection->escapeLikeParameter($prefix) . '%';
+			$like[]  = $qb->expr()->like('action', $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR));
+		}
+
+		$qb->update(self::TABLE)
+			->set('category', $qb->createNamedParameter(AuditCategory::ADMINISTRATIVE, IQueryBuilder::PARAM_STR))
+			->where($qb->expr()->isNull('category'))
+			->andWhere($qb->expr()->orX(...$like));
+		return $qb->executeStatement();
+	}//end markAdministrative()
 }//end class

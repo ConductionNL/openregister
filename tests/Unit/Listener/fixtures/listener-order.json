@@ -2,15 +2,6 @@
 	"OCA\\Files\\Event\\LoadAdditionalScriptsEvent": [
 		"OCA\\OpenRegister\\Listener\\FilesSidebarListener"
 	],
-	"OCA\\OpenRegister\\Db\\SchemaMapper\\SchemaDeclarationChecksEvent": [
-		"OCA\\OpenRegister\\Listener\\SchemaDeclarationChecksListener",
-		"OCA\\OpenRegister\\Listener\\ArchivalDeclarationChecksListener",
-		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffDeclarationChecksListenerInterface",
-		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDeclarationCheckListener",
-		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\McpDeclarationChecksListenerInterface",
-		"OCA\\OpenRegister\\Search\\Listener\\SearchDeclarationChecksListener",
-		"OCA\\OpenRegister\\Listener\\TeamResourcesDeclarationCheckListener"
-	],
 	"OCA\\OpenRegister\\Event\\AgentCreatedEvent": [
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener"
 	],
@@ -54,8 +45,7 @@
 		"OCA\\OpenRegister\\Listener\\TaskRunTerminalListener",
 		"OCA\\OpenRegister\\Listener\\FlowRunLockReleaseListener",
 		"OCA\\OpenRegister\\Listener\\FlowTimerSubjectTerminalListener",
-		"OCA\\OpenRegister\\Listener\\CaseRunTerminalListener",
-		"OCA\\OpenRegister\\Listener\\FlowTimerSubjectTerminalListener"
+		"OCA\\OpenRegister\\Listener\\CaseRunTerminalListener"
 	],
 	"OCA\\OpenRegister\\Event\\FlowTimerFiredEvent": [
 		"OCA\\OpenRegister\\Listener\\PortalTaskReminderListener",
@@ -131,6 +121,7 @@
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialSecretPurgeListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Listener\\ObjectCleanupListener",
@@ -339,7 +330,6 @@
 		"OCA\\OpenRegister\\Listener\\TaskTerminalProjectionListener",
 		"OCA\\OpenRegister\\Listener\\CaseTaskTerminalListener",
 		"OCA\\OpenRegister\\Listener\\TaskBlockerReleaseListener",
-		"OCA\\OpenRegister\\Listener\\FlowTimerSubjectTerminalListener",
 		"OCA\\OpenRegister\\Listener\\TaskSequenceProgressListener"
 	],
 	"OCA\\OpenRegister\\Event\\TaskTransitionedEvent": [
@@ -351,6 +341,15 @@
 	],
 	"OCA\\OpenRegister\\Event\\ViewAlertCrossedEvent": [
 		"OCA\\OpenRegister\\Listener\\ViewAlertCrossedListener"
+	],
+	"OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaDeclarationChecksInterface": [
+		"OCA\\OpenRegister\\Listener\\SchemaDeclarationChecksListener",
+		"OCA\\OpenRegister\\Listener\\ArchivalDeclarationChecksListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffDeclarationChecksListenerInterface",
+		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDeclarationCheckListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\McpDeclarationChecksListenerInterface",
+		"OCA\\OpenRegister\\Search\\Listener\\SearchDeclarationChecksListener",
+		"OCA\\OpenRegister\\Listener\\TeamResourcesDeclarationCheckListener"
 	],
 	"OCA\\OpenRegister\\Service\\Config\\RegisterShareableConfigTypesEvent": [
 		"OCA\\OpenRegister\\Listener\\ShareableConfigTypeRegistrationListener"

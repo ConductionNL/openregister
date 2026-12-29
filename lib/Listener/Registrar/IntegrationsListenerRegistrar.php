@@ -20,21 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectLockedEvent;
-use OCA\OpenRegister\Event\ObjectRevertedEvent;
-use OCA\OpenRegister\Event\ObjectUnlockedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
-use OCA\OpenRegister\Event\RegisterDeletedEvent;
-use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCP\App\Events\AppEnableEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -66,21 +57,21 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function webhookDelivery(IRegistrationContext $context): void {
-		$events = [
-			ObjectCreatedEvent::class,
-			ObjectUpdatedEvent::class,
-			ObjectDeletedEvent::class,
-			RegisterCreatedEvent::class,
-			RegisterUpdatedEvent::class,
-			RegisterDeletedEvent::class,
-			SchemaCreatedEvent::class,
-			SchemaUpdatedEvent::class,
-			SchemaDeletedEvent::class,
-		];
-		foreach ($events as $event) {
-			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
-		}
+		(new IntegrationsWebhookListeners())->webhookDelivery(context: $context);
 	}//end webhookDelivery()
+
+	/**
+	 * Remove a brokered credential's stored secret when its object is deleted by any route.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/credential-delete-purges-secret/specs/credential-broker/spec.md#requirement-deleting-a-credential-by-any-route-removes-its-stored-secret
+	 */
+	public static function credentialSecretPurge(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletedEvent::class, CredentialSecretPurgeListenerInterface::class);
+	}//end credentialSecretPurge()
 
 	/**
 	 * Webhook delivery on lock, unlock and revert.
@@ -92,9 +83,7 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function objectStateWebhooks(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectLockedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(ObjectRevertedEvent::class, WebhookDeliveryListenerInterface::class);
+		(new IntegrationsWebhookListeners())->objectStateWebhooks(context: $context);
 	}//end objectStateWebhooks()
 
 	/**

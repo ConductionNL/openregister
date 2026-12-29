@@ -75,8 +75,8 @@ final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 	 *
 	 * @return string|null The role.
 	 */
-	private static function occupiedRole(mixed $link, string $userId): ?string {
-		if (($link instanceof ContactLink) === false || $link->isUserLink() === false || $link->getUserId() !== $userId) {
+	private static function occupiedRole(mixed $link, string $userId): string|null {
+		if (self::isUserLinkOf(link: $link, userId: $userId) === false) {
 			return null;
 		}
 
@@ -85,14 +85,40 @@ final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 			return null;
 		}
 
-		try {
-			if ($link->isActiveOn() === false) {
-				return null;
-			}
-		} catch (Throwable $e) {
+		if (self::isActiveToday(link: $link) === false) {
 			return null;
 		}
 
 		return $role;
 	}//end occupiedRole()
+
+	/**
+	 * Whether a row is a user link to this user.
+	 *
+	 * @param mixed  $link   One link row.
+	 * @param string $userId The caller.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true ContactLink $link
+	 */
+	private static function isUserLinkOf(mixed $link, string $userId): bool {
+		return $link instanceof ContactLink && $link->isUserLink() === true && $link->getUserId() === $userId;
+	}//end isUserLinkOf()
+
+	/**
+	 * Whether the link is active today. Fails closed: a link whose period
+	 * cannot be read is not active, so it grants no role.
+	 *
+	 * @param ContactLink $link The link.
+	 *
+	 * @return bool True when active.
+	 */
+	private static function isActiveToday(ContactLink $link): bool {
+		try {
+			return $link->isActiveOn();
+		} catch (Throwable $e) {
+			return false;
+		}
+	}//end isActiveToday()
 }//end class

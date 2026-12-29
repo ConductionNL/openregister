@@ -20,10 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCP\IAppConfig;
 use OCP\IUserManager;
 
@@ -36,20 +32,29 @@ final class ObjectWritePlatform {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param IUserManager $userManager Resolves the user the run acts as.
-	 * @param IAppConfig                          $appConfig       Holds the per-step write ceiling.
-	 * @param LifecycleStatesKeeperInterface|null $lifecycleKeeper Lets a `lifecycle: import` create keep its state.
-	 * @param LifecycleOffEdgeMoveInterface|null  $lifecycleMove   Moves a `lifecycle: import` update's state.
-	 * @param ObjectWriteValidationInterface|null $validator       Validates a dry run's simulated write as the real save does.
-	 * @param LifecycleTransientInputsInterface|null $transientInputs Carries an update's `inputs` to the lifecycle actions.
+	 * @param IUserManager                 $userManager Resolves the user the run acts as.
+	 * @param IAppConfig                   $appConfig   Holds the per-step write ceiling.
+	 * @param ObjectWriteLifecycleServices $lifecycle   Lets a `lifecycle: import` write keep and move its state.
+	 * @param ObjectWriteChecks            $checks      Validates a simulated write and decides owner assignment.
 	 */
 	public function __construct(
 		public readonly IUserManager $userManager,
 		public readonly IAppConfig $appConfig,
-		public readonly ?LifecycleStatesKeeperInterface $lifecycleKeeper = null,
-		public readonly ?LifecycleOffEdgeMoveInterface $lifecycleMove = null,
-		public readonly ?ObjectWriteValidationInterface $validator = null,
-		public readonly ?LifecycleTransientInputsInterface $transientInputs = null,
+		public readonly ObjectWriteLifecycleServices $lifecycle = new ObjectWriteLifecycleServices(),
+		public readonly ObjectWriteChecks $checks = new ObjectWriteChecks(),
 	) {
 	}//end __construct()
+
+	/**
+	 * The account a uid names, as the directory spells it, or null when nobody answers to it.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return string|null The account's uid, or null.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function accountOf(string $uid): ?string {
+		return $this->userManager->get($uid)?->getUID();
+	}//end accountOf()
 }//end class

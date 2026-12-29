@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -72,14 +73,20 @@ class MagicSearchHandlerRowValuesGoldenTest extends TestCase {
 	private function handler(?LanguageServiceInterface $languages = null): MagicSearchHandler {
 		$logger = $this->createMock(LoggerInterface::class);
 		return new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			languageService: $languages
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				languageService: $languages
+			)
 		);
 	}//end handler()
 
@@ -221,7 +228,7 @@ class MagicSearchHandlerRowValuesGoldenTest extends TestCase {
 		$schema->setProperties(['firstName' => ['type' => 'string', 'format' => 'email'], 'count' => ['type' => 'integer'], 'note' => []]);
 
 		$expected = [
-			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => 'string'],
+			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => SchemaTypeConverterInterface::DECODED_STRING],
 			'formats' => ['firstName' => 'email'],
 			'columns' => ['first_name' => 'firstName', 'count' => 'count', 'note' => 'note'],
 		];

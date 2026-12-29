@@ -96,6 +96,105 @@
                 }
             },
             {
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_0\" WHERE \"_uuid\" IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Pre-upsert UUID check",
+                "context": {
+                    "chunk": 1,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
+                    "new_uuids": 0
+                }
+            },
+            {
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_0\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_0\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_0\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_0\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_0\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
+            },
+            {
+                "execute": {
+                    "p0": "u-1",
+                    "p1": 3,
+                    "p2": 4,
+                    "p3": "alice",
+                    "p4": "<stamp>",
+                    "p5": "<stamp>",
+                    "p6": null,
+                    "p7": "one",
+                    "p8": "0.0.1",
+                    "p9": "One"
+                }
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Executed UPSERT chunk",
+                "context": {
+                    "chunk": 1,
+                    "objects": 1,
+                    "table": "openregister_table_bulk_0",
+                    "sql_size_kb": 0.86,
+                    "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
+                }
+            },
+            {
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_0\" WHERE \"_uuid\" IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
+                "context": {
+                    "chunk": 1,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
+                    "created": 0,
+                    "updated": 1,
+                    "unchanged": 0
+                }
+            },
+            {
+                "transaction": "commit"
+            },
+            {
+                "transaction": "beginTransaction"
+            },
+            {
+                "prepare": "SELECT column_name\n                        FROM information_schema.columns\n                        WHERE table_name = ? AND table_schema = 'public'"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_bulk_0"
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Retrieved columns",
+                "context": {
+                    "table": "openregister_table_bulk_0",
+                    "columns": [
+                        "_uuid",
+                        "_register",
+                        "_schema",
+                        "_slug",
+                        "_name",
+                        "_owner",
+                        "_created",
+                        "_updated",
+                        "_version",
+                        "title"
+                    ]
+                }
+            },
+            {
                 "log": "debug",
                 "message": "[MagicBulkHandler] Dropping column not in table",
                 "context": {
@@ -152,11 +251,10 @@
                 }
             },
             {
-                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_0\" WHERE \"_uuid\" IN (?,?)"
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_0\" WHERE \"_uuid\" IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -164,56 +262,45 @@
                 "log": "debug",
                 "message": "[MagicBulkHandler] Pre-upsert UUID check",
                 "context": {
-                    "chunk": 1,
-                    "total_uuids": 2,
-                    "existing_uuids": 2,
+                    "chunk": 2,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
                     "new_uuids": 0
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_0\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_0\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_0\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_0\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_0\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_0\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_0\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_0\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_0\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_0\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
-                    "p0": "u-1",
+                    "p0": "u-2",
                     "p1": 3,
                     "p2": 4,
-                    "p3": "alice",
+                    "p3": null,
                     "p4": "<stamp>",
                     "p5": "<stamp>",
                     "p6": null,
-                    "p7": "one",
+                    "p7": "two-top",
                     "p8": "0.0.1",
-                    "p9": "One",
-                    "p10": "u-2",
-                    "p11": 3,
-                    "p12": 4,
-                    "p13": null,
-                    "p14": "<stamp>",
-                    "p15": "<stamp>",
-                    "p16": null,
-                    "p17": "two-top",
-                    "p18": "0.0.1",
-                    "p19": "Two"
+                    "p9": "Two"
                 }
             },
             {
                 "log": "info",
                 "message": "[MagicBulkHandler] Executed UPSERT chunk",
                 "context": {
-                    "chunk": 1,
-                    "objects": 2,
+                    "chunk": 2,
+                    "objects": 1,
                     "table": "openregister_table_bulk_0",
-                    "sql_size_kb": 0.91,
+                    "sql_size_kb": 0.86,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
                 }
             },
             {
-                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_0\" WHERE \"_uuid\" IN (?,?)"
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_0\" WHERE \"_uuid\" IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -221,11 +308,11 @@
                 "log": "info",
                 "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
                 "context": {
-                    "chunk": 1,
-                    "uuids_requested": 2,
-                    "objects_returned": 2,
+                    "chunk": 2,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
                     "created": 0,
-                    "updated": 1,
+                    "updated": 0,
                     "unchanged": 1
                 }
             },
@@ -352,6 +439,105 @@
                 }
             },
             {
+                "prepare": "SELECT \"_uuid\" FROM \"oc_openregister_table_bulk_1\" WHERE \"_uuid\" IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Pre-upsert UUID check",
+                "context": {
+                    "chunk": 1,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
+                    "new_uuids": 0
+                }
+            },
+            {
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_1\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_1\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_1\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_1\".\"_slug\")::text IS DISTINCT FROM (COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"))::text OR (\"oc_openregister_table_bulk_1\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
+            },
+            {
+                "execute": {
+                    "p0": "u-1",
+                    "p1": 3,
+                    "p2": 4,
+                    "p3": "alice",
+                    "p4": "<stamp>",
+                    "p5": "<stamp>",
+                    "p6": null,
+                    "p7": "one",
+                    "p8": "0.0.1",
+                    "p9": "One"
+                }
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Executed UPSERT chunk",
+                "context": {
+                    "chunk": 1,
+                    "objects": 1,
+                    "table": "openregister_table_bulk_1",
+                    "sql_size_kb": 0.98,
+                    "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
+                }
+            },
+            {
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_1\" WHERE \"_uuid\" IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
+                "context": {
+                    "chunk": 1,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
+                    "created": 0,
+                    "updated": 1,
+                    "unchanged": 0
+                }
+            },
+            {
+                "transaction": "commit"
+            },
+            {
+                "transaction": "beginTransaction"
+            },
+            {
+                "prepare": "SELECT column_name\n                        FROM information_schema.columns\n                        WHERE table_name = ? AND table_schema = 'public'"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_bulk_1"
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Retrieved columns",
+                "context": {
+                    "table": "openregister_table_bulk_1",
+                    "columns": [
+                        "_uuid",
+                        "_register",
+                        "_schema",
+                        "_slug",
+                        "_name",
+                        "_owner",
+                        "_created",
+                        "_updated",
+                        "_version",
+                        "title"
+                    ]
+                }
+            },
+            {
                 "log": "debug",
                 "message": "[MagicBulkHandler] Dropping column not in table",
                 "context": {
@@ -408,11 +594,10 @@
                 }
             },
             {
-                "prepare": "SELECT \"_uuid\" FROM \"oc_openregister_table_bulk_1\" WHERE \"_uuid\" IN (?,?)"
+                "prepare": "SELECT \"_uuid\" FROM \"oc_openregister_table_bulk_1\" WHERE \"_uuid\" IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -420,56 +605,45 @@
                 "log": "debug",
                 "message": "[MagicBulkHandler] Pre-upsert UUID check",
                 "context": {
-                    "chunk": 1,
-                    "total_uuids": 2,
-                    "existing_uuids": 2,
+                    "chunk": 2,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
                     "new_uuids": 0
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_1\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_1\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_1\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_1\".\"_slug\")::text IS DISTINCT FROM (COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"))::text OR (\"oc_openregister_table_bulk_1\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_1\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_1\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_1\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_1\".\"_slug\")::text IS DISTINCT FROM (COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"))::text OR (\"oc_openregister_table_bulk_1\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
-                    "p0": "u-1",
+                    "p0": "u-2",
                     "p1": 3,
                     "p2": 4,
-                    "p3": "alice",
+                    "p3": null,
                     "p4": "<stamp>",
                     "p5": "<stamp>",
                     "p6": null,
-                    "p7": "one",
+                    "p7": "two-top",
                     "p8": "0.0.1",
-                    "p9": "One",
-                    "p10": "u-2",
-                    "p11": 3,
-                    "p12": 4,
-                    "p13": null,
-                    "p14": "<stamp>",
-                    "p15": "<stamp>",
-                    "p16": null,
-                    "p17": "two-top",
-                    "p18": "0.0.1",
-                    "p19": "Two"
+                    "p9": "Two"
                 }
             },
             {
                 "log": "info",
                 "message": "[MagicBulkHandler] Executed UPSERT chunk",
                 "context": {
-                    "chunk": 1,
-                    "objects": 2,
+                    "chunk": 2,
+                    "objects": 1,
                     "table": "openregister_table_bulk_1",
-                    "sql_size_kb": 1.03,
+                    "sql_size_kb": 0.98,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
                 }
             },
             {
-                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_1\" WHERE \"_uuid\" IN (?,?)"
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_1\" WHERE \"_uuid\" IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -477,11 +651,11 @@
                 "log": "info",
                 "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
                 "context": {
-                    "chunk": 1,
-                    "uuids_requested": 2,
-                    "objects_returned": 2,
+                    "chunk": 2,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
                     "created": 0,
-                    "updated": 1,
+                    "updated": 0,
                     "unchanged": 1
                 }
             },
@@ -1048,68 +1222,11 @@
                 }
             },
             {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_organisation",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_description",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_summary",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_image",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_uri",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_size",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "slug",
-                    "table": "openregister_table_bulk_6"
-                }
-            },
-            {
-                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_6\" WHERE \"_uuid\" IN (?,?)"
+                "prepare": "SELECT * FROM \"oc_openregister_table_bulk_6\" WHERE \"_uuid\" IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
-                    "u-2"
+                    "u-1"
                 ]
             },
             {
@@ -1117,13 +1234,13 @@
                 "message": "[MagicBulkHandler] Pre-upsert UUID check",
                 "context": {
                     "chunk": 1,
-                    "total_uuids": 2,
-                    "existing_uuids": 2,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
                     "new_uuids": 0
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_6\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_6\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_6\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_6\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_6\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_6\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_6\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_6\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_6\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_6\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_6\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_6\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -1136,17 +1253,7 @@
                     "p6": null,
                     "p7": "one",
                     "p8": "0.0.1",
-                    "p9": "One",
-                    "p10": "u-2",
-                    "p11": 3,
-                    "p12": 4,
-                    "p13": null,
-                    "p14": "<stamp>",
-                    "p15": "<stamp>",
-                    "p16": null,
-                    "p17": "two-top",
-                    "p18": "0.0.1",
-                    "p19": "Two"
+                    "p9": "One"
                 }
             },
             {
@@ -1270,6 +1377,103 @@
                 }
             },
             {
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_7` WHERE `_uuid` IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Pre-upsert UUID check",
+                "context": {
+                    "chunk": 1,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
+                    "new_uuids": 0
+                }
+            },
+            {
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
+            },
+            {
+                "execute": {
+                    "p0": "u-1",
+                    "p1": 3,
+                    "p2": 4,
+                    "p3": "alice",
+                    "p4": "<stamp>",
+                    "p5": "<stamp>",
+                    "p6": null,
+                    "p7": "one",
+                    "p8": "0.0.1",
+                    "p9": "One"
+                }
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Executed UPSERT chunk",
+                "context": {
+                    "chunk": 1,
+                    "objects": 1,
+                    "table": "openregister_table_bulk_7",
+                    "sql_size_kb": 0.59,
+                    "sql_preview": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
+                }
+            },
+            {
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_7` WHERE `_uuid` IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
+                "context": {
+                    "chunk": 1,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
+                    "created": 0,
+                    "updated": 1,
+                    "unchanged": 0
+                }
+            },
+            {
+                "transaction": "commit"
+            },
+            {
+                "transaction": "beginTransaction"
+            },
+            {
+                "prepare": "SHOW COLUMNS FROM `oc_openregister_table_bulk_7`"
+            },
+            {
+                "execute": []
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Retrieved columns",
+                "context": {
+                    "table": "openregister_table_bulk_7",
+                    "columns": [
+                        "_uuid",
+                        "_register",
+                        "_schema",
+                        "_slug",
+                        "_name",
+                        "_owner",
+                        "_created",
+                        "_updated",
+                        "_version",
+                        "title"
+                    ]
+                }
+            },
+            {
                 "log": "debug",
                 "message": "[MagicBulkHandler] Dropping column not in table",
                 "context": {
@@ -1326,11 +1530,10 @@
                 }
             },
             {
-                "prepare": "SELECT * FROM `oc_openregister_table_bulk_7` WHERE `_uuid` IN (?,?)"
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_7` WHERE `_uuid` IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -1338,56 +1541,45 @@
                 "log": "debug",
                 "message": "[MagicBulkHandler] Pre-upsert UUID check",
                 "context": {
-                    "chunk": 1,
-                    "total_uuids": 2,
-                    "existing_uuids": 2,
+                    "chunk": 2,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
                     "new_uuids": 0
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
-                    "p0": "u-1",
+                    "p0": "u-2",
                     "p1": 3,
                     "p2": 4,
-                    "p3": "alice",
+                    "p3": null,
                     "p4": "<stamp>",
                     "p5": "<stamp>",
                     "p6": null,
-                    "p7": "one",
+                    "p7": "two-top",
                     "p8": "0.0.1",
-                    "p9": "One",
-                    "p10": "u-2",
-                    "p11": 3,
-                    "p12": 4,
-                    "p13": null,
-                    "p14": "<stamp>",
-                    "p15": "<stamp>",
-                    "p16": null,
-                    "p17": "two-top",
-                    "p18": "0.0.1",
-                    "p19": "Two"
+                    "p9": "Two"
                 }
             },
             {
                 "log": "info",
                 "message": "[MagicBulkHandler] Executed UPSERT chunk",
                 "context": {
-                    "chunk": 1,
-                    "objects": 2,
+                    "chunk": 2,
+                    "objects": 1,
                     "table": "openregister_table_bulk_7",
-                    "sql_size_kb": 0.64,
+                    "sql_size_kb": 0.59,
                     "sql_preview": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
                 }
             },
             {
-                "prepare": "SELECT * FROM `oc_openregister_table_bulk_7` WHERE `_uuid` IN (?,?)"
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_7` WHERE `_uuid` IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -1395,11 +1587,11 @@
                 "log": "info",
                 "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
                 "context": {
-                    "chunk": 1,
-                    "uuids_requested": 2,
-                    "objects_returned": 2,
+                    "chunk": 2,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
                     "created": 0,
-                    "updated": 1,
+                    "updated": 0,
                     "unchanged": 1
                 }
             },
@@ -1524,6 +1716,103 @@
                 }
             },
             {
+                "prepare": "SELECT `_uuid` FROM `oc_openregister_table_bulk_8` WHERE `_uuid` IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Pre-upsert UUID check",
+                "context": {
+                    "chunk": 1,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
+                    "new_uuids": 0
+                }
+            },
+            {
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
+            },
+            {
+                "execute": {
+                    "p0": "u-1",
+                    "p1": 3,
+                    "p2": 4,
+                    "p3": "alice",
+                    "p4": "<stamp>",
+                    "p5": "<stamp>",
+                    "p6": null,
+                    "p7": "one",
+                    "p8": "0.0.1",
+                    "p9": "One"
+                }
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Executed UPSERT chunk",
+                "context": {
+                    "chunk": 1,
+                    "objects": 1,
+                    "table": "openregister_table_bulk_8",
+                    "sql_size_kb": 0.65,
+                    "sql_preview": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
+                }
+            },
+            {
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_8` WHERE `_uuid` IN (?)"
+            },
+            {
+                "execute": [
+                    "u-1"
+                ]
+            },
+            {
+                "log": "info",
+                "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
+                "context": {
+                    "chunk": 1,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
+                    "created": 0,
+                    "updated": 1,
+                    "unchanged": 0
+                }
+            },
+            {
+                "transaction": "commit"
+            },
+            {
+                "transaction": "beginTransaction"
+            },
+            {
+                "prepare": "SHOW COLUMNS FROM `oc_openregister_table_bulk_8`"
+            },
+            {
+                "execute": []
+            },
+            {
+                "log": "debug",
+                "message": "[MagicBulkHandler] Retrieved columns",
+                "context": {
+                    "table": "openregister_table_bulk_8",
+                    "columns": [
+                        "_uuid",
+                        "_register",
+                        "_schema",
+                        "_slug",
+                        "_name",
+                        "_owner",
+                        "_created",
+                        "_updated",
+                        "_version",
+                        "title"
+                    ]
+                }
+            },
+            {
                 "log": "debug",
                 "message": "[MagicBulkHandler] Dropping column not in table",
                 "context": {
@@ -1580,11 +1869,10 @@
                 }
             },
             {
-                "prepare": "SELECT `_uuid` FROM `oc_openregister_table_bulk_8` WHERE `_uuid` IN (?,?)"
+                "prepare": "SELECT `_uuid` FROM `oc_openregister_table_bulk_8` WHERE `_uuid` IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -1592,56 +1880,45 @@
                 "log": "debug",
                 "message": "[MagicBulkHandler] Pre-upsert UUID check",
                 "context": {
-                    "chunk": 1,
-                    "total_uuids": 2,
-                    "existing_uuids": 2,
+                    "chunk": 2,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
                     "new_uuids": 0
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
-                    "p0": "u-1",
+                    "p0": "u-2",
                     "p1": 3,
                     "p2": 4,
-                    "p3": "alice",
+                    "p3": null,
                     "p4": "<stamp>",
                     "p5": "<stamp>",
                     "p6": null,
-                    "p7": "one",
+                    "p7": "two-top",
                     "p8": "0.0.1",
-                    "p9": "One",
-                    "p10": "u-2",
-                    "p11": 3,
-                    "p12": 4,
-                    "p13": null,
-                    "p14": "<stamp>",
-                    "p15": "<stamp>",
-                    "p16": null,
-                    "p17": "two-top",
-                    "p18": "0.0.1",
-                    "p19": "Two"
+                    "p9": "Two"
                 }
             },
             {
                 "log": "info",
                 "message": "[MagicBulkHandler] Executed UPSERT chunk",
                 "context": {
-                    "chunk": 1,
-                    "objects": 2,
+                    "chunk": 2,
+                    "objects": 1,
                     "table": "openregister_table_bulk_8",
-                    "sql_size_kb": 0.7,
+                    "sql_size_kb": 0.65,
                     "sql_preview": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
                 }
             },
             {
-                "prepare": "SELECT * FROM `oc_openregister_table_bulk_8` WHERE `_uuid` IN (?,?)"
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_8` WHERE `_uuid` IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
                     "u-2"
                 ]
             },
@@ -1649,11 +1926,11 @@
                 "log": "info",
                 "message": "[MagicBulkHandler] Classification complete (using pre-upsert UUID check)",
                 "context": {
-                    "chunk": 1,
-                    "uuids_requested": 2,
-                    "objects_returned": 2,
+                    "chunk": 2,
+                    "uuids_requested": 1,
+                    "objects_returned": 1,
                     "created": 0,
-                    "updated": 1,
+                    "updated": 0,
                     "unchanged": 1
                 }
             },
@@ -2214,68 +2491,11 @@
                 }
             },
             {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_organisation",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_description",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_summary",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_image",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_uri",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "_size",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "log": "debug",
-                "message": "[MagicBulkHandler] Dropping column not in table",
-                "context": {
-                    "column": "slug",
-                    "table": "openregister_table_bulk_13"
-                }
-            },
-            {
-                "prepare": "SELECT * FROM `oc_openregister_table_bulk_13` WHERE `_uuid` IN (?,?)"
+                "prepare": "SELECT * FROM `oc_openregister_table_bulk_13` WHERE `_uuid` IN (?)"
             },
             {
                 "execute": [
-                    "u-1",
-                    "u-2"
+                    "u-1"
                 ]
             },
             {
@@ -2283,13 +2503,13 @@
                 "message": "[MagicBulkHandler] Pre-upsert UUID check",
                 "context": {
                     "chunk": 1,
-                    "total_uuids": 2,
-                    "existing_uuids": 2,
+                    "total_uuids": 1,
+                    "existing_uuids": 1,
                     "new_uuids": 0
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_13` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_13` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
@@ -2302,17 +2522,7 @@
                     "p6": null,
                     "p7": "one",
                     "p8": "0.0.1",
-                    "p9": "One",
-                    "p10": "u-2",
-                    "p11": 3,
-                    "p12": 4,
-                    "p13": null,
-                    "p14": "<stamp>",
-                    "p15": "<stamp>",
-                    "p16": null,
-                    "p17": "two-top",
-                    "p18": "0.0.1",
-                    "p19": "Two"
+                    "p9": "One"
                 }
             },
             {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
@@ -72,10 +73,12 @@ class ActorForwardedJobTest extends TestCase {
 
 		$this->job = new ProbeActorForwardedJob(
 			time: $this->createMock(ITimeFactory::class),
-			userSession: $this->userSession,
-			userManager: $this->userManager,
-			organisation: $this->organisation,
-			logger: $this->logger,
+			actor: new ActorForwardingServices(
+				userSession: $this->userSession,
+				userManager: $this->userManager,
+				organisation: $this->organisation,
+				logger: $this->logger,
+			),
 		);
 	}
 
@@ -260,11 +263,13 @@ class ActorForwardedJobTest extends TestCase {
 		$aside = new InMemoryDeferredEntryStore(test: $this);
 		$job = new class(
 			time: $this->createMock(ITimeFactory::class),
-			userSession: $this->userSession,
-			userManager: $this->userManager,
-			organisation: $this->organisation,
-			logger: $this->logger,
-			entryStore: $aside->store,
+			actor: new ActorForwardingServices(
+				userSession: $this->userSession,
+				userManager: $this->userManager,
+				organisation: $this->organisation,
+				logger: $this->logger,
+				entryStore: $aside->store,
+			),
 		) extends ActorForwardedJob {
 			/** @var DeferredListenerContext[] */
 			public array $executed = [];

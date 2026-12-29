@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
@@ -72,8 +72,8 @@ final class TextDisclosureRecorderTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const NO_TEXT_SENT = [
-		'OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::requestPresidioHealth' => 'a GET of /health, no body',
-		'OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::getOpenAnonymiserJson' => 'a GET of /api/v1/entity-types, no body, no document text',
+		'OCA\OpenRegister\Service\Anonymisation\PresidioHealthProbe::requestHealth' => 'a GET of /health, no body',
+		'OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::getJson' => 'a GET of /api/v1/entity-types, no body, no document text',
 	];
 
 	/**
@@ -108,7 +108,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymiser: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymisationInterface::class),
 				clientService: $clientService,
 				disclosureRecorder: $recorder
 			),
@@ -154,7 +154,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 		}
 
 		// The one known site must be found, or the scan proves nothing.
-		$this->assertContains(EntityRecognitionHandler::class . '::postAnalyzeRequest', array_keys($sites));
+		$this->assertContains(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::class . '::post', array_keys($sites));
 
 		foreach ($sites as $site => $body) {
 			if (isset(self::NO_TEXT_SENT[$site]) === true) {
@@ -332,7 +332,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 		}
 
 		// A site may record through a helper of its own class (U02 split the
-		// body encoding and its record out of postAnalyzeRequest): the helper's
+		// body encoding and its record out of AnalyzeServiceClient::post): the helper's
 		// body counts as part of the site.
 		foreach ($sites as $site => $body) {
 			foreach ($bodies as $name => $helper) {

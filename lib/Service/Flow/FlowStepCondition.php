@@ -127,7 +127,10 @@ final class FlowStepCondition {
 		$this->unmatched = [];
 
 		foreach ($items as $index => $item) {
-			$this->sortItem(index: $index, item: (array)$item, context: $context);
+			$this->sortItem(
+				item: (array)$item,
+				position: new FlowExpressionDataOptions(itemIndex: $index, itemCount: $this->received, context: $context)
+			);
 		}
 
 		return array_values($this->matched);
@@ -136,24 +139,20 @@ final class FlowStepCondition {
 	/**
 	 * Put one input item with the matched or the unmatched items.
 	 *
-	 * @param int   $index   The item's input index.
-	 * @param array $item    The item.
-	 * @param array $context Run-level metadata, readable by the expression.
+	 * @param array                     $item     The item.
+	 * @param FlowExpressionDataOptions $position Its input index, the item count and the run-level metadata the expression reads.
 	 *
 	 * @return void
 	 */
-	private function sortItem(int $index, array $item, array $context): void {
-		$data = (new FlowExpression())->documentFor(
-			item: $item,
-			options: new FlowExpressionDataOptions(itemIndex: $index, itemCount: $this->received, context: $context)
-		);
+	private function sortItem(array $item, FlowExpressionDataOptions $position): void {
+		$data = (new FlowExpression())->documentFor(item: $item, options: $position);
 
 		if ((new FlowExpression())->isTrue(logic: $this->logic, data: $data) === true) {
-			$this->matched[$index] = $item;
+			$this->matched[$position->itemIndex] = $item;
 			return;
 		}
 
-		$this->unmatched[$index] = $item;
+		$this->unmatched[$position->itemIndex] = $item;
 	}//end sortItem()
 
 	/**

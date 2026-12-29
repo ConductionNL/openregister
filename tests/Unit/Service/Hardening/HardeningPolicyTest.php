@@ -12,13 +12,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -116,11 +117,11 @@ class HardeningPolicyTest extends TestCase {
 	}
 
 	public function testPlatformControlsCarryABaselineAndAComparator(): void {
-		$this->assertSame(10, HardeningPolicy::baseline(control: 'password.minimumLength'));
-		$this->assertSame('atLeast', HardeningPolicy::comparator(control: 'password.minimumLength'));
-		$this->assertSame('atMost', HardeningPolicy::comparator(control: 'session.lifetimeSeconds'));
-		$this->assertTrue(HardeningPolicy::isKnown(control: 'upload.ceilingBytes'));
-		$this->assertFalse(HardeningPolicy::isKnown(control: 'invented.control'));
+		$this->assertSame(10, (new HardeningControlCatalogue())->baseline(control: 'password.minimumLength'));
+		$this->assertSame('atLeast', (new HardeningControlCatalogue())->comparator(control: 'password.minimumLength'));
+		$this->assertSame('atMost', (new HardeningControlCatalogue())->comparator(control: 'session.lifetimeSeconds'));
+		$this->assertTrue((new HardeningControlCatalogue())->isKnown(control: 'upload.ceilingBytes'));
+		$this->assertFalse((new HardeningControlCatalogue())->isKnown(control: 'invented.control'));
 	}
 
 	public function testFloorsCoverEveryReportedControl(): void {

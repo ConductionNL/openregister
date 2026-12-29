@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionProperty;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
@@ -121,6 +122,24 @@ class EntityRecognitionHandlerTest extends TestCase {
 	 * Helper to invoke a private method via reflection.
 	 */
 	private function invokePrivateMethod(string $methodName, array $args = []) {
+		// Collaborators the handler builds in its constructor own these methods now.
+		$moved = [
+			'postAnalyzeRequest' => ['analyzeClient', 'post'],
+			'buildAnalyzeRequestBody' => ['analyzeMapping', 'requestBody'],
+			'convertApiResultsToEntities' => ['analyzeMapping', 'entities'],
+			'mapToPresidioEntityTypes' => ['analyzeMapping', 'mapToPresidioEntityTypes'],
+			'mapFromPresidioEntityType' => ['analyzeMapping', 'typeFromBackend'],
+			'findOrCreateEntity' => ['entityStore', 'findOrCreate'],
+		];
+		if (isset($moved[$methodName]) === true) {
+			$holder = new ReflectionProperty(EntityRecognitionHandler::class, $moved[$methodName][0]);
+			$holder->setAccessible(true);
+			$target = $holder->getValue($this->handler);
+			$method = new ReflectionMethod($target, $moved[$methodName][1]);
+			$method->setAccessible(true);
+			return $method->invokeArgs($target, $args);
+		}
+
 		$method = new ReflectionMethod(EntityRecognitionHandler::class, $methodName);
 		$method->setAccessible(true);
 		return $method->invokeArgs($this->handler, $args);
@@ -456,8 +475,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities
 		// throws per chunk, which processSourceChunks catches and continues.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'unknown_method', 'unknown_method', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('unknown_method');
 
 		$this->logger->expects($this->atLeastOnce())
 			->method('error');
@@ -545,6 +563,8 @@ class EntityRecognitionHandlerTest extends TestCase {
 	}
 
 	public function testExtractFromChunkWithUnknownMethodFallsBackToRegex(): void {
+		// The backend resolves an unknown method to the effective one, here regex.
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('regex');
 		// Since resolveMethod() was added, unknown methods fall back to regex
 		// instead of throwing. "Some text here" contains no PII patterns.
 		$chunk = $this->createChunk(1, 'Some text here');
@@ -559,8 +579,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities throws.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'nonexistent', 'nonexistent', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('nonexistent');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Unknown detection method: nonexistent');
@@ -1021,6 +1040,8 @@ class EntityRecognitionHandlerTest extends TestCase {
 	// =========================================================================
 
 	public function testDetectEntitiesUnknownMethodFallsBackToRegex(): void {
+		// The backend resolves an unknown method to the effective one, here regex.
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('regex');
 		// Since resolveMethod() was added, unknown methods fall back to regex
 		// instead of throwing. "some text" contains no PII patterns.
 		$result = $this->invokePrivateMethod('detectEntities', [new EntityDetectionQuery('some text', null, 0.5), 'foobar']);
@@ -1031,8 +1052,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 	public function testDetectEntitiesThrowsOnUnknownMethod(): void {
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities throws.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'foobar', 'foobar', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('foobar');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Unknown detection method: foobar');
@@ -1374,7 +1394,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 	// =========================================================================
 
 	public function testGetRegexPatternsReturnsExpectedStructure(): void {
-		$patterns = $this->invokePrivateMethod('getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertIsArray($patterns);
 		$this->assertNotEmpty($patterns);
@@ -1392,7 +1412,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 	}
 
 	public function testGetRegexPatternsContainsEmailPhoneIban(): void {
-		$patterns = $this->invokePrivateMethod('getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$types = array_column($patterns, 'type');
 		$this->assertContains('EMAIL', $types);

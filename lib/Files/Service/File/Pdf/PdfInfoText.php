@@ -116,7 +116,7 @@ final class PdfInfoText {
 				continue;
 			}
 
-			[$decoded, $i] = self::escapeAt(literal: $literal, pos: ($i + 1), length: $length);
+			[$decoded, $i] = self::escapeAt(literal: $literal, pos: ($i + 1));
 			$bytes .= $decoded;
 		}
 
@@ -128,45 +128,71 @@ final class PdfInfoText {
 	 *
 	 * @param string $literal The literal string body.
 	 * @param int    $pos     The position of the character after the backslash.
-	 * @param int    $length  The body's length.
 	 *
 	 * @return array{0: string, 1: int}
 	 */
-	private static function escapeAt(string $literal, int $pos, int $length): array {
+	private static function escapeAt(string $literal, int $pos): array {
 		$next = $literal[$pos];
 		if (isset(self::ESCAPES[$next]) === true) {
 			return [self::ESCAPES[$next], $pos];
 		}
 
 		if ($next >= '0' && $next <= '7') {
-			return self::octalAt(literal: $literal, pos: $pos, length: $length);
+			return self::octalAt(literal: $literal, pos: $pos);
 		}
 
 		// A backslash before a line end continues the line; before any
 		// other character it is ignored.
-		if ($next === "\r" && $pos + 1 < $length && $literal[$pos + 1] === "\n") {
-			return ['', ($pos + 1)];
-		}
+		return self::lineEndAt(literal: $literal, pos: $pos) ?? [$next, $pos];
+	}//end escapeAt()
 
-		if ($next === "\n" || $next === "\r") {
+	/**
+	 * The empty escape of a line end after a backslash, and the position of its last character; null for any other character.
+	 *
+	 * @param string $literal The literal string body.
+	 * @param int    $pos     The position of the character after the backslash.
+	 *
+	 * @return array{0: string, 1: int}|null
+	 */
+	private static function lineEndAt(string $literal, int $pos): ?array {
+		if ($literal[$pos] === "\n") {
 			return ['', $pos];
 		}
 
-		return [$next, $pos];
-	}//end escapeAt()
+		if ($literal[$pos] !== "\r") {
+			return null;
+		}
+
+		if (self::lineFeedFollows(literal: $literal, pos: $pos) === true) {
+			return ['', ($pos + 1)];
+		}
+
+		return ['', $pos];
+	}//end lineEndAt()
+
+	/**
+	 * Whether a line feed comes right after the character at a position.
+	 *
+	 * @param string $literal The literal string body.
+	 * @param int    $pos     The position of the character before it.
+	 *
+	 * @return bool
+	 */
+	private static function lineFeedFollows(string $literal, int $pos): bool {
+		return ($literal[$pos + 1] ?? '') === "\n";
+	}//end lineFeedFollows()
 
 	/**
 	 * The byte an octal escape of one to three digits stands for, and the position of its last digit.
 	 *
 	 * @param string $literal The literal string body.
 	 * @param int    $pos     The position of the first digit.
-	 * @param int    $length  The body's length.
 	 *
 	 * @return array{0: string, 1: int}
 	 */
-	private static function octalAt(string $literal, int $pos, int $length): array {
+	private static function octalAt(string $literal, int $pos): array {
 		$octal = $literal[$pos];
-		while (strlen($octal) < 3 && $pos + 1 < $length && $literal[$pos + 1] >= '0' && $literal[$pos + 1] <= '7') {
+		while (strlen($octal) < 3 && isset($literal[$pos + 1]) === true && $literal[$pos + 1] >= '0' && $literal[$pos + 1] <= '7') {
 			$octal .= $literal[++$pos];
 		}
 

@@ -231,6 +231,9 @@ import { isNumericId } from '../register/activeRegister.js'
 					</dl>
 				</section>
 
+				<!-- Source of an imported schema (OrSchemaSource board) -->
+				<SchemaSourceCard :schema="schemaStore.schemaItem" />
+
 				<!-- Schema Statistics -->
 				<div v-if="schemaStats" class="statsContainer">
 					<h3>{{ t('openregister', 'Schema statistics') }}</h3>
@@ -333,6 +336,7 @@ import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import EntityChangesList from '../../components/audit/EntityChangesList.vue'
 import SchemaDraftBar from '../../components/schema/SchemaDraftBar.vue'
+import SchemaSourceCard from '../../components/schema/SchemaSourceCard.vue'
 import DetailChartGrid from '../register/DetailChartGrid.vue'
 import SchemaWorkflowTab from '../schemas/SchemaWorkflowTab.vue'
 import CalendarProviderTab from './CalendarProviderTab.vue'
@@ -350,6 +354,7 @@ import {
 export default {
 	name: 'SchemaDetails',
 	components: {
+		SchemaSourceCard,
 		NcActions,
 		NcActionButton,
 		NcAppContent,

@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
@@ -120,7 +119,7 @@ final class FlowVersionDeprecateTest extends TestCase {
 	private function service(): FlowVersionService {
 		return new FlowVersionService(
 			new FlowVersionRows($this->versions, $this->flows, $this->db, $this->logger),
-			new FlowVersionGraphs($this->createMock(FlowDefinitionPin::class), $this->guard, $this->triggers, new FlowSemanticVersion())
+			new FlowVersionGraphs($this->createMock(FlowDefinitionPin::class), $this->guard, $this->triggers)
 		);
 	}//end service()
 

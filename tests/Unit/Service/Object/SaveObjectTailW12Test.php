@@ -167,13 +167,14 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\RouteUrlTemplate
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards

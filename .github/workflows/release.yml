@@ -3,6 +3,9 @@
 # app's .github/workflow-sync.yml, and the next sync rewrites this file.
 name: Release
 
+# A push to main publishes an unstable build. Beta, rc and stable start from a
+# published GitHub release on the tag of a merged version bump; the type follows
+# from the tag.
 on:
   push:
     branches: [main]
@@ -22,7 +25,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@91ab05ac0927ffe27eb6f7b25946a4e232c987fe
+      actions: read
+    uses: ConductionNL/.github/.github/workflows/release.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       release-type: unstable
       branch-model: main
@@ -41,7 +45,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@91ab05ac0927ffe27eb6f7b25946a4e232c987fe
+      actions: read
+    uses: ConductionNL/.github/.github/workflows/release.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'

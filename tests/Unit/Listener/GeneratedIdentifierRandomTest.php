@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * shows it as a code keyed by the instance secret and the sequence name.
  *
  * @covers \OCA\OpenRegister\Listener\GeneratedIdentifierListener
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierFreeze
  * @uses   \OCA\OpenRegister\Service\RunningNumbers
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader
@@ -92,13 +94,7 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		return new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			new ObjectEventGate($this->createMock(IEventDispatcher::class)),
-			$config
-		);
+		return new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class), $config), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 	}//end listener()
 
 	/**

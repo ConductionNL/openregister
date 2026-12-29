@@ -49,6 +49,7 @@ jest.mock('./views/settings/adminTabFragment.js', () => ({
 jest.mock('./services/libraryTranslations.js', () => ({
 	__esModule: true,
 	registerLibraryTranslations: jest.fn(),
+	whenLibraryTranslated: jest.fn((ready, mount) => mount()),
 }))
 
 describe('admin settings entry', () => {

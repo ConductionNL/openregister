@@ -1465,10 +1465,7 @@ export default {
 			this.error = null
 
 			try {
-				await configurationStore.saveConfiguration(
-					configurationStore.configurationItem,
-				)
-				this.closeModal()
+				await this.persistConfiguration()
 			} catch (error) {
 				this.error =
 					error.message
@@ -1476,6 +1473,19 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Save the configuration being edited, then close the modal.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude Save-button handler delegating to configurationStore.saveConfiguration; entity persistence lives in the store, this is modal orchestration plumbing.
+		 */
+		async persistConfiguration() {
+			await configurationStore.saveConfiguration(
+				configurationStore.configurationItem,
+			)
+			this.closeModal()
 		},
 	},
 }

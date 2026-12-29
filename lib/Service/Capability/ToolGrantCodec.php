@@ -159,7 +159,7 @@ final class ToolGrantCodec {
 	public static function coordinatesFor(string $grant): array {
 		[$id, $args] = self::splitGrant(grant: $grant);
 
-		$parts = explode('.', $id);
+		$parts = self::splitId(id: $id);
 		$app   = ($parts[0] ?? '');
 		$entry = self::entryFor(id: $id, args: $args);
 
@@ -175,6 +175,50 @@ final class ToolGrantCodec {
 
 		return [$app, $name, $name, $entry];
 	}//end coordinatesFor()
+
+	/**
+	 * The dot-separated segments of a tool id, in order: app, subject and action for a derived id.
+	 *
+	 * The one place a tool id is split; consumers read their coordinates here.
+	 *
+	 * @param string $id The tool id, without constraints.
+	 *
+	 * @return list<string> The segments.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public function segmentsOf(string $id): array {
+		return self::splitId(id: $id);
+	}//end segmentsOf()
+
+	/**
+	 * The action of a derived `{app}.{subject}.{action}` id, or null for any other shape.
+	 *
+	 * @param string $id The tool id, without constraints.
+	 *
+	 * @return string|null The action, or null when the id is not three segments.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public function derivedActionOf(string $id): ?string {
+		$parts = self::splitId(id: $id);
+		if (count($parts) !== 3) {
+			return null;
+		}
+
+		return $parts[2];
+	}//end derivedActionOf()
+
+	/**
+	 * Split a tool id on its dots; the one place a tool id is split.
+	 *
+	 * @param string $id The tool id, without constraints.
+	 *
+	 * @return list<string> The segments.
+	 */
+	private static function splitId(string $id): array {
+		return explode('.', $id);
+	}//end splitId()
 
 	/**
 	 * A grant string split into its id and its parsed constraints.

@@ -41,6 +41,18 @@ use Throwable;
 class VeventSearchShape {
 
 	/**
+	 * Set up the text helper.
+	 *
+	 * @param IcalText $text Splits and unescapes iCalendar text.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly IcalText $text=new IcalText(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Properties that may occur more than once in one component.
 	 *
 	 * @var array<int, string>
@@ -123,7 +135,7 @@ class VeventSearchShape {
 
 		$value  = $property[0];
 		$params = ($property[1] ?? []);
-		$zone   = $this->zoneOf(params: $params, value: $value, fallback: $timeZone);
+		$zone   = $this->zoneOf(property: $property, fallback: $timeZone);
 		$parsed = DateTimeImmutable::createFromFormat($this->formatOf(params: $params, value: $value), rtrim($value, 'Z'), $zone);
 		if ($parsed === false) {
 			return null;
@@ -162,18 +174,17 @@ class VeventSearchShape {
 	/**
 	 * The zone a date value is read in: UTC for a Z value, its TZID when it names a known one, else the fallback.
 	 *
-	 * @param mixed        $params   The property parameters.
-	 * @param string       $value    The value.
-	 * @param DateTimeZone $fallback The tenant zone.
+	 * @param array{0: string, 1?: mixed} $property The `[value, parameters]` pair.
+	 * @param DateTimeZone               $fallback The tenant zone.
 	 *
 	 * @return DateTimeZone The zone.
 	 */
-	private function zoneOf(mixed $params, string $value, DateTimeZone $fallback): DateTimeZone {
-		if (str_ends_with($value, 'Z') === true) {
+	private function zoneOf(array $property, DateTimeZone $fallback): DateTimeZone {
+		if (str_ends_with($property[0], 'Z') === true) {
 			return new DateTimeZone('UTC');
 		}
 
-		$tzid = (string)(((array)$params)['TZID'] ?? '');
+		$tzid = (string)(((array)($property[1] ?? []))['TZID'] ?? '');
 		if ($tzid === '') {
 			return $fallback;
 		}
@@ -197,7 +208,12 @@ class VeventSearchShape {
 	private function component(array $lines, string $name): ?array {
 		$stack = [];
 		foreach ($lines as $line) {
-			$result = $this->readLine(line: $line, stack: $stack, name: $name);
+			if (str_starts_with($line, 'END:') === false) {
+				$stack = $this->readLine(line: $line, stack: $stack);
+				continue;
+			}
+
+			$result = $this->closeComponent(stack: $stack, name: $name);
 			if ($result['done'] !== null) {
 				return $result['done'];
 			}
@@ -209,37 +225,43 @@ class VeventSearchShape {
 	}//end component()
 
 	/**
-	 * Apply one line to the component stack.
+	 * Apply one line other than an `END:` to the component stack.
 	 *
 	 * @param string                                                     $line  The line.
 	 * @param array<int, array{name: string, props: array<string, mixed>}> $stack The open components.
-	 * @param string                                                     $name  The component sought.
 	 *
-	 * @return array{stack: array<int, array{name: string, props: array<string, mixed>}>, done: array<string, mixed>|null}
-	 *         The new stack, and the sought component once it closes.
+	 * @return array<int, array{name: string, props: array<string, mixed>}> The new stack.
 	 */
-	private function readLine(string $line, array $stack, string $name): array {
+	private function readLine(string $line, array $stack): array {
 		if (str_starts_with($line, 'BEGIN:') === true) {
 			$stack[] = ['name' => strtoupper(substr($line, 6)), 'props' => []];
-			return ['stack' => $stack, 'done' => null];
+			return $stack;
 		}
 
-		if (str_starts_with($line, 'END:') === true) {
-			return $this->closeComponent(stack: $stack, name: $name);
+		if ($stack !== []) {
+			$stack = $this->applyProperty(line: $line, stack: $stack);
 		}
 
-		if ($stack === []) {
-			return ['stack' => $stack, 'done' => null];
-		}
+		return $stack;
+	}//end readLine()
 
+	/**
+	 * Add a property line to the innermost open component; any other line leaves the stack as it is.
+	 *
+	 * @param string                                                     $line  The line.
+	 * @param array<int, array{name: string, props: array<string, mixed>}> $stack The open components, at least one.
+	 *
+	 * @return array<int, array{name: string, props: array<string, mixed>}> The stack with the property added.
+	 */
+	private function applyProperty(string $line, array $stack): array {
 		$property = $this->property(line: $line);
 		if ($property !== null) {
 			$top = (count($stack) - 1);
 			$stack[$top]['props'] = $this->withProperty(props: $stack[$top]['props'], property: $property);
 		}
 
-		return ['stack' => $stack, 'done' => null];
-	}//end readLine()
+		return $stack;
+	}//end applyProperty()
 
 	/**
 	 * Close the innermost component: it is the result when it is the one sought, else it nests in its parent.
@@ -296,12 +318,12 @@ class VeventSearchShape {
 	 * @return array{name: string, value: mixed, params: array<string, string>}|null The property.
 	 */
 	private function property(string $line): ?array {
-		$colon = $this->firstUnquoted(text: $line, char: ':');
+		$colon = $this->text->firstUnquoted(text: $line, char: ':');
 		if ($colon === null) {
 			return null;
 		}
 
-		$head  = $this->splitUnquoted(text: substr($line, 0, $colon), char: ';');
+		$head  = $this->text->splitUnquoted(text: substr($line, 0, $colon), char: ';');
 		$name  = strtoupper((string)array_shift($head));
 		$value = substr($line, ($colon + 1));
 
@@ -323,13 +345,13 @@ class VeventSearchShape {
 	private function typedValue(string $name, string $value): mixed {
 		if ($name === 'CATEGORIES') {
 			return array_map(
-				fn (string $category): string => $this->unescape(text: $category),
-				$this->splitUnescaped(text: $value)
+				fn (string $category): string => $this->text->unescape(text: $category),
+				$this->text->splitUnescaped(text: $value)
 			);
 		}
 
 		if (in_array($name, self::TEXT_VALUED, true) === true) {
-			return $this->unescape(text: $value);
+			return $this->text->unescape(text: $value);
 		}
 
 		return $value;
@@ -355,82 +377,4 @@ class VeventSearchShape {
 
 		return $params;
 	}//end parameters()
-
-	/**
-	 * The offset of the first occurrence of a character outside double quotes.
-	 *
-	 * @param string $text The text.
-	 * @param string $char The character.
-	 *
-	 * @return int|null The offset, or null.
-	 */
-	private function firstUnquoted(string $text, string $char): ?int {
-		$quoted = false;
-		$length = strlen($text);
-		for ($i = 0; $i < $length; $i++) {
-			$quoted = ($quoted !== ($text[$i] === '"'));
-			if ($quoted === false && $this->isSoughtChar(found: $text[$i], char: $char) === true) {
-				return $i;
-			}
-		}
-
-		return null;
-	}//end firstUnquoted()
-
-	/**
-	 * Whether a character is the one looked for; a double quote never is, it opens or closes a quoted run.
-	 *
-	 * @param string $found The character at the offset.
-	 * @param string $char  The character looked for.
-	 *
-	 * @return bool True when the character is a match.
-	 */
-	private function isSoughtChar(string $found, string $char): bool {
-		return $found === $char && $found !== '"';
-	}//end isSoughtChar()
-
-	/**
-	 * Split text on a character outside double quotes.
-	 *
-	 * @param string $text The text.
-	 * @param string $char The separator.
-	 *
-	 * @return array<int, string> The parts.
-	 */
-	private function splitUnquoted(string $text, string $char): array {
-		$parts  = [];
-		$offset = $this->firstUnquoted(text: $text, char: $char);
-		while ($offset !== null) {
-			$parts[] = substr($text, 0, $offset);
-			$text    = substr($text, ($offset + 1));
-			$offset  = $this->firstUnquoted(text: $text, char: $char);
-		}
-
-		$parts[] = $text;
-
-		return $parts;
-	}//end splitUnquoted()
-
-	/**
-	 * Split a TEXT list on commas that are not escaped.
-	 *
-	 * @param string $text The list.
-	 *
-	 * @return array<int, string> The still-escaped items.
-	 */
-	private function splitUnescaped(string $text): array {
-		return (array)preg_split('/(?<!\\\\),/', $text);
-	}//end splitUnescaped()
-
-	/**
-	 * Undo RFC 5545 TEXT escaping.
-	 *
-	 * @param string $text The escaped text.
-	 *
-	 * @return string The text.
-	 */
-	private function unescape(string $text): string {
-		// The strtr() call replaces the longest match first and never rescans, so `\\n` stays a backslash and an n.
-		return strtr($text, ['\\\\' => '\\', '\\;' => ';', '\\,' => ',', '\\n' => "\n", '\\N' => "\n"]);
-	}//end unescape()
 }//end class

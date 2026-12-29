@@ -42,7 +42,7 @@ final class SystemOperationContextContractTest extends TestCase {
 	public function testTheContractIsBoundToTheImplementation(): void {
 		$this->assertSame(
 			SystemOperationContext::class,
-			ContractBindings::BINDINGS[SystemOperationContextInterface::class] ?? null
+			ContractBindings::bindings()[SystemOperationContextInterface::class] ?? null
 		);
 		$this->assertInstanceOf(SystemOperationContextInterface::class, new SystemOperationContext());
 	}//end testTheContractIsBoundToTheImplementation()

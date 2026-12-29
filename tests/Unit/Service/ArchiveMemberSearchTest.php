@@ -276,13 +276,13 @@ final class ArchiveMemberSearchTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/or/3/5/u-7');
 		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
-		$deepLinks->method('resolveDisplayName')->willReturn('Dossiq');
+		$deepLinks->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$deepLinks->method('resolveUrl')->willReturn('/apps/dossiq/cases/c-7');
 		$deepLinks->method('resolveIcon')->willReturn('icon-dossiq');
 		$labels = $this->createMock(RegisterSchemaLabelsInterface::class);
 		$labels->method('resolveRegisterName')->willReturn('Zaken');
 		$labels->method('resolveSchemaName')->willReturn('Zaak');
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $labels);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels);
 	}//end formatter()
 }//end class

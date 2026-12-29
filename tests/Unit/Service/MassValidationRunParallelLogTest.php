@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * A parallel run logs the start and the end of each chunk of up to four batches.
  *
  * @covers \OCA\OpenRegister\Service\MassValidationRun
+ * @covers \OCA\OpenRegister\Service\MassValidationOutcome
+ * @covers \OCA\OpenRegister\Service\MassValidationLog
  * @uses \OCA\OpenRegister\Service\ValidationChunkResult
  */
 class MassValidationRunParallelLogTest extends TestCase {
@@ -38,7 +40,7 @@ class MassValidationRunParallelLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachChunkLogsItsStartAndEnd(): void {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectTableScanInterface::class);
 		$mapper->method('getAllRegisterSchemaPairs')->willReturn([['registerId' => 1, 'schemaId' => 2]]);
 		$mapper->method('countSearchObjects')->willReturn(6);
 		$mapper->method('searchObjects')->willReturn([]);

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Controller\Support\FlowRunPlatform;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\FlowActivityWindow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson;
 use OCA\OpenRegister\Db\FlowRunFilter;
@@ -217,6 +218,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 * @spec openspec/specs/flow-run-summary/spec.md
+	 * @spec openspec/changes/flow-run-list-and-gone-runs/specs/flow-tooling/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -262,10 +264,11 @@ class FlowRunController extends Controller {
 	 * @param DateTime|null  $since  The lower bound on the run's start, already parsed
 	 * @param FlowRunListing $window The clamped limit and offset
 	 *
-	 * A cross-flow list (`flowIds`, the "runs this week" page) reads LIGHT rows:
-	 * a run's log holds every step's full input and output, and 200 whole runs
-	 * of a synchronization flow exhausted the memory limit. One flow's history
-	 * keeps whole runs; its canvas reads their logs.
+	 * Every list but one flow's history reads LIGHT rows: a run's log holds every
+	 * step's full input and output, and whole runs of a synchronization flow
+	 * exhausted the memory limit (200 runs of one flow; 25 runs of the whole
+	 * instance, where a backfill's child runs each carry an issue). One flow's
+	 * history keeps whole runs; its canvas reads their logs.
 	 *
 	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window and the columns
 	 */
@@ -277,13 +280,32 @@ class FlowRunController extends Controller {
 			flowIds: $this->flowIdsParam()
 		);
 
-		$columns = ['*'];
-		if ($filter->flowIds !== []) {
-			$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
+		$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
+		if ($filter->flowId !== null && $filter->flowIds === []) {
+			$columns = ['*'];
 		}
 
 		return new FlowRunListing(filter: $filter, limit: $window->limit, offset: $window->offset, columns: $columns);
 	}//end historyListing()
+
+	/**
+	 * One run as a list row: without its working state, with how it ended and, while suspended, how far it got.
+	 *
+	 * @param FlowRun $run The run, read with the light columns.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	private function listRow(FlowRun $run): array {
+		$row = $run->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $run));
+		$progress = $this->mapper->progressOf(run: $run);
+		if ($progress !== null) {
+			$row['progress'] = $progress;
+		}
+
+		return $row;
+	}//end listRow()
 
 	/**
 	 * One page of run history with its paging window.
@@ -299,7 +321,7 @@ class FlowRunController extends Controller {
 	private function historyPage(array $runs, FlowRunListing $window): JSONResponse {
 		$serialise = static fn (FlowRun $r): array => $r->jsonSerialize();
 		if ($window->columns === FlowRunMapperInterface::LIGHT_COLUMNS) {
-			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $r));
+			$serialise = fn (FlowRun $r): array => $this->listRow(run: $r);
 		}
 
 		return new JSONResponse(
@@ -396,7 +418,8 @@ class FlowRunController extends Controller {
 	 * @return JSONResponse `{results, since}`.
 	 */
 	private function summaryFor(FlowRunViewer $viewer, DateTime $since): JSONResponse {
-		$summary = $this->mapper->summarizeByFlow(
+		$summaries = new FlowRunActivitySummary(runs: $this->mapper);
+		$summary = $summaries->summarize(
 			window: new FlowActivityWindow(flowIds: array_slice($this->flowIdsParam(), 0, 200), since: $since),
 			viewer: $viewer
 		);
@@ -559,7 +582,7 @@ class FlowRunController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/flow-active-runs/spec.md
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -607,7 +630,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -652,7 +675,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return integer The limit.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	private function pageLimit(): int {
 		return min(50, max(1, (int)$this->request->getParam('limit', 10)));
@@ -668,7 +691,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return string|null The subject object uuid.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	private function subjectFilter(): ?string {
 		$subject = $this->request->getParam('subject');
@@ -697,7 +720,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return JSONResponse `{results, total, limit}`.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	private function page(array $runs, int $total): JSONResponse {
 		return new JSONResponse(

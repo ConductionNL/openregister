@@ -249,16 +249,8 @@ class MapsOverviewService {
 
 		// Sanitise the filters into the OpenRegister findAll filter shape:
 		// register/schema are mandatory scope keys; the rest narrow the set.
-		$objectFilters = $source->objectFilters();
-
-		$result = $this->sources->objectService->findAll(
-			config: [
-				'limit' => $this->pointCap(limit: $limit),
-				'filters' => $objectFilters,
-			],
-			_rbac: $rbac,
-			_multitenancy: $rbac
-		);
+		$config = ['limit' => $this->pointCap(limit: $limit), 'filters' => $source->objectFilters()];
+		$result = $this->sources->objectService->findAll(config: $config, _rbac: $rbac, _multitenancy: $rbac);
 
 		// `ObjectService::findAll()` returns rendered **ObjectEntity objects**
 		// (ObjectService.php -> RenderObject::renderRows(), declared
@@ -359,23 +351,32 @@ class MapsOverviewService {
 	 */
 	private function pointFromRow(array $row, MapMarkerSource $source): ?array {
 		$feature = $this->sources->geoBuilder->feature(row: $row, shape: new FeatureShape(geoProperty: $source->geoProperty));
-		if ($feature === null) {
+		$latLng  = self::latLngOf(feature: $feature);
+		if ($feature === null || $latLng === null) {
 			return null;
 		}
 
-		$latLng = MapMarkerGeometry::representativeLatLng(geometry: ($feature['geometry'] ?? []));
-		if ($latLng === null) {
-			return null;
-		}
-
-		return MapMarkerGeometry::markerIdentity(row: $row, feature: $feature) + [
-			'lat' => $latLng['lat'],
-			'lng' => $latLng['lng'],
+		return (new MapMarkerGeometry())->markerIdentity(row: $row, feature: $feature) + $latLng + [
 			'register' => (string)$source->register,
 			'schema' => (string)$source->schema,
 			'geometry' => ($feature['geometry'] ?? null),
 		];
 	}//end pointFromRow()
+
+	/**
+	 * The representative point of a feature's geometry, or null without a feature or a point.
+	 *
+	 * @param array<string, mixed>|null $feature The GeoJSON feature.
+	 *
+	 * @return array{lat: float, lng: float}|null
+	 */
+	private static function latLngOf(?array $feature): ?array {
+		if ($feature === null) {
+			return null;
+		}
+
+		return (new MapMarkerGeometry())->representativeLatLng(geometry: ($feature['geometry'] ?? []));
+	}//end latLngOf()
 
 	/**
 	 * Whether the current user is an admin (RBAC bypass).

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use DateTime;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
@@ -40,7 +41,6 @@ use OCP\IDBConnection;
  */
 class TranslationMapper extends QBMapper implements
 	TranslationMapperInterface,
-	TranslationSourceLanguageBackfillInterface,
 	TranslationRowStatusBatchInterface
 {
 	/**
@@ -192,13 +192,7 @@ class TranslationMapper extends QBMapper implements
 	public function rowStatusesFor(array $objectUuids, string $language): array {
 		$statuses = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('object_uuid', 'property', 'status')
-				->from('openregister_translations')
-				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-				->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language)));
-
-			$result = $qb->executeQuery();
+			$result = $this->rowStatusQuery(chunk: $chunk, language: $language)->executeQuery();
 			while (($row = $result->fetch()) !== false) {
 				$statuses[(string) $row['object_uuid']][(string) $row['property']] ??= (string) ($row['status'] ?? Translation::STATUS_DRAFT);
 			}
@@ -208,6 +202,24 @@ class TranslationMapper extends QBMapper implements
 
 		return $statuses;
 	}//end rowStatusesFor()
+
+	/**
+	 * The select of the status of every translation row of some objects in one language.
+	 *
+	 * @param array<int, string> $chunk    The object uuids, at most 500.
+	 * @param string             $language The language.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function rowStatusQuery(array $chunk, string $language): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('object_uuid', 'property', 'status')
+			->from('openregister_translations')
+			->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language)));
+
+		return $qb;
+	}//end rowStatusQuery()
 
 	/**
 	 * The one translation the query selects, or null when there is none.
@@ -299,21 +311,32 @@ class TranslationMapper extends QBMapper implements
 	public function getCompletenessByObjects(array $objectUuids): array {
 		$out = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('object_uuid', 'language')
-				->selectAlias($qb->createFunction('COUNT(*)'), 'count')
-				->from('openregister_translations')
-				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			$this->whereValuePresent(qb: $qb);
-			$qb->groupBy('object_uuid', 'language');
-
-			foreach ($this->fetchRows(qb: $qb) as $row) {
+			foreach ($this->fetchRows(qb: $this->completenessQuery(chunk: $chunk)) as $row) {
 				$out[(string)$row['object_uuid']][(string)$row['language']] = (int)$row['count'];
 			}
 		}
 
 		return $out;
 	}//end getCompletenessByObjects()
+
+	/**
+	 * The count of value-holding translations per object and language, for some objects.
+	 *
+	 * @param array<int, string> $chunk The object uuids, at most 1000.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function completenessQuery(array $chunk): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('object_uuid', 'language')
+			->selectAlias($qb->createFunction('COUNT(*)'), 'count')
+			->from('openregister_translations')
+			->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+		$this->whereValuePresent(qb: $qb);
+		$qb->groupBy('object_uuid', 'language');
+
+		return $qb;
+	}//end completenessQuery()
 
 	/**
 	 * Search translations by content + optional filters.
@@ -380,131 +403,6 @@ class TranslationMapper extends QBMapper implements
 	}//end markDerivedOutdated()
 
 	/**
-	 * Back-fill the source_language column on rows that have an empty value.
-	 *
-	 * Streams candidate rows in batches and updates each row's
-	 * `source_language` to the resolved `<defaultLanguage>` for the parent
-	 * register. Used by the
-	 * `openregister:translations:backfill-source-language` console command.
-	 *
-	 * @param array<int|string, string> $registerDefaults Map of `register_id =>
-	 *        default_language`. Keys are int|string, not string: register ids are
-	 *        canonical numeric strings, which PHP coerces to int array keys.
-	 * @param int $batchSize Maximum rows updated per pass.
-	 *
-	 * @return int Number of rows updated across all batches.
-	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
-	 */
-	#[\Override]
-	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int {
-		if (count($registerDefaults) === 0) {
-			return $this->fillEmptySourceLanguage();
-		}
-
-		$totalUpdated = 0;
-		foreach ($registerDefaults as $registerId => $defaultLanguage) {
-			$language = $this->languageOrDefault(language: $defaultLanguage);
-			$scope = new TranslationBackfillScope(registerId: (string)$registerId, language: $language, batchSize: $batchSize);
-			$totalUpdated += $this->backfillRegister(scope: $scope);
-		}
-
-		// Catch-all for orphans: rows whose object UUID no longer joins back to a register.
-		return $totalUpdated + $this->fillEmptySourceLanguage();
-	}//end backfillSourceLanguage()
-
-	/**
-	 * The register's default language, or 'nl' when it has none.
-	 *
-	 * @param mixed $language The register's configured default language.
-	 *
-	 * @return string The language to back-fill with.
-	 */
-	private function languageOrDefault(mixed $language): string {
-		if (in_array($language, ['', null], true) === true) {
-			return 'nl';
-		}
-
-		return (string)$language;
-	}//end languageOrDefault()
-
-	/**
-	 * Back-fill one register's empty rows, bounded by the batch size where the driver allows it.
-	 *
-	 * @param TranslationBackfillScope $scope The register, its language and the batch size.
-	 *
-	 * @return int Number of rows updated.
-	 */
-	private function backfillRegister(TranslationBackfillScope $scope): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('openregister_translations', 't');
-		$this->scopeToRegister(qb: $qb, scope: $scope)->setMaxResults(max(1, $scope->batchSize));
-
-		try {
-			return $qb->executeStatement();
-		} catch (\Throwable $e) {
-			// Driver doesn't support setMaxResults on UPDATE — fall back to
-			// a single non-bounded UPDATE for this register.
-			$fallback = $this->db->getQueryBuilder();
-			$fallback->update('openregister_translations');
-			return (int)$this->scopeToRegister(qb: $fallback, scope: $scope)->executeStatement();
-		}
-	}//end backfillRegister()
-
-	/**
-	 * Set the source language on the register's rows that still have the empty default.
-	 *
-	 * @param IQueryBuilder $qb An UPDATE on the translations table.
-	 * @param TranslationBackfillScope $scope The register and its language.
-	 *
-	 * @return IQueryBuilder The same builder.
-	 */
-	private function scopeToRegister(IQueryBuilder $qb, TranslationBackfillScope $scope): IQueryBuilder {
-		return $qb->set('source_language', $qb->createNamedParameter($scope->language))
-			->where($qb->expr()->eq('source_language', $qb->createNamedParameter('')))
-			->andWhere(
-				'object_uuid IN (SELECT uuid FROM `*PREFIX*openregister_objects` WHERE register = '
-				. (string) $qb->createNamedParameter($scope->registerId) . ')'
-			);
-	}//end scopeToRegister()
-
-	/**
-	 * Set 'nl' as the source language on every row that still has the empty default.
-	 *
-	 * Used when no register is given, so the NOT NULL DEFAULT '' constraint is
-	 * honoured, and as the conservative fallback for orphaned rows.
-	 *
-	 * @return int Number of rows updated.
-	 */
-	private function fillEmptySourceLanguage(): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('openregister_translations')
-			->set('source_language', $qb->createNamedParameter('nl'))
-			->where($qb->expr()->eq('source_language', $qb->createNamedParameter('')));
-		return (int)$qb->executeStatement();
-	}//end fillEmptySourceLanguage()
-
-	/**
-	 * Count rows whose `source_language` is the empty back-fill default.
-	 *
-	 * Used by the back-fill command's idempotency check.
-	 *
-	 * @return int Count of rows still pending back-fill.
-	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
-	 */
-	#[\Override]
-	public function countMissingSourceLanguage(): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->createFunction('COUNT(*) AS pending'))
-			->from('openregister_translations')
-			->where($qb->expr()->eq('source_language', $qb->createNamedParameter('')));
-
-		$row = $this->fetchSingleRow(qb: $qb);
-		return (int)($row['pending'] ?? 0);
-	}//end countMissingSourceLanguage()
-
-	/**
 	 * Find the most common source_language across an object's translatable
 	 * properties. Used to drive the `X-Source-Language` response header.
 	 *
@@ -544,28 +442,41 @@ class TranslationMapper extends QBMapper implements
 	 * @param LanguageCoverageCheck $check The language, the required properties and the candidate uuids.
 	 *
 	 * @return string[] List of object_uuids missing at least one translation
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	#[\Override]
 	public function findObjectsMissingLanguage(LanguageCoverageCheck $check): array {
-		$language = $check->language;
-		$properties = $check->properties;
+		$properties     = $check->properties;
 		$candidateUuids = $check->candidateUuids;
 		if (count($properties) === 0 || count($candidateUuids) === 0) {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('object_uuid', 'property')->from('openregister_translations')
-			->where($qb->expr()->eq('language', $qb->createNamedParameter($language)))
-			->andWhere($qb->expr()->in('object_uuid', $qb->createNamedParameter($candidateUuids, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($qb->expr()->in('property', $qb->createNamedParameter($properties, IQueryBuilder::PARAM_STR_ARRAY)));
-		$this->whereValuePresent(qb: $qb);
-		$present = $this->presentSlots(qb: $qb);
+		$present = $this->presentSlots(qb: $this->presentSlotsQuery(check: $check));
 
 		return array_values(
 			array_filter($candidateUuids, fn (string $uuid): bool => $this->lacksAnyProperty(present: ($present[$uuid] ?? []), properties: $properties))
 		);
 	}//end findObjectsMissingLanguage()
+
+	/**
+	 * The select of the candidates' (object, property) slots that hold a value in the check's language.
+	 *
+	 * @param LanguageCoverageCheck $check The language, the properties and the candidate uuids.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 */
+	private function presentSlotsQuery(LanguageCoverageCheck $check): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('object_uuid', 'property')->from('openregister_translations')
+			->where($qb->expr()->eq('language', $qb->createNamedParameter($check->language)))
+			->andWhere($qb->expr()->in('object_uuid', $qb->createNamedParameter($check->candidateUuids, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->in('property', $qb->createNamedParameter($check->properties, IQueryBuilder::PARAM_STR_ARRAY)));
+		$this->whereValuePresent(qb: $qb);
+
+		return $qb;
+	}//end presentSlotsQuery()
 
 	/**
 	 * Index the (object, property) slots a query returns.

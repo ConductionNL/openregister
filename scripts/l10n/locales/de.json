@@ -2,9 +2,9 @@
 	"registerNotMeasured": "Not measured. This file is a cognate record, not a register pass: there is no scripts/l10n/detectors/de.js and nothing here measured the formal/informal register of the de bundle, so selfcheck must not report a register verdict for de.",
 	"scopeNote": "COGNATE RECORD for de. Every value in l10n/de.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in de means a new judgement, not an existing licence.",
 	"cognates": {
-		"Hostname": "German IT usage writes 'Hostname' (Duden lists it); no native alternative is in use.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
+		"Hostname": "German IT usage writes 'Hostname' (Duden lists it); no native alternative is in use.",
 		"App": "German uses 'die App'; Nextcloud core de renders it identically.",
 		"Avatar": "International term, spelled and used identically in German.",
 		"Branch": "Git branch; German developer usage keeps 'Branch' (core de does too).",
@@ -91,7 +91,8 @@
 		"Audit": "Menu section label for the audit area. 'Audit' is the established German term (used for audits and audit trails), spelled the same as the English.",
 		"Integration": "Menu section label. 'Integration' is the standard German word, spelled the same as the English.",
 		"Flow": "Page title for one flow. German uses the loan 'der Flow' (de.js: 'Flows', 'Neuer Flow'), spelled the same as the English.",
-		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established German plural loan for downloads, spelled the same as the English."
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established German plural loan for downloads, spelled the same as the English.",
+		"Objecttypen API": "Proper name of the Dutch VNG Objecttypen API standard; kept as written in every locale."
 	},
 	"corrections": {
 		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",

@@ -12,7 +12,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
+use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use OC\DB\Connection;
+use OC\DB\ConnectionAdapter;
 use OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex;
+use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -63,7 +67,7 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepHasAName(): void {
-		$step = new EnsureTaskKeyUniqueIndex(db: $this->db(), appConfig: $this->appConfig(), logger: new NullLogger());
+		$step = new EnsureTaskKeyUniqueIndex(store: new RepairStore(db: $this->db(), config: $this->appConfig()), logger: new NullLogger());
 
 		self::assertSame('Make the task key unique once no two tasks share one', $step->getName());
 	}//end testTheStepHasAName()
@@ -85,7 +89,7 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 
 		$step = new class($this->db(), $config, $wrapper) extends EnsureTaskKeyUniqueIndex {
 			public function __construct(IDBConnection $db, IAppConfig $appConfig, private readonly ISchemaWrapper $wrapper) {
-				parent::__construct(db: $db, appConfig: $appConfig, logger: new NullLogger());
+				parent::__construct(store: new RepairStore(db: $db, config: $appConfig), logger: new NullLogger());
 			}
 
 			protected function sharedKeys(): int {
@@ -135,7 +139,7 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('task_key unique index not added: db down');
 
-		(new EnsureTaskKeyUniqueIndex(db: $db, appConfig: $config, logger: $logger))->run($output);
+		(new EnsureTaskKeyUniqueIndex(store: new RepairStore(db: $db, config: $config), logger: $logger))->run($output);
 	}//end testAFailingCountIsLoggedAndReported()
 
 	/**
@@ -146,7 +150,7 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 	public function testApplyWithoutASchemaChangeDoesNothing(): void {
 		$db = $this->db();
 		$db->expects($this->never())->method('migrateToSchema');
-		$step = new EnsureTaskKeyUniqueIndex(db: $db, appConfig: $this->appConfig(), logger: new NullLogger());
+		$step = new EnsureTaskKeyUniqueIndex(store: new RepairStore(db: $db, config: $this->appConfig()), logger: new NullLogger());
 
 		$result = (new ReflectionMethod($step, 'apply'))->invoke($step);
 
@@ -168,6 +172,36 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->never())->method('info');
 
-		(new EnsureTaskKeyUniqueIndex(db: $db, appConfig: $config, logger: new NullLogger()))->run($output);
+		(new EnsureTaskKeyUniqueIndex(store: new RepairStore(db: $db, config: $config), logger: new NullLogger()))->run($output);
 	}//end testAMissingTableIsLeftAlone()
+	/**
+	 * The targeted schema is read through Nextcloud's own connection behind the injected adapter.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaIsReadThroughTheAdaptersOwnConnection(): void {
+		$connection = $this->createMock(Connection::class);
+		$connection->expects($this->once())->method('createSchemaManager')
+			->willReturn($this->createStub(AbstractSchemaManager::class));
+		$db = $this->createMock(ConnectionAdapter::class);
+		$db->expects($this->once())->method('getInner')->willReturn($connection);
+		$step = new EnsureTaskKeyUniqueIndex(store: new RepairStore(db: $db, config: $this->appConfig()), logger: new NullLogger());
+
+		$wrapper = (new ReflectionMethod($step, 'schema'))->invoke($step);
+
+		self::assertInstanceOf(ISchemaWrapper::class, $wrapper);
+	}//end testTheSchemaIsReadThroughTheAdaptersOwnConnection()
+
+	/**
+	 * A connection that is not Nextcloud's own or its adapter is refused, so run() reports it.
+	 *
+	 * @return void
+	 */
+	public function testAConnectionThatIsNotNextcloudsAdapterIsRefused(): void {
+		$step = new EnsureTaskKeyUniqueIndex(store: new RepairStore(db: $this->db(), config: $this->appConfig()), logger: new NullLogger());
+
+		$this->expectException(\TypeError::class);
+
+		(new ReflectionMethod($step, 'schema'))->invoke($step);
+	}//end testAConnectionThatIsNotNextcloudsAdapterIsRefused()
 }//end class

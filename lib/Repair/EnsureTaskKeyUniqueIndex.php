@@ -36,6 +36,7 @@ use OCA\OpenRegister\Migration\TargetedSchemaChange;
 use OCA\OpenRegister\Migration\Version1Date20261024120000;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
+use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -69,17 +70,31 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	private ?TargetedSchemaChange $change = null;
 
 	/**
+	 * The database.
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * The app config holding the done flag.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db        The database.
-	 * @param IAppConfig      $appConfig Holds the done flag.
-	 * @param LoggerInterface $logger    The logger.
+	 * @param RepairStore     $store  The database, and the app config that holds the done flag.
+	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly IAppConfig $appConfig,
+		RepairStore $store,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->db        = $store->db;
+		$this->appConfig = $store->config;
 	}//end __construct()
 
 	/**
@@ -201,7 +216,7 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 * @return ISchemaWrapper
 	 */
 	protected function schema(): ISchemaWrapper {
-		$this->change = TargetedSchemaChange::onTheServer();
+		$this->change = new TargetedSchemaChange(connection: $this->db);
 
 		return $this->change->wrapper();
 	}//end schema()

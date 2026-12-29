@@ -30,6 +30,9 @@ use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMoveAccountPreparer;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMovePlanner;
+use OCA\OpenRegister\Files\Service\File\ObjectFileNameClash;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
@@ -75,6 +78,13 @@ class ObjectFileMigrationTest extends TestCase {
 	private string $quota = 'default';
 
 	/**
+	 * File ids that have shares of their own.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $sharedIds = [];
+
+	/**
 	 * @var array<string, string>
 	 */
 	private array $appConfigValues = [];
@@ -87,9 +97,13 @@ class ObjectFileMigrationTest extends TestCase {
 		}
 	}//end setUp()
 
-	private function add(string $path, bool $dir, ?int $id = null): int {
+	private function add(string $path, bool $dir, ?int $id = null, ?string $content = null): int {
 		$id = ($id ?? $this->nextId++);
 		$this->tree[$path] = ['dir' => $dir, 'id' => $id];
+		if ($content !== null) {
+			$this->tree[$path]['content'] = $content;
+		}
+
 		return $id;
 	}//end add()
 
@@ -136,6 +150,20 @@ class ObjectFileMigrationTest extends TestCase {
 				return $this->node($target);
 			}
 		);
+		if ($entry['dir'] === false) {
+			$content = ($entry['content'] ?? 'content of file ' . $entry['id']);
+			$mock->method('getSize')->willReturn(strlen($content));
+			$mock->method('hash')->willReturnCallback(
+				function (string $type) use ($entry, $content): string {
+					if (($entry['unreadable'] ?? false) === true) {
+						throw new \RuntimeException('cannot read the content');
+					}
+
+					return hash($type, $content);
+				}
+			);
+		}
+
 		$mock->method('delete')->willReturnCallback(
 			function () use ($path): void {
 				unset($this->tree[$path]);
@@ -208,6 +236,7 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$reowner = $this->createMock(ObjectFileShareReowner::class);
 		$reowner->method('reown')->willReturn(0);
+		$reowner->method('hasShares')->willReturnCallback(fn (int $fileId): bool => in_array($fileId, $this->sharedIds, true));
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('deleteKey')->willReturnCallback(
@@ -234,7 +263,7 @@ class ObjectFileMigrationTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(fn (): string => $this->quota);
 
-		return new ObjectFileMigration(new ObjectFileMigrationFiles($root, $userManager, $ownership, $reowner), new ObjectFileMigrationSettings($appConfig, $encryption, $config, new DocumentStore($appConfig, $root)), new NullLogger());
+		return new ObjectFileMigration(new ObjectFileMigrationFiles($root, $userManager, $ownership, $reowner), new ObjectFileMigrationSettings($appConfig, $encryption, $config, new DocumentStore($appConfig, $root)), new NullLogger(), new ObjectFileMovePlanner($root, $userManager, $ownership, $encryption), new ObjectFileMoveAccountPreparer($config, $encryption, new NullLogger()));
 	}//end migration()
 
 	public function testAnIntakesAttachmentsMoveWithTheirIds(): void {
@@ -440,7 +469,7 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$tally = $this->migration()->run();
 
-		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 1, 'sharesReowned' => 0, 'foldersLeft' => 1, 'refused' => false, 'idsChanged' => 0], $tally);
+		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 1, 'sharesReowned' => 0, 'foldersLeft' => 1, 'refused' => false, 'idsChanged' => 0, 'alreadyMoved' => 0], $tally);
 		$this->assertSame($zaken, $this->tree['/alice/files/Open Registers/zaken']['id']);
 		$this->assertArrayHasKey('/openregister/files/Open Registers/besluiten/b1.pdf', $this->tree);
 		$this->assertArrayHasKey('/bob/files/Open Registers', $this->tree);
@@ -494,19 +523,96 @@ class ObjectFileMigrationTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * An earlier, interrupted run left `OpenWoo.png` in the account; alice's copy is still in her home.
+	 *
+	 * @param string $sourceContent The content of the copy in alice's home.
+	 *
+	 * @return array{0: int, 1: int} The ids of the target file and of the source file.
+	 */
+	private function interruptedMove(string $sourceContent): array {
+		$this->add('/openregister/files/Open Registers', true);
+		$this->add('/openregister/files/Open Registers/woo', true);
+		$this->add('/openregister/files/Open Registers/woo/o1', true);
+		$target = $this->add('/openregister/files/Open Registers/woo/o1/OpenWoo.png', false, null, 'png bytes');
+		$this->add('/alice/files/Open Registers', true);
+		$this->add('/alice/files/Open Registers/woo', true);
+		$this->add('/alice/files/Open Registers/woo/o1', true);
+		$source = $this->add('/alice/files/Open Registers/woo/o1/OpenWoo.png', false, null, $sourceContent);
+		return [$target, $source];
+	}//end interruptedMove()
+
+	public function testAFileAnEarlierRunAlreadyMovedIsNotCopiedAgain(): void {
+		[$target] = $this->interruptedMove('png bytes');
+
+		$tally = $this->migration()->run();
+
+		$base = '/openregister/files/Open Registers/woo/o1';
+		$this->assertSame($target, $this->tree[$base . '/OpenWoo.png']['id']);
+		$this->assertArrayNotHasKey($base . '/OpenWoo (1).png', $this->tree);
+		$this->assertArrayNotHasKey('/alice/files/Open Registers', $this->tree, 'the source copy is removed, and its emptied folders with it');
+		$this->assertSame(1, $tally['alreadyMoved']);
+		$this->assertSame(0, $tally['filesMoved']);
+		$this->assertSame(0, $tally['foldersLeft']);
+		$this->assertSame(1, $tally['idsChanged'], 'the copy the interrupted run made has a new id, which is counted and logged');
+	}//end testAFileAnEarlierRunAlreadyMovedIsNotCopiedAgain()
+
+	public function testADifferentFileWithTheSameNameIsMovedUnderASuffix(): void {
+		[, $source] = $this->interruptedMove('other png bytes');
+
+		$tally = $this->migration()->run();
+
+		$base = '/openregister/files/Open Registers/woo/o1';
+		$this->assertSame($source, $this->tree[$base . '/OpenWoo (1).png']['id']);
+		$this->assertSame(0, $tally['alreadyMoved']);
+		$this->assertSame(1, $tally['filesMoved']);
+	}//end testADifferentFileWithTheSameNameIsMovedUnderASuffix()
+
+	public function testASameSizedFileWithOtherContentIsMovedUnderASuffix(): void {
+		[, $source] = $this->interruptedMove('pnG bytes');
+
+		$tally = $this->migration()->run();
+
+		$this->assertSame($source, $this->tree['/openregister/files/Open Registers/woo/o1/OpenWoo (1).png']['id']);
+		$this->assertSame(0, $tally['alreadyMoved']);
+	}//end testASameSizedFileWithOtherContentIsMovedUnderASuffix()
+
+	public function testASharedSourceIsMovedUnderASuffixSoItsSharesMoveWithIt(): void {
+		[, $source] = $this->interruptedMove('png bytes');
+		$this->sharedIds = [$source];
+
+		$tally = $this->migration()->run();
+
+		$this->assertSame($source, $this->tree['/openregister/files/Open Registers/woo/o1/OpenWoo (1).png']['id']);
+		$this->assertSame(0, $tally['alreadyMoved']);
+		$this->assertSame(1, $tally['filesMoved']);
+	}//end testASharedSourceIsMovedUnderASuffixSoItsSharesMoveWithIt()
+
+	public function testAFileWhoseContentCannotBeComparedIsMovedAndNeverRemoved(): void {
+		[$target, $source] = $this->interruptedMove('png bytes');
+		$this->tree['/openregister/files/Open Registers/woo/o1/OpenWoo.png']['unreadable'] = true;
+
+		$tally = $this->migration()->run();
+
+		$base = '/openregister/files/Open Registers/woo/o1';
+		$this->assertSame($target, $this->tree[$base . '/OpenWoo.png']['id']);
+		$this->assertSame($source, $this->tree[$base . '/OpenWoo (1).png']['id']);
+		$this->assertSame(0, $tally['alreadyMoved']);
+		$this->assertSame(1, $tally['filesMoved']);
+	}//end testAFileWhoseContentCannotBeComparedIsMovedAndNeverRemoved()
+
 	public function testFreeNamePutsTheCounterBeforeTheExtension(): void {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturnCallback(
 			static fn (string $name): bool => in_array($name, ['report.pdf', '.env', 'notes', 'a.tar.gz'], true)
 		);
 
-		$freeName = new \ReflectionMethod(ObjectFileMigration::class, 'freeName');
-		$migration = $this->migration();
+		$clash = new ObjectFileNameClash();
 
-		$this->assertSame('report (1).pdf', $freeName->invoke($migration, $folder, 'report.pdf'));
-		$this->assertSame('.env (1)', $freeName->invoke($migration, $folder, '.env'));
-		$this->assertSame('notes (1)', $freeName->invoke($migration, $folder, 'notes'));
-		$this->assertSame('a.tar (1).gz', $freeName->invoke($migration, $folder, 'a.tar.gz'));
-		$this->assertSame('free.txt', $freeName->invoke($migration, $folder, 'free.txt'));
+		$this->assertSame('report (1).pdf', $clash->freeName($folder, 'report.pdf'));
+		$this->assertSame('.env (1)', $clash->freeName($folder, '.env'));
+		$this->assertSame('notes (1)', $clash->freeName($folder, 'notes'));
+		$this->assertSame('a.tar (1).gz', $clash->freeName($folder, 'a.tar.gz'));
+		$this->assertSame('free.txt', $clash->freeName($folder, 'free.txt'));
 	}//end testFreeNamePutsTheCounterBeforeTheExtension()
 }//end class

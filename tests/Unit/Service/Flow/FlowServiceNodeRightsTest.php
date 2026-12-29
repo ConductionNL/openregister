@@ -58,6 +58,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSave
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
@@ -70,6 +73,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
  * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegation
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery

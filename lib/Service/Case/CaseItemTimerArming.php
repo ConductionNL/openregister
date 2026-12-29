@@ -32,11 +32,8 @@ namespace OCA\OpenRegister\Service\Case;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\FlowTimer;
-use OCA\OpenRegister\Kernel\Contracts\TimerChange;
-use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
-use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use Throwable;
 
 /**
@@ -85,10 +82,9 @@ final class CaseItemTimerArming {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
 	public function cancel(CaseItem $item): int {
-		$reason = sprintf("Plan item '%s' is %s.", (string)$item->getItemKey(), (string)$item->getState());
-		$subject = new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: (string)$item->getUuid());
+		$terminal = new CaseItemTerminal(item: $item, subjectType: self::SUBJECT_TYPE, actor: self::ACTOR);
 		try {
-			return $this->timers->cancelForSubject(subject: $subject, change: new TimerChange(reason: $reason, actor: self::ACTOR));
+			return $this->timers->cancelForSubject(subject: $terminal->subject(), change: $terminal->change());
 		} catch (Throwable $failure) {
 			$this->reporting->logger->warning(
 				'[CasePlanItemTimers] Could not cancel a plan item\'s timers; the sweep will find them moot: ' . $failure->getMessage(),
@@ -165,7 +161,7 @@ final class CaseItemTimerArming {
 			'purpose' => $due->purpose,
 			'legalEffect' => $this->legalEffect(item: $due->item, purpose: $due->purpose),
 		];
-		$config += self::timing(due: $due, seconds: $seconds);
+		$config += $due->timing(seconds: $seconds);
 		$config += self::labels(item: $due->item);
 		if ($config['legalEffect'] === FlowTimer::LEGAL_WETTELIJK) {
 			$config['onExpiry'] = self::ON_EXPIRY;
@@ -173,36 +169,6 @@ final class CaseItemTimerArming {
 
 		return $config;
 	}//end configFor()
-
-	/**
-	 * The budget and anchor of a timer: a whole number of hours (calendar
-	 * days past the hour bound), the anchor set back so anchor + budget is
-	 * the deadline.
-	 *
-	 * @param CaseItemDeadline $due The item, `due` or `expiry`, and the moment.
-	 * @param int $seconds How far ahead it is.
-	 *
-	 * @return array{sla: array{value: int, unit: string}, anchorEvent: string, anchorEventAt: string} The timing keys.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
-	 */
-	private static function timing(CaseItemDeadline $due, int $seconds): array {
-		$unit = SlaCalculatorInterface::UNIT_HOURS;
-		$step = 3600;
-		if ((int)ceil($seconds / 3600) > SlaCalculatorInterface::MAX_VALUE) {
-			$unit = SlaCalculatorInterface::UNIT_CALENDAR_DAYS;
-			$step = 86400;
-		}
-
-		$value = max(SlaCalculatorInterface::MIN_VALUE, (int)ceil($seconds / $step));
-		$anchor = DateTimeImmutable::createFromInterface($due->deadline)->modify(sprintf('-%d seconds', $value * $step));
-
-		return [
-			'sla' => ['value' => $value, 'unit' => $unit],
-			'anchorEvent' => 'case.item.active',
-			'anchorEventAt' => $anchor->format(DATE_ATOM),
-		];
-	}//end timing()
 
 	/**
 	 * What a timer says about its item: the app, a title and where it belongs.

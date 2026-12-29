@@ -61,23 +61,42 @@ final class ClassificationScale {
 	public const ADMINISTRATORS_FROM_GROUPS = 'groups';
 
 	/**
+	 * Group to level mappings.
+	 *
+	 * @var array<int, array{group: string, level: string}>
+	 */
+	private readonly array $clearances;
+
+	/**
+	 * The level of a principal no mapping names.
+	 *
+	 * @var string|null
+	 */
+	private readonly ?string $default;
+
+	/**
+	 * Whether an administrator is cleared from the mappings.
+	 *
+	 * @var boolean
+	 */
+	private readonly bool $bindsAdmin;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                                          $property   The object property carrying the label.
-	 * @param array<int, string>                              $levels     The labels, least restrictive first.
-	 * @param array<int, array{group: string, level: string}> $clearances Group to level mappings.
-	 * @param string|null                                     $default    The level of a principal no mapping names.
-	 * @param bool                                            $bindsAdmin Whether an administrator is cleared from the mappings.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
+	 * @param string                            $property The object property carrying the label.
+	 * @param array<int, string>                $levels   The labels, least restrictive first.
+	 * @param ClassificationClearanceRules|null $rules    Who is cleared for which level; nobody when null.
 	 */
 	public function __construct(
 		private readonly string $property,
 		private readonly array $levels,
-		private readonly array $clearances=[],
-		private readonly ?string $default=null,
-		private readonly bool $bindsAdmin=false,
+		?ClassificationClearanceRules $rules=null,
 	) {
+		$rules            = ($rules ?? new ClassificationClearanceRules());
+		$this->clearances = $rules->clearances;
+		$this->default    = $rules->default;
+		$this->bindsAdmin = $rules->bindsAdmin;
 	}//end __construct()
 
 	/**
@@ -99,22 +118,14 @@ final class ClassificationScale {
 		return new self(
 			property: (string)($block['property'] ?? ''),
 			levels: array_values(array_map('strval', (array)($block['levels'] ?? []))),
-			clearances: array_values(array_filter((array)($block['clearances'] ?? []), 'is_array')),
-			default: $default,
-			bindsAdmin: ($block[self::ADMINISTRATOR_CLEARANCE] ?? null) === self::ADMINISTRATORS_FROM_GROUPS
+			rules: new ClassificationClearanceRules(
+				clearances: array_values(array_filter((array)($block['clearances'] ?? []), 'is_array')),
+				default: $default,
+				bindsAdmin: ($block[self::ADMINISTRATOR_CLEARANCE] ?? null) === self::ADMINISTRATORS_FROM_GROUPS
+			)
 		);
 	}//end fromBlock()
 
-	/**
-	 * Whether an administrator resolves their clearance from the group mappings instead of the top level.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
-	 */
-	public function bindsAdministrators(): bool {
-		return $this->bindsAdmin;
-	}//end bindsAdministrators()
 
 	/**
 	 * The object property that carries the label.
@@ -139,15 +150,21 @@ final class ClassificationScale {
 	}//end levels()
 
 	/**
-	 * The group to level mappings.
+	 * The group to level mappings and how an administrator is cleared.
 	 *
-	 * @return array<int, array{group: string, level: string}>
+	 * @return ClassificationClearances
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	public function clearances(): array {
-		return $this->clearances;
-	}//end clearances()
+	public function clearanceRules(): ClassificationClearances {
+		$administrator = self::ADMINISTRATORS_TOP;
+		if ($this->bindsAdmin === true) {
+			$administrator = self::ADMINISTRATORS_FROM_GROUPS;
+		}
+
+		return new ClassificationClearances(mappings: $this->clearances, administrator: $administrator);
+	}//end clearanceRules()
 
 	/**
 	 * The declared default clearance, else the lowest level.

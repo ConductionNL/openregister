@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -239,11 +240,11 @@ class MoveObjectUpdateGuardsTest extends TestCase {
 
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->mapperArguments(events: $events))
-			->onlyMethods(['ensureTableForRegisterSchema', 'getTableNameForRegisterSchema', 'saveObjectToRegisterSchemaTable', 'slugForMove', 'deleteObjectEntity'])
+			->onlyMethods(['ensureTableForRegisterSchema', 'getTableNameForRegisterSchema', 'saveObjectToRegisterSchemaTable', 'slugForMove', 'deleteObjectIn'])
 			->getMock();
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_2_20');
 		$mapper->expects($this->exactly($writes))->method('saveObjectToRegisterSchemaTable');
-		$mapper->expects($this->exactly($writes))->method('deleteObjectEntity');
+		$mapper->expects($this->exactly($writes))->method('deleteObjectIn');
 
 		$valid = $this->createMock(ValidationResult::class);
 		$valid->method('isValid')->willReturn(true);

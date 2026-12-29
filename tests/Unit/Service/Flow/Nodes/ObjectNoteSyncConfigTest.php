@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteSyncConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -67,9 +68,7 @@ class ObjectNoteSyncConfigTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testASettingTheRunCannotActOnIsRefusedWithItsReason(array $config, string $reason): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->expectExceptionMessage($reason);
@@ -88,9 +87,7 @@ class ObjectNoteSyncConfigTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider adoptModes
-	 */
+	#[DataProvider('adoptModes')]
 	public function testTheAdoptModeIsReadFromTheLooseValue(mixed $adopt, bool|string|null $expected): void {
 		$this->assertSame($expected, $this->config()->adoptMode(['adopt' => $adopt]));
 	}

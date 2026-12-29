@@ -1,0 +1,191 @@
+{
+    "table absent": [
+        [
+            "openregister_feedback",
+            "createTable"
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "message_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "conversation_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "agent_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "organisation",
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "type",
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "comment": "positive or negative"
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "comment",
+            "text",
+            {
+                "notnull": false,
+                "comment": "Optional user comment about the feedback"
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_feedback",
+            "addColumn",
+            "updated",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_feedback",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_feedback",
+            "addUniqueIndex",
+            [
+                "uuid"
+            ],
+            "openregister_feedback_uuid"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "message_id"
+            ],
+            "openregister_feedback_message"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "conversation_id"
+            ],
+            "openregister_feedback_conv"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "agent_id"
+            ],
+            "openregister_feedback_agent"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "user_id"
+            ],
+            "openregister_feedback_user"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "organisation"
+            ],
+            "openregister_feedback_org"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "type"
+            ],
+            "openregister_feedback_type"
+        ],
+        [
+            "openregister_feedback",
+            "addIndex",
+            [
+                "message_id",
+                "user_id"
+            ],
+            "openregister_feedback_msg_user"
+        ]
+    ],
+    "table present": []
+}

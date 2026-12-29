@@ -95,7 +95,7 @@ final class MagicTableBuildLock {
 	 */
 	public function hold(string $table, callable $work): mixed {
 		if ($this->locks !== null) {
-			return $this->holdShared(locks: $this->locks, table: $table, work: $work);
+			return $this->holdShared(lease: $this->acquireShared(locks: $this->locks, table: $table), work: $work);
 		}
 
 		$provider = $this->sql->db->getDatabaseProvider();
@@ -112,19 +112,35 @@ final class MagicTableBuildLock {
 	}//end hold()
 
 	/**
-	 * Run the work under a lock in the shared memory cache, waiting at most the configured wait.
+	 * Run the work under a lock taken in the shared memory cache, then release it.
 	 *
-	 * @param IMemcache     $locks The shared memory cache.
-	 * @param string        $table The table the lock is for.
-	 * @param callable(): T $work  The build.
+	 * @param array{0: string, 1: string} $lease The lock name and this request's token, from acquireShared().
+	 * @param callable(): T               $work  The build.
 	 *
 	 * @template T
 	 *
 	 * @return T What the work returns.
+	 */
+	private function holdShared(array $lease, callable $work): mixed {
+		try {
+			return $work();
+		} finally {
+			// Only our own lock: one that expired and was taken by another builder stays theirs.
+			$this->locks?->cad($lease[0], $lease[1]);
+		}
+	}//end holdShared()
+
+	/**
+	 * Take the shared-cache lock for a table, waiting until it is free.
+	 *
+	 * @param IMemcache $locks The shared cache.
+	 * @param string    $table The table name.
+	 *
+	 * @return array{0: string, 1: string} The lock name and this request's token.
 	 *
 	 * @throws MagicTableBusyException When the lock is not free within the wait.
 	 */
-	private function holdShared(IMemcache $locks, string $table, callable $work): mixed {
+	private function acquireShared(IMemcache $locks, string $table): array {
 		$name     = $this->lockName(table: $table);
 		$token    = bin2hex(random_bytes(8));
 		$deadline = microtime(true) + $this->wait;
@@ -136,13 +152,8 @@ final class MagicTableBuildLock {
 			usleep(self::POLL_MICROSECONDS);
 		}
 
-		try {
-			return $work();
-		} finally {
-			// Only our own lock: one that expired and was taken by another builder stays theirs.
-			$locks->cad($name, $token);
-		}
-	}//end holdShared()
+		return [$name, $token];
+	}//end acquireShared()
 
 	/**
 	 * Run the work under a PostgreSQL advisory lock.

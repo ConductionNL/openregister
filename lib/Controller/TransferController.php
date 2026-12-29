@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -34,18 +34,16 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\TransferControllerServices;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
-use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRejection;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
-use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for e-Depot transfer operations.
@@ -55,37 +53,9 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 class TransferController extends Controller {
-	/**
-	 * Durable transfer-record persistence.
-	 *
-	 * @var TransferRecordServiceInterface
-	 */
-	private readonly TransferRecordServiceInterface $transferRecords;
-
-	/**
-	 * Background-job scheduler (dispatch execution).
-	 *
-	 * @var IJobList
-	 */
-	private readonly IJobList $jobList;
-
-	/**
-	 * Logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * Approves and rejects transfer lists.
-	 *
-	 * @var TransferListServiceInterface
-	 */
-	private readonly TransferListServiceInterface $transferListService;
-
 	/**
 	 * The services bundle, for the reads only some actions need.
 	 *
@@ -106,10 +76,6 @@ class TransferController extends Controller {
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->transferRecords = $services->transferRecords;
-		$this->jobList = $services->jobList;
-		$this->logger = $services->logger;
-		$this->transferListService = $services->transferListService;
 		$this->services = $services;
 
 	}//end __construct()
@@ -119,12 +85,12 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The list of transfer lists.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Index returns persisted transfer lists)
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		$lists = $this->transferRecords->listTransferLists();
+		$lists = $this->services->transferRecords->listTransferLists();
 
 		return new JSONResponse(data: ['results' => $lists, 'total' => count($lists)]);
 	}//end index()
@@ -152,22 +118,33 @@ class TransferController extends Controller {
 		}
 
 		$onActiveLists = $transferRun->getObjectsOnActiveTransferLists(
-			activeTransferLists: $this->transferRecords->listTransferLists()
+			activeTransferLists: $this->services->transferRecords->listTransferLists()
 		);
 
 		$results = [];
 		foreach ($retention->findEligibleForTransfer(excludeUuids: $onActiveLists) as $object) {
-			$results[] = [
-				'uuid'      => $object->getUuid(),
-				'name'      => $object->getName(),
-				'register'  => $object->getRegister(),
-				'schema'    => $object->getSchema(),
-				'retention' => ($object->getRetention() ?? []),
-			];
+			$results[] = self::eligibleRow(object: $object);
 		}
 
 		return new JSONResponse(data: ['results' => $results, 'total' => count($results), 'available' => true]);
 	}//end eligible()
+
+	/**
+	 * One object eligible for transfer, as the list answers it.
+	 *
+	 * @param ObjectEntity $object The eligible object.
+	 *
+	 * @return array<string, mixed> Its uuid, name, register, schema and retention.
+	 */
+	private static function eligibleRow(ObjectEntity $object): array {
+		return [
+			'uuid'      => $object->getUuid(),
+			'name'      => $object->getName(),
+			'register'  => $object->getRegister(),
+			'schema'    => $object->getSchema(),
+			'retention' => ($object->getRetention() ?? []),
+		];
+	}//end eligibleRow()
 
 	/**
 	 * Get a specific durable transfer list.
@@ -176,12 +153,12 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The transfer list data, or a 404.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Show returns a persisted transfer list)
 	 */
 	#[NoCSRFRequired]
 	public function show(string $id): JSONResponse {
-		$list = $this->transferRecords->loadTransferList($id);
+		$list = $this->services->transferRecords->loadTransferList($id);
 		if ($list === null) {
 			return $this->notFound(id: $id);
 		}
@@ -259,7 +236,7 @@ class TransferController extends Controller {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
 	private function decide(string $id, array $decision): JSONResponse {
-		$list = $this->transferRecords->loadTransferList($id);
+		$list = $this->services->transferRecords->loadTransferList($id);
 		if ($list === null) {
 			return $this->notFound(id: $id);
 		}
@@ -288,13 +265,13 @@ class TransferController extends Controller {
 	 */
 	private function applyDecision(array $list, array $decision): array {
 		if ($decision['approve'] === true) {
-			return $this->transferListService->approveTransferList(
+			return $this->services->transferListService->approveTransferList(
 				transferList: $list,
 				archivistId: $decision['archivist']
 			);
 		}
 
-		return $this->transferListService->reject(
+		return $this->services->transferListService->reject(
 			transferList: $list,
 			rejection: new TransferRejection(archivistId: $decision['archivist'], reason: $decision['reason'])
 		);
@@ -325,7 +302,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The transfer initiation result.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Create dispatches an approved transfer)
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
@@ -335,7 +312,7 @@ class TransferController extends Controller {
 		try {
 			return $this->dispatchTransfer();
 		} catch (\Throwable $e) {
-			$this->logger->error(
+			$this->services->logger->error(
 				message: '[TransferController] Failed to initiate transfer: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -352,7 +329,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse 202 when queued, or the 400/404/409 refusal.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function dispatchTransfer(): JSONResponse {
 		$params = $this->request->getParams();
@@ -365,7 +342,7 @@ class TransferController extends Controller {
 			);
 		}
 
-		$list = $this->transferRecords->loadTransferList($transferListUuid);
+		$list = $this->services->transferRecords->loadTransferList($transferListUuid);
 		if ($list === null) {
 			return $this->notFound(id: $transferListUuid);
 		}
@@ -403,9 +380,9 @@ class TransferController extends Controller {
 	 * @return JSONResponse The 202 response.
 	 */
 	private function queueExecution(string $transferListUuid): JSONResponse {
-		$this->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
+		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
 
-		$this->logger->info(
+		$this->services->logger->info(
 			message: '[TransferController] Dispatched transfer execution',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListUuid' => $transferListUuid]
 		);

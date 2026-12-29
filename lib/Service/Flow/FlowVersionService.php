@@ -133,22 +133,29 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Reads the published graph and decides whether a shipped update is held.
+	 *
+	 * @var FlowPublishedState
+	 */
+	private readonly FlowPublishedState $published;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowVersionRows   $rows   The version rows, the flows, the transaction connection and the log.
 	 * @param FlowVersionGraphs $graphs The definition pin, the lifecycle guard, the trigger index and the numbering.
 	 */
 	public function __construct(FlowVersionRows $rows, FlowVersionGraphs $graphs) {
-		$this->versions = $rows->versions;
-		$this->flows    = $rows->flows;
-		$this->db       = $rows->db;
-		$this->logger   = $rows->logger;
-		$this->pin      = $graphs->pin;
-		$this->guard    = $graphs->guard;
-		$this->triggers = $graphs->triggers;
-		$this->semver   = $graphs->semver;
-		$this->fields   = $graphs->fields;
-
+		$this->versions  = $rows->versions;
+		$this->flows     = $rows->flows;
+		$this->db        = $rows->db;
+		$this->logger    = $rows->logger;
+		$this->pin       = $graphs->pin;
+		$this->guard     = $graphs->guard;
+		$this->triggers  = $graphs->triggers;
+		$this->semver    = $graphs->semver;
+		$this->fields    = $graphs->fields;
+		$this->published = new FlowPublishedState(pin: $this->pin, logger: $this->logger);
 	}//end __construct()
 
 	/**
@@ -403,11 +410,11 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	#[\Override]
 	public function publishShippedUpdate(Flow $flow): ?FlowVersion {
 		$published = $this->versions->findPublished(flowUuid: (string)$flow->getUuid());
-		if ($published === null || $this->shippedUpdateHeld(flow: $flow, published: $published) === true) {
+		if ($published === null || $this->published->shippedUpdateHeld(flow: $flow, published: $published) === true) {
 			return null;
 		}
 
-		if ($this->headDiffersFrom(flow: $flow, published: $published) === false) {
+		if ($this->published->headDiffersFrom(graph: $this->graphOf(flow: $flow), published: $published) === false) {
 			return null;
 		}
 
@@ -416,49 +423,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		return $this->publish(flow: $flow);
 
 	}//end publishShippedUpdate()
-
-	/**
-	 * Whether a person holds the flow, so a shipped update must wait on the head: they published
-	 * the live version, or they have a draft open. The reason is logged.
-	 *
-	 * @param Flow        $flow      The flow.
-	 * @param FlowVersion $published Its published version.
-	 *
-	 * @return bool True when the shipped update is not published.
-	 */
-	private function shippedUpdateHeld(Flow $flow, FlowVersion $published): bool {
-		$flowId = (string)$flow->getUuid();
-		if ((string)($published->getPublishedBy() ?? '') !== '') {
-			$this->logger->info(
-				message: '[FlowVersionService] Flow "' . $flowId . '" has a version published by '
-					. $published->getPublishedBy() . '; the shipped update stays on the head until a person publishes it.'
-			);
-			return true;
-		}
-
-		if ($flow->getLifecycleStatus() !== FlowVersion::STATUS_PUBLISHED) {
-			$this->logger->info(
-				message: '[FlowVersionService] Flow "' . $flowId . '" has an open draft; the shipped update is not published over it.'
-			);
-			return true;
-		}
-
-		return false;
-	}//end shippedUpdateHeld()
-
-	/**
-	 * Whether the head's graph is publishable and differs from the published version's.
-	 *
-	 * @param Flow        $flow      The flow.
-	 * @param FlowVersion $published Its published version.
-	 *
-	 * @return bool True when the head holds a different, canonicalisable graph.
-	 */
-	private function headDiffersFrom(Flow $flow, FlowVersion $published): bool {
-		$canonical = $this->pin->canonicalise(flow: $this->graphOf(flow: $flow));
-
-		return $canonical !== null && $canonical['hash'] !== $published->getDefinitionHash();
-	}//end headDiffersFrom()
 
 	/**
 	 * Copy the published graph into a new draft at version N+1.
@@ -743,54 +707,15 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	}//end previewPublish()
 
 	/**
-	 * The stored graph of a published version, or null when it cannot be read.
+	 * The graph a version was published with, or null when there is no version or it cannot be read.
 	 *
-	 * 🔴 A FAILURE TO READ THE PREVIOUS GRAPH IS NOT A FAILURE TO PUBLISH. The
-	 * definition row may have been pruned, and refusing would let a LABELLING
-	 * feature block a release. A null graph is treated as no previous version
-	 * at all, which yields the first version rather than a confident major
-	 * nobody can check.
+	 * @param FlowVersion|null $version The version.
 	 *
-	 * @param FlowVersion|null $version The version to read.
-	 *
-	 * @return array<string, mixed>|null The graph, or null.
-	 *
-	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+	 * @return array|null The graph.
 	 */
 	private function publishedGraphOf(?FlowVersion $version): ?array {
-		if ($version === null) {
-			return null;
-		}
-
-		$graph = $this->readPinnedGraph(version: $version);
-		if (is_array($graph) === false) {
-			return null;
-		}
-
-		return $graph;
-
+		return $this->published->publishedGraphOf(version: $version);
 	}//end publishedGraphOf()
-
-	/**
-	 * Read a version's pinned graph; a failed read is logged and reads as nothing.
-	 *
-	 * @param FlowVersion $version The version.
-	 *
-	 * @return array<string, mixed>|null The graph, or null.
-	 */
-	private function readPinnedGraph(FlowVersion $version): ?array {
-		try {
-			return $this->pin->graphFor($version->getDefinitionHash());
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowVersionService] Could not read the previously published graph; '
-					. 'the semantic version starts again: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-		return null;
-	}//end readPinnedGraph()
 
 	/**
 	 * The version row for the flow's head, creating it when it does not exist.

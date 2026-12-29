@@ -27,6 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectSharingController;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectSharingGranter;
+use OCA\OpenRegister\Controller\Support\ObjectSharingReads;
+use OCA\OpenRegister\Controller\Support\ObjectSharingStores;
+use OCA\OpenRegister\Controller\Support\ObjectSharingTargets;
+use OCA\OpenRegister\Controller\Support\ObjectSharingWrites;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -54,6 +59,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
  * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
  * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck
  * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
@@ -279,12 +285,22 @@ final class ObjectShareGrantCeilingTest extends TestCase {
 		return new ObjectSharingController(
 			$request,
 			new ObjectSharingControllerServices(
-				objectService: $objectService,
-				catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas),
-				sharing: $this->sharing,
-				logger: new NullLogger(),
-				ceiling: $ceiling,
-				userSession: $session,
+				reads: new ObjectSharingReads(
+					targets: new ObjectSharingTargets(
+						objectService: $objectService,
+						catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas)
+					),
+					logger: new NullLogger()
+				),
+				writes: new ObjectSharingWrites(
+					stores: new ObjectSharingStores(
+						sharing: $this->sharing
+					),
+					granter: new ObjectSharingGranter(
+						ceiling: $ceiling,
+						userSession: $session
+					)
+				)
 			)
 		);
 	}//end controller()

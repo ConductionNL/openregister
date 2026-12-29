@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Survivorship;
 
-use DateTimeImmutable;
 use Generator;
 use Throwable;
 
@@ -119,7 +118,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	private function tierWinners(array $candidates, SurvivorshipRun $run): array {
 		$provenance = [];
 		foreach ($candidates as $attribute => $options) {
-			$winner = $this->pickWinner(options: $options, run: $run);
+			$winner = (new SurvivorshipWinnerPicker())->pick(options: $options, run: $run);
 			if ($winner !== null) {
 				$provenance[$attribute] = self::provenanceOf(winner: $winner);
 			}
@@ -329,30 +328,48 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 			return;
 		}
 
-		$source = new SurvivorshipSource(
-			sourceSystem: (string)($record['sourceSystem'] ?? ''),
-			anchor: $this->recordAnchor(record: $record, anchorField: $run->policy->anchorField)
-		);
-
-		foreach ($values as $attribute => $value) {
-			if ($this->isPresent(value: $value) === false) {
-				continue;
-			}
-
-			$attribute = (string)$attribute;
-			$tier      = $this->effectiveTier(claim: new AttributeClaim(attribute: $attribute, source: $source), run: $run);
+		$source = $this->sourceOf(record: (array)$record, run: $run);
+		foreach (array_filter($values, fn (mixed $value): bool => $this->isPresent(value: $value)) as $attribute => $value) {
+			$tier = $this->effectiveTier(claim: new AttributeClaim(attribute: (string)$attribute, source: $source), run: $run);
 			if ($tier === $run->policy->discardTier) {
 				continue;
 			}
 
-			yield $attribute => [
-				'value' => $value,
-				'sourceSystem' => $source->sourceSystem,
-				'trustTier' => $tier,
-				'lastUpdated' => ($source->anchor?->format(DATE_ATOM) ?? ''),
-			];
+			yield (string)$attribute => array_replace(self::option(value: $value, source: $source), ['trustTier' => $tier]);
 		}
 	}//end recordCandidates()
+
+	/**
+	 * The source system and anchor moment of one source record.
+	 *
+	 * @param array<mixed>    $record One source record that has competing values.
+	 * @param SurvivorshipRun $run    The run, for the policy's anchor field.
+	 *
+	 * @return SurvivorshipSource
+	 */
+	private function sourceOf(array $record, SurvivorshipRun $run): SurvivorshipSource {
+		return new SurvivorshipSource(
+			sourceSystem: (string)($record['sourceSystem'] ?? ''),
+			anchor: (new SurvivorshipWinnerPicker())->anchorOf(record: $record, anchorField: $run->policy->anchorField)
+		);
+	}//end sourceOf()
+
+	/**
+	 * One candidate option before its trust tier is known; the tier slot keeps its place in the option.
+	 *
+	 * @param mixed              $value  The competing value.
+	 * @param SurvivorshipSource $source Where it comes from.
+	 *
+	 * @return array{value: mixed, sourceSystem: string, trustTier: null, lastUpdated: string}
+	 */
+	private static function option(mixed $value, SurvivorshipSource $source): array {
+		return [
+			'value'        => $value,
+			'sourceSystem' => $source->sourceSystem,
+			'trustTier'    => null,
+			'lastUpdated'  => ($source->anchor?->format(DATE_ATOM) ?? ''),
+		];
+	}//end option()
 
 	/**
 	 * The values a source record competes with, null for a non-array or
@@ -376,25 +393,6 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 
 		return $values;
 	}//end competingValues()
-
-	/**
-	 * The freshness anchor date of a record, null without an anchor field or a readable date.
-	 *
-	 * @param array<string, mixed> $record      The source record.
-	 * @param string               $anchorField Field holding the freshness anchor date.
-	 *
-	 * @return DateTimeImmutable|null The anchor.
-	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
-	 */
-	private function recordAnchor(array $record, string $anchorField): ?DateTimeImmutable {
-		$anchorValue = null;
-		if ($anchorField !== '') {
-			$anchorValue = ($record[$anchorField] ?? null);
-		}
-
-		return SurvivorshipDate::parse(value: $anchorValue);
-	}//end recordAnchor()
 
 	/**
 	 * The tier one source's value of one attribute competes at, after freshness decay.
@@ -432,7 +430,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 */
 	private function baselineTier(TrustTuple $tuple, SurvivorshipRun $run): array {
 		$trust = $run->trust;
-		$tier  = $trust->trustResolver->resolveTier(tuple: $tuple, trustRows: $trust->trustRows, asOf: $trust->asOf);
+		$tier  = $trust->tierOf(tuple: $tuple);
 
 		if ($tier === null) {
 			return ['tier' => $run->policy->defaultTier, 'decayDays' => null];
@@ -440,80 +438,6 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 
 		return ['tier' => $tier, 'decayDays' => $this->decayDaysFor(trustRows: $trust->trustRows, tuple: $tuple)];
 	}//end baselineTier()
-
-	/**
-	 * Pick the winning candidate for one attribute: highest tier rank, then
-	 * (on a tie) the most recently updated source, compared as a parsed date.
-	 *
-	 * @param array<int, array<string, mixed>> $options Candidate options for one attribute.
-	 * @param SurvivorshipRun $run The run's tiers and trust engine (for tierRank).
-	 *
-	 * @return array<string, mixed>|null The winning candidate, or null when none are eligible.
-	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
-	 */
-	private function pickWinner(array $options, SurvivorshipRun $run): ?array {
-		$trustResolver = $run->trust->trustResolver;
-		$tierOrder     = $run->policy->tierOrder;
-		$winner   = null;
-		$standing = new CandidateStanding(rank: -1, date: null);
-
-		foreach ($options as $option) {
-			$rank = $trustResolver->tierRank(tier: (string)$option['trustTier'], tierOrder: $tierOrder);
-			if ($rank < 0) {
-				continue;
-			}
-
-			$candidate = new CandidateStanding(rank: $rank, date: SurvivorshipDate::parse(value: ($option['lastUpdated'] ?? null)));
-			if ($this->displaces(candidate: $candidate, winner: $standing) === true) {
-				$winner   = $option;
-				$standing = $candidate;
-			}
-		}
-
-		return $winner;
-	}//end pickWinner()
-
-	/**
-	 * Whether an eligible candidate displaces the current winner: a higher
-	 * tier rank, or (on a tie) a strictly more recent date. With no winner
-	 * yet the winner rank is -1, which every eligible rank (>= 0) beats.
-	 *
-	 * @param CandidateStanding $candidate The candidate's tier rank (>= 0) and parsed date.
-	 * @param CandidateStanding $winner    The current winner's standing, rank -1 without a winner.
-	 *
-	 * @return bool True when the candidate becomes the winner.
-	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
-	 */
-	private function displaces(CandidateStanding $candidate, CandidateStanding $winner): bool {
-		return $candidate->rank > $winner->rank
-			|| ($candidate->rank === $winner->rank && $this->isMoreRecent(candidate: $candidate->date, current: $winner->date) === true);
-	}//end displaces()
-
-	/**
-	 * Compare two (possibly absent) parsed dates chronologically. An absent
-	 * date never counts as more recent — this is the date-correct
-	 * replacement for pipelinq's lexical `(string) $a > (string) $b` compare.
-	 *
-	 * @param DateTimeImmutable|null $candidate Candidate's parsed anchor date.
-	 * @param DateTimeImmutable|null $current Current winner's parsed anchor date.
-	 *
-	 * @return bool True when `$candidate` is strictly more recent than `$current`.
-	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
-	 */
-	private function isMoreRecent(?DateTimeImmutable $candidate, ?DateTimeImmutable $current): bool {
-		if ($candidate === null) {
-			return false;
-		}
-
-		if ($current === null) {
-			return true;
-		}
-
-		return $candidate->getTimestamp() > $current->getTimestamp();
-	}//end isMoreRecent()
 
 	/**
 	 * Look up the `freshnessDecayDays` declared on the matching trust row(s)

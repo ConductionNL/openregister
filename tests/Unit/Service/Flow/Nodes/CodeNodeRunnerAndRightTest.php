@@ -42,9 +42,11 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunLimits
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
  * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph

@@ -175,10 +175,21 @@ class OneUseJobKey {
 			return null;
 		}
 
+		return self::parsed(value: $value);
+	}//end createdAt()
+
+	/**
+	 * A date string as a moment; null when it does not parse.
+	 *
+	 * @param string $value The date string.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private static function parsed(string $value): ?DateTimeImmutable {
 		try {
 			return new DateTimeImmutable($value);
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end createdAt()
+	}//end parsed()
 }//end class

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
+use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
@@ -103,7 +104,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
 use OCA\OpenRegister\Service\Object\ObjectSaveCheck;
 use OCA\OpenRegister\Service\Object\ObjectSaveChecks;
 use OCA\OpenRegister\Service\Object\SampleValidationErrors;
-use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RenderRequest;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
@@ -3295,9 +3295,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string|null The provided id.
      */
-    private function providedObjectId(array $object): ?string
+    private function providedObjectId(array $object): string|null
     {
-        $providedId = ($object['@self']['id'] ?? $object['id'] ?? null);
+        $providedId = ($object['@self']['id'] ?? OwnIdProperty::identifierCandidate(object: $object, schema: $this->currentSchema));
         // A client can send any JSON type: a number is read as its text, an array or object is no id.
         if (is_int($providedId) === true || is_float($providedId) === true) {
             $providedId = (string) $providedId;
@@ -4622,7 +4622,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * `(register, schema)` magic table MUST NOT be touched. See #1638.
      *
      * When EITHER `$register` or `$schema` is null, the legacy unscoped
-     * cross-table lookup (`findAcrossAllSources`) is used — preserves backward
+     * cross-table lookup (`findAcross`) is used — preserves backward
      * compatibility for the dozens of callers passing only `$uuid`. The
      * unscoped form is soft-deprecated: prefer the scoped signature for new
      * call sites so the storage layer can refuse cross-scope deletes by
@@ -6479,30 +6479,39 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
-        $source = $schema->getObjectSource();
-        if ($source === null) {
+        if ($schema->getObjectSource() === null) {
             return null;
         }
 
-        // Read-access parity (no enumeration oracle): enforce the schema-level
-        // read authorization BEFORE the provider — and therefore the external
-        // database — is consulted. A denied user receives the same
-        // NotAuthorizedException a native schema raises, whether or not any
-        // matching external rows exist.
-        $this->permissionHandler->checkPermission(
-            schema: $schema,
-            action: 'read',
-            _rbac: $_rbac
-        );
+        $page = $this->readPermittedObjectSourcePage(query: $query, _rbac: $_rbac);
 
-        $read = new ObjectSourceRead(
-            schema: $schema,
-            query: (new ObjectSourceQuery())->forProvider(query: $query),
-            config: ($source['config'] ?? []),
-            provider: $this->storage->objectSourceRegistry->get($source['provider'])
-        );
+        return $page;
+    }//end paginateObjectSource()
 
-        $page = (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
+    /**
+     * Read one page of the current source-backed schema through its provider,
+     * after the schema-level read authorization check.
+     *
+     * Read-access parity (no enumeration oracle): the check runs BEFORE the
+     * provider, and therefore the external database, is consulted. A denied
+     * user receives the same NotAuthorizedException a native schema raises,
+     * whether or not any matching external rows exist.
+     *
+     * @param array $query The search query (filters/limit/offset).
+     * @param bool  $_rbac Whether to enforce RBAC checks.
+     *
+     * @return array The paginated result.
+     *
+     * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the acting user lacks read access to the schema.
+     *
+     * @spec openspec/specs/dbal-virtual-registers/spec.md
+     */
+    private function readPermittedObjectSourcePage(array $query, bool $_rbac): array
+    {
+        $schema = $this->currentSchema;
+        $this->permissionHandler->checkPermission(schema: $schema, action: 'read', _rbac: $_rbac);
+
+        $page = $this->readObjectSourcePage(schema: $schema, query: $query);
 
         // An explicit `_extend` is honoured on a sourced list as on a native one:
         // the rows go through the same render pass, which resolves a `$ref` to
@@ -6510,15 +6519,35 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // list answered the raw keys while a single read answered the objects.
         $extend = ($query['_extend'] ?? []);
         if (empty($extend) === false) {
-            $page['results'] = $this->read->renderHandler->renderRows(
-                entities: $page['results'],
-                selection: RenderSelection::fromQuery(query: [], extend: $extend),
-                _rbac: $_rbac
-            );
+            $selection       = RenderSelection::fromQuery(query: [], extend: $extend);
+            $page['results'] = $this->read->renderHandler->renderRows(entities: $page['results'], selection: $selection, _rbac: $_rbac);
         }
 
         return $page;
-    }//end paginateObjectSource()
+    }//end readPermittedObjectSourcePage()
+
+    /**
+     * Read one page of a source-backed schema through its object-source provider.
+     *
+     * @param Schema $schema The source-backed schema.
+     * @param array  $query  The search query (filters/limit/offset).
+     *
+     * @return array The paginated result.
+     *
+     * @spec openspec/specs/dbal-virtual-registers/spec.md
+     */
+    private function readObjectSourcePage(Schema $schema, array $query): array
+    {
+        $source = $schema->getObjectSource();
+        $read   = new ObjectSourceRead(
+            schema: $schema,
+            query: (new ObjectSourceQuery())->forProvider(query: $query),
+            config: ($source['config'] ?? []),
+            provider: $this->storage->objectSourceRegistry->get($source['provider'])
+        );
+
+        return (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
+    }//end readObjectSourcePage()
 
     /**
      * Original database search logic - extracted to avoid code duplication.

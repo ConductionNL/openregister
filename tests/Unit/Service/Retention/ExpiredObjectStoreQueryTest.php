@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
@@ -44,6 +45,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectStore
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSources
+ * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectReader
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
@@ -110,11 +112,10 @@ class ExpiredObjectStoreQueryTest extends TestCase {
 
 		$this->store = new ExpiredObjectStore(
 			sources: new ExpiredObjectSources(
-				registers: $this->createMock(RegisterMapperInterface::class),
-				schemas: $this->createMock(SchemaMapperInterface::class),
-				magic: $this->magic,
+				catalog: $this->catalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->createMock(SchemaMapperInterface::class), magic: $this->magic),
 				audit: $this->createMock(AuditTrailMapperInterface::class),
-				db: $db
+				db: $db,
+				expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest()
 			),
 			objects: $this->createMock(ObjectOperationsInterface::class),
 			files: $this->createMock(ObjectFilesInterface::class),
@@ -233,5 +234,22 @@ class ExpiredObjectStoreQueryTest extends TestCase {
 			],
 			$this->queryLog
 		);
+	}
+
+	/**
+	 * A catalog handing out the given register, schema and magic-table mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 * @param MagicMapperInterface    $magic     The magic-table mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas, MagicMapperInterface $magic): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		$catalog->method('tables')->willReturn($magic);
+		return $catalog;
 	}
 }

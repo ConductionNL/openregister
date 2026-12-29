@@ -31,11 +31,8 @@ namespace OCA\OpenRegister\Collaboration;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
-use OCP\Collaboration\Resources\CollectionException;
 use OCP\Collaboration\Resources\ICollection;
 use OCP\Collaboration\Resources\IManager;
-use OCP\Collaboration\Resources\IResource;
-use OCP\Collaboration\Resources\ResourceException;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -108,6 +105,13 @@ class ObjectMembership {
 	public const ACTION_REMOVED = 'collection.removed';
 
 	/**
+	 * Reads and changes collections through core.
+	 *
+	 * @var ResourceCollections
+	 */
+	private readonly ResourceCollections $collections;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IManager                    $manager  Nextcloud's collaboration resources.
@@ -119,12 +123,13 @@ class ObjectMembership {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function __construct(
-		private readonly IManager $manager,
+		IManager $manager,
 		private readonly ObjectResourceProvider $provider,
 		private readonly ObjectUpdateRightsInterface $rights,
 		private readonly ObjectActivityAuditInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->collections = new ResourceCollections(manager: $manager);
 	}//end __construct()
 
 	/**
@@ -139,7 +144,7 @@ class ObjectMembership {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function add(ObjectEntity $object, int $collectionId, IUser $actor): string {
-		return $this->change(object: $object, collectionId: $collectionId, actor: $actor, adding: true);
+		return $this->change(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor, 'adding' => true]);
 	}//end add()
 
 	/**
@@ -154,20 +159,19 @@ class ObjectMembership {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function remove(ObjectEntity $object, int $collectionId, IUser $actor): string {
-		return $this->change(object: $object, collectionId: $collectionId, actor: $actor, adding: false);
+		return $this->change(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor, 'adding' => false]);
 	}//end remove()
 
 	/**
 	 * Run the checks in order, change the membership, and audit what changed.
 	 *
-	 * @param ObjectEntity $object       The object.
-	 * @param int          $collectionId The collection.
-	 * @param IUser        $actor        The actor.
-	 * @param bool         $adding       True to add, false to remove.
+	 * @param ObjectEntity                                       $object  The object.
+	 * @param array{collectionId: int, actor: IUser, adding: bool} $request The collection, the actor, and true to add or false to remove.
 	 *
 	 * @return string One of the outcome constants.
 	 */
-	private function change(ObjectEntity $object, int $collectionId, IUser $actor, bool $adding): string {
+	private function change(ObjectEntity $object, array $request): string {
+		['collectionId' => $collectionId, 'actor' => $actor] = $request;
 		$resourceId = ObjectResourceId::fromObject(object: $object);
 		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
 			return self::NOT_JOINABLE;
@@ -177,80 +181,41 @@ class ObjectMembership {
 			return self::FORBIDDEN;
 		}
 
-		$collection = $this->collectionFor(collectionId: $collectionId, actor: $actor);
+		$collection = $this->collections->collectionFor(collectionId: $collectionId, actor: $actor);
 		if ($collection === null) {
 			return self::NO_COLLECTION;
 		}
 
-		return $this->apply(object: $object, collection: $collection, resourceId: $resourceId, adding: $adding);
+		return $this->apply(object: $object, change: ['collection' => $collection, 'resourceId' => $resourceId, 'adding' => $request['adding']]);
 	}//end change()
-
-	/**
-	 * The collection as the actor sees it, or null when core does not give it to them.
-	 *
-	 * @param int   $collectionId The collection.
-	 * @param IUser $actor        The actor.
-	 *
-	 * @return ICollection|null
-	 */
-	private function collectionFor(int $collectionId, IUser $actor): ?ICollection {
-		try {
-			return $this->manager->getCollectionForUser($collectionId, $actor);
-		} catch (CollectionException $e) {
-			return null;
-		}
-	}//end collectionFor()
 
 	/**
 	 * Change the membership when it differs from what was asked, and audit the change.
 	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param ICollection  $collection The collection.
-	 * @param string       $resourceId The object's resource id.
-	 * @param bool         $adding     True to add, false to remove.
+	 * @param ObjectEntity                                                     $object The object.
+	 * @param array{collection: ICollection, resourceId: string, adding: bool} $change The collection, the object's resource id,
+	 *                                                                                 and true to add or false to remove.
 	 *
 	 * @return string One of the outcome constants.
 	 */
-	private function apply(ObjectEntity $object, ICollection $collection, string $resourceId, bool $adding): string {
+	private function apply(ObjectEntity $object, array $change): string {
+		['collection' => $collection, 'resourceId' => $resourceId, 'adding' => $adding] = $change;
 		if ($this->isMember(collection: $collection, resourceId: $resourceId) === $adding) {
 			return self::UNCHANGED;
 		}
 
-		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
-		if ($this->write(collection: $collection, resource: $resource, adding: $adding) === false) {
+		$changed = match ($adding) {
+			true => $this->collections->add(collection: $collection, resourceId: $resourceId),
+			false => $this->collections->remove(collection: $collection, resourceId: $resourceId),
+		};
+		if ($changed === false) {
 			return self::UNCHANGED;
 		}
 
-		$this->record(object: $object, collection: $collection, adding: $adding);
+		$this->record(object: $object, change: $change);
 
 		return self::CHANGED;
 	}//end apply()
-
-	/**
-	 * Add the resource to the collection or remove it; false when core refuses.
-	 *
-	 * @param ICollection $collection The collection.
-	 * @param IResource   $resource   The object's resource.
-	 * @param bool        $adding     True to add, false to remove.
-	 *
-	 * @return bool
-	 */
-	private function write(ICollection $collection, IResource $resource, bool $adding): bool {
-		try {
-			if ($adding === true) {
-				$collection->addResource($resource);
-			}
-
-			if ($adding === false) {
-				$collection->removeResource($resource);
-			}
-		} catch (ResourceException $e) {
-			// Core refuses a duplicate add; the membership is what was asked for.
-			return false;
-		}
-
-		return true;
-	}//end write()
 
 	/**
 	 * Whether the actor holds `update` on the object; a check that cannot run says no.
@@ -293,15 +258,15 @@ class ObjectMembership {
 	/**
 	 * Write the membership change on the object's audit trail.
 	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param ICollection  $collection The collection.
-	 * @param bool         $adding     True when it was added.
+	 * @param ObjectEntity $object The object.
+	 * @param array        $change The change: `collection` (ICollection) and `adding` (bool, true when it was added).
 	 *
 	 * @return void
 	 */
-	private function record(ObjectEntity $object, ICollection $collection, bool $adding): void {
-		$action = self::ACTION_REMOVED;
-		if ($adding === true) {
+	private function record(ObjectEntity $object, array $change): void {
+		$collection = $change['collection'];
+		$action     = self::ACTION_REMOVED;
+		if ($change['adding'] === true) {
 			$action = self::ACTION_ADDED;
 		}
 

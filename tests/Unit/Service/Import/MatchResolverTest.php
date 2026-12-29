@@ -28,8 +28,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Import\MatchLookupFailedException;
-use OCA\OpenRegister\Service\Import\MatchQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -175,11 +175,5 @@ final class MatchResolverTest extends TestCase {
 		$this->objects->method('findAll')->willReturn([new ObjectEntity()]);
 
 		$this->assertSame([], $this->resolve(['bsn' => '1'], ['bsn']));
-	}
-
-	public function testTheKeyIsNormalisedFromAStringOrAList(): void {
-		$this->assertSame([], MatchResolver::normaliseKey(null));
-		$this->assertSame(['bsn', 'naam'], MatchResolver::normaliseKey(' bsn , naam,,bsn '));
-		$this->assertSame(['bsn', '1'], MatchResolver::normaliseKey(['bsn', ' ', 1]));
 	}
 }

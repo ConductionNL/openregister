@@ -2972,7 +2972,7 @@ class OasServiceTest extends TestCase {
 			],
 		]);
 
-		$this->invokePrivateMethod('validateNlGovRules');
+		$this->validateNlGovRules();
 
 		$this->assertSame([], $report->getErrors());
 	}
@@ -2988,11 +2988,24 @@ class OasServiceTest extends TestCase {
 			],
 		]);
 
-		$this->invokePrivateMethod('validateNlGovRules');
+		$this->validateNlGovRules();
 
 		$errors = $report->getErrors();
 		$this->assertCount(1, $errors);
 		$this->assertStringContainsString('/core/http-methods', json_encode($errors, JSON_UNESCAPED_SLASHES));
 		$this->assertStringNotContainsString('API-01', json_encode($errors));
+	}
+
+	/**
+	 * Run only the NLGov rules of the integrity validator on the service's document and report.
+	 *
+	 * @return void
+	 */
+	private function validateNlGovRules(): void {
+		$validator = new \OCA\OpenRegister\Service\Oas\OasIntegrityValidator();
+		$class = \OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class;
+		(new \ReflectionProperty($class, 'oas'))->setValue($validator, $this->getPrivateProperty('oas'));
+		(new \ReflectionProperty($class, 'report'))->setValue($validator, $this->getPrivateProperty('report'));
+		(new \ReflectionMethod($class, 'validateNlGovRules'))->invoke($validator);
 	}
 }

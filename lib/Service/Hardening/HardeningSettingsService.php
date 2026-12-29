@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -46,6 +46,13 @@ use Throwable;
 class HardeningSettingsService implements HardeningSettingsServiceInterface {
 
 	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HardeningFloorGuard $guard   Refuses a change that would weaken a control.
@@ -57,6 +64,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 		private readonly HardeningFloorGuard $guard,
 		private readonly HardeningPosture $posture,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -71,7 +79,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * @throws InvalidArgumentException When the control is not one this instance administers.
 	 * @throws HardeningFloorException When the value would weaken the control below its floor.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function setControl(string $control, int $value): int {
@@ -103,7 +111,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * @throws InvalidArgumentException When an entry is not a bare scheme, host and port.
 	 * @throws HardeningFloorException When emptying the list would cross the declared floor.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function setAllowedOrigins(array $origins): array {
@@ -142,7 +150,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * @throws InvalidArgumentException When the surface is unknown, an entry is not an address or range,
 	 *                                  or the list would refuse the address the change comes from.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	#[\Override]
 	public function setAddressAllowlist(string $surface, array $entries, string $requesterAddress): array {
@@ -272,7 +280,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * @throws InvalidArgumentException When the control is not one this instance reports.
 	 * @throws HardeningFloorException When the floor would be weaker than the shipped baseline.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
@@ -280,7 +288,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 */
 	#[\Override]
 	public function setFloor(string $control, int $floor): int {
-		if (HardeningPolicy::isKnown(control: $control) === false) {
+		if ($this->catalogue->isKnown(control: $control) === false) {
 			throw new InvalidArgumentException('This instance does not report ' . $control . '.');
 		}
 
@@ -328,7 +336,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the entry is not a bare origin.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public static function normaliseOrigin(string $origin): string {
 		$trimmed = strtolower(trim($origin));
@@ -402,7 +410,12 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	private function record(HardeningChange $change, ?string $refusal = null): void {
 		try {
 			$this->posture->store->auditRecorder->recordHardeningChange(
-				change: new HardeningAuditChange(control: $change->control, before: $change->before, after: $change->after, refusal: ($refusal ?? '')),
+				change: new HardeningAuditChange(
+					control: $change->control,
+					before: $change->before,
+					after: $change->after,
+					refusal: ($refusal ?? '')
+				),
 				accepted: $refusal === null
 			);
 		} catch (Throwable $failure) {

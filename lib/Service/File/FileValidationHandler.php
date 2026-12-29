@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface;
 use OCP\Files\Node;
 use OCP\Files\NotPermittedException;
 use Psr\Log\LoggerInterface;
@@ -39,24 +40,19 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  * @version  1.0.0
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 class FileValidationHandler {
-	/**
-	 * File extensions that are never accepted as uploads.
-	 *
-	 * @var array<int, string>
-	 */
-	private const DANGEROUS_EXTENSIONS = DangerousFileExtensions::ALL;
-
 	/**
 	 * Constructor for FileValidationHandler.
 	 *
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param ExecutableContentDetector $executableDetector Shared executable-content detection.
+	 * @param ExecutableContentScreenInterface $executableDetector Shared executable-content detection (Core, through its port).
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		private readonly ExecutableContentDetector $executableDetector = new ExecutableContentDetector(),
+		private readonly ExecutableContentScreenInterface $executableDetector,
 	) {
 	}//end __construct()
 
@@ -99,7 +95,7 @@ class FileValidationHandler {
 	 */
 	private function refuseDangerousExtension(string $fileName): void {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		if (in_array($extension, self::DANGEROUS_EXTENSIONS, true) === false) {
+		if ($this->executableDetector->isDangerousExtension(extension: $extension) === false) {
 			return;
 		}
 
@@ -132,7 +128,7 @@ class FileValidationHandler {
 	 * Magic bytes are signatures at the start of files that identify the file type.
 	 * This provides defense-in-depth against renamed executables.
 	 *
-	 * The three checks themselves live in {@see ExecutableContentDetector}, the
+	 * The three checks themselves live in {@see ExecutableContentScreenInterface}, the
 	 * single source of truth shared with
 	 * {@see \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler}.
 	 * This method owns only the caller-facing message shapes and the logging,
@@ -194,7 +190,7 @@ class FileValidationHandler {
 	/**
 	 * Whether the embedded-PHP-tag scan applies to this payload.
 	 *
-	 * Thin delegation to {@see ExecutableContentDetector::shouldScanForEmbeddedPhp()},
+	 * Thin delegation to {@see ExecutableContentScreenInterface::shouldScanForEmbeddedPhp()},
 	 * kept on this class because it is part of the handler's published surface.
 	 *
 	 * @param string $content The file content whose leading bytes are sniffed.
@@ -214,7 +210,7 @@ class FileValidationHandler {
 	/**
 	 * Sniff the content's leading bytes against the known binary container list.
 	 *
-	 * Thin delegation to {@see ExecutableContentDetector::sniffBinaryContentType()}.
+	 * Thin delegation to {@see ExecutableContentScreenInterface::sniffBinaryContentType()}.
 	 *
 	 * @param string $content The file content to sniff.
 	 *
@@ -232,7 +228,7 @@ class FileValidationHandler {
 	/**
 	 * Check whether the filename carries an extension that is always scanned.
 	 *
-	 * Thin delegation to {@see ExecutableContentDetector::hasAlwaysScannedExtension()}.
+	 * Thin delegation to {@see ExecutableContentScreenInterface::hasAlwaysScannedExtension()}.
 	 *
 	 * @param string $fileName The filename to inspect.
 	 *

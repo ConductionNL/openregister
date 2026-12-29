@@ -15,7 +15,10 @@ jest.mock('@nextcloud/auth', () => ({
 jest.mock('@nextcloud/initial-state', () => ({
 	loadState: (app, key, fallback) => fallback,
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../services/flowTransfer.js', () => ({
 	exportFlows: jest.fn(),
 	downloadJson: jest.fn(),
@@ -23,21 +26,31 @@ jest.mock('../services/flowTransfer.js', () => ({
 }))
 import fs from 'fs'
 import path from 'path'
-import customComponents, { exportSelectedFlows, IMPORT_FLOWS_MODAL, openFlowImport } from '../customComponents.js'
+import customComponents, {
+	exportSelectedFlows,
+	IMPORT_FLOWS_MODAL,
+	openFlowImport,
+} from '../customComponents.js'
 import pinia from '../pinia.js'
 import { useNavigationStore } from '../store/modules/navigation.js'
 
 const service = jest.requireMock('../services/flowTransfer.js')
 const dialogs = jest.requireMock('@nextcloud/dialogs')
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '..', 'manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((p) => p.id === 'flows')
 
 beforeEach(() => jest.clearAllMocks())
 
 describe('Flows page transfer actions', () => {
 	it('declares Import flows and Export for administrators, with handlers that exist', () => {
-		const importAction = page.config.headerActions.find((a) => a.id === 'import-flows')
-		const exportAction = page.config.bulkActions.find((a) => a.id === 'export-flows')
+		const importAction = page.config.headerActions.find(
+			(a) => a.id === 'import-flows',
+		)
+		const exportAction = page.config.bulkActions.find(
+			(a) => a.id === 'export-flows',
+		)
 
 		expect(importAction.adminOnly).toBe(true)
 		expect(exportAction.adminOnly).toBe(true)
@@ -62,7 +75,9 @@ describe('Flows page transfer actions', () => {
 	})
 
 	it('shows the server reason when the export is refused', async () => {
-		service.exportFlows.mockRejectedValue({ response: { data: { error: 'No such flow.' } } })
+		service.exportFlows.mockRejectedValue({
+			response: { data: { error: 'No such flow.' } },
+		})
 
 		await exportSelectedFlows({ selectedIds: ['a'] })
 

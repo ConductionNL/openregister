@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Direct calls of three lib/Db methods no test called: DbRegistrar::bind
- * (each contract registered as an alias of its class), SourceMapper::
+ * (each contract registered as an alias of its class), SyncEnabledSources::
  * findBySyncEnabled (only sources with sync switched on) and
  * OrganisationMapper::findList (ordered by name, paged, column filters
  * applied).
@@ -22,10 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\SyncEnabledSources;
 use OCA\OpenRegister\Db\Support\ConfigServices;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -33,8 +31,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -79,22 +75,13 @@ class RegistrarAndListMappersDirectTest extends TestCase
 
         DbRegistrar::register($context);
 
-        $this->assertNotSame([], DbRegistrar::BINDINGS);
-        $this->assertSame(DbRegistrar::BINDINGS, $aliases);
+        $this->assertNotSame([], DbRegistrar::bindings());
+        $this->assertSame(DbRegistrar::bindings(), $aliases);
     }
 
     public function testFindBySyncEnabled(): void
     {
-        $mapper = new SourceMapper(
-            $this->db([['id' => 2, 'sync_enabled' => true]]),
-            new TenancyServices(
-                $this->createStub(OrganisationMapperInterface::class),
-                $this->createStub(IUserSession::class),
-                $this->createStub(IGroupManager::class)
-            ),
-            $this->createStub(EntityEventsInterface::class),
-            $this->createStub(IAppConfig::class)
-        );
+        $mapper = new SyncEnabledSources($this->db([['id' => 2, 'sync_enabled' => true]]));
 
         $sources = $mapper->findBySyncEnabled();
 
