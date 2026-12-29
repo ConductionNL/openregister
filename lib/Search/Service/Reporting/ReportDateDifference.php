@@ -46,6 +46,13 @@ class ReportDateDifference {
 	public const TODAY = 'TODAY';
 
 	/**
+	 * The moment `TODAY` stands for in the read under way: one moment for every object of it.
+	 *
+	 * @var DateTimeInterface|null
+	 */
+	private ?DateTimeInterface $moment = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportRowReader              $reader   Reads the section's objects with the caller's rights.
@@ -71,12 +78,11 @@ class ReportDateDifference {
 	 *
 	 * @return float|null
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a date property.
 	 * @throws InvalidArgumentException When the unit is unknown, the filter cannot be read or too many objects match.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function average(ReportSectionSource $source, array $call): ?float {
+	public function average(ReportSectionSource $source, array $call): float|null {
 		$dates = $call['args'];
 		$span  = new ReportValueSpan(source: $source, read: ['filter' => $call['filter'], 'value' => ['dates' => $dates]]);
 		if ($span->inWorkdays() === true) {
@@ -90,7 +96,7 @@ class ReportDateDifference {
 	 * The working days from `earlier` to `later` on every object of the span that has both dates.
 	 *
 	 * The calendar is resolved at every render, so a holiday an administrator
-	 * adds counts from the next report on.
+	 * adds counts from the next report on. `TODAY` is the read's moment, as in values().
 	 *
 	 * @param ReportValueSpan $span     The source, filter and the two date fields.
 	 * @param string|null     $calendar The calendar's slug, or null for the default one.
@@ -108,12 +114,13 @@ class ReportDateDifference {
 
 		$between = $this->workdays->counter(calendar: $calendar);
 
-		$values = [];
+		$this->moment = $this->now();
+		$values       = [];
 		foreach ($this->objectRows(span: $span) as $row) {
-			$later = self::dateOf(row: $row, field: $span->later());
-			$earlier = self::dateOf(row: $row, field: $span->earlier());
+			$later   = $this->dateInRead(row: $row, field: $span->later());
+			$earlier = $this->dateInRead(row: $row, field: $span->earlier());
 			if ($later !== null && $earlier !== null) {
-				$values[] = (float)$between($later, $earlier);
+				$values[] = (float) $between($later, $earlier);
 			}
 		}
 
@@ -132,30 +139,31 @@ class ReportDateDifference {
 			return null;
 		}
 
-		return (array_sum($values) / (float)count($values));
+		return (array_sum($values) / (float) count($values));
 	}//end mean()
 
 	/**
 	 * One value per object of the span: a numeric field's value, or `later - earlier` in the unit.
 	 *
-	 * An object without the field, or without either date, gives no value. `TODAY`
+	 * The objects are read with the caller's rights: a schema or property the caller may
+	 * not read is refused by the row reader. An object without the field, or without either date, gives no value. `TODAY`
 	 * as a date field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
 	 *
 	 * @param ReportValueSpan $span The source, filter and the field or the dates.
 	 *
 	 * @return array<int, float> The values, in the objects' order.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a field.
 	 * @throws InvalidArgumentException When the unit is unknown, the filter cannot be read or too many objects match.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function values(ReportValueSpan $span): array {
 		$divisor = self::divisor(span: $span);
+		$this->moment = $this->now();
 
 		$values = [];
 		foreach ($this->objectRows(span: $span) as $row) {
-			$value = self::valueOf(span: $span, row: $row);
+			$value = $this->valueOf(span: $span, row: $row);
 			if ($value !== null) {
 				$values[] = ($value / $divisor);
 			}
@@ -208,7 +216,13 @@ class ReportDateDifference {
 	public function histogramFor(ReportSectionSource $source, array $read): array {
 		$distribution = new ReportDistribution();
 		$bounds = $distribution->bounds(bounds: ($read['value']['buckets'] ?? null));
-		$values = $this->values(span: self::namedSpan(source: $source, read: $read));
+		$span = self::namedSpan(source: $source, read: $read);
+
+		$values = $this->values(span: $span);
+		if ($span->field() === null) {
+			// A date difference counts in whole units: an age of 7.2 days is 7 days old.
+			return $distribution->wholeHistogram(values: $values, bounds: $bounds);
+		}
 
 		return $distribution->histogram(values: $values, bounds: $bounds);
 	}//end histogramFor()
@@ -250,6 +264,17 @@ class ReportDateDifference {
 	}//end divisor()
 
 	/**
+	 * The moment of a read, taken once at its start.
+	 *
+	 * @return DateTimeInterface
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	protected function now(): DateTimeInterface {
+		return ReportMoment::now();
+	}//end now()
+
+	/**
 	 * One object's value: its numeric field, or its date difference in seconds.
 	 *
 	 * @param ReportValueSpan      $span The span.
@@ -257,10 +282,11 @@ class ReportDateDifference {
 	 *
 	 * @return float|null
 	 */
-	private static function valueOf(ReportValueSpan $span, array $row): ?float {
+	private function valueOf(ReportValueSpan $span, array $row): ?float {
 		$field = $span->field();
 		if ($field === null) {
-			return self::difference(row: $row, dates: ['later' => $span->later(), 'earlier' => $span->earlier()]);
+			$later = $this->dateInRead(row: $row, field: $span->later());
+			return self::between(to: $later, from: $this->dateInRead(row: $row, field: $span->earlier()));
 		}
 
 		$value = ReportRowFields::valueOf(row: $row, field: $field);
@@ -310,14 +336,42 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function difference(array $row, array $dates): ?float {
-		$to   = self::dateOf(row: $row, field: $dates['later']);
-		$from = self::dateOf(row: $row, field: $dates['earlier']);
+		return self::between(to: self::dateOf(row: $row, field: $dates['later']), from: self::dateOf(row: $row, field: $dates['earlier']));
+	}//end difference()
+
+	/**
+	 * Seconds from one moment to another, or null when either is missing.
+	 *
+	 * @param DateTimeInterface|null $to   The later moment.
+	 * @param DateTimeInterface|null $from The earlier moment.
+	 *
+	 * @return float|null
+	 */
+	private static function between(DateTimeInterface|null $to, DateTimeInterface|null $from): float|null {
 		if ($to === null || $from === null) {
 			return null;
 		}
 
 		return (float)($to->getTimestamp() - $from->getTimestamp());
-	}//end difference()
+	}//end between()
+
+	/**
+	 * The moment a date field holds on one object in the read under way; `TODAY` is the read's moment.
+	 *
+	 * @param array<string, mixed> $row   The rendered object.
+	 * @param string               $field The date field, or `TODAY`.
+	 *
+	 * @return DateTimeInterface|null
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	private function dateInRead(array $row, string $field): ?DateTimeInterface {
+		if ($field === self::TODAY) {
+			return ($this->moment ?? $this->now());
+		}
+
+		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));
+	}//end dateInRead()
 
 	/**
 	 * The moment a date field holds on one object; `TODAY` is now.
@@ -329,9 +383,25 @@ class ReportDateDifference {
 	 */
 	private static function dateOf(array $row, string $field): ?DateTimeInterface {
 		if ($field === self::TODAY) {
-			return ReportMoment::of(value: 'now');
+			return ReportMoment::now();
 		}
 
-		return ReportMoment::of(value: ReportRowFields::valueOf(row: $row, field: $field));
+		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));
 	}//end dateOf()
+
+	/**
+	 * A date value as a moment, or null.
+	 *
+	 * Delegates to {@see ReportMoment::of()}.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return DateTimeInterface|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public static function moment(mixed $value): ?DateTimeInterface {
+		return ReportMoment::of(value: $value);
+	}//end moment()
 }//end class
