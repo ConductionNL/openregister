@@ -244,6 +244,7 @@
   "lib/Event/ViewCreatedEvent.php",
   "lib/Event/ViewDeletedEvent.php",
   "lib/Event/ViewUpdatedEvent.php",
+  "lib/Event/WebhookDeliveryRequestedEvent.php",
   "lib/Exception/AnalyzeRequestRejectedException.php",
   "lib/Exception/AppendOnlyException.php",
   "lib/Exception/ArchivalImmutableException.php",
@@ -1224,7 +1225,7 @@
  "exposed_loc": {
   "Compliance": 418,
   "Configuration": 96,
-  "Core": 3545,
+  "Core": 3464,
   "Files": 70,
   "Integrations": 981,
   "Kernel": 13289,
@@ -2089,6 +2090,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16356,
- "total_loc": 623357,
+ "total_loc": 623482,
  "violation_degree": 0.0026
 }
