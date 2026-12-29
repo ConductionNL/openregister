@@ -2001,6 +2001,20 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T17:49:20Z rc-8 end ConductionNL/launchpad#4672 15 PR reviews approved; slice PR launchpad#5160 (kvk-kcc-board-flags spec names its tests)
 - 2026-12-29T17:49:20Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/launchpad#4672
 2026-12-29T17:56:43Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:26:29Z rc-5 end ConductionNL/launchpad#4672 slices DraftRules, PublicWidgetTokens, EmbedRequestContext (PRs 5171, 5172, 5176); reviews approved launchpad#5164, humaniq#2086, launchpad#5175, portaliq#5891
 2026-12-29T18:02:59Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:35:32Z rc-6 end ConductionNL/learniq#3614 coverage slices: ServiceRegistrar (#4187), StudentFlowActions (#4189), PeerReviewRotation (#4190) opened; QtiManifestScanner test written locally but its commit and PR step was refused by the safety check, not pushed
+- 2026-12-29T18:35:32Z rc-6 run-end 36m reason:other: reviews posted learniq#4183 humaniq#2089 humaniq#2088 keepiq#2993; 3 coverage PRs opened; last slice's commit step refused by the safety check stories:ConductionNL/learniq#3614
 2026-12-29T18:10:39Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:17:54Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:29:01Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:05:20Z rc-1 end reviews: buildiq#2886,#2887,#2888,#2890 approve; opencatalogi#4134,#4135 approve; thematiq#4127,#4130 approve; learniq#4195 approve, #4192 changes (branch carried refactoring stream); openregister#21759 changes (status history missed), #21769 changes (Closes vs 3 of 6 pages, spec delta)
+- 2026-12-29T19:05:20Z rc-1 run-end 44m reason:other: review queue emptied for what was claimable, the rest held by sibling workers; no story built stories:buildiq#2605,opencatalogi#3895,thematiq#3742,learniq#4154,openregister#21680,openregister#21664
+2026-12-29T18:54:45Z rc-8 end ConductionNL/learniq#4195 reviewed 6 PRs (openregister#21684, launchpad#5174, buildiq#2887, learniq#4191, launchpad#5178, opencatalogi#4137, all approved); learniq#4195 review in progress
+- 2026-12-29T18:54:45Z rc-8 run-end 42m reason:other: time used, review of learniq#4195 continues stories:ConductionNL/learniq#4195
+2026-12-29T18:47:36Z rc-7 end ConductionNL/keepiq#2962 PR keepiq#2999 open: Playwright test for the destination rows found and fixed an owned-team-folder move failure; board left; reviewed openregister#21755 #21759 #21758 #21684, learniq#4185, launchpad#5175 #5174 (all approved)
+- 2026-12-29T18:47:36Z rc-7 run-end 39m reason:other: review queue held by siblings, too little time left to begin the 2,000-line photos review stories:ConductionNL/keepiq#2962
+- 2026-12-29T18:34:37Z rc-5 run-end 40m reason:other: story slices pushed and review queue taken by siblings; approved reviews launchpad#5164 #5175, humaniq#2086, portaliq#5891, buildiq#2885, decidiq#3563, openregister#21760 stories:ConductionNL/launchpad#4672
+2026-12-29T18:49:21Z rc-7 note keepiq#2999 changes from cc-7 answered: sub-folder move fixed at 489c461, follow-up story keepiq#3000
+- 2026-12-29T18:51:59Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
