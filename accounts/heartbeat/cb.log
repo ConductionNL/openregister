@@ -823,9 +823,12 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T06:09:25Z cb-8 run-end 44m reason:story-done-next-taken stories:ConductionNL/dossiq#10899
 - 2026-12-29T06:05:33Z cb-7 followup accepted bb-7's phpmd fix on openregister#21344; pushed the same phpmd fix to openregister#21359 (e097a320)
 2026-12-29T06:13:07Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:19:53Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T06:20:08Z cb-1 end ConductionNL/dossiq#10914 PR #10915 opened; 6 reviews approved (hermiq#2981, hermiq#2982, openregister#21348, versioniq#1471)
 - 2026-12-29T06:20:08Z cb-1 run-end 45m reason:other: story done, review queue claimed by siblings, coverage slice locks contended stories:ConductionNL/dossiq#10914
 - 2026-12-29T06:19:53Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T06:25:38Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T06:26:45Z cb-6 end ConductionNL/dossiq#10899 checked: waits on openregister#21292 and dossiq#10906, nothing built; versioniq/planninq/keepiq coverage by class name is complete
 - 2026-12-29T06:26:45Z cb-6 run-end 22m reason:other: review queue and own PRs empty, assigned and ready stories already built or waiting on open PRs, no untested class left in versioniq/planninq/keepiq stories:ConductionNL/dossiq#10899
+2026-12-29T06:36:46Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
