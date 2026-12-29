@@ -212,7 +212,7 @@ class DeclaredDateCalendars {
 			return [];
 		}
 
-		$results = $this->matchingResults(events: $events, key: $scope->key, query: $query);
+		$results = $this->matchingResults(search: ['events' => $events, 'key' => $scope->key], query: $query);
 
 		return array_values(array_slice($results, (int)($query->offset ?? 0), $query->limit));
 	}//end searchResults()
@@ -220,18 +220,19 @@ class DeclaredDateCalendars {
 	/**
 	 * The generated events as search results that match the pattern and the timerange.
 	 *
-	 * @param ObjectDateEvents    $events The generated events.
-	 * @param string              $key    The calendar key.
-	 * @param CalendarSearchQuery $query  The search.
+	 * @param array<string, mixed> $search The generated events (`events`) and the calendar key (`key`).
+	 * @param CalendarSearchQuery  $query  The search.
+	 *
+	 * @psalm-param array{events: ObjectDateEvents, key: string} $search
 	 *
 	 * @return array<int, array<string, mixed>> The results.
 	 */
-	private function matchingResults(ObjectDateEvents $events, string $key, CalendarSearchQuery $query): array {
-		$filter  = new DeclaredDateSearchFilter(shape: $this->shape);
+	private function matchingResults(array $search, CalendarSearchQuery $query): array {
+		$filter  = new DeclaredDateSearchFilter(shape: $this->shape, events: $search['events']);
 		$results = [];
-		foreach ($events->events as $event) {
-			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $key);
-			if ($result === null || $filter->matches(vevent: $result['objects'][0], events: $events, query: $query) === false) {
+		foreach ($search['events']->events as $event) {
+			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $search['key']);
+			if ($result === null || $filter->matches(vevent: $result['objects'][0], query: $query) === false) {
 				continue;
 			}
 

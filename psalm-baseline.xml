@@ -31,10 +31,4 @@
       <code><![CDATA[isset($this->userSession) === false]]></code>
     </RedundantPropertyInitializationCheck>
   </file>
-  <file src="lib/Notifications/Service/Notification/SystemEntityObjectAdapter.php">
-    <ConstructorSignatureMismatch>
-      <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
-      <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
-    </ConstructorSignatureMismatch>
-  </file>
 </files>

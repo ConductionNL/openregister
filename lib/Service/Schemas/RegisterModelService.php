@@ -110,7 +110,7 @@ class RegisterModelService {
 			// A numeric id key is an int again here; the model speaks of ids as strings.
 			$id    = (string)$id;
 			$edges = array_merge($edges, $this->propertyEdges(from: $id, schema: $schema));
-			$edges = array_merge($edges, $this->declaredEdges(from: $id, schema: $schema, edges: $edges));
+			$edges = array_merge($edges, self::undrawn(candidates: $this->declaredEdges(from: $id, schema: $schema), edges: $edges));
 		}
 
 		return $edges;
@@ -149,7 +149,7 @@ class RegisterModelService {
 			$ref = self::refOf(property: $property)[0];
 			if ($ref !== null) {
 				$label   = self::propertyLabel(name: (string)$name, property: $property);
-				$edges[] = $this->edge(from: $from, target: $ref, label: $label);
+				$edges[] = $this->edge(from: $from, label: ['target' => $ref] + $label);
 			}
 		}
 
@@ -174,25 +174,40 @@ class RegisterModelService {
 	}//end propertyLabel()
 
 	/**
-	 * The edges of a schema's declared relations, leaving out one a `$ref` property already draws.
+	 * The edges of a schema's declared relations.
 	 *
-	 * @param string                     $from   The schema id.
-	 * @param Schema                     $schema The schema.
-	 * @param list<array<string, mixed>> $edges  The edges drawn so far.
+	 * @param string $from   The schema id.
+	 * @param Schema $schema The schema.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function declaredEdges(string $from, Schema $schema, array $edges): array {
-		$added = [];
+	private function declaredEdges(string $from, Schema $schema): array {
+		$declared = [];
 		foreach (self::declaredRelations(schema: $schema) as $entry) {
 			$edge = $this->declaredEdge(from: $from, entry: $entry);
-			if ($edge !== null && (new ModelEdgeMatches())->drawn(edge: $edge, edges: $edges) === false) {
-				$added[] = $edge;
+			if ($edge !== null) {
+				$declared[] = $edge;
 			}
 		}
 
-		return $added;
+		return $declared;
 	}//end declaredEdges()
+
+	/**
+	 * The candidate edges that no edge drawn so far already draws, such as a `$ref` property.
+	 *
+	 * @param list<array<string, mixed>> $candidates The edges to add.
+	 * @param list<array<string, mixed>> $edges      The edges drawn so far.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function undrawn(array $candidates, array $edges): array {
+		$matches = new ModelEdgeMatches();
+
+		return array_values(
+			array_filter($candidates, static fn (array $edge): bool => $matches->drawn(edge: $edge, edges: $edges) === false)
+		);
+	}//end undrawn()
 
 	/**
 	 * The relation entries a schema's configuration declares; an entry that is no array is left out.
@@ -225,7 +240,7 @@ class RegisterModelService {
 			return null;
 		}
 
-		return $this->edge(from: $from, target: $target, label: self::declaredLabel(name: $name, entry: $entry));
+		return $this->edge(from: $from, label: ['target' => $target] + self::declaredLabel(name: $name, entry: $entry));
 	}//end declaredEdge()
 
 	/**
@@ -253,14 +268,13 @@ class RegisterModelService {
 	/**
 	 * One edge; a target that does not resolve leaves it dangling.
 	 *
-	 * @param string                                                                         $from   The schema id.
-	 * @param string                                                                         $target The reference as declared.
-	 * @param array{property: string, cardinality: string, inverse: ?string, source: string} $label The property, one or many, the inverse, the source.
+	 * @param string                                                                                         $from  The schema id.
+	 * @param array{target: string, property: string, cardinality: string, inverse: ?string, source: string} $label The declared target and the label.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function edge(string $from, string $target, array $label): array {
-		$to = $this->refs->resolveSchemaReference(reference: $target, scope: RelationCascadeHandler::SYSTEM_SCOPE);
+	private function edge(string $from, array $label): array {
+		$to = $this->refs->resolveSchemaReference(reference: $label['target'], scope: RelationCascadeHandler::SYSTEM_SCOPE);
 
 		return [
 			'from' => $from,
@@ -269,7 +283,7 @@ class RegisterModelService {
 			'cardinality' => $label['cardinality'],
 			'inverse' => $label['inverse'],
 			'source' => $label['source'],
-			'target' => $target,
+			'target' => $label['target'],
 			'dangling' => ($to === null),
 		];
 	}//end edge()

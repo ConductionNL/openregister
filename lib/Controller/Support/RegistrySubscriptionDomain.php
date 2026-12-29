@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Registry\RegistrySubscriptionLifecycleInterface;
 /**
  * Services of the registry subscription API.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 final class RegistrySubscriptionDomain {
 	/**
@@ -41,7 +41,7 @@ final class RegistrySubscriptionDomain {
 	 * @param PermissionHandlerInterface           $permissionHandler The per-object `update` guard.
 	 * @param RegistrySubscriptionLifecycleInterface $subscriptions     Owns the subscription lifecycle.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemaMapper,

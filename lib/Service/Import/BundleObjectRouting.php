@@ -98,28 +98,27 @@ final class BundleObjectRouting {
 
 		$ids = [];
 		foreach ($listed as $entry) {
-			if (self::isNewCreatedSlug(entry: $entry, idsBySlug: $idsBySlug, ids: $ids) === true) {
+			if (self::isCreatedSlug(entry: $entry, idsBySlug: $idsBySlug) === true) {
 				$ids[] = $idsBySlug[$entry];
 			}
 		}
 
-		return $ids;
+		return array_values(array_unique($ids));
 	}//end registerSchemaIds()
 
 	/**
-	 * Whether a listed entry is the slug of a schema the import created, not yet taken.
+	 * Whether a listed entry is the slug of a schema the import created; the caller keeps each id once.
 	 *
 	 * @param mixed              $entry     One entry of the register definition's `schemas`.
 	 * @param array<string, int> $idsBySlug The ids of the schemas the import created, by slug.
-	 * @param list<int>          $ids       The ids taken so far.
 	 *
-	 * @return bool True when the entry adds an id.
+	 * @return bool True when the entry names a created schema.
 	 *
 	 * @psalm-assert-if-true string $entry
 	 */
-	private static function isNewCreatedSlug(mixed $entry, array $idsBySlug, array $ids): bool {
-		return is_string($entry) === true && isset($idsBySlug[$entry]) === true && in_array($idsBySlug[$entry], $ids, true) === false;
-	}//end isNewCreatedSlug()
+	private static function isCreatedSlug(mixed $entry, array $idsBySlug): bool {
+		return is_string($entry) === true && isset($idsBySlug[$entry]) === true;
+	}//end isCreatedSlug()
 
 	/**
 	 * The import summary for the objects that could not be placed in a schema.

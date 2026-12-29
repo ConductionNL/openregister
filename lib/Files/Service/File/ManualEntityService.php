@@ -134,13 +134,6 @@ class ManualEntityService {
 	private readonly IDBConnection $db;
 
 	/**
-	 * The object an object's file belongs to, and that object's file rules.
-	 *
-	 * @var ManualEntityRecording
-	 */
-	private readonly ManualEntityRecording $recording;
-
-	/**
 	 * Structured log sink for write-access failures and forensic context on rollback paths.
 	 *
 	 * @var LoggerInterface
@@ -183,7 +176,6 @@ class ManualEntityService {
 		$this->assignCatalogue(catalogue: $catalogue);
 		$this->auditTrailMapper = $recording->auditTrailMapper;
 		$this->db = $recording->db;
-		$this->recording = $recording;
 		$this->logger = $context->logger;
 		$this->entityOrganisation = $context->entityOrganisation;
 		$this->personCapacity = $context->personCapacity;
@@ -235,9 +227,7 @@ class ManualEntityService {
 
 		// Run the matcher BEFORE opening the transaction: a regex compile
 		// failure aborts the operation without any DB writes to roll back.
-		[$matches, $organisation] = $this->matchFileChunks(request: $request);
-
-		return $this->persistMatches(request: $request, matches: $matches, organisation: $organisation);
+		return $this->persistMatches(request: $request, found: $this->matchFileChunks(request: $request));
 
 	}//end addManualEntity()
 
@@ -246,15 +236,17 @@ class ManualEntityService {
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
 	 *
-	 * @return array{0: array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}>, 1: string|null}
-	 *     The matches, and the organisation of the file's chunks.
+	 * @return FileChunkMatches The matches, and the organisation of the file's chunks.
 	 *
 	 * @throws ManualEntityException When the file has no chunks or the needle cannot be compiled.
 	 */
-	private function matchFileChunks(ManualEntityRequest $request): array {
+	private function matchFileChunks(ManualEntityRequest $request): FileChunkMatches {
 		$chunks = $this->extractedChunks(request: $request);
 
-		return [$this->searchChunks(request: $request, chunks: $chunks), $this->chunkOrganisation(chunks: $chunks)];
+		return new FileChunkMatches(
+			matches: $this->searchChunks(request: $request, chunks: $chunks),
+			organisation: $this->chunkOrganisation(chunks: $chunks)
+		);
 
 	}//end matchFileChunks()
 
@@ -340,17 +332,16 @@ class ManualEntityService {
 	 * Write the catalogue entry, the relation rows and the audit rows in one transaction.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches The matcher output.
-	 * @param string|null         $organisation The organisation of the file's chunks.
+	 * @param FileChunkMatches    $found   The matcher output and the organisation of the file's chunks.
 	 *
 	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
 	 *
 	 * @throws ManualEntityException When any write fails; the transaction is rolled back.
 	 */
-	private function persistMatches(ManualEntityRequest $request, array $matches, ?string $organisation=null): ManualEntityResult {
+	private function persistMatches(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
 		$this->db->beginTransaction();
 		try {
-			$result = $this->writeEntityAndRelations(request: $request, matches: $matches, organisation: $organisation);
+			$result = $this->writeEntityAndRelations(request: $request, found: $found);
 			$this->writeAuditTrails(request: $request, result: $result);
 
 			$this->db->commit();
@@ -371,15 +362,14 @@ class ManualEntityService {
 	 * Look up or create the catalogue entry and insert a relation row per new match position.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches The matcher output.
-	 * @param string|null         $organisation The organisation of the file's chunks.
+	 * @param FileChunkMatches    $found   The matcher output and the organisation of the file's chunks.
 	 *
 	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
 	 */
-	private function writeEntityAndRelations(ManualEntityRequest $request, array $matches, ?string $organisation): ManualEntityResult {
-		[$entity, $entityWasNew] = $this->lookupOrCreateEntity(request: $request, organisation: $organisation);
+	private function writeEntityAndRelations(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
+		[$entity, $entityWasNew] = $this->lookupOrCreateEntity(request: $request, organisation: $found->organisation);
 		$placement = new EntityPlacement(fileId: $request->fileId, entity: $entity);
-		[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(placement: $placement, matches: $matches);
+		[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(placement: $placement, matches: $found->matches);
 
 		return new ManualEntityResult(
 			entity: $entity,
@@ -468,14 +458,16 @@ class ManualEntityService {
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
 	 */
 	private function lookupOrCreateEntity(ManualEntityRequest $request, ?string $organisation=null): array {
-		$value = $request->value;
-		$type = $request->type;
-		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
+		$existing = $this->gdprEntityMapper->findOneInOrganisation(
+			value: $request->value,
+			type: $request->type,
+			organisation: $organisation
+		);
 		if ($existing !== null) {
 			return [$existing, false];
 		}
 
-		$entity = $this->gdprEntityMapper->insert(self::newEntity(value: $value, type: $type, organisation: $organisation));
+		$entity = $this->gdprEntityMapper->insert(self::newEntity(request: $request, organisation: $organisation));
 		return [$entity, true];
 	}//end lookupOrCreateEntity()
 
@@ -487,22 +479,21 @@ class ManualEntityService {
 	 * `category`, `detected_at`, and `updated_at` columns are all
 	 * NOT NULL without defaults; every insert path must set them.
 	 *
-	 * @param string      $value        Entity value.
-	 * @param string      $type         Entity type tag.
-	 * @param string|null $organisation The organisation the entity is stamped with.
+	 * @param ManualEntityRequest $request      The manual-entity input: the entity value and type tag.
+	 * @param string|null         $organisation The organisation the entity is stamped with.
 	 *
 	 * @return GdprEntity The new row.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private static function newEntity(string $value, string $type, ?string $organisation): GdprEntity {
+	private static function newEntity(ManualEntityRequest $request, ?string $organisation): GdprEntity {
 		$now = new DateTime();
 		$entity = new GdprEntity();
 		$entity->setUuid(Uuid::v4()->toRfc4122());
 		$entity->setOrganisation($organisation);
-		$entity->setValue($value);
-		$entity->setType($type);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $type));
+		$entity->setValue($request->value);
+		$entity->setType($request->type);
+		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $request->type));
 		$entity->setDetectedAt($now);
 		$entity->setUpdatedAt($now);
 
@@ -522,42 +513,60 @@ class ManualEntityService {
 	 */
 	private function createRelationsForMatches(EntityPlacement $placement, array $matches): array {
 		$rowsToInsert = [];
-		$suggest = $this->capacitySuggester(entity: $placement->entity);
-
 		foreach ($matches as $match) {
-			$row = $this->newRelationRow(placement: $placement, match: $match, suggest: $suggest);
+			$row = $this->newRelationRow(placement: $placement, match: $match);
 			if ($row !== null) {
 				$rowsToInsert[] = $row;
 			}
 		}
 
-		$inserted = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
+		$rowsToInsert = $this->withCapacitySuggestions(placement: $placement, rows: $rowsToInsert);
+		$inserted     = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
 		return [$inserted, count($matches) - count($rowsToInsert)];
 	}//end createRelationsForMatches()
 
 	/**
+	 * The rows with the capacity suggested for a marked person added, each from its own context.
+	 *
+	 * Rows for any other entity type come back unchanged.
+	 *
+	 * @param EntityPlacement            $placement The file and the catalogue entry the rows point to.
+	 * @param array<int, array<string, mixed>> $rows      The relation rows to insert, each with its `context`.
+	 *
+	 * @return array<int, array<string, mixed>> The rows to insert.
+	 */
+	private function withCapacitySuggestions(EntityPlacement $placement, array $rows): array {
+		$suggest = $this->capacitySuggester(entity: $placement->entity);
+		if ($suggest === null) {
+			return $rows;
+		}
+
+		$value = (string) $placement->entity->getValue();
+		return array_map(
+			static fn (array $row): array => $row + $suggest($value, (string) $row['context']),
+			$rows
+		);
+	}//end withCapacitySuggestions()
+
+	/**
 	 * The relation row for one match, or null when a relation already exists at that position.
+	 *
+	 * The caller adds the capacity suggestion for a marked person.
 	 *
 	 * @param EntityPlacement $placement Target file and the catalogue entry the relation points to.
 	 * @param array{chunkId: int, positionStart: int, positionEnd: int, context: string} $match One matcher result.
-	 * @param callable|null   $suggest   The capacity suggester for a marked person, or null.
 	 *
 	 * @return array<string, mixed>|null The row to insert, or null to skip the match.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function newRelationRow(EntityPlacement $placement, array $match, callable|null $suggest): array|null {
+	private function newRelationRow(EntityPlacement $placement, array $match): array|null {
 		$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
 		if ($this->entityRelationMapper->existsForFileAtPosition(fileId: $placement->fileId, mention: $mention) === true) {
 			return null;
 		}
 
-		$row = self::manualRelationRow(placement: $placement, match: $match);
-		if ($suggest !== null) {
-			$row += $suggest((string) $placement->entity->getValue(), (string) $match['context']);
-		}
-
-		return $row;
+		return self::manualRelationRow(placement: $placement, match: $match);
 	}//end newRelationRow()
 
 	/**
