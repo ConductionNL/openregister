@@ -219,8 +219,12 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 
 		foreach ($calls as $method => $failure) {
 			$this->errors = [];
-			// The purge reads the rows it tombstones first; serve it one.
+			// The audit purge first reads the registers that set an audit retention (none here),
+			// then the rows it tombstones; serve it one.
 			$this->queuedRows = [[['id' => 1, 'hash' => 'h1']]];
+			if ($kind === 'audit' && $method === 'clearLogs') {
+				$this->queuedRows = [[], [['id' => 1, 'hash' => 'h1']]];
+			}
 			$mapper = $this->mapper(kind: $kind, failing: true);
 			try {
 				if ($method === 'setExpiryDate') {
