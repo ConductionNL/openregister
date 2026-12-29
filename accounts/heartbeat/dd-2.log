@@ -46,3 +46,6 @@
 2026-12-29T15:21:27Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:47:50Z dd-2 end ConductionNL/openregister#19871 merged main into feature/test-coverage on feature/19871/merge-main-into-test-coverage (27 conflicts resolved, 13 broken stream tests fixed for main constructors; ~20 still failing, listed on the PR); review unclaimed, no verdict
 - 2026-12-29T15:47:50Z dd-2 run-end 45m reason:other: promotion conflict work continues on its branch, progress on the PR stories:ConductionNL/openregister#19871
+2026-12-29T16:21:30Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:56:36Z dd-2 end ConductionNL/openregister#19871 fixed 8 more stream tests for main constructors and merged the current feature/test-coverage cleanly into feature/19871/merge-main-into-test-coverage (head c6b9bf50); remaining failures listed on the PR; reviews: approved #21682
+- 2026-12-29T16:56:36Z dd-2 run-end 40m reason:other: promotion merge work continues on its branch, progress on the PR stories:ConductionNL/openregister#19871,ConductionNL/openregister#21682
