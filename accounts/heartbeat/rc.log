@@ -1899,3 +1899,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T05:31:01Z rc-6 run-end 45m reason:other: review queue emptied, remaining items claimed by siblings or waiting on the merge round stories:ConductionNL/stackiq#3132,ConductionNL/stackiq#3284
 - 2026-12-29T05:29:48Z rc-5 end ConductionNL/stackiq#3028 two gate 122 slices (#3542, #3543); reviews: openregister#21008, keepiq#2901, keepiq#2904, planninq#1936, openregister#21334, hermiq#2975, versioniq#1465 approved; openregister#19329 conflict fixed and handed back
 - 2026-12-29T05:29:48Z rc-5 run-end 34m reason:other: time used; openregister#17324 conflicts with main and needs a full read, unclaimed stories:ConductionNL/stackiq#3028
+- 2026-12-29T05:35:15Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
