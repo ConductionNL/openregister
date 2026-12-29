@@ -43,6 +43,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
 use Psr\Log\LoggerInterface;
@@ -283,8 +284,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	private function callKey(ApiCallObservation $call): ApiCallKey {
 		return ApiCallKeys::of(
 			principal: $this->principal(),
-			route: self::routeOf(path: $call->path),
-			method: strtoupper(substr($call->method, 0, 10)),
+			call: new ApiCallRoute(route: self::routeOf(path: $call->path), method: strtoupper(substr($call->method, 0, 10))),
 			apiVersion: $call->apiVersion,
 			client: ApiClientName::fromUserAgent(userAgent: $call->client),
 		);

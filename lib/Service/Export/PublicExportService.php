@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\ExportService;
  * Serves an export to the public principal (design D-2 to D-5).
  *
  * The schema's effective export grant must name `public`
- * ({@see ExportRightService::refusalForAnonymous()}); only the open formats are
+ * ({@see ExportRightServiceInterface::refusalForAnonymous()}); only the open formats are
  * written; the rows are read as the anonymous caller, so RBAC leaves only the
  * rows and columns the public may read; and at most one page of
  * {@see ExportPage::PUBLIC_SIZE} rows leaves per response. Every served and
@@ -60,14 +60,14 @@ class PublicExportService {
 	 * Wire the collaborators.
 	 *
 	 * @param ExportService                $exports The export writer.
-	 * @param ExportRightService           $rights  Decides whether the public may export the schema.
+	 * @param ExportRightServiceInterface           $rights  Decides whether the public may export the schema.
 	 * @param ExportAuditRecorderInterface $audit   The export audit trail.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		private readonly ExportService $exports,
-		private readonly ExportRightService $rights,
+		private readonly ExportRightServiceInterface $rights,
 		private readonly ExportAuditRecorderInterface $audit,
 	) {
 	}//end __construct()

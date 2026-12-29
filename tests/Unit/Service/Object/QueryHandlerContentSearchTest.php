@@ -156,7 +156,7 @@ class QueryHandlerContentSearchTest extends TestCase {
 		$seen = [];
 		$this->contentSearchHandler->method('widen')->willReturnCallback(
 			function (ContentSearchWidening $widening) use (&$seen): array {
-				$seen[] = $widening->ids;
+				$seen[] = $widening->reach->ids;
 
 				return ['results' => $this->metadataMatchResults, 'total' => 1];
 			}

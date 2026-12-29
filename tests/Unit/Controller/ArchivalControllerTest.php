@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
-use OCA\OpenRegister\Service\Archival\ApprovalChoice;
+use OCA\OpenRegister\Service\Archival\ApprovalRequest;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeService;
@@ -60,9 +60,6 @@ class ArchivalControllerTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->destructionService = $this->createMock(DestructionService::class);
-		$this->destructionService->method('approvalChoice')->willReturnCallback(
-			static fn (string $action, array $excludedIds, array $exclusionReasons): ApprovalChoice => new ApprovalChoice($action, $excludedIds, $exclusionReasons)
-		);
 		$this->legalHoldService = $this->createMock(LegalHoldService::class);
 		// `update` must be stubbed: approveDestructionList now PERSISTS the approved
 		// list (openregister#393 D3). Without it the real MagicMapper::update() runs.
@@ -779,10 +776,15 @@ class ArchivalControllerTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->request->method('getParams')->willReturn([]);
 
-		$this->destructionService->expects($this->once())->method('approvalChoice')
-			->with('approve_all', [], [])
-			->willReturn(new ApprovalChoice());
-		$this->destructionService->method('approveList')
+		$this->destructionService->expects($this->once())->method('approveList')
+			->with(
+				$this->anything(),
+				$this->callback(
+					static fn (ApprovalRequest $request): bool => $request->choice->action === 'approve_all'
+						&& $request->choice->excludedIds === []
+						&& $request->choice->exclusionReasons === []
+				)
+			)
 			->willReturn(['status' => DestructionService::STATUS_APPROVED]);
 
 		$response = $this->controller->approveDestructionList('dl-1');

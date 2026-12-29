@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
 /**
  * The preview lifecycle of a file import and the reader of its file.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewFiles {
 	/**
@@ -37,7 +37,7 @@ final class ImportPreviewFiles {
 	 * @param ImportPreviewServiceInterface $service The preview lifecycle.
 	 * @param SourceRowReaderInterface      $reader  The file reader, for hashing and staging.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ImportPreviewServiceInterface $service,

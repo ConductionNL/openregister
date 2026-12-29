@@ -35,5 +35,6 @@ interface ScheduleRefusalReportInterface extends ScheduleRefusalsInterface {
 	 *
 	 * @return array<int, string> The reasons, in order.
 	 */
+	#[\Override]
 	public function all(): array;
 }//end interface

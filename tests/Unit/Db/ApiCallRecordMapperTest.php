@@ -16,6 +16,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -51,9 +52,9 @@ final class ApiCallRecordMapperTest extends TestCase {
 		$mapper = $this->mapper();
 		$moment = new DateTime('2026-11-13 12:00:00');
 
-		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.4.0'), moment: $moment);
-		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.2.0'), moment: $moment);
-		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.4.0'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('leverancier', new ApiCallRoute('/api/objects/{id}', 'GET'), '1', 'openregister-client-ts/1.4.0'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('leverancier', new ApiCallRoute('/api/objects/{id}', 'GET'), '1', 'openregister-client-ts/1.2.0'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('leverancier', new ApiCallRoute('/api/objects/{id}', 'GET'), '1', 'openregister-client-ts/1.4.0'), moment: $moment);
 
 		$this->assertSame(
 			[
@@ -68,8 +69,8 @@ final class ApiCallRecordMapperTest extends TestCase {
 		$mapper = $this->mapper();
 		$moment = new DateTime('2026-11-13 12:00:00');
 
-		$mapper->count(key: ApiCallKeys::of('medewerker', '/api/objects', 'GET', '1'), moment: $moment);
-		$mapper->count(key: ApiCallKeys::of('medewerker', '/api/objects', 'GET', '1', 'openregister-client-python/2.0.0'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('medewerker', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('medewerker', new ApiCallRoute('/api/objects', 'GET'), '1', 'openregister-client-python/2.0.0'), moment: $moment);
 
 		$this->assertSame(
 			[

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * The filters of an automation record read: kind, key prefix, schema, object
  * and a time range, plus a page. Empty strings mean "not filtered".
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class AutomationRecordFilter {
 
@@ -45,7 +45,7 @@ final class AutomationRecordFilter {
 	/**
 	 * The stored kind each outcome-route kind names.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public const OUTCOME_KINDS = [
 		'notification' => AutomationRecord::KIND_NOTIFICATION,
@@ -115,7 +115,7 @@ final class AutomationRecordFilter {
 	 * @param AutomationRecordWindow $window The time range.
 	 * @param AutomationRecordPage   $page   The page.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
 		AutomationRecordScope $scope=new AutomationRecordScope(),
@@ -139,7 +139,7 @@ final class AutomationRecordFilter {
 	 *
 	 * @return self The filter.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public static function fromParams(array $params): self {
 		return new self(
@@ -198,7 +198,7 @@ final class AutomationRecordFilter {
 	 *
 	 * @return self The filter.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public static function fromOutcomeParams(array $params): self {
 		if (array_key_exists('keyPrefix', $params) === true) {
@@ -221,7 +221,7 @@ final class AutomationRecordFilter {
 	 *
 	 * @return self The filter.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function page(int $limit, int $offset): self {
 		return new self(

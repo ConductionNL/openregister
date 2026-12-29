@@ -131,6 +131,20 @@ final class TargetedSchemaChange {
 			return;
 		}
 
+		$this->runInTransaction(statements: $statements);
+		$this->wrapper->performDropTableCalls();
+	}//end apply()
+
+	/**
+	 * Run the statements in one transaction, rolled back as a whole when one fails.
+	 *
+	 * @param list<string> $statements The statements.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When a statement fails, after the transaction is rolled back.
+	 */
+	private function runInTransaction(array $statements): void {
 		$this->connection->beginTransaction();
 		try {
 			$this->run(statements: $statements);
@@ -139,9 +153,7 @@ final class TargetedSchemaChange {
 			$this->rollBack();
 			throw $refused;
 		}
-
-		$this->wrapper->performDropTableCalls();
-	}//end apply()
+	}//end runInTransaction()
 
 	/**
 	 * Run the statements in order.

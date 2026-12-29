@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  */
 
 declare(strict_types=1);
@@ -42,6 +42,7 @@ use RuntimeException;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectTransferController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransferInput::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectGraphTransferRefusal::class)]
 #[UsesClass(WriteCause::class)]

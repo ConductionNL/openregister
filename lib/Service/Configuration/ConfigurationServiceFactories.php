@@ -151,7 +151,7 @@ final class ConfigurationServiceFactories {
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [
 			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class,
-			'ObjectSlugSeedInterface',
+			'ObjectSlugHandler',
 		],
 		// Imports `components.flows` through the flow engine's port; without it
 		// flows are not imported at all.
@@ -320,13 +320,17 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return (new GitHubHandlerFactory())->build(
-			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
-			appConfig: $container->get('OCP\IAppConfig'),
-			config: $container->get('OCP\IConfig'),
-			cacheFactory: $container->get('OCP\ICacheFactory'),
-			attributionFormatter: $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+		$client       = $container->get('OCP\Http\Client\IClientService')->newClient();
+		$appConfig    = $container->get('OCP\IAppConfig');
+		$config       = $container->get('OCP\IConfig');
+		$cacheFactory = $container->get('OCP\ICacheFactory');
+		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
+		$logger       = $container->get('Psr\Log\LoggerInterface');
+
+		return (new GitHubHandlerFactory(client: $client, logger: $logger))->build(
+			tokens: new GitHubTokens(client: $client, appConfig: $appConfig, config: $config, logger: $logger),
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $attribution
 		);
 	}//end buildGitHubHandler()
 
@@ -352,11 +356,7 @@ final class ConfigurationServiceFactories {
 		$importHandler->setMagicMapper($container->get(MagicMapperInterface::class));
 		$importHandler->setObjectMapper($container->get(MagicMapperInterface::class));
 
-		self::attachOptionalImportServices(
-			importHandler: $importHandler,
-			container: $container,
-			logger: $run->logger
-		);
+		self::attachOptionalImportServices(importHandler: $importHandler, run: $run);
 
 		return $importHandler;
 	}//end buildImportHandler()
@@ -504,25 +504,20 @@ final class ConfigurationServiceFactories {
 	 * not provision groups.
 	 *
 	 * @param ConfigurationImportHandler $importHandler The handler being built.
-	 * @param ContainerInterface         $container     The container.
-	 * @param LoggerInterface            $logger        Where an absence is noted.
+	 * @param ImportHandlerBuildRun      $run           The build: the container, and the logger where an absence is noted.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function attachOptionalImportServices(
-		ConfigurationImportHandler $importHandler,
-		ContainerInterface $container,
-		LoggerInterface $logger
-	): void {
+	private static function attachOptionalImportServices(ConfigurationImportHandler $importHandler, ImportHandlerBuildRun $run): void {
 		foreach (self::OPTIONAL_IMPORT_SERVICES as $setter => $service) {
 			[$id, $label] = $service;
 
 			try {
-				$importHandler->{$setter}($container->get($id));
+				$importHandler->{$setter}($run->container->get($id));
 			} catch (\Throwable $e) {
-				$logger->debug('[Application] ' . $label . ' unavailable for ImportHandler: ' . $e->getMessage());
+				$run->logger->debug('[Application] ' . $label . ' unavailable for ImportHandler: ' . $e->getMessage());
 			}
 		}
 	}//end attachOptionalImportServices()
@@ -739,8 +734,7 @@ final class ConfigurationServiceFactories {
 			sets: $container->get(ConfigurationDraftSetMapperInterface::class),
 			drafts: $container->get(ConfigurationDraftMapperInterface::class),
 			store: $container->get(ConfigurationValueStore::class),
-			session: $container->get('OCP\IUserSession'),
-			appConfig: $container->get('OCP\IAppConfig')
+			session: $container->get('OCP\IUserSession')
 		);
 	}//end buildConfigurationDraftService()
 
