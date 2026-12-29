@@ -36,8 +36,8 @@ final class RegistrarBindingFilesTest extends TestCase {
 	 */
 	public static function registrars(): array {
 		return [
-			'db'    => [DbRegistrar::class, 97],
-			'files' => [FilesRegistrar::class, 57],
+			'db'    => [DbRegistrar::class, 98],
+			'files' => [FilesRegistrar::class, 59],
 		];
 	}//end registrars()
 
