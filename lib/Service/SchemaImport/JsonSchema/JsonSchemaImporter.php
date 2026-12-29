@@ -271,10 +271,15 @@ class JsonSchemaImporter implements SchemaDialectImporter
      * @return string The URL.
      *
      * @throws SchemaImportException When a url provider is asked for another document.
+     * @throws SchemaFetchException  When a tree provider is asked for a folder, which is no schema file.
      */
     private function fetchUrl(SchemaProvider $provider, string $file): string
     {
         if ($provider->kind === self::TREE) {
+            if (str_ends_with($file, '.json') === false) {
+                throw SchemaFetchException::notASchema(reference: $file);
+            }
+
             return $this->tree->urlOf(provider: $provider, file: ltrim($file, '/'));
         }
 
