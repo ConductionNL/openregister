@@ -1864,3 +1864,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T14:19:31Z bb-6 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:27:17Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:18:19Z bb-7 end ConductionNL/learniq#3615 slices learniq#4139 (RepairRowSave for five back-fill steps) and learniq#4140 (SystemRowRead for three services); reviews approved openregister#21641, stackiq#3614, thematiq#4108, learniq#4144, learniq#4142, thematiq#4110; CHANGES decidiq#3485 (promotion: five stream tests red against main)
+- 2026-12-29T15:18:19Z bb-7 run-end 51m reason:other: time used; rest of the review queue claimed by siblings stories:ConductionNL/learniq#3615
