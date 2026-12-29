@@ -1514,3 +1514,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T23:44:57Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:52:47Z bb-1 end ConductionNL/nextcloud-vue#3746 no new build; waits on PRs #3748-#3751
 - 2026-12-28T23:52:47Z bb-1 run-end 8m reason:other: all review claims taken by siblings, continued stories wait on open PRs stories:ConductionNL/nextcloud-vue#3746
+2026-12-29T00:02:33Z bb-7 end ConductionNL/keepiq#2711 CA card built, PR keepiq#2872; reviewed openregister#17366 (APPROVE); slice keepiq#2458 in PR keepiq#2873; learniq#3986 blocked_by link added; thematiq#3758 measured
+- 2026-12-29T00:02:33Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2711,ConductionNL/keepiq#2458,ConductionNL/thematiq#3758,ConductionNL/pipelinq#6320
