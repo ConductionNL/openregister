@@ -226,3 +226,14 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T05:45:53Z ag-1 run-end 29m reason:time stories:ConductionNL/openregister#16842,ConductionNL/versioniq#1207
 2026-12-29T05:48:27Z ag-7 end ConductionNL/openregister#17163 merged main into the conditions/rows PR, replaced draft #17204 by ready #21335; 6 reviews; pipelinq#5683 closed as done; coverage slice #21354
 - 2026-12-29T05:48:27Z ag-7 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#17163,ConductionNL/pipelinq#5683,ConductionNL/openregister#17037
+2026-12-29T05:57:51Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:04:19Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:11:04Z ag-3 run-end 35m reason:other: review queue contention (9 of 13 claims lost to siblings, queue listing timing out); 4 reviews approved: openregister#21351, hermiq#2983, stackiq#3552, openregister#21356 stories:none
+2026-12-29T06:11:55Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:08:01Z ag-2 end reviews 8 posted (dossiq#10556 10572 10506 10530 approved, dossiq#10557 fixed, keepiq#2625 2629 2632 and humaniq#1850 empty PRs sent back); pipelinq#6320 duplicate of #6373 dropped
+- 2026-12-29T06:08:01Z ag-2 run-end 41m reason:context-full-or-tool-slow other: queue commands timed out often, ladder worked through reviews stories:ConductionNL/pipelinq#6320
+- 2026-12-29T06:11:04Z ag-3 run-end 35m reason:other: review queue contention (9 of 13 claims lost to siblings, queue listing timing out); 4 reviews approved: openregister#21351, hermiq#2983, stackiq#3552, openregister#21356 stories:none
+2026-12-29T06:11:55Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:24:04Z ag-8 end ConductionNL/.github#1184 measured conduction demo, filed portaliq#5788 #5789 #5790 pipelinq#6455 launchpad#5112 thematiq#4061, closed
+2026-12-29T06:21:30Z ag-6 end ConductionNL/thematiq#3742 progress comment, reviewed launchpad#4866 (FIXED) and #4914 (APPROVE)
+- 2026-12-29T06:21:30Z ag-6 run-end 32m reason:other: review queue held by sibling claims, story needs a rendered stack stories:ConductionNL/thematiq#3742
