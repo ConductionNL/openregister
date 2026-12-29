@@ -62,6 +62,12 @@ class UiControllerGoldenTest extends TestCase {
 		$controller = new UiController('openregister', $this->createMock(IRequest::class));
 
 		foreach ($this->routeMethods() as $name) {
+			// The old account page redirects to the user settings dialog;
+			// UiControllerTest::testMyAccountRedirectsToTheUserSettingsDialog pins it.
+			if ($name === 'myAccount') {
+				continue;
+			}
+
 			$response = $controller->$name();
 			$this->assertInstanceOf(TemplateResponse::class, $response, $name);
 			$this->assertSame('openregister', $response->getApp(), $name);
