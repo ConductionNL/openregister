@@ -93,7 +93,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
 	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
 	 */
-	private const SEQUENCE_SHA256 = '79e9f7c2b543a813f351ce1375226aff71396be93cd5dec43a5107d1ebb6e232';
+	private const SEQUENCE_SHA256 = '14d71f141d64eba24ea93ea8f1d9174c0c5661795c0126e50416524d25c6cbbe';
 
 	/**
 	 * The registration calls, in call order, with every argument.

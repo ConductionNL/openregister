@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Listener
- * @package  OCA\OpenRegister\Listener
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * The error code a write refused by a unique constraint carries, so a caller can branch on it.

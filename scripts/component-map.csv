@@ -4659,7 +4659,7 @@ Listener/PresencePushInterface.php,,Listener,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Core
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
-Listener/UniqueConstraintListenerInterface.php,,Listener,,,,,Core
+Kernel/Contracts/Core/UniqueConstraintListenerInterface.php,,Kernel,,,,,Core
 Listener/UniqueConstraintRun.php,,Listener,,,,,Core
 Listener/ValidatesPreWriteObject.php,,Listener,,,,,Core
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
