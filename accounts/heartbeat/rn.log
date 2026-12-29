@@ -1419,3 +1419,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T09:05:36Z rn-4 end ConductionNL/keepiq#2908 approved keepiq promotion; hermiq#2911 and integriq#5828 reviews read in full but the post was refused by auto mode, both unclaimed
 - 2026-12-29T09:05:36Z rn-4 run-end 22m reason:other: auto mode refused two review posts (hermiq#2911, integriq#5828) stories:none
 - 2026-12-29T09:09:30Z rn-6 start
+- 2026-12-29T09:15:59Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
