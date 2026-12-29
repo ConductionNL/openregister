@@ -601,6 +601,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @param array<string, mixed> $options Processing options.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
 	 */
 	private static function policyContext(array $options): array {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
