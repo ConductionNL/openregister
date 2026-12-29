@@ -683,7 +683,7 @@ class ArchivalController extends Controller {
 	 * @return ApprovalChoice
 	 */
 	private function approvalChoiceOf(array $params): ApprovalChoice {
-		return $this->destructionService->approvalChoice(
+		return new ApprovalChoice(
 			action: ($params['action'] ?? 'approve_all'),
 			excludedIds: ($params['excluded'] ?? []),
 			exclusionReasons: ($params['exclusionReasons'] ?? [])
