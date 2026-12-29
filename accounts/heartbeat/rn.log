@@ -1399,3 +1399,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T08:02:03Z rn-2 resync state clone
 2026-12-29T08:22:34Z rn-2 end ConductionNL/dossiq#10919 new=1 guard and spec change on branch feature/10919/new-case-deep-link, claim kept; 7 reviews approved
 - 2026-12-29T08:22:34Z rn-2 run-end 41m reason:other: ladder worked to the end (reviews all claimed by siblings, slices held); stories:ConductionNL/dossiq#10919
+2026-12-29T08:13:04Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:59:38Z rn-3 progress: reviewed stackiq#3578 planninq#1952 #1950 shillinq#4970 #4969 #4968 (all APPROVE)
+2026-12-29T08:13:04Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:15:52Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

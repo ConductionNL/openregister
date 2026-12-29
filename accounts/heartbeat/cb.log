@@ -860,3 +860,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T07:56:37Z cb-2 end ConductionNL/keepiq#2909 Apple Team ID form field and 36 locale translations in keepiq#2915
 - 2026-12-29T07:56:37Z cb-2 run-end 17m reason:other: review queue empty; built keepiq#2909 UI half; tool friction stories:ConductionNL/keepiq#2909
 2026-12-29T08:05:18Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:16:22Z cb-2 end ConductionNL/buildiq#2834 slice LazyRunLog in review as buildiq#2836; every other slice locked by siblings
+- 2026-12-29T08:16:22Z cb-2 run-end 33m reason:other: keepiq#2909 UI half in keepiq#2915 and a buildiq gate-122 slice in buildiq#2836; remaining buildiq slices all locked by siblings and the slice claims were slow stories:ConductionNL/keepiq#2909,ConductionNL/buildiq#2834
+- 2026-12-29T08:13:50Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
