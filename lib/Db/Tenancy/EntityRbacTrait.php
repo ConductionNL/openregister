@@ -224,9 +224,7 @@ trait EntityRbacTrait {
 		}
 
 		$activeOrg = $this->policyOrganisation();
-
-		// No group manager: allow access (backward compatibility).
-		if ($activeOrg === null || isset($this->groupManager) === false) {
+		if ($activeOrg === null) {
 			return true;
 		}
 

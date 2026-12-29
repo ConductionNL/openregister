@@ -361,7 +361,7 @@ class FederatedStoreCatalog {
 	 * @return array{success: bool, components: array<int, array<string, string>>} The install report.
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-an-untrusted-publisher-is-refused
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function install(array $ref, ?BundleObjectStamp $stamp=null): array {
 		$source = (string)($ref['source'] ?? '');

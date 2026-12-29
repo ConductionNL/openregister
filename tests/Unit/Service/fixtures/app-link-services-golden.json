@@ -196,7 +196,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor null limit 2": {
@@ -255,7 +255,7 @@
             "nextCursor": 2
         },
         "calls": [
-            "findByObjectUuid(obj-1, 3, 0)"
+            "findByObject(obj-1, 3, 0)"
         ]
     },
     "email cursor null limit 500": {
@@ -362,7 +362,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 201, 0)"
+            "findByObject(obj-1, 201, 0)"
         ]
     },
     "email cursor null limit 0": {
@@ -397,7 +397,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor empty limit 1": {
@@ -432,7 +432,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor empty limit 2": {
@@ -491,7 +491,7 @@
             "nextCursor": 2
         },
         "calls": [
-            "findByObjectUuid(obj-1, 3, 0)"
+            "findByObject(obj-1, 3, 0)"
         ]
     },
     "email cursor empty limit 500": {
@@ -598,7 +598,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 201, 0)"
+            "findByObject(obj-1, 201, 0)"
         ]
     },
     "email cursor empty limit 0": {
@@ -633,7 +633,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor negative limit 1": {
@@ -668,7 +668,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor negative limit 2": {
@@ -727,7 +727,7 @@
             "nextCursor": 2
         },
         "calls": [
-            "findByObjectUuid(obj-1, 3, 0)"
+            "findByObject(obj-1, 3, 0)"
         ]
     },
     "email cursor negative limit 500": {
@@ -834,7 +834,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 201, 0)"
+            "findByObject(obj-1, 201, 0)"
         ]
     },
     "email cursor negative limit 0": {
@@ -869,7 +869,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor number limit 1": {
@@ -904,7 +904,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 3)"
+            "findByObject(obj-1, 2, 3)"
         ]
     },
     "email cursor number limit 2": {
@@ -939,7 +939,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 3, 3)"
+            "findByObject(obj-1, 3, 3)"
         ]
     },
     "email cursor number limit 500": {
@@ -974,7 +974,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 201, 3)"
+            "findByObject(obj-1, 201, 3)"
         ]
     },
     "email cursor number limit 0": {
@@ -1009,7 +1009,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 3)"
+            "findByObject(obj-1, 2, 3)"
         ]
     },
     "email cursor junk limit 1": {
@@ -1044,7 +1044,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "email cursor junk limit 2": {
@@ -1103,7 +1103,7 @@
             "nextCursor": 2
         },
         "calls": [
-            "findByObjectUuid(obj-1, 3, 0)"
+            "findByObject(obj-1, 3, 0)"
         ]
     },
     "email cursor junk limit 500": {
@@ -1210,7 +1210,7 @@
             "nextCursor": null
         },
         "calls": [
-            "findByObjectUuid(obj-1, 201, 0)"
+            "findByObject(obj-1, 201, 0)"
         ]
     },
     "email cursor junk limit 0": {
@@ -1245,7 +1245,7 @@
             "nextCursor": 1
         },
         "calls": [
-            "findByObjectUuid(obj-1, 2, 0)"
+            "findByObject(obj-1, 2, 0)"
         ]
     },
     "analytics timestamp null": {
