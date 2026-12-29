@@ -171,11 +171,10 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 */
 	public function index(): JSONResponse {
 		try {
-			$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
 			$params = $this->request->getParams();
 			$page   = $this->paging(params: $params);
 			$list   = $this->listing->page(
-				scope: new ConversationScope(userId: $this->userId, organisation: $organisationUuid),
+				scope: new ConversationScope(userId: $this->userId, organisation: $this->organisationService->getActiveOrganisation()?->getUuid()),
 				page: $page,
 				deleted: filter_var($params['_deleted'] ?? false, FILTER_VALIDATE_BOOLEAN) === true
 			);
@@ -368,23 +367,32 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
 		try {
-			$data             = $this->request->getParams();
-			$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
-			$conversation     = $this->conversationMapper->start(
-				$this->newRequest->conversation(data: $data, userId: $this->userId, organisationUuid: $organisationUuid)
-			);
-			$this->logger->info(
-				message: '[ConversationController] Conversation created',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $conversation->getUuid(),
-					'userId' => $this->userId, 'organisation' => $organisationUuid]
-			);
-
-			return new JSONResponse(data: $conversation->jsonSerialize(), statusCode: 201);
+			return new JSONResponse(data: $this->started(data: $this->request->getParams())->jsonSerialize(), statusCode: 201);
 		} catch (\Exception $e) {
 			$this->logFailure(log: 'Failed to create conversation', e: $e);
 			return $this->failure(error: 'Failed to create conversation', e: $e);
 		}
 	}//end create()
+
+	/**
+	 * Start a conversation for the current user in the active organisation, and log it.
+	 *
+	 * @param array<string, mixed> $data The request parameters
+	 *
+	 * @return Entity The stored conversation
+	 */
+	private function started(array $data): Entity {
+		$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
+		$conversation     = $this->conversationMapper->start(
+			$this->newRequest->conversation(data: $data, userId: $this->userId, organisationUuid: $organisationUuid)
+		);
+		$this->logger->info(
+			message: '[ConversationController] Conversation created',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $conversation->getUuid(),
+				'userId' => $this->userId, 'organisation' => $organisationUuid]
+		);
+		return $conversation;
+	}//end started()
 
 	/**
 	 * Update a conversation (e.g., rename)
@@ -684,7 +692,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *
 	 * @return JSONResponse The error answer.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -724,7 +732,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *
 	 * @return JSONResponse The error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(string $error, \Exception $e): JSONResponse {
 		if ($this->exceptionStatus(e: $e) !== null) {

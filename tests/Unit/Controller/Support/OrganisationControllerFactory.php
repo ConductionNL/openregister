@@ -64,10 +64,10 @@ final class OrganisationControllerFactory {
 					organisationService: $organisationService,
 					tenantLifecycle: $tenantLifecycleService,
 					usageService: $usageService,
-					grantAuditor: $grantAuditor,
 				),
 				auditing: new \OCA\OpenRegister\Controller\Support\OrganisationAuditing(
 					lifecycleAuditor: $lifecycleAuditor,
+					grantAuditor: $grantAuditor,
 				),
 			),
 		];

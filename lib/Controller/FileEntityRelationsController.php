@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Files\CallerFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
@@ -43,22 +44,45 @@ use OCP\IUserSession;
  */
 class FileEntityRelationsController extends Controller {
 	/**
+	 * The relation store.
+	 *
+	 * @var EntityMentionDecisionsInterface
+	 */
+	private readonly EntityMentionDecisionsInterface $relations;
+
+	/**
+	 * Whether the caller may open the file.
+	 *
+	 * @var CallerFileRightsInterface
+	 */
+	private readonly CallerFileRightsInterface $fileAccess;
+
+	/**
+	 * Masks a decision the caller may not see.
+	 *
+	 * @var DecisionVisibilityInterface
+	 */
+	private readonly DecisionVisibilityInterface $decisionVisibility;
+
+	/**
+	 * The caller's session.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                        $request            The request.
-	 * @param EntityMentionDecisionsInterface $relations          The relation store.
-	 * @param CallerFileRightsInterface       $fileAccess         Whether the caller may open the file.
-	 * @param DecisionVisibilityInterface     $decisionVisibility Masks a decision the caller may not see.
-	 * @param IUserSession                    $userSession        The caller's session.
+	 * @param IRequest                    $request  The HTTP request.
+	 * @param FileEntityRelationsServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly EntityMentionDecisionsInterface $relations,
-		private readonly CallerFileRightsInterface $fileAccess,
-		private readonly DecisionVisibilityInterface $decisionVisibility,
-		private readonly IUserSession $userSession,
-	) {
+	public function __construct(IRequest $request, FileEntityRelationsServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->relations          = $services->relations;
+		$this->fileAccess         = $services->fileAccess;
+		$this->decisionVisibility = $services->decisionVisibility;
+		$this->userSession        = $services->userSession;
 	}//end __construct()
 
 	/**
@@ -78,24 +102,26 @@ class FileEntityRelationsController extends Controller {
 	#[NoCSRFRequired]
 	public function index(int $fileId=0): JSONResponse {
 		if ($fileId <= 0) {
-			return new JSONResponse(
-				data: ['error' => 'The query parameter fileId is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return new JSONResponse(data: ['error' => 'The query parameter fileId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		if ($this->fileAccess->mayOpen(fileId: $fileId) === false) {
-			return new JSONResponse(
-				data: ['error' => 'You may not read this file'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return new JSONResponse(data: ['error' => 'You may not read this file'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		$userId = (string)$this->userSession->getUser()?->getUID();
-		$results = $this->decisionVisibility->presentAll(
-			relations: $this->relations->findByFileId($fileId),
-			userId: $userId
-		);
+		return $this->relationsOf(fileId: $fileId);
+	}//end index()
+
+	/**
+	 * The file's relations as the signed-in user may see them, with the kept and rejected counts.
+	 *
+	 * @param integer $fileId A file the caller may open.
+	 *
+	 * @return JSONResponse
+	 */
+	private function relationsOf(int $fileId): JSONResponse {
+		$userId  = (string)$this->userSession->getUser()?->getUID();
+		$results = $this->decisionVisibility->presentAll(relations: $this->relations->findByFileId($fileId), userId: $userId);
 
 		return new JSONResponse(
 			data: [
@@ -105,7 +131,7 @@ class FileEntityRelationsController extends Controller {
 				'rejected' => $this->countSkipped(results: $results, skipped: true),
 			]
 		);
-	}//end index()
+	}//end relationsOf()
 
 	/**
 	 * Count the relations whose `skipAnonymization` is exactly the given value.

@@ -108,13 +108,13 @@ final class OrganisationControllerFieldHelpersTest extends TestCase {
 		$organisation = new Organisation();
 		$organisation->setObjectQuotaSchema('old');
 
-		$this->call('applyNestedQuotaSchema', ['organisation' => $organisation, 'quota' => ['objectsSchema' => 7], 'data' => []]);
+		$this->call('applyNestedQuotaSchema', ['organisation' => $organisation, 'quota' => ['objectsSchema' => 7]]);
 		$this->assertSame('old', $organisation->getObjectQuotaSchema());
 
-		$this->call('applyNestedQuotaSchema', ['organisation' => $organisation, 'quota' => ['objectsSchema' => 'x'], 'data' => ['objectQuotaSchema' => 'y']]);
+		$this->call('applyNestedQuotaUpdates', ['organisation' => $organisation, 'data' => ['quota' => ['objectsSchema' => 'x'], 'objectQuotaSchema' => 'y']]);
 		$this->assertSame('old', $organisation->getObjectQuotaSchema());
 
-		$this->call('applyNestedQuotaSchema', ['organisation' => $organisation, 'quota' => ['objectsSchema' => '  '], 'data' => []]);
+		$this->call('applyNestedQuotaSchema', ['organisation' => $organisation, 'quota' => ['objectsSchema' => '  ']]);
 		$this->assertNull($organisation->getObjectQuotaSchema());
 	}//end testNestedQuotaSchemaBlankClearsAndJunkIsIgnored()
 

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -75,28 +76,74 @@ class FileChunkSearch {
 			return [];
 		}
 
-		try {
-			$rows = $this->unrankedRows(words: $words, ids: $ids, limit: max(1, $limit));
-			if ($this->isPostgres() === true) {
-				$rows = $this->rankedRows(words: $words, ids: $ids, limit: max(1, $limit));
-			}
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[FileChunkSearch] Scoped file content search failed; returning empty result',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return array_map(
-			static fn (array $row): array => [
-				'fileId' => (int)$row['source_id'],
-				'rank' => (float)($row['score'] ?? 0.0),
-				'text' => (string)($row['text_content'] ?? ''),
-			],
-			$rows
+		$scope = new FileChunkScope(ids: $ids, limit: max(1, $limit));
+		$rows  = $this->guardedRows(
+			ranked: fn (): array => $this->rankedRows(words: $words, scope: $scope),
+			unranked: fn (): array => $this->unrankedRows(words: $words, scope: $scope)
 		);
+
+		return array_map(static fn (array $row): array => self::hit(row: $row), $rows);
 	}//end searchFileChunks()
+
+	/**
+	 * The rows of the query this database supports, or none when it fails.
+	 *
+	 * PostgreSQL runs the ranked full-text query, every other database the
+	 * unranked substring match. A failure is logged and answers no rows.
+	 *
+	 * @param \Closure $ranked   Runs the ranked query.
+	 * @param \Closure $unranked Runs the substring query.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private function guardedRows(\Closure $ranked, \Closure $unranked): array {
+		try {
+			if ($this->isPostgres() === true) {
+				return $ranked();
+			}
+
+			return $unranked();
+		} catch (\Exception $e) {
+			return $this->searchFailed(error: $e);
+		}
+	}//end guardedRows()
+
+	/**
+	 * One chunk row as a hit.
+	 *
+	 * @param array<string, mixed> $row The row, with `source_id`, `text_content` and on PostgreSQL `score`.
+	 *
+	 * @return array{fileId: int, rank: float, text: string} The hit.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private static function hit(array $row): array {
+		return [
+			'fileId' => (int)$row['source_id'],
+			'rank' => (float)($row['score'] ?? 0.0),
+			'text' => (string)($row['text_content'] ?? ''),
+		];
+	}//end hit()
+
+	/**
+	 * Log a failed search; the caller answers with no hits.
+	 *
+	 * @param \Exception $error What went wrong.
+	 *
+	 * @return array{} No chunks.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private function searchFailed(\Exception $error): array {
+		$this->logger->warning(
+			message: '[FileChunkSearch] Scoped file content search failed; returning empty result',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return [];
+	}//end searchFailed()
 
 	/**
 	 * Which of the given files have extracted text (at least one chunk).
@@ -162,64 +209,62 @@ class FileChunkSearch {
 	/**
 	 * Ranked chunk rows on PostgreSQL.
 	 *
-	 * @param string    $words The words, trimmed.
-	 * @param list<int> $ids   The file ids, positive integers only.
-	 * @param int       $limit The most rows.
+	 * @param string         $words The words, trimmed.
+	 * @param FileChunkScope $scope The file ids (positive integers only) and the most rows.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, with `score`.
 	 */
-	private function rankedRows(string $words, array $ids, int $limit): array {
+	private function rankedRows(string $words, FileChunkScope $scope): array {
 		// The ids are integers by construction (fileIdList), so they are safe to place in the statement.
 		$tsVector = "to_tsvector('simple', text_content)";
 		$sql      = 'SELECT source_id, text_content, '
 			. 'ts_rank(' . $tsVector . ", plainto_tsquery('simple', :query)) AS score "
 			. 'FROM *PREFIX*' . self::TABLE . ' '
-			. "WHERE source_type = 'file' AND source_id IN (" . implode(',', $ids) . ') '
+			. "WHERE source_type = 'file' AND source_id IN (" . $scope->idList() . ') '
 			. 'AND ' . $tsVector . " @@ plainto_tsquery('simple', :query) "
 			. 'ORDER BY score DESC '
-			. 'LIMIT ' . $limit;
+			. 'LIMIT ' . $scope->limit;
 
-		$result = $this->db->executeQuery($sql, ['query' => $words]);
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
-		return $rows;
+		return self::rowsOf(result: $this->db->executeQuery($sql, ['query' => $words]));
 	}//end rankedRows()
 
 	/**
 	 * Unranked chunk rows: a case-insensitive substring match.
 	 *
-	 * @param string    $words The words, trimmed.
-	 * @param list<int> $ids   The file ids.
-	 * @param int       $limit The most rows.
+	 * @param string         $words The words, trimmed.
+	 * @param FileChunkScope $scope The file ids and the most rows.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
-	private function unrankedRows(string $words, array $ids, int $limit): array {
-		if ($this->isPostgres() === true) {
-			return [];
-		}
-
-		$qb = $this->db->getQueryBuilder();
+	private function unrankedRows(string $words, FileChunkScope $scope): array {
+		$pattern = '%' . $this->db->escapeLikeParameter($words) . '%';
+		$qb      = $this->db->getQueryBuilder();
 		$qb->select('source_id', 'text_content')
 			->from(self::TABLE)
 			->where($qb->expr()->eq('source_type', $qb->createNamedParameter('file', IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->in('source_id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)))
-			->andWhere(
-				$qb->expr()->iLike(
-					'text_content',
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($words) . '%', IQueryBuilder::PARAM_STR)
-				)
-			)
+			->andWhere($qb->expr()->in('source_id', $qb->createNamedParameter($scope->ids, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($qb->expr()->iLike('text_content', $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC')
-			->setMaxResults($limit);
+			->setMaxResults($scope->limit);
 
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
+		return self::rowsOf(result: $qb->executeQuery());
+	}//end unrankedRows()
+
+	/**
+	 * Every row of a result; the cursor is closed afterwards.
+	 *
+	 * @param IResult $result The executed query.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private static function rowsOf(IResult $result): array {
+		$rows = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
-	}//end unrankedRows()
+	}//end rowsOf()
 
 	/**
 	 * Whether the connection is PostgreSQL, where the full-text rank lives.

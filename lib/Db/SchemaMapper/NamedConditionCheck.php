@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Rules\RuleVocabulary;
  * which rule referenced what. Flows keep their conditions on the flow, not on
  * the schema, and are not read here.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class NamedConditionCheck {
 
@@ -53,7 +53,7 @@ final class NamedConditionCheck {
 	 *
 	 * @throws \Exception When a reference is undeclared, a cycle closes or a chain is too deep.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 */
 	public function check(Schema $schema): void {
 		$configuration = ($schema->getConfiguration() ?? []);
@@ -79,7 +79,7 @@ final class NamedConditionCheck {
 	 *
 	 * @return array<string, mixed> Condition nodes by rule id.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function conditionNodes(Schema $schema, array $configuration): array {
@@ -106,18 +106,31 @@ final class NamedConditionCheck {
 		}
 
 		$declared = new DeclaredRuleDescriptors(slug: $slug);
-		$nodes    = [];
-		foreach (array_merge(
-			$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
-			$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? []))
-		) as $descriptor) {
+		return self::conditionsById(
+			descriptors: array_merge(
+				$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
+				$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? []))
+			)
+		);
+	}//end lifecycleNodes()
+
+	/**
+	 * The condition of each descriptor that has one, by descriptor id.
+	 *
+	 * @param array<int, RuleDescriptor> $descriptors The rule descriptors.
+	 *
+	 * @return array<string, mixed> Condition nodes by rule id.
+	 */
+	private static function conditionsById(array $descriptors): array {
+		$nodes = [];
+		foreach ($descriptors as $descriptor) {
 			if ($descriptor->getCondition() !== null) {
 				$nodes[$descriptor->getId()] = $descriptor->getCondition();
 			}
 		}
 
 		return $nodes;
-	}//end lifecycleNodes()
+	}//end conditionsById()
 
 	/**
 	 * The conditions of the administered validations, by rule id.
@@ -130,17 +143,28 @@ final class NamedConditionCheck {
 	private function validationNodes(string $slug, array $configuration): array {
 		$validations = ($configuration[AdministeredValidations::ANNOTATION] ?? []);
 		if (is_array($validations) === false) {
-			$validations = [];
+			return [];
 		}
 
 		$nodes = [];
 		foreach ($validations as $key => $validation) {
 			if (is_array($validation) === true && array_key_exists('condition', $validation) === true) {
-				$id         = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
-				$nodes[$id] = $validation['condition'];
+				$nodes[$this->validationId(slug: $slug, key: (string)$key)] = $validation['condition'];
 			}
 		}
 
 		return $nodes;
 	}//end validationNodes()
+
+	/**
+	 * The rule id of one administered validation of a schema.
+	 *
+	 * @param string $slug The schema slug.
+	 * @param string $key  The validation's key in the annotation.
+	 *
+	 * @return string
+	 */
+	private function validationId(string $slug, string $key): string {
+		return RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: $key);
+	}//end validationId()
 }//end class

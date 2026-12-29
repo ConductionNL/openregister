@@ -97,12 +97,13 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	#[\Override]
 	public function drain(int $maxRows, int $maxSeconds = 0, ?callable $onWindow = null): array {
 		$lastLink = $this->cursor->lastLinkId();
-		$counters = $this->sealWindowsAfter(
-			afterId: $lastLink,
-			maxRows: $maxRows,
-			deadline: $this->deadline(maxSeconds: $maxSeconds),
-			onWindow: $onWindow
-		);
+		$caps     = new AuditSealCaps(maxRows: $maxRows, deadline: $this->deadline(maxSeconds: $maxSeconds));
+		$pass     = new AuditSealPass(caps: $caps);
+		if ($onWindow !== null) {
+			$pass = new AuditSealPass(caps: $caps, onWindow: $onWindow(...));
+		}
+
+		$counters = $this->sealWindowsAfter(afterId: $lastLink, pass: $pass);
 
 		$counters['unsealedBehindChain'] = 0;
 		if ($lastLink > 0) {
@@ -130,45 +131,40 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	/**
 	 * Seal window after window from the given id on, until a stop condition holds.
 	 *
-	 * @param int           $afterId  The id the first window starts after.
-	 * @param int           $maxRows  Most rows to seal.
-	 * @param int|null      $deadline The unix time to stop at, or null.
-	 * @param callable|null $onWindow Called after each sealed window.
+	 * @param int           $afterId The id the first window starts after.
+	 * @param AuditSealPass $pass    The pass's caps and window callback.
 	 *
 	 * @return array{rowsSealed: int, windowsProcessed: int, windowsAbandoned: int, stoppedBy: string}
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-scheduled-seal-job-shall-be-hard-bounded-per-invocation
 	 */
-	private function sealWindowsAfter(int $afterId, int $maxRows, int|null $deadline, callable|null $onWindow): array {
+	private function sealWindowsAfter(int $afterId, AuditSealPass $pass): array {
 		$counters = ['rowsSealed' => 0, 'windowsProcessed' => 0, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained'];
 		while (true) {
-			if ($this->stopsHere(maxRows: $maxRows, deadline: $deadline, counters: $counters) === true) {
+			if ($this->stopsHere(caps: $pass->caps, counters: $counters) === true) {
 				return $counters;
 			}
 
-			$window = $this->nextWindow(afterId: $afterId, remaining: ($maxRows - $counters['rowsSealed']));
+			$window = $this->nextWindow(afterId: $afterId, remaining: ($pass->caps->maxRows - $counters['rowsSealed']));
 			if ($window === [] || $this->sealWindow(window: $window, counters: $counters) === false) {
 				return $counters;
 			}
 
 			$afterId = max($window);
-			if ($onWindow !== null) {
-				$onWindow($counters);
-			}
+			$pass->report(counters: $counters);
 		}//end while
 	}//end sealWindowsAfter()
 
 	/**
 	 * Whether a cap stops the pass now; records which one in stoppedBy.
 	 *
-	 * @param int                  $maxRows  Most rows to seal in the pass.
-	 * @param int|null             $deadline The unix time to stop at, or null.
+	 * @param AuditSealCaps        $caps     The pass's caps.
 	 * @param array<string, mixed> $counters The pass counters.
 	 *
 	 * @return bool
 	 */
-	private function stopsHere(int $maxRows, ?int $deadline, array &$counters): bool {
-		$stop = $this->capReached(sealed: $counters['rowsSealed'], maxRows: $maxRows, deadline: $deadline);
+	private function stopsHere(AuditSealCaps $caps, array &$counters): bool {
+		$stop = $caps->reached(sealed: $counters['rowsSealed'], time: $this->time);
 		if ($stop === null) {
 			return false;
 		}
@@ -214,27 +210,6 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 		$counters['windowsProcessed']++;
 		return true;
 	}//end sealWindow()
-
-	/**
-	 * Which cap stops the pass now, if any.
-	 *
-	 * @param int      $sealed   Rows sealed so far.
-	 * @param int      $maxRows  The row cap.
-	 * @param int|null $deadline The unix time to stop at, or null.
-	 *
-	 * @return string|null `row-cap`, `time-cap`, or null to carry on.
-	 */
-	private function capReached(int $sealed, int $maxRows, int|null $deadline): string|null {
-		if ($sealed >= $maxRows) {
-			return 'row-cap';
-		}
-
-		if ($deadline !== null && $this->time->getTime() >= $deadline) {
-			return 'time-cap';
-		}
-
-		return null;
-	}//end capReached()
 
 	/**
 	 * The leading ids of an ascending list that fit in one window's id span.

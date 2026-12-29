@@ -320,12 +320,10 @@ class McpProviderDiscovery {
 			return null;
 		}
 
-		return (new AttributeToolProvider(
-			appId: $appId,
-			entries: $entries,
-			auditTrailMapper: $run->container->get(ToolCallAuditInterface::class),
-			logger: $run->logger
-		))->translatedBy(appContainer: $app->container);
+		$audit    = $run->container->get(ToolCallAuditInterface::class);
+		$provider = new AttributeToolProvider(appId: $appId, entries: $entries, auditTrailMapper: $audit, logger: $run->logger);
+
+		return $provider->translatedBy(appContainer: $app->container);
 	}//end attributeProviderFor()
 
 	/**
@@ -436,28 +434,34 @@ class McpProviderDiscovery {
 	 * @return list<string> Candidate scannable service FQCNs (possibly empty).
 	 */
 	private function resolveScannableServiceClasses(McpLeafApp $app): array {
-		$key = 'OCA\\OpenRegister\\Mcp\\IMcpScannableServices::' . $app->appId;
-
-		try {
-			if ($app->container->has($key) === false) {
-				return [];
-			}
-
-			$declaration = $app->container->get($key);
-		} catch (\Throwable $e) {
-			$app->logger->debug(
-				'[Application] Scannable-services alias resolve failed',
-				['appId' => $app->appId, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
-
+		$declaration = self::scannableDeclaration(app: $app);
 		if (($declaration instanceof IMcpScannableServices) === false) {
 			return [];
 		}
 
 		return $declaration->getScannableServiceClasses();
 	}//end resolveScannableServiceClasses()
+
+	/**
+	 * What the app's own container holds under its scannable-services alias; null when it holds nothing there or fails to resolve it (logged).
+	 *
+	 * @param McpLeafApp $app The opting-in app and its own DI container.
+	 *
+	 * @return mixed The declaration, or null.
+	 */
+	private static function scannableDeclaration(McpLeafApp $app): mixed {
+		$key = 'OCA\\OpenRegister\\Mcp\\IMcpScannableServices::' . $app->appId;
+		try {
+			if ($app->container->has($key) === false) {
+				return null;
+			}
+
+			return $app->container->get($key);
+		} catch (\Throwable $e) {
+			$app->logger->debug('[Application] Scannable-services alias resolve failed', ['appId' => $app->appId, 'error' => $e->getMessage()]);
+			return null;
+		}
+	}//end scannableDeclaration()
 
 	/**
 	 * Resolve every kept descriptor for one app to an invocable entry
@@ -498,14 +502,8 @@ class McpProviderDiscovery {
 		try {
 			$descriptor['instance'] = $app->container->get($descriptor['class']);
 		} catch (\Throwable $e) {
-			$app->logger->warning(
-				'[Application] Could not resolve attributed tool service instance',
-				[
-					'appId' => $app->appId,
-					'class' => $descriptor['class'],
-					'error' => $e->getMessage(),
-				]
-			);
+			$context = ['appId' => $app->appId, 'class' => $descriptor['class'], 'error' => $e->getMessage()];
+			$app->logger->warning('[Application] Could not resolve attributed tool service instance', $context);
 			return null;
 		}
 

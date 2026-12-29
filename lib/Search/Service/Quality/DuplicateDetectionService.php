@@ -80,6 +80,13 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	private readonly PayloadComparator $comparator;
 
 	/**
+	 * The pair fingerprint and the dismissal filter, over the same resolver and comparator.
+	 *
+	 * @var DismissedPairFilter
+	 */
+	private readonly DismissedPairFilter $dismissedPairs;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param DedupRunSources     $inputs  The object query path, the schema lookup and the pairs already ruled out.
@@ -99,6 +106,11 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	) {
 		$this->ruleResolver = new DedupRuleResolver(scopedSchemaResolver: $inputs->schemaLookup);
 		$this->comparator = new PayloadComparator(similarity: $sources->similarity);
+		$this->dismissedPairs = new DismissedPairFilter(
+			ruleResolver: $this->ruleResolver,
+			comparator: $this->comparator,
+			dismissals: $inputs->dismissals
+		);
 	}//end __construct()
 
 
@@ -162,7 +174,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			return [];
 		}
 
-		return $this->byScoreDescending(rows: $this->withoutDismissedPairs(pairs: $this->scorePartitions(run: $run), run: $run));
+		return $this->byScoreDescending(rows: $this->dismissedPairs->withoutDismissed(pairs: $this->scorePartitions(run: $run), run: $run));
 	}//end duplicatesFor()
 
 	/**
@@ -369,30 +381,8 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 */
 	#[\Override]
 	public function pairFingerprint(array $payloads, array $rules): string {
-		return $this->fingerprintOf(payloads: $payloads, rules: $this->ruleResolver->sanitise(rules: $rules));
+		return $this->dismissedPairs->fingerprint(payloads: $payloads, rules: $rules);
 	}//end pairFingerprint()
-
-	/**
-	 * The order-independent fingerprint of two payloads under sanitised rules.
-	 *
-	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $payloads The two payloads.
-	 * @param array<int, array<string, mixed>>                         $rules    The sanitised match rules.
-	 *
-	 * @return string A hex digest, or an empty string when no rule survives sanitising.
-	 */
-	private function fingerprintOf(array $payloads, array $rules): string {
-		if (count($rules) === 0) {
-			return '';
-		}
-
-		$sides = [
-			$this->comparator->fingerprintSide(data: $payloads[0], rules: $rules),
-			$this->comparator->fingerprintSide(data: $payloads[1], rules: $rules),
-		];
-		sort($sides, SORT_STRING);
-
-		return hash('sha256', implode('||', $sides));
-	}//end fingerprintOf()
 
 	/**
 	 * The rules a register/schema compares on, so a caller dismissing a pair
@@ -414,95 +404,6 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 
 		return $run->getRules();
 	}//end effectiveRules()
-
-	/**
-	 * Drop the pairs a person has already ruled out, and only while their
-	 * judgement still describes the data.
-	 *
-	 * A dismissal is compared by FINGERPRINT, not by pair alone. Two objects
-	 * somebody looked at last month and called different people are not the
-	 * same question once one of them changes a compared value, and a
-	 * dismissal that outlived its evidence would hide a real duplicate
-	 * forever — which is the failure mode of every "don't show me this again"
-	 * button that stores only the pair.
-	 *
-	 * @param array<int, array<string, mixed>> $pairs The scored pairs.
-	 * @param DedupRun $run The run, to read values and rules back from.
-	 *
-	 * @return array<int, array<string, mixed>> The pairs still worth offering.
-	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
-	 */
-	private function withoutDismissedPairs(array $pairs, DedupRun $run): array {
-		$dismissals = $this->activeDismissals(pairs: $pairs, run: $run);
-		if (count($dismissals) === 0) {
-			return $pairs;
-		}
-
-		$offered = function (array $pair) use ($dismissals, $run): bool {
-			$print = $this->dismissedFingerprint(pair: $pair, dismissals: $dismissals);
-			return $print === null || $this->currentFingerprint(pair: $pair, run: $run) !== $print;
-		};
-
-		return array_values(array_filter($pairs, $offered));
-	}//end withoutDismissedPairs()
-
-	/**
-	 * The fingerprint a pair was dismissed with, or null when it was not dismissed.
-	 *
-	 * A pair whose values moved since the judgement is a new question, and is offered again.
-	 *
-	 * @param array<string, mixed>                $pair       The scored pair.
-	 * @param array<string, array<string, mixed>> $dismissals Dismissal rows by pair key.
-	 *
-	 * @return string|null
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `DismissedPairStore::key()` is a pure
-	 *   function of two uuids with nothing to inject, and it has to be the SAME
-	 *   function the store writes with: a second implementation of the canonical
-	 *   order is a dismissal looked up under a key nothing ever stored it at.
-	 */
-	private function dismissedFingerprint(array $pair, array $dismissals): ?string {
-		$dismissal = ($dismissals[DismissedPairStore::key(first: (string) $pair['objectA'], second: (string) $pair['objectB'])] ?? null);
-		if ($dismissal === null) {
-			return null;
-		}
-
-		return (string) ($dismissal['fingerprint'] ?? '');
-	}//end dismissedFingerprint()
-
-	/**
-	 * The active dismissals of the run's register/schema; none are looked up when there are no pairs.
-	 *
-	 * @param array<int, array<string, mixed>> $pairs The scored pairs.
-	 * @param DedupRun                         $run   The run.
-	 *
-	 * @return array<string, array<string, mixed>> Dismissal rows by pair key.
-	 */
-	private function activeDismissals(array $pairs, DedupRun $run): array {
-		if (count($pairs) === 0) {
-			return [];
-		}
-
-		[$registerSlug, $schemaSlug] = $this->ruleResolver->scopeSlugs(register: $run->register, schema: $run->schema);
-
-		return $this->inputs->dismissals->activeFor(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
-	}//end activeDismissals()
-
-	/**
-	 * The fingerprint of a scored pair as its objects read now.
-	 *
-	 * @param array<string, mixed> $pair The scored pair.
-	 * @param DedupRun             $run  The run, with the payloads and rules.
-	 *
-	 * @return string
-	 */
-	private function currentFingerprint(array $pair, DedupRun $run): string {
-		return $this->pairFingerprint(
-			payloads: [($run->getPayloads()[$pair['objectA']] ?? []), ($run->getPayloads()[$pair['objectB']] ?? [])],
-			rules: $run->getRules()
-		);
-	}//end currentFingerprint()
 
 	/**
 	 * Load the candidate object set, RBAC + tenant scoped.
@@ -579,10 +480,10 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @return array<int, array<string, mixed>> The pairs at or above the cut-off.
 	 */
 	private function scorePartitions(DedupRun $run): array {
-		$texts = $this->textSignaturesFor(run: $run);
-		$pairs = [];
+		$scored = $run->withTextSignatures(signatures: $this->textSignaturesFor(run: $run));
+		$pairs  = [];
 		foreach ($this->partition(objects: $run->getObjects(), blockingKeys: $run->getBlockingKeys()) as $bucket) {
-			array_push($pairs, ...$this->scoreBucket(bucket: $bucket, run: $run, texts: $texts));
+			array_push($pairs, ...$this->scoreBucket(bucket: $bucket, run: $scored));
 		}
 
 		return $pairs;
@@ -598,7 +499,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textSignaturesFor(DedupRun $run): ?array {
-		if ($this->texts->objects === null || $this->texts->objects->textRulesOf(rules: $run->getRules()) === []) {
+		if ($this->texts->objects === null || $this->texts->objects->textRules(rules: $run->getRules()) === []) {
 			return null;
 		}
 
@@ -615,18 +516,17 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * Score every pair within a bucket and collect those above the cut-off.
 	 *
 	 * @param array<int, ObjectEntity> $bucket Objects in one block.
-	 * @param DedupRun $run The run, with the rules and cut-off.
-	 * @param array<string, list<list<int>>>|null $texts The objects' file signatures, when a rule compares text.
+	 * @param DedupRun                 $run    The run, with the rules, the cut-off and the objects' file signatures.
 	 *
 	 * @return array<int, array<string, mixed>> The pairs at or above the cut-off.
 	 */
-	private function scoreBucket(array $bucket, DedupRun $run, ?array $texts=null): array {
+	private function scoreBucket(array $bucket, DedupRun $run): array {
 		$bucket = array_values($bucket);
 		$count = count($bucket);
 		$pairs = [];
 		for ($i = 0; $i < $count; $i++) {
 			for ($j = ($i + 1); $j < $count; $j++) {
-				$result = $this->scorePair(pair: [$bucket[$i], $bucket[$j]], rules: $run->getRules(), texts: $texts);
+				$result = $this->scorePair(pair: [$bucket[$i], $bucket[$j]], run: $run);
 				if ($result['score'] >= $run->getCutOff()) {
 					$pairs[] = $result;
 				}
@@ -640,19 +540,18 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * Score one pair of objects against the match rules.
 	 *
 	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair The two objects.
-	 * @param array<int, array<string, mixed>> $rules Match rules.
-	 * @param array<string, list<list<int>>>|null $texts The objects' file signatures, when a rule compares text.
+	 * @param DedupRun                                $run  The run, with the match rules and the objects' file signatures.
 	 *
 	 * @return array{objectA: string, objectB: string, score: float, matchedOn: array<int, string>}
 	 *
 	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-2
 	 */
-	private function scorePair(array $pair, array $rules, ?array $texts=null): array {
+	private function scorePair(array $pair, DedupRun $run): array {
 		[$a, $b] = $pair;
 		$result = $this->comparator->score(
 			payloads: [($a->getObject() ?? []), ($b->getObject() ?? [])],
-			rules: $rules,
-			prescored: $this->textScores(pair: $pair, rules: $rules, texts: $texts)
+			rules: $run->getRules(),
+			prescored: $this->textScores(pair: $pair, run: $run)
 		);
 
 		return [
@@ -666,15 +565,15 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	/**
 	 * The text rules scored for one pair: the highest similarity between their files, 0 when either has none.
 	 *
-	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair  The two objects.
-	 * @param array<int, array<string, mixed>>        $rules Match rules.
-	 * @param array<string, list<list<int>>>|null     $texts The objects' file signatures; null scores no text rule.
+	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair The two objects.
+	 * @param DedupRun                                $run  The run: its match rules, and its file signatures (null scores no text rule).
 	 *
 	 * @return list<array{field: string, method: string, weight: float, similarity: float}>
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
-	private function textScores(array $pair, array $rules, ?array $texts): array {
+	private function textScores(array $pair, DedupRun $run): array {
+		$texts = $run->getTextSignatures();
 		if ($texts === null || $this->texts->objects === null) {
 			return [];
 		}
@@ -684,6 +583,6 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			second: ($texts[(string) $pair[1]->getUuid()] ?? [])
 		);
 
-		return $this->texts->objects->scoredRules(rules: $rules, similarity: $similarity);
+		return $this->texts->objects->scoredRules(rules: $run->getRules(), similarity: $similarity);
 	}//end textScores()
 }//end class

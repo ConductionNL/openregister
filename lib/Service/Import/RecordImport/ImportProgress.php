@@ -95,19 +95,32 @@ class ImportProgress {
 	}//end key()
 
 	/**
-	 * Record how many rows an import has read.
+	 * Record how many rows an import has read so far, while it is still reading.
 	 *
 	 * @param string $key  The import's key.
 	 * @param int    $rows The rows read so far.
-	 * @param bool   $done Whether the file has been read to the end.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public function report(string $key, int $rows, bool $done): void {
-		$this->cache?->set($key, ['rows' => $rows, 'done' => $done], self::TTL);
-	}//end report()
+	public function reading(string $key, int $rows): void {
+		$this->cache?->set($key, ['rows' => $rows, 'done' => false], self::TTL);
+	}//end reading()
+
+	/**
+	 * Record that an import has read its file to the end, and how many rows it read.
+	 *
+	 * @param string $key  The import's key.
+	 * @param int    $rows The rows read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-record-import/spec.md
+	 */
+	public function finished(string $key, int $rows): void {
+		$this->cache?->set($key, ['rows' => $rows, 'done' => true], self::TTL);
+	}//end finished()
 
 	/**
 	 * The progress of an import, or null when nothing has been reported under the key.

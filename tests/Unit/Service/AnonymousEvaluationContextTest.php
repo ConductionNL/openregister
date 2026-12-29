@@ -134,7 +134,7 @@ class AnonymousEvaluationContextTest extends TestCase {
 		$this->assertTrue($reflection->implementsInterface(AnonymousEvaluationContextInterface::class));
 		$this->assertSame(
 			AnonymousEvaluationContext::class,
-			ContractBindings::BINDINGS[AnonymousEvaluationContextInterface::class] ?? null
+			ContractBindings::bindings()[AnonymousEvaluationContextInterface::class] ?? null
 		);
 	}//end testItIsAnInstanceApiBoundToItsContract()
 

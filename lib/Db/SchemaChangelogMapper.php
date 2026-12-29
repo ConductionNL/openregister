@@ -193,7 +193,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null The entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	#[\Override]
 	public function findLatestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
@@ -234,7 +234,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null|false The entry, null when there is none, false without a cache.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	private function newestBreaking(int $schemaId): SchemaChangelog|null|false {
 		if ($this->newestBreaking === null) {
@@ -325,16 +325,10 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null The entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	private function readLatestBreakingSince(int $schemaId, ?DateTime $since): ?SchemaChangelog {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('classification', $qb->createNamedParameter('breaking')))
-			->orderBy('id', 'DESC')
-			->setMaxResults(1);
+		$qb = $this->newestBreakingQuery(schemaId: $schemaId);
 		if ($since !== null) {
 			$qb->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 		}
@@ -348,6 +342,25 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	}//end readLatestBreakingSince()
 
 	/**
+	 * The query for a schema's newest breaking entry.
+	 *
+	 * @param int $schemaId The schema.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function newestBreakingQuery(int $schemaId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('classification', $qb->createNamedParameter('breaking')))
+			->orderBy('id', 'DESC')
+			->setMaxResults(1);
+
+		return $qb;
+	}//end newestBreakingQuery()
+
+	/**
 	 * Record on an entry how many the breaking-change notice told, and when.
 	 *
 	 * @param SchemaChangelog $entry The entry.
@@ -355,7 +368,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog The updated entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	#[\Override]
 	public function recordNotice(SchemaChangelog $entry, int $count): SchemaChangelog {

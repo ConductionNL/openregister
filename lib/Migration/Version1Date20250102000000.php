@@ -34,6 +34,17 @@ use OCP\Migration\SimpleMigrationStep;
  * @package  OCA\OpenRegister\Migration
  */
 class Version1Date20250102000000 extends SimpleMigrationStep {
+	/**
+	 * The options of the groups column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+		'default' => null,
+		'comment' => 'Array of Nextcloud group IDs that have access to this organisation',
+	];
 
 	/**
 	 * Database connection
@@ -85,16 +96,7 @@ class Version1Date20250102000000 extends SimpleMigrationStep {
 
 			// Add groups field (JSON array of Nextcloud group IDs).
 			if ($table->hasColumn('groups') === false) {
-				$table->addColumn(
-					'groups',
-					Types::JSON,
-					[
-						'notnull' => false,
-						// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
-						'default' => null,
-						'comment' => 'Array of Nextcloud group IDs that have access to this organisation',
-					]
-				);
+				$table->addColumn('groups', Types::JSON, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added groups column to organisations table');
 			}
 		}

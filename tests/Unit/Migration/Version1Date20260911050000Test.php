@@ -64,6 +64,7 @@ class Version1Date20260911050000Test extends TestCase {
 		$this->assertSame('legal_name', $added[0]['name']);
 		$this->assertSame(Types::STRING, $added[0]['type']);
 		$this->assertFalse($added[0]['options']['notnull']);
+		$this->assertSame(255, $added[0]['options']['length']);
 		$this->assertArrayNotHasKey('default', $added[0]['options']);
 
 	}//end testTheColumnIsAddedNullableWithNoDefault()

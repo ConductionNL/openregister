@@ -525,11 +525,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$notFound = sprintf('Object "%s" not found.', $objectId);
 
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $objectId,
-				_rbac: ($asSystem === false),
-				_multitenancy: ($asSystem === false)
-			));
+			$object = $this->lookUp(objectId: $objectId, asSystem: $asSystem);
 		} catch (DoesNotExistException | NotAuthorizedException $e) {
 			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
 		}
@@ -544,6 +540,25 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return $object;
 	}//end findVisibleSubject()
+
+	/**
+	 * Reads the subject as a lookup, with the caller's rights unless read as the system.
+	 *
+	 * @param string $objectId The subject's id.
+	 * @param bool   $asSystem Whether to read past RBAC and multitenancy.
+	 *
+	 * @return ObjectEntity|null The subject, or null when the read finds nothing.
+	 *
+	 * @throws DoesNotExistException When the subject does not exist.
+	 * @throws NotAuthorizedException When the caller may not read it.
+	 */
+	private function lookUp(string $objectId, bool $asSystem): ?ObjectEntity {
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			id: $objectId,
+			_rbac: ($asSystem === false),
+			_multitenancy: ($asSystem === false)
+		));
+	}//end lookUp()
 
 	/**
 	 * Apply a named transition, without the automatic-transition boundary.

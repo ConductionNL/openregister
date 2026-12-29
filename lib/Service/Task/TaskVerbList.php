@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
  * Builds a task row's `can` list (record-tasks-tab design D-4).
  *
  * A verb is listed only when the very check its endpoint runs,
- * {@see TaskAuthorizationService::assertMay()}, passes for the caller, and the
+ * {@see TaskAuthorizationServiceInterface::assertMay()}, passes for the caller, and the
  * task's state allows it: a terminal task lists nothing, `claim` and `offer`
  * need no assignee, `unclaim` and `delegate` need one. The list is advice for
  * the screen, never a grant: every verb's endpoint still asks the same service
@@ -78,10 +78,10 @@ class TaskVerbList {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskAuthorizationService $authorization The one authority on every verb.
+	 * @param TaskAuthorizationServiceInterface $authorization The one authority on every verb.
 	 */
 	public function __construct(
-		private readonly TaskAuthorizationService $authorization,
+		private readonly TaskAuthorizationServiceInterface $authorization,
 	) {
 	}//end __construct()
 

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
@@ -78,6 +79,6 @@ class MapperTenancyTest extends TestCase {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->expects($this->never())->method('andWhere');
 
-		$this->tenancy()->forTable(tableName: 'openregister_sources')->applyOrganisationFilter(qb: $qb, multiTenancyEnabled: false);
+		$this->tenancy()->forTable(tableName: 'openregister_sources')->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(multiTenancyEnabled: false));
 	}//end testFilterOffLeavesTheQueryAlone()
 }//end class

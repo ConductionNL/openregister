@@ -32,12 +32,8 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<ContactLink>
  * @method list<ContactLink> findByObjectUuid(string $objectUuid) FindLinksByObjectUuidTrait, typed for this mapper.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One named query per lookup the
- *   link table answers, and the party model added four: every object a party
- *   holds a role on, the party links of one object, the primary party, and the
- *   rows a merge moved. Collapsing them into a generic finder would move the
- *   query builder into every caller, where the next one gets the predicate
- *   subtly wrong and nothing says so.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Ten finders split over the role interfaces, plus
+ *   newPartyLink(), the blank row the Processes party services take instead of naming the entity.
  */
 class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
@@ -55,6 +51,18 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: 'openregister_contact_links', entityClass: ContactLink::class);
 	}//end __construct()
+
+	/**
+	 * A new, unsaved row, for a caller that must not name the entity class.
+	 *
+	 * @return ContactLink The empty row, ready for insert().
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	#[\Override]
+	public function newPartyLink(): ContactLink {
+		return new ContactLink();
+	}//end newPartyLink()
 
 	/**
 	 * One link by its row id.

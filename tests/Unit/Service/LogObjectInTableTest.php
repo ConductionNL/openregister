@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -41,14 +42,12 @@ class LogObjectInTableTest extends TestCase
         $ref    = $this->ref();
         $object = new ObjectEntity();
         $mapper = $this->createMock(MagicTableRowReaderInterface::class);
-        $mapper->expects($this->once())->method('findInRegisterSchemaTable')->with(
-            'zaak-1',
-            $ref->table->register,
-            $ref->table->schema,
+        $mapper->expects($this->once())->method('findInTable')->with(
+            new RegisterSchema(register: $ref->table->register, schema: $ref->table->schema),
+            new MagicIdentifierFind(identifier: 'zaak-1', includeDeleted: true),
             false,
-            false,
-            true
-        )->willReturn($object);
+            false
+           )->willReturn($object);
 
         $this->assertSame($object, (new LogObjectInTable($mapper))->find($ref));
     }
@@ -57,9 +56,9 @@ class LogObjectInTableTest extends TestCase
     {
         $live   = new ObjectEntity();
         $mapper = $this->createMock(MagicTableRowReaderInterface::class);
-        $mapper->expects($this->exactly(2))->method('findInRegisterSchemaTable')->willReturnCallback(
+        $mapper->expects($this->exactly(2))->method('findInTable')->willReturnCallback(
             static function (...$args) use ($live): ObjectEntity {
-                if ($args[5] === true) {
+                if ($args[1]->includeDeleted === true) {
                     throw new MultipleObjectsReturnedException('two rows');
                 }
 
@@ -74,9 +73,9 @@ class LogObjectInTableTest extends TestCase
     {
         $ambiguous = new MultipleObjectsReturnedException('two deleted rows');
         $mapper    = $this->createMock(MagicTableRowReaderInterface::class);
-        $mapper->method('findInRegisterSchemaTable')->willReturnCallback(
+        $mapper->method('findInTable')->willReturnCallback(
             static function (...$args) use ($ambiguous): ObjectEntity {
-                if ($args[5] === true) {
+                if ($args[1]->includeDeleted === true) {
                     throw $ambiguous;
                 }
 
@@ -95,7 +94,7 @@ class LogObjectInTableTest extends TestCase
     public function testNotFoundIsNotSwallowed(): void
     {
         $mapper = $this->createMock(MagicTableRowReaderInterface::class);
-        $mapper->method('findInRegisterSchemaTable')->willThrowException(new DoesNotExistException('gone'));
+        $mapper->method('findInTable')->willThrowException(new DoesNotExistException('gone'));
 
         $this->expectException(DoesNotExistException::class);
 

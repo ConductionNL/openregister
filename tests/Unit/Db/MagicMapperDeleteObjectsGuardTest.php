@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -48,10 +49,11 @@ class MagicMapperDeleteObjectsGuardTest extends TestCase {
 
 		$mapper = $this->createPartialMock(
 			MagicMapper::class,
-			['findAcrossAllSources', 'assertDeletable', 'deleteObjectsByUuids']
+			['findAcross', 'assertDeletable', 'deleteObjectsByUuids']
 		);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			static function (string $identifier) use ($register, $schema): array {
+		$mapper->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($register, $schema): array {
+				$identifier = (string) $find->identifier;
 				if ($identifier === 'gone') {
 					throw new DoesNotExistException('gone');
 				}
@@ -105,9 +107,10 @@ class MagicMapperDeleteObjectsGuardTest extends TestCase {
 		$notes->setId(3);
 		$schemaOf = ['t1' => $tasks, 'n1' => $notes, 't2' => $tasks];
 
-		$mapper = $this->createPartialMock(MagicMapper::class, ['findAcrossAllSources', 'assertDeletable', 'deleteObjectsByUuids']);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			static function (string $identifier) use ($register, $schemaOf): array {
+		$mapper = $this->createPartialMock(MagicMapper::class, ['findAcross', 'assertDeletable', 'deleteObjectsByUuids']);
+		$mapper->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($register, $schemaOf): array {
+				$identifier = (string) $find->identifier;
 				$object = new ObjectEntity();
 				$object->setUuid($identifier);
 				return ['object' => $object, 'register' => $register, 'schema' => $schemaOf[$identifier]];

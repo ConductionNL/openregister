@@ -34,11 +34,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\TranslationSlot;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
@@ -93,10 +92,11 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 			return ['translated' => [], 'skipped' => ['_global' => $translatableProps]];
 		}
 
+		$selected = $this->selectedProperties(translatable: $translatableProps, whitelist: $properties);
+
 		return $this->translateProperties(
 			request: $request,
-			properties: $this->selectedProperties(translatable: $translatableProps, whitelist: $properties),
-			encrypted: ($schema?->getEncryptedProperties() ?? [])
+			plan: $this->encryptionPlan(properties: $selected, encrypted: ($schema?->getEncryptedProperties() ?? []))
 		);
 	}//end translate()
 
@@ -141,29 +141,47 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	}//end selectedProperties()
 
 	/**
+	 * The properties to translate, in their order, each with whether the schema encrypts it at rest.
+	 *
+	 * @param array<int|string,string> $properties The properties to translate.
+	 * @param array<int,string>        $encrypted  The schema's properties encrypted at rest.
+	 *
+	 * @return array<string,bool> Property name to whether it is encrypted at rest.
+	 *
+	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
+	 */
+	private function encryptionPlan(array $properties, array $encrypted): array {
+		$plan = [];
+		foreach ($properties as $property) {
+			$plan[$property] = in_array($property, $encrypted, true);
+		}
+
+		return $plan;
+	}//end encryptionPlan()
+
+	/**
 	 * Translate each property, collecting the translated texts and the skip reasons.
 	 *
 	 * A property encrypted at rest is never sent to a provider. A translation that
 	 * missed a glossary term is translated, stored as a draft, and its reason is
 	 * listed under the property in `skipped` too.
 	 *
-	 * @param ObjectTranslationRequest $request    The object and language pair.
-	 * @param array<int|string,string> $properties The properties to translate.
-	 * @param array<int,string>        $encrypted  The schema's properties encrypted at rest.
+	 * @param ObjectTranslationRequest $request The object and language pair.
+	 * @param array<string,bool>       $plan    The properties to translate, in order, each with whether it is encrypted at rest.
 	 *
 	 * @return array{translated: array<string,string>, skipped: array<string,string>}
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
-	private function translateProperties(ObjectTranslationRequest $request, array $properties, array $encrypted=[]): array {
+	private function translateProperties(ObjectTranslationRequest $request, array $plan): array {
 		$result = ['translated' => [], 'skipped' => []];
-		foreach ($properties as $property) {
-			if (in_array($property, $encrypted, true) === true) {
+		foreach ($plan as $property => $encrypted) {
+			if ($encrypted === true) {
 				$result['skipped'][$property] = 'encrypted-at-rest';
 				continue;
 			}
 
-			$value = $this->translateProperty(request: $request, property: $property);
+			$value = $this->translateProperty(request: $request, property: (string) $property);
 			if ($value['translated'] === true) {
 				$result['translated'][$property] = $value['text'];
 				if (($value['draft'] ?? '') !== '') {

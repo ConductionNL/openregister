@@ -6,7 +6,7 @@
  * `FederationController::shares()` and `::revokeShare()` are `#[NoAdminRequired]`
  * and carry no guard in the controller body — deliberately, because the guard
  * lives one layer down: every query this mapper builds for a SESSION caller
- * passes through Core's tenancy port (`MapperTenancyInterface::applyOrganisationFilter()`, MultiTenancyTrait underneath), which fails
+ * passes through Core's tenancy port (`MapperTenancyInterface::applyOrganisationScope()`, MultiTenancyTrait underneath), which fails
  * CLOSED (`1 = 0`) when there is no active organisation. `revokeShare()` reaches
  * it through `updateFromArray()` → `find()`, so another organisation's share is
  * a `DoesNotExistException` → 404 rather than a 403 that would confirm the id
@@ -14,7 +14,7 @@
  *
  * That sentence is the reason recorded in the two `@no-admin-idor-exempt` tags,
  * and this is what makes it a checkable claim rather than an assertion. Delete
- * the `applyOrganisationFilter()` call from `find()` or `findAll()` and these
+ * the `applyOrganisationScope()` call from `find()` or `findAll()` and these
  * tests go red — which is the whole point: the exemption is only honest for as
  * long as the enforcement it names is still there.
  *
@@ -99,7 +99,7 @@ class FederatedShareMapperTenancyTest extends TestCase {
 				throw new \RuntimeException('organisation-filter-reached');
 			}
 		);
-		$this->mapper  = new FederatedShareMapper($db, $this->tenancy, $this->createMock(IAppConfig::class));
+		$this->mapper  = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, $this->tenancy), $this->createMock(IAppConfig::class));
 
 	}//end setUp()
 

@@ -74,9 +74,8 @@ final class ObjectWriteTypes {
 			return $value;
 		}
 
-		$type = self::scalarType(definition: $definition);
 		$text = trim($value);
-		return match ($type) {
+		return match (self::scalarType(definition: $definition)) {
 			'integer' => self::toInteger(text: $text, original: $value),
 			'number'  => self::toNumber(text: $text, original: $value),
 			'boolean' => self::toBoolean(text: $text, original: $value),

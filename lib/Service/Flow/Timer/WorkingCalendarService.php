@@ -42,8 +42,10 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) WorkingCalendar::fromArray() is the
  * value object's validating named constructor.
+ *
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
  */
-class WorkingCalendarService {
+class WorkingCalendarService implements WorkingCalendarServiceInterface {
 
 	/**
 	 * Resolved calendars, keyed by slug.
@@ -87,6 +89,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function resolve(?string $calendarSlug, ?string $organisation): WorkingCalendar {
 		$named = trim((string)$calendarSlug);
 		if ($named !== '') {
@@ -117,6 +120,7 @@ class WorkingCalendarService {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
+	#[\Override]
 	public function resolveScoped(WorkingCalendarScope $scope): ResolvedWorkingCalendar {
 		[$slug, $named] = $this->scopedSlug(scope: $scope);
 		$person = $scope->person;
@@ -149,6 +153,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
+	#[\Override]
 	public function resolveForTimer(FlowTimer $timer): ResolvedWorkingCalendar {
 		return $this->resolveScoped(scope: WorkingCalendarScope::ofTimer(timer: $timer));
 	}//end resolveForTimer()
@@ -162,6 +167,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
+	#[\Override]
 	public function recordTypeCalendar(string $schema): ?string {
 		if ($this->recordTypes === null) {
 			return null;
@@ -224,7 +230,6 @@ class WorkingCalendarService {
 		return new ResolvedWorkingCalendar(
 			calendar: $overlaid,
 			scope: $plain->scope,
-			pattern: ResolvedWorkingCalendar::PATTERN_PERSON,
 			person: $plain->person,
 			patternSource: $pattern['source']
 		);
@@ -237,6 +242,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function reset(): void {
 		$this->resolved = [];
 		$this->personal = [];

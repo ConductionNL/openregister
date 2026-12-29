@@ -84,30 +84,41 @@ final class OwnMailReverseLookup {
 	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-reverse-lookup-api-to-find-objects-by-mail-message-id
 	 */
 	public function answer(string $type, string $entityId): JSONResponse {
-		$accountId = $this->mailAccountOf(entityId: $entityId);
-		if ($accountId === null) {
-			return $this->mailboxRefused();
-		}
-
-		try {
-			$this->emailLinks->assertAccountOwnership(accountId: $accountId);
-		} catch (Exception $e) {
+		if ($this->isOwnMailbox(entityId: $entityId) === false) {
 			return $this->mailboxRefused();
 		}
 
 		try {
 			$readable = $this->readableObjects(rows: $this->linkedEntityService->reverseLookup($type, $entityId));
 		} catch (Exception $e) {
-			$this->logger->error(
-				'[OwnMailReverseLookup] reverseLookup failed',
-				['type' => $type, 'entityId' => $entityId, 'error' => $e->getMessage()]
-			);
-
+			$this->logger->error('[OwnMailReverseLookup] reverseLookup failed', ['type' => $type, 'entityId' => $entityId, 'error' => $e->getMessage()]);
 			return new JSONResponse(['error' => $e->getMessage()], 400);
 		}
 
 		return new JSONResponse(['results' => $readable, 'total' => count($readable)]);
 	}//end answer()
+
+	/**
+	 * Whether a message reference names a Mail account of the caller's own.
+	 *
+	 * @param string $entityId The message reference, `{accountId}/{messageId}`.
+	 *
+	 * @return bool False for a malformed reference or another user's account.
+	 */
+	private function isOwnMailbox(string $entityId): bool {
+		$accountId = $this->mailAccountOf(entityId: $entityId);
+		if ($accountId === null) {
+			return false;
+		}
+
+		try {
+			$this->emailLinks->assertAccountOwnership(accountId: $accountId);
+		} catch (Exception $e) {
+			return false;
+		}
+
+		return true;
+	}//end isOwnMailbox()
 
 	/**
 	 * The Mail account id a `{accountId}/{messageId}` reference names, or null when it names none.
@@ -144,18 +155,28 @@ final class OwnMailReverseLookup {
 				continue;
 			}
 
-			$ref = new ObjectRef(
-				register: (string)($row['register'] ?? ''),
-				schema: (string)($row['schemaId'] ?? ''),
-				id: (string)($row['uuid'] ?? '')
-			);
-			if ($this->readAccess->isReadable(ref: $ref) === true) {
+			if ($this->readAccess->isReadable(ref: self::rowRef(row: $row)) === true) {
 				$readable[] = $row;
 			}
 		}
 
 		return $readable;
 	}//end readableObjects()
+
+	/**
+	 * The object a reverse lookup row names.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return ObjectRef
+	 */
+	private static function rowRef(array $row): ObjectRef {
+		return new ObjectRef(
+			register: (string)($row['register'] ?? ''),
+			schema: (string)($row['schemaId'] ?? ''),
+			id: (string)($row['uuid'] ?? '')
+		);
+	}//end rowRef()
 
 	/**
 	 * The refusal for a mailbox that is not the caller's.

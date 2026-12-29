@@ -193,25 +193,47 @@ final class MagicColumnRetyper {
 	 * @return bool Whether the statement succeeded.
 	 */
 	private function retypeToText(TableStructureSync $sync, string $columnName): bool {
-		$column = (new MagicColumnSql(isPostgres: $sync->isPostgres))->quote(name: $columnName);
-		$sql = 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE TEXT';
-		if ($sync->isPostgres === false) {
-			$nullability = ' NULL';
-			if (($sync->columns->current[$columnName]['nullable'] ?? true) === false) {
-				$nullability = ' NOT NULL';
-			}
-
-			$sql = 'ALTER TABLE ' . $sync->tableNameQuoted . ' MODIFY ' . $column . ' TEXT' . $nullability;
-		}
-
 		return $this->ddl->attempt(
-			sql: $sql,
+			sql: self::textSql(sync: $sync, columnName: $columnName),
 			failure: new MagicDdlFailure(
 				message: '[MagicMapper] Could not widen a VARCHAR column to TEXT; values longer than it are refused on save',
 				context: ['tableName' => $sync->tableName, 'columnName' => $columnName]
 			)
 		);
 	}//end retypeToText()
+
+	/**
+	 * The statement that retypes one column to TEXT: ALTER COLUMN on PostgreSQL, MODIFY with its nullability elsewhere.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return string
+	 */
+	private static function textSql(TableStructureSync $sync, string $columnName): string {
+		$column = (new MagicColumnSql(isPostgres: $sync->isPostgres))->quote(name: $columnName);
+		if ($sync->isPostgres === true) {
+			return 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE TEXT';
+		}
+
+		return 'ALTER TABLE ' . $sync->tableNameQuoted . ' MODIFY ' . $column . ' TEXT' . self::nullability(sync: $sync, columnName: $columnName);
+	}//end textSql()
+
+	/**
+	 * The column's current nullability, restated for MODIFY; a column not known as NOT NULL is NULL.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return string
+	 */
+	private static function nullability(TableStructureSync $sync, string $columnName): string {
+		if (($sync->columns->current[$columnName]['nullable'] ?? true) === false) {
+			return ' NOT NULL';
+		}
+
+		return ' NULL';
+	}//end nullability()
 
 	/**
 	 * Retype one MySQL JSON column to text that must hold JSON, keeping its nullability.

@@ -84,6 +84,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition
  * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler
+ * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowValues
  * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps

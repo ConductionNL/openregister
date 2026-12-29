@@ -70,7 +70,7 @@ final class TranslationStoreBindingsTest extends TestCase {
 	#[DataProvider('bindings')]
 	public function testNoOtherAreaMapBindsTheInterface(string $contract, string $class): void {
 		$this->assertArrayNotHasKey($contract, PlatformServiceBindings::BINDINGS);
-		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 	}
 
 	public function testEveryLanguageIdResolvesToTheOneSharedLanguageService(): void {

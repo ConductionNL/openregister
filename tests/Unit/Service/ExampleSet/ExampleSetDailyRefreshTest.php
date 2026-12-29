@@ -18,6 +18,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\BackgroundJob\JobRuntime;
 use OCA\OpenRegister\BackgroundJob\ExampleSetDailyRefreshJob;
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallExtras;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -250,7 +252,7 @@ class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 	 */
 	public function testTheInstallCommandMarksAndUnmarksTheSet(): void {
 		$daily   = $this->daily();
-		$command = new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer, daily: $daily));
+		$command = new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer), extras: new ExampleSetInstallExtras(daily: $daily)));
 
 		$command->execute(['set' => 'demo', '--refresh' => true, '--daily' => true]);
 		$this->assertSame(['demo'], $daily->sets());

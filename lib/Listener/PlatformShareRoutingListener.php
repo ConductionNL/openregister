@@ -73,7 +73,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	private const NOT_OFFERED = 'This record is not offered for sharing here';
 
 	/**
-	 * The permission mapping.
+	 * The permission mapping; stateless, so the listener builds it.
 	 *
 	 * @var PlatformSharePermissions
 	 */
@@ -94,11 +94,10 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * gate's graph is ~13 ms of construction, while only a share created
 	 * through OpenRegister's own share API reaches it.
 	 *
-	 * @param IRequest                      $request      The request the share is created in.
-	 * @param PlatformShareObjects          $shareObjects Finds the object a folder belongs to and its schema.
-	 * @param ContainerInterface            $container    Resolves the schema's opt-in.
-	 * @param LoggerInterface               $logger       Where an unreadable folder is reported.
-	 * @param PlatformSharePermissions|null $permissions  The permission mapping; the default one when null.
+	 * @param IRequest             $request      The request the share is created in.
+	 * @param PlatformShareObjects $shareObjects Finds the object a folder belongs to and its schema.
+	 * @param ContainerInterface   $container    Resolves the schema's opt-in.
+	 * @param LoggerInterface      $logger       Where an unreadable folder is reported.
 	 *
 	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
@@ -107,9 +106,8 @@ final class PlatformShareRoutingListener implements IEventListener {
 		private readonly PlatformShareObjects $shareObjects,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		?PlatformSharePermissions $permissions = null,
 	) {
-		$this->permissions = ($permissions ?? new PlatformSharePermissions());
+		$this->permissions = new PlatformSharePermissions();
 	}//end __construct()
 
 	/**
@@ -139,17 +137,10 @@ final class PlatformShareRoutingListener implements IEventListener {
 			return;
 		}
 
-		$share = $event->getShare();
 		try {
-			$object = $this->shareObjects->objectOf(share: $share);
+			$object = $this->shareObjects->objectOf(share: $event->getShare());
 		} catch (Throwable $e) {
-			// Fail closed: when we cannot tell whether the folder belongs to an
-			// object, the share is refused rather than created ungated.
-			$this->logger->warning(
-				message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$this->refuse(event: $event, reason: self::NOT_OFFERED);
+			$this->refuseUnknown(event: $event, error: $e);
 			return;
 		}
 
@@ -159,6 +150,25 @@ final class PlatformShareRoutingListener implements IEventListener {
 
 		$this->refuseWhenRefused(event: $event, object: $object);
 	}//end handle()
+
+	/**
+	 * Refuse a share whose folder cannot be told apart from an object's, and log why.
+	 *
+	 * Fail closed: when we cannot tell whether the folder belongs to an
+	 * object, the share is refused rather than created ungated.
+	 *
+	 * @param BeforeShareCreatedEvent $event The share about to be created.
+	 * @param Throwable               $error Why the folder's object could not be read.
+	 *
+	 * @return void
+	 */
+	private function refuseUnknown(BeforeShareCreatedEvent $event, Throwable $error): void {
+		$this->logger->warning(
+			message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$this->refuse(event: $event, reason: self::NOT_OFFERED);
+	}//end refuseUnknown()
 
 	/**
 	 * Refuses the share when the object's sharing rules refuse it.
