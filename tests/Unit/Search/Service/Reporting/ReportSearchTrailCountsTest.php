@@ -35,7 +35,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/settings-statistics-engine-template/specs/production-observability/spec.md#requirement-settings-dashboard-statistics-endpoint
+ * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
  */
 final class ReportSearchTrailCountsTest extends TestCase {
 	/** @var list<SearchTrailCriteria> */

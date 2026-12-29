@@ -39,7 +39,7 @@ use OCP\IUserSession;
  * register, schema or user. Only administrators read the search trail, as its
  * own API allows.
  *
- * @spec openspec/changes/settings-statistics-engine-template/specs/production-observability/spec.md#requirement-settings-dashboard-statistics-endpoint
+ * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
  */
 final class ReportSearchTrailCounts {
 	/**
@@ -81,7 +81,7 @@ final class ReportSearchTrailCounts {
 	 * @throws NotAuthorizedException When the reader is not an administrator.
 	 * @throws InvalidArgumentException When the section asks for something the search trail cannot answer.
 	 *
-	 * @spec openspec/changes/settings-statistics-engine-template/specs/production-observability/spec.md#requirement-settings-dashboard-statistics-endpoint
+	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
 	 */
 	public function data(ReportSectionRun $run): array {
 		$this->assertAdministrator();
