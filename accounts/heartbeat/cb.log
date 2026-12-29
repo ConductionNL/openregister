@@ -742,3 +742,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T02:14:48Z cb-8 end ConductionNL/openregister#17011 slice #21246 up; accepted #21150; reviewed keepiq#2883 and openregister#21217 (both approved)
 - 2026-12-29T02:14:48Z cb-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
 2026-12-29T02:20:22Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:26:15Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
