@@ -201,9 +201,20 @@ class FileSidebarController extends Controller {
 			return new JSONResponse(data: ['success' => false, 'error' => 'Mail threads are not available'], statusCode: 501);
 		}
 
+		return $this->threadAnswer(fileId: $fileId);
+	}//end getThread()
+
+	/**
+	 * The thread of a file the caller may read, with only the members the caller may read too.
+	 *
+	 * @param int $fileId The file, already checked.
+	 *
+	 * @return JSONResponse The thread, or 500 when it cannot be assembled.
+	 */
+	private function threadAnswer(int $fileId): JSONResponse {
 		try {
 			return new JSONResponse(
-				data: $this->mailThreads->threadOf(
+				data: $this->mailThreads?->threadOf(
 					fileId: $fileId,
 					mayRead: fn (int $memberId): bool => $this->hasFileAccess(fileId: $memberId)
 				)
@@ -213,7 +224,7 @@ class FileSidebarController extends Controller {
 
 			return $this->failed(error: 'Failed to assemble the mail thread.');
 		}
-	}//end getThread()
+	}//end threadAnswer()
 
 	/**
 	 * The refusal of a file the caller cannot reach: 404, not 403, so a non-owner

@@ -47,6 +47,20 @@ final class UpdatedDataChanges {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
 	public static function between(array $oldData, array $newData): array {
+		return ['set' => self::setFields(oldData: $oldData, newData: $newData), 'unset' => self::unsetFields(oldData: $oldData, newData: $newData)];
+	}//end between()
+
+	/**
+	 * The fields the update added or gave a different value.
+	 *
+	 * @param array<string, mixed> $oldData The data before the update.
+	 * @param array<string, mixed> $newData The data after the update.
+	 *
+	 * @return array<string, mixed> The fields with their new values.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	private static function setFields(array $oldData, array $newData): array {
 		$set = [];
 		foreach ($newData as $field => $value) {
 			if (array_key_exists($field, $oldData) === false || $oldData[$field] !== $value) {
@@ -54,6 +68,20 @@ final class UpdatedDataChanges {
 			}
 		}
 
+		return $set;
+	}//end setFields()
+
+	/**
+	 * The fields the update removed.
+	 *
+	 * @param array<string, mixed> $oldData The data before the update.
+	 * @param array<string, mixed> $newData The data after the update.
+	 *
+	 * @return list<string> The removed field names.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	private static function unsetFields(array $oldData, array $newData): array {
 		$unset = [];
 		foreach (array_keys($oldData) as $field) {
 			if (array_key_exists($field, $newData) === false) {
@@ -61,8 +89,8 @@ final class UpdatedDataChanges {
 			}
 		}
 
-		return ['set' => $set, 'unset' => $unset];
-	}//end between()
+		return $unset;
+	}//end unsetFields()
 
 	/**
 	 * The data after the update, from the data before it and its change set.
@@ -75,7 +103,7 @@ final class UpdatedDataChanges {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
 	public static function applyTo(array $oldData, mixed $changes): ?array {
-		if (is_array($changes) === false || is_array($changes['set'] ?? null) === false || is_array($changes['unset'] ?? null) === false) {
+		if (self::isChangeSet(changes: $changes) === false) {
 			return null;
 		}
 
@@ -90,4 +118,17 @@ final class UpdatedDataChanges {
 
 		return $newData;
 	}//end applyTo()
+
+	/**
+	 * Whether a value is a change set: an array with a `set` map and an `unset` list.
+	 *
+	 * @param mixed $changes The change set as the entry carries it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	private static function isChangeSet(mixed $changes): bool {
+		return is_array($changes) === true && is_array($changes['set'] ?? null) === true && is_array($changes['unset'] ?? null) === true;
+	}//end isChangeSet()
 }//end class

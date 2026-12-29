@@ -624,6 +624,22 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
 - @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
 
+### Requirement: A grouped report section MAY group by two fields
+
+A grouped section of a report template MAY name a second field, `columnBy`, next to `groupBy`. The engine stays generic: any two fields of the section's schema.
+
+#### Scenario: Two grouping fields give one result per pair
+- **GIVEN** objects with `type` and `month`
+- **WHEN** a grouped section sets `groupBy` to `type` and `columnBy` to `month`
+- **THEN** the section returns one cell per (type, month) pair with the section's metric, plus a row total per type and a column total per month
+- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn, and the validation by phpunit:Search\Service\Reporting\ReportTemplateGeneratorTest::testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused}
+
+#### Scenario: One grouping field behaves as before
+- **GIVEN** a grouped section without `columnBy`
+- **WHEN** it runs
+- **THEN** its result equals the result before this change and carries no `pivot`
+- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testAGroupedSectionWithoutColumnByHasNoPivot}
+
 ### Requirement: A report section may count distinct values
 
 A `total` or `grouped` report section, and a calculated metric through `COUNT_DISTINCT(field)`, MAY use the metric `count_distinct` on a field. It MUST count the different non-null values of that field among the rows the caller may read, in total or per group. The metric MUST name a field. A cross-register report MUST refuse it, because adding per-register figures would count a value that is in two registers twice. Existing templates MUST give the same figures as before.

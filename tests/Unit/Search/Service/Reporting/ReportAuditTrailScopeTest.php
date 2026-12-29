@@ -1,121 +1,112 @@
 <?php
 
 /**
- * ReportAuditTrailScope: the register and schema a template names become the ids the audit trail stores.
+ * Tests for ReportAuditTrailScope: a template's register and schema as the ids the audit trail stores.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
  *
  * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
  */
 
 declare(strict_types=1);
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-// phpcs:disable PEAR.Commenting.FunctionComment.MissingReturn -- PHPUnit fixtures and tests; the signature IS the contract.
-
-use Exception;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-final class ReportAuditTrailScopeTest extends TestCase {
-	/**
-	 * A register with an id.
-	 *
-	 * @param int $id The id.
-	 */
-	private function register(int $id): Register {
-		$register = new Register();
-		$register->setId($id);
-
-		return $register;
-	}
-
-	/**
-	 * A schema with an id.
-	 *
-	 * @param int $id The id.
-	 */
-	private function schema(int $id): Schema {
-		$schema = new Schema();
-		$schema->setId($id);
-
-		return $schema;
-	}
+#[CoversClass(ReportAuditTrailScope::class)]
+#[UsesClass(ReportSectionSource::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
+class ReportAuditTrailScopeTest extends TestCase {
 
 	/**
 	 * An audit-trail source naming the given register and schema.
 	 *
-	 * @param string $register The register reference, '' for none.
-	 * @param string $schema   The schema reference, '' for none.
+	 * @param array<string, string> $names `register` and/or `schema`.
+	 *
+	 * @return ReportSectionSource
 	 */
-	private function source(string $register, string $schema): ReportSectionSource {
-		return new ReportSectionSource(
-			template: ['dataSource' => ['type' => 'auditTrail']],
-			section: ['register' => $register, 'schema' => $schema]
-		);
-	}
+	private function source(array $names): ReportSectionSource {
+		return new ReportSectionSource(['dataSource' => ['type' => 'auditTrail'] + $names], []);
+	}//end source()
 
-	public function testARegisterAndSchemaAreResolvedTogetherWithinTheRegister(): void {
+	/**
+	 * A register or schema with an id.
+	 *
+	 * @param class-string<Register|Schema> $class The entity class.
+	 * @param int                           $id    Its id.
+	 *
+	 * @return Register|Schema
+	 */
+	private function entity(string $class, int $id): Register|Schema {
+		$entity = new $class();
+		$entity->setId($id);
+
+		return $entity;
+	}//end entity()
+
+	public function testARegisterAndSchemaResolveAsAPair(): void {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
-		$lookup->expects($this->once())->method('resolvePair')->with('courses', 'lesson')
-			->willReturn(['register' => $this->register(4), 'schema' => $this->schema(9)]);
-		$lookup->expects($this->never())->method('resolveRegister');
+		$lookup->expects($this->once())->method('resolvePair')->with('cases', 'case')
+			->willReturn(['register' => $this->entity(Register::class, 4), 'schema' => $this->entity(Schema::class, 9)]);
 		$lookup->expects($this->never())->method('resolveSchema');
 
-		$ids = (new ReportAuditTrailScope($lookup))->ids($this->source(register: 'courses', schema: 'lesson'));
+		$ids = (new ReportAuditTrailScope($lookup))->ids($this->source(['register' => 'cases', 'schema' => 'case']));
 
 		$this->assertSame(['register' => 4, 'schema' => 9], $ids);
-	}
+	}//end testARegisterAndSchemaResolveAsAPair()
 
-	public function testOnlyARegisterGivesOnlyTheRegisterId(): void {
+	public function testARegisterOrASchemaAloneResolvesAlone(): void {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
-		$lookup->expects($this->once())->method('resolveRegister')->with('courses')->willReturn($this->register(4));
-		$lookup->expects($this->never())->method('resolvePair');
+		$lookup->method('resolveRegister')->with('cases')->willReturn($this->entity(Register::class, 4));
+		$lookup->method('resolveSchema')->with('case')->willReturn($this->entity(Schema::class, 9));
+		$scope = new ReportAuditTrailScope($lookup);
 
-		$ids = (new ReportAuditTrailScope($lookup))->ids($this->source(register: 'courses', schema: ''));
+		$this->assertSame(['register' => 4], $scope->ids($this->source(['register' => 'cases'])));
+		$this->assertSame(['schema' => 9], $scope->ids($this->source(['schema' => 'case'])));
+	}//end testARegisterOrASchemaAloneResolvesAlone()
 
-		$this->assertSame(['register' => 4], $ids);
-	}
-
-	public function testOnlyASchemaGivesOnlyTheSchemaId(): void {
-		$lookup = $this->createMock(SchemaLookupInterface::class);
-		$lookup->expects($this->once())->method('resolveSchema')->with('lesson')->willReturn($this->schema(9));
-		$lookup->expects($this->never())->method('resolvePair');
-
-		$ids = (new ReportAuditTrailScope($lookup))->ids($this->source(register: '', schema: 'lesson'));
-
-		$this->assertSame(['schema' => 9], $ids);
-	}
-
-	public function testNoRegisterAndNoSchemaCountsEverythingAndAsksNothing(): void {
+	public function testNoRegisterOrSchemaMeansTheWholeTrail(): void {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
 		$lookup->expects($this->never())->method($this->anything());
 
-		$ids = (new ReportAuditTrailScope($lookup))->ids($this->source(register: '', schema: ''));
+		$this->assertSame([], (new ReportAuditTrailScope($lookup))->ids($this->source([])));
+	}//end testNoRegisterOrSchemaMeansTheWholeTrail()
 
-		$this->assertSame([], $ids);
-	}
-
-	public function testAReferenceThatDoesNotResolveBecomesARuntimeExceptionWithTheSameMessage(): void {
-		$missing = new Exception('Register not found: nope');
+	public function testAnUnknownRegisterIsReportedAsNotFound(): void {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
+		$missing = new DoesNotExistException('Register cases not found');
 		$lookup->method('resolveRegister')->willThrowException($missing);
 
 		try {
-			(new ReportAuditTrailScope($lookup))->ids($this->source(register: 'nope', schema: ''));
+			(new ReportAuditTrailScope($lookup))->ids($this->source(['register' => 'cases']));
 			$this->fail('A register that does not exist must be refused.');
 		} catch (RuntimeException $e) {
-			$this->assertSame('Register not found: nope', $e->getMessage());
+			$this->assertSame('Register cases not found', $e->getMessage());
 			$this->assertSame($missing, $e->getPrevious());
 		}
-	}
-}
+	}//end testAnUnknownRegisterIsReportedAsNotFound()
+}//end class

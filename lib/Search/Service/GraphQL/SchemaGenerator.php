@@ -111,6 +111,17 @@ class SchemaGenerator {
 			$entryFields->add(entry: $entry);
 		}
 
+		return $this->schemaOf(entryFields: $entryFields);
+	}//end generate()
+
+	/**
+	 * The GraphQL schema of the collected entry fields, with the register lookup added to the queries.
+	 *
+	 * @param SchemaEntryFields $entryFields The query and mutation fields of every schema entry.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schemaOf(SchemaEntryFields $entryFields): Schema {
 		$queryFields = $entryFields->queryFields();
 		$queryFields['register'] = $this->objectTypes->registerField();
 
@@ -122,7 +133,7 @@ class SchemaGenerator {
 				->setQuery(new ObjectType(['name' => 'Query', 'fields' => $queryFields]))
 				->setMutation(new ObjectType(['name' => 'Mutation', 'fields' => $entryFields->mutationFields()]))
 		);
-	}//end generate()
+	}//end schemaOf()
 
 	/**
 	 * Get or create an object type for a register schema.

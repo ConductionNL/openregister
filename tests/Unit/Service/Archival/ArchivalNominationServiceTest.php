@@ -59,7 +59,7 @@ class ArchivalNominationServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->objects = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 
 		$this->service = new ArchivalNominationService(
@@ -360,7 +360,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReferencedStatusRowDecidesWhetherTheCaseHasEnded(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(true));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(true));
 
 		$this->assertTrue(
 			$this->service->isTerminalState(
@@ -371,7 +371,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	}
 
 	public function testAReferencedStatusRowThatIsNotFinalDoesNotClose(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(false));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(false));
 
 		$this->assertFalse(
 			$this->service->isTerminalState(
@@ -387,7 +387,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStaticListStillDecidesWhenThatIsWhatTheSchemaWrote(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$schema = $this->schema(
 			[],
@@ -612,7 +612,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGraphBlockAlreadyNamesTheEndAndIsReadThere(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(true));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(true));
 
 		$schema = $this->schema(
 			[],
@@ -640,7 +640,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExplicitFinalWinsOverTheGraphBlock(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$schema = $this->schema(
 			[],

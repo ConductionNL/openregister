@@ -13,8 +13,13 @@
  * one, when a component holds both PHP and frontend code, when a file under lib/ has
  * no csv row or the block puts it in another component than the csv, when the copy
  * differs from sigrid.yaml, when sigrid.yaml still defines components by directory,
- * and when the block is not the generator's output. lib/Migration is left out, as
- * the scan excludes it by default.
+ * and when the generator finds a file without a component. lib/Migration is left out,
+ * as the scan excludes it by default.
+ *
+ * The two yaml files are generated and a pull request does not commit them
+ * (openregister#20275), so this test reads the generator's output for the csv as it
+ * is now (GeneratedComponents), not the copies in the tree. Only without python3 does
+ * it fall back to the committed copies.
  *
  * A stale csv row (its file moved away) is not a failure: the generator reports it,
  * so the lanes that move files do not collide on the csv.
@@ -49,20 +54,6 @@ class ComponentDefinitionTest extends TestCase {
 	 * @var string
 	 */
 	private const ROOT = __DIR__ . '/../../..';
-
-	/**
-	 * The scope file whose generated components block the scan reads.
-	 *
-	 * @var string
-	 */
-	private const SIGRID = self::ROOT . '/sigrid.yaml';
-
-	/**
-	 * The copy of the block the backend tools read.
-	 *
-	 * @var string
-	 */
-	private const COPY = self::ROOT . '/sigrid.components.yaml';
 
 	/**
 	 * The scope baseline: the scan's default excludes and test patterns.
@@ -207,13 +198,32 @@ class ComponentDefinitionTest extends TestCase {
 	}//end trackedFiles()
 
 	/**
+	 * The sigrid.yaml to read: the generator's output, else the committed file.
+	 *
+	 * @return string
+	 */
+	private static function sigrid(): string {
+		return GeneratedComponents::path(root: self::ROOT, name: 'sigrid.yaml');
+	}//end sigrid()
+
+	/**
+	 * The sigrid.components.yaml to read: the generator's output, else the committed file.
+	 *
+	 * @return string
+	 */
+	private static function copy(): string {
+		return GeneratedComponents::path(root: self::ROOT, name: 'sigrid.components.yaml');
+	}//end copy()
+
+	/**
 	 * The components of a scope file: name => [include patterns, exclude patterns].
 	 *
 	 * @param string $file The yaml file, sigrid.yaml by default.
 	 *
 	 * @return array<string, array{include: array<int, string>, exclude: array<int, string>}>
 	 */
-	private function components(string $file=self::SIGRID): array {
+	private function components(?string $file=null): array {
+		$file ??= self::sigrid();
 		$data = Yaml::parseFile($file);
 		$this->assertIsArray($data);
 		$this->assertIsArray($data['components'] ?? null, basename($file).' has no components: block');
@@ -390,9 +400,9 @@ class ComponentDefinitionTest extends TestCase {
 			if (count($matched) === 0 && str_starts_with($path, 'lib/') === false) {
 				$problems[] = $path.' matches no component (Remainder): add a pattern for it to EXTRA in scripts/component-patterns.py and run the script';
 			} else if (count($matched) === 0) {
-				$problems[] = $path.' matches no component (Remainder): add the row `'.$this->rowFor(path: $path).'` to scripts/component-map.csv and run python3 scripts/component-patterns.py';
+				$problems[] = $path.' matches no component (Remainder): add the row `'.$this->rowFor(path: $path).'` to scripts/component-map.csv and run python3 scripts/component-patterns.py --rows';
 			} else if (count($matched) > 1) {
-				$problems[] = $path.' matches '.implode(' and ', $matched).': fix its row in scripts/component-map.csv and run python3 scripts/component-patterns.py';
+				$problems[] = $path.' matches '.implode(' and ', $matched).': fix its row in scripts/component-map.csv and run python3 scripts/component-patterns.py --rows';
 			}
 		}
 
@@ -430,11 +440,11 @@ class ComponentDefinitionTest extends TestCase {
 	 * @return void
 	 */
 	public function testSigridYamlDefinesComponentsByPatternAndTheCopyAgrees(): void {
-		$data = Yaml::parseFile(self::SIGRID);
+		$data = Yaml::parseFile(self::sigrid());
 		$this->assertIsArray($data);
 		$this->assertArrayNotHasKey('component_base_dirs', $data, 'sigrid.yaml groups by directory: its components come from the generated components block (ADR-014)');
 		$this->assertArrayNotHasKey('component_depth', $data, 'sigrid.yaml groups by directory: its components come from the generated components block (ADR-014)');
-		$this->assertSame($this->components(), $this->components(file: self::COPY), 'sigrid.components.yaml differs from the block in sigrid.yaml: run python3 scripts/component-patterns.py');
+		$this->assertSame($this->components(), $this->components(file: self::copy()), 'sigrid.components.yaml differs from the block in sigrid.yaml: the generator wrote two different blocks');
 	}//end testSigridYamlDefinesComponentsByPatternAndTheCopyAgrees()
 
 	/**
@@ -460,7 +470,7 @@ class ComponentDefinitionTest extends TestCase {
 
 			$matched = $this->matching($components, $path);
 			if ($matched !== [$expected]) {
-				$problems[] = $path.' is '.$expected.' in scripts/component-map.csv but matches ['.implode(', ', $matched).'] in sigrid.yaml: run python3 scripts/component-patterns.py';
+				$problems[] = $path.' is '.$expected.' in scripts/component-map.csv but matches ['.implode(', ', $matched).'] in the generated sigrid.yaml: check the row and the generator';
 			}
 		}
 
@@ -468,11 +478,12 @@ class ComponentDefinitionTest extends TestCase {
 	}//end testEveryFileHasACsvRowAndTheYamlAgrees()
 
 	/**
-	 * The yaml is exactly the generator's output.
+	 * The generator finds a component for every measured file. The committed yaml may lag the
+	 * csv: CI generates it, and a merge commits it once (openregister#20275).
 	 *
 	 * @return void
 	 */
-	public function testYamlIsTheGeneratorsOutput(): void {
+	public function testTheGeneratorFindsAComponentForEveryFile(): void {
 		$python = trim((string) shell_exec('command -v python3 2>/dev/null'));
 		if ($python === '') {
 			$this->markTestSkipped('python3 is not installed; the yaml was still checked against the csv file by file.');
@@ -480,7 +491,7 @@ class ComponentDefinitionTest extends TestCase {
 
 		$output = [];
 		$status = 0;
-		exec(escapeshellarg($python).' '.escapeshellarg(self::ROOT.'/scripts/component-patterns.py').' --check 2>&1', $output, $status);
+		exec(escapeshellarg($python).' '.escapeshellarg(self::ROOT.'/scripts/component-patterns.py').' --rows 2>&1', $output, $status);
 		$this->assertSame(0, $status, implode("\n", $output));
-	}//end testYamlIsTheGeneratorsOutput()
+	}//end testTheGeneratorFindsAComponentForEveryFile()
 }//end class

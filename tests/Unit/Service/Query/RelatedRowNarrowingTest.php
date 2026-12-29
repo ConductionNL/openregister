@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
+use Error;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\Register;
@@ -197,4 +198,56 @@ class RelatedRowNarrowingTest extends TestCase {
 
 		return new RelatedRowFilterTarget(qb: $qb, register: $register, organisationScopeFor: static fn (): array => []);
 	}//end target()
+
+	/**
+	 * The source's text columns are its plain string properties: not dates or times, not other types.
+	 *
+	 * @return void
+	 */
+	public function testTheSourceNamesOnlyItsPlainStringColumnsAsText(): void {
+		$narrowing = new RelatedRowNarrowing(
+			filter: new RelatedRowFilter(schema: 'besluit', foreignKey: 'zaak', conditions: [], direction: RelatedRowFilter::DIRECTION_FORWARD),
+			source: new RelatedRowSource(schema: $this->schema(), tableName: 'oc_openregister_table_1_2', alias: 'rr0', scope: [])
+		);
+
+		$this->assertSame(['title', 'code'], $narrowing->source->textColumns());
+	}//end testTheSourceNamesOnlyItsPlainStringColumnsAsText()
+
+	/**
+	 * The block cannot be swapped once the narrowing is built.
+	 *
+	 * @return void
+	 */
+	public function testTheBlockCannotChangeAfterwards(): void {
+		$narrowing = new RelatedRowNarrowing(
+			filter: new RelatedRowFilter(schema: 'besluit', foreignKey: 'zaak', conditions: []),
+			source: new RelatedRowSource(schema: $this->schema(), tableName: 't', alias: 'rr0', scope: [])
+		);
+
+		$this->expectException(Error::class);
+		$narrowing->filter = new RelatedRowFilter(schema: 'other', foreignKey: 'x', conditions: []);
+	}//end testTheBlockCannotChangeAfterwards()
+
+	/**
+	 * A schema with string, date, time, number and malformed properties.
+	 *
+	 * @return Schema
+	 */
+	private function schema(): Schema {
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'title' => ['type' => 'string'],
+				'decided' => ['type' => 'string', 'format' => 'date'],
+				'stamp' => ['type' => 'string', 'format' => 'date-time'],
+				'legacy' => ['type' => 'string', 'format' => 'datetime'],
+				'at' => ['type' => 'string', 'format' => 'time'],
+				'amount' => ['type' => 'number'],
+				'code' => ['type' => 'string', 'format' => 'uuid'],
+				'broken' => 'string',
+			]
+		);
+
+		return $schema;
+	}//end schema()
 }//end class

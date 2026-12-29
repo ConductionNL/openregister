@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
@@ -89,11 +90,10 @@ final class ExpiredObjectStoreTest extends TestCase {
 		$this->files     = $this->createMock(ObjectFilesInterface::class);
 		$this->store     = new ExpiredObjectStore(
 			sources: new ExpiredObjectSources(
-				registers: $this->registers,
-				schemas: $this->schemas,
-				magic: $this->magic,
+				catalog: $this->catalog(registers: $this->registers, schemas: $this->schemas, magic: $this->magic),
 				audit: $this->audit,
-				db: $this->createMock(IDBConnection::class)
+				db: $this->createMock(IDBConnection::class),
+				expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest()
 			),
 			objects: $this->objects,
 			files: $this->files,
@@ -269,4 +269,21 @@ final class ExpiredObjectStoreTest extends TestCase {
 
 		$this->store->audit(object: $object, action: 'expiry.deleted', context: ['expires' => '2026-01-01']);
 	}//end testAuditEntriesAreTheSystems()
+
+	/**
+	 * A catalog handing out the given register, schema and magic-table mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 * @param MagicMapperInterface    $magic     The magic-table mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas, MagicMapperInterface $magic): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		$catalog->method('tables')->willReturn($magic);
+		return $catalog;
+	}
 }//end class

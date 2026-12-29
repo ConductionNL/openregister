@@ -59,13 +59,11 @@ use Throwable;
  * the reader, the mapping, the validator, the match lookup and the write path
  * meet. Splitting it would put the decision in one class and the reason for
  * the decision in another.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Same reason, counted a
- * second way. Two lifecycles over one record, each with its own refusals.
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) Every dependency is one the
  * preview must share with the write path, which is the point: a preview that
  * resolved its own mapping or its own validator would describe an import
  * nobody runs.
- * @SuppressWarnings(PHPMD.StaticAccess) ConflictPolicy, MatchResolver's key
+ * @SuppressWarnings(PHPMD.StaticAccess) ConflictPolicy, the Kernel MatchKey
  * normaliser and SchemaMappingCheck are pure functions of their arguments.
  * Injecting them would let a caller substitute the rule that says a row
  * matching two objects is refused.
@@ -191,7 +189,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		$register = $this->lookup->register(value: ($params['register'] ?? null));
 		$schema = $this->lookup->schema(value: ($params['schema'] ?? null));
 		$policy = ConflictPolicy::resolve(policy: ($params['policy'] ?? null));
-		$matchKey = MatchResolver::normaliseKey(matchKey: ($params['matchKey'] ?? null));
+		$matchKey = MatchKey::normalise(matchKey: ($params['matchKey'] ?? null));
 
 		return [
 			'registerId' => $register->getId(),

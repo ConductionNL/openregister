@@ -44,6 +44,8 @@ namespace OCA\OpenRegister\Middleware;
 use Exception;
 use OCA\OpenRegister\Middleware\Exception\CallerRefusedException;
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
+use OCA\OpenRegister\Middleware\Exception\CeilingClock;
+use OCA\OpenRegister\Middleware\Exception\CeilingRate;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 use OCA\OpenRegister\Service\ApiCaller\ApiClientName;
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicyInterface;
@@ -166,16 +168,26 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$this->services->recorder->recordCall(
-			call: new ApiCallObservation(
-				path: $path,
-				method: $this->request->getMethod(),
-				apiVersion: $this->servedVersion,
-				client: ApiClientName::fromUserAgent(userAgent: (string)$this->request->getHeader('User-Agent')),
-			)
-		);
+		$this->services->recorder->recordCall(call: $this->servedCallObservation(path: $path));
 
 	}//end recordServedCall()
+
+	/**
+	 * The observation of the served call on the given path.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return ApiCallObservation The path, method, served version and client of the call.
+	 */
+	private function servedCallObservation(string $path): ApiCallObservation {
+		return new ApiCallObservation(
+			path: $path,
+			method: $this->request->getMethod(),
+			apiVersion: (string)$this->servedVersion,
+			client: ApiClientName::fromUserAgent(userAgent: (string)$this->request->getHeader('User-Agent')),
+		);
+
+	}//end servedCallObservation()
 
 	/**
 	 * Turn a refusal into its response; re-throw anything else.
@@ -258,17 +270,30 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$ceiling = $this->policy->limitFor(principal: $principal);
 		throw CallerRefusedException::overCeiling(
-			breach: new CeilingBreach(
-				limit: $outcome['limit'],
-				windowSeconds: (int)($ceiling['windowSeconds'] ?? 60),
-				resetAt: $outcome['resetAt'],
-				now: $now,
-			)
+			breach: $this->ceilingBreach(principal: $principal, outcome: $outcome, now: $now)
 		);
 
 	}//end refuseOverLimit()
+
+	/**
+	 * The breach of a caller that spent its budget.
+	 *
+	 * @param string               $principal The caller.
+	 * @param array<string, mixed> $outcome   The limiter's refusal: limit and resetAt.
+	 * @param int                  $now       The time of the call.
+	 *
+	 * @return CeilingBreach The limit, window and reset time of the breach.
+	 */
+	private function ceilingBreach(string $principal, array $outcome, int $now): CeilingBreach {
+		$ceiling = $this->policy->limitFor(principal: $principal);
+
+		return new CeilingBreach(
+			rate: new CeilingRate(limit: $outcome['limit'], windowSeconds: (int)($ceiling['windowSeconds'] ?? 60)),
+			clock: new CeilingClock(resetAt: $outcome['resetAt'], now: $now),
+		);
+
+	}//end ceilingBreach()
 
 	/**
 	 * Whether the current request is part of the API surface.

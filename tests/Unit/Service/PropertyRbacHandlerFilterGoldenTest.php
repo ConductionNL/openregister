@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
+ * @covers \OCA\OpenRegister\Service\PropertyWriteRefusals
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest

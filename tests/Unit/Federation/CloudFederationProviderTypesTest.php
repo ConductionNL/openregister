@@ -16,12 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Federation;
 
 use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCA\OpenRegister\Service\FederationShareService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider
  */
+#[CoversClass(\OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider::class)]
 final class CloudFederationProviderTypesTest extends TestCase {
 
 	/**

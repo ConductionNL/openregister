@@ -23,11 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use Exception;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Exception\SchemaNotFoundException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
 class SchemaNotFoundExceptionTest extends TestCase {
 
 	public function testTheMessageNamesTheSchemaAndTheCodeIs404(): void {

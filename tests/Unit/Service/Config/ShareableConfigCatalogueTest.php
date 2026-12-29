@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Config\ShareableConfigCatalogue
  *
- * @uses \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ShareableConfigCatalogueTest extends TestCase {
@@ -121,7 +121,7 @@ final class ShareableConfigCatalogueTest extends TestCase {
 	public function testConfigurationBindsThePort(): void {
 		$this->assertSame(
 			ShareableConfigCatalogue::class,
-			ContractBindings::BINDINGS[ShareableConfigCatalogueInterface::class] ?? null
+			ContractBindings::bindings()[ShareableConfigCatalogueInterface::class] ?? null
 		);
 	}//end testConfigurationBindsThePort()
 }//end class
