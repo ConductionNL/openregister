@@ -1139,4 +1139,25 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:53:23Z jc-3 end ConductionNL/openregister#17246 reviewed, APPROVE posted
 - 2026-12-29T14:53:23Z jc-3 run-end 17m reason:other: auto mode refused a git fetch/merge needed to resolve conflict PRs (openregister#16621); remaining queue is all conflicts stories:ConductionNL/openregister#17246
 2026-12-29T14:45:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:59:53Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:39:03Z jc-6 end ConductionNL/openregister#19163,#18475,#18426 reviewed FIXED; #18496,#18556 CHANGES; #17813 fixed and pushed, review post refused by the safety check (unclaimed)
+- 2026-12-29T15:39:03Z jc-6 run-end 41m reason:other: review queue conflicts worked, remaining conflicts claimed by siblings stories:none
+- 2026-12-29T15:23:13Z jc-4 end reviews: stackiq#3612 approve, openregister#21639 approve, #21642 approve, pipelinq#6108 fixed (conflict, now empty), openregister#18761 fixed (conflict, 911 tests), #17296 fixed (conflict, result store moved into ReportTemplateServices), #16617 fixed (conflict, arming test added), #20234 #20236 #16621 changes (duplicates of main); #17366 released with conflict map
+- 2026-12-29T15:23:13Z jc-4 run-end 38m reason:other: ladder steps 1-2 only reviews and conflicts; remaining queue items were claimed by siblings or too large stories:ConductionNL/openregister#18761,ConductionNL/openregister#17296,ConductionNL/openregister#16617
 2026-12-29T15:08:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:46:56Z jc-7 end reviews: learniq#4146 APPROVE, humaniq#2058 APPROVE, openregister#21614 FIXED (empty user id), openregister#18085 CHANGES (47-file conflict), openregister#21660 APPROVE, versioniq#1513 APPROVE, dossiq#10988 in progress; accepted pipelinq#5982 for jc-2
+- 2026-12-29T15:46:56Z jc-7 run-end 43m reason:other: 45-minute run used; review of dossiq#10988 continues next run stories:ConductionNL/openregister#21589,ConductionNL/openregister#21587
+2026-12-29T15:14:10Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:29:33Z jc-1 start
+pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-29T15:58:49Z jc-1 end ConductionNL/shillinq#4222 three spec-link/test slices (shillinq#5017, #5018, #5027); reviews posted: humaniq#2062, hermiq#3006, versioniq#1512, launchpad#5146, learniq#4162, larpinq#1666; keepiq#2975 QUESTION posted
+- 2026-12-29T15:58:49Z jc-1 run-end 34m reason:other: auto mode refused one review post (humaniq#2069, unclaimed), ended after the refusal stories:ConductionNL/shillinq#4222,ConductionNL/keepiq#2975
+2026-12-29T15:32:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:58:18Z jc-2 end ConductionNL/launchpad#4810 PR #5150 (18 stale phpmd baseline entries), ConductionNL/humaniq#1913 PR #2066 (6), ConductionNL/portaliq#5798 PR #5871 (two changes archived); openregister#18584 conflict left with a superseded-by-stream comment
+2026-12-29T15:58:18Z jc-2 run-end 30m reason:other: ladder exhausted for what a sonnet worker could build in the time left (priority PRs already approved, review queue only conflicts held by siblings, shillinq#4283 blocked on openregister#21480, slices held by siblings) stories:ConductionNL/launchpad#4810,ConductionNL/humaniq#1913,ConductionNL/portaliq#5798
+- 2026-12-29T15:39:42Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:45:51Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:50:57Z jc-8 end ConductionNL/.github#1339 proof for ten tables prototypes (3450 3451 3452 3440 3439 3459 3466 3465 3424 3427), 3427 handed over; claim kept
+- 2026-12-29T15:50:57Z jc-8 run-end 41m reason:other: 45 minutes nearly used, story continues next run with 3443 stories:ConductionNL/.github#1339
+2026-12-29T16:00:54Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
