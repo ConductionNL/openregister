@@ -25,6 +25,7 @@ use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +33,10 @@ use RuntimeException;
 /**
  * The step opens every default-open right once, reports it, and never throws.
  *
- * @covers \OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone
  *
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone::class)]
 class OpenSpecialRightsToEveryoneRunTest extends TestCase {
 
 	/**
