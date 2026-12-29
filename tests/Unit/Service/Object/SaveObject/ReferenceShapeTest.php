@@ -87,8 +87,31 @@ class ReferenceShapeTest extends TestCase {
 			return ['id' => $value];
 		};
 
-		$this->assertSame([['id' => 'a'], ['id' => 'b']], ReferenceShape::resolvedList(values: ['a', 'weg', 'b'], lookup: $lookup));
-		$this->assertSame([], ReferenceShape::resolvedList(values: null, lookup: $lookup));
-		$this->assertSame([], ReferenceShape::resolvedList(values: 'a', lookup: $lookup));
+		$this->assertSame([['id' => 'a'], ['id' => 'b']], (new ReferenceShape())->resolvedList(values: ['a', 'weg', 'b'], lookup: $lookup));
+		$this->assertSame([], (new ReferenceShape())->resolvedList(values: null, lookup: $lookup));
+		$this->assertSame([], (new ReferenceShape())->resolvedList(values: 'a', lookup: $lookup));
 	}//end testAResolvedListLeavesOutUnreadableItems()
+
+	/**
+	 * The lists of an object come from the lookup given at construction, one per array of references.
+	 *
+	 * @return void
+	 */
+	public function testReferenceListsReadEachArrayThroughTheLookup(): void {
+		$properties = [
+			'regels' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'tags'   => ['type' => 'array', 'items' => ['type' => 'string']],
+		];
+		$seen       = [];
+		$lookup     = static function (int|string $name, mixed $value) use (&$seen): array {
+			$seen[] = $name.':'.$value;
+			return ['id' => $value];
+		};
+
+		$lists = (new ReferenceShape(lookup: $lookup))->referenceLists(data: ['regels' => ['a', 'b'], 'tags' => ['x']], properties: $properties);
+
+		$this->assertSame(['regels' => [['id' => 'a'], ['id' => 'b']]], $lists);
+		$this->assertSame(['regels:a', 'regels:b'], $seen);
+		$this->assertSame(['regels' => []], (new ReferenceShape())->referenceLists(data: ['regels' => ['a']], properties: $properties));
+	}//end testReferenceListsReadEachArrayThroughTheLookup()
 }//end class

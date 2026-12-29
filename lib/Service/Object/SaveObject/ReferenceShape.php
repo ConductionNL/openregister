@@ -30,6 +30,24 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 final class ReferenceShape {
 
 	/**
+	 * Reads one reference of a named array property: (property name, reference) to the referenced data.
+	 *
+	 * @var callable|null
+	 */
+	private $lookup;
+
+	/**
+	 * Constructor for ReferenceShape.
+	 *
+	 * @param callable|null $lookup Reads one reference of a named property to the referenced data, [] when unreadable.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function __construct(?callable $lookup=null) {
+		$this->lookup = $lookup;
+	}//end __construct()
+
+	/**
 	 * Whether a property is a reference: it has a `$ref`, or is a string with format 'uuid'.
 	 *
 	 * @param mixed $property The property definition.
@@ -87,7 +105,7 @@ final class ReferenceShape {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	public static function resolvedList(mixed $values, callable $lookup): array {
+	public function resolvedList(mixed $values, callable $lookup): array {
 		if (is_array($values) === false) {
 			return [];
 		}
@@ -102,4 +120,44 @@ final class ReferenceShape {
 
 		return $list;
 	}//end resolvedList()
+
+	/**
+	 * The arrays of references of an object, each resolved to the referenced objects' data.
+	 *
+	 * Needs the lookup given at construction; without one every list is empty.
+	 *
+	 * @param array $data       The object data containing reference UUIDs.
+	 * @param array $properties The schema's property definitions.
+	 *
+	 * @return array<int|string, list<array>> Referenced data lists indexed by property name.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function referenceLists(array $data, array $properties): array {
+		$lists = [];
+		foreach ($this->referenceListNames(properties: $properties) as $name) {
+			$lists[$name] = $this->resolvedList(
+				values: ($data[$name] ?? null),
+				lookup: fn (mixed $value): array => $this->read(name: $name, value: $value)
+			);
+		}
+
+		return $lists;
+	}//end referenceLists()
+
+	/**
+	 * Read one reference of a named property through the lookup; [] when there is none.
+	 *
+	 * @param int|string $name  The property name.
+	 * @param mixed      $value The reference.
+	 *
+	 * @return array The referenced data.
+	 */
+	private function read(int|string $name, mixed $value): array {
+		if ($this->lookup === null) {
+			return [];
+		}
+
+		return ($this->lookup)($name, $value);
+	}//end read()
 }//end class
