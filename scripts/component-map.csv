@@ -1137,9 +1137,9 @@ Event/AgentDeletedEvent.php,14,Event,Event,Event/AgentDeletedEvent.php,0,,Integr
 Event/AgentRunRequestedEvent.php,71,Event,Event,Event/AgentRunRequestedEvent.php,19,,Processes
 Event/AgentUpdatedEvent.php,22,Event,Event,Event/AgentUpdatedEvent.php,0,,Kernel
 Event/AppWebhookEvents.php,87,Event,Event,Event/AppWebhookEvents.php,0,,Integrations
-Event/ApplicationCreatedEvent.php,14,Event,Event,Event/ApplicationCreatedEvent.php,0,,Kernel
-Event/ApplicationDeletedEvent.php,14,Event,Event,Event/ApplicationDeletedEvent.php,0,,Kernel
-Event/ApplicationUpdatedEvent.php,19,Event,Event,Event/ApplicationUpdatedEvent.php,0,,Kernel
+Event/ApplicationCreatedEvent.php,14,Event,Event,Event/ApplicationCreatedEvent.php,0,,Core
+Event/ApplicationDeletedEvent.php,14,Event,Event,Event/ApplicationDeletedEvent.php,0,,Core
+Event/ApplicationUpdatedEvent.php,19,Event,Event,Event/ApplicationUpdatedEvent.php,0,,Core
 Event/BulkActionRegistrationEvent.php,16,Event,Event,Event/BulkActionRegistrationEvent.php,5,,Processes
 Event/CaseItemTransitionedEvent.php,33,Event,Event,Event/CaseItemTransitionedEvent.php,0,,Processes
 Event/ConfigurationCreatedEvent.php,14,Event,Event,Event/ConfigurationCreatedEvent.php,0,,Kernel
@@ -4796,7 +4796,7 @@ Db/WebhookLogMapperInterface.php,,Db,,,,,Integrations
 Db/WebhookMapperInterface.php,,Db,,,,,Integrations
 Db/XwikiLinkMapperInterface.php,,Db,,,,,Integrations
 Event/AbstractAgentEvent.php,,Event,,,,,Kernel
-Event/AbstractApplicationEvent.php,,Event,,,,,Kernel
+Event/AbstractApplicationEvent.php,,Event,,,,,Core
 Event/AbstractConfigurationEvent.php,,Event,,,,,Kernel
 Event/AbstractConversationEvent.php,,Event,,,,,Integrations
 Event/AbstractDecisionRequestEvent.php,,Event,,,,,Processes
