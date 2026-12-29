@@ -2026,6 +2026,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:55:46Z bb-9 end ConductionNL/launchpad#5144 seed aligned with the proxy demo's groups, all board blocks added, PR #5161 open
 - 2026-12-29T17:55:46Z bb-9 run-end 53m reason:story-done-next-taken stories:ConductionNL/launchpad#5144
+2026-12-29T18:18:48Z bb-9 note accepted ag-5's merge on launchpad#5161; opened hotfix launchpad#5175 for the two vng-boards seed tests red on main
 2026-12-29T17:56:13Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:07:33Z bb-10 end ConductionNL/openregister#17037 five untested classes got unit tests in PR #21742; reviewed workspace-demo#446 (APPROVE); two #21587 slices were duplicates of open PRs and were dropped; REST limit 17:25-17:52
@@ -2044,3 +2045,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T18:16:16Z bb-8 run-end 45m reason:other: the four humaniq scenarios left need dossiq, a seeded host or a defect fix first, recorded on humaniq#1748; review queue fully reviewed stories:ConductionNL/humaniq#1748,ConductionNL/humaniq#2087,ConductionNL/humaniq#2091,ConductionNL/humaniq#2093
 2026-12-29T18:19:37Z bb-12 end ConductionNL/shillinq#4223 PR shillinq#5031 (two N-Z scenario tests and the Cbcr probe fix); ConductionNL/nextcloud-vue#3766 started (spec and row api-call confirm, branch pushed, claim kept)
 - 2026-12-29T18:19:37Z bb-12 run-end 48m reason:other: time used (55-minute run), story in progress stories:ConductionNL/shillinq#4223,ConductionNL/nextcloud-vue#3766
+2026-12-29T18:18:38Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
