@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are the outcome
  *   vocabulary every bulk action answers in.
  *
- * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 class TransitionAction implements TransitionActionInterface {
 
