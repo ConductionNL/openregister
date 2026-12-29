@@ -102,6 +102,15 @@ The GGM export upload path is removed; a GGM export file is not a published shap
 - AND a property both declare is reported as "also defined on parent AdresseerbaarObject"
 - @e2e exclude {PHPUnit over a recorded excerpt of the model-wide Turtle}
 
+#### Scenario: A remote allOf parent is offered as a reference
+- GIVEN a JSON Schema whose `allOf` member is a remote `$ref` on an allowed host
+- WHEN it is previewed
+- THEN the parent is fetched like any other reference and its properties show in the preview
+- AND the reference list holds the parent with `kind: allOf`, suggested `imported`
+- AND importing with `imported` creates the parent as its own schema, the child sets `allOf` to its slug and no longer repeats the inherited properties
+- AND importing with `inline` keeps the merged properties and sets no `allOf`
+- @e2e exclude {PHPUnit over the fake reference source}
+
 #### Scenario: The hierarchy index is built once per release
 - GIVEN the model-wide Turtle was indexed for commit `abc123`
 - WHEN a second class of the same release is previewed
