@@ -1987,3 +1987,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T08:55:12Z rc-8 run-end 39m reason:other: review queue drained and own story shipped; last queue item (portaliq#5803, 545-line passkey sign-in) left for a fresh run's thorough security review stories:ConductionNL/dossiq#10945,ConductionNL/shillinq#4976
 - 2026-12-29T09:02:34Z rc-1 end ConductionNL/stackiq#3284 phpmd fix pushed to feature/refactoring; openregister#20360 slices #21430 #21433 #21437 #21439
 - 2026-12-29T09:02:34Z rc-1 run-end 34m reason:other: review post refused by safety check (stackiq#3094 promotion review not posted, claim released); stories:ConductionNL/stackiq#3284,ConductionNL/openregister#20360,ConductionNL/humaniq#2033,ConductionNL/filinq#3410
+2026-12-29T09:10:34Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
