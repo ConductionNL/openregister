@@ -100,12 +100,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
-		$this->decisionWriter = new EntityRelationDecisionWriter(
-			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
-			notices: $notices,
-			userSession: $userSession,
-			logger: $logger,
-		);
+		$store                = new EntityRelationDecisionStore(mapper: $this, db: $db);
+		$this->decisionWriter = new EntityRelationDecisionWriter(store: $store, notices: $notices, userSession: $userSession, logger: $logger);
 	}//end __construct()
 
 	/**
