@@ -72,7 +72,7 @@ class ReferencedSchemas {
 		[$located, $other] = self::partition(references: (array) $draft['references']);
 		$placed = (new ReferencePlacement())->place(references: $other, plan: $this->decided(request: $request));
 		if ($located === []) {
-			return $placed + ['schemas' => [], 'warnings' => []];
+			return $placed + ['schemas' => [], 'warnings' => [], 'allOf' => [], 'inherited' => []];
 		}
 
 		$run = $this->batch->around(references: $located, run: $this->run(request: $request, draft: $draft));
@@ -81,6 +81,8 @@ class ReferencedSchemas {
 			'schemas' => $this->guarded(schemas: $run->schemas),
 			'skipped' => $placed['skipped'],
 			'warnings' => $run->warnings,
+			'allOf' => $run->parents,
+			'inherited' => $run->inherited,
 		];
 	}//end plan()
 

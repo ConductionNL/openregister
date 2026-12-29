@@ -96,7 +96,8 @@ class SchemaDocumentMapper
             required: (array) ($flat['required'] ?? []),
             warnings: $dropped
         );
-        $resolution->warnings = array_merge($resolution->warnings, $flattened['warnings'], $dropped);
+        $resolution->warnings   = array_merge($resolution->warnings, $flattened['warnings'], $dropped);
+        $resolution->references = array_merge($resolution->references, $this->parentReferences(parents: $flattened['parents']));
         return $resolution;
     }//end map()
 
@@ -131,14 +132,38 @@ class SchemaDocumentMapper
      * @param RefDocument          $source   The document with its fetch URL.
      * @param SchemaProvider       $provider The provider it came from.
      *
-     * @return array{schema: array<string, mixed>, warnings: array<int, mixed>} The merged schema and its notices.
+     * @return array{schema: array<string, mixed>, warnings: array<int, mixed>, parents: array<int, array>} Schema, notices, parents.
      */
     private function flattened(array $document, RefDocument $source, SchemaProvider $provider): array
     {
         $state  = new FlattenState(scope: $document, source: $source, provider: $provider);
         $schema = $this->flatten(document: $document, state: $state);
-        return ['schema' => $schema, 'warnings' => $state->warnings];
+        return ['schema' => $schema, 'warnings' => $state->warnings, 'parents' => $state->parents];
     }//end flattened()
+
+    /**
+     * The reference-list entries of the remote allOf parents: import the parent too and link it (the default), use an existing schema, or inline it.
+     *
+     * @param array<int, array<string, mixed>> $parents The parents fetched while flattening.
+     *
+     * @return array<int, array<string, mixed>> One entry per parent, kind `allOf`.
+     */
+    private function parentReferences(array $parents): array
+    {
+        return array_map(
+            static fn (array $parent): array => [
+                'kind' => 'allOf',
+                'property' => 'allOf:' . $parent['title'],
+                'ref' => $parent['ref'],
+                'resolvedUrl' => $parent['resolvedUrl'],
+                'title' => $parent['title'],
+                'array' => false,
+                'suggested' => 'imported',
+                'inherited' => $parent['inherited'],
+            ],
+            $parents
+        );
+    }//end parentReferences()
 
     /**
      * Merge `allOf` members into the document's own properties and required list.
@@ -173,6 +198,7 @@ class SchemaDocumentMapper
      */
     private function flattenedMember(array $member, FlattenState $state): ?array
     {
+        $before   = count($state->parents);
         $resolved = $this->member(member: $member, state: $state);
         if ($resolved === null || $state->depth > 5) {
             $state->warnings[] = ['path' => '', 'message' => 'an allOf member could not be merged and was left out'];
@@ -182,6 +208,10 @@ class SchemaDocumentMapper
         $state->depth++;
         $part = $this->flatten(document: $resolved, state: $state);
         $state->depth--;
+        if (count($state->parents) > $before) {
+            $state->parents[$before]['inherited'] = array_map('strval', array_keys((array) ($part['properties'] ?? [])));
+        }
+
         return $part;
     }//end flattenedMember()
 
@@ -260,7 +290,10 @@ class SchemaDocumentMapper
         }
 
         try {
-            return $this->source->document(provider: $state->provider, url: $url)->document;
+            $document = $this->source->document(provider: $state->provider, url: $url)->document;
+            $title    = (string) ($document['title'] ?? pathinfo($url, PATHINFO_FILENAME));
+            $state->parents[] = ['ref' => $ref, 'resolvedUrl' => $url, 'title' => $title, 'inherited' => []];
+            return $document;
         } catch (SchemaFetchException) {
             $state->warnings[] = ['code' => 'ref_unresolvable', 'path' => '', 'ref' => $ref, 'resolvedUrl' => $url];
             return null;

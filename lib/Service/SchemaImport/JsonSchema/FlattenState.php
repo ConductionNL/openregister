@@ -47,6 +47,13 @@ final class FlattenState {
 	public array $warnings = [];
 
 	/**
+	 * The remote allOf parents fetched so far: ref, resolvedUrl, title and the property names they brought.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $parents = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $scope    The whole document, to find local `$ref` members.

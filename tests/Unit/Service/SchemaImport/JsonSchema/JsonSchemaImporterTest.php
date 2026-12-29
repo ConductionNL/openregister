@@ -223,6 +223,12 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertSame(['invalidParams', 'type', 'title', 'status'], array_keys($result->properties));
 		$this->assertTrue($result->properties['title']['required']);
 		$this->assertSame([], array_filter($result->warnings, static fn (array $w): bool => str_contains((string) ($w['message'] ?? ''), 'allOf member')));
+
+		$parents = array_values(array_filter($result->references, static fn (array $r): bool => ($r['kind'] ?? '') === 'allOf'));
+		$this->assertCount(1, $parents);
+		$this->assertSame('imported', $parents[0]['suggested']);
+		$this->assertSame(self::STATIC . 'adr/ProblemDetails.schema.json', $parents[0]['resolvedUrl']);
+		$this->assertSame(['type', 'title', 'status'], $parents[0]['inherited']);
 	}
 
 	public function testARemoteAllOfParentOnAnUnlistedHostIsLeftOutWithANotice(): void {
