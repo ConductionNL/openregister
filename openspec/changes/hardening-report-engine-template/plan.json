@@ -1,0 +1,12 @@
+{
+    "change": "hardening-report-engine-template",
+    "tracking_issue": 17190,
+    "feature_branch": "feature/17190/hardening-report-engine-template",
+    "tasks": [
+        {"id": 1, "title": "Write the OpenSpec change for this report (proposal, spec delta with these scenarios, tasks)"},
+        {"id": 2, "title": "Define the template hardening-report in openregister's register configuration"},
+        {"id": 3, "title": "Parity test: old hardening report code against the template on a fixture"},
+        {"id": 4, "title": "Point the screen, route, exports and schedules at the engine"},
+        {"id": 5, "title": "Remove the old classes, routes and tests"}
+    ]
+}
