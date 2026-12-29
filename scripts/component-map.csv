@@ -4431,6 +4431,7 @@ Service/SearchedPartyRelationshipRecords.php,,Service,,,,,Integrations
 Db/ContentReportMapperInterface.php,,Db,,,,,Compliance
 Db/CospendLinkMapperInterface.php,,Db,,,,,Integrations
 Db/DbRegistrar.php,,Db,,,,,Core
+Db/DbWiring.php,,Db,,,,,Core
 Db/DecisionMapperInterface.php,,Db,,,,,Processes
 Db/DecisionMetadataChange.php,,Db,,,,,Files
 Db/DecisionMetadataEdit.php,,Db,,,,,Core

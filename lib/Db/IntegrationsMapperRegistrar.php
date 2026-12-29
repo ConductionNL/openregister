@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use OCA\OpenRegister\Db\Support\OpenedSecretMemo;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -61,7 +62,7 @@ final class IntegrationsMapperRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: IntegrationsMapperBindings::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: IntegrationsMapperBindings::BINDINGS);
 		$context->registerService(WebhookMapper::class, self::webhookMapper(...));
 	}//end register()
 
