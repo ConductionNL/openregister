@@ -87,7 +87,11 @@ class SchemaDocumentMapper
         );
 
         $dropped = [];
-        $resolution->properties = $this->cleanedAll(properties: $resolution->properties, required: (array) ($flat['required'] ?? []), warnings: $dropped);
+        $resolution->properties = $this->cleanedAll(
+            properties: $resolution->properties,
+            required: (array) ($flat['required'] ?? []),
+            warnings: $dropped
+        );
         $resolution->warnings = array_merge($resolution->warnings, $flattened['warnings'], $dropped);
         return $resolution;
     }//end map()
