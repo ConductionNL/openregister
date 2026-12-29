@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
 
 
 #[CoversClass(ExportSelectionTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BulkAction\ExportSelectionFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ExportSelectionTargetTest extends TestCase {
 
 	/**

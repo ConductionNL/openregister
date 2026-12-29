@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Db\ObjectIndexBackfill;
 use OCA\OpenRegister\Repair\BackfillObjectIndex;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\BackfillObjectIndex
- */
+#[CoversClass(\OCA\OpenRegister\Repair\BackfillObjectIndex::class)]
 class BackfillObjectIndexTest extends TestCase {
 
 	/**

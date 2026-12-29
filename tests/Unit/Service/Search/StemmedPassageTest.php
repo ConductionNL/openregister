@@ -34,6 +34,7 @@ use RuntimeException;
 #[CoversClass(SnippetBuilder::class)]
 #[CoversClass(StemmedHeadline::class)]
 #[UsesClass(ContentSnippetSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
 class StemmedPassageTest extends TestCase {
 
 	private const S = StemmedHeadline::START;

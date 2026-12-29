@@ -27,8 +27,9 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface
- * @covers \OCA\OpenRegister\Db\MagicMapper\SeedSlugRoutingInterface
+ * An interface is no coverage target; these tests check its shape.
+ *
+ * @coversNothing
  */
 final class ObjectSlugSeedContractTest extends TestCase {
 

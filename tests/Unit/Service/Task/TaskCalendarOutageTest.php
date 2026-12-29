@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -43,11 +44,10 @@ use Stringable;
 
 /**
  * The assign verb with the real calendar listener wired to a projector whose backend fails every write.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @covers \OCA\OpenRegister\Service\Task\TaskProjectionService
- * @covers \OCA\OpenRegister\Listener\TaskCalendarProjectionListener
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskProjectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\TaskCalendarProjectionListener::class)]
 class TaskCalendarOutageTest extends TestCase {
 
 	/**
