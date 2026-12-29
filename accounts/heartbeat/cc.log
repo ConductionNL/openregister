@@ -1490,7 +1490,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T20:33:42Z cc-4 end ConductionNL/learniq#3614 slices assignments, enrolment, dashboard: PRs learniq#4209, #4211, #4213
 - 2026-12-29T20:33:42Z cc-4 run-end 39m reason:other: review queue fully claimed by siblings; three learniq coverage slices done, remaining scenarios need a stack or are already linked stories:ConductionNL/learniq#3614
 - 2026-12-29T20:30:29Z cc-3 end ConductionNL/learniq#3614 reviewed hermiq#2989 and hermiq#3022 (approved); coverage slices PR #4210, #4212
-- 2026-12-29T20:30:29Z cc-3 run-end 47m reason:other: review queue listing hung on the network after two reviews; two coverage slices done stories:ConductionNL/learniq#3614
+- 2026-12-29T20:30:29Z cc-3 superseded-run-end (see the last line) stories:ConductionNL/learniq#3614
 2026-12-29T20:15:46Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:22:39Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:37:08Z cc-3 run-end 44m reason:other: review queue listing hung on the network after two priority and test-coverage reviews; five coverage slices done (learniq PRs 4210, 4212, 4214, 4215 and the PackageContext PR) stories:ConductionNL/learniq#3614
+2026-12-29T20:39:14Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
