@@ -61,6 +61,11 @@ namespace OCA\OpenRegister\Service\TextExtraction {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface UrnServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Tool {
 	interface ToolInterface extends \OCA\OpenRegister\Mcp\Tool\ToolInterface {
 	}

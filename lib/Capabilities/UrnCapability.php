@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
-use OCA\OpenRegister\Service\UrnServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 use OCP\Capabilities\ICapability;
 
 /**

@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\RegisterDescriptorServiceInterface;
 use OCA\OpenRegister\Service\RegisterResolverService;
 use OCA\OpenRegister\Service\RegisterResolverServiceInterface;
 use OCA\OpenRegister\Service\UrnService;
-use OCA\OpenRegister\Service\UrnServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;

@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * RFC 8141-compliant URN identifiers for OpenRegister objects.

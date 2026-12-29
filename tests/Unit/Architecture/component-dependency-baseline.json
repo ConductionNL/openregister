@@ -237,7 +237,7 @@
   "lib/Capabilities/IntegrationsCapabilityServices.php -> lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Capabilities/PlatformIntegrations.php -> lib/Calendar/RegisterCalendarProvider.php",
   "lib/Capabilities/PlatformIntegrations.php -> lib/Federation/OpenRegisterCloudFederationProvider.php",
-  "lib/Capabilities/UrnCapability.php -> lib/Service/UrnServiceInterface.php",
+  "lib/Capabilities/UrnCapability.php -> lib/Kernel/Contracts/Core/UrnServiceInterface.php",
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableCommand.php",
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableRun.php",
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableSelection.php",

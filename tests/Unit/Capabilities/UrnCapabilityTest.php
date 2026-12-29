@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 
 use OCA\OpenRegister\Capabilities\UrnCapability;
-use OCA\OpenRegister\Service\UrnServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
