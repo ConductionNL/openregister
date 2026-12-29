@@ -948,6 +948,7 @@ Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
 Db/MagicMapper/MagicObjectReferenceShape.php,109,Db,Service,Service/Db/MagicMapper/MagicObjectReferenceShape.php,0,,Core
 Db/MagicMapper/MagicSchemaColumns.php,218,Db,Service,Service/Db/MagicMapper/MagicSchemaColumns.php,0,,Core
+Db/MagicMapper/SchemaConfigurationEntry.php,77,Db,Service,Service/Db/MagicMapper/SchemaConfigurationEntry.php,0,,Core
 Db/MagicMapper/MagicSearchHandler.php,2298,Db,Service,Service/Db/MagicMapper/MagicSearchHandler.php,5,,Core
 Db/MagicMapper/MagicStatisticsHandler.php,378,Db,Service,Service/Db/MagicMapper/MagicStatisticsHandler.php,0,,Core
 Db/MagicMapper/MagicTableDdl.php,27,Db,Service,Service/Db/MagicMapper/MagicTableDdl.php,0,,Core
@@ -5590,6 +5591,7 @@ Service/Configuration/SeedSlugs.php,,Service,,,,,Configuration
 Service/Configuration/ListedObjectsPass.php,,Service,,,,,Configuration
 Service/Configuration/SeedReferenceTargets.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
+Controller/Support/DraftKeysRequest.php,48,Controller,Controller,Controller/Support/DraftKeysRequest.php,0,,Core
 Service/Object/DraftPromoter.php,274,Service,Service,Service/Object/DraftPromoter.php,0,,Core
 Service/Object/DraftPromotionStore.php,,Service,,,,,Core
 Service/Object/DraftPromotionWrites.php,,Service,,,,,Core

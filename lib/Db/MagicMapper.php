@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
+use OCA\OpenRegister\Db\MagicMapper\SchemaConfigurationEntry;
 use InvalidArgumentException;
 use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
@@ -3837,7 +3838,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return array Associative array of sanitized_column_name => original_property_name.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaConfigurationEntry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function collectAllPropertyColumns(array $registerSchemaPairs): array {
 		$allColumns = [];
@@ -3856,12 +3857,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return array Associative array of sanitized_column_name => original_property_name.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaConfigurationEntry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function pairPropertyColumns(array $pair): array {
 		$columns = [];
 		foreach ($this->schemaProperties(pair: $pair) as $propertyName => $propertyConfig) {
-			if (MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
+			if (SchemaConfigurationEntry::is(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
 				$columns += [$this->sanitizeColumnName(name: $propertyName) => $propertyName];
 			}
 		}
@@ -3904,7 +3905,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaConfigurationEntry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function unionTextColumns(array $registerSchemaPairs): array {
 		$isText = [];
@@ -3934,7 +3935,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		return array_filter(
 			$properties,
 			static fn ($config, $name): bool => is_array($config) === true
-				&& MagicSchemaColumns::isConfigurationEntry(name: $name, config: $config) === false,
+				&& SchemaConfigurationEntry::is(name: $name, config: $config) === false,
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end unionPropertyConfigs()

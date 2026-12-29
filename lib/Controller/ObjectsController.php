@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
+use OCA\OpenRegister\Controller\Support\DraftKeysRequest;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\FormerSlugSignal;
@@ -2728,7 +2729,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function draftKeysAnnotation(array $listing, ObjectOperationsInterface $objectService): ?DraftKeysOnList {
 		$schemaEntity = ($listing['resolved']['schemaEntity'] ?? null);
-		if (DraftKeysOnList::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
+		if (DraftKeysRequest::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
 			return null;
 		}
 
