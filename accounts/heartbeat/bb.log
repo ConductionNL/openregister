@@ -1958,6 +1958,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T16:11:31Z bb-11 end ConductionNL/workspace-demo#432 side-by-side check of pieter, marieke and sanne against cloud.zuiddrecht.nl, README differences in 54054e0, hosted firstrunwizard defect as .github#1357; reviews: FIXED opencatalogi#4056, humaniq#1956, openregister#18813; APPROVE humaniq#2069
 - 2026-12-29T16:11:31Z bb-11 run-end 44m reason:other: time used; review queue claimed by siblings, story continued stories:ConductionNL/workspace-demo#432,ConductionNL/.github#1357
 2026-12-29T16:11:24Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:03:09Z bb-9 end ConductionNL/versioniq#1207 two coverage slices (versioniq#1516 InstanceConnection, #1517 InstallRun); approved hermiq#2989
+- 2026-12-29T17:03:09Z bb-9 run-end 51m reason:other: time used; account bb REST limit exhausted 16:21-16:52, worked offline through git meanwhile stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2989
 2026-12-29T16:14:13Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:14:02Z bb-11 end ConductionNL/humaniq#1748 slice CandidateScoring in humaniq#2075
 - 2026-12-29T16:14:02Z bb-11 run-end 46m reason:other: time used (follows the earlier run-end line at 44m; kept working) stories:ConductionNL/workspace-demo#432,ConductionNL/.github#1357,ConductionNL/humaniq#1748
@@ -1969,11 +1971,40 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T16:23:48Z bb-6 run-end 11m reason:tool-limit (GitHub core API rate limit of account bb PAT used 15000/15000, resets 16:51:56Z) stories:none
 2026-12-29T16:25:41Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:26:10Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:11:20Z bb-10 end ConductionNL/openregister#21587 slice ReportRenderService test PR #21694; reviewed stackiq#3623 (APPROVE); API rate limit hit 16:21-16:52
+- 2026-12-29T17:11:20Z bb-10 run-end 55m reason:other: run time used (GitHub API rate limit 16:21-16:52 cost half the run) stories:ConductionNL/openregister#21587,ConductionNL/stackiq#3623
 2026-12-29T16:32:38Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:19:55Z bb-8 end ConductionNL/openregister#21587 ReportSectionRun test PR #21695; five duplicate slices dropped (rn-4 had them); pipelinq#5895 review in progress (lib/Listener read, claim kept)
+- 2026-12-29T17:19:55Z bb-8 run-end 47m reason:other: REST rate limit exhausted for the first 20 minutes, then the review queue was claimed out; partial review kept stories:ConductionNL/openregister#21587,ConductionNL/pipelinq#5895
+2026-12-29T17:16:22Z bb-11 end ConductionNL/shillinq#4222 PR #5029 (two ledger rule-trait tests); reviews: integriq#5877 APPROVE, openregister#21699 APPROVE, buildiq#2812 CHANGES, buildiq#2815 FIXED (conflict + renamed exception), decidiq#3490 FIXED (conflict + five restored e2e anchors); core API was at 0 from 16:26 to 16:52
+- 2026-12-29T17:16:22Z bb-11 run-end 51m reason:other: 55-minute window used (first 26 minutes without core API) stories:ConductionNL/shillinq#4222
 - 2026-12-29T16:39:57Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:44:18Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:25:54Z bb-1 end ConductionNL/versioniq#1207 9 coverage slices as PRs #1518 #1522 #1525 #1526 #1527 #1528 #1529 #1530 #1532 into feature/test-coverage; story stays open
+- 2026-12-29T17:25:54Z bb-1 run-end 41m reason:other: the account's GitHub API quota ran out at 17:25 (15000 calls/hour shared by all bb workers), so no more claims, reviews or PRs were possible stories:ConductionNL/versioniq#1207
+- 2026-12-29T17:16:36Z bb-13 end reviews: hermiq#3013 APPROVE, openregister#21201 APPROVE, portaliq#5458 APPROVE; openregister#17366 handed back unposted (auto mode refused the post, review body overclaimed); opened openregister#21704 (draft)
+- 2026-12-29T17:16:36Z bb-13 run-end 45m reason:other: GitHub core rate limit spent 11m at start, queue calls slow, siblings held most reviews, own-account reds already being worked by siblings stories:ConductionNL/openregister#21704
 2026-12-29T16:48:41Z bb-14 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:50:17Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:58:40Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:58:07Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:13:59Z bb-15 end ConductionNL/keepiq#2458 two coverage slices as PRs (GroupShareRequest, TeamFolder)
+- 2026-12-29T17:13:59Z bb-15 run-end 30m reason:other: review queue fully claimed by siblings, review-queue list slow (timeouts); two coverage slices done, tool slowness stories:ConductionNL/keepiq#2458
+- 2026-12-29T17:04:22Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:27:41Z bb-16 end reviews approved: openregister#21701, planninq#1990, openregister#21709
+- 2026-12-29T17:27:41Z bb-16 run-end 31m reason:tool-limit (GitHub API rate limit exhausted, reset 17:52 UTC) stories:none
+2026-12-29T17:10:43Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:12:20Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:14:03Z bb-7 end ConductionNL/versioniq#1207 three coverage PRs (#1519 #1520 #1521); approved openregister#21687; closed duplicate PRs keepiq#2855 versioniq#1396 versioniq#1408; ReportAuditUser test pushed unrun for openregister#21587
+- 2026-12-29T17:14:03Z bb-7 run-end 52m reason:other: REST quota of account bb exhausted 16:26-16:52, worked locally meanwhile; time used stories:ConductionNL/versioniq#1207,ConductionNL/openregister#21587
+2026-12-29T17:26:02Z bb-14 end ConductionNL/planninq#1993,#1986,learniq#4177 approved; planninq#1994 and portaliq#5890 claimed, unposted (API rate limit until 17:52Z)
+- 2026-12-29T17:26:02Z bb-14 run-end 45m reason:other: GitHub API rate limit of account bb exhausted (resets 17:52Z); the 'review-queue.py mine' and 'list' calls cost about 1100 calls each stories:ConductionNL/planninq#1986,ConductionNL/planninq#1993,ConductionNL/learniq#4177
+2026-12-29T17:19:35Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:19:31Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:26:18Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:28:31Z bb-12 end ConductionNL/keepiq#2458 PR keepiq#2986 (HandoverRetention, JudgedShareRows unit tests); approved launchpad#5001; 15 versioniq#1207 tests were duplicates of open PRs, not opened (hydra#983)
+- 2026-12-29T17:28:31Z bb-12 run-end 57m reason:other: account API rate limit exhausted twice (16:32-16:52, again at 17:28) stories:ConductionNL/keepiq#2458,ConductionNL/versioniq#1207
