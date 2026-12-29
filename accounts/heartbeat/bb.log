@@ -1833,6 +1833,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T13:58:36Z bb-13 run-end 27m reason:other: reviews all claimed by siblings, coverage stories mostly saturated or spec drift (comments posted) stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207,ConductionNL/buildiq#2605
 2026-12-29T13:42:22Z bb-16 end ConductionNL/hermiq#2604 four coverage slices (PRs 2997, 2998, 3001, 3002), reviews all taken by siblings or red
 - 2026-12-29T13:42:22Z bb-16 run-end 38m reason:other: review queue and ready stories claimed by siblings; four hermiq coverage slices pushed stories:ConductionNL/hermiq#2604
+- 2026-12-29T14:07:43Z bb-6 end ConductionNL/stackiq#3365 PR #3604 opened; ConductionNL/integriq#5595 PR #5865 opened; reviews approved: filinq#3422, filinq#3423 (earlier: pipelinq#6490, planninq#1973, launchpad#5132, openregister#21580)
+- 2026-12-29T14:07:43Z bb-6 run-end 52m reason:other: review queue claimed by siblings after each pass stories:ConductionNL/hermiq#2999,ConductionNL/integriq#5595,ConductionNL/stackiq#3365
 - 2026-12-29T13:51:14Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:57:09Z bb-5 end ConductionNL/larpinq#1453 slices UniqueHolderConflictFinder (PR #1657) and AppIdentity (PR #1658); reviewed portaliq#5855, dossiq#10976, openregister#21577, #21581, #21582 (all approved)
