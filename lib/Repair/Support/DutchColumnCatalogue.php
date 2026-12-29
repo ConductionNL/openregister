@@ -173,7 +173,8 @@ final class DutchColumnCatalogue {
 		}
 
 		return $this->namesFrom(
-			sql: 'SELECT table_name AS name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
+			sql: 'SELECT table_name AS name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = '
+				. $this->currentSchemaFunction(),
 			bindings: ['pattern' => '%openregister\_table\_%']
 		);
 	}//end openRegisterTableNames()
