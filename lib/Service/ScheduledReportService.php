@@ -35,7 +35,6 @@ use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCP\AppFramework\Db\Entity;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
@@ -2436,10 +2435,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$report->setUpdatedAt(new DateTime());
 
 		try {
-			if ($report instanceof ScheduledReport === false) {
-				throw new \LogicException('Only a stored scheduled report can be persisted.');
-			}
-
 			$this->mapper->update(entity: $report);
 		} catch (\Throwable $e) {
 			$this->logger->error(
