@@ -1028,3 +1028,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T15:55:56Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:58:05Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:36:20Z cb-4 end ConductionNL/learniq#4153 PR learniq#4169 opened (dashboard role pages as config); reviews: workspace-demo#443, keepiq#2985, stackiq#3630 approved
+- 2026-12-29T16:36:20Z cb-4 run-end 42m reason:other: claims for further reviews and stories kept being taken by sibling workers, and a review of portaliq#5039 was refused by auto mode and released unposted stories:ConductionNL/learniq#4153,ConductionNL/stackiq#3615(duplicate dropped, sibling PR #3621)
