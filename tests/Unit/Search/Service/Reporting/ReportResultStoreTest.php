@@ -26,6 +26,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportResultStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +35,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
+#[CoversClass(ReportResultStore::class)]
+#[UsesClass(ReportPeriod::class)]
+#[UsesClass(ObjectEntity::class)]
 final class ReportResultStoreTest extends TestCase {
 
 	/**
