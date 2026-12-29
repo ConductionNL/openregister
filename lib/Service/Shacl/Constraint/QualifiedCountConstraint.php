@@ -58,6 +58,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * @param string $parameter Either qualifiedMinCount or qualifiedMaxCount.
 	 *
 	 * @throws InvalidArgumentException When the parameter is neither.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	public function __construct(
 		private readonly string $parameter,
@@ -71,6 +73,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -81,6 +85,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * The count, then the qualified value shape, the disjoint flag and the siblings ShapeCompiler adds.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -91,6 +97,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * The qualified value shape is a shape.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function shapeParameters(): array {
@@ -110,6 +118,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * @throws LogicException Always: this component needs the nested shapes.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -128,6 +138,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * @return list<null>
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -171,6 +183,8 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 * @param Resource|Literal            $node     The value node.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	private function conformsToAny(NestedShapes $shapes, array $siblings, Resource|Literal $node): bool {
 		foreach ($siblings as $sibling) {

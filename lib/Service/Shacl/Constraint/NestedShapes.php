@@ -44,6 +44,8 @@ final class NestedShapes {
 	 * Constructor.
 	 *
 	 * @param Closure(string, Resource|Literal): bool $conforms Conformance of a node to the shape with that id.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	public function __construct(
 		private readonly Closure $conforms,
@@ -57,6 +59,8 @@ final class NestedShapes {
 	 * @param Resource|Literal      $node  The node.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	public function conforms(array $shape, Resource|Literal $node): bool {
 		if (in_array(($shape['type'] ?? ''), ['uri', 'bnode'], true) === false) {

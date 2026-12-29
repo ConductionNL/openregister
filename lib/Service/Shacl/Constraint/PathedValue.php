@@ -40,6 +40,8 @@ final class PathedValue {
 	 *
 	 * @param array<string, mixed> $path  The result path in compiled form, for example ['predicate' => iri].
 	 * @param Resource|Literal     $value The value node.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function __construct(
 		public readonly array $path,

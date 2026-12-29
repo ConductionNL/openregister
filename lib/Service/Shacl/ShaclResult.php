@@ -42,6 +42,8 @@ final class ShaclResult {
 	 * @param array<string, mixed>|null  $path      The compiled result path, when the shape has one.
 	 * @param array<string, string>|null $value     The offending value node, when there is one.
 	 * @param list<array<string, string>> $messages  The shape's sh:message literals, before substitution.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(
 		public readonly array $focusNode,

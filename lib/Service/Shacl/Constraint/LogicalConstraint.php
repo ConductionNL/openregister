@@ -48,6 +48,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * @param string $parameter One of not, and, or, xone.
 	 *
 	 * @throws InvalidArgumentException When the parameter is not a logical component.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	public function __construct(
 		private readonly string $parameter,
@@ -61,6 +63,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -71,6 +75,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * The parameter: a shape, or a list of shapes.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -81,6 +87,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * The parameter's values are shapes.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	#[\Override]
 	public function shapeParameters(): array {
@@ -100,6 +108,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * @throws LogicException Always: a logical component needs the nested shapes.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -118,6 +128,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * @return list<Resource|Literal>
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	#[\Override]
 	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -141,6 +153,8 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * @param int $members    How many members there are.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	private function breaks(int $conforming, int $members): bool {
 		return match ($this->parameter) {

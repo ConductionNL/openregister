@@ -59,6 +59,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * @param LiteralOrder $order     How a value node compares with the bound.
 	 *
 	 * @throws InvalidArgumentException For any other name.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
 	 */
 	public function __construct(
 		private readonly string $parameter,
@@ -73,6 +75,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -83,6 +87,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -98,6 +104,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {

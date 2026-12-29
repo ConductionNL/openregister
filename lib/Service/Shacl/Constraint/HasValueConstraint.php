@@ -40,6 +40,8 @@ final class HasValueConstraint implements ConstraintComponent {
 	 * Constructor.
 	 *
 	 * @param SameTerm $same RDF term equality.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function __construct(
 		private readonly SameTerm $same=new SameTerm(),
@@ -50,6 +52,8 @@ final class HasValueConstraint implements ConstraintComponent {
 	 * The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -60,6 +64,8 @@ final class HasValueConstraint implements ConstraintComponent {
 	 * The parameter.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -67,8 +73,7 @@ final class HasValueConstraint implements ConstraintComponent {
 	}//end parameters()
 
 	/**
-	 * RESComponent sh:hasValue: the given term is among the value nodes; when it is
- * not, one result without a value.
+	 * One null (a result without a value) when the term is missing, else none.
 	 *
 	 * @param Graph                                       $data       The data graph.
 	 * @param Resource|Literal                            $focus      The focus node.
@@ -76,6 +81,8 @@ final class HasValueConstraint implements ConstraintComponent {
 	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
 	 *
 	 * @return list<null>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {

@@ -66,6 +66,8 @@ final class ReportTerms {
 	 * @param ShaclReport $report The report.
 	 *
 	 * @return Graph
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
 	public function graph(ShaclReport $report): Graph {
 		$graph = new Graph();
@@ -102,6 +104,8 @@ final class ReportTerms {
 	 * @param array<string, mixed> $path  The compiled path.
 	 *
 	 * @return Resource
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
 	public function path(Graph $graph, array $path): Resource {
 		$kind  = (string)array_key_first($path);
@@ -133,6 +137,8 @@ final class ReportTerms {
 	 * @param list<Resource> $members The members.
 	 *
 	 * @return Resource
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
 	private function listOf(Graph $graph, array $members): Resource {
 		$head = $graph->resource(self::RDF.'nil');
@@ -153,6 +159,8 @@ final class ReportTerms {
 	 * @param array<string, string> $term  The term.
 	 *
 	 * @return Resource|Literal
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
 	private function term(Graph $graph, array $term): Resource|Literal {
 		if (($term['type'] ?? '') === 'literal') {
@@ -168,6 +176,8 @@ final class ReportTerms {
 	 * @param string $id The shape id.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
 	private function kindOf(string $id): string {
 		if (str_starts_with($id, '_:') === true) {

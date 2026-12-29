@@ -41,6 +41,8 @@ final class NodeConstraint implements ShapeBasedComponent {
 	 * The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -51,6 +53,8 @@ final class NodeConstraint implements ShapeBasedComponent {
 	 * The parameter: a node shape.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -61,6 +65,8 @@ final class NodeConstraint implements ShapeBasedComponent {
 	 * The parameter's values are shapes.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function shapeParameters(): array {
@@ -80,6 +86,8 @@ final class NodeConstraint implements ShapeBasedComponent {
 	 * @throws LogicException Always: this component needs the nested shapes.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -98,6 +106,8 @@ final class NodeConstraint implements ShapeBasedComponent {
 	 * @return list<Resource|Literal>
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array {

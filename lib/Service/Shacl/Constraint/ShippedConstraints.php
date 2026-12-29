@@ -37,6 +37,8 @@ final class ShippedConstraints {
 	 * Every shipped component.
 	 *
 	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function all(): array {
 		return array_merge((new NodeValueConstraints())->all(), (new OtherConstraints())->all());

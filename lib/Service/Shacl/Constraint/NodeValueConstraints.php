@@ -36,6 +36,8 @@ final class NodeValueConstraints {
 	 * Every shipped component.
 	 *
 	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function all(): array {
 		return [

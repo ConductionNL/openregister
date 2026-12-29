@@ -55,6 +55,8 @@ final class ConstraintRegistry {
 	 * Constructor.
 	 *
 	 * @param array<int, ConstraintComponent>|null $components The components; null for the shipped set.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(?array $components=null) {
 		foreach ($components ?? (new ShippedConstraints())->all() as $component) {
@@ -66,6 +68,8 @@ final class ConstraintRegistry {
 	 * The component IRIs with their parameter IRIs.
 	 *
 	 * @return array<string, array<int, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function table(): array {
 		return array_map(static fn (ConstraintComponent $component): array => $component->parameters(), $this->components);
@@ -79,6 +83,8 @@ final class ConstraintRegistry {
 	 * @return ConstraintComponent
 	 *
 	 * @throws InvalidArgumentException When the engine does not know it.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function component(string $iri): ConstraintComponent {
 		if (isset($this->components[$iri]) === false) {
@@ -97,6 +103,8 @@ final class ConstraintRegistry {
 	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<int, array{0: string, 1: array<string, array<int, array<string, string>>>}>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function declaredBy(Graph $shapes, Resource $shape): array {
 		$uses = [];
@@ -124,6 +132,8 @@ final class ConstraintRegistry {
 	 * @param array<int, Resource|Literal> $values The parameter's objects.
 	 *
 	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function terms(Graph $shapes, array $values): array {
 		$terms = [];
@@ -155,6 +165,8 @@ final class ConstraintRegistry {
 	 * @param Resource $head   The first cell.
 	 *
 	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function listMembers(Graph $shapes, Resource $head): array {
 		$members = [];

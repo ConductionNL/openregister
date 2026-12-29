@@ -43,6 +43,8 @@ interface ConstraintComponent {
 	 * The component IRI, for example sh:MinCountConstraintComponent.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function iri(): string;
 
@@ -50,6 +52,8 @@ interface ConstraintComponent {
 	 * The parameter IRIs; a shape uses the component when it declares the first.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function parameters(): array;
 
@@ -62,6 +66,8 @@ interface ConstraintComponent {
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values as RDF/PHP terms, by parameter IRI.
 	 *
 	 * @return array<int, Resource|Literal|PathedValue|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array;
 }//end interface

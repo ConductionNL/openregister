@@ -52,6 +52,8 @@ final class ClosedConstraint implements ConstraintComponent {
 	 * The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -62,6 +64,8 @@ final class ClosedConstraint implements ConstraintComponent {
 	 * The flag, then the ignored properties.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -79,6 +83,8 @@ final class ClosedConstraint implements ConstraintComponent {
 	 * @return list<PathedValue>
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {

@@ -37,6 +37,8 @@ final class OtherConstraints {
 	 * Every shipped component.
 	 *
 	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function all(): array {
 		return [

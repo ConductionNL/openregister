@@ -43,6 +43,8 @@ interface ShapeBasedComponent extends ConstraintComponent {
 	 * The parameters whose values are shapes.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	public function shapeParameters(): array;
 
@@ -56,6 +58,8 @@ interface ShapeBasedComponent extends ConstraintComponent {
 	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
 	 *
 	 * @return list<Resource|Literal|PathedValue|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array;
 }//end interface

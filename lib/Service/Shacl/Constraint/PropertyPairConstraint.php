@@ -59,6 +59,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @param SameTerm     $same      RDF term equality.
 	 *
 	 * @throws InvalidArgumentException When the parameter is not a property pair component.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	public function __construct(
 		private readonly string $parameter,
@@ -74,6 +76,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -84,6 +88,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * The parameter: the other property.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -99,6 +105,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
 	 *
 	 * @return list<Resource|Literal>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -119,6 +127,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @param array<string, string> $property The other property as an RDF/PHP term.
 	 *
 	 * @return list<Resource|Literal>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function otherValues(Graph $data, Resource|Literal $focus, array $property): array {
 		if ($focus instanceof Literal || ($property['type'] ?? '') !== 'uri') {
@@ -135,6 +145,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @param list<Resource|Literal> $others The nodes to look in.
 	 *
 	 * @return list<Resource|Literal>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function missingFrom(array $nodes, array $others): array {
 		return array_values(array_filter($nodes, fn (Resource|Literal $node): bool => $this->contains(nodes: $others, node: $node) === false));
@@ -147,6 +159,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @param Resource|Literal       $node  The node to find.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function contains(array $nodes, Resource|Literal $node): bool {
 		return $this->same->among(node: $node, terms: array_map(static fn (Resource|Literal $candidate): array => $candidate->toRdfPhp(), $nodes));
@@ -159,6 +173,8 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @param list<Resource|Literal> $others The values of the other property.
 	 *
 	 * @return list<Resource|Literal>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function outOfOrder(array $values, array $others): array {
 		$passing = self::PASSING[$this->parameter];

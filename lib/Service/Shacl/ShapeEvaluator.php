@@ -55,6 +55,8 @@ final class ShapeEvaluator {
 	 * @param ConstraintRegistry $registry The constraint components.
 	 * @param TargetResolver     $targets  The focus node finder.
 	 * @param PropertyPath       $paths    The path evaluator.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
@@ -72,6 +74,8 @@ final class ShapeEvaluator {
 	 * @return ShaclReport
 	 *
 	 * @throws PathLimitExceededException When a path trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function validate(array $compiled, Graph $data): ShaclReport {
 		$results = [];
@@ -96,6 +100,8 @@ final class ShapeEvaluator {
 	 * @return array<int, ShaclResult>
 	 *
 	 * @throws PathLimitExceededException When a path or the nesting depth trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function evaluate(array $compiled, array $shape, Graph $data, Resource|Literal $focus, int $depth=0): array {
 		if ($shape['targets']['deactivated'] === true) {
@@ -148,6 +154,8 @@ final class ShapeEvaluator {
 	 * @return array<int, Resource|Literal|PathedValue|null>
 	 *
 	 * @throws PathLimitExceededException When the nesting depth trips the cap.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function failing(
 		string $iri,
@@ -176,6 +184,8 @@ final class ShapeEvaluator {
 	 * @param Resource|Literal|PathedValue|null $value     What the component reported.
 	 *
 	 * @return ShaclResult
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function result(Resource|Literal $focus, string $component, array $shape, Resource|Literal|PathedValue|null $value): ShaclResult {
 		$path = $shape['path'];
@@ -205,6 +215,8 @@ final class ShapeEvaluator {
 	 * @return NestedShapes
 	 *
 	 * @throws PathLimitExceededException Past DEPTH_CAP, so a cyclic sh:not or sh:node cannot recurse without end.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function nested(array $compiled, Graph $data, int $depth): NestedShapes {
 		if ($depth > self::DEPTH_CAP) {

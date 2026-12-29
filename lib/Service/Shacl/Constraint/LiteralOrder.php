@@ -66,6 +66,8 @@ final class LiteralOrder {
 	 * @param array<string, string> $bound The bound as an RDF/PHP term.
 	 *
 	 * @return int|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	public function compare(Resource|Literal $value, array $bound): ?int {
 		if ($value instanceof Resource || ($bound['type'] ?? '') !== 'literal') {
@@ -96,6 +98,8 @@ final class LiteralOrder {
 	 * @param string $bound The bound's lexical form.
 	 *
 	 * @return int|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function compareNumbers(string $value, string $bound): ?int {
 		if (is_numeric(trim($value)) === false || is_numeric(trim($bound)) === false) {
@@ -115,6 +119,8 @@ final class LiteralOrder {
 	 * @param string $kind  date, dateTime or time.
 	 *
 	 * @return int|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function compareTemporal(string $value, string $bound, string $kind): ?int {
 		$zone = '/(Z|[+-]\d{2}:\d{2})$/';
@@ -144,6 +150,8 @@ final class LiteralOrder {
 	 * @param string $datatype The datatype IRI.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function kindOf(string $datatype): ?string {
 		$local = str_replace(self::XSD, '', $datatype);

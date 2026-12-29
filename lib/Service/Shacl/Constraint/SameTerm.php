@@ -44,6 +44,8 @@ final class SameTerm {
 	 * @param array<string, string> $term The term as RDF/PHP.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function matches(Resource|Literal $node, array $term): bool {
 		$nodeTerm = $node->toRdfPhp();
@@ -60,6 +62,8 @@ final class SameTerm {
 	 * @param list<array<string, string>> $terms The terms as RDF/PHP.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function among(Resource|Literal $node, array $terms): bool {
 		foreach ($terms as $term) {

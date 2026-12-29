@@ -45,6 +45,8 @@ final class ResultMessage {
 	 * @param string      $language The request language, for example "nl" or "en-GB".
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	public function forLanguage(ShaclResult $result, string $language): string {
 		$picked = $this->pick(messages: $result->messages, language: $language);
@@ -61,6 +63,8 @@ final class ResultMessage {
 	 * @param ShaclResult $result The result.
 	 *
 	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	public function all(ShaclResult $result): array {
 		return array_map(
@@ -75,6 +79,8 @@ final class ResultMessage {
 	 * @param string $component The component IRI.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	public function keyword(string $component): string {
 		$local = substr($component, (strrpos($component, '#') + 1));
@@ -89,6 +95,8 @@ final class ResultMessage {
 	 * @param string                      $language The request language.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	private function pick(array $messages, string $language): ?string {
 		$wanted = [strtolower($language), strtolower(explode('-', $language)[0]), 'nl', 'en', ''];
@@ -114,6 +122,8 @@ final class ResultMessage {
 	 * @param ShaclResult $result The result.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	private function fill(string $text, ShaclResult $result): string {
 		$values = [
@@ -137,6 +147,8 @@ final class ResultMessage {
 	 * @param ShaclResult $result The result.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	private function generated(ShaclResult $result): string {
 		$property = $this->property(result: $result);
@@ -155,6 +167,8 @@ final class ResultMessage {
 	 * @param ShaclResult $result The result.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	public function property(ShaclResult $result): ?string {
 		$predicate = ($result->path['predicate'] ?? null);

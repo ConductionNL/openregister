@@ -56,6 +56,8 @@ final class ShaclReport {
 	 *
 	 * @param array<int, ShaclResult> $results The results; past the cap they are counted, not kept.
 	 * @param int                     $cap     How many results to list.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(array $results=[], int $cap=self::RESULT_CAP) {
 		$this->listed  = array_slice(array_values($results), 0, $cap);
@@ -66,6 +68,8 @@ final class ShaclReport {
 	 * Whether the data conforms to the shapes.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function conforms(): bool {
 		return $this->listed === [];
@@ -75,6 +79,8 @@ final class ShaclReport {
 	 * The listed results, in the order they were found.
 	 *
 	 * @return array<int, ShaclResult>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function results(): array {
 		return $this->listed;
@@ -84,6 +90,8 @@ final class ShaclReport {
 	 * How many results were found beyond the cap and are not listed.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function omitted(): int {
 		return $this->omitted;
@@ -95,6 +103,8 @@ final class ShaclReport {
 	 * @param string $language The request language.
 	 *
 	 * @return list<array{property: string|null, keyword: string, message: string, severity: string, errors: array<string, mixed>}>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function toErrorEntries(string $language): array {
 		$messages = new ResultMessage();
@@ -121,6 +131,8 @@ final class ShaclReport {
 	 * The report in Turtle.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function toTurtle(): string {
 		return (string)(new ReportTerms())->graph(report: $this)->serialise('turtle');
@@ -130,6 +142,8 @@ final class ShaclReport {
 	 * The report as expanded JSON-LD, with omittedResults when the cap was reached.
 	 *
 	 * @return array<int|string, mixed>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function toJsonLd(): array {
 		$document = json_decode((string)(new ReportTerms())->graph(report: $this)->serialise('jsonld'), true);

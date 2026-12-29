@@ -54,6 +54,8 @@ final class ShapeCompiler {
 	 * @param ConstraintRegistry $registry The constraint components.
 	 * @param TargetResolver     $targets  The target compiler.
 	 * @param PropertyPath       $paths    The path compiler.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
@@ -68,6 +70,8 @@ final class ShapeCompiler {
 	 * @param Graph $shapes The shapes graph.
 	 *
 	 * @return array{shapes: array<string, array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function compile(Graph $shapes): array {
 		$compiled = [];
@@ -99,6 +103,8 @@ final class ShapeCompiler {
 	 * @param array<string, array<string, mixed>> $compiled The compiled shapes by id.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function withQualifiedSiblings(array $compiled): array {
 		$own = [];
@@ -137,6 +143,8 @@ final class ShapeCompiler {
 	 * @param array<string, array<string, mixed>> $compiled The compiled shapes by id.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function withClosedProperties(array $compiled): array {
 		foreach ($compiled as $id => $shape) {
@@ -167,6 +175,8 @@ final class ShapeCompiler {
 	 * @param list<array{0: string, 1: array<string, list<array<string, string>>>}> $constraints The constraints.
 	 *
 	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function qualifiedShapes(array $constraints): array {
 		foreach ($constraints as [, $parameters]) {
@@ -185,6 +195,8 @@ final class ShapeCompiler {
 	 * @param list<array{0: string, 1: array<string, list<array<string, string>>>}> $constraints The shape's constraints.
 	 *
 	 * @return list<Resource>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function referencedShapes(Graph $shapes, array $constraints): array {
 		$found = [];
@@ -214,6 +226,8 @@ final class ShapeCompiler {
 	 * @param array<int, mixed>    $properties Its sh:property objects.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function shape(Graph $shapes, Resource $shape, array $properties): array {
 		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
@@ -245,6 +259,8 @@ final class ShapeCompiler {
 	 * @param Graph $shapes The shapes graph.
 	 *
 	 * @return array<int, Resource>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function declaredShapes(Graph $shapes): array {
 		$found = array_merge($shapes->allOfType(self::SH.'NodeShape'), $shapes->allOfType(self::SH.'PropertyShape'));
