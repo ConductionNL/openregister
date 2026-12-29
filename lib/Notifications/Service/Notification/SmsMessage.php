@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+ * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
  * Each supported source gets its own body shape; the gateway credential stays
  * on the source and never enters the body.
  *
- * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+ * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
  */
 final class SmsMessage {
 
@@ -69,7 +69,7 @@ final class SmsMessage {
 	 * @return OutboundMessage|null The request, or null for an unknown source, an empty number or text,
 	 *                              or a source configuration without a send path or a sender.
 	 *
-	 * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
 	public static function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
 		$phone  = trim($phone);

@@ -56,7 +56,7 @@ interface MessageDispatcherInterface {
 	 *
 	 * @return array<string,mixed> The source's configuration, or an empty array for an unknown, missing or unreachable source.
 	 *
-	 * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
 	public function configurationOf(string $source): array;
 }//end interface

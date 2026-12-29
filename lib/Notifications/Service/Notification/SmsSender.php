@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+ * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * An empty number or text, or a source without a send path or sender id, is a skip,
  * logged without the number or the text (both may be personal data).
  *
- * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+ * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
  */
 class SmsSender {
 
@@ -80,7 +80,7 @@ class SmsSender {
 	 *
 	 * @return string One of the OUTCOME_* constants.
 	 *
-	 * @spec openspec/changes/notification-sms-channel/specs/notifications/spec.md
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
 	public function send(string $source, string $phone, string $text): string {
 		if (trim($phone) === '') {
