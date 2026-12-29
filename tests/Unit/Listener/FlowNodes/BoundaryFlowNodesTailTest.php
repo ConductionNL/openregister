@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BoundaryFlowNodes::class)]
 #[UsesClass(CaseFlowNodes::class)]
 #[UsesClass(TriggerFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes::class)]
 final class BoundaryFlowNodesTailTest extends TestCase {
 
 	public function testTheHarvestSourceNodeComesLastWhenWired(): void {

@@ -15,11 +15,13 @@ use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
 use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(HeldGrantChangeLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
 final class HeldGrantChangeLogTest extends TestCase {
 
 	/**
