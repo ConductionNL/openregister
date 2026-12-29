@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\EmailLink;
 /**
  * The RFC Message-ID of email links: which objects a message links to, and backfilling missing ids.
  *
- * A role of {@see \OCA\OpenRegister\Db\EmailLinkMapperInterface}, which extends it.
+ * Implemented by {@see \OCA\OpenRegister\Db\EmailLinkMessageIds}; no longer part of the mapper interface.
  */
 interface EmailLinkMessageIdsInterface {
 

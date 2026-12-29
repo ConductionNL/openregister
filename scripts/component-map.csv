@@ -822,6 +822,7 @@ Db/DeleteByObjectTrait.php,11,Db,Service,Service/Db/DeleteByObjectTrait.php,0,,K
 Db/DeleteLinksByObjectUuidTrait.php,11,Db,Integrations,Integrations/Db/DeleteLinksByObjectUuidTrait.php,0,,Integrations
 Db/EmailLink.php,76,Db,Integrations,Integrations/Db/EmailLink.php,0,334,Integrations
 Db/EmailLinkMapper.php,136,Db,Integrations,Integrations/Db/EmailLinkMapper.php,0,179,Integrations
+Db/EmailLinkMessageIds.php,115,Db,Integrations,Integrations/Db/EmailLinkMessageIds.php,0,,Integrations
 Db/EmptyPropertyClaim.php,14,Db,Service,Service/Db/EmptyPropertyClaim.php,0,485,Core
 Db/Endpoint.php,115,Db,Integrations,Integrations/Db/Endpoint.php,0,,Integrations
 Db/EndpointLog.php,94,Db,Integrations,Integrations/Db/EndpointLog.php,0,,Integrations

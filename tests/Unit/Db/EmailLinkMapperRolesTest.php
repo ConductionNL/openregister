@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkFinderInterface;
-use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkObjectListingInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkWritesInterface;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
@@ -40,7 +39,6 @@ final class EmailLinkMapperRolesTest extends TestCase {
 	private const ROLES = [
 		EmailLinkFinderInterface::class,
 		EmailLinkObjectListingInterface::class,
-		EmailLinkMessageIdsInterface::class,
 		EmailLinkWritesInterface::class,
 	];
 
@@ -61,7 +59,7 @@ final class EmailLinkMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(13, $declared);
+		$this->assertCount(10, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
 	}
 }

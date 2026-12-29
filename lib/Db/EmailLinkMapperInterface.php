@@ -23,16 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\EmailLink\EmailLinkFinderInterface;
-use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkObjectListingInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkWritesInterface;
 
 /**
- * Every public method of EmailLinkMapper, as the union of its four roles.
+ * Every public method of EmailLinkMapper, as the union of its three roles.
  *
  * Callers depend on this interface or on the thinnest role that covers their use, not on the class.
  */
 interface EmailLinkMapperInterface extends
-	EmailLinkFinderInterface, EmailLinkObjectListingInterface, EmailLinkMessageIdsInterface, EmailLinkWritesInterface
+	EmailLinkFinderInterface, EmailLinkObjectListingInterface, EmailLinkWritesInterface
 {
 }//end interface
