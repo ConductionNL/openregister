@@ -247,6 +247,24 @@ class ReportConditionTest extends TestCase {
 	}//end testNowWithoutAndWithAPositiveOffset()
 
 	/**
+	 * A date without a time counts as midnight in the instance's default time zone (UTC on Nextcloud) when compared with `NOW`.
+	 *
+	 * @return void
+	 */
+	public function testADateOnlyFieldCountsAsMidnightAgainstNow(): void {
+		$zone = date_default_timezone_get();
+		date_default_timezone_set('UTC');
+		try {
+			$now = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+			$this->assertTrue((new ReportCondition('dueAt < NOW - 5h'))->matches(['dueAt' => '2026-12-25'], $now));
+			$this->assertFalse((new ReportCondition('dueAt < NOW - 6h'))->matches(['dueAt' => '2026-12-25'], $now));
+		} finally {
+			date_default_timezone_set($zone);
+		}
+	}//end testADateOnlyFieldCountsAsMidnightAgainstNow()
+
+	/**
 	 * An hour offset that does not follow NOW is refused.
 	 *
 	 * @return void

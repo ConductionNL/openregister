@@ -103,16 +103,17 @@ class ReportSectionPeriodsTest extends TestCase {
 	}
 
 	/**
-	 * Only a section with both `missingFromPeriod` and `compareWithPreviousPeriod` lists missing keys.
+	 * Only a grouped section with both `missingFromPeriod` and `compareWithPreviousPeriod` lists missing keys.
 	 *
 	 * @return void
 	 */
 	public function testListsMissingKeysNeedsTheComparisonPeriod(): void {
 		$periods = new ReportSectionPeriods();
 
-		$this->assertTrue($periods->listsMissingKeys(['missingFromPeriod' => true, 'compareWithPreviousPeriod' => true]));
-		$this->assertFalse($periods->listsMissingKeys(['missingFromPeriod' => true]));
-		$this->assertFalse($periods->listsMissingKeys(['missingFromPeriod' => 'yes', 'compareWithPreviousPeriod' => true]));
-		$this->assertFalse($periods->listsMissingKeys(['compareWithPreviousPeriod' => true]));
+		$this->assertTrue($periods->listsMissingKeys(['type' => 'grouped', 'missingFromPeriod' => true, 'compareWithPreviousPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'grouped', 'missingFromPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'grouped', 'missingFromPeriod' => 'yes', 'compareWithPreviousPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'grouped', 'compareWithPreviousPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'total', 'missingFromPeriod' => true, 'compareWithPreviousPeriod' => true]));
 	}
 }
