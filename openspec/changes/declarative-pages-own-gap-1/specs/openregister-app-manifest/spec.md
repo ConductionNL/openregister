@@ -24,8 +24,8 @@ The `objects` and `organisation` pages SHALL be declared in `src/manifest.json` 
 #### Scenario: The organisations page is an index with quota and status columns
 - **GIVEN** the page `organisation` on `/organisation`
 - **WHEN** it loads
-- **THEN** the manifest declares it as `index` over the organisations source, with `status` and `quota` columns drawn by registered column widgets
-- **AND** switching the active organisation is a row action, and the active organisation shows below the page header
+- **THEN** the manifest declares it as `index` over the organisations source, with a `status` column drawn by the built-in `badge` cell widget and a `quota` column drawn by a cell widget OpenRegister registers
+- **AND** switching the active organisation is a row action, and the active organisation shows in the page's `below-header` slot
 - **AND** the registry has no `OrganisationsIndex` page component
 
 #### Scenario: A record the reader may not see shows the shared not-found state

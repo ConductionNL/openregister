@@ -11,8 +11,8 @@ Ruben decided on 29 Dec 2026 that every page in every Conduction app becomes man
 
 - **nc-vue, register and schema at runtime (ConductionNL/nextcloud-vue#3799).** An index page whose `config.register` and `config.schema` are `@route.<param>` sentinels remounts when the address names another pair. When the address names neither, it shows a register and schema picker (`CnRegisterSchemaSelect`) that goes to the page's own route with both params filled in.
 - **`objects`** becomes `type: "index"` on `/objects/:register?/:schema?` with `register: "@route.register"` and `schema: "@route.schema"`. `objectDetail` on `/objects/:register/:schema/:id` becomes the `detail` page its rows open.
-- **nc-vue, organisation columns (still to build).** The status and quota-percentage cells, and the active-organisation switch, become registered column and row widgets, so the manifest can name them.
-- **`organisation`** becomes `type: "index"` over the organisations source with those columns and the switch as a row action. The active-organisation banner sits in the page's below-header slot.
+- **Organisation columns: no nc-vue work needed.** nc-vue already draws app-registered cell widgets (`CnAppRoot`'s `cellWidgets`, named by `columns[].widget`) and fills an index page's `below-header` slot from the registry (`slots`). OpenRegister registers a quota-percentage cell widget and the active-organisation banner, and uses the built-in `badge` widget for status.
+- **`organisation`** becomes `type: "index"` over the organisations source with `status` (`badge`) and `quota` (the registered cell widget) columns and the switch as a row action. The active-organisation banner fills the page's `below-header` slot.
 - **Removal.** `ObjectsIndex`, `OrganisationsIndex` and their CSS go, or are reduced to the widget a page mounts. Their registry entries and specs are updated.
 
 ## What does not change
