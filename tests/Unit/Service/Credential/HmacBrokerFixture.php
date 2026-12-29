@@ -68,6 +68,11 @@ final class HmacBrokerFixture {
 	public const BOBS = '66666666-6666-6666-6666-666666666666';
 
 	/**
+	 * A personal inject-only credential owned by alice, allowed for openregister, with no secret stored.
+	 */
+	public const UNSTORED = '77777777-7777-7777-7777-777777777777';
+
+	/**
 	 * The name {@see PLAIN} and {@see BOBS} share.
 	 */
 	public const PLAIN_NAME = 'hook-signing-secret';
@@ -119,6 +124,7 @@ final class HmacBrokerFixture {
 			self::OTHER_APP => ['name' => 'other-app-secret', 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['another-app']],
 			self::PROXY     => ['name' => 'proxy-secret', 'provider' => 'doffin', 'owner' => 'alice', 'allowedApps' => ['openregister']],
 			self::BOBS      => ['name' => self::PLAIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'bob', 'allowedApps' => ['openregister']],
+			self::UNSTORED  => ['name' => 'unstored-secret', 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
 		];
 
 		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
@@ -155,7 +161,8 @@ final class HmacBrokerFixture {
 
 		$store = $test->getMockBuilder(CredentialStore::class)->disableOriginalConstructor()->getMock();
 		$store->method('get')->willReturnCallback(
-			static fn (string $id): string => match ($id) {
+			static fn (string $id): ?string => match ($id) {
+				self::UNSTORED => null,
 				self::SEVERAL => (string)json_encode(self::SEVERAL_SECRETS),
 				self::DOCUMENT => (string)json_encode(['appId' => '1', 'privateKeyPem' => 'PEM-KEY-MATERIAL', 'webhookSecret' => self::SECRET]),
 				default => self::SECRET,
