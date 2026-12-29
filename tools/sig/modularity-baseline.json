@@ -1339,6 +1339,7 @@
   "lib/Db/MagicMapper/MagicTableRowReaderInterface.php",
   "lib/Db/MagicMapper/RelationBatchLookup.php",
   "lib/Db/MagicMapper/SeedSlugRoutingInterface.php",
+  "lib/Db/MagicMapper/StatisticsScope.php",
   "lib/Db/ManagedByConfigurationTrait.php",
   "lib/Db/ObjectEntity.php",
   "lib/Db/ObjectEntity/ObjectEntityFieldTypes.php",
