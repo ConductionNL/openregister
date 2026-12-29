@@ -148,6 +148,34 @@ class ReportReadLogTest extends TestCase {
 		}
 	}//end testReadsAreLoggedPerCountedObjectNamingTheTemplate()
 
+	/**
+	 * The template name joins what the attributions already sealed in the entry's result summary
+	 * (purpose, token, organisation, acting agent); it never replaces it.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testTheTemplateNameKeepsTheSealedAttributions(): void {
+		$reads = $this->createMock(ReadRecorderInterface::class);
+		$reads->method('deferRead')->willReturnCallback(
+			function (ObjectEntity $object): AuditTrail {
+				$entry = new AuditTrail();
+				$entry->setObjectUuid($object->getUuid());
+				$entry->setResultSummary(['purpose' => 'case-handling', 'token' => ['consumer' => 'koppeling-1']]);
+				$this->entries[] = $entry;
+				return $entry;
+			}
+		);
+		$log = new ReportReadLog($this->rows([$this->object('a')]), $reads);
+
+		$this->generator($log)->generate($this->template(['logReads' => true]), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+
+		$this->assertCount(1, $this->entries);
+		$this->assertSame(
+			['purpose' => 'case-handling', 'token' => ['consumer' => 'koppeling-1'], 'reportTemplate' => 'tpl-1'],
+			$this->entries[0]->getResultSummary()
+		);
+	}//end testTheTemplateNameKeepsTheSealedAttributions()
+
 	public function testATemplateWithoutTheOptionWritesNoReadEntries(): void {
 		$rows = $this->createMock(ReportRowReader::class);
 		$rows->expects($this->never())->method('entities');

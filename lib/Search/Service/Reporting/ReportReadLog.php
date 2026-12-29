@@ -159,7 +159,10 @@ final class ReportReadLog {
 				$key = (string)($object->getUuid() ?? $object->getId());
 				if (isset($seen[$key]) === false) {
 					$seen[$key] = true;
-					$this->reads->deferRead(object: $object)->setResultSummary(['reportTemplate' => $name]);
+					// Added to the summary, never in its place: the attributions already sealed the purpose,
+					// token, organisation and acting agent in it.
+					$entry = $this->reads->deferRead(object: $object);
+					$entry->setResultSummary(array_merge(($entry->getResultSummary() ?? []), ['reportTemplate' => $name]));
 				}
 			}
 		}
