@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\UnavailableServiceExceptionInterface;
  * The controllers' exception mapping (Core) answers it with 503; the areas whose
  * services can be unavailable implement it on their own exceptions.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  */
 interface ServiceUnavailableExceptionInterface extends UnavailableServiceExceptionInterface {
 }//end interface

@@ -222,7 +222,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @var array|null List of consumer organisation UUIDs
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	protected ?array $sharedWith = null;
 

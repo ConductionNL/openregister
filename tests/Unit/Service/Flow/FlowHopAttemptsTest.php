@@ -136,8 +136,9 @@ final class FlowHopAttemptsTest extends TestCase {
 	 */
 	public function testForgetAttemptsClearsOnlyThisStep(): void {
 		$state = new FlowResumeState();
-		FlowStepAttempts::record($state, 'review', 2);
-		FlowStepAttempts::record($state, 'other', 1);
+		FlowStepAttempts::recordFailure($state, 'review');
+		FlowStepAttempts::recordFailure($state, 'review');
+		FlowStepAttempts::recordFailure($state, 'other');
 		$hop = $this->walkHop([FlowResumeState::CONTEXT_KEY => $state], self::RETRYING);
 
 		FlowHopAttempts::forgetAttempts(hop: $hop);

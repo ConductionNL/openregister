@@ -26,7 +26,6 @@ use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCP\App\Events\AppEnableEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -58,10 +57,7 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function webhookDelivery(IRegistrationContext $context): void {
-		$events = IntegrationWebhookEvents::entityChanges();
-		foreach ($events as $event) {
-			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
-		}
+		(new IntegrationsWebhookListeners())->webhookDelivery(context: $context);
 	}//end webhookDelivery()
 
 	/**
@@ -87,9 +83,7 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function objectStateWebhooks(IRegistrationContext $context): void {
-		foreach (IntegrationWebhookEvents::objectStateChanges() as $event) {
-			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
-		}
+		(new IntegrationsWebhookListeners())->objectStateWebhooks(context: $context);
 	}//end objectStateWebhooks()
 
 	/**

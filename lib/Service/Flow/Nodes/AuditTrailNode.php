@@ -37,18 +37,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Flow\FlowItemOptions;
+use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCP\IUserManager;
 use RuntimeException;
 use UnexpectedValueException;
 
 /**
  * Puts an object's audit trail, or one entry of it, on each item.
+ *
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
 class AuditTrailNode extends ObjectNodeBase implements
 	IFlowNode,
@@ -66,15 +69,20 @@ class AuditTrailNode extends ObjectNodeBase implements
 	public const NODE_ID = 'openregister.audit-trail';
 
 	/**
+	 * Where the trail lands when the step names no `output`.
+	 *
+	 * @var string
+	 */
+	private const DEFAULT_OUTPUT_KEY = 'auditTrail';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing) and the audit-trail read.
-	 * @param IUserManager              $userManager  Resolves the acting identity.
-	 * @param FlowNodePresentation      $presentation Translations and the palette icon.
+	 * @param AuditTrailReader     $reader       Reads the trail as the run's acting identity.
+	 * @param FlowNodePresentation $presentation Translations and the palette icon.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserManager $userManager,
+		private readonly AuditTrailReader $reader,
 		private readonly FlowNodePresentation $presentation,
 	) {
 	}//end __construct()
@@ -248,12 +256,56 @@ class AuditTrailNode extends ObjectNodeBase implements
 
 		$this->validateConfig(config: $call->config);
 
-		return (new AuditTrailReader(
-			objects: $this->objects,
-			userManager: $this->userManager,
-			l10n: $this->presentation->l10n
-		))->read(call: $call);
+		return $this->readTrails(call: $call);
 	}//end execute()
+
+	/**
+	 * Read the trail for every item of a validated, non-empty call.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 *
+	 * @return array The items, each with the trail (or the one entry) added.
+	 *
+	 * @throws RuntimeException When the run has no usable acting identity, or the object or entry does not resolve.
+	 */
+	private function readTrails(FlowNodeCall $call): array {
+		$owner  = $this->reader->owner(context: $call->context);
+		$output = $this->outputKey(config: $call->config);
+
+		$out = [];
+		foreach ($call->items as $index => $item) {
+			$json          = (array)($item[FlowItems::JSON] ?? []);
+			$json[$output] = $this->reader->trailFor(owner: $owner, target: $this->target(config: $call->config, json: $json));
+			$out[]         = FlowItems::item(
+				json: $json,
+				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index)
+			);
+		}
+
+		return $out;
+	}//end readTrails()
+
+	/**
+	 * The object, and the entry if one is configured, rendered against one item.
+	 *
+	 * @param array $config The step configuration.
+	 * @param array $json   The item's record.
+	 *
+	 * @return AuditTrailTarget The target of the read.
+	 *
+	 * @throws RuntimeException When a configured template renders empty or leaves a placeholder unresolved.
+	 */
+	private function target(array $config, array $json): AuditTrailTarget {
+		$object = $this->render(template: (string)$config['object'], json: $json, key: 'object');
+		if (trim((string)($config['entry'] ?? '')) === '') {
+			return new AuditTrailTarget(object: $object);
+		}
+
+		return new AuditTrailTarget(
+			object: $object,
+			entry: $this->render(template: (string)$config['entry'], json: $json, key: 'entry')
+		);
+	}//end target()
 
 	/**
 	 * What kind of step this is: it reads from the register.
@@ -266,4 +318,51 @@ class AuditTrailNode extends ObjectNodeBase implements
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
+
+	/**
+	 * Render a config template against the item, refusing an empty result.
+	 *
+	 * An identifier that renders empty would read a different object than the
+	 * author meant — or none — and report success either way.
+	 *
+	 * @param string $template The template.
+	 * @param array  $json     The item's record.
+	 * @param string $key      The config key, for the message.
+	 *
+	 * @return string The rendered identifier.
+	 *
+	 * @throws RuntimeException When the template renders empty or leaves a placeholder unresolved.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function render(string $template, array $json, string $key): string {
+		$rendered = FlowValueTemplate::renderTracked(value: $template, json: $json);
+		$value    = trim((string)$rendered['value']);
+		if ($rendered['unresolved'] !== [] || $value === '') {
+			throw new RuntimeException(
+				$this->presentation->l10n->t(
+					'The audit-trail step\'s %s could not be rendered from this item.',
+					[$key]
+				)
+			);
+		}
+
+		return $value;
+	}//end render()
+
+	/**
+	 * The item key the result lands under.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return string The key.
+	 */
+	private function outputKey(array $config): string {
+		$key = trim((string)($config['output'] ?? ''));
+		if ($key === '') {
+			return self::DEFAULT_OUTPUT_KEY;
+		}
+
+		return $key;
+	}//end outputKey()
 }//end class

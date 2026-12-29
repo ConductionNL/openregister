@@ -1,0 +1,246 @@
+[
+    [
+        "openregister_flow_defs",
+        "createTable"
+    ],
+    [
+        "openregister_flow_defs",
+        "addColumn",
+        "id",
+        "bigint",
+        {
+            "autoincrement": true,
+            "notnull": true,
+            "length": 20
+        }
+    ],
+    [
+        "openregister_flow_defs",
+        "addColumn",
+        "hash",
+        "string",
+        {
+            "notnull": true,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_defs",
+        "addColumn",
+        "flow_uuid",
+        "string",
+        {
+            "notnull": false,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_defs",
+        "addColumn",
+        "definition",
+        "text",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_flow_defs",
+        "addColumn",
+        "created",
+        "datetime",
+        {
+            "notnull": false
+        }
+    ],
+    [
+        "openregister_flow_defs",
+        "setPrimaryKey",
+        [
+            "id"
+        ]
+    ],
+    [
+        "openregister_flow_defs",
+        "addUniqueIndex",
+        [
+            "hash"
+        ],
+        "idx_flow_defs_hash"
+    ],
+    [
+        "openregister_flow_defs",
+        "addIndex",
+        [
+            "flow_uuid"
+        ],
+        "idx_flow_defs_flow"
+    ],
+    [
+        "openregister_flow_versions",
+        "createTable"
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "id",
+        "bigint",
+        {
+            "autoincrement": true,
+            "notnull": true,
+            "length": 20
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "flow_uuid",
+        "string",
+        {
+            "notnull": true,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "version",
+        "integer",
+        {
+            "notnull": true,
+            "default": 1
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "status",
+        "string",
+        {
+            "notnull": true,
+            "length": 16,
+            "default": "draft"
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "definition_hash",
+        "string",
+        {
+            "notnull": true,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "owner",
+        "string",
+        {
+            "notnull": false,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "organisation",
+        "string",
+        {
+            "notnull": false,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "published_at",
+        "datetime",
+        {
+            "notnull": false
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "published_by",
+        "string",
+        {
+            "notnull": false,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "deprecated_at",
+        "datetime",
+        {
+            "notnull": false
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "addColumn",
+        "created",
+        "datetime",
+        {
+            "notnull": false
+        }
+    ],
+    [
+        "openregister_flow_versions",
+        "setPrimaryKey",
+        [
+            "id"
+        ]
+    ],
+    [
+        "openregister_flow_versions",
+        "addUniqueIndex",
+        [
+            "flow_uuid",
+            "version"
+        ],
+        "or_flowver_uniq"
+    ],
+    [
+        "openregister_flow_versions",
+        "addIndex",
+        [
+            "flow_uuid",
+            "status"
+        ],
+        "or_flowver_status"
+    ],
+    [
+        "openregister_flows",
+        "addColumn",
+        "version",
+        "integer",
+        {
+            "notnull": true,
+            "default": 1
+        }
+    ],
+    [
+        "openregister_flows",
+        "addColumn",
+        "lifecycle_status",
+        "string",
+        {
+            "notnull": true,
+            "length": 16,
+            "default": "draft"
+        }
+    ],
+    [
+        "openregister_flow_runs",
+        "addColumn",
+        "flow_version",
+        "integer",
+        {
+            "notnull": false
+        }
+    ]
+]
