@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 297;
+	private const LISTENER_COUNT = 298;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -99,7 +99,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
 	 * the same listeners, in the same order (count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = '17d5c1f42df71c61c44ce5bc415f9ea3166eb81e587e45ca441eaec2aa74c0cc';
+	private const SEQUENCE_SHA256 = '731b054607ad447b7d9293bf0840d6f16a33c7e17fc98d00bddac7cc147a3e73';
 
 	/**
 	 * The registration calls, in call order, with every argument.

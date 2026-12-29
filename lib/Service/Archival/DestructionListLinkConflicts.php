@@ -148,26 +148,26 @@ class DestructionListLinkConflicts {
 			return [];
 		}
 
+		$template    = self::asReferencing(schema: $schema, fields: $fields);
 		$referencing = [];
 		foreach ($this->registers->getAllRegisterIdsWithSchema((int) $schema->getId()) as $registerId) {
-			$referencing[] = self::asReferencing(schema: $schema, fields: $fields, registerId: (int) $registerId);
+			$referencing[] = $template->inRegister(registerId: (int) $registerId);
 		}
 
 		return $referencing;
 	}//end referencingIn()
 
 	/**
-	 * The referencing schema in one register: its first pointing field, then the others.
+	 * The referencing schema, not yet placed in a register: its first pointing field, then the others.
 	 *
-	 * @param Schema             $schema     The referencing schema.
-	 * @param array<int, string> $fields     Its properties that point at an entry's schema, not empty.
-	 * @param int                $registerId A register that holds it.
+	 * @param Schema             $schema The referencing schema.
+	 * @param array<int, string> $fields Its properties that point at an entry's schema, not empty.
 	 *
 	 * @return ReferencingSchema
 	 */
-	private static function asReferencing(Schema $schema, array $fields, int $registerId): ReferencingSchema {
+	private static function asReferencing(Schema $schema, array $fields): ReferencingSchema {
 		return new ReferencingSchema(
-			registerId: $registerId,
+			registerId: 0,
 			schema: $schema,
 			fieldName: $fields[0],
 			additionalFieldNames: array_slice($fields, 1)

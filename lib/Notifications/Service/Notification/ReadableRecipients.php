@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -56,14 +54,13 @@ class ReadableRecipients {
 	 * The uids, in their order, that may read the object.
 	 *
 	 * @param array<int, string> $uids   The resolved recipients.
-	 * @param ObjectEntity       $object The object the notification is about.
-	 * @param Schema             $schema The object's schema.
+	 * @param ReadTarget         $target The object the notification is about, with its schema.
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
 	 */
-	public function filter(array $uids, ObjectEntity $object, Schema $schema): array {
+	public function filter(array $uids, ReadTarget $target): array {
 		if ($uids === []) {
 			return [];
 		}
@@ -74,22 +71,21 @@ class ReadableRecipients {
 		}
 
 		return array_values(
-			array_filter($uids, fn (string $uid): bool => $this->mayRead(uid: $uid, object: $object, schema: $schema) === true)
+			array_filter($uids, fn (string $uid): bool => $this->mayRead(uid: $uid, target: $target) === true)
 		);
 	}//end filter()
 
 	/**
 	 * Whether one user may read the object; false when the check fails.
 	 *
-	 * @param string       $uid    The user.
-	 * @param ObjectEntity $object The object.
-	 * @param Schema       $schema The object's schema.
+	 * @param string     $uid    The user.
+	 * @param ReadTarget $target The object, with its schema.
 	 *
 	 * @return bool
 	 */
-	private function mayRead(string $uid, ObjectEntity $object, Schema $schema): bool {
+	private function mayRead(string $uid, ReadTarget $target): bool {
 		try {
-			return $this->permissions?->mayRead(userId: $uid, object: $object, schema: $schema) === true;
+			return $this->permissions?->mayRead(userId: $uid, object: $target->object, schema: $target->schema) === true;
 		} catch (Throwable $e) {
 			$this->logger->warning(sprintf('[ReadableRecipients] read check failed: %s', $e->getMessage()));
 			return false;

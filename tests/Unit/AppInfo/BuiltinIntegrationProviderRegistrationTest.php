@@ -97,7 +97,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface',
 			'Psr\Log\LoggerInterface',
 			'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider',
-			'OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade',
 			'OCP\ICacheFactory',
 			'OCP\AppFramework\Utility\ITimeFactory',
 		],

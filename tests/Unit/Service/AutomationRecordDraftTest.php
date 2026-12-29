@@ -25,14 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AutomationRecordDraft;
-use OCA\OpenRegister\Service\AutomationRecordWriter;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins AutomationRecordDraft::of and that AutomationRecordWriter::draft delegates.
+ * Pins AutomationRecordDraft::of.
  *
  * @covers \OCA\OpenRegister\Service\AutomationRecordDraft
- * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
  * @uses   \OCA\OpenRegister\Db\AutomationRecord
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
@@ -88,16 +86,4 @@ final class AutomationRecordDraftTest extends TestCase {
 		$blank->setSchema('');
 		$this->assertNull(AutomationRecordDraft::of(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: $blank)->getSchemaId());
 	}//end testKeyAndObjectEdges()
-
-	/**
-	 * AutomationRecordWriter::draft delegates, so old callers get the same record.
-	 *
-	 * @return void
-	 */
-	public function testWriterDraftAnswersTheSame(): void {
-		$this->assertEquals(
-			AutomationRecordDraft::of(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: self::object()),
-			AutomationRecordWriter::draft(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: self::object())
-		);
-	}//end testWriterDraftAnswersTheSame()
 }//end class

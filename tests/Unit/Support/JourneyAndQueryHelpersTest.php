@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Direct tests for static helpers no test called by name:
- * JourneyRunService::answersFrom (an unmapped write keeps the answers and
+ * JourneyRunResume::answersFrom (an unmapped write keeps the answers and
  * drops id, uuid and _/@ keys; a mapped write takes declared fields only),
  * JourneyRepeatingCommit::anyRepeats, OpenConnectorHttpProvider::declaredQuery
  * (only declared names, filters before the query, empty values dropped),
@@ -27,13 +27,13 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\JourneyRepeatingCommit;
-use OCA\OpenRegister\Service\Form\JourneyRunService;
+use OCA\OpenRegister\Service\Form\JourneyRunResume;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
+ * @covers \OCA\OpenRegister\Service\Form\JourneyRunResume
  * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
  * @covers \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider
  * @covers \OCA\OpenRegister\AppHost\Routes
@@ -55,9 +55,9 @@ final class JourneyAndQueryHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['name' => 'Sanne', 'email' => 's@example.org', 7 => 'seven', 'idea' => 'x'],
-			JourneyRunService::answersFrom([], $data)
+			JourneyRunResume::answersFrom([], $data)
 		);
-		$this->assertSame(['name' => 'Sanne'], JourneyRunService::answersFrom(['mapping' => 'not a mapping'], ['name' => 'Sanne', 'id' => 1]));
+		$this->assertSame(['name' => 'Sanne'], JourneyRunResume::answersFrom(['mapping' => 'not a mapping'], ['name' => 'Sanne', 'id' => 1]));
 	}
 
 	public function testAMappedWriteTakesTheDeclaredFields(): void {
@@ -78,9 +78,9 @@ final class JourneyAndQueryHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['fullName' => 'Sanne', 'contact' => null, 'internal' => 'kept when mapped'],
-			JourneyRunService::answersFrom($write, $data)
+			JourneyRunResume::answersFrom($write, $data)
 		);
-		$this->assertSame([], JourneyRunService::answersFrom(['mapping' => []], $data));
+		$this->assertSame([], JourneyRunResume::answersFrom(['mapping' => []], $data));
 	}
 
 	public function testAnyRepeatsNeedsANonBlankForEach(): void {

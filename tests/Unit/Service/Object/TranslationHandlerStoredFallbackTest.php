@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
 /**
  * readValue's fall back to the stored map's first variant (legacy data in a language outside the chain).
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 #[CoversClass(TranslationHandler::class)]
 #[UsesClass(TranslationScope::class)]

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ConsumerMapperInterface;
 /**
  * The default consumer source: OpenRegister's Consumer entities.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class ConsumerMapperSource implements ConsumerSource {
 
@@ -44,7 +44,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @param ConsumerMapperInterface $consumers OpenRegister's consumer table.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		private readonly ConsumerMapperInterface $consumers,
@@ -58,7 +58,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @return ResolvedConsumer|null The consumer, or null.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[\Override]
 	public function findByIssuer(string $issuer): ?ResolvedConsumer {
@@ -77,7 +77,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @return ResolvedConsumer|null The consumer, or null.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[\Override]
 	public function findByApiKey(string $apiKey): ?ResolvedConsumer {
@@ -118,7 +118,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @return ResolvedConsumer
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function resolve(Consumer $consumer): ResolvedConsumer {
 		return new ResolvedConsumer(

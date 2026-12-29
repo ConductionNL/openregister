@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-scopes/specs/rbac-scopes/spec.md#requirement-scope-caching-for-performance
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-scope-caching-for-performance
  */
 
 declare(strict_types=1);

@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTransferAttemptInterface {
 
@@ -94,7 +94,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @return array<string,mixed> The updated transfer list with results.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: One job run performs one transport attempt per package)
 	 */
 	public function executeTransfer(array $transferList, TransportInterface $transport): array {
@@ -118,7 +118,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @return array<string,mixed> The updated transfer list (status, attempts[], transferResult).
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: One job run performs one transport attempt per package)
 	 */
 	#[\Override]
