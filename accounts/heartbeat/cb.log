@@ -796,3 +796,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:02:01Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:02:25Z cb-7 end ConductionNL/integriq#5744 adopt-note-ids fills a target-less comment contract (2ffe16c8); reviews: FIXED openregister#21318, APPROVE planninq#1929 openregister#21320 learniq#4051; slice PR openregister#21332 for #17011
+- 2026-12-29T05:02:25Z cb-7 run-end 42m reason:other: review queue empty except a 6k-line PR, too little time left for it stories:ConductionNL/integriq#5744,ConductionNL/openregister#17011
