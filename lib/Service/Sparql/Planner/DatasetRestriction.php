@@ -61,11 +61,13 @@ final class DatasetRestriction {
 	 *
 	 * @return list<PlannerSchema>
 	 *
-	 * @throws SparqlPlanningException When a FROM IRI names no queryable register or another register than the route.
+	 * @throws SparqlPlanningException When a FROM IRI names no queryable register or another register than the route,
+	 *                                 or the query has a FROM NAMED, which needs GRAPH patterns (F.3).
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-F.1
 	 */
 	public function restrict(array $schemas, array $dataset, ?string $routeRegister=null): array {
+		self::refuseNamedGraphs(dataset: $dataset);
 		$known    = array_map(static fn (PlannerSchema $schema): string => $schema->table->register, $schemas);
 		$wanted   = [];
 		foreach (($dataset['default'] ?? []) as $iri) {
@@ -93,4 +95,22 @@ final class DatasetRestriction {
 			array_filter($schemas, static fn (PlannerSchema $schema): bool => in_array($schema->table->register, $wanted, true))
 		);
 	}//end restrict()
+
+	/**
+	 * Refuse FROM NAMED: it only matters to GRAPH patterns (F.3), and without FROM it also empties
+	 * the default graph, so reading every register would be a silent wrong answer.
+	 *
+	 * @param array{default?: list<string>, named?: list<string>} $dataset The parsed FROM and FROM NAMED IRIs.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlPlanningException When the query has a FROM NAMED.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-F.1
+	 */
+	private static function refuseNamedGraphs(array $dataset): void {
+		if (($dataset['named'] ?? []) !== []) {
+			throw new SparqlPlanningException(errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE, detail: 'FROM NAMED');
+		}
+	}//end refuseNamedGraphs()
 }//end class
