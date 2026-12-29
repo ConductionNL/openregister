@@ -330,20 +330,20 @@ class ExportRightService implements ExportRightInterface {
 			return null;
 		}
 
-		return $this->refusalForSchema(schema: $schema, userId: $userId, object: $object);
+		return $this->refusalForSchema(schema: $schema, principal: ['userId' => $userId, 'object' => $object]);
 	}//end refusalForUid()
 
 	/**
 	 * The refusal for a principal who is not an administrator, or null when
 	 * they may export.
 	 *
-	 * @param Schema|null       $schema The schema being exported, when it resolves.
-	 * @param string            $userId The principal the export runs as.
-	 * @param ObjectEntity|null $object The one object the export is about, when there is one.
+	 * @param Schema|null                                    $schema    The schema being exported, when it resolves.
+	 * @param array{userId: string, object: ?ObjectEntity} $principal The principal the export runs as, and the one object
+	 *                                                                the export is about, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 */
-	private function refusalForSchema(?Schema $schema, string $userId, ?ObjectEntity $object): ?ExportRefusedException {
+	private function refusalForSchema(?Schema $schema, array $principal): ?ExportRefusedException {
 		if ($schema === null) {
 			// A register-wide export with no single schema is checked per schema
 			// by its caller. Reaching here with nothing to read means the rule
@@ -356,7 +356,7 @@ class ExportRightService implements ExportRightInterface {
 			);
 		}
 
-		return $this->refusalUnlessHeld(schema: $schema, userId: $userId, object: $object);
+		return $this->refusalUnlessHeld(schema: $schema, principal: $principal);
 	}//end refusalForSchema()
 
 	/**
@@ -380,13 +380,14 @@ class ExportRightService implements ExportRightInterface {
 	/**
 	 * The refusal when the principal does not hold the verb this schema asks for.
 	 *
-	 * @param Schema            $schema The schema.
-	 * @param string            $userId The principal the export runs as.
-	 * @param ObjectEntity|null $object The object a row grant is evaluated against, when there is one.
+	 * @param Schema                                         $schema    The schema.
+	 * @param array{userId: string, object: ?ObjectEntity} $principal The principal the export runs as, and the object a
+	 *                                                                row grant is evaluated against, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when they hold it.
 	 */
-	private function refusalUnlessHeld(Schema $schema, string $userId, ?ObjectEntity $object): ?ExportRefusedException {
+	private function refusalUnlessHeld(Schema $schema, array $principal): ?ExportRefusedException {
+		$object = $principal['object'];
 		// Until somebody narrows the verb on this schema, it is held wherever
 		// `read` is held. See design D-2.
 		$action = self::FALLBACK_ACTION;
@@ -395,7 +396,7 @@ class ExportRightService implements ExportRightInterface {
 		}
 
 		$ask = (new PermissionAsk(schema: $schema, action: $action))
-			->askedBy(userId: $userId, objectOwner: $object?->getOwner())
+			->askedBy(userId: $principal['userId'], objectOwner: $object?->getOwner())
 			->about(object: $object, register: null);
 		if ($this->isHeld(ask: $ask) === true) {
 			return null;
