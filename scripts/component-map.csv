@@ -7355,6 +7355,7 @@ BackgroundJob/Support/FlowRunWorkerLog.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/OrganisationDriftLog.php,,BackgroundJob,,,,,Core
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Db/MagicMapper/MagicSearchTables.php,,Db,,,,,Core
+Notifications/Service/Notification/NotificationFaults.php,,Notifications,,,,,Notifications
 Db/TenantedTable.php,,Db,,,,,Integrations
 Db/SourceMapperServices.php,,Db,,,,,Integrations
 Db/MappingMapperServices.php,,Db,,,,,Integrations
