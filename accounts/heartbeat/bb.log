@@ -1683,3 +1683,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T07:12:32Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T07:19:07Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:18:45Z bb-1 end reviews: planninq#1939 versioniq#1478 integriq#5803 openregister#21390 stackiq#3565 stackiq#3568 stackiq#3094 learniq#3886 keepiq#2908 approved
+- 2026-12-29T07:18:45Z bb-1 run-end 35m reason:other: review queue empty after 9 reviews, remaining own PR stackiq#3245 needs a design decision on main's enrichment overlap stories:none
