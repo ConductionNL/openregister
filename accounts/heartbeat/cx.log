@@ -2120,3 +2120,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-29T08:10:22Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T08:15:19Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T08:26:13Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:33:37Z cx-4 end ConductionNL/filinq#3410 SigningTaskListener complexity slice in filinq#3413; reviewed openregister#21411 and #21407 (approved)
+- 2026-12-29T08:33:37Z cx-4 run-end 48m reason:other: 45 minutes used; parameter-list, unit-size, filinq and spec-tag slices all held by siblings stories:ConductionNL/filinq#3410,ConductionNL/openregister#16965
