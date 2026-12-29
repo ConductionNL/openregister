@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 class ExampleSetControllerTest extends TestCase {
 	private IRequest&MockObject $request;
@@ -94,7 +94,7 @@ class ExampleSetControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	public function testInstallPassesThePasswordAndDailyMarkAsRunOptions(): void {
 		$this->request->method('getParam')->willReturnMap([

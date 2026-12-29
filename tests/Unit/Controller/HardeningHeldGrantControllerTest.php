@@ -171,7 +171,8 @@ class HardeningHeldGrantControllerTest extends TestCase {
 				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
 				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
 				changeLog: new HeldGrantChangeLog(
-					accessLog: ($schemaLog ?? $registerLog),
+					registerLog: ($schemaLog ?? $registerLog),
+					schemaLog: ($schemaLog ?? $registerLog),
 					logger: ($logger ?? $this->createMock(LoggerInterface::class))
 				)
 			)

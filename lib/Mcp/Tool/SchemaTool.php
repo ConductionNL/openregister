@@ -452,7 +452,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @psalm-return array{success: true, message: string, data: mixed}
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function deleteSchema(string $id): array {
 		// Stays global: the agent tool takes no register parameter.

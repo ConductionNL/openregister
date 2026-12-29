@@ -112,7 +112,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerTokenGrant
 			$stored = ($storedAuthorization[TokenGrant::KEY] ?? null);
 		}
 
-		$grant = TokenGrant::fromStored(stored: $stored, tokenId: $tokenId);
+		$grant = StoredTokenGrant::read(stored: $stored, tokenId: $tokenId);
 		$this->bind(grant: $grant);
 
 		return $grant;

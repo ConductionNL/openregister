@@ -143,7 +143,7 @@ class SystemEntityNotificationListener implements IEventListener {
 	private function dispatchChange(array $eventData, Schema $schema): void {
 		[$entity, $slug, $trigger] = $eventData;
 
-		$adapter = new SystemEntityObjectAdapter(entity: $entity, systemSlug: $slug);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $entity, systemSlug: $slug);
 		$context = $this->changeContext(eventData: $eventData);
 		if ($context === null) {
 			return;

@@ -161,7 +161,7 @@ class HierarchyGrantExpander {
 	 *
 	 * @return string|null The parent property, or null without a hierarchy.
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function parentPropertyOf(Schema $schema): ?string {

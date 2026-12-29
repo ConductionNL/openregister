@@ -27,15 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use ReflectionClass;
 
 /**
- * Saves the nested objects of a cascade through the save handler.
+ * Reads what the cascade needs from the save handler.
  *
  * @spec openspec/specs/linked-entity-types/spec.md
  */
@@ -44,29 +39,12 @@ final class CascadeSaves {
 	/**
 	 * Constructor.
 	 *
-	 * @param SaveObjectWriterInterface $saveHandler Handler for saving objects.
+	 * @param SaveObjectWriterInterface $saveHandler The save handler the cascade reads from.
 	 */
 	public function __construct(
 		private readonly SaveObjectWriterInterface $saveHandler,
 	) {
 	}//end __construct()
-
-	/**
-	 * Create one nested object in a schema; a new uuid is generated, and default RBAC and multitenancy apply.
-	 *
-	 * @param array    $data     The nested object, without identity.
-	 * @param int|null $register The register of the cascade target.
-	 * @param Schema   $schema   The schema the object is created in.
-	 *
-	 * @return ObjectEntity The created object.
-	 */
-	public function create(array $data, ?int $register, Schema $schema): ObjectEntity {
-		return $this->saveHandler->saveObject(
-			data: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-			guards: new ObjectSaveGuards(rbac: true, multitenancy: true)
-		);
-	}//end create()
 
 	/**
 	 * The URL generator the schema object needs, read from the save handler.

@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 /**
  * Request-scoped holder of writeOnly action inputs.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 final class ObjectActionSecrets {
 
@@ -94,7 +94,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function hold(array $values): string {
 		$ref = bin2hex(random_bytes(16));
@@ -110,7 +110,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<string, mixed> The values.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function read(mixed $ref): array {
 		if (is_string($ref) === false) {
@@ -133,7 +133,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int|string, mixed> The items.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function redactItems(array $items, mixed $ref): array {
 		$names = array_keys($this->read(ref: $ref));
@@ -178,7 +178,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int, mixed> The entries.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function redactLog(array $log, mixed $ref): array {
 		foreach ($log as $index => $entry) {
@@ -207,7 +207,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return string|null The text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function redactText(?string $text, mixed $ref): ?string {
 		if ($text === null) {
@@ -238,7 +238,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return mixed The data.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function redactCopies(mixed $data, mixed $ref): mixed {
 		$secrets = $this->copyableSecrets(ref: $ref);
@@ -370,7 +370,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function release(string $ref): void {
 		unset(self::$held[$ref]);

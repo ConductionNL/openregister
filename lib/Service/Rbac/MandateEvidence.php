@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use RuntimeException;
  * collaborator answers null (not held); a check that breaks throws, and the
  * caller refuses.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 class MandateEvidence implements MandateEvidenceInterface {
 
@@ -62,7 +62,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * @param SchemaCatalogInterface|null       $catalog     Loads the subject's schema.
 	 * @param PermissionCatalogueInterface|null $catalogue   The grantable verbs, and who declared each.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function __construct(
 		private readonly ?PermissionHandlerInterface $permissions = null,
@@ -79,7 +79,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @return bool True when grantable; false without a catalogue.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	#[\Override]
 	public function isGrantable(string $verb): bool {
@@ -95,7 +95,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
 	public function evidence(string $verb, string $uid, TaskInterface $task): array|null {

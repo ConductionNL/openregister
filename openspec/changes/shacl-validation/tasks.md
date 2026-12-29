@@ -19,12 +19,12 @@ Acceptance: attaching the GGM shapes URL to a `Nummeraanduiding` schema stores o
 
 Depends on: nothing (works on `EasyRdf\Graph` inputs).
 
-- [ ] 2.1 `ShapeGraph`, `ShapeCompiler`, `CompiledShapes` (plain array tree), `ConstraintRegistry`, `ShaclResult`, `ShaclReport` with `conforms` and results. REQ-SHV-006. 2 pt
-- [ ] 2.2 `TargetResolver`: `sh:targetClass` with in-graph `rdfs:subClassOf`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, implicit class target; `sh:deactivated`; `sh:severity` default. REQ-SHV-011. 1 pt
-- [ ] 2.3 `PropertyPath`: predicate, inverse, sequence, alternative, zero-or-more, one-or-more, zero-or-one with a visited set and the visit cap. REQ-SHV-011, REQ-SHV-015. 1 pt
-- [ ] 2.4 Constraints `Class`, `Datatype` (lexical validity per XSD type, number leniency of decision 11), `NodeKind`, `MinCount`, `MaxCount`, `MinExclusive`, `MinInclusive`, `MaxExclusive`, `MaxInclusive`, `MinLength`, `MaxLength`, `Pattern`, `LanguageIn`, `UniqueLang`. REQ-SHV-008, REQ-SHV-009. 2 pt
-- [ ] 2.5 `PatternTranslator` (XPath regex to PCRE; subtraction and unsupported categories refused). REQ-SHV-009. 1 pt
-- [ ] 2.6 W3C conformance harness `W3cConformanceTest` reading the data-shapes Core manifests from a fixture checkout (not shipped; CI fetches the pinned commit), with a skip list that must carry a reason per entry; manifests for this lane's components green. 1 pt
+- [x] 2.1 `ShapeGraph`, `ShapeCompiler`, `CompiledShapes` (plain array tree), `ConstraintRegistry`, `ShaclResult`, `ShaclReport` with `conforms` and results. REQ-SHV-006. 2 pt
+- [x] 2.2 `TargetResolver`: `sh:targetClass` with in-graph `rdfs:subClassOf`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, implicit class target; `sh:deactivated`; `sh:severity` default. REQ-SHV-011. 1 pt
+- [x] 2.3 `PropertyPath`: predicate, inverse, sequence, alternative, zero-or-more, one-or-more, zero-or-one with a visited set and the visit cap. REQ-SHV-011, REQ-SHV-015. 1 pt
+- [x] 2.4 Constraints `Class`, `Datatype` (lexical validity per XSD type, number leniency of decision 11), `NodeKind`, `MinCount`, `MaxCount`, `MinExclusive`, `MinInclusive`, `MaxExclusive`, `MaxInclusive`, `MinLength`, `MaxLength`, `Pattern`, `LanguageIn`, `UniqueLang`. REQ-SHV-008, REQ-SHV-009. 2 pt
+- [x] 2.5 `PatternTranslator` (XPath regex to PCRE; subtraction and unsupported categories refused). REQ-SHV-009. 1 pt
+- [x] 2.6 W3C conformance harness `W3cConformanceTest` reading the data-shapes Core manifests from a fixture checkout (not shipped; CI fetches the pinned commit), with a skip list that must carry a reason per entry; manifests for this lane's components green. 1 pt
 
 Acceptance: every W3C manifest for the components of this lane passes or is on the reasoned skip list; the PR body lists the pass count.
 

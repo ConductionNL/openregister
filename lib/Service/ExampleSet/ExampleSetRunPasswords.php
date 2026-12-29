@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * Seals and unseals the passwords of a run with ICrypto; a password that cannot
  * be read is logged and treated as absent, never guessed.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
  */
 final class ExampleSetRunPasswords {
 
@@ -59,7 +59,7 @@ final class ExampleSetRunPasswords {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
 	 */
 	public function taken(array $run): string {
 		if (is_string($run['password'] ?? null) === false || $run['password'] === '') {

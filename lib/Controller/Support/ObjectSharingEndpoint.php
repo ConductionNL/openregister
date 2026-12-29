@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * whose message is never the exception's: it can carry storage paths and share
  * internals.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	/**
@@ -59,7 +59,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -76,8 +76,9 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return ObjectEntity|JSONResponse The object, or the response to return.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function resolve(ObjectRef $ref): ObjectEntity|JSONResponse {
 		// An unknown register or schema is the caller's 404 like an unknown
 		// object (a made-up path answered 500 before); any other failure of
@@ -145,7 +146,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function answer(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->run(operation: $operation, context: $context), status: 200);
@@ -159,7 +160,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function answerValidated(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 200);
@@ -173,7 +174,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function answerCreated(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 201);
@@ -187,7 +188,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function answerRemoved(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 204);
@@ -217,8 +218,9 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return mixed The operation's result, or the JSONResponse to return.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function run(Closure $operation, string $context): mixed {
 		try {
 			return $operation();
@@ -235,7 +237,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return mixed The operation's result, or the JSONResponse to return.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function runValidated(Closure $operation, string $context): mixed {
 		try {
@@ -273,7 +275,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @return JSONResponse A generic 500.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function unexpected(\Throwable $exception, string $context): JSONResponse {
 		$this->logger->error(

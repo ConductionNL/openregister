@@ -145,13 +145,17 @@ class ObjectHelperUnitsGoldenTest extends TestCase {
 			utilityHandler: $utility,
 			logger: $this->createMock(LoggerInterface::class)
 		);
-		$cascadeSchema = new ReflectionMethod(CascadingHandler::class, 'cascadeSchema');
+		$creator       = new \OCA\OpenRegister\Service\Object\CascadeCreator(
+			saveHandler: $this->createMock(SaveObjectInterface::class),
+			schemaMapper: $schemaMapper
+		);
+		$cascadeSchema = new ReflectionMethod(\OCA\OpenRegister\Service\Object\CascadeCreator::class, 'cascadeSchema');
 
-		$this->assertNull($cascadeSchema->invoke($handler, []));
-		$this->assertNull($cascadeSchema->invoke($handler, ['$ref' => '']));
-		$this->assertNull($cascadeSchema->invoke($handler, ['$ref' => 'person']));
-		$this->assertNull($cascadeSchema->invoke($handler, ['$ref' => '#/components/schemas/']));
-		$this->assertSame('person', $cascadeSchema->invoke($handler, ['$ref' => '#/components/schemas/person'])?->getSlug());
+		$this->assertNull($cascadeSchema->invoke($creator, []));
+		$this->assertNull($cascadeSchema->invoke($creator, ['$ref' => '']));
+		$this->assertNull($cascadeSchema->invoke($creator, ['$ref' => 'person']));
+		$this->assertNull($cascadeSchema->invoke($creator, ['$ref' => '#/components/schemas/']));
+		$this->assertSame('person', $cascadeSchema->invoke($creator, ['$ref' => '#/components/schemas/person'])?->getSlug());
 
 		$this->assertSame(
 			['uuid-1', 'uuid-2'],

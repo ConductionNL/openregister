@@ -23,13 +23,12 @@ use OCA\OpenRegister\Db\MagicMapper\SeedSlugRoutingInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface
- * @covers \OCA\OpenRegister\Db\MagicMapper\SeedSlugRoutingInterface
- */
+// Interfaces are not a coverage target: the checks read their shape by reflection.
+#[CoversNothing]
 final class ObjectSlugSeedContractTest extends TestCase {
 
 	public function testTheSlugHandlerAnswersToTheSeedContract(): void {

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
@@ -80,18 +81,8 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 */
 	#[\Override]
 	public function resolve(ObjectEntityInterface $object): ?ReadRuleMatch {
-		$schemaId = $object->getSchema();
-		if ($schemaId === null || $schemaId === '') {
-			return null;
-		}
-
-		try {
-			$schema = $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ReadRuleResolver] schema of a read object could not be loaded; the read entry names no rule',
-				context: ['schema' => $schemaId, 'exception' => $e::class]
-			);
+		$schema = $this->schemaOrNull(schemaId: $object->getSchema());
+		if ($schema === null) {
 			return null;
 		}
 
@@ -102,6 +93,31 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 			caller: $this->callers->current()
 		);
 	}//end resolve()
+
+	/**
+	 * The schema of a read object, or null when it has none or (logged) when it cannot be loaded.
+	 *
+	 * @param string|null $schemaId The object's schema id.
+	 *
+	 * @return Schema|null The schema, or null.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	private function schemaOrNull(?string $schemaId): ?Schema {
+		if ($schemaId === null || $schemaId === '') {
+			return null;
+		}
+
+		try {
+			return $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[ReadRuleResolver] schema of a read object could not be loaded; the read entry names no rule',
+				context: ['schema' => $schemaId, 'exception' => $e::class]
+			);
+			return null;
+		}
+	}//end schemaOrNull()
 
 	/**
 	 * The first `read` entry of an authorization block that admits the caller to the object.
