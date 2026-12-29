@@ -104,6 +104,48 @@ final class WebhookLogViews {
 	}//end statsOf()
 
 	/**
+	 * One health row per webhook the caller may see: delivered, failed and pending-retry counts.
+	 *
+	 * An administrator sees every webhook, the owner their own. The failed deliveries waiting for a
+	 * retry are read once for all rows, not once per webhook.
+	 *
+	 * @return array{results: list<array<string, mixed>>, total: int} The rows.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-health-monitoring-must-track-delivery-statistics
+	 */
+	public function healthRows(): array {
+		$webhooks = $this->webhookMapper->findOwnedBy(uid: (string)$this->access->caller()?->getUID());
+		if ($this->access->isCurrentUserAdmin() === true) {
+			$webhooks = $this->webhookMapper->findAll(ListQuery::unbounded());
+		}
+
+		$pending = [];
+		foreach ($this->webhookLogMapper->findFailedForRetry(new DateTime()) as $log) {
+			$pending[$log->getWebhook()] = ($pending[$log->getWebhook()] ?? 0) + 1;
+		}
+
+		$rows = [];
+		foreach ($webhooks as $webhook) {
+			$id    = (int)$webhook->getId();
+			$stats = $this->webhookLogMapper->getStatistics($id);
+			$name  = $webhook->getName();
+			if ($name === '') {
+				$name = $webhook->getUrl();
+			}
+
+			$rows[] = [
+				'id'             => $id,
+				'name'           => $name,
+				'successful'     => (int)($stats['successful'] ?? 0),
+				'failed'         => (int)($stats['failed'] ?? 0),
+				'pendingRetries' => ($pending[$id] ?? 0),
+			];
+		}
+
+		return ['results' => $rows, 'total' => count($rows)];
+	}//end healthRows()
+
+	/**
 	 * How many failed deliveries of this one webhook wait for a retry, whoever asks.
 	 *
 	 * @param int $id The webhook id.

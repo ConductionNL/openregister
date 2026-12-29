@@ -630,6 +630,31 @@ class WebhooksController extends Controller {
 	}//end logStats()
 
 	/**
+	 * Per-webhook delivery health: delivered, failed and pending-retry counts in one read.
+	 *
+	 * @return JSONResponse The health rows of the webhooks the caller may see.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-health-monitoring-must-track-delivery-statistics
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function health(): JSONResponse {
+		if ($this->desks->access->mayNotManageAny() === true) {
+			return self::forbiddenResponse();
+		}
+
+		try {
+			return new JSONResponse(data: $this->desks->logViews->healthRows(), statusCode: 200);
+		} catch (\Exception $e) {
+			return $this->desks->failures->listingFailed(action: 'health', e: $e);
+		}
+	}//end health()
+
+	/**
 	 * Get all webhook logs with optional filtering
 	 *
 	 * @return JSONResponse JSON response with webhook logs

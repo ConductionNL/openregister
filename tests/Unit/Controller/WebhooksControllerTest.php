@@ -1753,6 +1753,15 @@ class WebhooksControllerTest extends TestCase {
 		$this->assertEquals(403, $result->getStatus());
 	}
 
+	public function testHealthRejectsACallerWhoMayManageNoWebhookWith403(): void {
+		$controller = $this->buildControllerAsNonAdmin();
+		$this->nonAdminMapper->expects($this->never())->method('findAll');
+
+		$result = $controller->health();
+
+		$this->assertEquals(403, $result->getStatus());
+	}
+
 	public function testAllLogsRejectsNonAdminWith403(): void {
 		$controller = $this->buildControllerAsNonAdmin();
 		$this->nonAdminLogMapper->expects($this->never())->method('findAll');
