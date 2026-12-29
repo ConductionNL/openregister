@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\LifecycleScheduleListener;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleWrite;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -100,9 +101,9 @@ class LifecycleScheduleListenerTest extends TestCase {
 		$this->reconciler->expects(self::once())
 			->method('reconcile')
 			->with(
-				self::callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'round-1'),
-				$annotation,
-				['bookingClosesAt' => ['type' => 'string', 'format' => 'date-time']]
+				self::callback(static fn (LifecycleScheduleWrite $write): bool => $write->object->getUuid() === 'round-1'
+					&& $write->annotation === $annotation
+					&& $write->properties === ['bookingClosesAt' => ['type' => 'string', 'format' => 'date-time']])
 			);
 
 		$this->listener->handle($event($this->object()));

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -76,47 +77,54 @@ class LifecycleScheduleListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatedEvent) {
-			$this->reconcile(object: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectCreatedEvent) {
-			$this->reconcile(object: $event->getObject());
-		}
-	}//end handle()
-
-	/**
-	 * Reconcile one object against its schema's lifecycle declaration.
-	 *
-	 * @param ObjectEntity $object The object after the write.
-	 *
-	 * @return void
-	 */
-	private function reconcile(ObjectEntity $object): void {
-		$schemaRef = (string)$object->getSchema();
-		if ($schemaRef === '') {
+		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
 			return;
 		}
 
 		try {
-			$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
-			$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-			if (is_array($annotation) === false) {
-				return;
+			$write = $this->writeOf(object: $event->getObject());
+			if ($write !== null) {
+				$this->reconciler->reconcile(write: $write);
 			}
-
-			$this->reconciler->reconcile(
-				object: $object,
-				annotation: $annotation,
-				properties: $schema->getProperties(),
-				now: new DateTimeImmutable()
-			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[LifecycleScheduleListener] The firesAt timers of object {object} were not reconciled: {reason}',
-				['object' => (string)$object->getUuid(), 'reason' => $e->getMessage()]
-			);
-		}//end try
-	}//end reconcile()
+			$this->logFailure(object: $event->getObject(), error: $e);
+		}
+	}//end handle()
+
+	/**
+	 * Log a reconciliation that failed; the write itself stands.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Throwable    $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(ObjectEntity $object, Throwable $error): void {
+		$this->logger->warning(
+			'[LifecycleScheduleListener] The firesAt timers of object {object} were not reconciled: {reason}',
+			['object' => (string)$object->getUuid(), 'reason' => $error->getMessage()]
+		);
+	}//end logFailure()
+
+	/**
+	 * The object with its schema's lifecycle declaration, or null when the schema declares none.
+	 *
+	 * @param ObjectEntity $object The object after the write.
+	 *
+	 * @return LifecycleScheduleWrite|null The write to reconcile.
+	 */
+	private function writeOf(ObjectEntity $object): ?LifecycleScheduleWrite {
+		$schemaRef = (string)$object->getSchema();
+		if ($schemaRef === '') {
+			return null;
+		}
+
+		$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
+		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false) {
+			return null;
+		}
+
+		return new LifecycleScheduleWrite(object: $object, annotation: $annotation, properties: $schema->getProperties(), now: new DateTimeImmutable());
+	}//end writeOf()
 }//end class

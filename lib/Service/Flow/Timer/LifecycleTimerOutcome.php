@@ -91,20 +91,32 @@ class LifecycleTimerOutcome {
 		try {
 			$this->engine()->transitionAsSystem(objectId: (string)$timer->getSubjectUuid(), action: $action, app: self::APP);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[LifecycleTimerOutcome] Timer {timer} did not move object {object} through {action}: {reason}',
-				[
-					'timer' => (string)$timer->getUuid(),
-					'object' => (string)$timer->getSubjectUuid(),
-					'action' => $action,
-					'reason' => $e->getMessage(),
-				]
-			);
+			$this->logRefusal(timer: $timer, error: $e);
 			return false;
 		}
 
 		return true;
 	}//end apply()
+
+	/**
+	 * Log that the engine refused the timer's transition; the object stays where it is.
+	 *
+	 * @param FlowTimer $timer The fired timer.
+	 * @param Throwable $error The refusal.
+	 *
+	 * @return void
+	 */
+	private function logRefusal(FlowTimer $timer, Throwable $error): void {
+		$this->logger->warning(
+			'[LifecycleTimerOutcome] Timer {timer} did not move object {object} through {action}: {reason}',
+			[
+				'timer' => (string)$timer->getUuid(),
+				'object' => (string)$timer->getSubjectUuid(),
+				'action' => (string)$this->action(timer: $timer),
+				'reason' => $error->getMessage(),
+			]
+		);
+	}//end logRefusal()
 
 	/**
 	 * The transition name of a `transition:<name>` outcome the lifecycle reconciler armed, or null for any other timer.

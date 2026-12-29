@@ -69,13 +69,6 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	private readonly LifecycleTransitionOptionsValidator $options;
 
 	/**
-	 * Owns the rules of a transition's `firesAt`.
-	 *
-	 * @var LifecycleFiresAtValidator
-	 */
-	private readonly LifecycleFiresAtValidator $firesAt;
-
-	/**
 	 * Shape rules of an edges-mode block.
 	 *
 	 * @var LifecycleEdgesValidator
@@ -93,7 +86,6 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		$this->forms = new LifecycleDeclarationForms();
 		$this->graph = new LifecycleGraphValidator();
 		$this->options = new LifecycleTransitionOptionsValidator();
-		$this->firesAt = new LifecycleFiresAtValidator();
 		$this->edges = new LifecycleEdgesValidator();
 	}//end __construct()
 
@@ -247,11 +239,8 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		}
 
 		return array_merge(
-			$this->validateTransitions(
-				transitions: $transitions,
-				enumSet: $scope['enumSet'],
-				properties: (array)($scope['schema']['properties'] ?? [])
-			),
+			$this->validateTransitions(transitions: $transitions, enumSet: $scope['enumSet']),
+			(new LifecycleFiresAtValidator(properties: (array)($scope['schema']['properties'] ?? [])))->validateAll(transitions: $transitions),
 			$this->states->validateStates(
 				annotation: $annotation,
 				scope: LifecycleStateValidator::scopeOf(schema: $scope['schema'], enumSet: $scope['enumSet'])
@@ -265,14 +254,13 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	 *
 	 * @param array<mixed, mixed> $transitions The declared transitions.
 	 * @param array<string, int>  $enumSet     The enum values as a set.
-	 * @param array<mixed, mixed> $properties  The schema's properties, for `firesAt`.
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 */
-	private function validateTransitions(array $transitions, array $enumSet, array $properties = []): array {
+	private function validateTransitions(array $transitions, array $enumSet): array {
 		$errors = [];
 		foreach ($transitions as $action => $spec) {
-			$context = ['action' => (string)$action, 'enumSet' => $enumSet, 'properties' => $properties];
+			$context = ['action' => (string)$action, 'enumSet' => $enumSet];
 			$errors = array_merge($errors, $this->validateTransition(spec: $spec, context: $context));
 		}
 
@@ -462,8 +450,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		return array_merge(
 			$this->validateTransitionFrom(spec: $spec, context: $context),
 			$this->validateTransitionTo(spec: $spec, context: $context),
-			$this->options->validate(spec: $spec, action: $context['action']),
-			$this->firesAt->validate(spec: $spec, action: $context['action'], properties: ($context['properties'] ?? []))
+			$this->options->validate(spec: $spec, action: $context['action'])
 		);
 	}//end validateTransition()
 

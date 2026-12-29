@@ -24,14 +24,8 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
-use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
-use OCA\OpenRegister\Kernel\Contracts\TimerChange;
-use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
-use OCA\OpenRegister\Service\Flow\Timer\TimerDecision;
 
 /**
  * Arms, re-arms and cancels the timers that fire `firesAt` transitions (design D-2).
@@ -51,6 +45,13 @@ class LifecycleScheduleReconciler {
 	 * The metadata key naming the transition a lifecycle timer fires.
 	 */
 	public const METADATA_TRANSITION = 'lifecycleTransition';
+
+	/**
+	 * The timer commands, built on first use.
+	 *
+	 * @var LifecycleScheduleTimers|null
+	 */
+	private ?LifecycleScheduleTimers $commands = null;
 
 	/**
 	 * Constructor.
@@ -83,174 +84,163 @@ class LifecycleScheduleReconciler {
 
 		$scheduled = [];
 		foreach ($transitions as $name => $spec) {
-			if (is_array($spec) === false || is_string($spec['firesAt'] ?? null) === false) {
-				continue;
+			$entry = $this->scheduledEntry(spec: $spec);
+			if ($entry !== null) {
+				$scheduled[(string)$name] = $entry;
 			}
-
-			$scheduled[(string)$name] = [
-				'from' => array_values(array_map('strval', (array)($spec['from'] ?? []))),
-				'firesAt' => $spec['firesAt'],
-			];
 		}
 
 		return $scheduled;
 	}//end scheduled()
 
 	/**
+	 * One transition's source states and date property, or null when it declares no `firesAt`.
+	 *
+	 * @param mixed $spec The transition declaration.
+	 *
+	 * @return array{from: array<int, string>, firesAt: string}|null The entry.
+	 */
+	private function scheduledEntry(mixed $spec): ?array {
+		if (is_array($spec) === false || is_string($spec['firesAt'] ?? null) === false) {
+			return null;
+		}
+
+		return [
+			'from' => array_values(array_map('strval', (array)($spec['from'] ?? []))),
+			'firesAt' => $spec['firesAt'],
+		];
+	}//end scheduledEntry()
+
+	/**
 	 * Bring the object's lifecycle timers in step with the object as written.
 	 *
-	 * @param ObjectEntity         $object     The object after the write.
-	 * @param array<string, mixed> $annotation The schema's `x-openregister-lifecycle` block.
-	 * @param array<mixed, mixed>  $properties The schema's properties, for the date formats.
-	 * @param DateTimeImmutable    $now        The clock.
+	 * @param LifecycleScheduleWrite $write The object, its lifecycle declaration, its schema's properties and the clock.
 	 *
 	 * @return array<string, string> What happened per transition: armed, rearmed, cancelled or kept.
 	 *
 	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
 	 */
-	public function reconcile(ObjectEntity $object, array $annotation, array $properties, DateTimeImmutable $now): array {
-		$scheduled = $this->scheduled(annotation: $annotation);
-		if ($scheduled === []) {
-			return [];
-		}
-
-		$open = $this->openTimers(uuid: (string)$object->getUuid());
-
-		$data = $object->getObject();
-		$state = $data[(string)($annotation['field'] ?? '')] ?? null;
+	public function reconcile(LifecycleScheduleWrite $write): array {
 		$done = [];
-		foreach ($scheduled as $name => $spec) {
-			$moment = null;
-			if (in_array($state, $spec['from'], true) === true) {
-				$moment = $this->moments()->of(value: ($data[$spec['firesAt']] ?? null), format: ($properties[$spec['firesAt']]['format'] ?? null));
-			}
-
-			$done[$name] = $this->step(object: $object, name: $name, moment: $moment, timer: ($open[$name] ?? null), now: $now);
-			unset($open[$name]);
-		}
-
-		// A timer for a transition that dropped its firesAt, while another one still declares it.
-		foreach ($open as $name => $timer) {
-			$done[$name] = $this->cancel(timer: $timer, reason: 'The transition no longer declares firesAt.', now: $now);
+		foreach ($this->steps(write: $write) as $step) {
+			$done[$step->name] = $this->step(step: $step);
 		}
 
 		return $done;
 	}//end reconcile()
 
 	/**
+	 * One step per scheduled transition, plus one cancelling each timer whose transition dropped its `firesAt`.
+	 *
+	 * @param LifecycleScheduleWrite $write The object, its lifecycle declaration, its schema's properties and the clock.
+	 *
+	 * @return array<int, LifecycleScheduleStep> The steps; none for a schema without `firesAt`.
+	 */
+	private function steps(LifecycleScheduleWrite $write): array {
+		$scheduled = $this->scheduled(annotation: $write->annotation);
+		if ($scheduled === []) {
+			return [];
+		}
+
+		$open = $this->timers()->open(uuid: (string)$write->object->getUuid());
+		$steps = [];
+		foreach ($scheduled as $name => $spec) {
+			$moment = $this->momentOf(write: $write, spec: $spec);
+			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, moment: $moment, timer: ($open[$name] ?? null), now: $write->now);
+			unset($open[$name]);
+		}
+
+		return array_merge($steps, $this->leftoverSteps(write: $write, open: $open));
+	}//end steps()
+
+	/**
+	 * A cancelling step for each open timer whose transition no longer declares `firesAt`.
+	 *
+	 * @param LifecycleScheduleWrite   $write The object and the clock.
+	 * @param array<string, FlowTimer> $open  The open timers no scheduled transition claimed, by transition.
+	 *
+	 * @return array<int, LifecycleScheduleStep> The steps.
+	 */
+	private function leftoverSteps(LifecycleScheduleWrite $write, array $open): array {
+		$steps = [];
+		foreach ($open as $name => $timer) {
+			$reason = 'The transition no longer declares firesAt.';
+			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, moment: null, timer: $timer, now: $write->now, reason: $reason);
+		}
+
+		return $steps;
+	}//end leftoverSteps()
+
+	/**
+	 * When a scheduled transition should fire for the object, or null when it should not.
+	 *
+	 * @param LifecycleScheduleWrite                            $write The object and its schema.
+	 * @param array{from: array<int, string>, firesAt: string} $spec  The transition's source states and date property.
+	 *
+	 * @return DateTimeImmutable|null The moment, or null outside the source states or without a date.
+	 */
+	private function momentOf(LifecycleScheduleWrite $write, array $spec): ?DateTimeImmutable {
+		$data = $write->object->getObject();
+		$state = ($data[(string)($write->annotation['field'] ?? '')] ?? null);
+		if (in_array($state, $spec['from'], true) === false) {
+			return null;
+		}
+
+		$format = ($write->properties[$spec['firesAt']]['format'] ?? null);
+		return $this->moments()->of(value: ($data[$spec['firesAt']] ?? null), format: $format);
+	}//end momentOf()
+
+	/**
 	 * One transition's step: arm, re-arm, cancel or keep.
 	 *
-	 * @param ObjectEntity                $object The object.
-	 * @param string                      $name   The transition.
-	 * @param DateTimeImmutable|null      $moment When it should fire, or null when it should not.
-	 * @param FlowTimer|null              $timer  Its open timer, if any.
-	 * @param DateTimeImmutable           $now    The clock.
+	 * @param LifecycleScheduleStep $step The object, the transition, its moment, its timer and the clock.
 	 *
 	 * @return string What happened.
 	 */
-	private function step(ObjectEntity $object, string $name, ?DateTimeImmutable $moment, ?FlowTimer $timer, DateTimeImmutable $now): string {
-		if ($moment === null) {
-			if ($timer === null) {
-				return 'kept';
-			}
-
-			return $this->cancel(timer: $timer, reason: 'The object left the transition\'s source states or its date was cleared.', now: $now);
+	private function step(LifecycleScheduleStep $step): string {
+		if ($step->moment === null) {
+			return $this->leave(step: $step);
 		}
 
-		if ($timer === null) {
-			$this->timers->arm(config: $this->config(object: $object, name: $name, moment: $moment), act: new FlowTimerAct(
-				actor: FlowTimerAct::ACTOR_LIFECYCLE,
-				now: $now,
-				origin: FlowTimerAct::ORIGIN_LIFECYCLE
-			));
-			return 'armed';
+		if ($step->timer === null) {
+			return $this->timers()->arm(step: $step, moment: $step->moment);
 		}
 
-		if ($timer->getFireAt() !== null && $timer->getFireAt()->getTimestamp() === $moment->getTimestamp()) {
+		if ($step->timer->getFireAt()?->getTimestamp() === $step->moment->getTimestamp()) {
 			return 'kept';
 		}
 
-		$this->timers->supersede(
-			move: new TimerAnchorMove(uuid: (string)$timer->getUuid(), anchorEventAt: $this->anchorOf(moment: $moment)),
-			change: new TimerChange(reason: 'The transition\'s date moved.', actor: FlowTimerAct::ACTOR_LIFECYCLE, now: $now)
-		);
-
-		return 'rearmed';
+		return $this->timers()->rearm(step: $step, moment: $step->moment);
 	}//end step()
 
 	/**
-	 * Cancel a lifecycle timer.
+	 * A transition that should not fire: cancel its open timer, if it has one.
 	 *
-	 * @param FlowTimer         $timer  The timer.
-	 * @param string            $reason Why.
-	 * @param DateTimeImmutable $now    The clock.
+	 * @param LifecycleScheduleStep $step The step, its moment null.
 	 *
-	 * @return string Always `cancelled`.
+	 * @return string `cancelled`, or `kept` when there was no timer.
 	 */
-	private function cancel(FlowTimer $timer, string $reason, DateTimeImmutable $now): string {
-		$this->timers->cancelTimer(
-			decision: new TimerDecision(uuid: (string)$timer->getUuid(), reason: $reason),
-			change: new TimerChange(reason: $reason, actor: FlowTimerAct::ACTOR_LIFECYCLE, now: $now)
-		);
-
-		return 'cancelled';
-	}//end cancel()
-
-	/**
-	 * The object's armed lifecycle timers, by the transition they fire.
-	 *
-	 * @param string $uuid The object's uuid.
-	 *
-	 * @return array<string, FlowTimer> The timers.
-	 */
-	private function openTimers(string $uuid): array {
-		$open = [];
-		$timers = $this->store->findBySubject(subject: new TimerSubject(type: 'object', uuid: $uuid), states: [FlowTimer::STATE_ARMED]);
-		foreach ($timers as $timer) {
-			$name = (($timer->getMetadata() ?? [])[self::METADATA_TRANSITION] ?? null);
-			if (is_string($name) === true && $name !== '') {
-				$open[$name] = $timer;
-			}
+	private function leave(LifecycleScheduleStep $step): string {
+		if ($step->timer === null) {
+			return 'kept';
 		}
 
-		return $open;
-	}//end openTimers()
+		$reason = ($step->reason ?? 'The object left the transition\'s source states or its date was cleared.');
+		return $this->timers()->cancel(step: $step, reason: $reason);
+	}//end leave()
 
 	/**
-	 * The arm configuration of a lifecycle timer.
+	 * The timer commands, built once from the engine and the timer table.
 	 *
-	 * @param ObjectEntity      $object The object.
-	 * @param string            $name   The transition.
-	 * @param DateTimeImmutable $moment When it fires.
-	 *
-	 * @return array<string, mixed> The configuration.
+	 * @return LifecycleScheduleTimers The commands.
 	 */
-	private function config(ObjectEntity $object, string $name, DateTimeImmutable $moment): array {
-		return [
-			'subjectType' => 'object',
-			'subjectUuid' => (string)$object->getUuid(),
-			'organisation' => $object->getOrganisation(),
-			'appId' => 'openregister',
-			'title' => sprintf('Lifecycle transition %s', $name),
-			'purpose' => FlowTimer::PURPOSE_EXPIRY,
-			'legalEffect' => FlowTimer::LEGAL_NONE,
-			'onExpiry' => 'transition:' . $name,
-			'sla' => ['value' => 1, 'unit' => 'calendarDays'],
-			'anchorEventAt' => $this->anchorOf(moment: $moment),
-			'metadata' => [self::METADATA_TRANSITION => $name, 'schema' => (string)$object->getSchema()],
-		];
-	}//end config()
+	private function timers(): LifecycleScheduleTimers {
+		if ($this->commands === null) {
+			$this->commands = new LifecycleScheduleTimers(timers: $this->timers, store: $this->store);
+		}
 
-	/**
-	 * The anchor one calendar day before the moment.
-	 *
-	 * @param DateTimeImmutable $moment When the timer fires.
-	 *
-	 * @return DateTimeImmutable The anchor.
-	 */
-	private function anchorOf(DateTimeImmutable $moment): DateTimeImmutable {
-		return $moment->modify('-1 day');
-	}//end anchorOf()
+		return $this->commands;
+	}//end timers()
 
 	/**
 	 * The date reader, in the server's zone unless one was given.

@@ -72,18 +72,40 @@ final class LifecycleFireMoment {
 		}
 
 		if ($format === 'date') {
-			$day = DateTimeImmutable::createFromFormat('!Y-m-d', trim($value), $this->zone);
-			if ($day === false) {
-				return null;
-			}
-
-			return $day->modify('+1 day');
+			return $this->ofDate(value: trim($value));
 		}
 
+		return $this->ofDateTime(value: trim($value));
+	}//end of()
+
+	/**
+	 * A `date` value as the start of the next day, or null when it is not a `Y-m-d` date.
+	 *
+	 * @param string $value The trimmed value.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private function ofDate(string $value): ?DateTimeImmutable {
+		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $this->zone);
+		if ($day === false) {
+			return null;
+		}
+
+		return $day->modify('+1 day');
+	}//end ofDate()
+
+	/**
+	 * A `date-time` value as written, or null when PHP cannot read it.
+	 *
+	 * @param string $value The trimmed value.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private function ofDateTime(string $value): ?DateTimeImmutable {
 		try {
-			return new DateTimeImmutable(trim($value), $this->zone);
+			return new DateTimeImmutable($value, $this->zone);
 		} catch (Throwable) {
 			return null;
 		}
-	}//end of()
+	}//end ofDateTime()
 }//end class

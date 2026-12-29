@@ -53,48 +53,86 @@ final class LifecycleFiresAtValidator {
 	];
 
 	/**
-	 * Check a transition's optional `firesAt` against the schema's properties.
+	 * Constructor.
 	 *
-	 * @param array<string, mixed> $spec       The transition declaration.
-	 * @param string               $action     The transition name, for the messages.
-	 * @param array<mixed, mixed>  $properties The schema's `properties`.
+	 * @param array<mixed, mixed> $properties The schema's `properties`, which a `firesAt` must name a date of.
+	 */
+	public function __construct(private readonly array $properties = []) {
+	}//end __construct()
+
+	/**
+	 * Check every transition's optional `firesAt` against the schema's properties.
+	 *
+	 * @param array<mixed, mixed> $transitions The declared transitions, by name.
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors (empty = valid).
 	 *
 	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
 	 */
-	public function validate(array $spec, string $action, array $properties): array {
+	public function validateAll(array $transitions): array {
+		$errors = [];
+		foreach ($transitions as $action => $spec) {
+			if (is_array($spec) === true) {
+				$errors = array_merge($errors, $this->validate(spec: $spec, action: (string)$action));
+			}
+		}
+
+		return $errors;
+	}//end validateAll()
+
+	/**
+	 * Check one transition's optional `firesAt`.
+	 *
+	 * @param array<string, mixed> $spec   The transition declaration.
+	 * @param string               $action The transition name, for the messages.
+	 *
+	 * @return array<int, array{code: string, message: string}> Errors (empty = valid).
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function validate(array $spec, string $action): array {
 		if (array_key_exists('firesAt', $spec) === false) {
 			return [];
 		}
 
-		$errors = [];
-		if (array_key_exists('autoWhen', $spec) === true) {
-			$template = 'Transition "%s" declares both `firesAt` and `autoWhen`. A transition fires on its own '
-				. 'either when a date passes or when a rule holds after a write; declare one of the two.';
-			$errors[] = $this->error(code: 'lifecycle-firesat-with-autowhen', message: sprintf($template, $action));
-		}
-
+		$errors = $this->autoWhenErrors(spec: $spec, action: $action);
 		$property = $spec['firesAt'];
 		if (is_string($property) === false || trim($property) === '') {
 			$message = sprintf('Transition "%s" `firesAt` must name a date property of the schema.', $action);
 			return array_merge($errors, [$this->error(code: 'lifecycle-firesat-malformed', message: $message)]);
 		}
 
-		return array_merge($errors, $this->propertyErrors(property: $property, action: $action, properties: $properties));
+		return array_merge($errors, $this->propertyErrors(property: $property, action: $action));
 	}//end validate()
+
+	/**
+	 * The refusal of a `firesAt` beside an `autoWhen`, if the transition declares both.
+	 *
+	 * @param array<string, mixed> $spec   The transition declaration.
+	 * @param string               $action The transition name.
+	 *
+	 * @return array<int, array{code: string, message: string}> Errors (empty = valid).
+	 */
+	private function autoWhenErrors(array $spec, string $action): array {
+		if (array_key_exists('autoWhen', $spec) === false) {
+			return [];
+		}
+
+		$template = 'Transition "%s" declares both `firesAt` and `autoWhen`. A transition fires on its own '
+			. 'either when a date passes or when a rule holds after a write; declare one of the two.';
+		return [$this->error(code: 'lifecycle-firesat-with-autowhen', message: sprintf($template, $action))];
+	}//end autoWhenErrors()
 
 	/**
 	 * Check that the named property exists and holds a date.
 	 *
-	 * @param string              $property   The named property.
-	 * @param string              $action     The transition name.
-	 * @param array<mixed, mixed> $properties The schema's `properties`.
+	 * @param string $property The named property.
+	 * @param string $action   The transition name.
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors (empty = valid).
 	 */
-	private function propertyErrors(string $property, string $action, array $properties): array {
-		$definition = ($properties[$property] ?? null);
+	private function propertyErrors(string $property, string $action): array {
+		$definition = ($this->properties[$property] ?? null);
 		if (is_array($definition) === false) {
 			$message = sprintf('Transition "%s" `firesAt` names "%s", which is not declared in `properties`.', $action, $property);
 			return [$this->error(code: 'lifecycle-firesat-property-missing', message: $message)];

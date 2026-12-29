@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCA\OpenRegister\Service\Flow\Timer\TimerDecision;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFireMoment;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleWrite;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -138,10 +139,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 			);
 
 		$done = $this->reconciler->reconcile(
-			object: $this->round(['status' => 'booking-open', 'bookingClosesAt' => '2027-01-15T23:59:00+01:00']),
-			annotation: self::annotation(),
-			properties: self::properties(),
-			now: $this->now
+			write: new LifecycleScheduleWrite(object: $this->round(['status' => 'booking-open', 'bookingClosesAt' => '2027-01-15T23:59:00+01:00']), annotation: self::annotation(), properties: self::properties(), now: $this->now),
 		);
 
 		self::assertSame(['close-booking' => 'armed'], $done);
@@ -154,10 +152,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 		$this->timers->expects(self::never())->method('cancelTimer');
 
 		$done = $this->reconciler->reconcile(
-			object: $this->round(['status' => 'booking-open', 'bookingClosesAt' => '2027-01-15T23:59:00+01:00']),
-			annotation: self::annotation(),
-			properties: self::properties(),
-			now: $this->now
+			write: new LifecycleScheduleWrite(object: $this->round(['status' => 'booking-open', 'bookingClosesAt' => '2027-01-15T23:59:00+01:00']), annotation: self::annotation(), properties: self::properties(), now: $this->now),
 		);
 
 		self::assertSame(['close-booking' => 'kept'], $done);
@@ -175,10 +170,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 			);
 
 		$done = $this->reconciler->reconcile(
-			object: $this->round(['status' => 'booking-open', 'bookingClosesAt' => '2027-01-22T23:59:00+01:00']),
-			annotation: self::annotation(),
-			properties: self::properties(),
-			now: $this->now
+			write: new LifecycleScheduleWrite(object: $this->round(['status' => 'booking-open', 'bookingClosesAt' => '2027-01-22T23:59:00+01:00']), annotation: self::annotation(), properties: self::properties(), now: $this->now),
 		);
 
 		self::assertSame(['close-booking' => 'rearmed'], $done);
@@ -205,7 +197,9 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 			->method('cancelTimer')
 			->with(self::callback(static fn (TimerDecision $decision): bool => $decision->uuid === 'timer-1' && $decision->reason !== null));
 
-		$done = $this->reconciler->reconcile(object: $this->round($data), annotation: self::annotation(), properties: self::properties(), now: $this->now);
+		$done = $this->reconciler->reconcile(
+			write: new LifecycleScheduleWrite(object: $this->round($data), annotation: self::annotation(), properties: self::properties(), now: $this->now),
+		);
 
 		self::assertSame(['close-booking' => 'cancelled'], $done);
 	}//end testAnObjectNoLongerScheduledCancelsItsTimer()
@@ -215,10 +209,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 		$this->timers->expects(self::never())->method('arm');
 
 		$done = $this->reconciler->reconcile(
-			object: $this->round(['status' => 'closed', 'bookingClosesAt' => '2027-01-15T23:59:00+01:00']),
-			annotation: self::annotation(),
-			properties: self::properties(),
-			now: $this->now
+			write: new LifecycleScheduleWrite(object: $this->round(['status' => 'closed', 'bookingClosesAt' => '2027-01-15T23:59:00+01:00']), annotation: self::annotation(), properties: self::properties(), now: $this->now),
 		);
 
 		self::assertSame(['close-booking' => 'kept'], $done);
@@ -228,7 +219,9 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 		$this->store->expects(self::never())->method('findBySubject');
 
 		$annotation = ['field' => 'status', 'transitions' => ['close' => ['from' => ['open'], 'to' => 'closed']]];
-		$done = $this->reconciler->reconcile(object: $this->round(['status' => 'open']), annotation: $annotation, properties: [], now: $this->now);
+		$done = $this->reconciler->reconcile(
+			write: new LifecycleScheduleWrite(object: $this->round(['status' => 'open']), annotation: $annotation, properties: [], now: $this->now),
+		);
 
 		self::assertSame([], $done);
 	}//end testASchemaWithoutFiresAtReadsNoTimers()
