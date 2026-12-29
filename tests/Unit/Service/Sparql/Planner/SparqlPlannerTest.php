@@ -207,6 +207,17 @@ final class SparqlPlannerTest extends TestCase {
 	}//end testPatternsOnOneSubjectShareOneScan()
 
 	/**
+	 * The same bound value twice on one property is one condition, not a refusal.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedBoundValueIsOneCondition(): void {
+		$planned = $this->plan(query: 'SELECT ?s WHERE { ?s a ex:Pand ; ex:naam "De Waag" ; ex:naam "De Waag" }');
+
+		$this->assertSame(['g0s0.naam' => 'De Waag'], $planned->plan->root->input->condition);
+	}//end testARepeatedBoundValueIsOneCondition()
+
+	/**
 	 * A bound predicate without a type is every schema that maps it, unioned.
 	 *
 	 * @return void
@@ -308,6 +319,7 @@ final class SparqlPlannerTest extends TestCase {
 			'SELECT ?s WHERE { ?s ex:naam ?n . ?s2 ex:naam ?n }',
 			'SELECT ?s WHERE { ?s a ex:Pand OPTIONAL { ?s ex:naam ?n } }',
 			'SELECT ?s WHERE { ?s a ex:Pand ; ex:naam ?n FILTER(CONTAINS(?n, "W")) }',
+			'SELECT ?s WHERE { ?s a ex:Pand ; ex:naam "De Waag" ; ex:naam "Het Pand" }',
 		];
 		foreach ($queries as $query) {
 			try {

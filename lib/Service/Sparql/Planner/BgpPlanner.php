@@ -251,7 +251,15 @@ final class BgpPlanner {
 				continue;
 			}
 
-			$conditions[$ref->name()] = $this->boundValue(term: $term);
+			$value = $this->boundValue(term: $term);
+			if (isset($conditions[$ref->name()]) === true && $conditions[$ref->name()] !== $value) {
+				throw new SparqlPlanningException(
+					errorCode: SparqlPlanningException::UNSUPPORTED_FEATURE,
+					detail: 'two bound values for one property of the same subject'
+				);
+			}
+
+			$conditions[$ref->name()] = $value;
 		}
 
 		$scan = new Scan(target: new ScanTarget(register: $schema->table->register, schema: $schema->table->schema), alias: $alias);
