@@ -128,12 +128,7 @@ class ReportRelationPaths {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function fill(ReportRelationSource $source, array $rows): array {
-		foreach ($source->paths() as $relation => $paths) {
-			// Refuse every path the reader cannot answer before anything is read.
-			self::targetRef(schema: $source->schema, relation: $relation);
-			self::refuseNested(paths: $paths);
-		}
-
+		self::refuseUnsupported(source: $source);
 		foreach ($source->paths() as $relation => $paths) {
 			$request = ['relation' => $relation, 'fields' => array_values($paths), 'ids' => self::idsOf(rows: $rows, relation: $relation)];
 			$related = $this->related(source: $source, request: $request);
@@ -198,14 +193,12 @@ class ReportRelationPaths {
 	 *                                   another register.
 	 */
 	private function related(ReportRelationSource $source, array $request): array {
-		$targetRef = self::targetRef(schema: $source->schema, relation: $request['relation']);
 		if ($request['ids'] === []) {
 			return [];
 		}
 
 		try {
-			[$targetRegister, $target] = $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
-			self::refuseOtherRegister(register: $targetRegister, schema: $target, relation: $request['relation']);
+			[$targetRegister, $target] = $this->targetPair(source: $source, relation: $request['relation']);
 			$filter = ['_ids' => array_keys($request['ids'])];
 			$found = $this->reader->rows(register: $targetRegister, schema: $target, filter: $filter, fields: $request['fields']);
 			return self::byId(found: $found, ids: $request['ids']);
@@ -214,6 +207,59 @@ class ReportRelationPaths {
 			return [];
 		}
 	}//end related()
+
+	/**
+	 * The source register and the schema a relation points at, refused when the register does not hold it.
+	 *
+	 * @param ReportRelationSource $source   The source.
+	 * @param string               $relation The relation property.
+	 *
+	 * @return array{0: Register, 1: Schema}
+	 *
+	 * @throws InvalidArgumentException When the relation is not a relation of the schema, or its schema lives in
+	 *                                   another register.
+	 * @throws DoesNotExistException    When the caller may not see the related schema, or it does not exist.
+	 */
+	private function targetPair(ReportRelationSource $source, string $relation): array {
+		$targetRef = self::targetRef(schema: $source->schema, relation: $relation);
+		$pair      = $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
+
+		return self::inSourceRegister(pair: $pair, relation: $relation);
+	}//end targetPair()
+
+	/**
+	 * Refuse every path of the source the reader cannot answer, before anything related is read.
+	 *
+	 * @param ReportRelationSource $source The source, with the fields it reads.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a relation is not a single relation of the schema, or a path is nested.
+	 */
+	private static function refuseUnsupported(ReportRelationSource $source): void {
+		foreach ($source->paths() as $relation => $paths) {
+			self::refuseOneToMany(schema: $source->schema, relation: $relation);
+			self::targetRef(schema: $source->schema, relation: $relation);
+			self::refuseNested(paths: $paths);
+		}
+	}//end refuseUnsupported()
+
+	/**
+	 * Refuse a relation property that holds a list of related objects.
+	 *
+	 * @param Schema $schema   The source schema.
+	 * @param string $relation The relation property.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the property is an array.
+	 */
+	private static function refuseOneToMany(Schema $schema, string $relation): void {
+		$definition = ($schema->getProperties()[$relation] ?? null);
+		if (is_array($definition) === true && (($definition['type'] ?? null) === 'array' || isset($definition['items']) === true)) {
+			throw new InvalidArgumentException('"'.$relation.'" is a one-to-many relation; a relation path reads a relation to one object');
+		}
+	}//end refuseOneToMany()
 
 	/**
 	 * Refuse a path that reads a field of a related object's own relation or nested object.
@@ -235,20 +281,20 @@ class ReportRelationPaths {
 	}//end refuseNested()
 
 	/**
-	 * Refuse a related schema that the source's register does not hold.
+	 * The pair of the source register and a related schema, refused when the register does not hold the schema.
 	 *
 	 * The related objects are read in the source's register, so a schema found
 	 * outside it would read nothing and count every object under `unknown`.
 	 *
-	 * @param Register $register The source register.
-	 * @param Schema   $schema   The related schema found for the relation.
-	 * @param string   $relation The relation property.
+	 * @param array{0: Register, 1: Schema} $pair     The source register and the related schema found for the relation.
+	 * @param string                       $relation The relation property.
 	 *
-	 * @return void
+	 * @return array{0: Register, 1: Schema} The pair, unchanged.
 	 *
 	 * @throws InvalidArgumentException When the register does not list the schema.
 	 */
-	private static function refuseOtherRegister(Register $register, Schema $schema, string $relation): void {
+	private static function inSourceRegister(array $pair, string $relation): array {
+		[$register, $schema] = $pair;
 		$listed = array_map('strval', $register->getSchemas());
 		$names  = array_filter(
 			[(string)$schema->getId(), (string)$schema->getUuid(), (string)$schema->getSlug()],
@@ -259,7 +305,9 @@ class ReportRelationPaths {
 				'"'.$relation.'" references a schema in another register; a relation path reads only related objects in the source register'
 			);
 		}
-	}//end refuseOtherRegister()
+
+		return $pair;
+	}//end inSourceRegister()
 
 	/**
 	 * The found objects whose id was asked for, by id.
@@ -289,16 +337,13 @@ class ReportRelationPaths {
 	 *
 	 * @return string The referenced schema's slug or id.
 	 *
-	 * @throws InvalidArgumentException When the property does not exist, references no schema or holds many.
+	 * @throws InvalidArgumentException When the property does not exist or references no schema.
 	 */
 	private static function targetRef(Schema $schema, string $relation): string {
 		$definition = ($schema->getProperties()[$relation] ?? null);
 		$ref = null;
 		if (is_array($definition) === true) {
 			$ref = ($definition['$ref'] ?? null);
-			if (($definition['type'] ?? null) === 'array' || isset($definition['items']) === true) {
-				throw new InvalidArgumentException('"'.$relation.'" is a one-to-many relation; a relation path reads a relation to one object');
-			}
 		}
 
 		if (is_string($ref) === false || trim($ref) === '') {
