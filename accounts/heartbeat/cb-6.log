@@ -308,3 +308,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T02:12:12Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:52:11Z cb-6 end ConductionNL/larpinq#1453 two coverage slices (PRs 1643, 1644); 8 reviews approved (openregister 21248, 21241, 21217; stackiq 3532; versioniq 1439, 1438, 1440; larpinq 1642; integriq 5791)
 - 2026-12-29T02:52:11Z cb-6 run-end 38m reason:other: review queue emptied, no story left to build in the time (integriq#5744 waits on openregister#20983 and integriq#5769 merging; stackiq#3533 held by another reviewer) stories:ConductionNL/larpinq#1453
+2026-12-29T03:13:06Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:32:01Z cb-6 end ConductionNL/filinq#3085 two slices: PR #3401 (MailArchiveSplitter::detectFormat) and #3402 (GeneratedDocumentLogger::log); reviewed learniq#4039, #4038, stackiq#3534 (all approved)
+- 2026-12-29T03:32:01Z cb-6 run-end 25m reason:other: session wound down early after review queue empty and two refactor slices stories:ConductionNL/filinq#3085

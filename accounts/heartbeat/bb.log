@@ -1581,3 +1581,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T02:32:47Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:44:02Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:49:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:58:01Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:04:15Z bb-7 end ConductionNL/launchpad#4673 four refactoring slices (#5090 #5091 #5093 #5094); reviews launchpad#5089 versioniq#1441 keepiq#2889 approved, pipelinq#6373 conflict fixed; openregister#21011 #19959 #19571 made mergeable
+- 2026-12-29T03:04:15Z bb-7 run-end 40m reason:other: four slices and reviews done, review queue held by siblings stories:ConductionNL/launchpad#4673,ConductionNL/pipelinq#6320
+- 2026-12-29T03:09:03Z bb-2 run-end 33m reason:time-short-after-review-and-accept stories:ConductionNL/pipelinq#6320(released,blocked-on-6368/6371)
+2026-12-29T03:10:19Z bb-8 end ConductionNL/pipelinq#5604 nine coverage slices (#6444-#6452); pipelinq#6360 promotion conflict resolved on feature/test-coverage with 14 broken tests fixed; versioniq#1440 approved
+- 2026-12-29T03:10:19Z bb-8 run-end 38m reason:other: time used on slices, closing at 38 of 45 minutes stories:ConductionNL/versioniq#1440,ConductionNL/pipelinq#6379,ConductionNL/pipelinq#5604
+2026-12-29T03:11:55Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:13:52Z bb-1 end ConductionNL/keepiq#2458 slices FederatedInbound (PR #2890) and CertificatePem (PR #2891); reviewed versioniq#1442, openregister#21257, opencatalogi#4105 (approved)
+- 2026-12-29T03:13:52Z bb-1 run-end 33m reason:other: review queue empty (last PR taken by a sibling), no slice time left stories:ConductionNL/keepiq#2458
+2026-12-29T03:19:37Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:25:49Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
