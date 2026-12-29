@@ -153,10 +153,6 @@ jest.mock('./views/operations/OperationsConsoleIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'OperationsConsoleIndex' },
 }))
-jest.mock('./views/quality/MergeOperationsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'MergeOperationsIndex' },
-}))
 
 const EXPECTED = [
 	['Dashboard', 'Dashboard'],
@@ -195,7 +191,6 @@ const EXPECTED = [
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],
 	['QueueHealthIndex', 'QueueHealthIndex'],
 	['OperationsConsoleIndex', 'OperationsConsoleIndex'],
-	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
 describe('page registry', () => {

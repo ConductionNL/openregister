@@ -109,7 +109,4 @@ export default {
 	OperationsConsoleIndex: page(
 		() => import('./views/operations/OperationsConsoleIndex.vue'),
 	),
-	MergeOperationsIndex: page(
-		() => import('./views/quality/MergeOperationsIndex.vue'),
-	),
 }

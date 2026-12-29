@@ -121,7 +121,7 @@ export const MasterEntitiesIndex = '/master-entities'
 /** `src/views/quality/QueueHealthIndex.vue` — webhook delivery health. */
 export const QueueHealthIndex = '/queue-health'
 
-/** `src/views/quality/MergeOperationsIndex.vue` — reversible merge audit trail. */
+/** Manifest index over the merge-operation register — reversible merge audit trail. */
 export const MergeOperationsIndex = '/mergeOperations'
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -65,3 +65,35 @@ describe('the scoped app passwords of the old account page', () => {
 		expect(registrySource).not.toContain('MyAccount')
 	})
 })
+
+describe('the merge operations page', () => {
+	const page = pageById('mergeOperations')
+
+	it('is an index over the merge-operation register on the same route', () => {
+		expect(page.type).toBe('index')
+		expect(page.route).toBe('/mergeOperations')
+		expect(page.component).toBeUndefined()
+		expect(page.config.register).toBe('merge-operation')
+		expect(page.config.schema).toBe('mergeOperation')
+	})
+
+	it('offers no create, edit, copy or delete on the audit list', () => {
+		expect(page.config.showAdd).toBe(false)
+		expect(page.config.showEditAction).toBe(false)
+		expect(page.config.showCopyAction).toBe(false)
+		expect(page.config.showDeleteAction).toBe(false)
+	})
+
+	it('reverses a still reversible merge through the merge engine, after a confirmation', () => {
+		const reverse = page.config.actions.find((a) => a.id === 'reverse')
+		expect(reverse.type).toBe('api-call')
+		expect(reverse.method).toBe('POST')
+		expect(reverse.url).toBe('/apps/openregister/api/v1/objects/merge/@objectId/reverse')
+		expect(reverse.confirm).toBe(true)
+		expect(reverse.visibleWhen).toEqual({ field: 'reversible', op: 'eq', value: true })
+	})
+
+	it('no longer registers the old component', () => {
+		expect(registrySource).not.toContain('MergeOperationsIndex')
+	})
+})

@@ -10,7 +10,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import DuplicatesIndex from './DuplicatesIndex.vue'
 import MasterEntitiesIndex from './MasterEntitiesIndex.vue'
-import MergeOperationsIndex from './MergeOperationsIndex.vue'
 import QualityIndex from './QualityIndex.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
@@ -263,7 +262,6 @@ const PAGES = {
 	quality: QualityIndex,
 	duplicates: DuplicatesIndex,
 	masterEntities: MasterEntitiesIndex,
-	mergeOperations: MergeOperationsIndex,
 }
 
 /**
