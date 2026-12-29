@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\AuditTrail;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Exception\AuditTrailsDisabledException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditWindow;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\OwnAuditActivityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;

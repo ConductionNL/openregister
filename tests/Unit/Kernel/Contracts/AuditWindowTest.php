@@ -5,11 +5,11 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\OpenRegister\Db\AuditTrail\AuditWindow;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditWindow;
 use PHPUnit\Framework\TestCase;
 
 /**

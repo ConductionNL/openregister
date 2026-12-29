@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
-use OCA\OpenRegister\Db\AuditTrail\AuditWindow;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditWindow;
 
 /**
  * The entries one user made themselves (reads included) between two moments.

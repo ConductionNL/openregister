@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Db
- * @package  OCA\OpenRegister\Db\AuditTrail
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db\AuditTrail;
+namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
 use DateTimeImmutable;
 use DateTimeZone;

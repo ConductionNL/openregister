@@ -9,7 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\OpenRegister\Db\AuditTrail\AuditWindow;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditWindow;
 use OCA\OpenRegister\Db\AuditTrail\OwnAuditActivity;
 use OCA\OpenRegister\Exception\AuditTrailsDisabledException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
