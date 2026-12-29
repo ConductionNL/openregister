@@ -1182,6 +1182,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T21:49:14Z cb-6 end ConductionNL/launchpad#4672 two coverage slices (#5212, #5213); reviewed planninq#1997, openregister#21811, learniq#4222, shillinq#5035 (changes), shillinq#5036
 - 2026-12-29T21:53:12Z cb-6 run-end 42m reason:other: review queue held by siblings after 5 reviews, two coverage slices opened stories:ConductionNL/launchpad#4672
 2026-12-29T21:21:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:00:45Z cb-7 end ConductionNL/shillinq#4869 merged main in (conflict fixed, 4 new files converted), progress comment, review released
+- 2026-12-29T22:00:45Z cb-7 run-end 45m reason:other: time used; 2 reviews approved, 1 conflict resolved stories:ConductionNL/openregister#21816,ConductionNL/openregister#21815,ConductionNL/shillinq#4869
 2026-12-29T21:26:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:48:17Z cb-8 end ConductionNL/nextcloud-vue#3788 CnPageRenderer lookupField wiring done, PR nextcloud-vue#3813 up for review
 - 2026-12-29T21:44:42Z cb-2 start
