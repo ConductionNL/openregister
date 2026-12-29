@@ -72,7 +72,7 @@ class FormUploadStoreTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => $parameters === [] ? $text : vsprintf($text, $parameters)
 		);
 
-		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $time), temp: $temp, l10n: $l10n);
 	}//end setUp()
 
 	protected function tearDown(): void {

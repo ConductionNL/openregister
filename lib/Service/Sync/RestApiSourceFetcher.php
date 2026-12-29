@@ -85,7 +85,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @return string `rest-api`
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getType(): string {
@@ -97,7 +97,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -109,7 +109,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @return array<string, mixed> An object schema with no properties.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getConfigSchema(): array {

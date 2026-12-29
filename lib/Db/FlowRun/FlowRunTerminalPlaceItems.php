@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * place, which made one large sync run tens of megabytes. A terminal run keeps
  * the first SAMPLE items per place, in the same `place => items` shape.
  *
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-finished-run-keeps-a-bounded-sample-of-its-place-items
+ * @spec openspec/specs/flow-runs/spec.md#requirement-a-finished-run-keeps-a-bounded-sample-of-its-place-items-req-frls-001
  */
 final class FlowRunTerminalPlaceItems {
 
@@ -65,7 +65,7 @@ final class FlowRunTerminalPlaceItems {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-finished-run-keeps-a-bounded-sample-of-its-place-items
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-finished-run-keeps-a-bounded-sample-of-its-place-items-req-frls-001
 	 */
 	public function compact(FlowRun $run): void {
 		$stored = $run->getPlaceItems();
@@ -85,7 +85,7 @@ final class FlowRunTerminalPlaceItems {
 	 *
 	 * @return array<string, list<mixed>> The sampled items by place.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-finished-run-keeps-a-bounded-sample-of-its-place-items
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-finished-run-keeps-a-bounded-sample-of-its-place-items-req-frls-001
 	 */
 	public function sampled(array $placeItems, int $keep=self::SAMPLE): array {
 		return array_map(
@@ -101,7 +101,7 @@ final class FlowRunTerminalPlaceItems {
 	 *
 	 * @return int The items to keep per place.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-debug-run-keeps-more-items-up-to-its-own-cap
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-debug-run-keeps-more-items-up-to-its-own-cap-req-frls-004
 	 */
 	public function keepFor(FlowRun $run): int {
 		$asked = (($run->getContext() ?? [])[self::DEBUG_KEY] ?? null);
