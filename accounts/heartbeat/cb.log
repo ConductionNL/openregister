@@ -1009,3 +1009,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T14:57:53Z cb-7 run-end 39m reason:other: story waits on its screenshot Image run; reviews and a follow-up story done in the run stories:ConductionNL/workspace-demo#437,ConductionNL/launchpad#5143
 2026-12-29T14:58:39Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:07:23Z cb-8 run-end 37m reason:other: run window used (the earlier run-end line at 15:02 was written too early; after it: humaniq#2046 Depends on #2027, openregister#16603 found superseded by TalkInviter on main) stories:ConductionNL/humaniq#2046,ConductionNL/planninq#1874,ConductionNL/shillinq#4284
