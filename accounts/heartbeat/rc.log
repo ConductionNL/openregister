@@ -2098,6 +2098,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T14:37:14Z rc-5 run-end 41m reason:other: time used, story 3085 kept claimed for the next run stories:ConductionNL/filinq#3085
 - 2026-12-29T14:42:03Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:50:38Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:11:34Z rc-4 end progress: reviews portaliq#5649,#5711 FIXED; openregister#20236,#20234 CHANGES (duplicates); thematiq#4107 APPROVE; openregister#20915 FIXED
+- 2026-12-29T15:23:15Z rc-4 run-end 33m reason:other: review claims lost to siblings and the state-branch push was slow (behind 174) stories:ConductionNL/portaliq#5649,ConductionNL/portaliq#5711,ConductionNL/openregister#20236,ConductionNL/openregister#20234,ConductionNL/thematiq#4107,ConductionNL/openregister#20915,ConductionNL/pipelinq#5826
+- 2026-12-29T15:19:31Z rc-3 end review-queue conflicts: launchpad#4922 FIXED (superseded), portaliq#5727 promotion lint fix FIXED, openregister#17610 FIXED; CHANGES (superseded by main/base) on openregister#18226, #18220, #17968, #16632, #16621, #16648, #16612
+- 2026-12-29T15:19:31Z rc-3 run-end 39m reason:other: no story built; the whole run went on review-queue conflicts, most superseded by main and handed back as CHANGES; several queue items held by sibling claims stories:none
 2026-12-29T14:55:30Z rc-8 end reviews: approved humaniq#2055 keepiq#2965 openregister#21622 openregister#21633; changes portaliq#5865 openregister#17496 keepiq#2742; progress notes openregister#17366
 - 2026-12-29T14:55:30Z rc-8 run-end 38m reason:other: review queue worked to conflicts; left conflicts too large for the time left stories:ConductionNL/humaniq#2055,ConductionNL/keepiq#2965,ConductionNL/openregister#21622,ConductionNL/openregister#21633,ConductionNL/portaliq#5865,ConductionNL/openregister#17496,ConductionNL/keepiq#2742,ConductionNL/openregister#17366
 2026-12-29T15:11:05Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
