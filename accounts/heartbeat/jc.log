@@ -1089,3 +1089,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:46:21Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:02:01Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:37:51Z jc-6 end reviews approved: openregister#21550 #21569 #21576, thematiq#4105, dossiq#10975, pipelinq#6349, shillinq#5003 #5004 #5005; two review posts refused by the safety check (keepiq#2958, openregister#21572), both unclaimed
+- 2026-12-29T13:37:51Z jc-6 run-end 44m reason:other: review queue empty, remaining ready work needs more than the time left; two review posts refused by auto mode stories:ConductionNL/openregister#21550,#21569,#21576,thematiq#4105,dossiq#10975,pipelinq#6349,shillinq#5003,#5004,#5005
