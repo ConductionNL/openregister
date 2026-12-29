@@ -71,13 +71,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	private readonly PropertyRuleEvaluation $evaluation;
 
 	/**
-	 * The properties the object's lifecycle state hides, on read and on write.
-	 *
-	 * @var StateHiddenProperties
-	 */
-	private readonly StateHiddenProperties $stateHidden;
-
-	/**
 	 * Constructor for PropertyRbacHandler
 	 *
 	 * @param PropertyRbacCaller $caller The user session and the group manager.
@@ -93,8 +86,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		private readonly LoggerInterface $logger,
 		private readonly ?RevealCollector $reveals = null,
 	) {
-		$this->evaluation  = new PropertyRuleEvaluation(caller: $caller, rules: $rules, logger: $logger);
-		$this->stateHidden = new StateHiddenProperties(rules: $rules, logger: $logger);
+		$this->evaluation = new PropertyRuleEvaluation(caller: $caller, rules: $rules, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -234,7 +226,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// type says the field is not part of this state's record, and an
 		// administrator reading it back would see a field no form can write.
 		// An author who wants a role spared says so with `groups`.
-		$object = $this->stateHidden->stripped(schema: $schema, object: $object);
+		$object = $this->evaluation->stateHidden()->stripped(schema: $schema, object: $object);
 
 		// An admin skips the group read rules (writeOnly and state rules were
 		// applied above). Explicit-reveal masking is not done here: the

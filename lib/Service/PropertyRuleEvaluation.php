@@ -3,7 +3,7 @@
 /**
  * PropertyRuleEvaluation: whether a property's rules for one action admit the current user.
  *
- * Split from PropertyRbacHandler, which picks the rules for an action and asks this class.
+ * Split from the property RBAC handler, which picks the rules for an action and asks this class.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -36,6 +36,12 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
  */
 final class PropertyRuleEvaluation {
+	/**
+	 * The state-hidden reader, once built.
+	 *
+	 * @var StateHiddenProperties|null
+	 */
+	private ?StateHiddenProperties $hidden = null;
 
 	/**
 	 * Constructor.
@@ -52,6 +58,19 @@ final class PropertyRuleEvaluation {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The reader of the lifecycle state's `hidden` rule, built on first use.
+	 *
+	 * @return StateHiddenProperties
+	 */
+	public function stateHidden(): StateHiddenProperties {
+		if ($this->hidden === null) {
+			$this->hidden = new StateHiddenProperties(rules: $this->rules, logger: $this->logger);
+		}
+
+		return $this->hidden;
+	}//end stateHidden()
 
 	/**
 	 * Check if the current user has access under a property's rules for one action
@@ -152,7 +171,7 @@ final class PropertyRuleEvaluation {
 
 		// Invalid rule format.
 		$this->logger->warning(
-			message: '[PropertyRbacHandler] Invalid rule format',
+			message: PropertyRbacRules::LOG_TAG . ' Invalid rule format',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'rule' => $rule]
 		);
 		return false;

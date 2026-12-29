@@ -3,7 +3,7 @@
 /**
  * StateHiddenProperties: the properties an object's lifecycle state hides.
  *
- * Split from PropertyRbacHandler, which strips them on read and refuses them on write.
+ * Split from the property RBAC handler, which strips them on read and refuses them on write.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -76,7 +76,7 @@ final class StateHiddenProperties {
 
 			unset($object[$property]);
 			$this->logger->debug(
-				message: '[PropertyRbacHandler] Filtered property hidden by lifecycle state',
+				message: PropertyRbacRules::LOG_TAG . ' Filtered property hidden by lifecycle state',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property, 'state' => $rules->getState()]
 			);
 		}
