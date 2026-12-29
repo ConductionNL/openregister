@@ -96,6 +96,9 @@ class GdprRequestParamsTest extends TestCase {
 
 		$this->assertNull($params->date(null));
 		$this->assertNull($params->date('not a date at all'));
+		// A blank value is no date; it used to read as "now".
+		$this->assertNull($params->date(''));
+		$this->assertNull($params->date('   '));
 	}
 
 	public function testBoundedIntUsesTheDefaultForAbsentNonNumericOrNegative(): void {
