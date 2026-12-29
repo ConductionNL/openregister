@@ -2035,6 +2035,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T18:07:33Z bb-10 run-end 50m reason:other: run time used (GitHub REST limit 17:25-17:52) stories:ConductionNL/openregister#17037,ConductionNL/openregister#21587,ConductionNL/workspace-demo#405
 2026-12-29T18:00:01Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:03:13Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:25:07Z bb-16 end reviews: shillinq#4802, decidiq#3560, openregister#21757, #21754, #21204 approved
+- 2026-12-29T18:25:07Z bb-16 run-end 23m reason:other: GitHub API rate limit exhausted for the account until 18:52Z stories:none (5 reviews posted)
 - 2026-12-29T18:24:07Z bb-3 end ConductionNL/openregister#21686 PR 21758 (histogram in report-templates schema) and ConductionNL/openregister#21680 PR 21759 (empty listed row has no value for avg/min/max); also resolved the conflict on own PR openregister#21683. opencatalogi#3934 was finished meanwhile by bb-1 (PR 4133), claim released.
 - 2026-12-29T18:24:07Z bb-3 run-end 25m reason:other: GitHub API rate limit of the account PAT exhausted (15000/15000, resets about 18:52 UTC), no claims, PRs or comments possible stories:ConductionNL/openregister#21686,ConductionNL/openregister#21680
 2026-12-29T18:09:45Z bb-2 end ConductionNL/keepiq#2458 slice ShareSaveStage test (PR #2991); AuditAdminSettings slice closed as duplicate (#2992)
