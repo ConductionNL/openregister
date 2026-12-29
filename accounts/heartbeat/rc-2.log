@@ -1975,3 +1975,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:44:56Z rc-2 end ConductionNL/stackiq#3284 PR #3523 (gate 122 units + 28 risky tests), claim kept
 - 2026-12-29T00:44:56Z rc-2 run-end 45m reason:other: review claims held by siblings; one story slice pushed, continues next run stories:ConductionNL/stackiq#3284
+2026-12-29T12:35:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
