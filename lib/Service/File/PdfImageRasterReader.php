@@ -55,7 +55,7 @@ final class PdfImageRasterReader {
 			return $this->jpegRaster(bytes: $jpeg, size: $size);
 		}
 
-		return $this->pixelRaster(samples: $this->rawSamples(image: $image, filters: $filters, size: $size), size: $size);
+		return $this->pixelRaster(samples: $this->rawSamples(image: $image, size: $size), size: $size);
 	}//end decode()
 
 	/**
@@ -76,21 +76,21 @@ final class PdfImageRasterReader {
 	/**
 	 * The raw samples of an unencoded or Flate image, exactly as many as its size declares.
 	 *
-	 * @param PDFObject                     $image   The image XObject.
-	 * @param list<string>                  $filters Its filter names.
-	 * @param array{0: int, 1: int, 2: int} $size    Width, height and colour components.
+	 * @param PDFObject                     $image The image XObject.
+	 * @param array{0: int, 1: int, 2: int} $size  Width, height and colour components.
 	 *
 	 * @throws PdfImageUnreadableException When the encoding is another, or the samples do not fit the size.
 	 *
 	 * @return string The samples.
 	 */
-	private function rawSamples(PDFObject $image, array $filters, array $size): string {
+	private function rawSamples(PDFObject $image, array $size): string {
+		$filters = $this->filters(image: $image);
 		$samples = false;
 		if (in_array($filters, [[], ['FlateDecode']], true) === true) {
 			$samples = $image->get_stream(false);
 		}
 
-		if (self::fitsSize(samples: $samples, size: $size) === false) {
+		if (is_string($samples) === false || self::fitsSize(samples: $samples, size: $size) === false) {
 			throw new PdfImageUnreadableException(
 				reason: sprintf('the image\'s encoding %s cannot be burned.', $this->named(filters: $filters))
 			);
@@ -175,7 +175,7 @@ final class PdfImageRasterReader {
 		$offset = 0;
 		for ($y = 0; $y < $height; $y++) {
 			for ($x = 0; $x < $width; $x++) {
-				imagesetpixel($raster, $x, $y, $this->colourAt(samples: $samples, offset: $offset, components: $components));
+				imagesetpixel($raster, $x, $y, $this->colourAt(pixel: substr($samples, $offset, $components)));
 				$offset += $components;
 			}
 		}
@@ -184,21 +184,19 @@ final class PdfImageRasterReader {
 	}//end pixelRaster()
 
 	/**
-	 * The truecolour value of the pixel whose samples start at an offset: grey repeated, or red, green, blue.
+	 * The truecolour value of one pixel's samples: grey repeated, or red, green, blue.
 	 *
-	 * @param string $samples    The samples.
-	 * @param int    $offset     Where the pixel's first sample is.
-	 * @param int    $components 1 (grey) or 3 (RGB).
+	 * @param string $pixel The pixel's samples: one byte (grey) or three (RGB).
 	 *
 	 * @return int The colour, 0xRRGGBB.
 	 */
-	private function colourAt(string $samples, int $offset, int $components): int {
-		$red   = ord($samples[$offset]);
+	private function colourAt(string $pixel): int {
+		$red   = ord($pixel[0]);
 		$green = $red;
 		$blue  = $red;
-		if ($components === 3) {
-			$green = ord($samples[($offset + 1)]);
-			$blue  = ord($samples[($offset + 2)]);
+		if (strlen($pixel) === 3) {
+			$green = ord($pixel[1]);
+			$blue  = ord($pixel[2]);
 		}
 
 		return (($red << 16) | ($green << 8) | $blue);

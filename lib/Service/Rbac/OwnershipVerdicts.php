@@ -84,7 +84,7 @@ final class OwnershipVerdicts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function requireAssignOnRecord(OwnedRecord $record): void {
 		// Where nobody declared `assign`, the refusal is the one callers have
@@ -118,7 +118,7 @@ final class OwnershipVerdicts {
 	 *
 	 * @return bool True when `assign` is declared and the caller holds it; false otherwise, and on any error.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayAssign(Schema $schema, ObjectEntity $object): bool {
 		if ($this->assignDeclared(schema: $schema, object: $object) === false) {

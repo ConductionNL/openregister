@@ -32,13 +32,19 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Search\Controller\ReportTemplateController;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices;
+use OCA\OpenRegister\Search\Service\Reporting\ReportJsonCache;
+use OCA\OpenRegister\Search\Service\Reporting\ReportJsonSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -47,16 +53,63 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ReportTemplateController::class)]
 #[CoversClass(ReportPeriod::class)]
 #[CoversClass(ReportGenerationFailures::class)]
+#[CoversClass(ReportJsonCache::class)]
+#[CoversClass(ReportJsonSection::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices::class)]
 #[UsesClass(NotAuthorizedException::class)]
 class ReportTemplateControllerTest extends TestCase {
+
+	/**
+	 * The report cache's backing store, shared by the controllers of one test.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $store = [];
+
+	/**
+	 * The json report the generator answers.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const JSON_REPORT = [
+		'version'  => 1,
+		'sections' => [
+			['key' => 'total', 'title' => 'Total', 'period' => '2026', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 5]]],
+			['key' => 'cases', 'title' => 'Cases', 'period' => '2026', 'type' => 'grouped', 'groups' => [['key' => 'open', 'value' => 3]]],
+		],
+	];
+
+	/**
+	 * How often the generator rendered, across the controllers of one test.
+	 *
+	 * @var int
+	 */
+	private int $renders = 0;
+
+	private function cache(string $reader = 'alice'): ReportJsonCache {
+		$backend = $this->createMock(ICache::class);
+		$backend->method('get')->willReturnCallback(fn (string $key): mixed => ($this->store[$key] ?? null));
+		$backend->method('set')->willReturnCallback(function (string $key, mixed $value): bool {
+			$this->store[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($backend);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($reader);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new ReportJsonCache($factory, $session, $this->createMock(LoggerInterface::class));
+	}//end cache()
 
 	private function controller(
 		array $params,
 		?\Throwable $generatorError = null,
 		?\Throwable $findError = null,
 		?array &$seen = null,
+		string $reader = 'alice',
 	): ReportTemplateController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -76,10 +129,11 @@ class ReportTemplateControllerTest extends TestCase {
 			$generator->method('generate')->willThrowException($generatorError);
 		} else {
 			$generator->method('generate')->willReturnCallback(
-				static function (array $template, ReportPeriod $period, string $format) use (&$seen): array {
+				function (array $template, ReportPeriod $period, string $format) use (&$seen): array {
+					$this->renders++;
 					$seen = ['template' => $template, 'from' => $period->from, 'to' => $period->to, 'format' => $format];
 					if ($format === 'json') {
-						return ['mime' => 'application/json', 'filename' => 'jaarcijfers.json', 'bytes' => '{"version":1,"sections":[]}'];
+						return ['mime' => 'application/json', 'filename' => 'jaarcijfers.json', 'bytes' => json_encode(self::JSON_REPORT)];
 					}
 
 					return ['mime' => 'application/pdf', 'filename' => 'jaarcijfers.pdf', 'bytes' => '%PDF'];
@@ -91,7 +145,7 @@ class ReportTemplateControllerTest extends TestCase {
 			$this->createMock(ReportRenderService::class),
 			$finder,
 			$this->createMock(LoggerInterface::class)
-		));
+		), $this->cache($reader));
 	}//end controller()
 
 	public function testAYearRendersTheTemplateOverThatCalendarYear(): void {
@@ -107,8 +161,53 @@ class ReportTemplateControllerTest extends TestCase {
 		$response = $this->controller(['templateId' => 'abc', 'year' => '2026', 'format' => 'json'])->generate();
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
-		$this->assertSame(['version' => 1, 'sections' => []], $response->getData());
+		$this->assertSame(self::JSON_REPORT, $response->getData());
+		$this->assertSame('miss', $response->getHeaders()['X-OR-Cache']);
 	}//end testJsonIsAnsweredAsTheResponseBodyForAScreenOrWidgetToRead()
+
+	public function testAWidgetReadsOneSectionByItsKey(): void {
+		$response = $this->controller(['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => 'cases'])->generate();
+
+		$this->assertSame(self::JSON_REPORT['sections'][1], $response->getData());
+	}//end testAWidgetReadsOneSectionByItsKey()
+
+	public function testAWidgetReadsOneSectionByItsPosition(): void {
+		$response = $this->controller(['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => '0'])->generate();
+
+		$this->assertSame(self::JSON_REPORT['sections'][0], $response->getData());
+	}//end testAWidgetReadsOneSectionByItsPosition()
+
+	public function testASectionTheReportDoesNotHaveIsNotFound(): void {
+		$response = $this->controller(['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => 'nope'])->generate();
+
+		$this->assertSame(404, $response->getStatus());
+	}//end testASectionTheReportDoesNotHaveIsNotFound()
+
+	public function testASecondReadWithinTheCacheLifetimeIsServedFromTheReportCache(): void {
+		$params = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => 'cases'];
+		$this->controller($params)->generate();
+		$second = $this->controller($params)->generate();
+
+		$this->assertSame(1, $this->renders);
+		$this->assertSame('hit', $second->getHeaders()['X-OR-Cache']);
+		$this->assertSame(self::JSON_REPORT['sections'][1], $second->getData());
+	}//end testASecondReadWithinTheCacheLifetimeIsServedFromTheReportCache()
+
+	public function testAnotherReaderIsNeverServedTheFirstReadersRender(): void {
+		$params = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json'];
+		$this->controller($params, null, null, $seen, 'alice')->generate();
+		$this->controller($params, null, null, $seen, 'bob')->generate();
+		$this->controller(['templateId' => 'abc', 'year' => '2025', 'format' => 'json'], null, null, $seen, 'alice')->generate();
+
+		$this->assertSame(3, $this->renders);
+	}//end testAnotherReaderIsNeverServedTheFirstReadersRender()
+
+	public function testFlatFromAndToSetThePeriodForAWidgetsParams(): void {
+		$seen = null;
+		$this->controller(['templateId' => 'abc', 'from' => '2026-04-01', 'to' => '2026-06-30', 'format' => 'json'], null, null, $seen)->generate();
+
+		$this->assertSame(['2026-04-01', '2026-06-30'], [$seen['from'], $seen['to']]);
+	}//end testFlatFromAndToSetThePeriodForAWidgetsParams()
 
 	public function testADateRangeIsTakenAsGiven(): void {
 		$seen = null;

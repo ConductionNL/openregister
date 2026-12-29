@@ -75,17 +75,23 @@ class FormBodyValidationListener implements IEventListener {
 		.' its schema or register could not be read.';
 
 	/**
+	 * Judges the config. Stateless, so this class builds it itself.
+	 *
+	 * @var FormBodyValidator
+	 */
+	private readonly FormBodyValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface   $schemas   Reads the written object's schema.
 	 * @param RegisterMapperInterface $registers Reads the written object's register.
-	 * @param FormBodyValidator       $validator Judges the config.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
-		private readonly FormBodyValidator $validator,
 	) {
+		$this->validator = new FormBodyValidator();
 	}//end __construct()
 
 	/**

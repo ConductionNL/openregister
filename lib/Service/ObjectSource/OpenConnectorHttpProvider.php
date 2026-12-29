@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
  * ({@see \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade}) is
  * what tells those apart for a person.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	use CountsThroughFindAll;
@@ -78,7 +78,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 * @param MappingService            $mappingService Runs the declared mapping.
 	 * @param LoggerInterface           $logger         Logs degraded reads.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ExternalIntegrationRouterInterface $router,
@@ -94,7 +94,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return string The provider id.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -108,7 +108,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return bool Always true.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function isEnabled(): bool {
@@ -123,7 +123,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return ObjectEntity|null The mapped record, or null when absent or unavailable.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
@@ -133,7 +133,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return null;
 		}
 
-		return $source->binding()->toEntity(uuid: $this->recordId(config: $config, record: $record, fallback: $id), data: $record);
+		return $source->binding()->toEntity(uuid: $this->recordId(config: $config, found: ['record' => $record, 'fallback' => $id]), data: $record);
 	}//end find()
 
 	/**
@@ -150,7 +150,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return null;
 		}
 
-		$body = $this->get(config: $config, path: $path, query: []);
+		$body = $this->get(config: $config, request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => []]));
 		if ($body === null || $body === []) {
 			return null;
 		}
@@ -205,7 +205,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function lookup(array $config, string $key): array {
 		$key      = trim($key);
@@ -220,7 +220,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return self::lookupFailure(key: $key, error: $body);
 		}
 
-		return $this->answered(config: $config, key: $key, body: $body);
+		return $this->answered(config: $config, answer: ['key' => $key, 'body' => $body]);
 	}//end lookup()
 
 	/**
@@ -262,13 +262,13 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	/**
 	 * The lookup of a source that answered: no record, a mapped record, or a mapping that cannot run.
 	 *
-	 * @param array<string, mixed> $config The object-source config.
-	 * @param string               $key    The key.
-	 * @param array<mixed>         $body   The decoded answer.
+	 * @param array<string, mixed>                   $config The object-source config.
+	 * @param array{key: string, body: array<mixed>} $answer The key, and the decoded answer.
 	 *
 	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
 	 */
-	private function answered(array $config, string $key, array $body): array {
+	private function answered(array $config, array $answer): array {
+		['key' => $key, 'body' => $body] = $answer;
 		if ($body === []) {
 			return self::flags(key: $key);
 		}
@@ -289,7 +289,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public static function failed(string $key, string $cause): array {
 		return match ($cause) {
@@ -336,7 +336,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return ObjectEntity[] The mapped records (possibly empty).
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
@@ -346,7 +346,10 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return [];
 		}
 
-		$body = $this->get(config: $config, path: $path, query: $this->listShape->declaredQuery(config: $config, query: $query));
+		$body = $this->get(
+			config: $config,
+			request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => $this->listShape->declaredQuery(config: $config, query: $query)])
+		);
 		if (is_array($body) === false) {
 			return [];
 		}
@@ -369,7 +372,8 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 		foreach ($this->listShape->rows(body: $body, path: (string)($config['results'] ?? 'results')) as $index => $row) {
 			$record = $this->mapped(config: $config, raw: $row);
 			if ($record !== null) {
-				$entities[] = $binding->toEntity(uuid: $this->recordId(config: $config, record: $record, fallback: (string)$index), data: $record);
+				$uuid       = $this->recordId(config: $config, found: ['record' => $record, 'fallback' => (string)$index]);
+				$entities[] = $binding->toEntity(uuid: $uuid, data: $record);
 			}
 		}
 
@@ -384,7 +388,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public static function declaredQuery(array $config, array $query): array {
 		return (new SourceListShape())->declaredQuery(config: $config, query: $query);
@@ -398,32 +402,28 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 *
 	 * @return array<int|string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public static function rows(array $body, string $path): array {
 		return (new SourceListShape())->rows(body: $body, path: $path);
 	}//end rows()
 
 	/**
-	 * GET a path at the configured source; null when the read fails.
+	 * Send a GET at the configured source; null when the read fails.
 	 *
-	 * @param array<string, mixed>  $config The object-source config.
-	 * @param string                $path   The path relative to the source.
-	 * @param array<string, string> $query  The query parameters.
+	 * @param array<string, mixed> $config  The object-source config.
+	 * @param UpstreamRequest      $request The GET, its path relative to the source.
 	 *
 	 * @return array<mixed>|null
 	 */
-	private function get(array $config, string $path, array $query): ?array {
+	private function get(array $config, UpstreamRequest $request): ?array {
 		$sourceId = self::sourceId(config: $config);
 		if ($sourceId === '') {
 			$this->logger->info('[ObjectSource:openconnector-http] no source configured for a sourced schema');
 			return null;
 		}
 
-		return $this->fetch(
-			sourceId: $sourceId,
-			request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => $query])
-		);
+		return $this->fetch(sourceId: $sourceId, request: $request);
 	}//end get()
 
 	/**
@@ -472,19 +472,18 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	/**
 	 * The record's id: the declared `id` field of the mapped record, else the fallback.
 	 *
-	 * @param array<string, mixed> $config   The object-source config.
-	 * @param array<string, mixed> $record   The mapped record.
-	 * @param string               $fallback The key it was read by, or its list position.
+	 * @param array<string, mixed>                                   $config The object-source config.
+	 * @param array{record: array<string, mixed>, fallback: string} $found  The mapped record, and the key it was read by or its list position.
 	 *
 	 * @return string
 	 */
-	private function recordId(array $config, array $record, string $fallback): string {
+	private function recordId(array $config, array $found): string {
 		$field = (string)($config['id'] ?? 'id');
-		$value = ($record[$field] ?? null);
+		$value = ($found['record'][$field] ?? null);
 		if (is_scalar($value) === true && (string)$value !== '') {
 			return (string)$value;
 		}
 
-		return $fallback;
+		return $found['fallback'];
 	}//end recordId()
 }//end class

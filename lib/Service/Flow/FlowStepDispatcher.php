@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -70,7 +70,7 @@ interface FlowStepDispatcher {
 	 * @return array The output items. Normalised by the engine, so returning a
 	 *               single item or a bare record is accepted.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function dispatch(array $step, array $items, array $context): array;
 }//end interface
