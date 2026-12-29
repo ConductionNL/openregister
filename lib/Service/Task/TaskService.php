@@ -882,6 +882,79 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end completeWithAnswer()
 
 	/**
+	 * Complete a task that ended `expired` with a late answer.
+	 *
+	 * The task is reopened and completed as `received`, so it stays the only
+	 * record; the audit trail shows the expiry, the reopening and the
+	 * completion. Any other terminal task stays closed, and the caller needs
+	 * the same rights as for `complete`.
+	 *
+	 * @param string      $uuid   The task uuid.
+	 * @param TaskAnswer  $answer The late answer: result text, comment and any submitted fields.
+	 * @param string|null $actor  The answering identity, who must be the assignee.
+	 *
+	 * @return Task The task, completed as `received`.
+	 *
+	 * @throws TaskConflictException When the task did not end `expired`.
+	 * @throws TaskAccessDeniedException When the caller has no rights on the task (audited).
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	#[\Override]
+	public function completeLate(string $uuid, TaskAnswer $answer, ?string $actor): Task {
+		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
+		$this->authorizeOrRecord(task: $task, act: new TaskAct(verb: 'complete', actor: $actor));
+
+		if ($task->isInTerminalState() === false || $task->getOutcome() !== 'expired') {
+			throw new TaskConflictException(
+				message: sprintf(
+					"Verb 'complete_late' refused: task '%s' is in state '%s' with outcome '%s', not expired.",
+					$uuid,
+					(string)$task->getState(),
+					(string)$task->getOutcome()
+				)
+			);
+		}
+
+		$received   = new TaskAnswer(outcome: 'received', resultText: $answer->resultText, comment: $answer->comment, payload: $answer->payload);
+		$completion = new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $received, actor: $actor);
+
+		return $this->transactional(
+			mutation: function () use ($task, $completion, $actor): Task {
+				$this->reopenExpired(task: $task, actor: $actor);
+				$task->setOutcome('received');
+				$this->writeCompletion(task: $task, completion: $completion);
+
+				return $this->settle(task: $task, act: new TaskAct(verb: 'complete', actor: $actor, reason: $completion->comment, state: Task::STATE_COMPLETED));
+			}
+		);
+	}//end completeLate()
+
+	/**
+	 * Move an expired task back to active and audit the reopening.
+	 *
+	 * @param Task        $task  The expired task.
+	 * @param string|null $actor The identity that answered late.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the row stopped being expired meanwhile.
+	 */
+	private function reopenExpired(Task $task, ?string $actor): void {
+		$act = new TaskAct(verb: 'reopen', actor: $actor, reason: 'Reopened to accept a late answer.', state: Task::STATE_ACTIVE);
+		$this->applyState(task: $task, act: $act);
+		$task->setOutcome(null);
+
+		if ($this->services->tables->tasks->reopenIfExpired(task: $task) === false) {
+			throw new TaskConflictException(
+				message: sprintf("Task '%s' changed while it was being reopened; the late answer was not applied.", (string)$task->getUuid())
+			);
+		}
+
+		$this->appendAudit(task: $task, act: $act);
+	}//end reopenExpired()
+
+	/**
 	 * Cancel: the requester (or an administrator) terminates the task.
 	 *
 	 * @param TaskActorRef $ref    The task and the cancelling identity.

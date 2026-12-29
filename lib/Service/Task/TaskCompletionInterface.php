@@ -64,6 +64,20 @@ interface TaskCompletionInterface {
 	public function completeWithAnswer(string $uuid, TaskAnswer $answer, ?string $actor): Task;
 
 	/**
+	 * Complete a task that ended `expired` with a late answer: it is reopened
+	 * and completed as `received`; any other terminal task stays closed.
+	 *
+	 * @param string      $uuid   The task uuid.
+	 * @param TaskAnswer  $answer The late answer.
+	 * @param string|null $actor  The answering identity, who must be the assignee.
+	 *
+	 * @return Task The task, completed as `received`.
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	public function completeLate(string $uuid, TaskAnswer $answer, ?string $actor): Task;
+
+	/**
 	 * Cancel: the requester (or an administrator) terminates the task.
 	 *
 	 * @param TaskActorRef $ref    The task and the cancelling identity.
