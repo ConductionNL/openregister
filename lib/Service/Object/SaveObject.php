@@ -3377,16 +3377,33 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function findStoredObject(ObjectSaveCall $call): ObjectEntity {
+		// One lookup per save: the translation merge and the update share it.
+		// Only a row or a miss is kept; any other failure is tried again.
+		if ($call->storedRow !== null) {
+			return $call->storedRow;
+		}
+
+		if ($call->storedMiss !== null) {
+			throw $call->storedMiss;
+		}
+
 		// Always disable RBAC and multitenancy for internal object lookup
 		// to avoid permission errors when validating existing objects.
-		return $this->objectEntityMapper->find(
-			identifier: (string)$call->uuid,
-			register: $call->register,
-			schema: $call->schema,
-			includeDeleted: false,
-			_rbac: false,
-			_multitenancy: false
-		);
+		try {
+			$call->storedRow = $this->objectEntityMapper->find(
+				identifier: (string)$call->uuid,
+				register: $call->register,
+				schema: $call->schema,
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (DoesNotExistException $e) {
+			$call->storedMiss = $e;
+			throw $e;
+		}
+
+		return $call->storedRow;
 	}//end findStoredObject()
 
 	/**
