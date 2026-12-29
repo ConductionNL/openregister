@@ -1624,3 +1624,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T05:03:27Z bb-3 end ConductionNL/integriq#5798 approved; #5796 review refused by auto mode, unclaimed
 - 2026-12-29T05:03:27Z bb-3 run-end 10m reason:other: auto mode refused the review post on integriq#5796 (claim of a result before the check output was seen); unclaimed, not retried stories:ConductionNL/integriq#5798
+- 2026-12-29T05:04:09Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
