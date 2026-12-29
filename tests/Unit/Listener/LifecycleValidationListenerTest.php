@@ -48,6 +48,7 @@ use OCP\IL10N;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +61,7 @@ use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleValidationListener::class)]
 class LifecycleValidationListenerTest extends TestCase {
 
 	/**
