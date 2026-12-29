@@ -3401,7 +3401,7 @@ Service/Object/DraftRemovalRecord.php,63,Service,Service,Service/Object/DraftRem
 Service/Object/DraftStatusPolicy.php,126,Service,Service,Service/Object/DraftStatusPolicy.php,0,239,Core
 Service/Object/FileWriteGuardInterface.php,,Service,,,,,Kernel
 Service/Object/ErrorEntryIdentity.php,,Service,,,,,Core
-Service/Object/ServerFilledProperty.php,,Service,,,,,Core
+Service/Object/ServerFilledProperty.php,,Service,,,,,Kernel
 Service/Object/ExtendDotRun.php,13,Service,Service,Service/Object/ExtendDotRun.php,0,,Core
 Service/Object/FacetCacheVersion.php,128,Service,Service,Service/Object/FacetCacheVersion.php,0,,Core
 Service/Object/FacetCalculation.php,145,Service,Service,Service/Object/FacetCalculation.php,0,,Core
