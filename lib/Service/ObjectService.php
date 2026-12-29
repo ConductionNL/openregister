@@ -4779,8 +4779,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
+        // Only a scoped delete hands its row on: the handler pairs it with the
+        // register in context, which an unscoped lookup may not have found it in.
+        $handedRow = null;
+        if ($request->scoped === true) {
+            $handedRow = $objectToDelete;
+        }
+
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $objectToDelete),
+            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $handedRow),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
