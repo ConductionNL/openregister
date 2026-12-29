@@ -1349,3 +1349,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T14:09:16Z cc-8 end ConductionNL/larpinq#1659 approved (after the earlier run-end line, which came 9 minutes early)
 - 2026-12-29T14:09:16Z cc-8 run-end 39m reason:other: 45 minutes used stories:ConductionNL/humaniq#2028,ConductionNL/openregister#21589
 2026-12-29T14:16:28Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:44:20Z cc-5 end ConductionNL/portaliq#5083 slice example-set-sanne-cases, PR #5866
+- 2026-12-29T14:44:20Z cc-5 run-end 31m reason:other: reviews all held by siblings, cleanup slices held by siblings; 5216 built (PR 5865), 6455 released (needs demo stack), one coverage slice stories:ConductionNL/portaliq#5216,ConductionNL/portaliq#5083
