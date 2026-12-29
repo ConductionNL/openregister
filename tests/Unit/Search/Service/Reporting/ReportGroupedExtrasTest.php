@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Without helpers a grouped section reads no vocabulary, adds no multi-value note and refuses a roll-up;
  * the helpers it is given are the ones it keeps.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 class ReportGroupedExtrasTest extends TestCase {
 
