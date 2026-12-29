@@ -65,7 +65,7 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 		$filter = ['district' => 'Noord'];
 		$input  = ['dateField' => '   ', 'from' => 'nonsense', 'interval' => 'month'];
 
-		$this->assertSame($filter, (new TimeseriesDateRangeFilter())->apply(input: $input, schema: self::schema(), filter: $filter));
+		$this->assertSame($filter, (new TimeseriesDateRangeFilter())->apply(input: $input + ['filter' => $filter], schema: self::schema()));
 	}//end testNoDateFieldLeavesTheFilterUnchanged()
 
 	/**
@@ -75,9 +75,8 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 	 */
 	public function testADeclaredDateFieldIsBoundedHalfOpen(): void {
 		$result = (new TimeseriesDateRangeFilter())->apply(
-			input: ['dateField' => ' opened ', 'from' => '2026-03-01', 'to' => '2026-04-01'],
-			schema: self::schema(),
-			filter: ['district' => 'Noord']
+			input: ['dateField' => ' opened ', 'from' => '2026-03-01', 'to' => '2026-04-01', 'filter' => ['district' => 'Noord']],
+			schema: self::schema()
 		);
 
 		$this->assertSame(['district' => 'Noord', 'opened' => ['gte' => '2026-03-01', 'lt' => '2026-04-01']], $result);
@@ -91,8 +90,7 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 	public function testAMetadataColumnIsAcceptedWithoutADeclaration(): void {
 		$result = (new TimeseriesDateRangeFilter())->apply(
 			input: ['dateField' => '_created', 'from' => '2026-01-01T00:00:00Z', 'to' => '2026-02-01T00:00:00Z', 'interval' => ''],
-			schema: new Schema(),
-			filter: []
+			schema: new Schema()
 		);
 
 		$this->assertSame(['_created' => ['gte' => '2026-01-01T00:00:00Z', 'lt' => '2026-02-01T00:00:00Z']], $result);
@@ -105,9 +103,8 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 	 */
 	public function testAnotherOperatorOnTheFieldIsKept(): void {
 		$result = (new TimeseriesDateRangeFilter())->apply(
-			input: ['dateField' => 'closedAt', 'from' => '2026-03-01', 'to' => '2026-04-01'],
-			schema: self::schema(),
-			filter: ['closedAt' => ['ne' => null]]
+			input: ['dateField' => 'closedAt', 'from' => '2026-03-01', 'to' => '2026-04-01', 'filter' => ['closedAt' => ['ne' => null]]],
+			schema: self::schema()
 		);
 
 		$this->assertSame(['closedAt' => ['ne' => null, 'gte' => '2026-03-01', 'lt' => '2026-04-01']], $result);
@@ -153,7 +150,7 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($expected);
 
-		(new TimeseriesDateRangeFilter())->apply(input: $input, schema: self::schema(), filter: $filter);
+		(new TimeseriesDateRangeFilter())->apply(input: $input + ['filter' => $filter], schema: self::schema());
 	}//end testARefusedRequestNamesWhy()
 
 	/**
@@ -168,6 +165,6 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('must have format date or date-time; it has "time"');
 
-		(new TimeseriesDateRangeFilter())->apply(input: ['dateField' => 'when', 'from' => '2026-03-01', 'to' => '2026-04-01'], schema: $schema, filter: []);
+		(new TimeseriesDateRangeFilter())->apply(input: ['dateField' => 'when', 'from' => '2026-03-01', 'to' => '2026-04-01'], schema: $schema);
 	}//end testTheWrongFormatIsNamed()
 }//end class

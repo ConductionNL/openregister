@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -90,14 +90,14 @@ final class ObjectExportControllerTailTest extends TestCase {
 
 		$guard = $this->createMock(ReadPurposeCheckInterface::class);
 		$guard->expects($this->once())->method('enforce')->with($register, $schema);
-		$right = $this->createMock(ExportRightService::class);
+		$right = $this->createMock(ExportRightServiceInterface::class);
 		$right->method('refusalForFilteredList')->willReturn(null);
 		$recorder = $this->createMock(ExportAuditRecorderInterface::class);
 		$recorder->expects($this->once())->method('recordCompletion')->with(
 			$this->callback(static fn (ExportCompletion $completion): bool => $completion->rowCount === 0 && $completion->format === 'json'),
 			$this->anything()
 		);
-		$services = [ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $right, ExportAuditRecorderInterface::class => $recorder];
+		$services = [ReadPurposeCheckInterface::class => $guard, ExportRightServiceInterface::class => $right, ExportAuditRecorderInterface::class => $recorder];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ReadPurposeCheckInterface::class);
 		$container->method('get')->willReturnCallback(

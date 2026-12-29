@@ -84,21 +84,20 @@ final class FlowTriggerFilter {
 	 * Whether the flow should start for this firing.
 	 *
 	 * @param array<string, mixed>|null $graph   The flow's published graph, or null when unknown.
-	 * @param string                    $event   The event id that fired.
-	 * @param array<string, mixed>      $context The firing's context.
+	 * @param FlowTrigger               $trigger The firing: the event id that fired and its context.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function accepts(?array $graph, string $event, array $context): bool {
-		$triggers = $this->objectTriggersFor(graph: ($graph ?? []), event: $event);
+	public function accepts(?array $graph, FlowTrigger $trigger): bool {
+		$triggers = $this->objectTriggersFor(graph: ($graph ?? []), event: $trigger->event);
 		if ($triggers === []) {
 			return true;
 		}
 
 		foreach ($triggers as $config) {
-			if ($this->triggerAccepts(config: $config, context: $context) === true) {
+			if ($this->triggerAccepts(config: $config, context: $trigger->context) === true) {
 				return true;
 			}
 		}

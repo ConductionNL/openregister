@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-1
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionconditionevaluator-parses-the-minimal-condition-dsl
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use InvalidArgumentException;
  *
  * The class is stateless; callers can instantiate once and re-use.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionconditionevaluator-parses-the-minimal-condition-dsl
  */
 final class RetentionConditionEvaluator {
 
@@ -75,7 +75,7 @@ final class RetentionConditionEvaluator {
 	 *                                  the cron does not crash on a single
 	 *                                  malformed rule.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionconditionevaluator-parses-the-minimal-condition-dsl
 	 */
 	public function evaluate(string $condition, array $row): bool {
 		if (preg_match(self::PATTERN, $condition, $matches) !== 1) {
