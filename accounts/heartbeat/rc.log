@@ -1767,3 +1767,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T23:51:26Z rc-7 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/openregister#19398,ConductionNL/keepiq#2459
 2026-12-28T23:59:10Z rc-8 end ConductionNL/openregister#19398 slice PR #21142 (DirectServiceAliases two parameters); reviewed openregister#21139 #21138 #21153, versioniq#1408, stackiq#3518, thematiq#4046 (all approved)
 - 2026-12-28T23:59:10Z rc-8 run-end 42m reason:other: time used, review queue held by siblings stories:ConductionNL/openregister#19398
+- 2026-12-29T00:07:26Z rc-4 run-end 25m reason:other: review post of openregister#20247 refused by the auto-mode check (merge-fix pushed at 808e2f35, review not posted, unclaimed) stories:ConductionNL/learniq#4015,ConductionNL/openregister#21155,ConductionNL/humaniq#2010
