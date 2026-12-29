@@ -39,6 +39,8 @@ COMMENT_HOURS = 2
 SOURCE_DIRS = ("lib/", "src/")
 TEST_DIRS = ("tests/",)
 TEST_FILE = re.compile(r"/([A-Za-z0-9_]+?)(?:Test|\.test|\.spec)\.(?:php|js|ts)$")
+# A second test of a class is often named FooCoverageTest or FooBehaviourTest: the same class Foo (.github#1358).
+TEST_SUFFIX = re.compile(r"(?<=[a-z0-9])(?:Behaviou?r|Coverage|Golden|EdgeCases|Edge|Extra|Integration|Unit)$")
 # A component-independence slice often only maps a class to a component in this file (openregister#16986).
 COMPONENT_MAPS = ("scripts/component-map.csv",)
 SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$", re.MULTILINE | re.IGNORECASE)
@@ -111,6 +113,9 @@ def pr_slices(prs, worker=None):
                 m = TEST_FILE.search(path)
                 if m:
                     taken.setdefault(m.group(1), label)
+                    covered = TEST_SUFFIX.sub("", m.group(1))
+                    if covered:
+                        taken.setdefault(covered, label)
     return taken
 
 
