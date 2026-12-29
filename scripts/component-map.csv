@@ -1380,6 +1380,7 @@ Files/Db/MailHeaderMapper.php,42,Files,Files,Files/Db/MailHeaderMapper.php,0,,Fi
 Files/Db/NoteVersion.php,42,Files,Files,Files/Db/NoteVersion.php,0,,Files
 Files/Db/NoteVersionMapper.php,74,Files,Files,Files/Db/NoteVersionMapper.php,0,,Files
 Files/Db/RegisterFolderRecorder.php,37,Files,Files,Files/Db/RegisterFolderRecorder.php,0,,Files
+Files/FilesBootstrap.php,,Files,,,,,Files
 Files/FilesRegistrar.php,37,Files,Files,Files/FilesRegistrar.php,0,,Files
 Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,43,Files,Files,Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,0,,Files
 Files/Service/File/AttachNodeHandler.php,46,Files,Files,Files/Service/File/AttachNodeHandler.php,0,,Files

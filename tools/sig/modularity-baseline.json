@@ -297,7 +297,7 @@
   "lib/Exception/UploadPartSizeOutOfRangeException.php",
   "lib/Exception/ValidationException.php",
   "lib/Federation/OpenRegisterCloudFederationProvider.php",
-  "lib/Files/FilesRegistrar.php",
+  "lib/Files/FilesBootstrap.php",
   "lib/Files/Service/TextExtraction/ExtractionCeiling.php",
   "lib/Formats/BsnFormat.php",
   "lib/Formats/LicensePlateNlFormat.php",

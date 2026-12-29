@@ -148,7 +148,7 @@
   "lib/AppInfo/Application.php -> lib/Db/IntegrationsMapperRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Db/MapperRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Db/ProcessesMapperRegistrar.php",
-  "lib/AppInfo/Application.php -> lib/Files/FilesRegistrar.php",
+  "lib/AppInfo/Application.php -> lib/Files/FilesBootstrap.php",
   "lib/AppInfo/Application.php -> lib/Listener/ListenerBootstrap.php",
   "lib/AppInfo/Application.php -> lib/Mcp/McpRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Notifications/NotificationsRegistrar.php",
