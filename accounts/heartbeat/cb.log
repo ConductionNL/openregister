@@ -1026,3 +1026,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T15:48:48Z cb-5 end reviews: keepiq#2969, learniq#4149, hermiq#3006, hermiq#3007, openregister#20600, versioniq#1513, pipelinq#6506, dossiq#10988 approved; openregister#16871 superseded comment
 - 2026-12-29T15:48:48Z cb-5 run-end 43m reason:other: review queue left only conflicts; one review post (humaniq#1905) refused by auto mode and unclaimed stories:none
 2026-12-29T15:55:56Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:15:54Z cb-3 end ConductionNL/stackiq#3615 PR 3621 opened
+- 2026-12-29T16:15:54Z cb-3 run-end 25m reason:other: reviews all claimed by siblings, planninq/launchpad coverage already tagged; built one story stories:ConductionNL/stackiq#3615
