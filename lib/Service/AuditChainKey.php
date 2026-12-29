@@ -171,11 +171,21 @@ class AuditChainKey {
 			$from = max(1, (int)$parts[0]);
 		}
 
-		$intact = (count($parts) === 2 && hash_equals($this->boundaryMac(id: $from), $parts[1]) === true && (string)$from === $parts[0]);
-
-		$this->boundary = ['from' => $from, 'intact' => $intact];
+		$this->boundary = ['from' => $from, 'intact' => $this->isIntact(parts: $parts, from: $from)];
 		return $this->boundary;
 	}//end boundary()
+
+	/**
+	 * Whether a stored boundary is whole: `<from>:<mac>`, with a canonical number and a matching MAC.
+	 *
+	 * @param array<int, string> $parts The stored value split on its first colon.
+	 * @param int                $from  The boundary parsed from the first part.
+	 *
+	 * @return bool
+	 */
+	private function isIntact(array $parts, int $from): bool {
+		return count($parts) === 2 && hash_equals($this->boundaryMac(id: $from), $parts[1]) === true && (string)$from === $parts[0];
+	}//end isIntact()
 
 	/**
 	 * The HMAC binding a boundary row id to the key.

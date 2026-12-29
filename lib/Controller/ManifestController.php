@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface;
 use OCA\OpenRegister\Controller\Support\ManifestControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ManifestServiceInterface;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -122,6 +124,8 @@ class ManifestController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	#[PublicPage]
+	#[UserRateLimit(limit: 600, period: 60)]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(string $appId): JSONResponse {
 		// Sanitise: appId must be a valid NC app slug (alphanumeric + underscore/hyphen).
 		if (preg_match('/^[a-z0-9_-]+$/iD', $appId) !== 1) {

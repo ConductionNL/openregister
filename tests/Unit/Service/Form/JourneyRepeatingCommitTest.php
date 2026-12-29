@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRepeatingCommit;
 use OCA\OpenRegister\Service\Form\JourneyStepCommit;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCP\IL10N;
 use OCP\IUser;
@@ -112,12 +113,9 @@ final class JourneyRepeatingCommitTest extends TestCase {
 
 	private static function step(array $writes, array $answers, ?string $reference = null, ?FormSubmitter $submitter = null): JourneyStepCommit {
 		return new JourneyStepCommit(
-			journeyId: 'journey-1',
-			stepId: 'step-2',
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'step-2', answers: $answers, reference: $reference),
 			writes: $writes,
-			answers: $answers,
-			submitter: ($submitter ?? new FormSubmitter()),
-			reference: $reference
+			submitter: ($submitter ?? new FormSubmitter())
 		);
 	}//end step()
 

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,6 +44,7 @@ use ReflectionMethod;
  * Two registers carry a schema with one slug; the facet query's register decides which one is read.
  *
  * @covers \OCA\OpenRegister\Service\Object\FacetHandler
+ * @uses   \OCA\OpenRegister\Service\Object\FacetPolicies
  * @uses   \OCA\OpenRegister\Service\Object\FacetLookups
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\Register
@@ -82,7 +84,7 @@ final class FacetHandlerSchemaSlugScopeTest extends TestCase {
 			lookups: new FacetLookups($this->createMock(MagicMapper::class), $this->schemas, $registers),
 			responseCache: $this->createMock(FacetResponseCache::class),
 			logger: new NullLogger(),
-			searchProfile: new PropertySearchProfile()
+			policies: new FacetPolicies(searchProfile: new PropertySearchProfile())
 		);
 
 		return (new ReflectionMethod(FacetHandler::class, 'getSchemasForQuery'))->invoke($handler, $query);

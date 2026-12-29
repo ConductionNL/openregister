@@ -6,6 +6,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
  */
 
@@ -97,13 +100,15 @@ final class JourneyRepeatingWriteCheck {
 	public function findings(array $writes, string $stepId, JourneyDefinition $journey): array {
 		$findings = [];
 		$bundles  = 0;
+		$step     = new JourneyStepContext(stepId: $stepId, journey: $journey);
 		foreach (array_values($writes) as $index => $write) {
 			if (($write['bundle'] ?? false) === true) {
 				$bundles++;
 			}
 
-			$name = $this->nameOf(write: $write, index: $index);
-			foreach ($this->writeFindings(write: $write, stepId: $stepId, journey: $journey, bundles: $bundles) as $finding) {
+			$name  = $this->nameOf(write: $write, index: $index);
+			$found = array_merge($this->writeFindings(write: $write, step: $step), $this->bundleFindings(write: $write, bundles: $bundles));
+			foreach ($found as $finding) {
 				$findings[] = array_merge(['step' => $stepId, 'write' => $name, 'property' => ''], $finding);
 			}
 		}
@@ -145,6 +150,17 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
+		return self::targetMap(targets: $targets);
+	}//end targetsOf()
+
+	/**
+	 * The targets keyed by their value as text, a target that is no array read as none.
+	 *
+	 * @param array<mixed> $targets The targets, keyed by value.
+	 *
+	 * @return array<string, array<mixed>> The targets.
+	 */
+	private static function targetMap(array $targets): array {
 		$out = [];
 		foreach ($targets as $value => $target) {
 			$out[(string)$value] = [];
@@ -154,7 +170,7 @@ final class JourneyRepeatingWriteCheck {
 		}
 
 		return $out;
-	}//end targetsOf()
+	}//end targetMap()
 
 	/**
 	 * Whether a write repeats: it names a list answer in `forEach`.
@@ -172,44 +188,40 @@ final class JourneyRepeatingWriteCheck {
 	}//end repeats()
 
 	/**
-	 * The findings of one write.
+	 * The findings of one write, its bundle aside.
 	 *
-	 * @param array<string, mixed> $write   The write.
-	 * @param string               $stepId  The step id.
-	 * @param JourneyDefinition    $journey The journey.
-	 * @param int                  $bundles How many bundles the step declared up to and including this write.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in, and its journey.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function writeFindings(array $write, string $stepId, JourneyDefinition $journey, int $bundles): array {
+	private function writeFindings(array $write, JourneyStepContext $step): array {
 		$repeats = $this->repeats(write: $write);
-		$list    = $this->repeatedList(write: $write, stepId: $stepId, journey: $journey);
+		$list    = $this->repeatedList(write: $write, step: $step);
 
 		return array_merge(
-			$this->forEachFindings(write: $write, stepId: $stepId, list: $list),
+			$this->forEachFindings(write: $write, step: $step),
 			$this->targetsWithoutForEachFindings(write: $write, repeats: $repeats),
 			$this->targetByMissingFindings(write: $write),
 			$this->invalidTargetFindings(write: $write),
-			$this->missingTargetFindings(write: $write, list: $list),
-			$this->bundleFindings(write: $write, repeats: $repeats, bundles: $bundles)
+			$this->missingTargetFindings(write: $write, list: $list)
 		);
 	}//end writeFindings()
 
 	/**
 	 * The list answer a repeating write repeats over, or null when it does not repeat or names no list in scope.
 	 *
-	 * @param array<string, mixed> $write   The write.
-	 * @param string               $stepId  The step id.
-	 * @param JourneyDefinition    $journey The journey.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in, and its journey.
 	 *
 	 * @return JourneyListField|null The list.
 	 */
-	private function repeatedList(array $write, string $stepId, JourneyDefinition $journey): ?JourneyListField {
+	private function repeatedList(array $write, JourneyStepContext $step): ?JourneyListField {
 		if ($this->repeats(write: $write) === false) {
 			return null;
 		}
 
-		$declaration = $journey->fieldDeclarationInScope(stepId: $stepId, name: trim((string)$write['forEach']));
+		$declaration = $step->journey->fieldDeclarationInScope(stepId: $step->stepId, name: trim((string)$write['forEach']));
 
 		return $this->listOf(declaration: $declaration);
 	}//end repeatedList()
@@ -217,14 +229,13 @@ final class JourneyRepeatingWriteCheck {
 	/**
 	 * A `forEach` that is not a non-empty name, or that names no list answer in scope.
 	 *
-	 * @param array<string, mixed>  $write  The write.
-	 * @param string                $stepId The step id.
-	 * @param JourneyListField|null $list   The list it repeats over, when that is one.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in, and its journey.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function forEachFindings(array $write, string $stepId, ?JourneyListField $list): array {
-		if (array_key_exists('forEach', $write) === false || $list !== null) {
+	private function forEachFindings(array $write, JourneyStepContext $step): array {
+		if (array_key_exists('forEach', $write) === false) {
 			return [];
 		}
 
@@ -232,9 +243,13 @@ final class JourneyRepeatingWriteCheck {
 			return [$this->finding(code: self::FOREACH_INVALID, message: $this->l10n->t('A repeating write has to name the list answer it repeats over.'))];
 		}
 
+		if ($this->repeatedList(write: $write, step: $step) !== null) {
+			return [];
+		}
+
 		$message = $this->l10n->t(
 			'A write of step %1$s repeats over %2$s, which is not a list answer of this step or an earlier one.',
-			[$stepId, trim((string)$write['forEach'])]
+			[$step->stepId, trim((string)$write['forEach'])]
 		);
 
 		return [$this->finding(code: self::FOREACH_NOT_A_LIST, message: $message)];
@@ -307,9 +322,11 @@ final class JourneyRepeatingWriteCheck {
 		$findings = [];
 		foreach ($this->targetsOf(write: $write) as $value => $target) {
 			if (trim((string)($target['register'] ?? '')) === '' || trim((string)($target['schema'] ?? '')) === '') {
-				$findings[] = $this->finding(
-					code: self::TARGET_INVALID,
-					message: $this->l10n->t('%s: the target needs a register and a schema.', [$value]),
+				$findings[] = $this->aboutProduct(
+					finding: $this->finding(
+						code: self::TARGET_INVALID,
+						message: $this->l10n->t('%s: the target needs a register and a schema.', [$value])
+					),
 					product: $value
 				);
 			}
@@ -332,15 +349,12 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
-		$targets  = $this->targetsOf(write: $write);
-		$findings = [];
-		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
-			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
-			}
-		}
+		// Compared as text, as the targets' keys are read: the value "1" matches the key 1.
+		$missing = array_diff($list->valuesOf(itemField: $targetBy), array_keys($this->targetsOf(write: $write)));
 
-		return $findings;
+		return array_values(
+			array_map(fn (string $value): array => $this->missingTargetFinding(value: $value, targetBy: $targetBy), $missing)
+		);
 	}//end missingTargetFindings()
 
 	/**
@@ -352,9 +366,11 @@ final class JourneyRepeatingWriteCheck {
 	 * @return array<string, string> The finding.
 	 */
 	private function missingTargetFinding(string $value, string $targetBy): array {
-		return $this->finding(
-			code: self::TARGET_MISSING,
-			message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
+		return $this->aboutProduct(
+			finding: $this->finding(
+				code: self::TARGET_MISSING,
+				message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy])
+			),
 			product: $value
 		);
 	}//end missingTargetFinding()
@@ -363,18 +379,17 @@ final class JourneyRepeatingWriteCheck {
 	 * The findings of a write's `bundle`.
 	 *
 	 * @param array<string, mixed> $write   The write.
-	 * @param bool                 $repeats Whether it repeats.
 	 * @param int                  $bundles How many bundles the step declared up to and including this write.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function bundleFindings(array $write, bool $repeats, int $bundles): array {
+	private function bundleFindings(array $write, int $bundles): array {
 		if (($write['bundle'] ?? false) !== true) {
 			return [];
 		}
 
 		$findings = [];
-		if ($repeats === true) {
+		if ($this->repeats(write: $write) === true) {
 			$findings[] = $this->finding(code: self::BUNDLE_REPEATS, message: $this->l10n->t('A bundle is written once; it cannot repeat over a list.'));
 		}
 
@@ -388,18 +403,24 @@ final class JourneyRepeatingWriteCheck {
 	/**
 	 * One finding.
 	 *
-	 * @param string      $code    The code.
-	 * @param string      $message What the author reads.
-	 * @param string|null $product The target value it is about, when it is about one.
+	 * @param string $code    The code.
+	 * @param string $message What the author reads.
 	 *
-	 * @return array<string, string> The finding: code, message and product when given.
+	 * @return array<string, string> The finding: code and message.
 	 */
-	private function finding(string $code, string $message, ?string $product=null): array {
-		$finding = ['code' => $code, 'message' => $message];
-		if ($product !== null) {
-			$finding['product'] = $product;
-		}
-
-		return $finding;
+	private function finding(string $code, string $message): array {
+		return ['code' => $code, 'message' => $message];
 	}//end finding()
+
+	/**
+	 * A finding that is about one target value.
+	 *
+	 * @param array<string, string> $finding The finding.
+	 * @param string                $product The target value it is about.
+	 *
+	 * @return array<string, string> The finding with the product added.
+	 */
+	private function aboutProduct(array $finding, string $product): array {
+		return ($finding + ['product' => $product]);
+	}//end aboutProduct()
 }//end class

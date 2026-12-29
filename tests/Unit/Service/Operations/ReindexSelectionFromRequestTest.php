@@ -12,12 +12,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\Service\Operations\ReindexRefusedException;
+use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReindexSelection::class)]
+#[UsesClass(ReindexScope::class)]
 final class ReindexSelectionFromRequestTest extends TestCase {
 
 	/**

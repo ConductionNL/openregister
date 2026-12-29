@@ -54,6 +54,8 @@ use ReflectionMethod;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MachineCredentialsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialTokens::class)]
 #[UsesClass(MachineCredentialsServices::class)]
 #[UsesClass(MachineCredentialGrantServices::class)]
 #[UsesClass(MachineCredentialPlatformServices::class)]

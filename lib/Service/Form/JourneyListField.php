@@ -6,6 +6,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
  */
 
@@ -70,17 +73,33 @@ final class JourneyListField {
 
 		$out = [];
 		foreach ($values as $value) {
-			if (is_array($value) === true) {
-				$value = ($value['value'] ?? $value['id'] ?? null);
-			}
-
-			if (is_scalar($value) === true && (string)$value !== '') {
-				$out[] = (string)$value;
+			$text = self::optionText(value: $value);
+			if ($text !== '') {
+				$out[] = $text;
 			}
 		}
 
 		return array_values(array_unique($out));
 	}//end valuesOf()
+
+	/**
+	 * An option as text: a scalar as is, an option object by its value or id; empty when there is none.
+	 *
+	 * @param mixed $value The option.
+	 *
+	 * @return string The option's text, or the empty string.
+	 */
+	private static function optionText(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value['value'] ?? $value['id'] ?? null);
+		}
+
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return (string)$value;
+	}//end optionText()
 
 	/**
 	 * The options of the list's column for an item field.
@@ -91,13 +110,25 @@ final class JourneyListField {
 	 */
 	private function columnOptions(string $itemField): array {
 		foreach ((array)($this->declaration['columns'] ?? []) as $column) {
-			if (is_array($column) === true && ($column['key'] ?? null) === $itemField && is_array($column['options'] ?? null) === true) {
+			if ($this->hasOptionsFor(column: $column, itemField: $itemField) === true) {
 				return $column['options'];
 			}
 		}
 
 		return [];
 	}//end columnOptions()
+
+	/**
+	 * Whether a column declaration is for the item field and lists options.
+	 *
+	 * @param mixed  $column    A column declaration.
+	 * @param string $itemField The item field.
+	 *
+	 * @return bool
+	 */
+	private function hasOptionsFor(mixed $column, string $itemField): bool {
+		return is_array($column) === true && ($column['key'] ?? null) === $itemField && is_array($column['options'] ?? null) === true;
+	}//end hasOptionsFor()
 
 	/**
 	 * The enum of the list's item schema for an item field.

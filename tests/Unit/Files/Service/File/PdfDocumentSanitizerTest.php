@@ -25,7 +25,6 @@ use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer;
-use OCA\OpenRegister\Files\Service\File\PdfSanitizerFiles;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -36,7 +35,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer
- * @covers \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper
@@ -152,7 +151,8 @@ class PdfDocumentSanitizerTest extends TestCase {
 		);
 
 		return new PdfDocumentSanitizer(
-			new PdfSanitizerFiles($root ?? $this->createMock(IRootFolder::class), $temp),
+			$root ?? $this->createMock(IRootFolder::class),
+			$temp,
 			new PdfMetadataSanitizer(new NullLogger()),
 			new NullLogger()
 		);
@@ -396,7 +396,7 @@ class PdfDocumentSanitizerTest extends TestCase {
 		$root->method('getById')->willReturn([$file]);
 		$temp = $this->createMock(ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturn(false);
-		$sanitizer = new PdfDocumentSanitizer(new PdfSanitizerFiles($root, $temp), new PdfMetadataSanitizer(new NullLogger()), new NullLogger());
+		$sanitizer = new PdfDocumentSanitizer($root, $temp, new PdfMetadataSanitizer(new NullLogger()), new NullLogger());
 
 		try {
 			$sanitizer->sanitize(fileId: 7);

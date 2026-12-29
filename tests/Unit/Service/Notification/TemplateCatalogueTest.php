@@ -65,4 +65,19 @@ class TemplateCatalogueTest extends TestCase {
 
 		$this->assertSame(['nobody_wrote_this'], $registry->gaps());
 	}
+
+	/**
+	 * The platform catalogue is read from its file once: every shipped event is in the inventory, in Dutch and English.
+	 *
+	 * @return void
+	 */
+	public function testPlatformCatalogueIsReadFromItsFile(): void {
+		$platform = TemplateCatalogue::platform();
+
+		$this->assertSame($platform, TemplateCatalogue::platform());
+		$this->assertSame('object', $platform->events['object_created']['group']);
+		$this->assertSame('{{title}} was created', $platform->shipped['object_created']['en']['subject']);
+		$this->assertSame('{{title}} is aangemaakt', $platform->shipped['object_created']['nl']['subject']);
+		$this->assertSame([], array_diff(array_keys($platform->shipped), array_keys($platform->events)));
+	}//end testPlatformCatalogueIsReadFromItsFile()
 }//end class

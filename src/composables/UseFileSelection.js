@@ -163,6 +163,23 @@ function openFileDialog({ accept, multiple, onDrop }) {
 }
 
 /**
+ * Set up the drop zone and the file dialog, both handing their files to `onDrop`.
+ *
+ * @spec exclude Generic file-picker plumbing.
+ * @param {object} dropzone The drop zone element ref.
+ * @param {object} dialog `{ accept, multiple, onDrop }`.
+ * @return {{isOverDropZone: object, openFileUpload: Function}} The drop state and the dialog opener.
+ */
+function usePicker(dropzone, dialog) {
+	const { isOverDropZone } = useDropZone(dropzone, {
+		dataTypes: '*',
+		onDrop: dialog.onDrop,
+	})
+	const { open } = openFileDialog(dialog)
+	return { isOverDropZone, openFileUpload: open }
+}
+
+/**
  * File selection composable
  * @param {Array} options
  *
@@ -177,20 +194,11 @@ export function useFileSelection(options) {
 	const dataTypes = computed(() => typeList(allowedFileTypes))
 	const accept = computed(() => acceptOf(dataTypes.value))
 	const { filesList, onDrop, reset, setFiles, setTags } = useSelectedFiles(options)
-
-	const { isOverDropZone } = useDropZone(dropzone, { dataTypes: '*', onDrop })
-	const { open } = openFileDialog({
+	const picker = usePicker(dropzone, {
 		accept: accept.value,
 		multiple: allowMultiple,
 		onDrop,
 	})
 
-	return {
-		isOverDropZone,
-		openFileUpload: open,
-		files: filesList,
-		reset,
-		setFiles,
-		setTags,
-	}
+	return { ...picker, files: filesList, reset, setFiles, setTags }
 }

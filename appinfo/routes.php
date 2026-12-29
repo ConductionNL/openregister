@@ -736,7 +736,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // return 401 without one. The single-object route `/api/names/{id}` and the
         // `/stats` + `/warmup` routes were REMOVED (SEC-CTRL-2): all three were
         // #[PublicPage], and `{id}` resolved any object's name through
-        // findAcrossAllSources(_rbac: false, _multitenancy: false). Manual warmup
+        // findAcross(_rbac: false, _multitenancy: false). Manual warmup
         // still exists, admin-only, at POST /api/settings/cache/warmup-names.
         ['name' => 'names#index', 'url' => '/api/names', 'verb' => 'GET'],
         ['name' => 'names#create', 'url' => '/api/names', 'verb' => 'POST'],
@@ -1009,6 +1009,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // both are called by a browser that has a token to send.
         ['name' => 'flow#exportBpmn', 'url' => '/api/flows/{id}/bpmn',  'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#importBpmn', 'url' => '/api/flows/import/bpmn', 'verb' => 'POST'],
+        // Take over the runAs declaration of the named flows (flow-runas-redeclare).
+        ['name' => 'flowRedeclare#redeclare', 'url' => '/api/flows/redeclare', 'verb' => 'POST'],
         // Portable flows (portable-flows): export as a document, preview an import, import. Administrator
         // only (no NoAdminRequired on FlowTransferController). The literal paths sit above `/api/flows/{id}`
         // so `export` and `import` are never read as a flow id.
@@ -1761,14 +1763,14 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
             'requirements' => ['id' => '[^/]+'],
         ],
         [
-            'name' => 'deleted#destructionPreview',
+            'name' => 'deletedDestruction#destructionPreview',
             'url' => '/api/deleted/{id}/destruction-preview',
             'verb' => 'GET',
             'requirements' => ['id' => '[^/]+'],
         ],
-        ['name' => 'deleted#destructionRecord', 'url' => '/api/deleted/{id}/destruction', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'deleted#destroy', 'url' => '/api/deleted/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'deleted#destroyMultiple', 'url' => '/api/deleted', 'verb' => 'DELETE'],
+        ['name' => 'deletedDestruction#destructionRecord', 'url' => '/api/deleted/{id}/destruction', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'deletedDestruction#destroy', 'url' => '/api/deleted/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'deletedDestruction#destroyMultiple', 'url' => '/api/deleted', 'verb' => 'DELETE'],
         // Revert.
         ['name' => 'revert#revert', 'url' => '/api/objects/{register}/{schema}/{id}/revert', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 
@@ -2041,6 +2043,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'schemaProviders#browse', 'url' => '/api/schema-providers/{id}/browse', 'verb' => 'GET', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#preview', 'url' => '/api/schema-providers/{id}/preview', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#import', 'url' => '/api/schema-providers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#nightlyCheck', 'url' => '/api/schema-provider-settings/nightly-check', 'verb' => 'PUT'],
         // Schema import from external standards (schema-import-standards). Admin-gated by NC framework default.
         ['name' => 'schemaImport#types', 'url' => '/api/schema-import/{dialect}/types', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#snapshot', 'url' => '/api/schema-import/{dialect}/snapshot', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
@@ -2309,7 +2312,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// rapportage-bi-export: the audit report of a register, an actor and a period, administrators only.
 		['name' => 'auditReport#audit', 'url' => '/api/reports/audit', 'verb' => 'GET'],
 		// rapportage-bi-export: Woo publication timeliness, annual report and publication package. Literal, so before reports/{id}.
-		['name' => 'wooReport#compliance', 'url' => '/api/reports/woo-compliance', 'verb' => 'GET'],
+		['name' => 'transparencyReport#compliance', 'url' => '/api/reports/woo-compliance', 'verb' => 'GET'],
 		['name' => 'reports#render',  'url' => '/api/reports/{id}/render',  'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'reports#preview', 'url' => '/api/reports/{id}/preview', 'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
 		['name' => 'ui#templates', 'url' => '/templates', 'verb' => 'GET'],
@@ -2556,6 +2559,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'flowRun#objects', 'url' => '/api/flow-runs/{uuid}/objects', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'flowRun#retry', 'url' => '/api/flow-runs/{uuid}/retry', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'flowRun#resume', 'url' => '/api/flow-runs/{uuid}/resume', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
+		// Cancel a queued or suspended run, a backfill paused between its slices among them (flow-iteration-slices).
+		['name' => 'flowRunCancel#cancel', 'url' => '/api/flow-runs/{uuid}/cancel', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 			// Moving a run in flight onto another version of its flow
 			// (migrate-run-between-versions). Never automatic: publishing a
 			// version still moves nothing, and this needs a reason, a named

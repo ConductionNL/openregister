@@ -130,16 +130,7 @@ class ConceptDeleteGuardListener implements IEventListener {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function guardFailingOpen(ObjectDeletingEvent $event): void {
-		try {
-			$concept = $this->conceptOf(object: $event->getObject());
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				message: '[ConceptDeleteGuardListener] The guard itself failed, allowing the delete: ' . $failure->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
-			);
-			return;
-		}//end try
-
+		$concept = $this->conceptOrAllow(event: $event);
 		if ($concept === null) {
 			return;
 		}
@@ -147,26 +138,44 @@ class ConceptDeleteGuardListener implements IEventListener {
 		try {
 			$this->guardDelete(event: $event, concept: $concept);
 		} catch (Throwable $failure) {
-			$this->refuseUnchecked(event: $event, concept: $concept, failure: $failure);
+			$this->refuseUnchecked(event: $event, unchecked: ['concept' => (string)($concept['uri'] ?? ''), 'failure' => $failure]);
 		}//end try
 
 	}//end guardFailingOpen()
 
 	/**
+	 * The concept being deleted, or null when it is not one or the lookup failed (logged; the delete is allowed).
+	 *
+	 * @param ObjectDeletingEvent $event The delete about to happen.
+	 *
+	 * @return array|null
+	 */
+	private function conceptOrAllow(ObjectDeletingEvent $event): ?array {
+		try {
+			return $this->conceptOf(object: $event->getObject());
+		} catch (Throwable $failure) {
+			$this->logger->warning(
+				message: '[ConceptDeleteGuardListener] The guard itself failed, allowing the delete: ' . $failure->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
+			);
+			return null;
+		}
+	}//end conceptOrAllow()
+
+	/**
 	 * Refuse the delete of a concept the guard could not check, and name why in the log.
 	 *
-	 * @param ObjectDeletingEvent  $event   The delete event.
-	 * @param array<string, mixed> $concept The concept's data.
-	 * @param Throwable            $failure What stopped the check.
+	 * @param ObjectDeletingEvent                        $event     The delete event.
+	 * @param array{concept: string, failure: Throwable} $unchecked The concept's uri and what stopped the check.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
-	private function refuseUnchecked(ObjectDeletingEvent $event, array $concept, Throwable $failure): void {
+	private function refuseUnchecked(ObjectDeletingEvent $event, array $unchecked): void {
 		$this->logger->error(
-			message: '[ConceptDeleteGuardListener] The holding check could not run, refusing the delete: ' . $failure->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure), 'concept' => (string)($concept['uri'] ?? '')]
+			message: '[ConceptDeleteGuardListener] The holding check could not run, refusing the delete: ' . $unchecked['failure']->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($unchecked['failure']), 'concept' => $unchecked['concept']]
 		);
 		$this->vetoAsConflict(
 			event: $event,
@@ -175,7 +184,7 @@ class ConceptDeleteGuardListener implements IEventListener {
 				'message' => 'We could not check whether this value is still in use, so it was not deleted. '
 					. 'Try again in a moment; if it keeps failing, ask an administrator to look at the log.',
 			],
-			detail: ['concept' => (string)($concept['uri'] ?? ''), 'checked' => false]
+			detail: ['concept' => $unchecked['concept'], 'checked' => false]
 		);
 	}//end refuseUnchecked()
 

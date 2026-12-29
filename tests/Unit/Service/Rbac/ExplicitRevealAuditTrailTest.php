@@ -106,6 +106,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
+ * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
+ * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
  * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses \OCA\OpenRegister\Service\SchemaProperty

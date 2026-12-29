@@ -74,7 +74,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * The word forms of the arithmetic operators and the symbol each one is.
 	 *
 	 * Schemas were written with `mul`/`add`/`sub`/`div` and were discarded as
-	 * unknown operators. Both forms are in OPERATORS, so the validator accepts
+	 * unknown operators. Both forms are in operators(), so the validator accepts
 	 * them, and each word shares its symbol's dispatch arm, so the two forms
 	 * cannot compute differently.
 	 *
@@ -90,304 +90,11 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	];
 
 	/**
-	 * The operator vocabulary, described.
+	 * The decoded operator catalogue, null until first read.
 	 *
-	 * This table is the published catalogue. The `category` picks the dispatch
-	 * in {@see self::evaluateOperator()}, and the `match` blocks there dispatch
-	 * on the same keys, so an operator is added to both in one file;
-	 * `OperatorCatalogueTest` reads the match arms out of this file and fails
-	 * when the two drift.
-	 * `CalculationAnnotationValidator` reads its vocabulary from here, so a
-	 * schema can never be refused for an operator the catalogue advertises.
-	 *
-	 * `arity` is a human-readable shape: a count, a range, `N+` for variadic,
-	 * `0` for none, and `dict` for the operators that take a named-key object.
-	 *
-	 * @var array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>
+	 * @var array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>|null
 	 */
-	public const OPERATORS = [
-		'prop' => [
-			'category' => 'reference',
-			'arity' => '1',
-			'operands' => ['string'],
-			'result' => 'any',
-			'description' => 'Reads a property of the object. Accepts a dotted path and the @self, @ref and @aggregate prefixes.',
-		],
-		'lit' => [
-			'category' => 'reference',
-			'arity' => '1',
-			'operands' => ['any'],
-			'result' => 'any',
-			'description' => 'A literal value. Placeholders such as $now and $currentUser are resolved.',
-		],
-		'concat' => [
-			'category' => 'string',
-			'arity' => '1+',
-			'operands' => ['any'],
-			'result' => 'string',
-			'description' => 'Joins its operands into one string.',
-		],
-		'if' => [
-			'category' => 'logic',
-			'arity' => '3',
-			'operands' => ['boolean', 'any', 'any'],
-			'result' => 'any',
-			'description' => 'Returns the second operand when the first is true, otherwise the third.',
-		],
-		'not' => [
-			'category' => 'logic',
-			'arity' => '1',
-			'operands' => ['boolean'],
-			'result' => 'boolean',
-			'description' => 'Negates its operand.',
-		],
-		'and' => [
-			'category' => 'logic',
-			'arity' => '1+',
-			'operands' => ['boolean'],
-			'result' => 'boolean',
-			'description' => 'True when every operand is true.',
-		],
-		'or' => [
-			'category' => 'logic',
-			'arity' => '1+',
-			'operands' => ['boolean'],
-			'result' => 'boolean',
-			'description' => 'True when at least one operand is true.',
-		],
-		'+' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'Adds its operands.',
-		],
-		'-' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'Subtracts the later operands from the first, or negates a single operand.',
-		],
-		'*' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'Multiplies its operands.',
-		],
-		'/' => [
-			'category' => 'arithmetic',
-			'arity' => '2',
-			'operands' => ['number', 'number'],
-			'result' => 'number',
-			'description' => 'Divides the first operand by the second. A zero divisor is refused.',
-		],
-		'%' => [
-			'category' => 'arithmetic',
-			'arity' => '2',
-			'operands' => ['number', 'number'],
-			'result' => 'number',
-			'description' => 'The remainder after dividing the first operand by the second.',
-		],
-		'add' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'The word form of `+`: adds its operands.',
-		],
-		'sub' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'The word form of `-`: subtracts the later operands from the first, or negates a single operand.',
-		],
-		'mul' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'The word form of `*`: multiplies its operands.',
-		],
-		'div' => [
-			'category' => 'arithmetic',
-			'arity' => '2',
-			'operands' => ['number', 'number'],
-			'result' => 'number',
-			'description' => 'The word form of `/`: divides the first operand by the second. A zero divisor is refused.',
-		],
-		'eq' => [
-			'category' => 'comparison',
-			'arity' => '2',
-			'operands' => ['any', 'any'],
-			'result' => 'boolean',
-			'description' => 'True when both operands are equal.',
-		],
-		'ne' => [
-			'category' => 'comparison',
-			'arity' => '2',
-			'operands' => ['any', 'any'],
-			'result' => 'boolean',
-			'description' => 'True when the operands differ.',
-		],
-		'lt' => [
-			'category' => 'comparison',
-			'arity' => '2',
-			'operands' => ['number|date', 'number|date'],
-			'result' => 'boolean',
-			'description' => 'True when the first operand sorts before the second.',
-		],
-		'lte' => [
-			'category' => 'comparison',
-			'arity' => '2',
-			'operands' => ['number|date', 'number|date'],
-			'result' => 'boolean',
-			'description' => 'True when the first operand sorts before the second or equals it.',
-		],
-		'gt' => [
-			'category' => 'comparison',
-			'arity' => '2',
-			'operands' => ['number|date', 'number|date'],
-			'result' => 'boolean',
-			'description' => 'True when the first operand sorts after the second.',
-		],
-		'gte' => [
-			'category' => 'comparison',
-			'arity' => '2',
-			'operands' => ['number|date', 'number|date'],
-			'result' => 'boolean',
-			'description' => 'True when the first operand sorts after the second or equals it.',
-		],
-		'now' => [
-			'category' => 'date',
-			'arity' => '0',
-			'operands' => [],
-			'result' => 'date',
-			'description' => 'The current moment.',
-		],
-		'diffDays' => [
-			'category' => 'date',
-			'arity' => '2',
-			'operands' => ['date', 'date'],
-			'result' => 'integer',
-			'description' => 'Whole days between the later and the earlier date.',
-		],
-		'formatDate' => [
-			'category' => 'date',
-			'arity' => '2',
-			'operands' => ['date', 'string'],
-			'result' => 'string',
-			'description' => 'Renders a date with a PHP date format string.',
-		],
-		'dateDiff' => [
-			'category' => 'date',
-			'arity' => 'dict',
-			'operands' => ['from', 'to', 'unit'],
-			'result' => 'integer',
-			'description' => 'Signed difference between two dates in years, months, weeks, days, hours, minutes or seconds.',
-		],
-		'dateAdd' => [
-			'category' => 'date',
-			'arity' => 'dict',
-			'operands' => ['date', 'amount', 'unit', 'duration'],
-			'result' => 'date',
-			'description' => 'Shifts a date by an amount and a unit, or by an ISO-8601 duration such as P6W.',
-		],
-		'sequence' => [
-			'category' => 'identifier',
-			'arity' => 'dict',
-			'operands' => ['scope', 'pad'],
-			'result' => 'string',
-			'description' => 'Reserves the next running number in a yearly, monthly or global scope, once, when the object is created.',
-		],
-		'max' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'The largest of its operands, skipping nulls.',
-		],
-		'min' => [
-			'category' => 'arithmetic',
-			'arity' => '1+',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'The smallest of its operands, skipping nulls.',
-		],
-		'coalesce' => [
-			'category' => 'logic',
-			'arity' => '1+',
-			'operands' => ['any'],
-			'result' => 'any',
-			'description' => 'The first operand that is not null.',
-		],
-		'abs' => [
-			'category' => 'arithmetic',
-			'arity' => '1',
-			'operands' => ['number'],
-			'result' => 'number',
-			'description' => 'The absolute value of its operand.',
-		],
-		'round' => [
-			'category' => 'arithmetic',
-			'arity' => '1..2',
-			'operands' => ['number', 'integer'],
-			'result' => 'number',
-			'description' => 'Rounds its operand, optionally to a number of decimals.',
-		],
-		'year' => [
-			'category' => 'date',
-			'arity' => '1',
-			'operands' => ['date'],
-			'result' => 'integer',
-			'description' => 'The four-digit year of a date.',
-		],
-		'monthsElapsed' => [
-			'category' => 'date',
-			'arity' => '2',
-			'operands' => ['date', 'date'],
-			'result' => 'integer',
-			'description' => 'Signed whole calendar months between the later and the earlier date.',
-		],
-		'graduated' => [
-			'category' => 'arithmetic',
-			'arity' => '2..3',
-			'operands' => ['number', 'bands', 'number'],
-			'result' => 'number',
-			'description' => 'Amount a quantity accrues over rate bands ({upTo, rate}, the last may leave out upTo), capped by an optional third operand.',
-		],
-		'bandRate' => [
-			'category' => 'arithmetic',
-			'arity' => '2',
-			'operands' => ['number', 'bands'],
-			'result' => 'number',
-			'description' => 'The rate of the band a unit falls in, counting units from 1. Null when no band covers it.',
-		],
-		'pick' => [
-			'category' => 'reference',
-			'arity' => 'dict',
-			'operands' => ['from', 'where', 'equals', 'take'],
-			'result' => 'any',
-			'description' => 'The first item of a list whose key `where` equals `equals`, or that item\'s `take` key; null when nothing matches. '
-				.'Reads a case\'s answered property by name.',
-		],
-		'sha256' => [
-			'category' => 'string',
-			'arity' => '1',
-			'operands' => ['any'],
-			'result' => 'string',
-			'description' => 'The lowercase hexadecimal SHA-256 digest of its operand.',
-		],
-		'length' => [
-			'category' => 'string',
-			'arity' => '1',
-			'operands' => ['any'],
-			'result' => 'integer',
-			'description' => 'The number of characters of a text, or of items of a list; 0 when the operand is empty or missing.',
-		],
-	];
+	private static ?array $operators = null;
 
 	/**
 	 * Constructor.
@@ -500,7 +207,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		$op = (string)array_key_first($expression);
 		$this->refuseValueSource(op: $op, args: $expression[$op]);
 
-		return match (self::OPERATORS[$op]['category'] ?? null) {
+		return match (self::operators()[$op]['category'] ?? null) {
 			'reference', 'string' => $this->evaluateValueOperator(object: $object, expression: $expression),
 			'logic', 'comparison' => $this->evaluateLogicOperator(object: $object, expression: $expression),
 			'arithmetic' => $this->evaluateArithmeticOperator(object: $object, expression: $expression),
@@ -1409,7 +1116,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @return DateInterval|null The interval, or null when the amount/unit is unusable.
 	 */
-	private function intervalFromAmountUnit(mixed $amount, string $unit): ?DateInterval {
+	private function intervalFromAmountUnit(mixed $amount, string $unit): DateInterval|null {
 		if (is_numeric($amount) === false) {
 			return null;
 		}
@@ -2049,4 +1756,31 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		return [];
 	}//end referenceName()
 
+	/**
+	 * The operator vocabulary, described.
+	 *
+	 * This table is the published catalogue. The `category` picks the dispatch
+	 * in {@see self::evaluateOperator()}, and the `match` blocks there dispatch
+	 * on the same keys, so an operator is added to the JSON file and to its arm;
+	 * `OperatorCatalogueTest` reads the match arms out of this file and fails
+	 * when the two drift.
+	 * `CalculationAnnotationValidator` reads its vocabulary from here, so a
+	 * schema can never be refused for an operator the catalogue advertises.
+	 *
+	 * `arity` is a human-readable shape: a count, a range, `N+` for variadic,
+	 * `0` for none, and `dict` for the operators that take a named-key object.
+	 *
+	 * The table lives in calculation-operators.json beside this class, read once per process.
+	 *
+	 * @return array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public static function operators(): array {
+		if (self::$operators === null) {
+			self::$operators = json_decode((string) file_get_contents(__DIR__.'/calculation-operators.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$operators;
+	}//end operators()
 }//end class

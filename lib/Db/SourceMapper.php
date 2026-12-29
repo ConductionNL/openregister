@@ -26,15 +26,10 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IAppConfig;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -56,28 +51,13 @@ use Symfony\Component\Uid\Uuid;
 class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 	use ColumnFiltersTrait;
-	use MultiTenancyTrait;
 
 	/**
-	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 * The organisation filter, organisation checks and RBAC check, bound to this table (Core's port).
 	 *
-	 * @var LoggerInterface|null
+	 * @var MapperTenancyInterface
 	 */
-	protected ?LoggerInterface $logger = null;
-
-	/**
-	 * User session for current user (read by MultiTenancyTrait via isset guards)
-	 *
-	 * @var IUserSession
-	 */
-	protected IUserSession $userSession;
-
-	/**
-	 * Group manager for RBAC (read by MultiTenancyTrait via isset guards)
-	 *
-	 * @var IGroupManager
-	 */
-	protected IGroupManager $groupManager;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * Announces source events
@@ -87,39 +67,19 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	private SourceEventsInterface $entityEvents;
 
 	/**
-	 * Organisation mapper for multi-tenancy
-	 *
-	 * @var OrganisationMapperInterface
-	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * App configuration for multitenancy settings
-	 *
-	 * @var IAppConfig
-	 */
-	protected IAppConfig $appConfig;
-
-	/**
 	 * Constructor
 	 *
-	 * @param IDBConnection $db Database connection
-	 * @param TenancyServices $tenancy Organisation mapper, session and groups
-	 * @param SourceEventsInterface $entityEvents Announces source events
-	 * @param IAppConfig $appConfig App configuration
+	 * @param TenantedTable        $table    Database connection and the tenancy port (Core's port)
+	 * @param SourceMapperServices $services The source event announcer and the app configuration for the multitenancy settings
 	 */
 	public function __construct(
-		IDBConnection $db,
-		TenancyServices $tenancy,
-		SourceEventsInterface $entityEvents,
-		IAppConfig $appConfig,
+		TenantedTable $table,
+		SourceMapperServices $services,
 	) {
-		parent::__construct(db: $db, tableName: 'openregister_sources', entityClass: Source::class);
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
-		$this->entityEvents = $entityEvents;
-		$this->appConfig = $appConfig;
+		parent::__construct(db: $table->db, tableName: 'openregister_sources', entityClass: Source::class);
+		// No logger: this mapper never handed the trait one, so the port gets none either.
+		$this->tenancy      = $table->tenancy->forTable(tableName: 'openregister_sources', appConfig: $services->appConfig);
+		$this->entityEvents = $services->entityEvents;
 	}//end __construct()
 
 	/**
@@ -133,7 +93,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	#[\Override]
 	public function find(int $id): Source {
 		// Verify RBAC permission to read.
-		$this->verifyRbacPermission(action: 'read', entityType: 'source');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'source');
 
 		$qb = $this->db->getQueryBuilder();
 
@@ -144,31 +104,10 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 			);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
-
-	/**
-	 * Finds all sources
-	 *
-	 * Kept for callers outside this lane (SourcesController); builds the ListQuery and delegates.
-	 *
-	 * @param int|null   $limit   The limit of the results, null for all.
-	 * @param int|null   $offset  The offset of the results
-	 * @param array|null $filters The filters to apply
-	 *
-	 * @return Source[]
-	 *
-	 * @throws \Exception If user doesn't have read permission
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
-	 */
-	#[\Override]
-	public function findAll(int|null $limit=null, int|null $offset=null, array|null $filters=[]): array {
-		$limit = ($limit ?? ListQuery::UNBOUNDED);
-		return $this->findList(query: new ListQuery(limit: $limit, offset: $offset, filters: ($filters ?? [])));
-	}//end findAll()
 
 	/**
 	 * Finds the sources one list query asks for.
@@ -184,7 +123,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	#[\Override]
 	public function findList(ListQuery $query): array {
 		// Verify RBAC permission to read.
-		$this->verifyRbacPermission(action: 'read', entityType: 'source');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'source');
 
 		$qb = $this->db->getQueryBuilder();
 
@@ -196,7 +135,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findList()
@@ -207,7 +146,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * A `Source` is shared infrastructure config (a database connection), not
 	 * tenant-owned data. Its ONLY current caller,
-	 * `DbalObjectSourceProvider::resolveSource()`, resolves the `sourceId`
+	 * `DbalSourceResolver::resolveSource()`, resolves the `sourceId`
 	 * named in an already-authorized schema's `x-openregister-object-source`
 	 * config — `ObjectService::paginateObjectSource()` enforces the schema's
 	 * own read RBAC (`checkPermission()`) BEFORE the provider (and therefore
@@ -267,7 +206,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	#[\Override]
 	public function insert(Entity $entity): Source {
 		// Verify RBAC permission to create.
-		$this->verifyRbacPermission(action: 'create', entityType: 'source');
+		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'source');
 
 		if ($entity instanceof Source) {
 			// Generate UUID if not set.
@@ -280,7 +219,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 		}
 
 		// Auto-set organisation from active session.
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
 
@@ -301,10 +240,10 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	#[\Override]
 	public function update(Entity $entity): Source {
 		// Verify RBAC permission to update.
-		$this->verifyRbacPermission(action: 'update', entityType: 'source');
+		$this->tenancy->verifyRbacPermission(action: 'update', entityType: 'source');
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		// Get old state before update.
 		$oldEntity = $this->find(id: $entity->getId());
@@ -334,10 +273,10 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	#[\Override]
 	public function delete(Entity $entity): Source {
 		// Verify RBAC permission to delete.
-		$this->verifyRbacPermission(action: 'delete', entityType: 'source');
+		$this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'source');
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		$entity = parent::delete(entity: $entity);
 

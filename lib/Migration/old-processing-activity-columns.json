@@ -1,0 +1,17 @@
+{
+    "old_dutch_columns": [
+        "naam",
+        "beschrijving",
+        "doelbinding",
+        "rechtsgrond",
+        "categorieen_betrokkenen",
+        "categorieen_persoonsgegevens",
+        "bewaartermijn",
+        "ontvangers",
+        "doorgifte_buiten_eu",
+        "technische_maatregelen",
+        "organisatorische_maatregelen",
+        "verwerkingsverantwoordelijke",
+        "contactgegevens_fg"
+    ]
+}

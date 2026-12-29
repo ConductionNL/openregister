@@ -77,9 +77,10 @@ class ExampleSetPeopleAccountsGoldenTest extends ExampleSetTestCase {
 		);
 		$this->assertSame($record['users'], $this->record->read(set: 'demo')['users']);
 
-		// An existing account's password is never touched; a new one gets the administrator's.
+		// An account the set did not create keeps its password; one it created and a new one get the run password.
 		$this->assertSame('theirs-kept', $this->accounts->users['kept.one']['password']);
 		$this->assertSame('theirs-adopted', $this->accounts->users['adopted.one']['password']);
+		$this->assertSame('pw', $this->accounts->users['recorded.one']['password']);
 		$this->assertSame('theirs', $this->accounts->users['raced.one']['password']);
 		$this->assertSame('pw', $this->accounts->users['new.one']['password']);
 		// Every service account create asks for two passwords, also the ones another writer beat.

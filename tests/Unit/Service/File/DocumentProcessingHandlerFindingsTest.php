@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
+use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
@@ -63,11 +64,25 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * The handler's dossier lookup, over the same root folder.
+	 */
+	private function dossierFiles(): DossierFiles {
+		return new DossierFiles(rootFolder: $this->rootFolder);
+	}//end dossierFiles()
+
+	/**
 	 * Call one private method of the handler.
 	 */
 	private function call(string $name, array $args): mixed {
 		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
 	}//end call()
+
+	/**
+	 * The burned findings of a file's regions, read through the relation mapper mock.
+	 */
+	private function burnedRows(int $fileId, array $regions): array {
+		return (new \OCA\OpenRegister\Files\Service\File\BurnedFindings(entityRelationMapper: $this->relations))->rows($fileId, $regions);
+	}//end burnedRows()
 
 	/**
 	 * A burned region of one relation.
@@ -90,7 +105,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 				['entity_id' => 11, 'entity_type' => 'PERSON', 'entity_value' => 'Jan'],
 				['entity_id' => 0, 'entity_type' => '', 'entity_value' => 'Piet'],
 			],
-			$this->call('burnedRows', [7, [self::region(1), self::region(3)]])
+			$this->burnedRows(7, [self::region(1), self::region(3)])
 		);
 	}//end testOnlyTheTextFindingsOfBurnedRelationsAreReturned()
 
@@ -99,15 +114,23 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 
 		$this->assertSame(
 			[['entity_id' => 5, 'entity_type' => 'X', 'entity_value' => 'v']],
-			$this->call('burnedRows', [7, [self::region(null)]])
+			$this->burnedRows(7, [self::region(null)])
 		);
 	}//end testARegionWithoutARelationCountsAsRelationZero()
+
+	public function testTheBurnedValuesMapOntoTheEmptyString(): void {
+		$values = (new \OCA\OpenRegister\Files\Service\File\BurnedFindings(entityRelationMapper: $this->relations))->values(
+			[['entity_id' => 1, 'entity_type' => 'PERSON', 'entity_value' => 'Jan'], ['entity_id' => 2, 'entity_type' => 'EMAIL', 'entity_value' => 'a@b.nl']]
+		);
+
+		$this->assertSame(['Jan' => '', 'a@b.nl' => ''], $values);
+	}//end testTheBurnedValuesMapOntoTheEmptyString()
 
 	public function testNoFileOrNoRegionsReadsNoFindings(): void {
 		$this->relations->expects($this->never())->method('findEntitiesForFile');
 
-		$this->assertSame([], $this->call('burnedRows', [0, [self::region(1)]]));
-		$this->assertSame([], $this->call('burnedRows', [7, []]));
+		$this->assertSame([], $this->burnedRows(0, [self::region(1)]));
+		$this->assertSame([], $this->burnedRows(7, []));
 	}//end testNoFileOrNoRegionsReadsNoFindings()
 
 	public function testAFolderIdResolvesToTheFirstFolderCarryingIt(): void {
@@ -116,7 +139,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 		$node->expects($this->never())->method('getParent');
 		$this->rootFolder->expects($this->once())->method('getById')->with(12)->willReturn([$this->createMock(File::class), $folder]);
 
-		$this->assertSame($folder, $this->call('resolveFileFolder', [$node, ' 12 ']));
+		$this->assertSame($folder, $this->dossierFiles()->folderFor($node, ' 12 '));
 	}//end testAFolderIdResolvesToTheFirstFolderCarryingIt()
 
 	public function testAFolderIdWithoutAFolderFallsBackToTheParent(): void {
@@ -125,7 +148,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 		$node->method('getParent')->willReturn($parent);
 		$this->rootFolder->method('getById')->willReturn([$this->createMock(File::class)]);
 
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, '12']));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, '12'));
 	}//end testAFolderIdWithoutAFolderFallsBackToTheParent()
 
 	public function testAKeyThatIsNoFolderIdIsNotLookedUp(): void {
@@ -134,15 +157,15 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 		$node->method('getParent')->willReturn($parent);
 		$this->rootFolder->expects($this->never())->method('getById');
 
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, 'abc']));
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, '  ']));
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, null]));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, 'abc'));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, '  '));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, null));
 	}//end testAKeyThatIsNoFolderIdIsNotLookedUp()
 
 	public function testAParentThatIsNoFolderResolvesToNothing(): void {
 		$node = $this->createMock(File::class);
 		$node->method('getParent')->willReturn($this->createMock(File::class));
 
-		$this->assertNull($this->call('resolveFileFolder', [$node, null]));
+		$this->assertNull($this->dossierFiles()->folderFor($node, null));
 	}//end testAParentThatIsNoFolderResolvesToNothing()
 }//end class

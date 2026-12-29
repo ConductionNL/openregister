@@ -49,12 +49,12 @@ use OCA\OpenRegister\Service\TalkLink\RoomCreation;
 use OCA\OpenRegister\Service\TalkLink\RoomPickerQuery;
 use OCA\OpenRegister\Service\TalkLink\RoomRefreshRun;
 use OCA\OpenRegister\Service\TalkLink\TalkGateway;
+use OCA\OpenRegister\Service\TalkLink\TalkInviter;
 use OCA\OpenRegister\Service\TalkLink\TalkLinkFactory;
 use OCA\OpenRegister\Service\TalkLink\TalkRoomFields;
 use OCA\OpenRegister\Service\TalkLink\TalkSession;
 use OCA\OpenRegister\Service\TalkLink\TalkViewer;
 use OCP\IL10N;
-use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -81,13 +81,6 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	// 5 minutes in seconds.
 
 	/**
-	 * Late-bound Talk services.
-	 *
-	 * @var TalkGateway
-	 */
-	private readonly TalkGateway $talk;
-
-	/**
 	 * Reads Talk Room entities.
 	 *
 	 * @var TalkRoomFields
@@ -102,24 +95,30 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	private readonly TalkLinkFactory $linkFactory;
 
 	/**
+	 * Adds e-mail guests to a room.
+	 *
+	 * @var TalkInviter
+	 */
+	private readonly TalkInviter $inviter;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TalkLinkMapperInterface $talkLinkMapper Persistence for link rows.
-	 * @param ContainerInterface $container Container for late-bound Talk classes.
+	 * @param TalkGateway $talk Talk's late-bound classes; its runtime says whether the app is enabled,
+	 *     who the current user is, and logs.
 	 * @param IL10N $l10n Translation service.
 	 * @param SchemaMapperInterface $schemaMapper Resolves the schema an object belongs to (external-participant opt-in check).
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly TalkLinkMapperInterface $talkLinkMapper,
-		ContainerInterface $container,
+		private readonly TalkGateway $talk,
 		IL10N $l10n,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly LinkServiceRuntime $runtime,
 	) {
-		$this->talk = new TalkGateway(container: $container, runtime: $runtime);
 		$this->roomFields = new TalkRoomFields(l10n: $l10n);
 		$this->linkFactory = new TalkLinkFactory();
+		$this->inviter     = new TalkInviter(talk: $this->talk, runtime: $this->talk->runtime);
 	}//end __construct()
 
 	/**
@@ -169,7 +168,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 * @throws Exception When no user is logged in.
 	 */
 	private function requireUserUid(): string {
-		$user = $this->runtime->userSession()->getUser();
+		$user = $this->talk->runtime->userSession()->getUser();
 		if ($user === null) {
 			throw new Exception('No user logged in');
 		}
@@ -264,12 +263,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		$link = $this->invitedRoomLink(invitation: $invitation);
 		$this->assertInviteAllowed(link: $link, email: $invitation->email);
 
-		$targets = $this->resolveInviteTargets(roomToken: $invitation->roomToken, userUid: $this->requireUserUid());
-		if ($targets['degraded'] === true) {
-			return ['invited' => false, 'unavailable' => true, 'cause' => $targets['cause']];
-		}
-
-		return $this->sendInvite(targets: $targets, invitation: $invitation);
+		return $this->inviter->invite(invitation: $invitation, userUid: $this->requireUserUid());
 	}//end invite()
 
 	/**
@@ -309,90 +303,6 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			throw new Exception('Invalid email address', 400);
 		}
 	}//end assertInviteAllowed()
-
-	/**
-	 * Resolve the Talk room and participant service an invite needs, or a degrade descriptor.
-	 *
-	 * @param string $roomToken Talk room token.
-	 * @param string $userUid Current user id (for room lookup).
-	 *
-	 * @return array{degraded: bool, cause?: string, room?: object, participantService?: object}
-	 */
-	private function resolveInviteTargets(string $roomToken, string $userUid): array {
-		$room = $this->inviteRoom(roomToken: $roomToken, userUid: $userUid);
-		if (is_string($room) === true) {
-			return ['degraded' => true, 'cause' => $room];
-		}
-
-		$participantService = $this->talk->participantService();
-		if ($participantService === null || method_exists($participantService, 'addUsers') === false) {
-			return ['degraded' => true, 'cause' => 'participant-service-unavailable'];
-		}
-
-		return ['degraded' => false, 'room' => $room, 'participantService' => $participantService];
-	}//end resolveInviteTargets()
-
-	/**
-	 * The room an invite goes to, or why it cannot be found.
-	 *
-	 * @param string $roomToken Talk room token.
-	 * @param string $userUid   Current user id (for room lookup).
-	 *
-	 * @return object|string The Talk room, or the degrade cause.
-	 */
-	private function inviteRoom(string $roomToken, string $userUid): object|string {
-		$manager = $this->talk->manager();
-		if ($manager === null) {
-			return 'talk-not-available';
-		}
-
-		$room = $this->talk->findRoom(session: new TalkSession(manager: $manager, userUid: $userUid), roomToken: $roomToken);
-		if ($room === null) {
-			return 'room-not-found';
-		}
-
-		return $room;
-	}//end inviteRoom()
-
-	/**
-	 * Add the e-mail guest to the room and shape the result.
-	 *
-	 * @param array<string, mixed> $targets    The resolved room and participant service.
-	 * @param ExternalInvitation   $invitation Who is invited.
-	 *
-	 * @return array<string, mixed> The invite result, or the degraded shape on failure.
-	 */
-	private function sendInvite(array $targets, ExternalInvitation $invitation): array {
-		$email = $invitation->email;
-		$resolvedDisplayName = $this->inviteeDisplayName(invitation: $invitation);
-
-		try {
-			$targets['participantService']->addUsers($targets['room'], [
-				['actorType' => 'emails', 'actorId' => $email, 'displayName' => $resolvedDisplayName],
-			]);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('Failed to invite external Talk participant: ' . $e->getMessage());
-			return ['invited' => false, 'unavailable' => true, 'cause' => $e->getMessage()];
-		}
-
-		return ['invited' => true, 'actorType' => 'emails', 'actorId' => $email];
-	}//end sendInvite()
-
-	/**
-	 * The name an invitee is shown under: the given display name, else the email address.
-	 *
-	 * @param ExternalInvitation $invitation The object, room and invitee.
-	 *
-	 * @return string
-	 */
-	private function inviteeDisplayName(ExternalInvitation $invitation): string {
-		$resolvedDisplayName = $invitation->displayName;
-		if ($resolvedDisplayName === null || $resolvedDisplayName === '') {
-			$resolvedDisplayName = $invitation->email;
-		}
-
-		return $resolvedDisplayName;
-	}//end inviteeDisplayName()
 
 	/**
 	 * Whether a schema opts into external (non-Nextcloud-user) Talk participants.
@@ -450,7 +360,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 */
 	private function refreshRun(): ?RoomRefreshRun {
 		$manager = $this->talk->manager();
-		$userUid = $this->runtime->userSession()->getUser()?->getUID();
+		$userUid = $this->talk->runtime->userSession()->getUser()?->getUID();
 		if ($manager === null || $userUid === null) {
 			return null;
 		}
@@ -510,7 +420,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			return $this->cacheRoom(link: $link, cache: $this->extractRoomFields(room: $room, userUid: $run->userUid));
 		} catch (Throwable $e) {
 			// Stale link — keep cached row as-is.
-			$this->runtime->logger()->debug('Stale talk link for room ' . $link->getRoomToken() . ': ' . $e->getMessage());
+			$this->talk->runtime->logger()->debug('Stale talk link for room ' . $link->getRoomToken() . ': ' . $e->getMessage());
 			return null;
 		}
 	}//end freshRoomRow()
@@ -577,7 +487,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		try {
 			$room = $manager->createRoom($creation->roomType, $taggedName, $userUid);
 		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('Failed to create Talk room: ' . $e->getMessage());
+			$this->talk->runtime->logger()->warning('Failed to create Talk room: ' . $e->getMessage());
 			throw new Exception('Failed to create Talk room: ' . $e->getMessage(), 500);
 		}
 
@@ -668,7 +578,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			return null;
 		}
 
-		return $this->runtime->userSession()->getUser()?->getUID();
+		return $this->talk->runtime->userSession()->getUser()?->getUID();
 	}//end pickerUserUid()
 
 	/**
@@ -687,7 +597,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		try {
 			$rooms = $manager->getRoomsForUser($userUid, [], true);
 		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('Talk Manager::getRoomsForUser failed: ' . $e->getMessage());
+			$this->talk->runtime->logger()->debug('Talk Manager::getRoomsForUser failed: ' . $e->getMessage());
 			return null;
 		}
 

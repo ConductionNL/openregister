@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The schema being removed, the objects that still reference it, and whether the caller forced it.
  *
- * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class SchemaRemoval {
 

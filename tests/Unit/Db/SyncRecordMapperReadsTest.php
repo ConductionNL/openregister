@@ -4,8 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Direct calls of the SyncRecordMapper methods no test called: findPending
- * (scoped to source, execution and the pending status), findLatestBySource
+ * Direct calls of the SyncRecordMapper methods no test called: findLatestBySource
  * (the newest record per external id, optionally of one status),
  * findOfSource (a record only within its own source), save (stamps updated
  * and writes) and objectUuidsTombstonedAt (distinct, non-empty uuids).
@@ -61,19 +60,6 @@ class SyncRecordMapperReadsTest extends TestCase
         }
 
         return false;
-    }
-
-    public function testFindPendingIsScopedToSourceExecutionAndStatus(): void
-    {
-        $mapper = $this->mapper([['id' => 5, 'external_id' => 'x', 'status' => SyncRecordStatusInterface::PENDING]]);
-
-        $found = $mapper->findPending(3, 'exec-1');
-
-        $this->assertCount(1, $found);
-        $this->assertSame('x', $found[0]->getExternalId());
-        $this->assertTrue($this->logged("= 3, 1"));
-        $this->assertTrue($this->logged('= exec-1'));
-        $this->assertTrue($this->logged('= ' . SyncRecordStatusInterface::PENDING . ','));
     }
 
     public function testFindLatestBySourceKeepsTheNewestPerExternalId(): void

@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 
 /**
- * The list-rendering calls the objects and trash controllers make. What each
+ * The rendering calls ObjectService and the objects and trash controllers make. What each
  * call strips, resolves or checks stays in RenderObject; this only names them.
  *
  * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
@@ -100,4 +100,65 @@ interface RenderObjectInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function renderRows(array $entities, RenderSelection $selection, bool $_rbac = true, bool $_multitenancy = true): array;
+
+	/**
+	 * Render one entity with the extensions, filters and field selection given as loose arguments.
+	 *
+	 * @param ObjectEntity      $entity        The entity to render.
+	 * @param array|string|null $_extend       Properties to extend the entity with.
+	 * @param int               $depth         The depth level for nested rendering.
+	 * @param array|null        $filter        Filters to apply to the rendered entity.
+	 * @param array|null        $fields        Specific fields to include in the output.
+	 * @param array|null        $unset         Properties to remove from the rendered entity.
+	 * @param array|null        $registers     Preloaded registers to use.
+	 * @param array|null        $schemas       Preloaded schemas to use.
+	 * @param array|null        $objects       Preloaded objects to use.
+	 * @param array|null        $visitedIds    All ids already handled.
+	 * @param bool              $_rbac         Whether to apply RBAC checks (default: true).
+	 * @param bool              $_multitenancy Whether to apply multitenancy filtering (default: true).
+	 *
+	 * @return ObjectEntity The rendered entity.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Mirrors RenderObject::renderEntity(), kept for its callers.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 */
+	public function renderEntity(
+		ObjectEntity $entity,
+		array|string|null $_extend = [],
+		int $depth = 0,
+		?array $filter = [],
+		?array $fields = [],
+		?array $unset = [],
+		?array $registers = [],
+		?array $schemas = [],
+		?array $objects = [],
+		?array $visitedIds = [],
+		bool $_rbac = true,
+		bool $_multitenancy = true,
+	): ObjectEntity;
+
+	/**
+	 * Render one entity with the selection, preloads and path a request carries.
+	 *
+	 * @param ObjectEntity  $entity        The entity to render.
+	 * @param RenderRequest $request       The selection, the preloaded registers, schemas and objects, and the path.
+	 * @param bool          $_rbac         Whether to apply RBAC checks (default: true).
+	 * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true).
+	 *
+	 * @return ObjectEntity The rendered entity.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 */
+	public function render(ObjectEntity $entity, RenderRequest $request, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity;
+
+	/**
+	 * The objects loaded while rendering (through _extend), indexed by UUID and serialised as arrays.
+	 *
+	 * @return array<string, array>
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	public function getObjectsCache(): array;
 }//end interface

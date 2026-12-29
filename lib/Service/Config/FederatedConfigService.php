@@ -229,7 +229,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @throws \RuntimeException When the repository exists for a new-only request, cannot be created
 	 *                          for one, no file is publishable, or a GitHub call fails.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	#[\Override]
 	public function publishFiles(RepoFilesPublish $request): array {
@@ -248,9 +248,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * browse UI — never installs.
 	 *
 	 * @param string $topic The discovery topic to search for.
-	 * @param string|null $credentialId Optional broker credential for an authenticated search.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param GitHubReadAccess|null $access Who the search is made as: a broker credential and the app and
+	 *                                      acting user it names; anonymous as OpenRegister when null.
 	 *
 	 * @return array<int, array<string, mixed>> The discovered repositories as
 	 *                                          `{repo, name, description, url, stars, updated, topics}` cards.
@@ -258,10 +257,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	#[\Override]
-	public function discover(string $topic, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array {
-		$identity = BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId);
-
-		return $this->github->fetcher()->discover(topic: $topic, credentialId: $credentialId, identity: $identity);
+	public function discover(string $topic, ?GitHubReadAccess $access = null): array {
+		return $this->github->fetcher()->discover(topic: $topic, access: $access);
 	}//end discover()
 
 	/**
@@ -274,7 +271,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	#[\Override]
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
@@ -297,8 +294,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $repo The `owner/repo`.
 	 * @param string $path The bundle file path within the repo.
 	 * @param string|null $credentialId Optional broker credential for an authenticated read.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param BrokerIdentity|null $identity The app and acting user a brokered read names; OpenRegister when null.
 	 *
 	 * @return array The decoded bundle.
 	 *
@@ -311,14 +307,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		string $repo,
 		string $path,
 		?string $credentialId = null,
-		?string $appId = null,
-		?string $actingUserId = null
+		?BrokerIdentity $identity = null
 	): array {
 		return $this->github->fetcher()->fetchBundle(
 			repo: $repo,
 			path: $path,
 			credentialId: $credentialId,
-			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
+			identity: ($identity ?? BrokerIdentity::of())
 		);
 	}//end fetchBundle()
 
@@ -345,7 +340,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @throws \RuntimeException When the repository or the ref is not a safe GitHub coordinate.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	#[\Override]
 	public function fetchPackage(

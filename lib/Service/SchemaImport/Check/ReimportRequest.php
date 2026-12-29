@@ -64,6 +64,13 @@ final class ReimportRequest {
 	public readonly array $resolvedConflicts;
 
 	/**
+	 * Property names whose conflict the caller keeps at the local value.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $keptConflicts;
+
+	/**
 	 * Property names excluded at import that this update adds.
 	 *
 	 * @var list<string>
@@ -93,6 +100,7 @@ final class ReimportRequest {
 		$this->acknowledgeBreaking = self::flag(value: ($params['acknowledgeBreaking'] ?? false));
 		$this->changeNotice = SchemaChangeNote::of(note: ($params['changeNotice'] ?? null));
 		$this->resolvedConflicts = self::names(value: ($params['resolvedConflicts'] ?? ($params['resolveConflicts'] ?? [])));
+		$this->keptConflicts = self::names(value: ($params['keptConflicts'] ?? []));
 		$this->addProperties = self::names(value: ($params['addProperties'] ?? []));
 		$this->relink = self::text(value: ($params['relink'] ?? ''));
 	}//end __construct()

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -99,7 +100,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 
 		$task = new ArchivalRetentionTask(
 			$this->createMock(ITimeFactory::class),
-			new ArchivalRetentionSources($this->db, $this->registers, $this->schemas, $this->magic, $this->magic),
+			new ArchivalRetentionSources($this->db, $this->catalog(registers: $this->registers, schemas: $this->schemas), $this->magic, $this->magic),
 			new ArchivalRetentionPlatform($this->objects, $this->holds, $this->container, $logger)
 		);
 		$run = new ReflectionMethod($task, 'run');
@@ -282,5 +283,20 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 		$this->container->method('get')->willThrowException(new Exception('no notifier'));
 		$this->sweep();
 		$this->assertTrue($this->logged('warning', 'Hold notify error: no notifier'));
+	}
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
 	}
 }

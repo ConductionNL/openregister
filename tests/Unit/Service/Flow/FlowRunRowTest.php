@@ -68,6 +68,21 @@ final class FlowRunRowTest extends TestCase {
 	}//end testAnAbsentSubjectOrganisationAndPinStayNull()
 
 	/**
+	 * A waited sub-flow run is written running, so the flow worker never takes it beside its caller.
+	 *
+	 * @return void
+	 */
+	public function testARunItsCallerHoldsIsWrittenRunning(): void {
+		$row = new FlowRunRow(attribution: ['user' => 'alice', 'organisation' => null], version: null);
+
+		$held = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => true]));
+		$queued = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => false]));
+
+		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_RUNNING, $held->getStatus());
+		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_QUEUED, $queued->getStatus(), 'a fire-and-forget child is queued for the worker');
+	}
+
+	/**
 	 * Two rows never share a uuid.
 	 *
 	 * @return void

@@ -111,6 +111,11 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 					$args = [$scope->visibleIds, $scope->endpointId, $query->limit, $query->offset];
 				}
 
+				if ($method === 'findByEndpoint') {
+					[$endpointId, $query] = $args;
+					$args = [$endpointId, $query->limit, $query->offset];
+				}
+
 				$this->calls[] = ['endpointLogMapper.' . $method => $this->plain(args: $args)];
 				$this->failOn(fail: $fail);
 				if ($method === 'findPageWithin') {

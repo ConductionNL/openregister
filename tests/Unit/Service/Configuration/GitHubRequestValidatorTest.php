@@ -52,6 +52,21 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testValidRepoSlugPasses()
 
 	/**
+	 * An empty repo is named as missing, not as a wrong format.
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-missing-repo-parameter
+	 *
+	 * @return void
+	 */
+	public function testMissingRepoReturns400RepoRequired(): void {
+		$response = $this->validator->validateRepoFormat('');
+		$this->assertEquals(400, $this->extractStatus(response: $response));
+		$this->assertEquals('repo_required', $this->extractErrorCode(response: $response));
+		// Whitespace is a value, and stays a wrong format.
+		$this->assertEquals('repo_invalid_format', $this->extractErrorCode(response: $this->validator->validateRepoFormat(' ')));
+	}//end testMissingRepoReturns400RepoRequired()
+
+	/**
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-repo-format
 	 *
 	 * @return void

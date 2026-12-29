@@ -32,7 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Fires a failed delivery again from its logged payload.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookRedelivery {
 

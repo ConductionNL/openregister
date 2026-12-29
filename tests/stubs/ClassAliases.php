@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Kernel\Contracts\Core {
+	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -147,9 +152,9 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\Support\\ViewPatch', 'OCA\\OpenRegister\\Controller\\Support\\ViewPatch');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'OCA\\OpenRegister\\Controller\\TimelineAdminController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\TransparencyReportController', 'OCA\\OpenRegister\\Controller\\TransparencyReportController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ViewsController', 'OCA\\OpenRegister\\Controller\\ViewsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\WebPushController', 'OCA\\OpenRegister\\Controller\\WebPushController');
-	class_alias('OCA\\OpenRegister\\Search\\Controller\\WooReportController', 'OCA\\OpenRegister\\Controller\\WooReportController');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\Agent', 'OCA\\OpenRegister\\Db\\Agent');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\AgentMapper', 'OCA\\OpenRegister\\Db\\AgentMapper');
 	class_alias('OCA\\OpenRegister\\Files\\Db\\AnonymisationLog', 'OCA\\OpenRegister\\Db\\AnonymisationLog');
@@ -356,6 +361,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskPoolRecipientResolver', 'OCA\\OpenRegister\\Service\\Notification\\TaskPoolRecipientResolver');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TokenBucket', 'OCA\\OpenRegister\\Service\\Notification\\TokenBucket');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\UnsubscribeHeaders', 'OCA\\OpenRegister\\Service\\Notification\\UnsubscribeHeaders');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\JobRunContext', 'OCA\\OpenRegister\\Service\\Operations\\JobRunContext');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'OCA\\OpenRegister\\Service\\Operations\\JobRunStart');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Party\\PartyNotificationService', 'OCA\\OpenRegister\\Service\\Party\\PartyNotificationService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\PendingExtractionWalk', 'OCA\\OpenRegister\\Service\\PendingExtractionWalk');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\PresenceService', 'OCA\\OpenRegister\\Service\\PresenceService');
@@ -421,6 +428,13 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\WebPush\\WebPushService', 'OCA\\OpenRegister\\Service\\WebPush\\WebPushService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatter', 'OCA\\OpenRegister\\Service\\Webhook\\CloudEventFormatter');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Webhook\\WebhookInterceptionCache', 'OCA\\OpenRegister\\Service\\Webhook\\WebhookInterceptionCache');
+	class_alias('OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'OCA\\OpenRegister\\Support\\AppConfigValue');
+	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\ContentDisposition', 'OCA\\OpenRegister\\Support\\ContentDisposition');
+	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\NullFilter', 'OCA\\OpenRegister\\Support\\NullFilter');
+	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\OrderParameter', 'OCA\\OpenRegister\\Support\\OrderParameter');
+	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfPageTreeGuard', 'OCA\\OpenRegister\\Support\\Pdf\\PdfPageTreeGuard');
+	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\QueryLimit', 'OCA\\OpenRegister\\Support\\QueryLimit');
+	class_alias('OCA\\OpenRegister\\Service\\Object\\RouteUrlTemplate', 'OCA\\OpenRegister\\Support\\RouteUrlTemplate');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AbstractTool', 'OCA\\OpenRegister\\Tool\\AbstractTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AgentTool', 'OCA\\OpenRegister\\Tool\\AgentTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\ApplicationTool', 'OCA\\OpenRegister\\Tool\\ApplicationTool');

@@ -75,6 +75,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses   \OCA\OpenRegister\Exception\PdfAnonymisationException
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment

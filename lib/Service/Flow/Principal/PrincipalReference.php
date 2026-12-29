@@ -147,8 +147,20 @@ final class PrincipalReference implements JsonSerializable {
 			return [];
 		}
 
+		return self::referencesAmong(candidates: self::candidatesIn(value: $value));
+
+	}//end listFrom()
+
+	/**
+	 * The candidates that read as a principal reference, in order; the rest are dropped.
+	 *
+	 * @param array<mixed> $candidates The candidate values.
+	 *
+	 * @return list<self> The references.
+	 */
+	private static function referencesAmong(array $candidates): array {
 		$references = [];
-		foreach (self::candidatesIn(value: $value) as $candidate) {
+		foreach ($candidates as $candidate) {
 			$reference = self::from(value: $candidate);
 			if ($reference !== null) {
 				$references[] = $reference;
@@ -157,7 +169,7 @@ final class PrincipalReference implements JsonSerializable {
 
 		return $references;
 
-	}//end listFrom()
+	}//end referencesAmong()
 
 	/**
 	 * The values to read as references: the list's items, or the single value as a list of one.

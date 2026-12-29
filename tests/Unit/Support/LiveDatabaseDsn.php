@@ -92,11 +92,44 @@ final class LiveDatabaseDsn {
 		}
 
 		$parts[] = 'dbname='.$config['dbname'];
-		$parts[] = 'user='.($config['dbuser'] ?? '');
-		$parts[] = 'password='.($config['dbpassword'] ?? '');
 
 		return 'pgsql:'.implode(';', $parts);
 	}//end fromSystemConfig()
+
+	/**
+	 * The user and password to hand PDO next to the DSN.
+	 *
+	 * They stay out of the DSN because PDO turns every `;` in a DSN into a
+	 * space and libpq splits on spaces, quotes and backslashes: a generated
+	 * password such as `l>4Co,&l;x` would break the connection string. As
+	 * constructor arguments PDO quotes them itself. With the variable set the
+	 * DSN is the caller's whole business and no credentials are added.
+	 *
+	 * @return array{0: string|null, 1: string|null} The user and the password.
+	 */
+	public static function credentials(): array {
+		$dsn = getenv(self::VARIABLE);
+		if (is_string($dsn) === true && $dsn !== '') {
+			return [null, null];
+		}
+
+		return self::credentialsFromSystemConfig(config: self::systemConfig());
+	}//end credentials()
+
+	/**
+	 * The user and password of Nextcloud's PostgreSQL database.
+	 *
+	 * @param array<string, string> $config dbtype, dbname, dbuser, dbpassword.
+	 *
+	 * @return array{0: string|null, 1: string|null} The user and the password, null for none.
+	 */
+	public static function credentialsFromSystemConfig(array $config): array {
+		if (($config['dbtype'] ?? '') !== 'pgsql' || ($config['dbname'] ?? '') === '') {
+			return [null, null];
+		}
+
+		return [($config['dbuser'] ?? ''), ($config['dbpassword'] ?? '')];
+	}//end credentialsFromSystemConfig()
 
 	/**
 	 * The installed Nextcloud's database settings, or nothing outside one.

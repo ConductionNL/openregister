@@ -42,6 +42,8 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -312,19 +314,31 @@ class McpServerController extends Controller {
 		}
 
 		if ($this->protocolService->validateSession(sessionId: $sessionId) === null) {
-			// Streamable HTTP: an unknown or expired session answers 404, which tells the
-			// client to send a new `initialize` instead of retrying the same id (#4478).
-			$response = (new JsonRpcError(
-				code: self::ERR_SESSION_REQUIRED,
-				message: 'Invalid or expired session'
-			))->responseFor(id: $id);
-			$response->setStatus(Http::STATUS_NOT_FOUND);
-
-			return $response;
+			return self::unknownSessionError(id: $id);
 		}
 
 		return null;
 	}//end sessionError()
+
+	/**
+	 * The JSON-RPC error for an unknown or expired MCP session, answered with 404
+	 *
+	 * Streamable HTTP: an unknown or expired session answers 404, which tells the
+	 * client to send a new `initialize` instead of retrying the same id (#4478).
+	 *
+	 * @param mixed $id JSON-RPC request ID
+	 *
+	 * @return JSONResponse The error
+	 */
+	private static function unknownSessionError(mixed $id): JSONResponse {
+		$response = (new JsonRpcError(
+			code: self::ERR_SESSION_REQUIRED,
+			message: 'Invalid or expired session'
+		))->responseFor(id: $id);
+		$response->setStatus(Http::STATUS_NOT_FOUND);
+
+		return $response;
+	}//end unknownSessionError()
 
 	/**
 	 * Build the 401 answer for a request without an authenticated user
@@ -337,28 +351,47 @@ class McpServerController extends Controller {
 	 * @return JSONResponse HTTP 401 with a JSON-RPC error
 	 */
 	private function unauthorized(mixed $request): JSONResponse {
-		$id = null;
-		if (is_array($request) === true && isset($request['id']) === true
-			&& (is_string($request['id']) === true || is_int($request['id']) === true)
-		) {
-			$id = $request['id'];
-		}
-
 		$response = (new JsonRpcError(
 			code: self::ERR_UNAUTHORIZED,
 			message: 'Authentication required: send Nextcloud credentials (an app password over basic auth, or a bearer token)'
-		))->responseFor(id: $id);
+		))->responseFor(id: self::rpcIdOf(request: $request));
 		$response->setStatus(Http::STATUS_UNAUTHORIZED);
+		$response->addHeader('WWW-Authenticate', $this->challenge());
+
+		return $response;
+	}//end unauthorized()
+
+	/**
+	 * The JSON-RPC id of the request, when it carries a string or integer one.
+	 *
+	 * @param mixed $request The decoded request body, or null when it did not parse
+	 *
+	 * @return string|int|null The id, or null
+	 */
+	private static function rpcIdOf(mixed $request): string|int|null {
+		if (is_array($request) === true && isset($request['id']) === true
+			&& (is_string($request['id']) === true || is_int($request['id']) === true)
+		) {
+			return $request['id'];
+		}
+
+		return null;
+	}//end rpcIdOf()
+
+	/**
+	 * The WWW-Authenticate challenge: basic auth, preceded by the bearer challenge when one is configured.
+	 *
+	 * @return string The challenge
+	 */
+	private function challenge(): string {
 		$challenge = 'Basic realm="Nextcloud", charset="UTF-8"';
 		$bearer    = $this->protectedResource?->bearerChallenge();
 		if ($bearer !== null) {
 			$challenge = $bearer . ', ' . $challenge;
 		}
 
-		$response->addHeader('WWW-Authenticate', $challenge);
-
-		return $response;
-	}//end unauthorized()
+		return $challenge;
+	}//end challenge()
 
 	/**
 	 * RFC 9728 protected-resource metadata for the MCP endpoint
@@ -374,6 +407,8 @@ class McpServerController extends Controller {
 	 *
 	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
+	#[AnonRateLimit(limit: 60, period: 60)]
 	public function protectedResource(): JSONResponse {
 		$document = $this->protectedResource?->document();
 		if ($document === null) {

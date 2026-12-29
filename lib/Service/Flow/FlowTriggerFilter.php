@@ -56,6 +56,31 @@ final class FlowTriggerFilter {
 	}//end __construct()
 
 	/**
+	 * The events whose trigger nodes can narrow with a filter.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FILTERED_EVENTS = ['object.transitioned', 'object.updated', 'object.noteAdded'];
+
+	/**
+	 * Whether a firing needs the flow's published graph to be judged.
+	 *
+	 * Only a filtered event, or a change a flow run wrote (`ignoreWritesFrom`),
+	 * can be refused; every other firing is accepted without reading the graph.
+	 *
+	 * @param string               $event   The event id that fired.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function needsGraph(string $event, array $context): bool {
+		return in_array($event, self::FILTERED_EVENTS, true) === true
+			|| trim((string)($context[FlowFiringOrigin::FLOW] ?? '')) !== '';
+	}//end needsGraph()
+
+	/**
 	 * Whether the flow should start for this firing.
 	 *
 	 * @param array<string, mixed>|null $graph   The flow's published graph, or null when unknown.
@@ -118,24 +143,68 @@ final class FlowTriggerFilter {
 			return false;
 		}
 
-		if (is_array($config['visibility'] ?? null) === true
-			&& in_array((string)($context['visibility'] ?? ''), $config['visibility'], true) === false
-		) {
+		if ($this->visibilityAccepts(config: $config, context: $context) === false) {
 			return false;
 		}
 
-		if (is_array($config['transition'] ?? null) === true
-			&& $this->transitionAccepts(filter: $config['transition'], context: $context) === false
-		) {
+		if ($this->transitionFilterAccepts(config: $config, context: $context) === false) {
 			return false;
 		}
 
-		if (is_array($config['changedFields'] ?? null) === true) {
-			return $this->changedFieldsAccept(watched: $config['changedFields'], context: $context);
-		}
-
-		return true;
+		return $this->changedFieldsFilterAccepts(config: $config, context: $context);
 	}//end triggerAccepts()
+
+	/**
+	 * Whether the trigger's `transition` filter, when it has one, accepts the firing.
+	 *
+	 * @param array<string, mixed> $config  The trigger config.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool True when there is no filter or the transition matches it.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function transitionFilterAccepts(array $config, array $context): bool {
+		if (is_array($config['transition'] ?? null) === false) {
+			return true;
+		}
+
+		return $this->transitionAccepts(filter: $config['transition'], context: $context);
+	}//end transitionFilterAccepts()
+
+	/**
+	 * Whether the trigger's `changedFields` filter, when it has one, accepts the firing.
+	 *
+	 * @param array<string, mixed> $config  The trigger config.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool True when there is no filter or a watched field changed.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function changedFieldsFilterAccepts(array $config, array $context): bool {
+		if (is_array($config['changedFields'] ?? null) === false) {
+			return true;
+		}
+
+		return $this->changedFieldsAccept(watched: $config['changedFields'], context: $context);
+	}//end changedFieldsFilterAccepts()
+
+	/**
+	 * Whether the trigger's `visibility` filter, when it has one, lists the firing's visibility.
+	 *
+	 * @param array<string, mixed> $config  The trigger config.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool True when there is no filter or the visibility is listed.
+	 */
+	private function visibilityAccepts(array $config, array $context): bool {
+		if (is_array($config['visibility'] ?? null) === false) {
+			return true;
+		}
+
+		return in_array((string)($context['visibility'] ?? ''), $config['visibility'], true);
+	}//end visibilityAccepts()
 
 	/**
 	 * Whether the change was written by a run of a flow the trigger ignores.
@@ -153,14 +222,28 @@ final class FlowTriggerFilter {
 			return false;
 		}
 
-		foreach ($config['ignoreWritesFrom'] as $reference) {
+		return $this->listsWriter(references: $config['ignoreWritesFrom'], context: $context);
+	}//end writtenByIgnoredFlow()
+
+	/**
+	 * Whether one of the `ignoreWritesFrom` entries names the flow that wrote the change.
+	 *
+	 * @param array<int|string, mixed> $references The trigger's `ignoreWritesFrom` list.
+	 * @param array<string, mixed>     $context    The firing's context.
+	 *
+	 * @return bool True when a scalar entry names the writing flow.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 */
+	private function listsWriter(array $references, array $context): bool {
+		foreach ($references as $reference) {
 			if (is_scalar($reference) === true && $this->namesWriter(reference: trim((string)$reference), context: $context) === true) {
 				return true;
 			}
 		}
 
 		return false;
-	}//end writtenByIgnoredFlow()
+	}//end listsWriter()
 
 	/**
 	 * Whether one `ignoreWritesFrom` entry, a uuid or a slug, names the flow that wrote the change.

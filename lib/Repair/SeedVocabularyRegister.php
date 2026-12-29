@@ -174,24 +174,37 @@ class SeedVocabularyRegister implements IRepairStep {
 	 */
 	private function seedDictionarySchemes(IOutput $output): void {
 		foreach (self::DICTIONARY_SCHEMES as $scheme) {
-			try {
-				// Same trusted scope as seedFixture(): repair steps run without a user
-				// session and the vocabulary schemas' writes are admin-gated.
-				// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-				$result = (new SystemOperationContext())->run(
-					fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
-				);
-			} catch (Throwable $e) {
-				$this->descriptors->logger->warning('[SeedVocabularyRegister] dictionary scheme not seeded (' . $scheme['uri'] . '): ' . $e->getMessage());
-				$output->warning('Search dictionary scheme skipped (' . $scheme['uri'] . '): ' . $e->getMessage());
-				continue;
-			}
-
-			if (($result['status'] ?? '') === 'created') {
-				$output->info('Created empty search dictionary scheme ' . $result['scheme']);
-			}
+			$this->seedDictionaryScheme(scheme: $scheme, output: $output);
 		}
 	}//end seedDictionarySchemes()
+
+	/**
+	 * Ensure one search dictionary scheme exists; a failure is logged and reported, and skips only that scheme.
+	 *
+	 * @param array<string, string> $scheme The scheme's metadata (uri, title).
+	 * @param IOutput               $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function seedDictionaryScheme(array $scheme, IOutput $output): void {
+		try {
+			// Same trusted scope as seedFixture(): repair steps run without a user
+			// session and the vocabulary schemas' writes are admin-gated.
+			// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+			$result = (new SystemOperationContext())->assertSystem(
+				what: 'seed search dictionary scheme ' . $scheme['uri'],
+				operation: fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
+			);
+		} catch (Throwable $e) {
+			$this->descriptors->logger->warning('[SeedVocabularyRegister] dictionary scheme not seeded (' . $scheme['uri'] . '): ' . $e->getMessage());
+			$output->warning('Search dictionary scheme skipped (' . $scheme['uri'] . '): ' . $e->getMessage());
+			return;
+		}
+
+		if (($result['status'] ?? '') === 'created') {
+			$output->info('Created empty search dictionary scheme ' . $result['scheme']);
+		}
+	}//end seedDictionaryScheme()
 
 	/**
 	 * Import the `vocabulary_register.json` descriptor (conceptScheme + concept schemas).
@@ -273,24 +286,42 @@ class SeedVocabularyRegister implements IRepairStep {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function seedFixture(string $path, IOutput $output): void {
+		$jsonLd = self::fixtureJsonLd(path: $path, output: $output);
+		if ($jsonLd === null) {
+			return;
+		}
+
+		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+		$report = (new SystemOperationContext())->assertSystem(
+			what: 'seed TOOI vocabulary fixture',
+			operation: fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
+		);
+
+		$output->info(self::seededLine(report: $report));
+	}//end seedFixture()
+
+	/**
+	 * The fixture's JSON-LD, or null with a warning when the file is missing or not valid JSON.
+	 *
+	 * @param string  $path   The fixture file.
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return array<string, mixed>|null The JSON-LD.
+	 */
+	private static function fixtureJsonLd(string $path, IOutput $output): ?array {
 		if (is_file($path) === false) {
 			$output->warning('TOOI vocabulary fixture not found: ' . $path);
-			return;
+			return null;
 		}
 
 		$jsonLd = json_decode((string)file_get_contents($path), true);
 		if (is_array($jsonLd) === false) {
 			$output->warning('TOOI vocabulary fixture is not valid JSON: ' . $path);
-			return;
+			return null;
 		}
 
-		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = (new SystemOperationContext())->run(
-			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
-		);
-
-		$output->info(self::seededLine(report: $report));
-	}//end seedFixture()
+		return $jsonLd;
+	}//end fixtureJsonLd()
 
 	/**
 	 * The line for a seeded fixture: its scheme and the importer's counts.

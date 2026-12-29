@@ -57,7 +57,7 @@ final class FileExtractionStatsReader {
 		$extractionStats = $this->container->get(TextExtractionService::class)->getStats();
 
 		$processedFiles = $chunkMapper->countFileSourceSummaries();
-		$totalFilesStorageMB = round($fileMapper->getTotalFilesSize() / 1024 / 1024, 2);
+		$totalFilesStorageMB = round((float) $fileMapper->getTotalFilesSize() / 1048576.0, 2);
 
 		return [
 			'totalFiles' => $fileMapper->countAllFiles(),

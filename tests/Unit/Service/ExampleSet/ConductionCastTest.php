@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
@@ -64,6 +66,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
@@ -76,6 +79,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
@@ -91,6 +95,13 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConductionCastTest extends ExampleSetTestCase {
+
+	/**
+	 * Role groups an app creates at install: a set only adds members to them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const APP_ROLE_GROUPS = ['sales', 'shillinq_auditor'];
 
 	/**
 	 * The gathered conduction set.
@@ -116,7 +127,7 @@ class ConductionCastTest extends ExampleSetTestCase {
 
 		$this->assertSame('Conduction (demo)', $plan['title']);
 		$this->assertSame([], $plan['requires']);
-		$this->assertSame(['conduction-medewerkers', 'conduction-dienstverlening'], array_values(array_column($plan['cast']['groups'], 'gid')));
+		$this->assertSame(['conduction-medewerkers', 'conduction-dienstverlening', 'sales', 'shillinq_auditor'], array_values(array_column($plan['cast']['groups'], 'gid')));
 		$this->assertSame(
 			['noor' => 'noor', 'jules' => 'jules', 'sam' => 'sam', 'fenna' => 'fenna', 'joris' => 'joris', 'fatima' => 'fatima.elidrissi', 'bramkoster' => 'bram.koster', 'sanne' => 'sanne.devries.nw'],
 			array_map(static fn (array $p): string => $p['uid'], array_filter($people, static fn (array $p): bool => isset($p['uid']) === true))
@@ -139,7 +150,8 @@ class ConductionCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
-	 * Each staff member is in the staff group and Team Dienstverlening, with a short job title as role.
+	 * Each staff member is in the staff group and Team Dienstverlening, and reads the leads and invoices
+	 * Commercieel shows (pipelinq's sales group, shillinq's read-only auditor group), with a short job title as role.
 	 *
 	 * @return void
 	 */
@@ -150,7 +162,7 @@ class ConductionCastTest extends ExampleSetTestCase {
 				continue;
 			}
 
-			$this->assertSame(['medewerkers', 'dienstverlening'], $person['groups'], $key);
+			$this->assertSame(['medewerkers', 'dienstverlening', 'verkoop', 'facturenlezen'], $person['groups'], $key);
 			$this->assertCount(1, $person['roles'], $key);
 			$this->assertLessThanOrEqual(20, mb_strlen($person['roles'][0]), $key);
 		}
@@ -181,13 +193,15 @@ class ConductionCastTest extends ExampleSetTestCase {
 
 	/**
 	 * No account id or group id is one another shipped set also uses, so the sets can share an instance.
+	 * The apps' own role groups are the exception: pipelinq and shillinq create them at install, so no set
+	 * creates or removes them.
 	 *
 	 * @return void
 	 */
 	public function testNoAccountOrGroupClashesWithTheOtherSets(): void {
 		$plan = $this->plan();
 		$ids  = array_filter(array_column($plan['cast']['people'], 'uid'));
-		$gids = array_column($plan['cast']['groups'], 'gid');
+		$gids = array_values(array_diff(array_column($plan['cast']['groups'], 'gid'), self::APP_ROLE_GROUPS));
 		foreach (['frankendesk', 'kvk', 'voorbeeldzaken', 'zuiddrecht', 'zuidwaard'] as $other) {
 			$cast   = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/'.$other.'.json'), true);
 			$theirs = array_filter(array_column($cast['cast']['people'], 'uid'));

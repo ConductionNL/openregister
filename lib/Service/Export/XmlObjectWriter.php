@@ -176,32 +176,13 @@ final class XmlObjectWriter {
 	 * @return void
 	 */
 	private function writeValue(XMLWriter $xml, mixed $value): void {
-		if ($value === null) {
-			$xml->writeAttribute('xsi:nil', 'true');
-			return;
-		}
-
-		if ($value === true) {
-			$xml->text('true');
-			return;
-		}
-
-		if ($value === false) {
-			$xml->text('false');
-			return;
-		}
-
 		if (is_array($value) === false) {
-			$xml->text($this->text(value: (string)$value));
+			$this->writeScalar(xml: $xml, value: $value);
 			return;
 		}
 
 		if ($value !== [] && array_is_list($value) === true) {
-			// A list inside a list: its entries cannot repeat the parent's name.
-			foreach ($value as $entry) {
-				$this->writeElement(xml: $xml, name: self::LIST_ITEM_ELEMENT, value: $entry);
-			}
-
+			$this->writeListItems(xml: $xml, entries: $value);
 			return;
 		}
 
@@ -209,6 +190,42 @@ final class XmlObjectWriter {
 			$this->writeProperty(xml: $xml, name: (string)$childName, value: $childValue);
 		}
 	}//end writeValue()
+
+	/**
+	 * Write a list inside a list: its entries cannot repeat the parent's name, so each is a list item.
+	 *
+	 * @param XMLWriter    $xml     The writer.
+	 * @param list<mixed>  $entries The entries.
+	 *
+	 * @return void
+	 */
+	private function writeListItems(XMLWriter $xml, array $entries): void {
+		foreach ($entries as $entry) {
+			$this->writeElement(xml: $xml, name: self::LIST_ITEM_ELEMENT, value: $entry);
+		}
+	}//end writeListItems()
+
+	/**
+	 * Write a null, boolean or other scalar value.
+	 *
+	 * @param XMLWriter $xml   The writer.
+	 * @param mixed     $value The value, not an array.
+	 *
+	 * @return void
+	 */
+	private function writeScalar(XMLWriter $xml, mixed $value): void {
+		if ($value === null) {
+			$xml->writeAttribute('xsi:nil', 'true');
+			return;
+		}
+
+		if (is_bool($value) === true) {
+			$xml->text(var_export($value, true));
+			return;
+		}
+
+		$xml->text($this->text(value: (string)$value));
+	}//end writeScalar()
 
 	/**
 	 * Open the element for a property: its own name when valid, else `<property name="...">`.

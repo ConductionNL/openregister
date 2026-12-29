@@ -129,7 +129,7 @@ class TaskListDirectory {
 	 *
 	 * @return array{id: int, uri: string, displayName: string, color: string|null, owner: string, shared: bool}|null The entry.
 	 */
-	private function writableListOf(array $calendar, string $caller): ?array {
+	private function writableListOf(array $calendar, string $caller): array|null {
 		if ($this->locator->supportsVtodo(components: ($calendar[self::COMPONENT_SET] ?? null)) === false) {
 			return null;
 		}
@@ -140,6 +140,18 @@ class TaskListDirectory {
 			return null;
 		}
 
+		return self::entryOf(calendar: $calendar, ownership: ['owner' => $owner, 'shared' => $shared]);
+	}//end writableListOf()
+
+	/**
+	 * The list entry for a calendar: its id, uri, display name and color, then who owns it.
+	 *
+	 * @param array                              $calendar  The calendar row the backend returned.
+	 * @param array{owner: string, shared: bool} $ownership The owner's uid and whether the list is shared with the caller.
+	 *
+	 * @return array{id: int, uri: string, displayName: string, color: string|null, owner: string, shared: bool} The entry.
+	 */
+	private static function entryOf(array $calendar, array $ownership): array {
 		$color = ($calendar['{http://apple.com/ns/ical/}calendar-color'] ?? null);
 		if ($color !== null) {
 			$color = (string)$color;
@@ -150,10 +162,8 @@ class TaskListDirectory {
 			'uri'         => (string)$calendar['uri'],
 			'displayName' => (string)($calendar['{DAV:}displayname'] ?? $calendar['uri']),
 			'color'       => $color,
-			'owner'       => $owner,
-			'shared'      => $shared,
-		];
-	}//end writableListOf()
+		] + $ownership;
+	}//end entryOf()
 
 	/**
 	 * The uid owning a calendar; a calendar without an owner principal is the caller's own.

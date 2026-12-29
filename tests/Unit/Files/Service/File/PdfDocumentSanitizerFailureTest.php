@@ -31,7 +31,6 @@ use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
 use OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer;
-use OCA\OpenRegister\Files\Service\File\PdfSanitizerFiles;
 use OCA\OpenRegister\Files\Service\File\PdfSanitizationReport;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -51,7 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper::class)]
 #[UsesClass(PdfReachableSerialiser::class)]
 #[UsesClass(PdfSanitizationReport::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass::class)]
 class PdfDocumentSanitizerFailureTest extends TestCase {
 
@@ -79,7 +78,7 @@ class PdfDocumentSanitizerFailureTest extends TestCase {
 		$this->temp      = $this->createMock(ITempManager::class);
 		$this->metadata  = $this->createMock(PdfMetadataSanitizer::class);
 		$this->logger    = $this->createMock(LoggerInterface::class);
-		$this->sanitizer = new PdfDocumentSanitizer(new PdfSanitizerFiles($this->root, $this->temp), $this->metadata, $this->logger);
+		$this->sanitizer = new PdfDocumentSanitizer($this->root, $this->temp, $this->metadata, $this->logger);
 	}//end setUp()
 
 	/**

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Service\ContractBindings;
-use OCA\OpenRegister\Service\Decision\RelationDecisionService;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -38,18 +38,21 @@ use ReflectionNamedType;
  * The port is bound to the settings handler that holds the policy, and the decision service types against it.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 final class CapacityPolicyReaderPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[CapacityPolicyReaderInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[CapacityPolicyReaderInterface::class]);
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, CapacityPolicyReaderInterface::class));
 	}
 
-	public function testTheDecisionServiceTypesAgainstThePortAndKeepsItOptional(): void {
+	public function testTheDecisionGuardsTypeAgainstThePortAndKeepItOptional(): void {
 		$parameter = null;
-		foreach ((new ReflectionClass(RelationDecisionService::class))->getConstructor()?->getParameters() ?? [] as $candidate) {
+		foreach ((new ReflectionClass(RelationDecisionGuards::class))->getConstructor()?->getParameters() ?? [] as $candidate) {
 			if ($candidate->getName() === 'fileSettings') {
 				$parameter = $candidate;
 			}

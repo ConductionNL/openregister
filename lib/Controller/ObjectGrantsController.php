@@ -92,16 +92,9 @@ class ObjectGrantsController extends Controller {
 	 * @return JSONResponse The rows, 404, 403 or 500.
 	 */
 	private function indexForObject(ObjectRef $ref, ?string $principalTypes = null): JSONResponse {
-		$object = $this->services->gate->resolve(ref: $ref);
-		if ($object === null) {
-			return HiddenObjectAnswer::notFound();
-		}
-
-		if ($this->services->gate->mayReadGrants(object: $object) === false) {
-			return new JSONResponse(
-				['message' => 'Reading who has access to this object needs the right to read its grants'],
-				Http::STATUS_FORBIDDEN
-			);
+		$object = $this->objectWithReadableGrants(ref: $ref);
+		if ($object instanceof JSONResponse) {
+			return $object;
 		}
 
 		$types = array_values(array_filter(array_map('trim', explode(',', (string)$principalTypes))));
@@ -114,6 +107,29 @@ class ObjectGrantsController extends Controller {
 			return $this->unlisted(exception: $e, id: $ref->id);
 		}
 	}//end indexForObject()
+
+	/**
+	 * The addressed object when the caller may read its grants, else the hidden 404 or the 403.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the refusal.
+	 */
+	private function objectWithReadableGrants(ObjectRef $ref): ObjectEntity|JSONResponse {
+		$object = $this->services->gate->resolve(ref: $ref);
+		if ($object === null) {
+			return HiddenObjectAnswer::notFound();
+		}
+
+		if ($this->services->gate->mayReadGrants(object: $object) === false) {
+			return new JSONResponse(
+				['message' => 'Reading who has access to this object needs the right to read its grants'],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return $object;
+	}//end objectWithReadableGrants()
 
 	/**
 	 * The rows of the object.
