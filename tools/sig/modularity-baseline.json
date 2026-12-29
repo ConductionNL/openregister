@@ -39,7 +39,6 @@
   "lib/BulkAction/BulkStep.php",
   "lib/BulkAction/SelectionExportActionInterface.php",
   "lib/BulkAction/StepBulkActionInterface.php",
-  "lib/Calendar/RegisterCalendarProvider.php",
   "lib/Command/RegisterRepairOptions.php",
   "lib/Command/Support/CommandOptions.php",
   "lib/ContextChat/ContextChatRegistrar.php",

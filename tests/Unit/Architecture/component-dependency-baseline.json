@@ -178,7 +178,6 @@
   "lib/Capabilities/IntegrationsCapability.php -> lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Capabilities/IntegrationsCapability.php -> lib/Service/Integration/IntegrationProvider.php",
   "lib/Capabilities/IntegrationsCapabilityServices.php -> lib/Service/Integration/LeafRegistryInterface.php",
-  "lib/Capabilities/PlatformIntegrations.php -> lib/Calendar/RegisterCalendarProvider.php",
   "lib/Capabilities/UrnCapability.php -> lib/Service/UrnServiceInterface.php",
   "lib/Command/AdoptLeafOrganisationsCommand.php -> lib/Command/Support/CommandOptions.php",
   "lib/Command/DedupCollidedSchemasCommand.php -> lib/Command/Support/CommandOptions.php",
