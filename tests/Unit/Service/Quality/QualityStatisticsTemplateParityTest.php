@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
+use OCA\OpenRegister\Service\Quality\QualityStatisticsDocument;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -135,7 +136,7 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $annotation The schema's quality annotation.
 	 *
-	 * @return array{average: float|null, buckets: array<string, int>, histogram: array<int, int>}
+	 * @return array{average: float|null, buckets: array<string, int>, histogram: array<int, int>, document: array<string, mixed>}
 	 */
 	private function templateFigures(array $annotation): array {
 		$register = json_decode((string)file_get_contents(__DIR__.'/../../../../lib/Settings/report_templates_register.json'), true);
@@ -164,10 +165,25 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 			}
 		}
 
+		$histogram = $query->data($source, $sections['histogram'], $period)['groups'];
+		$bucketGroups = [];
+		foreach ($buckets as $label => $count) {
+			$bucketGroups[] = ['key' => $label, 'value' => $count];
+		}
+
+		$bucketGroups[] = ['key' => 'unscored', 'value' => 2];
+
 		return [
 			'average' => $query->data($source, $sections['average'], $period)['groups'][0]['value'],
 			'buckets' => $buckets,
-			'histogram' => array_column($query->data($source, $sections['histogram'], $period)['groups'], 'value'),
+			'histogram' => array_column($histogram, 'value'),
+			'document' => [
+				'sections' => [
+					['key' => 'average', 'type' => 'metric', 'groups' => $query->data($source, $sections['average'], $period)['groups']],
+					['key' => 'buckets', 'type' => 'classify', 'groups' => $bucketGroups],
+					['key' => 'histogram', 'type' => 'histogram', 'groups' => $histogram],
+				],
+			],
 		];
 	}//end templateFigures()
 
@@ -213,4 +229,19 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 		self::assertSame(array_column($old['histogram'], 'count'), $new['histogram']);
 		self::assertSame($old['total'], array_sum($new['histogram']));
 	}//end testTemplateGivesTheSameFiguresAsTheOldCode()
+
+	/**
+	 * The stats route's response read from the engine's document equals the old response.
+	 *
+	 * @param array<string, mixed> $annotation The schema's quality annotation.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('annotations')]
+	public function testTheRouteShapeReadFromTheDocumentEqualsTheOldResponse(array $annotation): void {
+		$old = $this->oldFigures(annotation: $annotation);
+		$new = (new QualityStatisticsDocument())->statistics(document: $this->templateFigures(annotation: $annotation)['document']);
+
+		self::assertSame($old, $new);
+	}//end testTheRouteShapeReadFromTheDocumentEqualsTheOldResponse()
 }//end class
