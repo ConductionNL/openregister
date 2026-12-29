@@ -1830,3 +1830,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T13:42:22Z bb-16 run-end 38m reason:other: review queue and ready stories claimed by siblings; four hermiq coverage slices pushed stories:ConductionNL/hermiq#2604
 - 2026-12-29T13:51:14Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:43:45Z bb-2 end ConductionNL/openregister#21589 PR #21614 built (gates fixed on c07f1efd and 8052501e, waiting for CI and review); ConductionNL/nextcloud-vue#3746 codemod half in PR #3762, renderer half open
+- 2026-12-29T14:43:45Z bb-2 run-end 53m reason:other: all review PRs and cleanup slices were held by sibling workers; two stories built, one put right stories:ConductionNL/openregister#21589,ConductionNL/nextcloud-vue#3746,ConductionNL/learniq#3611
