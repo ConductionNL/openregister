@@ -1836,3 +1836,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T03:01:29Z rc-3 run-end 50m reason:other: review queue empty; no buildable story found (portaliq render needs seeded data, versioniq slice already covered) stories:ConductionNL/portaliq#5264,ConductionNL/versioniq#1207
 - 2026-12-29T03:03:25Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:09:45Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T03:19:04Z rc-6 end ConductionNL/stackiq#3284 gate 122 findings fixed in stackiq#3535; reviewed pipelinq#6450 (approve)
+- 2026-12-29T03:19:04Z rc-6 run-end 25m reason:other: ended early on a failing review claim path, work stopped after one slice stories:ConductionNL/stackiq#3284
