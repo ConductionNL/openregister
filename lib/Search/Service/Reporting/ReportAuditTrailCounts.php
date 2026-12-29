@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use LengthException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
-use OCP\IUserSession;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -53,15 +50,13 @@ class ReportAuditTrailCounts {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
-	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
-	 * @param IUserSession                $userSession Whose rights the count runs with.
-	 * @param ReportAuditTrailEntries|null $entries    Lists the entries of an `entries` section; without it the objects stay unnamed.
+	 * @param ReportAuditTrailReader       $reader  The audit trail as the signed-in user may read it.
+	 * @param ReportAuditTrailScope        $scope   Turns the source's register and schema into the ids the trail stores.
+	 * @param ReportAuditTrailEntries|null $entries Lists the entries of an `entries` section; without it the objects stay unnamed.
 	 */
 	public function __construct(
-		private readonly ReadableAuditTrailInterface $trail,
+		private readonly ReportAuditTrailReader $reader,
 		private readonly ReportAuditTrailScope $scope,
-		private readonly IUserSession $userSession,
 		private readonly ?ReportAuditTrailEntries $entries = null,
 	) {
 	}//end __construct()
@@ -75,7 +70,7 @@ class ReportAuditTrailCounts {
 	 *
 	 * @throws InvalidArgumentException When the section type, a filter or the grouping field is not one the trail has,
 	 *                                  or the trail is too long to count over this period and filters.
-	 * @throws NotAuthorizedException When nobody is signed in.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When nobody is signed in.
 	 * @throws \RuntimeException When the named register or schema does not exist.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
@@ -105,7 +100,7 @@ class ReportAuditTrailCounts {
 		$list    = ($this->entries ?? new ReportAuditTrailEntries());
 		$columns = $list->columns(section: $run->section);
 		try {
-			return $list->table(columns: $columns, entries: $this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)));
+			return $list->table(columns: $columns, entries: $this->reader->readable(filters: $this->filters(run: $run)));
 		} catch (LengthException $e) {
 			throw new InvalidArgumentException($e->getMessage(), 0, $e);
 		}
@@ -120,12 +115,12 @@ class ReportAuditTrailCounts {
 	 * @return array<int|string, int>
 	 *
 	 * @throws InvalidArgumentException When a filter is unknown or the trail is too long to count.
-	 * @throws NotAuthorizedException When nobody is signed in.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When nobody is signed in.
 	 */
 	private function counted(ReportSectionRun $run, callable $key): array {
 		$counts = [];
 		try {
-			foreach ($this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)) as $entry) {
+			foreach ($this->reader->readable(filters: $this->filters(run: $run)) as $entry) {
 				$value = $key($entry);
 				$counts[$value] = (($counts[$value] ?? 0) + 1);
 			}
@@ -289,20 +284,4 @@ class ReportAuditTrailCounts {
 
 		return $filters;
 	}//end filters()
-
-	/**
-	 * The signed-in user's id.
-	 *
-	 * @return string
-	 *
-	 * @throws NotAuthorizedException When nobody is signed in.
-	 */
-	private function userId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new NotAuthorizedException(message: 'You may not render this report template.');
-		}
-
-		return $user->getUID();
-	}//end userId()
 }//end class
