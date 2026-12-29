@@ -51,6 +51,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -64,7 +65,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -385,9 +385,9 @@ class ImportHandler {
 	 * writes the changelog, as an edit through the schema API does (#4102).
 	 * Null where it could not be resolved; the import then runs unchanged.
 	 *
-	 * @var SchemaVersioningService|null
+	 * @var SchemaVersioningInterface|null
 	 */
-	private ?SchemaVersioningService $schemaVersioning = null;
+	private ?SchemaVersioningInterface $schemaVersioning = null;
 
 	/**
 	 * Writes the selectielijst categories an app ships; optional, set by the factory.
@@ -848,13 +848,13 @@ class ImportHandler {
 	 * Optional: when null, imported schema changes are written unclassified,
 	 * as they were before #4102.
 	 *
-	 * @param SchemaVersioningService|null $schemaVersioning Optional versioning service.
+	 * @param SchemaVersioningInterface|null $schemaVersioning Optional versioning service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public function setSchemaVersioning(?SchemaVersioningService $schemaVersioning): void {
+	public function setSchemaVersioning(?SchemaVersioningInterface $schemaVersioning): void {
 		$this->schemaVersioning = $schemaVersioning;
 	}//end setSchemaVersioning()
 

@@ -791,6 +791,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyLookupInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class => \OCA\OpenRegister\Service\Schema\SchemaEvolution::class,
+		// Configuration's ImportHandler classifies, versions and logs the schema changes an import makes through it (#4102).
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface::class => \OCA\OpenRegister\Service\Schema\SchemaVersioningService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class => \OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface::class => \OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,

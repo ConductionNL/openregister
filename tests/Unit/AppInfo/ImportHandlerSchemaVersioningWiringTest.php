@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
@@ -76,7 +77,7 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($versioning): object {
-				if ($id === SchemaVersioningService::class) {
+				if ($id === SchemaVersioningInterface::class) {
 					return $versioning;
 				}
 

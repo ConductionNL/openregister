@@ -55,7 +55,6 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportH
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
@@ -134,7 +133,7 @@ final class ConfigurationServiceFactories {
 		],
 		// Classifies, versions and logs the schema changes an import makes (#4102).
 		'setSchemaVersioning' => [
-			SchemaVersioningService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface::class,
 			'SchemaVersioningService',
 		],
 		// Writes the selectielijst categories an app ships (`components.selectionLists`).

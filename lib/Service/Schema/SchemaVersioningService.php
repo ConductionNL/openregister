@@ -43,8 +43,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 
 /**
@@ -53,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
  * Implements the two Kernel ports so a caller in another area (the configuration
  * import) can classify and record a change without naming this Core class.
  */
-class SchemaVersioningService implements SchemaChangeClassifierInterface, SchemaChangelogInterface {
+class SchemaVersioningService implements SchemaVersioningInterface {
 	/**
 	 * Pure diff/classification: constructor-less, so it is built here, not injected.
 	 *
