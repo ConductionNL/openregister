@@ -10974,7 +10974,6 @@
   "src/views/flows/flowRunItems.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 32, "s": [0, 0, 0], "sha": "97085bea3aad"},
   "src/views/flows/flowRunSubSteps.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 46, "s": [0, 0, 0], "sha": "d4f372c1be94"},
   "src/views/indexPageOptions.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 21, "s": [0, 0, 0], "sha": "a97522eb1b93"},
-  "src/views/integration/IntegrationsView.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 25, "s": [0, 0, 0], "sha": "55295e0f6d0d"},
   "src/views/localPagination.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 15, "s": [0, 0, 0], "sha": "b2bfd616e18a"},
   "src/views/logs/AuditTrailIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 369, "s": [0, 0, 0], "sha": "525d326814a6"},
   "src/views/logs/SearchTrailIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 344, "s": [0, 0, 0], "sha": "46ffa3d5b4c1"},
