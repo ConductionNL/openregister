@@ -1993,3 +1993,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T17:10:30Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:17:40Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:36:16Z rc-2 start
+2026-12-29T17:50:18Z rc-7 end ConductionNL/keepiq#2962 existing-team-folder move, per-vault summary, merge confirm, docs and all 36 locales pushed (head ec10b7f); Playwright test and PR next, claim kept
+- 2026-12-29T17:50:18Z rc-7 run-end 41m reason:other: next item would not fit, story continued with claim kept; reviews posted openregister#17318 planninq#1992 versioniq#1529 versioniq#1528 versioniq#1527 stories:ConductionNL/keepiq#2962
