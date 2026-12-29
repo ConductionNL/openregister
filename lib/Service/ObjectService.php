@@ -3824,7 +3824,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $schema = $this->schemaToValidateAgainst();
 
         $draftPolicy = new DraftStatusPolicy();
-        $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid, stored: $stored));
+        $existing    = $this->existingForDraftCheck(object: $object, uuid: $uuid, stored: $stored);
+        $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $existing);
 
         if ($schema->getHardValidation() !== true && $isDraft === false) {
             return;
@@ -5684,6 +5685,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function storedRowFor(string $uuid, ?ObjectEntity $stored): ?ObjectEntity
     {
         if ($stored === null || $stored->getUuid() !== $uuid) {
+            return null;
+        }
+
+        // Reuse it only in the register and schema the later lookups scope to.
+        if ($this->currentRegister !== null && (string) $stored->getRegister() !== (string) $this->currentRegister->getId()) {
+            return null;
+        }
+
+        if ($this->currentSchema !== null && (string) $stored->getSchema() !== (string) $this->currentSchema->getId()) {
             return null;
         }
 
