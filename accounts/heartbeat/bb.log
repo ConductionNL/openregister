@@ -2224,3 +2224,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T21:56:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:56:12Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:55:10Z bb-3 end ConductionNL/openregister#21853 PR #21868 opened; reviews: openregister#19560 FIXED, #21803 APPROVE, thematiq#4154 APPROVE, pipelinq#6557 APPROVE, opencatalogi#4105 CHANGES
+- 2026-12-29T22:55:10Z bb-3 run-end 62m reason:other: GitHub REST limit hit at minute 30, waited for reset to open the PR; stories:ConductionNL/openregister#21853
