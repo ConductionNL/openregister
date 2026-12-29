@@ -183,8 +183,9 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 
 		$hits = [];
 		$trimmed = new SubjectQuery(subjectId: $subjectId, type: $query->type, mode: $query->mode);
-		foreach ($this->discover(query: $trimmed, scope: new SubjectReadScope(rbac: $rbac, multitenancy: $multitenancy)) as $entry) {
-			$object = $this->records->loader->loadEntry(entry: $entry, rbac: $rbac, multitenancy: $multitenancy);
+		$scope   = new SubjectReadScope(rbac: $rbac, multitenancy: $multitenancy);
+		foreach ($this->discover(query: $trimmed, scope: $scope) as $entry) {
+			$object = $this->records->loader->loadEntry(entry: $entry, scope: $scope);
 			if ($object !== null) {
 				$hits[] = ['object' => $object, 'gdprEntities' => $entry['gdprEntities'], 'subjectFields' => $entry['subjectFields']];
 			}
@@ -466,7 +467,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @return void
 	 */
 	private function eraseEntry(array $entry, ErasureRun $run): void {
-		$object = $this->records->loader->loadEntry(entry: $entry, rbac: true, multitenancy: true);
+		$object = $this->records->loader->loadEntry(entry: $entry, scope: new SubjectReadScope(rbac: true, multitenancy: true));
 		if ($object === null) {
 			$run->record(bucket: 'failed', row: $this->loadFailure(entry: $entry));
 			return;
