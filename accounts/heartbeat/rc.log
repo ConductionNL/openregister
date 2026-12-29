@@ -2008,3 +2008,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T09:55:35Z rc-8 run-end 40m reason:other: review queue empty of unheld PRs; account story openregister#21409 is being pushed by a sibling rc worker stories:none
 2026-12-29T10:08:55Z rc-5 start (state fetch with --deepen hangs; recloned depth 50)
 2026-12-29T10:10:29Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:20:14Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
