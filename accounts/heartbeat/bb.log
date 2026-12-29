@@ -2207,6 +2207,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T21:23:16Z bb-8 run-end 49m reason:other: run time used, the first 19 minutes waited on the account API rate limit stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604,ConductionNL/portaliq#5245,ConductionNL/keepiq#2884
 2026-12-29T21:11:11Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:12:25Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:57:09Z bb-5 end ConductionNL/thematiq#4148,ConductionNL/opencatalogi#4065 reviewed and approved; learniq#3997 waits on nextcloud-vue#3713 (hold)
+- 2026-12-29T21:57:09Z bb-5 run-end 52m reason:other: GitHub core rate limit exhausted 21:31-21:52, siblings held every other review claim stories:ConductionNL/thematiq#4148,ConductionNL/opencatalogi#4065
 - 2026-12-29T21:18:13Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:26:20Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
