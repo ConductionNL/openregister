@@ -2262,3 +2262,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T22:33:24Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:40:59Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:44:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:47:14Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:21:08Z bb-14 end ConductionNL/nextcloud-vue#3772 built week view, PR #3822 up; reviewed openregister#21873 (approve)
+- 2026-12-29T23:21:08Z bb-14 run-end 43m reason:other: story-done, review posted; first 6 minutes waited for GitHub core rate limit reset, one review post (filinq#3450) refused by safety check and unclaimed stories:ConductionNL/nextcloud-vue#3772
