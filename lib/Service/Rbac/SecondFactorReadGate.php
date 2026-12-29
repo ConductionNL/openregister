@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
-use OCP\IUser;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -60,13 +57,6 @@ final class SecondFactorReadGate {
 	public const ANNOTATION = Schema::SECOND_FACTOR_ANNOTATION;
 
 	/**
-	 * Nextcloud's backup-codes provider, which is not a second factor on its own.
-	 *
-	 * @var string
-	 */
-	private const BACKUP_CODES = 'backup_codes';
-
-	/**
 	 * The session key Nextcloud sets when the request signed in with an app password.
 	 *
 	 * @var string
@@ -90,8 +80,7 @@ final class SecondFactorReadGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRegistry               $registry  The second-factor providers enabled per account.
-	 * @param IUserManager            $users     Resolves the caller's account.
+	 * @param SecondFactorProviders   $providers Whether an account has a real second-factor provider enabled.
 	 * @param ISession                $session   Tells an app-password sign-in apart.
 	 * @param RegisterMapperInterface $registers The registers holding a schema.
 	 * @param LoggerInterface         $logger    Records each refusal.
@@ -99,8 +88,7 @@ final class SecondFactorReadGate {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function __construct(
-		private readonly IRegistry $registry,
-		private readonly IUserManager $users,
+		private readonly SecondFactorProviders $providers,
 		private readonly ISession $session,
 		private readonly RegisterMapperInterface $registers,
 		private readonly LoggerInterface $logger,
@@ -190,12 +178,7 @@ final class SecondFactorReadGate {
 	 */
 	private function providerEnabled(string $userId): bool {
 		try {
-			$user = $this->users->get($userId);
-			if ($user === null) {
-				return false;
-			}
-
-			return $this->enablesRealProvider(user: $user);
+			return $this->providers->enabledFor(userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SecondFactorReadGate] The second-factor providers could not be read; treating the caller as without one',
@@ -205,23 +188,6 @@ final class SecondFactorReadGate {
 
 		return false;
 	}//end providerEnabled()
-
-	/**
-	 * Whether any provider other than backup codes is enabled for the user.
-	 *
-	 * @param IUser $user The account.
-	 *
-	 * @return bool
-	 */
-	private function enablesRealProvider(IUser $user): bool {
-		foreach ($this->registry->getProviderStates($user) as $provider => $enabled) {
-			if ($enabled === true && $provider !== self::BACKUP_CODES) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end enablesRealProvider()
 
 	/**
 	 * The scope that declares the requirement for this schema, or '' when none does.

@@ -61,6 +61,22 @@ class Version1Date20260914140000 extends TargetedMigrationStep {
 	private const HISTORY_TABLE = 'openregister_notification_history';
 
 	/**
+	 * The read-state columns, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const READ_STATE_COLUMNS = [
+		'id' => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true]],
+		'user_id' => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'schema' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'last_seen_at' => [Types::DATETIME_MUTABLE, ['notnull' => true]],
+		'sub_seen' => [Types::JSON, ['notnull' => false]],
+		'created' => [Types::DATETIME_MUTABLE, ['notnull' => true]],
+	];
+
+	/**
 	 * The notification history columns, in order: name => [type, options].
 	 *
 	 * @var array<string, array{0: string, 1: array<string, mixed>}>
@@ -92,40 +108,46 @@ class Version1Date20260914140000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		$schema = $schemaClosure();
-		$changed = 0;
-
-		if ($schema->hasTable(self::TABLE) === false) {
-			$table = $schema->createTable(self::TABLE);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-			$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('register', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('schema', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('last_seen_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-			$table->addColumn('sub_seen', Types::JSON, ['notnull' => false]);
-			$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
-
-			$table->setPrimaryKey(['id']);
-			// One read state per (user, object): seeing it twice is seeing it once.
-			$table->addUniqueIndex(['user_id', 'object_uuid'], 'or_readstate_user_object');
-			// The invalidation and the purge: every reader of this object.
-			$table->addIndex(['object_uuid'], 'or_readstate_object');
-			// The narrowed `_unread` lens: what has this user seen, here.
-			$table->addIndex(['user_id', 'register', 'schema'], 'or_readstate_user_scope');
-			$changed++;
-		}//end if
+		$schema  = $schemaClosure();
+		$changed = $this->createReadStateTable(schema: $schema);
 
 		$changed += $this->widenNotificationHistory(schema: $schema);
 
 		if ($changed === 0) {
 			$output->info('object read state: table and notification columns already present, nothing to do');
-			return $schema;
 		}
 
 		return $schema;
 
 	}//end changeTargetedSchema()
+
+	/**
+	 * Create the read-state table when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema being changed.
+	 *
+	 * @return integer 1 when the table was created, 0 when it was already there.
+	 */
+	private function createReadStateTable(ISchemaWrapper $schema): int {
+		if ($schema->hasTable(self::TABLE) === true) {
+			return 0;
+		}
+
+		$table = $schema->createTable(self::TABLE);
+		foreach (self::READ_STATE_COLUMNS as $name => [$type, $spec]) {
+			$table->addColumn($name, $type, $spec);
+		}
+
+		$table->setPrimaryKey(['id']);
+		// One read state per (user, object): seeing it twice is seeing it once.
+		$table->addUniqueIndex(['user_id', 'object_uuid'], 'or_readstate_user_object');
+		// The invalidation and the purge: every reader of this object.
+		$table->addIndex(['object_uuid'], 'or_readstate_object');
+		// The narrowed `_unread` lens: what has this user seen, here.
+		$table->addIndex(['user_id', 'register', 'schema'], 'or_readstate_user_scope');
+
+		return 1;
+	}//end createReadStateTable()
 
 	/**
 	 * Add the read stamp, the subject axis and the snooze and archive stamps.

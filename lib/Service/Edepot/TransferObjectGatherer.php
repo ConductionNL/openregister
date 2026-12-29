@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Archival\RecordState;
  * (partial-success awareness). Both vocabularies count: stored data is not
  * migrated, so a record transferred before GAP A4 still holds `overgebracht`.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferObjectGatherer {
 
@@ -63,7 +63,7 @@ final class TransferObjectGatherer {
 	 *
 	 * @return array<int, array<string,mixed>> The outstanding object references.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Retry excludes already-confirmed objects)
 	 */
 	public function outstanding(array $transferList): array {
