@@ -2158,3 +2158,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-29T09:33:15Z cx-2 run-end 1m reason:other: budget-stop week 99% (USAGE 09:07Z) stories:
 2026-12-29T09:35:49Z cx-6 review APPROVE ConductionNL/openregister#21448: posted although the claim had lost to another worker (claim and post were chained in one command); the approval stands on its own read, but that worker may post a second review
 - 2026-12-29T09:35:49Z cx-6 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/.github#1342,ConductionNL/openregister#16965
+2026-12-29T09:39:54Z cx-5 end ConductionNL/openregister#16954 held PRs #21229 #21230 #21233 reworked for Psalm and unheld; slice PRs #21446 and #21456; FIXED review on #21443. The proxy refuses contents-API writes, so slice and review locks were taken and released by git commits.
+- 2026-12-29T09:39:54Z cx-5 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#16954
