@@ -95,11 +95,12 @@ class ReportDateDifference {
 	 */
 	public function values(ReportValueSpan $span): array {
 		$divisor = self::divisor(span: $span);
+		$now = new DateTimeImmutable('now');
 		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
 
 		$values = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->filter, fields: $span->readFields()) as $row) {
-			$value = self::valueOf(span: $span, row: $row);
+			$value = self::valueOf(span: $span, row: $row, now: $now);
 			if ($value !== null) {
 				$values[] = ($value / $divisor);
 			}
@@ -140,7 +141,13 @@ class ReportDateDifference {
 	public function histogramFor(ReportSectionSource $source, array $read): array {
 		$distribution = new ReportDistribution();
 		$bounds = $distribution->bounds(bounds: ($read['value']['buckets'] ?? null));
-		$values = $this->values(span: self::namedSpan(source: $source, read: $read));
+		$span = self::namedSpan(source: $source, read: $read);
+
+		$values = $this->values(span: $span);
+		if ($span->field() === null) {
+			// A date difference counts in whole units: an age of 7.2 days is 7 days old.
+			return $distribution->wholeHistogram(values: $values, bounds: $bounds);
+		}
 
 		return $distribution->histogram(values: $values, bounds: $bounds);
 	}//end histogramFor()
@@ -187,13 +194,14 @@ class ReportDateDifference {
 	 *
 	 * @param ReportValueSpan      $span The span.
 	 * @param array<string, mixed> $row  The rendered object.
+	 * @param DateTimeInterface    $now  The moment `TODAY` stands for in this read.
 	 *
 	 * @return float|null
 	 */
-	private static function valueOf(ReportValueSpan $span, array $row): ?float {
+	private static function valueOf(ReportValueSpan $span, array $row, DateTimeInterface $now): ?float {
 		$field = $span->field();
 		if ($field === null) {
-			return self::difference(row: $row, later: $span->later(), earlier: $span->earlier());
+			return self::difference(row: $row, later: $span->later(), earlier: $span->earlier(), now: $now);
 		}
 
 		$value = ReportRowFields::valueOf(row: $row, field: $field);
@@ -210,14 +218,17 @@ class ReportDateDifference {
 	 * @param array<string, mixed> $row     The rendered object.
 	 * @param string               $later   The later date's field.
 	 * @param string               $earlier The earlier date's field.
+	 * @param DateTimeInterface|null $now   The moment `TODAY` stands for; now when none is given.
 	 *
 	 * @return float|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
 	 */
-	public static function difference(array $row, string $later, string $earlier): ?float {
-		$to = self::dateOf(row: $row, field: $later);
-		$from = self::dateOf(row: $row, field: $earlier);
+	public static function difference(array $row, string $later, string $earlier, ?DateTimeInterface $now=null): ?float {
+		$now = ($now ?? new DateTimeImmutable('now'));
+		$to = self::dateOf(row: $row, field: $later, now: $now);
+		$from = self::dateOf(row: $row, field: $earlier, now: $now);
 		if ($to === null || $from === null) {
 			return null;
 		}
@@ -230,12 +241,13 @@ class ReportDateDifference {
 	 *
 	 * @param array<string, mixed> $row   The rendered object.
 	 * @param string               $field The date field, or `TODAY`.
+	 * @param DateTimeInterface    $now   The moment `TODAY` stands for.
 	 *
 	 * @return DateTimeInterface|null
 	 */
-	private static function dateOf(array $row, string $field): ?DateTimeInterface {
+	private static function dateOf(array $row, string $field, DateTimeInterface $now): ?DateTimeInterface {
 		if ($field === self::TODAY) {
-			return new DateTimeImmutable('now');
+			return $now;
 		}
 
 		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));

@@ -221,4 +221,18 @@ final class ReportDateDifferenceTest extends TestCase {
 			span: new ReportValueSpan(source: self::source(), read: ['value' => ['dates' => ['later' => 'a', 'earlier' => 'b', 'unit' => 'fortnights']]])
 		);
 	}
+
+	/**
+	 * TODAY is the moment the read hands down, so every object's age is measured from one moment.
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testTodayIsTheMomentTheReadHandsDown(): void {
+		$now = new \DateTimeImmutable('2026-03-08T10:00:00+00:00');
+		$row = self::row(created: '2026-03-01T10:00:00+00:00', updated: null);
+
+		$this->assertSame(604800.0, ReportDateDifference::difference(row: $row, later: 'TODAY', earlier: '@self.created', now: $now));
+		$this->assertSame(0.0, ReportDateDifference::difference(row: $row, later: 'TODAY', earlier: 'TODAY', now: $now));
+		$this->assertNull(ReportDateDifference::difference(row: $row, later: '@self.updated', earlier: '@self.created', now: $now));
+	}
 }//end class

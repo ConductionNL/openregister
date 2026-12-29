@@ -529,6 +529,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 	}//end testAHistogramIsASectionTypeTheTemplateAccepts()
 
 	/**
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAMalformedHistogramIsRefusedBeforeAnythingIsRead(): void {
+		$malformed = [
+			'descending buckets' => [['field' => 'doorlooptijd', 'buckets' => [30, 7]], 'ascending numbers'],
+			'text buckets' => [['field' => 'doorlooptijd', 'buckets' => ['7']], 'ascending numbers'],
+			'no buckets' => [['field' => 'doorlooptijd'], 'ascending numbers'],
+			'no field or dates' => [['buckets' => [7, 30]], 'Name a `field`'],
+			'dates without earlier' => [['dates' => ['later' => 'TODAY'], 'buckets' => [7]], 'Name a `field`'],
+		];
+
+		foreach ($malformed as $case => [$section, $message]) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'age', 'type' => 'histogram'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+				$this->fail(sprintf('%s is refused', $case));
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString($message, $e->getMessage(), $case);
+			}
+		}
+
+		$this->assertSame([], $this->runs, 'nothing is read');
+	}//end testAMalformedHistogramIsRefusedBeforeAnythingIsRead()
+
+	/**
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function testAnAuditTrailTemplateIsCountedByTheTrailNotTheObjectQuery(): void {

@@ -305,6 +305,10 @@ class ReportTemplateGenerator {
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
+
+		if ($type === 'histogram') {
+			(new ReportDistribution())->assertHistogram(section: (array) $section);
+		}
 	}//end assertSection()
 
 	/**
