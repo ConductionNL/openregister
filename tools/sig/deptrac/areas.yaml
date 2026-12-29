@@ -8616,6 +8616,12 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DeleteFileSources[.]php$'
         - type: directory
+          value: 'lib/Service/File/DetectionRunLog[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DetectorPass[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DetectorRegionStore[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentAnonymization[.]php$'
         - type: directory
           value: 'lib/Service/File/ExAppJsonRequester[.]php$'
@@ -8688,6 +8694,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ImageBurner[.]php$'
         - type: directory
+          value: 'lib/Service/File/ImageBurns[.]php$'
+        - type: directory
           value: 'lib/Service/File/ImageDetection[.]php$'
         - type: directory
           value: 'lib/Service/File/ImageRedactionRecords[.]php$'
@@ -8753,6 +8761,8 @@ deptrac:
           value: 'lib/Service/File/ScopedContentSearchService[.]php$'
         - type: directory
           value: 'lib/Service/File/ShareLinkRequest[.]php$'
+        - type: directory
+          value: 'lib/Service/File/StoredRegionReader[.]php$'
         - type: directory
           value: 'lib/Service/File/TiffBytes[.]php$'
         - type: directory
