@@ -1864,6 +1864,7 @@ components:
       - ".*/lib/Service/Rbac/SettingsImport[.]php"
       - ".*/lib/Service/Rbac/ShareGrantAttributes[.]php"
       - ".*/lib/Service/Rbac/ShareGrantRun[.]php"
+      - ".*/lib/Service/Rbac/SharePageReader[.]php"
       - ".*/lib/Service/Rbac/ShareTargetLookup[.]php"
       - ".*/lib/Service/Rbac/ShareTimeWriter[.]php"
       - ".*/lib/Service/Rbac/SharerFolderAccess[.]php"

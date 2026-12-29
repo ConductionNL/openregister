@@ -3716,6 +3716,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ShareGrantRun[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/SharePageReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ShareTargetLookup[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ShareTimeWriter[.]php$'
