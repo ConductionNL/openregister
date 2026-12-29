@@ -1295,3 +1295,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T11:35:25Z cc-3 run-end 42m reason:other: review posts approved for 5 PRs, one post refused by the safety check, sibling workers held the remaining queue and a coverage slice duplicated an existing PR (learniq#4079) stories:ConductionNL/learniq#3614
 2026-12-29T11:48:27Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:56:34Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
