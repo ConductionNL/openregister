@@ -2160,3 +2160,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T20:25:31Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:27:13Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:32:45Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:20:58Z bb-12 end ConductionNL/integriq#5159 test PR integriq#5897 for CaseIdFields; reviewed learniq#4220 and shillinq#5042 (approve); accepting keepiq#2884 for bb-6 was refused by the safety check, left for bb-6
+- 2026-12-29T21:20:58Z bb-12 run-end 49m reason:story-done-next-taken stories:ConductionNL/integriq#5159
