@@ -72,7 +72,7 @@ class ShapesBodyCheckTest extends TestCase
 	 */
 	public function testAParseErrorNamesThePosition(): void {
 		try {
-			(new ShapesBodyCheck(parser: new RdfDocumentParser()))->refuseUnparseable(body: self::brokenOnLine42(), format: 'turtle', key: 'shapes.0');
+			(new ShapesBodyCheck(parser: new RdfDocumentParser()))->refuseUnparseable(slice: ['body' => self::brokenOnLine42(), 'format' => 'turtle'], key: 'shapes.0');
 			$this->fail(message: 'A broken body must be refused.');
 		} catch (ShaclConfigurationException $refusal) {
 			$this->assertSame(expected: 'shapes_parse_failed', actual: $refusal->getErrorCode());
@@ -89,9 +89,9 @@ class ShapesBodyCheckTest extends TestCase
 	 */
 	public function testAParseableBodyPasses(): void {
 		$check = new ShapesBodyCheck(parser: new RdfDocumentParser());
-		$check->refuseUnparseable(body: ConfigurationEntryRulesTest::slice()['body'], format: 'turtle', key: 'shapes.0');
+		$check->refuseUnparseable(slice: ['body' => ConfigurationEntryRulesTest::slice()['body'], 'format' => 'turtle'], key: 'shapes.0');
 		$jsonLd = '{"@id": "https://example.org/S", "@type": "http://www.w3.org/ns/shacl#NodeShape"}';
-		$check->refuseUnparseable(body: $jsonLd, format: 'jsonld', key: 'shapes.1');
+		$check->refuseUnparseable(slice: ['body' => $jsonLd, 'format' => 'jsonld'], key: 'shapes.1');
 		$this->addToAssertionCount(count: 2);
 	}//end testAParseableBodyPasses()
 

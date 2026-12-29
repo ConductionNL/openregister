@@ -19,7 +19,6 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 
 /**
@@ -62,20 +61,15 @@ final class ConfigurationEntryRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null                                 $properties    The schema's declared properties.
-	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
-	 * @param ShaclShapesBodyCheckInterface|null         $shapesBodies  The check that a shacl slice body parses.
+	 * @param array|null             $properties The schema's declared properties.
+	 * @param DeclarationChecks|null $checks     The calendar date and shacl slice body checks, when bound.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(
-		?array $properties,
-		?CalendarDateDeclarationCheckInterface $calendarDates=null,
-		?ShaclShapesBodyCheckInterface $shapesBodies=null
-	) {
+	public function __construct(?array $properties, ?DeclarationChecks $checks=null) {
 		$this->properties   = $properties;
-		$this->shapesBodies = $shapesBodies;
-		$this->values = new ConfigurationValueRules(calendarDates: $calendarDates);
+		$this->shapesBodies = $checks?->shapesBodies();
+		$this->values = new ConfigurationValueRules(calendarDates: $checks?->calendarDates());
 		$this->vocabulary = new VocabularyEntries();
 	}//end __construct()
 

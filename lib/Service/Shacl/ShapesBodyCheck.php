@@ -48,9 +48,8 @@ class ShapesBodyCheck implements ShaclShapesBodyCheckInterface
 	/**
 	 * Refuse the body when it does not parse.
 	 *
-	 * @param string $body   The slice body.
-	 * @param string $format turtle or jsonld.
-	 * @param string $key    Where the slice is, such as `shapes.0`.
+	 * @param array{body: string, format: string} $slice The slice: its body and its format, turtle or jsonld.
+	 * @param string                              $key   Where the slice is, such as `shapes.0`.
 	 *
 	 * @throws ShaclConfigurationException shapes_parse_failed with the line, column and parser message.
 	 *
@@ -59,14 +58,14 @@ class ShapesBodyCheck implements ShaclShapesBodyCheckInterface
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function refuseUnparseable(string $body, string $format, string $key): void {
+	public function refuseUnparseable(array $slice, string $key): void {
 		try {
-			$this->parser->parse(body: $body, options: ['format' => $format]);
+			$this->parser->parse(body: $slice['body'], options: ['format' => $slice['format']]);
 		} catch (SchemaFetchException $failure) {
+			$where = array_intersect_key($failure->detail, ['line' => true, 'column' => true, 'message' => true]);
 			throw new ShaclConfigurationException(
 				errorCode: 'shapes_parse_failed',
-				message: 'The shapes in '.$key.' could not be read: '.$failure->getMessage(),
-				detail: ['key' => $key] + array_intersect_key($failure->detail, ['line' => true, 'column' => true, 'message' => true])
+				why: ['message' => 'The shapes in '.$key.' could not be read: '.$failure->getMessage(), 'detail' => ['key' => $key] + $where]
 			);
 		}
 	}//end refuseUnparseable()

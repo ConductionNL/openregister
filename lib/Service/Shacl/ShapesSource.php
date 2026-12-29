@@ -110,11 +110,7 @@ class ShapesSource
 	public function forRefresh(array $slice): ShapesDocument {
 		$source = ($slice['source'] ?? []);
 		if (is_array($source) === false || is_string($source['url'] ?? null) === false || $source['url'] === '') {
-			throw new ShaclConfigurationException(
-				errorCode: 'shapes_no_source_url',
-				message: 'This shapes slice was not attached from a URL, so it cannot be refreshed; attach the new file instead.',
-				detail: ['shape' => ($slice['uuid'] ?? null)]
-			);
+			throw new ShaclConfigurationException(errorCode: 'shapes_no_source_url', why: ['message' => 'This shapes slice was not attached from a URL, so it cannot be refreshed; attach the new file instead.', 'detail' => ['shape' => ($slice['uuid'] ?? null)]]);
 		}
 
 		$providerId = null;
@@ -180,11 +176,7 @@ class ShapesSource
 
 		$provider = $this->providers->get(id: $providerId);
 		if ($provider === null) {
-			throw new ShaclConfigurationException(
-				errorCode: 'shacl_config_invalid',
-				message: 'There is no schema provider '.$providerId.'.',
-				detail: ['key' => 'provider', 'provider' => $providerId]
-			);
+			throw new ShaclConfigurationException(errorCode: 'shacl_config_invalid', why: ['message' => 'There is no schema provider '.$providerId.'.', 'detail' => ['key' => 'provider', 'provider' => $providerId]]);
 		}
 
 		return $provider;

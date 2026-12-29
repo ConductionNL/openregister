@@ -132,7 +132,7 @@ class ShaclAttachJobTest extends TestCase
 	public function testARefusalIsRecorded(): void {
 		$this->sources->method('fromUrl')->willReturn(new ShapesDocument(body: '# shapes'));
 		$this->attachment->method('attach')->willThrowException(
-			new ShaclConfigurationException(errorCode: 'shapes_no_target', message: 'No shape targets it.', detail: ['classIri' => 'https://example.org/P'])
+			new ShaclConfigurationException(errorCode: 'shapes_no_target', why: ['message' => 'No shape targets it.', 'detail' => ['classIri' => 'https://example.org/P']])
 		);
 		$this->pending->expects($this->never())->method('clear');
 		$this->pending->expects($this->once())->method('failed')->with(7, 'shapes_no_target', 'No shape targets it.', ['classIri' => 'https://example.org/P']);

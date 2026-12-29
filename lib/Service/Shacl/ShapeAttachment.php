@@ -153,11 +153,7 @@ class ShapeAttachment
 	private function sliceFor(Schema $schema, ShapesDocument $document, ?string $userId): array {
 		$classIri = $this->classIris->of(schema: $schema);
 		if ($classIri === null) {
-			throw new ShaclConfigurationException(
-				errorCode: 'shapes_no_target',
-				message: 'The schema has no class IRI to match shapes against; set configuration.x-rdf-class.',
-				detail: ['classIri' => null, 'targetsFound' => []]
-			);
+			throw new ShaclConfigurationException(errorCode: 'shapes_no_target', why: ['message' => 'The schema has no class IRI to match shapes against; set configuration.x-rdf-class.', 'detail' => ['classIri' => null, 'targetsFound' => []]]);
 		}
 
 		$graph  = $this->parser->parse(body: $document->body, format: $document->format, url: ($document->source['url'] ?? null));
@@ -228,11 +224,7 @@ class ShapeAttachment
 			}
 		}
 
-		throw new ShaclConfigurationException(
-			errorCode: 'shape_not_found',
-			message: 'The schema has no shapes slice '.$uuid.'.',
-			detail: ['shape' => $uuid]
-		);
+		throw new ShaclConfigurationException(errorCode: 'shape_not_found', why: ['message' => 'The schema has no shapes slice '.$uuid.'.', 'detail' => ['shape' => $uuid]]);
 	}//end indexOf()
 
 	/**

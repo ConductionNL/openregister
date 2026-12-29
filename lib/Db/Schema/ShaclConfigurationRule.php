@@ -126,9 +126,9 @@ class ShaclConfigurationRule
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function validate(mixed $value): array {
-		$block = $this->map(value: $value, key: self::KEY);
+		$block = (new ShaclValuePath(path: self::KEY))->map(value: $value);
 		foreach ($block as $key => $entry) {
-			$this->entry(key: (string) $key, value: $entry);
+			$this->entry(at: new ShaclValuePath(path: (string) $key), value: $entry);
 		}
 
 		return $block;
@@ -137,240 +137,170 @@ class ShaclConfigurationRule
 	/**
 	 * Check one key of the block.
 	 *
-	 * @param string $key   The key.
-	 * @param mixed  $value Its value.
+	 * @param ShaclValuePath $at    The key.
+	 * @param mixed          $value Its value.
 	 *
 	 * @throws ShaclConfigurationException When the key is unknown or its value is not allowed.
 	 *
 	 * @return void
 	 */
-	private function entry(string $key, mixed $value): void {
-		if ($key === 'shapes') {
+	private function entry(ShaclValuePath $at, mixed $value): void {
+		if ($at->path === 'shapes') {
 			$this->shapes(value: $value);
 			return;
 		}
 
-		if (array_key_exists($key, self::SCALARS) === false) {
-			throw $this->invalid(key: $key, message: 'The shacl block has no key "'.$key.'".');
+		if (array_key_exists($at->path, self::SCALARS) === false) {
+			throw $at->invalid(message: 'The shacl block has no key "'.$at->path.'".');
 		}
 
-		if (in_array($value, self::SCALARS[$key], true) === false) {
-			throw $this->invalid(key: $key, message: 'shacl.'.$key.' must be one of: '.implode(', ', array_map('json_encode', self::SCALARS[$key])).'.');
+		if (in_array($value, self::SCALARS[$at->path], true) === false) {
+			$allowed = implode(', ', array_map('json_encode', self::SCALARS[$at->path]));
+			throw $at->invalid(message: 'shacl.'.$at->path.' must be one of: '.$allowed.'.');
 		}
 	}//end entry()
 
 	/**
-	 * Check the list of slices and the caps over all of them.
+	 * Check the slices and the caps on their number and total size.
 	 *
 	 * @param mixed $value The `shapes` value.
 	 *
-	 * @throws ShaclConfigurationException When it is not a list of valid slices or exceeds a cap.
+	 * @throws ShaclConfigurationException When it is not a list, a slice is wrong or a cap is exceeded.
 	 *
 	 * @return void
 	 */
 	private function shapes(mixed $value): void {
 		if (is_array($value) === false || array_is_list($value) === false) {
-			throw $this->invalid(key: 'shapes', message: 'shacl.shapes must be a list of slices.');
+			throw (new ShaclValuePath(path: 'shapes'))->invalid(message: 'shacl.shapes must be a list of slices.');
 		}
 
 		if (count($value) > self::MAX_SLICES) {
-			throw $this->tooLarge(
-				message: 'A schema carries at most '.self::MAX_SLICES.' shapes slices; attach a smaller shapes file.',
-				detail: ['slices' => count($value)]
-			);
+			$message = 'A schema carries at most '.self::MAX_SLICES.' shapes slices; attach a smaller shapes file.';
+			throw $this->tooLarge(message: $message, detail: ['slices' => count($value)]);
 		}
 
-		$total = 0;
-		foreach ($value as $index => $slice) {
-			$total += $this->slice(value: $slice, path: 'shapes.'.$index);
-		}
-
+		$total = array_sum(array_map(fn (mixed $slice, int $index): int => $this->slice(value: $slice, at: new ShaclValuePath(path: 'shapes.'.$index)), $value, array_keys($value)));
 		if ($total > self::SCHEMA_BYTES) {
-			throw $this->tooLarge(
-				message: 'All shapes slices of a schema together are at most 1 MiB; attach a smaller shapes file.',
-				detail: ['bytes' => $total]
-			);
+			throw $this->tooLarge(message: 'All shapes slices of a schema together are at most 1 MiB; attach a smaller shapes file.', detail: ['bytes' => $total]);
 		}
 	}//end shapes()
 
 	/**
 	 * Check one slice.
 	 *
-	 * @param mixed  $value The slice.
-	 * @param string $path  Where it is, such as `shapes.0`.
+	 * @param mixed          $value The slice.
+	 * @param ShaclValuePath $at    Where it is, such as `shapes.0`.
 	 *
 	 * @throws ShaclConfigurationException When a key is missing or unknown, a value is wrong or the body is too large.
 	 *
 	 * @return integer The size of its body in bytes.
 	 */
-	private function slice(mixed $value, string $path): int {
-		$slice = $this->map(value: $value, key: $path);
-		$this->exactKeys(map: $slice, keys: self::SLICE_KEYS, path: $path);
-
+	private function slice(mixed $value, ShaclValuePath $at): int {
+		$slice = $at->map(value: $value);
+		$at->exactKeys(map: $slice, keys: self::SLICE_KEYS);
 		foreach (['uuid', 'title', 'body'] as $key) {
-			$this->text(value: $slice[$key], path: $path.'.'.$key);
+			$at->at(key: $key)->text(value: $slice[$key]);
 		}
 
-		$this->oneOf(value: $slice['format'], allowed: self::FORMATS, path: $path.'.format');
-		// The cap comes before the parse, so an oversized body is never parsed.
-		$bytes = strlen($slice['body']);
-		if ($bytes > self::SLICE_BYTES) {
-			throw $this->tooLarge(message: 'A shapes slice is at most 256 KiB; attach a smaller shapes file.', detail: ['key' => $path, 'bytes' => $bytes]);
-		}
-
-		$this->bodies?->refuseUnparseable(body: $slice['body'], format: $slice['format'], key: $path);
-		if (is_string($slice['sha256']) === false || preg_match('/^[0-9a-f]{64}$/', $slice['sha256']) !== 1) {
-			throw $this->invalid(key: $path.'.sha256', message: $path.'.sha256 must be a sha256 in lower-case hex.');
-		}
-
-		if (is_int($slice['shapeCount']) === false || $slice['shapeCount'] < 0) {
-			throw $this->invalid(key: $path.'.shapeCount', message: $path.'.shapeCount must be a whole number of zero or more.');
-		}
-
-		$this->iris(value: $slice['targetIris'], path: $path.'.targetIris');
-		$this->source(value: $slice['source'], path: $path.'.source');
+		$bytes = $this->body(slice: $slice, at: $at);
+		$this->counts(slice: $slice, at: $at);
+		$this->iris(value: $slice['targetIris'], at: $at->at(key: 'targetIris'));
+		$this->source(value: $slice['source'], at: $at->at(key: 'source'));
 
 		return $bytes;
 	}//end slice()
 
 	/**
-	 * Check a slice's `source`: known keys only, a known kind.
+	 * Check a slice's format, size and body; the size cap comes first, so an oversized body is never parsed.
 	 *
-	 * @param mixed  $value The source.
-	 * @param string $path  Where it is.
+	 * @param array<string, mixed> $slice The slice.
+	 * @param ShaclValuePath       $at    Where it is.
 	 *
-	 * @throws ShaclConfigurationException When it is not a map, has an unknown key or no known kind.
+	 * @throws ShaclConfigurationException shacl_config_invalid, shapes_too_large or shapes_parse_failed.
+	 *
+	 * @return integer The size of the body in bytes.
+	 */
+	private function body(array $slice, ShaclValuePath $at): int {
+		$at->at(key: 'format')->oneOf(value: $slice['format'], allowed: self::FORMATS);
+		$bytes = strlen($slice['body']);
+		if ($bytes > self::SLICE_BYTES) {
+			throw $this->tooLarge(message: 'A shapes slice is at most 256 KiB; attach a smaller shapes file.', detail: ['key' => $at->path, 'bytes' => $bytes]);
+		}
+
+		$this->bodies?->refuseUnparseable(slice: $slice, key: $at->path);
+
+		return $bytes;
+	}//end body()
+
+	/**
+	 * Check a slice's sha256 and shape count.
+	 *
+	 * @param array<string, mixed> $slice The slice.
+	 * @param ShaclValuePath       $at    Where it is.
+	 *
+	 * @throws ShaclConfigurationException shacl_config_invalid.
 	 *
 	 * @return void
 	 */
-	private function source(mixed $value, string $path): void {
-		$source = $this->map(value: $value, key: $path);
-		foreach (array_keys($source) as $key) {
-			if (in_array($key, self::SOURCE_KEYS, true) === false) {
-				throw $this->invalid(key: $path.'.'.$key, message: 'A shapes source has no key "'.$key.'".');
-			}
+	private function counts(array $slice, ShaclValuePath $at): void {
+		if (is_string($slice['sha256']) === false || preg_match('/^[0-9a-f]{64}$/', $slice['sha256']) !== 1) {
+			throw $at->at(key: 'sha256')->invalid(message: $at->path.'.sha256 must be a sha256 in lower-case hex.');
 		}
 
-		$this->oneOf(value: ($source['kind'] ?? null), allowed: self::SOURCE_KINDS, path: $path.'.kind');
+		if (is_int($slice['shapeCount']) === false || $slice['shapeCount'] < 0) {
+			throw $at->at(key: 'shapeCount')->invalid(message: $at->path.'.shapeCount must be a whole number of zero or more.');
+		}
+	}//end counts()
+
+	/**
+	 * Check a slice's source: only known keys, and a known kind.
+	 *
+	 * @param mixed          $value The source.
+	 * @param ShaclValuePath $at    Where it is.
+	 *
+	 * @throws ShaclConfigurationException shacl_config_invalid.
+	 *
+	 * @return void
+	 */
+	private function source(mixed $value, ShaclValuePath $at): void {
+		$source  = $at->map(value: $value);
+		$unknown = array_values(array_diff(array_keys($source), self::SOURCE_KEYS));
+		if ($unknown !== []) {
+			throw $at->at(key: (string) $unknown[0])->invalid(message: 'A shapes source has no key "'.$unknown[0].'".');
+		}
+
+		$at->at(key: 'kind')->oneOf(value: ($source['kind'] ?? null), allowed: self::SOURCE_KINDS);
 	}//end source()
 
 	/**
 	 * Check a list of IRIs.
 	 *
-	 * @param mixed  $value The list.
-	 * @param string $path  Where it is.
+	 * @param mixed          $value The list.
+	 * @param ShaclValuePath $at    Where it is.
 	 *
-	 * @throws ShaclConfigurationException When it is not a list of non-empty strings.
+	 * @throws ShaclConfigurationException shacl_config_invalid.
 	 *
 	 * @return void
 	 */
-	private function iris(mixed $value, string $path): void {
+	private function iris(mixed $value, ShaclValuePath $at): void {
 		if (is_array($value) === false || array_is_list($value) === false) {
-			throw $this->invalid(key: $path, message: $path.' must be a list of IRIs.');
+			throw $at->invalid(message: $at->path.' must be a list of IRIs.');
 		}
 
 		foreach ($value as $iri) {
-			$this->text(value: $iri, path: $path);
+			$at->text(value: $iri);
 		}
 	}//end iris()
 
 	/**
-	 * Check that a map has exactly the given keys.
+	 * A shapes_too_large refusal.
 	 *
-	 * @param array<string, mixed> $map  The map.
-	 * @param array<int, string>   $keys The keys it must have.
-	 * @param string               $path Where it is.
-	 *
-	 * @throws ShaclConfigurationException Naming the first unknown or missing key.
-	 *
-	 * @return void
-	 */
-	private function exactKeys(array $map, array $keys, string $path): void {
-		foreach (array_keys($map) as $key) {
-			if (in_array($key, $keys, true) === false) {
-				throw $this->invalid(key: $path.'.'.$key, message: 'A shapes slice has no key "'.$key.'".');
-			}
-		}
-
-		foreach ($keys as $key) {
-			if (array_key_exists($key, $map) === false) {
-				throw $this->invalid(key: $path.'.'.$key, message: 'A shapes slice needs "'.$key.'".');
-			}
-		}
-	}//end exactKeys()
-
-	/**
-	 * Check that a value is one of the allowed strings.
-	 *
-	 * @param mixed              $value   The value.
-	 * @param array<int, string> $allowed The values allowed.
-	 * @param string             $path    Where it is.
-	 *
-	 * @throws ShaclConfigurationException When it is not.
-	 *
-	 * @return void
-	 */
-	private function oneOf(mixed $value, array $allowed, string $path): void {
-		if (in_array($value, $allowed, true) === false) {
-			throw $this->invalid(key: $path, message: $path.' must be one of: '.implode(', ', $allowed).'.');
-		}
-	}//end oneOf()
-
-	/**
-	 * Check that a value is a non-empty string.
-	 *
-	 * @param mixed  $value The value.
-	 * @param string $path  Where it is.
-	 *
-	 * @throws ShaclConfigurationException When it is not.
-	 *
-	 * @return void
-	 */
-	private function text(mixed $value, string $path): void {
-		if (is_string($value) === false || $value === '') {
-			throw $this->invalid(key: $path, message: $path.' must be a non-empty string.');
-		}
-	}//end text()
-
-	/**
-	 * A value as a string-keyed map.
-	 *
-	 * @param mixed  $value The value.
-	 * @param string $key   Where it is.
-	 *
-	 * @throws ShaclConfigurationException When it is not a map.
-	 *
-	 * @return array<string, mixed> The map.
-	 */
-	private function map(mixed $value, string $key): array {
-		if (is_array($value) === false || ($value !== [] && array_is_list($value) === true)) {
-			throw $this->invalid(key: $key, message: $key.' must be an object.');
-		}
-
-		return $value;
-	}//end map()
-
-	/**
-	 * The shacl_config_invalid refusal.
-	 *
-	 * @param string $key     The key at fault.
-	 * @param string $message What is wrong.
-	 *
-	 * @return ShaclConfigurationException The refusal.
-	 */
-	private function invalid(string $key, string $message): ShaclConfigurationException {
-		return new ShaclConfigurationException(errorCode: 'shacl_config_invalid', message: $message, detail: ['key' => $key]);
-	}//end invalid()
-
-	/**
-	 * The shapes_too_large refusal.
-	 *
-	 * @param string               $message What is too large, and the advice.
+	 * @param string               $message What is too large, for a person.
 	 * @param array<string, mixed> $detail  The sizes.
 	 *
 	 * @return ShaclConfigurationException The refusal.
 	 */
 	private function tooLarge(string $message, array $detail): ShaclConfigurationException {
-		return new ShaclConfigurationException(errorCode: 'shapes_too_large', message: $message, detail: $detail);
+		return new ShaclConfigurationException(errorCode: 'shapes_too_large', why: ['message' => $message, 'detail' => $detail]);
 	}//end tooLarge()
 }//end class

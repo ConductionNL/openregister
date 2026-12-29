@@ -83,7 +83,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return null;
 		}
 
-		$validator = new ConfigurationValidator(properties: $properties, calendarDates: $this->calendarDates, shapesBodies: $this->shapesBodies);
+		$validator = new ConfigurationValidator(properties: $properties, checks: $this->checks());
 		$validated = $validator->validate(configuration: $configuration);
 
 		return self::nullWhenEmpty(validated: $validated);
@@ -167,8 +167,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	private function settleValidated(Schema $schema, array $unchecked): void {
 		$validator = new ConfigurationValidator(
 			properties: $schema->getProperties(),
-			calendarDates: $this->calendarDates,
-			shapesBodies: $this->shapesBodies
+			checks: $this->checks()
 		);
 		try {
 			$validated = $validator->validate(configuration: $unchecked['configuration']);
@@ -218,4 +217,13 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 
 		return $validated;
 	}//end nullWhenEmpty()
+
+	/**
+	 * The calendar date and shacl slice body checks this check was given, as one bundle.
+	 *
+	 * @return DeclarationChecks The checks.
+	 */
+	private function checks(): DeclarationChecks {
+		return new DeclarationChecks(calendarDates: $this->calendarDates, shapesBodies: $this->shapesBodies);
+	}//end checks()
 }//end class

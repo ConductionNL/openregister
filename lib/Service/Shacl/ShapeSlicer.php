@@ -83,11 +83,7 @@ class ShapeSlicer
 		$triples = $shapes->toRdfPhp();
 		$roots   = $this->roots(triples: $triples, classIri: $classIri);
 		if ($roots === []) {
-			throw new ShaclConfigurationException(
-				errorCode: 'shapes_no_target',
-				message: 'No shape in the document targets '.$classIri.'.',
-				detail: ['classIri' => $classIri, 'targetsFound' => $this->targetsFound(triples: $triples)]
-			);
+			throw new ShaclConfigurationException(errorCode: 'shapes_no_target', why: ['message' => 'No shape in the document targets '.$classIri.'.', 'detail' => ['classIri' => $classIri, 'targetsFound' => $this->targetsFound(triples: $triples)]]);
 		}
 
 		$reached  = $this->reachableShapes(triples: $triples, roots: $roots);

@@ -67,11 +67,7 @@ class ShapesParser
 	 */
 	public function parse(string $body, string $format='auto', ?string $url=null): Graph {
 		if (strlen($body) > self::MAX_DOCUMENT_BYTES) {
-			throw new ShaclConfigurationException(
-				errorCode: 'shapes_too_large',
-				message: 'The shapes document is larger than 8 MiB; attach a smaller shapes file.',
-				detail: ['bytes' => strlen($body), 'limit' => self::MAX_DOCUMENT_BYTES]
-			);
+			throw new ShaclConfigurationException(errorCode: 'shapes_too_large', why: ['message' => 'The shapes document is larger than 8 MiB; attach a smaller shapes file.', 'detail' => ['bytes' => strlen($body), 'limit' => self::MAX_DOCUMENT_BYTES]]);
 		}
 
 		$options = ['format' => $format];
@@ -82,11 +78,7 @@ class ShapesParser
 		try {
 			return $this->parser->parse(body: $body, options: $options);
 		} catch (SchemaFetchException $failure) {
-			throw new ShaclConfigurationException(
-				errorCode: 'shapes_parse_failed',
-				message: 'The shapes document could not be read: '.$failure->getMessage(),
-				detail: array_intersect_key($failure->detail, ['line' => true, 'column' => true, 'message' => true, 'url' => true])
-			);
+			throw new ShaclConfigurationException(errorCode: 'shapes_parse_failed', why: ['message' => 'The shapes document could not be read: '.$failure->getMessage(), 'detail' => array_intersect_key($failure->detail, ['line' => true, 'column' => true, 'message' => true, 'url' => true])]);
 		}
 	}//end parse()
 }//end class

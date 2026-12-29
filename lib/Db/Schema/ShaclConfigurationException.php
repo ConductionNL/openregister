@@ -38,18 +38,24 @@ class ShaclConfigurationException extends InvalidArgumentException implements De
 {
 
 	/**
+	 * The refusal's detail, such as the `key`.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private readonly array $detail;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string               $errorCode The refusal's code.
-	 * @param string               $message   What is wrong, for a person.
-	 * @param array<string, mixed> $detail    The refusal's detail, such as the `key`.
+	 * @param array<string, mixed> $why       `message`, what is wrong for a person, and optionally `detail`.
 	 */
 	public function __construct(
 		private readonly string $errorCode,
-		string $message,
-		private readonly array $detail=[],
+		array $why,
 	) {
-		parent::__construct(message: $message);
+		parent::__construct(message: (string) ($why['message'] ?? $errorCode));
+		$this->detail = ($why['detail'] ?? []);
 	}//end __construct()
 
 	/**

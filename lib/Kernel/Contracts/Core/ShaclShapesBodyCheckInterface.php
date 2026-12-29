@@ -34,9 +34,8 @@ interface ShaclShapesBodyCheckInterface {
 	/**
 	 * Refuse the body when it does not parse.
 	 *
-	 * @param string $body   The slice body.
-	 * @param string $format turtle or jsonld.
-	 * @param string $key    Where the slice is, such as `shapes.0`, for the refusal.
+	 * @param array{body: string, format: string} $slice The slice: its body and its format, turtle or jsonld.
+	 * @param string                              $key   Where the slice is, such as `shapes.0`, for the refusal.
 	 *
 	 * @throws \InvalidArgumentException shapes_parse_failed with the line, column and parser message.
 	 *
@@ -44,5 +43,5 @@ interface ShaclShapesBodyCheckInterface {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function refuseUnparseable(string $body, string $format, string $key): void;
+	public function refuseUnparseable(array $slice, string $key): void;
 }//end interface

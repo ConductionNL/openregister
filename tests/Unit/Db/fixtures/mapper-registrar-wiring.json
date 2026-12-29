@@ -9,8 +9,7 @@
         "OCP\\IAppConfig",
         "Psr\\Log\\LoggerInterface",
         "OCP\\ICacheFactory",
-        "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\CalendarDateDeclarationCheckInterface",
-        "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ShaclShapesBodyCheckInterface"
+        "OCA\\OpenRegister\\Db\\Schema\\DeclarationChecks"
     ],
     "OCA\\OpenRegister\\Db\\RegisterMapper": [
         "OCP\\IDBConnection",
