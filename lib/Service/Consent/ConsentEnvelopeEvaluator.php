@@ -30,8 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Consent;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 
 /**
