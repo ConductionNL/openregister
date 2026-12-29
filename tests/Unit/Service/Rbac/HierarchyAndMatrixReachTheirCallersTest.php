@@ -271,8 +271,9 @@ class HierarchyAndMatrixReachTheirCallersTest extends TestCase {
 	}//end testTheMcpScopeIsStillStrippedFromAnActionList()
 
 	/**
-	 * The descender reads the magic tables' columns in one catalogue query of
-	 * this database, not with a schema introspection of every table.
+	 * The descender reads the columns of the one table it asks about, in one catalogue
+	 * query of this database: not every magic table's, and not with a schema
+	 * introspection of every table.
 	 *
 	 * @return void
 	 */
@@ -321,7 +322,7 @@ class HierarchyAndMatrixReachTheirCallersTest extends TestCase {
 		$this->assertCount(1, $queries);
 		$this->assertStringContainsString('information_schema.columns', $queries[0][0]);
 		$this->assertStringContainsString('table_schema = DATABASE()', $queries[0][0]);
-		$this->assertSame(['%openregister_table_%'], $queries[0][1]);
+		$this->assertSame(['%openregister_table_34_987'], $queries[0][1], 'only the table asked about is read');
 	}//end testTheColumnsComeFromOneScopedCatalogueQuery()
 
 	/**

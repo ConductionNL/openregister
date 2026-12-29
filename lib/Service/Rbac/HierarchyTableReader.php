@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\SqliteCatalogueReader;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -59,12 +58,11 @@ class HierarchyTableReader {
 	private array $columns = [];
 
 	/**
-	 * Every table on the instance with its columns, for the lifetime of one
-	 * request, or null before it has been read.
+	 * Whether the catalogue could not be read this request; it is then not asked again.
 	 *
-	 * @var array<string, string[]>|null
+	 * @var boolean
 	 */
-	private ?array $tables = null;
+	private bool $catalogueFailed = false;
 
 	/**
 	 * Constructor.
@@ -234,7 +232,8 @@ class HierarchyTableReader {
 	 * @return void
 	 */
 	public function forgetColumns(): void {
-		$this->columns = [];
+		$this->columns         = [];
+		$this->catalogueFailed = false;
 	}//end forgetColumns()
 
 	/**
@@ -244,69 +243,72 @@ class HierarchyTableReader {
 	 * @param string $column The column.
 	 *
 	 * @return bool True when the column is there.
+	 *
+	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
 	 */
 	public function tableHasColumn(string $table, string $column): bool {
 		if (array_key_exists($table, $this->columns) === false) {
-			$this->columns[$table] = [];
-			foreach ($this->everyTable() as $name => $columns) {
-				// 🔴 NOT `IDBConnection::getPrefix()`. OCP exposes no such
-				// method: calling it is a runtime Error, and because the catch
-				// in everyTable() takes every Throwable, this whole lookup
-				// answered "the table carries no columns" on every call. A
-				// hierarchy grant then silently stopped descending, with a
-				// warning in the log and nothing on screen. The prefix is
-				// discovered from the schema instead, by matching the table's
-				// own name.
-				if ($name !== $table && str_ends_with($name, '_' . $table) === false) {
-					continue;
-				}
-
-				$this->columns[$table] = $columns;
-				break;
-			}
+			$this->columns[$table] = $this->columnsOf(table: $table);
 		}
 
 		return in_array(strtolower($column), $this->columns[$table], true);
 	}//end tableHasColumn()
 
 	/**
-	 * Every magic table on the instance, with its column names, read ONCE.
+	 * The lower-cased column names of one table, read from the catalogue for that table alone.
 	 *
-	 * One catalogue query per request: the alternative, `createSchema()`,
-	 * introspects every table of the database one by one (3.9 s on an
-	 * instance with 334 magic tables, on every cold request). Only magic
-	 * tables are ever asked about, so only their columns are read.
+	 * The catalogue was read for every magic table at once, so the first hierarchy
+	 * check of a request listed the columns of all of them: 3.7 s on an instance with
+	 * 1,881 magic tables, on every request a non-admin made. Only the table asked about
+	 * is read now, through a LIKE on its name without the instance prefix.
 	 *
-	 * @return array<string, string[]> Table name => lower-cased column names.
+	 * 🔴 NOT `IDBConnection::getPrefix()`. OCP exposes no such method: calling it is
+	 * a runtime Error, and because the catch below takes every Throwable, the lookup
+	 * would answer "the table carries no columns" on every call. A hierarchy grant then
+	 * silently stops descending. The prefix is matched on the table's own name instead.
+	 *
+	 * @param string $table The table, without the instance prefix.
+	 *
+	 * @return string[] The column names; none when the table is not there or the catalogue cannot be read,
+	 *                  and after one failed read none for the rest of the request.
 	 */
-	private function everyTable(): array {
-		if ($this->tables !== null) {
-			return $this->tables;
+	private function columnsOf(string $table): array {
+		if ($this->catalogueFailed === true) {
+			return [];
 		}
 
 		try {
-			$this->tables = $this->readTables();
+			$tables = $this->readTables(pattern: '%' . $table);
 		} catch (Throwable $e) {
+			$this->catalogueFailed = true;
 			$this->logger->warning(
-				message: '[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
+				message: '[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $table, 'exception' => $e->getMessage()]
 			);
-			$this->tables = [];
+			return [];
 		}
 
-		return $this->tables;
-	}//end everyTable()
+		foreach ($tables as $name => $columns) {
+			// The LIKE also lets `_` match any character, so keep only the table itself.
+			if ($name === $table || str_ends_with($name, '_' . $table) === true) {
+				return $columns;
+			}
+		}
+
+		return [];
+	}//end columnsOf()
 
 	/**
-	 * Every magic table of this database with its lower-cased column names, from information_schema.
+	 * The tables matching a LIKE pattern with their lower-cased column names.
+	 *
+	 * @param string $pattern The LIKE pattern.
 	 *
 	 * @return array<string, string[]> Table name => lower-cased column names.
 	 *
 	 * @throws Throwable When the catalogue cannot be read.
 	 */
-	private function readTables(): array {
-		$pattern = '%' . MagicMapperInterface::TABLE_PREFIX . '%';
-		$sqlite  = new SqliteCatalogueReader(db: $this->db);
+	private function readTables(string $pattern): array {
+		$sqlite = new SqliteCatalogueReader(db: $this->db);
 		if ($sqlite->applies() === true) {
 			return $sqlite->columnNamesByTable(pattern: $pattern);
 		}
