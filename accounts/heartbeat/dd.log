@@ -2573,3 +2573,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T11:20:36Z dd-4 end ConductionNL/openregister#16986 three component slices into feature/refactoring: #21503 (CalendarProviders contract), #21510 (AggregateVisibilities contract unexposes RbacRuleChecks), #21514 (StatisticsScope mapped to Kernel); review queue empty, #21502 held by another worker
 - 2026-12-29T11:20:36Z dd-4 run-end 46m reason:other: time used; three refactoring slices after an empty review queue stories:ConductionNL/openregister#16986
 - 2026-12-29T11:28:08Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:29:59Z dd-6 end ConductionNL/openregister#17037 coverage slices #21511 NotificationChannelPolicy, #21518 TimerCalendarSwitch; review queue empty; phpmd and psalm baseline entries all taken
+- 2026-12-29T11:29:59Z dd-6 run-end 43m reason:other: time used stories:ConductionNL/openregister#17037
