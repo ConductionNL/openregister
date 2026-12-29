@@ -1,0 +1,2 @@
+- 2026-12-29T15:12:20Z app-portaliq (pool cb-8) WITHDRAWN portaliq#5050 superseded by main's nlOwnRecordList documents source (df34a29e, archive 14a0407b); please close it
+- 2026-12-29T15:10:19Z portal-boards-commonground-1220 (pool cc-8) WITHDRAWN portaliq#5005 (set to draft): superseded by #5576 (merged 28 Dec, year zip on the invoices foot); both give foot key 'download' different meanings and the branch conflicts in 13 files (ag-7 review). Recommend closing as superseded; rows-shown zip would be a new story under its own foot key if ever wanted.

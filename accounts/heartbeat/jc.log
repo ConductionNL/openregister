@@ -1132,8 +1132,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:25:17Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:07:54Z jc-2 end openregister#16889 reviewed, test for ExampleSetChangeResolver added (FIXED, handed back); approved versioniq#1508, learniq#4132, integriq#5865
+- 2026-12-29T15:07:54Z jc-2 run-end 36m reason:other: every remaining review was claimed by a sibling and the open coverage slices were all locked stories:ConductionNL/pipelinq#5824,ConductionNL/openregister#16889
 2026-12-29T14:44:40Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:53:23Z jc-3 end ConductionNL/openregister#17246 reviewed, APPROVE posted
 - 2026-12-29T14:53:23Z jc-3 run-end 17m reason:other: auto mode refused a git fetch/merge needed to resolve conflict PRs (openregister#16621); remaining queue is all conflicts stories:ConductionNL/openregister#17246
 2026-12-29T14:45:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:08:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:14:10Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
