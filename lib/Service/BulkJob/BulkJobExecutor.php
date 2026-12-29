@@ -116,8 +116,6 @@ class BulkJobExecutor {
 		);
 	}//end assertGuards()
 
-
-
 	/**
 	 * Write the member rows of a preview, and the counts they add up to.
 	 *
@@ -392,7 +390,6 @@ class BulkJobExecutor {
 		$member->setAppliedValues($plan[ReversibleBulkActionInterface::PLAN_APPLIED]);
 	}//end keepPlan()
 
-
 	/**
 	 * The refusal for an object the actor may not write, or null.
 	 *
@@ -532,7 +529,6 @@ class BulkJobExecutor {
 			);
 		}
 	}//end recordAudit()
-
 
 	/**
 	 * Stop the job before the member it was about to act on.
