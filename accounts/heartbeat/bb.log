@@ -2280,3 +2280,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:04:35Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:13:48Z bb-8 end ConductionNL/shillinq#4222 DepositOrderCancellation test PR #5046; integriq#5159 DocumentAdditionRun test PR #5903; learniq#4059 conflict resolved and FIXED; portaliq#5514 fix accepted
+- 2026-12-29T23:13:48Z bb-8 run-end 42m reason:other: core API rate limit until 22:53 and every queued review held by siblings; slices done instead stories:ConductionNL/shillinq#4222,ConductionNL/integriq#5159,ConductionNL/learniq#4059,ConductionNL/portaliq#5514
