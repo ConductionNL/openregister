@@ -168,3 +168,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T21:29:27Z rn-6 end ConductionNL/integriq#5772 PR integriq#5774 opened; reviewed decidiq#3506, decidiq#3509, openregister#20618
 - 2026-12-28T21:29:27Z rn-6 run-end 40m reason:other: story built and PR opened; review queue otherwise claimed by siblings stories:ConductionNL/integriq#5772
 2026-12-29T01:19:25Z rn-6 run-end 35m reason:review work, queue handled; reviewed hermiq#2965 #2964 approved, openregister#21207 fixed+handed back stories:none
+2026-12-29T03:08:31Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
