@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use Closure;
-use OCA\OpenRegister\Service\Credential\BrokerSessionNonce;
 use OCA\OpenRegister\Service\Credential\BrokerTokenBinding;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException;
@@ -163,7 +162,7 @@ final class CredentialBrokerCalls {
 			return true;
 		}
 
-		return $this->verifiedAndLogged(nonces: $nonces, appId: $appId, nonce: $nonce);
+		return $this->verifiedAndLogged(appId: $appId, nonce: $nonce);
 	}//end appNonceAdmits()
 
 	/**
@@ -172,16 +171,15 @@ final class CredentialBrokerCalls {
 	 * An empty nonce (none sent while one is required) never verifies, so that
 	 * refusal is logged too.
 	 *
-	 * @param BrokerSessionNonce $nonces The nonce helper.
-	 * @param string             $appId  The app id the call named.
-	 * @param string             $nonce  The nonce the call carried.
+	 * @param string $appId The app id the call named.
+	 * @param string $nonce The nonce the call carried.
 	 *
 	 * @return bool Whether the nonce admits the app.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function verifiedAndLogged(BrokerSessionNonce $nonces, string $appId, string $nonce): bool {
-		$admitted = $nonces->verify(appId: $appId, nonce: $nonce);
+	private function verifiedAndLogged(string $appId, string $nonce): bool {
+		$admitted = ($this->services->platform->nonce?->verify(appId: $appId, nonce: $nonce) ?? false);
 		if ($admitted === false) {
 			$this->logRefusal(appId: $appId);
 		}
