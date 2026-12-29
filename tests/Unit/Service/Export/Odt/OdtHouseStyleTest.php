@@ -101,10 +101,10 @@ class OdtHouseStyleTest extends TestCase {
 		$this->assertSame('#112233', $combined?->headBackground);
 		$this->assertSame('#ffffff', $combined->headText);
 		$this->assertSame(['Regel'], $combined->footerLines);
-		$this->assertSame($logo, $combined->logo);
+		$this->assertSame($logo, $combined->logo());
 
 		$logoOnly = OdtHouseStyle::withLogo(null, $logo);
-		$this->assertSame($logo, $logoOnly?->logo);
+		$this->assertSame($logo, $logoOnly?->logo());
 		$this->assertNull($logoOnly->headBackground);
 		$this->assertSame([], $logoOnly->footerLines);
 
@@ -138,22 +138,22 @@ class OdtHouseStyleTest extends TestCase {
 		$combined = OdtHouseStyle::withFonts($style, [$body, $heading]);
 		$this->assertSame('#112233', $combined?->headBackground);
 		$this->assertSame(['Regel'], $combined->footerLines);
-		$this->assertSame($logo, $combined->logo);
-		$this->assertSame($heading, $combined->headingFont);
-		$this->assertSame($body, $combined->bodyFont);
+		$this->assertSame($logo, $combined->logo());
+		$this->assertSame($heading, $combined->headingFont());
+		$this->assertSame($body, $combined->bodyFont());
 		$this->assertSame([$heading, $body], $combined->fonts());
 
 		$bodyOnly = OdtHouseStyle::withFonts(null, [$body]);
-		$this->assertNull($bodyOnly?->headingFont);
-		$this->assertSame($body, $bodyOnly->bodyFont);
+		$this->assertNull($bodyOnly?->headingFont());
+		$this->assertSame($body, $bodyOnly->bodyFont());
 		$this->assertSame([$body], $bodyOnly->fonts());
 
 		$this->assertSame($style, OdtHouseStyle::withFonts($style, []));
 		$this->assertNull(OdtHouseStyle::withFonts(null, []));
 
 		// Adding the logo afterwards keeps the fonts.
-		$this->assertSame($heading, OdtHouseStyle::withLogo($combined, $logo)?->headingFont);
-		$this->assertSame($body, OdtHouseStyle::withLogo($combined, $logo)?->bodyFont);
+		$this->assertSame($heading, OdtHouseStyle::withLogo($combined, $logo)?->headingFont());
+		$this->assertSame($body, OdtHouseStyle::withLogo($combined, $logo)?->bodyFont());
 	}
 
 	public function testFooterLinesThatAreNotAListAreIgnoredButTheLinksStay(): void {
@@ -170,8 +170,8 @@ class OdtHouseStyleTest extends TestCase {
 
 		$style = OdtHouseStyle::withFonts(null, [$first, $last]);
 
-		$this->assertSame($last, $style?->headingFont);
-		$this->assertNull($style->bodyFont);
+		$this->assertSame($last, $style?->headingFont());
+		$this->assertNull($style->bodyFont());
 	}
 
 	public function testOnlyTheFooterLinksMakeAStyle(): void {

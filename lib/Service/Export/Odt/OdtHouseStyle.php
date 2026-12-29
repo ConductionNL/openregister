@@ -67,21 +67,21 @@ final class OdtHouseStyle {
 	 *
 	 * @var OdtLogo|null
 	 */
-	public private(set) OdtLogo|null $logo = null;
+	private OdtLogo|null $logo = null;
 
 	/**
 	 * The embedded heading font, or null for the default font; set through withFonts().
 	 *
 	 * @var OdtFont|null
 	 */
-	public private(set) OdtFont|null $headingFont = null;
+	private OdtFont|null $headingFont = null;
 
 	/**
 	 * The embedded body font, or null for the default font; set through withFonts().
 	 *
 	 * @var OdtFont|null
 	 */
-	public private(set) OdtFont|null $bodyFont = null;
+	private OdtFont|null $bodyFont = null;
 
 	/**
 	 * Constructor.
@@ -333,4 +333,32 @@ final class OdtHouseStyle {
 
 		return mb_substr($line, 0, self::MAX_LINE_LENGTH);
 	}//end line()
+
+	/**
+	 * The logo in the page header, or null for none.
+	 *
+	 * @return OdtLogo|null
+	 */
+	public function logo(): ?OdtLogo {
+		return $this->logo;
+	}//end logo()
+
+	/**
+	 * The embedded heading font, or null for the default font.
+	 *
+	 * @return OdtFont|null
+	 */
+	public function headingFont(): ?OdtFont {
+		return $this->headingFont;
+	}//end headingFont()
+
+	/**
+	 * The embedded body font, or null for the default font.
+	 *
+	 * @return OdtFont|null
+	 */
+	public function bodyFont(): ?OdtFont {
+		return $this->bodyFont;
+	}//end bodyFont()
+
 }//end class

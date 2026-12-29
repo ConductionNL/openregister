@@ -127,7 +127,7 @@ class OdtWriter implements OdtWriterInterface {
 			. '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
 			. '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
 			. '<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>'
-			. $this->logoManifestEntry(logo: $houseStyle?->logo)
+			. $this->logoManifestEntry(logo: $houseStyle?->logo())
 			. $this->fontManifestEntries(houseStyle: $houseStyle)
 			. '</manifest:manifest>';
 	}//end manifestPart()
@@ -218,7 +218,7 @@ class OdtWriter implements OdtWriterInterface {
 	 */
 	private function styles(bool $landscape, ?OdtHouseStyle $houseStyle): string {
 		$footerLines = $this->footerLinesXml(houseStyle: $houseStyle);
-		$logo = $houseStyle?->logo;
+		$logo = $houseStyle?->logo();
 
 		return '<?xml version="1.0" encoding="UTF-8"?><office:document-styles ' . $this->namespaces(houseStyle: $houseStyle, logo: ($logo !== null)) . '>'
 			. $this->fontFaces(houseStyle: $houseStyle)
@@ -373,9 +373,9 @@ class OdtWriter implements OdtWriterInterface {
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	private function fontName(?OdtHouseStyle $houseStyle, string $role): string {
-		$font = $houseStyle?->bodyFont;
+		$font = $houseStyle?->bodyFont();
 		if ($role === OdtFont::ROLE_HEADING) {
-			$font = $houseStyle?->headingFont;
+			$font = $houseStyle?->headingFont();
 		}
 
 		if ($font === null) {
