@@ -1,6 +1,6 @@
 # proto/integration
 
-Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head c93edadf.
+Every prototype whose insight note says `STATE: done` (on the state branch, tables-proto/insights/) merged into one branch from `proto/base`, for the case-management and asset-management screencasts (ConductionNL/.github#1335). Updated 2026-12-29 by dd-1 at fork head 47ab6a0f.
 
 ## Merged
 
@@ -59,6 +59,8 @@ Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with
 ## Tests
 
 Run with tables-proto/tools/unit-bootstrap.php (state branch) pointed at the checkout, adding `OCA\Tables\Tests\Unit\ => tests/unit/` to its prefixes. At c93edadf these pass: PageFilterServiceTest, and at 339108e3 and since: GridWidgetTypesTest, ContextPageControllerTest, PageServiceTest, AggregateServiceTest, RowLockServiceTest, RowAuditServiceTest, CellChangesTest, PageSidebarServiceTest, PageSidebarTest, PublicFormServiceTest, FormConfigTest, FormPageShareControllerTest, PublicRowOCSControllerPageShareTest, FileBusinessTest, MapTileServiceTest, RelationCellServiceTest, ManifestControllerTest, ApplicationArchiveServiceTest, ApplicationArchiveLayoutTest, ColumnServiceAuditLogTest and ColumnServiceCreatePermissionTest. RowOCSControllerTest passes apart from its ten tests that need `\OC`. Tests that extend Nextcloud's `Test\TestCase` or need `\OC` (ContextServiceTest, ContextPagesRoundTripTest, ContextMapperTest, PageTest, the repair-step tests) need a server checkout and are not run in this sandbox; ColumnServiceJsonSchemaTest and ApplicationTemplateServiceTest need the scoped vendor build (php-scoper). `npm run build` passes at every merge commit from db45b41e on.
+
+Whole suite at 47ab6a0f, file by file, without the files that extend `Test\TestCase` (161 files): every file passes except tests that need `\OC` (AppPackageControllerTest, MenuControllerTest, PublicSharePageControllerTest, LegacyRowMapperTest, UuidBackfillOnSqliteTest), tests that need the scoped vendor build (Symfony Uid, Opis JSON Schema, PhpSpreadsheet: RowSleeveTest, FederationProviderTest, SelectionOptionUuidTest, JsonBusinessTest, JsonSchemaCheckTest, ColumnServiceJsonSchemaTest, ImportServiceAuditLogTest, ImportServiceUpsertRowTest, ManifestServiceTest, RowServiceUuidTest, TableServiceAuditLogTest, ViewServiceAuditLogTest), and two that build their service with too few arguments: ImportServiceInlineStringTest (ImportService) and RowServiceUpdateAliasTest (RowService). Neither service nor test changed since a5601d08, so those two were already failing before this run's merges; they need their constructor calls updated.
 
 openapi.json and src/types/openapi are regenerated with the openapi extractor from 48680e9b on (`cd vendor-bin/openapi-extractor && composer install`, then `vendor-bin/openapi-extractor/vendor/bin/generate-spec` and `npm run typescript:generate`), which replaced the earlier hand-merged unions.
 
