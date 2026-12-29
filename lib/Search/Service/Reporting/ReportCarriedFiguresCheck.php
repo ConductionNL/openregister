@@ -90,8 +90,8 @@ final class ReportCarriedFiguresCheck {
 			$this->refuse(message: '`carry` MUST name the metric that opens a period (`into`) and the one that closes it (`from`)');
 		}
 
-		$named = ['into' => $carry['into'], 'from' => $carry['from'], 'start' => ($carry['start'] ?? null)];
-		$this->assertKnown(names: array_filter($named, static fn (mixed $name): bool => $name !== null), columns: $columns, what: 'carry');
+		$named = ['carry.into' => $carry['into'], 'carry.from' => $carry['from'], 'carry.start' => ($carry['start'] ?? null)];
+		$this->assertKnown(names: array_filter($named, static fn (mixed $name): bool => $name !== null), columns: $columns);
 	}//end assertCarry()
 
 	/**
@@ -115,30 +115,30 @@ final class ReportCarriedFiguresCheck {
 				$this->refuse(message: 'each of `flags` MUST have a name, a left and a right figure and an `op` of '.implode(' ', ReportFigureComparison::OPS));
 			}
 
-			$this->assertKnown(names: ['left' => $flag['left'], 'right' => $flag['right']], columns: $columns, what: 'flag '.$flag['name']);
+			$label = 'flag '.$flag['name'];
+			$this->assertKnown(names: [$label.'.left' => $flag['left'], $label.'.right' => $flag['right']], columns: $columns);
 		}
 	}//end assertFlags()
 
 	/**
 	 * Refuse a name that is not one of the section's metrics.
 	 *
-	 * @param array<string, mixed> $names   The names, by role.
+	 * @param array<string, mixed> $names   The names, keyed by where they are named (`carry.into`, `flag under.left`).
 	 * @param array<string, int>   $columns The section's metrics by their `as`.
-	 * @param string               $what    What names them, for the message.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a name is unknown.
 	 */
-	private function assertKnown(array $names, array $columns, string $what): void {
-		foreach ($names as $role => $name) {
+	private function assertKnown(array $names, array $columns): void {
+		foreach ($names as $where => $name) {
 			if (is_string($name) === false || array_key_exists($name, $columns) === false) {
 				$shown = gettype($name);
 				if (is_string($name) === true) {
 					$shown = $name;
 				}
 
-				$this->refuse(message: sprintf('`%s.%s` names `%s`, which is not one of the section\'s `metrics`', $what, $role, $shown));
+				$this->refuse(message: sprintf('`%s` names `%s`, which is not one of the section\'s `metrics`', $where, $shown));
 			}
 		}
 	}//end assertKnown()
