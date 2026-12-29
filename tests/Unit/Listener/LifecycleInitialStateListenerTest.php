@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Listener\LifecycleInitialStateListener;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +38,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleInitialReference::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\LifecycleInitialStateListener::class)]
 class LifecycleInitialStateListenerTest extends TestCase {
 
 	/** @var SchemaMapper&MockObject */

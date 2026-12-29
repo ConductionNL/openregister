@@ -39,7 +39,6 @@ use OCA\OpenRegister\Lifecycle\Action\SetFieldsAction;
 use OCA\OpenRegister\Listener\LifecycleActionListener;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +49,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\LifecycleActionListener::class)]
 class LifecycleActionListenerTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 	private LifecycleActionRegistry&MockObject $registry;

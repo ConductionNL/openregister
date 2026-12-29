@@ -33,7 +33,6 @@ use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,7 +46,6 @@ use Psr\Log\LoggerInterface;
  * was burnt or not, so the call count is the only thing that separates a
  * working guard from a counter quietly running away.
  */
-#[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierListener::class)]
 class GeneratedIdentifierListenerTest extends TestCase {
 
 	/**
