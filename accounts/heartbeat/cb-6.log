@@ -321,3 +321,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:53:36Z cb-6 end ConductionNL/launchpad#4672 accepted #5137, 2 coverage slices (PRs #5140, #5141), shillinq#4224 sent to Ruben with a question, 8 reviews approved (learniq#4123 #4130 #4138, openregister#21630 #21636, keepiq#2959, versioniq#1507, hermiq#2912 promotion)
 - 2026-12-29T14:53:36Z cb-6 run-end 42m reason:other: review queue emptied by siblings, no more claimable work in time stories:ConductionNL/launchpad#4672,ConductionNL/shillinq#4224
+2026-12-29T22:13:50Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:44:26Z cb-6 end ConductionNL/openregister#19451 released with a sizing comment (37 strings x 37 locales); portaliq#5234 released (waits on #5691); reviews: versioniq#1451 and #1450 CHANGES (duplicates of stream tests), planninq#2002 FIXED, learniq#4241 and #4240 APPROVE
+- 2026-12-29T22:44:26Z cb-6 run-end 38m reason:other: remaining queue items all held by siblings or waiting on merges, no time for a new story stories:ConductionNL/openregister#19451,ConductionNL/portaliq#5234
