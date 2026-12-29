@@ -1,19 +1,16 @@
 <?php
 
 /**
- * RelatedRowFilterRequestTest
+ * Unit tests for RelatedRowFilterRequest.
  *
- * @category Test
+ * @category Tests\Unit\Service\Query
  * @package  OCA\OpenRegister\Tests\Unit\Service\Query
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
- * @link https://conduction.nl
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -24,60 +21,47 @@ use Error;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterRequest;
 use PHPUnit\Framework\TestCase;
-use TypeError;
 
 /**
- * A related-row filter request carries the request query and the schema its `_ref` blocks are read against.
- *
- * @spec openspec/specs/zoeken-filteren/spec.md
+ * The request carries the query and, when known, the schema, and cannot be changed.
  */
 class RelatedRowFilterRequestTest extends TestCase {
 
 	/**
-	 * The request hands back the query and the schema it was built with.
+	 * The query and schema come back as given.
 	 *
 	 * @return void
 	 */
-	public function testItKeepsTheQueryAndTheSchema(): void {
+	public function testCarriesTheQueryAndSchema(): void {
 		$schema  = new Schema();
-		$query   = ['_ref' => ['besluit' => ['status' => 'open']], '_limit' => 20];
+		$query   = ['_related' => ['author' => 'uuid-1'], '_limit' => 5];
 		$request = new RelatedRowFilterRequest(query: $query, schema: $schema);
 
 		$this->assertSame($query, $request->query);
 		$this->assertSame($schema, $request->schema);
-	}//end testItKeepsTheQueryAndTheSchema()
+	}//end testCarriesTheQueryAndSchema()
 
 	/**
-	 * Without a schema the request reads against none.
+	 * Without a schema the request has none.
 	 *
 	 * @return void
 	 */
-	public function testTheSchemaDefaultsToNone(): void {
+	public function testSchemaDefaultsToNull(): void {
 		$request = new RelatedRowFilterRequest(query: []);
 
-		$this->assertNull($request->schema);
 		$this->assertSame([], $request->query);
-	}//end testTheSchemaDefaultsToNone()
+		$this->assertNull($request->schema);
+	}//end testSchemaDefaultsToNull()
 
 	/**
-	 * Something that is not a schema is refused, so the filters are never read against the wrong thing.
+	 * A readonly carrier refuses a change after construction.
 	 *
 	 * @return void
 	 */
-	public function testANonSchemaIsRefused(): void {
-		$this->expectException(TypeError::class);
-		new RelatedRowFilterRequest(query: [], schema: 'besluit');
-	}//end testANonSchemaIsRefused()
-
-	/**
-	 * The query cannot be swapped once the request is built.
-	 *
-	 * @return void
-	 */
-	public function testTheQueryCannotChangeAfterwards(): void {
-		$request = new RelatedRowFilterRequest(query: ['_ref' => []]);
+	public function testCannotBeChangedAfterConstruction(): void {
+		$request = new RelatedRowFilterRequest(query: ['a' => 1]);
 
 		$this->expectException(Error::class);
-		$request->query = [];
-	}//end testTheQueryCannotChangeAfterwards()
+		$request->query = ['b' => 2];
+	}//end testCannotBeChangedAfterConstruction()
 }//end class

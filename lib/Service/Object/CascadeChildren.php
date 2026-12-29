@@ -133,7 +133,7 @@ final class CascadeChildren {
 	 * @throws ReferentialIntegrityException When the child is not in the table.
 	 * @throws Exception When the child may not be deleted.
 	 */
-	private function permittedCascadeChild(DeletionRun $run, ?RegisterSchema $childTable, string $id, string $propertyName): ?ObjectEntity {
+	private function permittedCascadeChild(DeletionRun $run, RegisterSchema|null $childTable, string $id, string $propertyName): ObjectEntity|null {
 		$child = null;
 		if ($childTable !== null && $this->checks->rowRules !== null) {
 			$child = $this->findCascadeChild(run: $run, childTable: $childTable, id: $id);

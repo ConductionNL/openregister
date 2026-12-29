@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 
 /**
  * Services of the llm settings API.
@@ -37,14 +37,14 @@ final class LlmSettingsDomain {
 	 *
 	 * @param AppSettingsInterface          $settingsService      Settings service.
 	 * @param EmbeddingAdministrationInterface $vectorizationService Vectorization service.
-	 * @param ConnectionReporterInterface            $connectionReporter   Reports the saved provider to integriq's connection registry.
+	 * @param ConnectionReportsInterface            $connectionReporter   Reports the saved provider to integriq's connection registry.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		public readonly AppSettingsInterface $settingsService,
 		public readonly EmbeddingAdministrationInterface $vectorizationService,
-		public readonly ConnectionReporterInterface $connectionReporter,
+		public readonly ConnectionReportsInterface $connectionReporter,
 	) {
 	}//end __construct()
 }//end class

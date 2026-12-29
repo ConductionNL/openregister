@@ -52,7 +52,7 @@ class ArchivalNominationServiceGoldenTest extends TestCase {
 			static fn (RetentionClock $clock): ?string => ($dates[$clock->retentionPeriod] ?? null)
 		);
 		$logger = new NullLogger();
-		$objects = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['findAcrossAllSources'])->getMock();
+		$objects = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['findAcross'])->getMock();
 
 		return new ArchivalNominationService($retention, $logger, new LifecycleFinalStateResolver($objects, $logger), new ArchivalDeclarationReader($logger));
 	}

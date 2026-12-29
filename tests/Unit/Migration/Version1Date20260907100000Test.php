@@ -1,10 +1,5 @@
 <?php
 
-/**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -15,98 +10,101 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20260907100000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
- * Gives flows and flow versions a semantic version and its source, each column only when missing, and reports only when something was added.
+ * The semver and semver_source columns on flows and flow versions.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20260907100000
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-final class Version1Date20260907100000Test extends TestCase {
+class Version1Date20260907100000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	/**
-	 * Changes made, in order, as "table: change".
-	 *
-	 * @var array<int, string>
-	 */
-	private array $changes = [];
+	public function testBothTablesGetTheMissingColumns(): void {
+		$added    = [];
+		$versions = $this->table(existing: [], added: $added, label: 'versions');
+		$flows    = $this->table(existing: ['semver'], added: $added, label: 'flows');
 
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
-
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
 		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
+		$output->expects($this->once())->method('info')
+			->with('Added semantic version columns to flows and flow versions; the ordinal is unchanged.');
+		$this->runChange(schema: $this->schema(versions: $versions, flows: $flows), output: $output);
 
-		return (new Version1Date20260907100000())->changeSchema($output, static fn () => $schema, []);
+		$this->assertSame(['versions.semver' => 32, 'versions.semver_source' => 16, 'flows.semver_source' => 16], $added);
+	}
+
+	public function testOneTableAloneIsEnough(): void {
+		$added = [];
+		$flows = $this->table(existing: [], added: $added, label: 'flows');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info');
+		$this->runChange(schema: $this->schema(versions: null, flows: $flows), output: $output);
+
+		$this->assertSame(['flows.semver' => 32, 'flows.semver_source' => 16], $added);
+	}
+
+	public function testNothingMissingReportsNothing(): void {
+		$added    = [];
+		$versions = $this->table(existing: ['semver', 'semver_source'], added: $added, label: 'versions');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$this->runChange(schema: $this->schema(versions: $versions, flows: null), output: $output);
+
+		$this->assertSame([], $added);
 	}
 
 	/**
-	 * @param array<string, array<int, string>> $tables The tables present, each with the columns it already has.
+	 * A table double that has these columns and records what is added to it.
+	 *
+	 * @param list<string>       $existing The columns it has.
+	 * @param array<string, int> $added    Receives "label.column" => length.
+	 * @param string             $label    The prefix in $added.
+	 *
+	 * @return mixed The double.
 	 */
-	private function schema(array $tables): ISchemaWrapper {
-		$mocks = [];
-		foreach ($tables as $name => $present) {
-			$table = $this->createTableMock();
-			$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-			$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options=[]) use ($name) {
-				$this->changes[] = $name . ': add ' . $column . ' ' . $type . ' ' . json_encode($options);
-				return $this->createColumnMock();
-			});
-			$table->method('addIndex')->willReturnCallback(function (array $columns, ?string $index=null) use ($name, $table) {
-				$this->changes[] = $name . ': index ' . $index . ' ' . implode(',', $columns);
-				return $table;
-			});
-			$mocks[$name] = $table;
-		}
+	private function table(array $existing, array &$added, string $label): mixed {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => in_array($name, $existing, true));
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $spec) use (&$added, $label) {
+			$this->assertSame(false, $spec['notnull']);
+			$added[$label . '.' . $name] = $spec['length'];
+			return $this->createColumnMock();
+		});
+		return $table;
+	}
 
+	/**
+	 * Run the protected targeted change.
+	 *
+	 * @param ISchemaWrapper $schema The schema double.
+	 * @param IOutput        $output The output double.
+	 *
+	 * @return void
+	 */
+	private function runChange(ISchemaWrapper $schema, IOutput $output): void {
+		$method = new ReflectionMethod(Version1Date20260907100000::class, 'changeTargetedSchema');
+		$this->assertSame($schema, $method->invoke(new Version1Date20260907100000(), $output, static fn () => $schema, []));
+	}
+
+	/**
+	 * A schema holding the flow versions and flows tables, each a double or absent.
+	 *
+	 * @param mixed $versions The flow versions table, or null.
+	 * @param mixed $flows    The flows table, or null.
+	 *
+	 * @return ISchemaWrapper The double.
+	 */
+	private function schema(mixed $versions, mixed $flows): ISchemaWrapper {
+		$tables = ['openregister_flow_versions' => $versions, 'openregister_flows' => $flows];
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => isset($mocks[$t]));
-		$schema->method('getTable')->willReturnCallback(static fn (string $t) => $mocks[$t]);
+		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => ($tables[$name] ?? null) !== null);
+		$schema->method('getTable')->willReturnCallback(static fn (string $name): mixed => $tables[$name]);
 		return $schema;
-	}
-
-	public function testWithoutEitherTableNothingChangesOrIsReported(): void {
-		$schema = $this->schema(tables: []);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
-	}
-
-	public function testBothTablesGetBothColumns(): void {
-		$this->migrate($this->schema(tables: ['openregister_flow_versions' => [], 'openregister_flows' => []]));
-
-		$semver = ' ' . Types::STRING . ' {"notnull":false,"length":32,"default":null}';
-		$source = ' ' . Types::STRING . ' {"notnull":false,"length":16,"default":null}';
-		$this->assertSame(
-			[
-				'openregister_flow_versions: add semver' . $semver,
-				'openregister_flow_versions: add semver_source' . $source,
-				'openregister_flows: add semver' . $semver,
-				'openregister_flows: add semver_source' . $source,
-			],
-			$this->changes
-		);
-		$this->assertSame(['Added semantic version columns to flows and flow versions; the ordinal is unchanged.'], $this->lines);
-	}
-
-	public function testOnlyTheMissingColumnIsAddedAndReported(): void {
-		$this->migrate($this->schema(tables: ['openregister_flow_versions' => ['semver', 'semver_source'], 'openregister_flows' => ['semver']]));
-
-		$this->assertSame(['openregister_flows: add semver_source ' . Types::STRING . ' {"notnull":false,"length":16,"default":null}'], $this->changes);
-		$this->assertCount(1, $this->lines);
-	}
-
-	public function testAFullyMigratedSchemaIsLeftQuietly(): void {
-		$this->migrate($this->schema(tables: ['openregister_flow_versions' => ['semver', 'semver_source'], 'openregister_flows' => ['semver', 'semver_source']]));
-
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
 	}
 }

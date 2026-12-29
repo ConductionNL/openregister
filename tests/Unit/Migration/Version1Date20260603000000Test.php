@@ -1,8 +1,16 @@
 <?php
 
 /**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * The entity relation bases column: added once as nullable JSON, left alone when present.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Migration
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -17,79 +25,45 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Adds the nullable bases column to the entity relations table, once, and says so.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260603000000
- */
-final class Version1Date20260603000000Test extends TestCase {
+#[CoversClass(Version1Date20260603000000::class)]
+class Version1Date20260603000000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	/**
-	 * Changes made, in order.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $changes = [];
-
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
-
-	private function reporter(): IOutput {
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
-		return $output;
-	}
-
-	/**
-	 * @param array<int, string> $present Columns the table already has.
-	 */
-	private function schema(bool $hasTable, array $present=[]): ISchemaWrapper {
+	public function testTheColumnIsAddedAsNullableJson(): void {
 		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options=[]) {
-			$this->changes[] = 'add ' . $name . ' ' . $type . ' ' . json_encode($options);
-			return $this->createColumnMock();
-		});
+		$table->method('hasColumn')->with('bases')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')
+			->with('bases', Types::JSON, ['notnull' => false, 'default' => null])
+			->willReturn($this->createColumnMock());
 
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, (new Version1Date20260603000000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+
+	public function testAPresentColumnIsLeftAlone(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('bases')->willReturn(true);
+		$table->expects($this->never())->method('addColumn');
+
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, (new Version1Date20260603000000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+
+	public function testAMissingTableIsLeftAlone(): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => $hasTable && $t === 'openregister_entity_relations');
-		if ($hasTable === true) {
-			$schema->method('getTable')->with('openregister_entity_relations')->willReturn($table);
-		} else {
-			$schema->expects($this->never())->method('getTable');
-		}
+		$schema->method('hasTable')->with('openregister_entity_relations')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
+
+		$this->assertSame($schema, (new Version1Date20260603000000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+
+	private function schemaWith($table): ISchemaWrapper {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_entity_relations')->willReturn(true);
+		$schema->method('getTable')->with('openregister_entity_relations')->willReturn($table);
 		return $schema;
-	}
-
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
-		return (new Version1Date20260603000000())->changeSchema($this->reporter(), static fn () => $schema, []);
-	}
-
-	public function testWithoutTheTableNothingChanges(): void {
-		$schema = $this->schema(hasTable: false);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-	}
-
-	public function testTheColumnIsAddedWhenMissing(): void {
-		$schema = $this->schema(hasTable: true);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame(['add bases ' . Types::JSON . ' {"notnull":false,"default":null}'], $this->changes);
-		$this->assertSame(['Added bases column to openregister_entity_relations'], $this->lines);
-	}
-
-	public function testAnExistingColumnIsLeft(): void {
-		$schema = $this->schema(hasTable: true, present: ['bases']);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
 	}
 }

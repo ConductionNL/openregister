@@ -26,7 +26,9 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -38,6 +40,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 
 /**
  * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
+ * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext
  * @covers \OCA\OpenRegister\Db\ApiCallRecord
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
@@ -73,8 +76,7 @@ class ApiCallRecorderTest extends TestCase {
 
 		$recorder = new ApiCallRecorder(
 			$mapper,
-			$session,
-			$appConfig,
+			new ApiCallRecordingContext($session, $appConfig),
 			$this->createMock(\Psr\Log\LoggerInterface::class),
 		);
 
@@ -137,7 +139,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('leverancier', '/apps/openregister/api/objects/zaken/melding/{id}', 'GET', '1')),
+				$this->equalTo(new ApiCallKey('leverancier', new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), '1')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
@@ -153,7 +155,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('', '/apps/openregister/api/capabilities', 'POST', '2')),
+				$this->equalTo(new ApiCallKey('', new ApiCallRoute('/apps/openregister/api/capabilities', 'POST'), '2')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
