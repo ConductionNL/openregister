@@ -2124,3 +2124,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T19:51:28Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:53:52Z bb-3 end ConductionNL/buildiq#2875 PR #2897 opened; reviewed pipelinq#6546 (CHANGES, l10n 4.0 &amp; regression); pipelinq#6527 promotion not approved (phpmd/PHPUnit red)
+- 2026-12-29T20:53:52Z bb-3 run-end 56m reason:story-done-next-taken stories:ConductionNL/buildiq#2875
