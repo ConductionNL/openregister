@@ -59,9 +59,16 @@ class OpenPullRequests(unittest.TestCase):
         ]}]
         self.assertEqual(slice_tool.pr_slices(prs), {"ReferencedRowJoinSql": "PR #20688"})
 
-    def test_the_workers_own_pr_does_not_block_it(self):
-        prs = [{"number": 1, "body": "text\nWorker: dd-6\n", "files": ["lib/A.php"]}]
-        self.assertEqual(slice_tool.pr_slices(prs, worker="dd-6"), {})
+    def test_the_workers_own_open_pr_from_an_earlier_run_blocks_the_same_slice(self):
+        prs = [{"number": 1, "body": "text\nWorker: dd-6\n", "files": ["lib/A.php"]},
+               {"number": 2, "body": "Worker: cx-1", "files": ["lib/B.php"]}]
+        self.assertEqual(slice_tool.pr_slices(prs, worker="dd-6"),
+                         {"A": "PR #1 (your own open PR)", "B": "PR #2"})
+        self.assertEqual(slice_tool.offer(["lib/A.php", "lib/C.php"], slice_tool.pr_slices(prs, worker="dd-6")), "lib/C.php")
+
+    def test_the_workers_own_recent_slice_comment_still_does_not_block_it(self):
+        taken = slice_tool.comment_slices([comment("Slice: Foo by dd-2", 20)], NOW, worker="dd-2")
+        self.assertEqual(taken, {})
 
 
 class Offer(unittest.TestCase):
