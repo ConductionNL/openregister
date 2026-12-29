@@ -1713,3 +1713,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T08:55:35Z bb-6 start (re-cloned state at depth 200 after a stale shallow clone made every claim read as lost)
 2026-12-29T09:02:10Z bb-6 end ConductionNL/larpinq#1453 PaymentLeafTest slice, PR 1652
 - 2026-12-29T09:02:10Z bb-6 run-end 50m reason:other: review and slice locks were all held by siblings, state clone was stale until re-cloned; one coverage slice built stories:ConductionNL/larpinq#1453
+2026-12-29T09:05:17Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
