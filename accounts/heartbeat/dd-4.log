@@ -38,3 +38,4 @@
 2026-12-29T02:35:31Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:15:08Z dd-4 end ConductionNL/openregister#16986 two map-move slices up (#21259 #21264); coverage slices #21270 #21271 for #17037; APPROVE #21262 #21263; #19121 moved to in-review (waits on #20778)
 - 2026-12-29T03:15:08Z dd-4 run-end 42m reason:other: about 45 minutes used; review queue checked three times (one review lost to a sibling), cleanup slices until the end stories:ConductionNL/openregister#16986,ConductionNL/openregister#17037,ConductionNL/openregister#19121
+2026-12-29T07:35:23Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
