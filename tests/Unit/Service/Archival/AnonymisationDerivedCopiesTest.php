@@ -73,7 +73,7 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 	/** @var list<array{objectUuid: string, property: string, value: string}> */
 	private array $history = [];
 
-	/** @var list<array{sourceType: string, sourceId: int, text: string}> */
+	/** @var list<array{sourceType: string, sourceId: int, sourceUuid: ?string, text: string}> */
 	private array $chunks = [];
 
 	/** @var bool Whether the content index refuses to be read. */
@@ -87,9 +87,10 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 			['objectUuid' => 'other-record', 'property' => 'name', 'value' => 'Jan Jansen'],
 		];
 		$this->chunks = [
-			['sourceType' => 'object', 'sourceId' => self::ID, 'text' => 'Jan Jansen, Utrecht, 2019'],
-			['sourceType' => 'object', 'sourceId' => 7, 'text' => 'Jan Jansen, another record'],
-			['sourceType' => 'file', 'sourceId' => self::ID, 'text' => 'a file that happens to share the id'],
+			['sourceType' => 'object', 'sourceId' => self::ID, 'sourceUuid' => self::UUID, 'text' => 'Jan Jansen, Utrecht, 2019'],
+			['sourceType' => 'object', 'sourceId' => 7, 'sourceUuid' => 'other-record', 'text' => 'Jan Jansen, another record'],
+			['sourceType' => 'object', 'sourceId' => self::ID, 'sourceUuid' => 'same-id-other-table', 'text' => 'Jan Jansen, a record in another table under the same id'],
+			['sourceType' => 'file', 'sourceId' => self::ID, 'sourceUuid' => null, 'text' => 'a file that happens to share the id'],
 		];
 		$this->chunksUnreachable = false;
 		$this->queryLog = [];
@@ -104,7 +105,7 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 		$this->assertSame('complete', $marker['state']);
 		$this->assertSame([], $this->historyHolding('Jan Jansen', self::UUID), 'the history projection keeps no former name');
 		$this->assertSame([], $this->historyHolding('J. Jansen', self::UUID));
-		$this->assertSame([], $this->chunksHolding('Jan Jansen', self::ID), 'the content index answers no query for the name');
+		$this->assertSame([], $this->chunksHolding('Jan Jansen', self::UUID), 'the content index answers no query for the name');
 	}//end testTheNameIsNotFindableInTheHistoryOrTheContentIndexAfterwards()
 
 	public function testWhatTheProfileKeptAndOtherRecordsAreLeftAlone(): void {
@@ -118,8 +119,11 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 			array_values($this->history),
 			'a kept property keeps its history, and another record keeps all of its own'
 		);
-		$this->assertSame([7, self::ID], array_map(fn (array $c): int => $c['sourceId'], array_values($this->chunks)));
-		$this->assertSame('file', array_values($this->chunks)[1]['sourceType'], 'only the record\'s own chunks leave, not a file under the same id');
+		$this->assertSame(
+			['other-record', 'same-id-other-table', null],
+			array_map(fn (array $c): ?string => $c['sourceUuid'], array_values($this->chunks)),
+			'only the record\'s own chunks leave: not another table\'s record under the same id, nor a file under it'
+		);
 	}//end testWhatTheProfileKeptAndOtherRecordsAreLeftAlone()
 
 	public function testTheVectorsOfTheRecordAreDroppedUnderEitherSpellingOfItsId(): void {
@@ -161,17 +165,20 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 		$this->assertSame([], array_values(array_filter($this->queryLog, fn (string $q): bool => str_contains($q, 'delete('))), 'no vector was dropped');
 	}//end testAnUnreachableContentIndexLeavesEveryCopyWhole()
 
-	public function testARecordWithoutADatabaseIdHasNoContentIndexToReach(): void {
+	public function testARecordWithoutADatabaseIdStillHasItsChunksDroppedByUuid(): void {
 		$targets = $this->copies()->targetsFor(objectId: null);
 
 		$this->assertSame(
-			['the state-history projection', 'the semantic search vectors'],
+			['the state-history projection', 'the content search index', 'the semantic search vectors'],
 			array_map(fn ($t): string => $t->name(), $targets)
 		);
 
 		$targets[1]->apply(plan: $this->plan());
+		$this->assertSame([], $this->chunksHolding('Jan Jansen', self::UUID), 'the chunks are reached by the uuid alone');
+
+		$targets[2]->apply(plan: $this->plan());
 		$this->assertContains('#1 param :p2 = ["'.self::UUID.'"], 102', $this->queryLog, 'only the uuid is matched');
-	}//end testARecordWithoutADatabaseIdHasNoContentIndexToReach()
+	}//end testARecordWithoutADatabaseIdStillHasItsChunksDroppedByUuid()
 
 	public function testTheTargetsAreNamedForTheRefusal(): void {
 		$this->assertSame(
@@ -241,21 +248,21 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 	 */
 	private function chunkStore(): ChunkMapperInterface&MockObject {
 		$store = $this->createMock(ChunkMapperInterface::class);
-		$store->method('findBySource')->willReturnCallback(
-			function (string $type, int $id): array {
+		$ofObject = fn (string $uuid): callable => fn (array $c): bool => $c['sourceType'] === 'object' && $c['sourceUuid'] === $uuid;
+		$store->method('findByObjectUuid')->willReturnCallback(
+			function (string $uuid) use ($ofObject): array {
 				if ($this->chunksUnreachable === true) {
 					throw new RuntimeException('connection refused');
 				}
-				return array_values(array_filter($this->chunks, fn (array $c): bool => $c['sourceType'] === $type && $c['sourceId'] === $id));
+				return array_values(array_filter($this->chunks, $ofObject($uuid)));
 			}
 		);
-		$store->method('deleteBySource')->willReturnCallback(
-			function (string $type, int $id): void {
-				$this->chunks = array_values(
-					array_filter($this->chunks, fn (array $c): bool => ($c['sourceType'] === $type && $c['sourceId'] === $id) === false)
-				);
+		$store->method('deleteByObjectUuid')->willReturnCallback(
+			function (string $uuid) use ($ofObject): void {
+				$this->chunks = array_values(array_filter($this->chunks, fn (array $c): bool => $ofObject($uuid)($c) === false));
 			}
 		);
+		$store->expects($this->never())->method('deleteBySource');
 
 		return $store;
 	}//end chunkStore()
@@ -276,12 +283,12 @@ final class AnonymisationDerivedCopiesTest extends TestCase {
 	 * Chunks of one record whose text still contains a value.
 	 *
 	 * @param string $value The value.
-	 * @param int    $id    The record's id.
+	 * @param string $uuid  The record's uuid.
 	 *
 	 * @return list<array> The chunks.
 	 */
-	private function chunksHolding(string $value, int $id): array {
-		$holds = fn (array $c): bool => $c['sourceType'] === 'object' && $c['sourceId'] === $id && str_contains($c['text'], $value);
+	private function chunksHolding(string $value, string $uuid): array {
+		$holds = fn (array $c): bool => $c['sourceType'] === 'object' && $c['sourceUuid'] === $uuid && str_contains($c['text'], $value);
 
 		return array_values(array_filter($this->chunks, $holds));
 	}//end chunksHolding()

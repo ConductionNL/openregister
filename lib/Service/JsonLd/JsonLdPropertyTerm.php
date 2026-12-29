@@ -74,9 +74,11 @@ final class JsonLdPropertyTerm {
 	 * @param array<string, mixed> $definition The JSON-Schema property definition.
 	 *
 	 * @return string|null The coercion value, or null when none applies.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
 	private static function coercionForDefinition(array $definition): ?string {
-		if (self::isRelationDefinition(definition: $definition) === true) {
+		if (JsonLdRelationProperties::isRelation(definition: $definition) === true) {
 			return '@id';
 		}
 
@@ -87,33 +89,4 @@ final class JsonLdPropertyTerm {
 			default => null,
 		};
 	}//end coercionForDefinition()
-
-	/**
-	 * Whether a JSON-Schema property definition is a relation to another
-	 * register object (carries a `$ref`, an `objectConfiguration`, or items
-	 * with a `$ref`).
-	 *
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return bool True when the property references another object.
-	 */
-	private static function isRelationDefinition(array $definition): bool {
-		if (self::carriesReference(definition: $definition) === true) {
-			return true;
-		}
-
-		$items = ($definition['items'] ?? null);
-		return is_array($items) === true && self::carriesReference(definition: $items) === true;
-	}//end isRelationDefinition()
-
-	/**
-	 * Whether a definition carries a `$ref` or an `objectConfiguration`.
-	 *
-	 * @param array<mixed> $definition The definition (or its `items`).
-	 *
-	 * @return bool True when it references another object.
-	 */
-	private static function carriesReference(array $definition): bool {
-		return isset($definition['$ref']) === true || isset($definition['objectConfiguration']) === true;
-	}//end carriesReference()
 }//end class

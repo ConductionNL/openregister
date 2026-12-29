@@ -176,3 +176,30 @@ $signature = 'sha256=' . hash_hmac('sha256', $body, $secret);
 ```
 
 Sign exactly the bytes you send: re-encoding the JSON after signing (spacing, key order) breaks the signature.
+
+## Running a resync without notifying anyone
+
+A resync or a backfill writes what another system already holds. Those writes are real changes, so the audit trail records them, but nobody needs to hear about each one. A flow can say so in two ways.
+
+- **Every run of the flow.** Put `suppressEvents: true` on the trigger step's config. Use this for a reconcile or a backfill flow that never has news to tell.
+- **One run.** Start the run with `suppressEvents` in its context:
+
+  ```http
+  POST /index.php/apps/openregister/api/flows/{id}/run
+  Content-Type: application/json
+
+  {"context": {"suppressEvents": true}}
+  ```
+
+  Use this for a resync through the regular poll, so its scheduled runs keep notifying.
+
+The run carries the flag to its later slices and to the sub-flows it starts, so a poll that hands each record to an upsert flow is quiet all the way down.
+
+While a step of such a run executes, its writes are quiet. A quiet write:
+
+- sends no notification from the schema's `x-openregister-notifications` rules;
+- puts nothing on the activity stream;
+- delivers no webhook;
+- starts no object-triggered flow, so a resync cannot send its records back to the system it read them from.
+
+A quiet write still writes the audit trail and the history, updates the search index, caches and metrics, and runs every listener that keeps derived data right (deadlines, access rights, follows). An app that notifies from its own listener checks `$event->isQuiet()` on the object event.

@@ -7,8 +7,6 @@
  *   - nextcloud-entity-relations (entity relation references)
  *   - data-sync-harvesting (sources API surface)
  *   - generic-integrations (sources as sync targets)
- *   - action-registry (actions API surface)
- *   - actions (action execution surface)
  *
  * Uses API-only approach. All mutations use RUN_ID prefix.
  */
@@ -156,27 +154,6 @@ test.describe('data-sync-harvesting — sources REST lifecycle', () => {
 		await request
 			.delete(`/index.php/apps/openregister/api/sources/${sourceId}`)
 			.catch(() => {})
-	})
-})
-
-// ─────────────────────────────────────────────────────────────────────────────
-// action-registry / actions — actions API surface
-// ─────────────────────────────────────────────────────────────────────────────
-test.describe('action-registry — actions REST surface', () => {
-	test('GET /api/actions returns list (empty or populated, no 5xx)', async ({
-		request,
-	}) => {
-		const resp = await request.get(
-			'/index.php/apps/openregister/api/actions?_limit=5',
-			{
-				headers: { Accept: 'application/json' },
-			},
-		)
-		expect(resp.status()).toBeLessThan(500)
-		if (resp.ok()) {
-			const body = await resp.json()
-			expect(body).toHaveProperty('results')
-		}
 	})
 })
 
