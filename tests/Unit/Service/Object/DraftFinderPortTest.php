@@ -39,6 +39,9 @@ use RuntimeException;
 /**
  * Each method of the drafts port delegates without changing order or outcome.
  *
+ * @covers \OCA\OpenRegister\Service\Object\DraftFinder
+ * @covers \OCA\OpenRegister\Service\Object\DraftFinderLifecycle
+ *
  * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 class DraftFinderPortTest extends TestCase {
