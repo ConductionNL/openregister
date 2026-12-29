@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T19:52:53Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/integriq#5891	f37d19bfca9c9590fd5e14597f15ee5583914832	-	2026-12-29	feature/test-coverage<-feature/5159/outbound-record-test-ag8	test(exchange): OutboundRecord has a unit test (slice of #5159)	review
-ConductionNL/opencatalogi#4144	ef30b9ca7f254d91d4dea6d1221a43de9a1cc70d	-	2026-12-29	feature/test-coverage<-feature/3895/plain-summary-refusal-test	test(publication): PlainSummaryRefusal has unit tests (slice of #3895)	review
-ConductionNL/portaliq#5903	e499af80d8185525a9b340b026a240f1a96b7716	-	2026-12-29	feature/test-coverage<-feature/5083/partner-ask-run-test	test(controller): PartnerAskRun has a unit test (slice of #5083)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T20:24:56Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/humaniq#2103	570db18b4166bc68dfb5d69fb15cd868b52a0691	-	2026-12-29	feature/test-coverage<-feature/1748/pre-save-events-test-bb16	test(listener): PreSaveEvents has a unit test (slice of #1748)	review
+ConductionNL/keepiq#3012	a77311d79c3eafc1ddf9b9f743c775b34453a0c5	-	2026-12-29	feature/test-coverage<-feature/2458/secret-deletion-test	test(service): SecretDeletion has unit tests (slice of #2458)	review
+ConductionNL/openregister#21796	34e200c8634becd4d7265a3e21049be6a5566df0	-	2026-12-29	feature/test-coverage<-feature/17037/scan-target-advance-tests	test(coverage): MarkerScan, DeletionTarget and PositionAdvance have unit tests (	review
