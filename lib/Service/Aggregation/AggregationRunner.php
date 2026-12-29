@@ -43,8 +43,12 @@ use DateTimeInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
+use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
+use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSource;
+use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
+use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -54,11 +58,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
-use OCA\OpenRegister\Service\Object\DraftListLens;
-use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Object\PreservedListing;
-use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
@@ -106,14 +106,6 @@ use OCA\OpenRegister\Support\NumericValue;
  */
 class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationInterface {
 	use MagicColumnNameTrait;
-
-	/**
-	 * An organisation scope the native SQL cannot render: the boundary has a
-	 * branch for the caller's conditional `crossOrganisation` rules.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
 
 	/**
 	 * The operators of an operator-map filter the native SQL renders.
@@ -697,9 +689,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 		$run->truncated = count($objects) >= $this->fallbackRowCap;
-		$rows = [];
+		$values = new FallbackRowValues();
+		$rows   = [];
 		foreach ($objects as $entity) {
-			$rows[] = $entity->getObject();
+			$rows[] = $values->row(entity: $entity, filter: $run->filter);
 		}
 
 		return $this->applyFilter(rows: $rows, filter: $run->filter);
@@ -1488,14 +1481,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 
-		$rows = [];
+		// The mapper returns ObjectEntity[]; each row is the object's data plus the
+		// metadata columns (such as a report period's `_created`) the filter names.
+		$filter = $run->resolvedQuery->filter;
+		$values = new FallbackRowValues();
+		$rows   = [];
 		foreach ($objects as $entity) {
-			// The findAllInRegisterSchemaTable mapper returns ObjectEntity[];
-			// getObject() resolves each row to the inner data array.
-			$rows[] = $entity->getObject();
+			$rows[] = $values->row(entity: $entity, filter: $filter);
 		}
 
-		return $this->applyFilter(rows: $rows, filter: $run->resolvedQuery->filter);
+		return $this->applyFilter(rows: $rows, filter: $filter);
 	}//end adhocPhpRows()
 
 	/**
@@ -3323,9 +3318,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Add the predicates every native aggregation applies before the caller's filters.
 	 *
-	 * This fast path bypasses MagicMapper, so it reproduces the list path's own
-	 * rules: the soft-delete and archive defaults, the draft lens, the
-	 * organisation boundary and the row-level read rule.
+	 * This fast path bypasses MagicMapper, so it applies the list path's own
+	 * rules through the shared ScanRules: the soft-delete and archive defaults,
+	 * the draft and preserved lenses, the organisation boundary and the
+	 * row-level read rule.
 	 *
 	 * @param NativeAggregationQuery   $query   The query being built
 	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
@@ -3335,285 +3331,36 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function buildNativeWhere(NativeAggregationQuery $query, NativeAggregationRequest $request): bool {
-		$this->addLifecyclePredicates(query: $query, schema: $request->schema);
-
-		$orgScope = $this->nativeOrganisationScope(request: $request);
-		if (self::addOrganisationPredicate(query: $query, orgScope: $orgScope) === false) {
+		$table      = new ScanTable(name: $query->tableName, platform: $query->platform);
+		$access     = (new ScanAccessResolver(tables: $this->magicMapper, scopes: $this->access->organizationHandler))->access(
+			source: new ScanSource(register: $request->register, schema: $request->schema),
+			rowRbac: $request->spec['rowRbac'] === true
+		);
+		$predicates = $this->scanRules()->predicates(subject: new ScanSubject(schema: $request->schema, table: $table), access: $access);
+		if ($predicates === null) {
 			return false;
 		}
 
-		if ($request->spec['rowRbac'] === true) {
-			$rowPredicate = $this->magicMapper->rbacRowPredicateSql(schema: $request->schema, register: $request->register);
-			if ($rowPredicate !== null) {
-				$query->where(predicate: $rowPredicate);
-			}
+		foreach ($predicates as $predicate) {
+			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
 		}
 
 		return true;
 	}//end buildNativeWhere()
 
 	/**
-	 * Add the soft-delete, archive and draft predicates.
+	 * The shared scan rules for the current caller.
 	 *
-	 * Postgres stores the metadata columns as jsonb; MySQL and SQLite as JSON
-	 * text, where the empty marker is the string 'null', '' or NULL.
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
+	 * @return ScanRules
 	 */
-	private function addLifecyclePredicates(NativeAggregationQuery $query, Schema $schema): void {
-		foreach (['_deleted', '_archived'] as $column) {
-			if ($query->isPostgres() === true) {
-				$query->where(predicate: "({$column} IS NULL OR {$column} = 'null'::jsonb)");
-				continue;
-			}
-
-			$query->where(predicate: "({$column} IS NULL OR {$column} = 'null' OR {$column} = '')");
-		}
-
-		$this->addDraftPredicate(query: $query, schema: $schema);
-		$this->addPreservedPredicate(query: $query, schema: $schema);
-	}//end addLifecyclePredicates()
-
-	/**
-	 * Add PreservedListLens's clause for the working set, as a list with no
-	 * query has it: a preserved object stays out, on a schema that offers the
-	 * regime (archiving-as-a-process-with-sign-off).
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
-	 */
-	private function addPreservedPredicate(NativeAggregationQuery $query, Schema $schema): void {
-		if ($schema->isPreservationEnabled() === false) {
-			return;
-		}
-
-		$predicate = (new PreservedListLens())->clauseFor(
-			listing: $this->preservedListing(query: $query, schema: $schema),
-			columnPrefix: ''
+	private function scanRules(): ScanRules {
+		return new ScanRules(
+			lenses: new ScanListLenses(
+				healer: $this->magicMapper->getMetadataColumnHealer(),
+				owner: $this->caller->userSession->getUser()?->getUID()
+			)
 		);
-		if ($predicate !== null) {
-			$query->where(predicate: $predicate);
-		}
-	}//end addPreservedPredicate()
-
-	/**
-	 * The listing that excludes preserved objects from a native query, noting
-	 * whether the table still lacks the preservation column.
-	 *
-	 * @param NativeAggregationQuery $query  The query being built.
-	 * @param Schema                 $schema The schema.
-	 *
-	 * @return PreservedListing
-	 */
-	private function preservedListing(NativeAggregationQuery $query, Schema $schema): PreservedListing {
-		$missing = $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName);
-		return new PreservedListing(
-			mode: PreservedListLens::EXCLUDE,
-			schema: $schema,
-			platform: $query->platform,
-			columnMissing: in_array(PreservedListLens::COLUMN, $missing, true)
-		);
-	}//end preservedListing()
-
-	/**
-	 * Add DraftListLens's clause for the mode a list with no query uses.
-	 *
-	 * Left out of a table that has no `_status` column (REQ-MTH-002).
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private function addDraftPredicate(NativeAggregationQuery $query, Schema $schema): void {
-		$draftLens = new DraftListLens();
-		if ($this->statusColumnMissing(query: $query) === true) {
-			return;
-		}
-
-		$draftOwner     = $this->caller->userSession->getUser()?->getUID();
-		$draftPredicate = $draftLens->clauseFor(
-			listing: new DraftListing(mode: $draftLens->modeFor(query: [], schema: $schema), owner: self::draftOwnerBinding(owner: $draftOwner)),
-			columnPrefix: ''
-		);
-		if ($draftPredicate === null) {
-			return;
-		}
-
-		$query->where(predicate: $draftPredicate, bindings: self::draftBindings(predicate: $draftPredicate, owner: $draftOwner));
-	}//end addDraftPredicate()
-
-	/**
-	 * Whether the magic table lacks the `_status` column the draft lens reads.
-	 *
-	 * @param NativeAggregationQuery $query The query being built
-	 *
-	 * @return bool
-	 */
-	private function statusColumnMissing(NativeAggregationQuery $query): bool {
-		return in_array('_status', $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName), true);
-	}//end statusColumnMissing()
-
-	/**
-	 * The owner placeholder of the draft lens: `?` for a signed-in caller with an id, else null.
-	 *
-	 * @param string|null $owner The caller's id
-	 *
-	 * @return string|null
-	 */
-	private static function draftOwnerBinding(?string $owner): ?string {
-		if ($owner !== null && $owner !== '') {
-			return '?';
-		}
-
-		return null;
-	}//end draftOwnerBinding()
-
-	/**
-	 * The bindings of the draft predicate: the owner when the predicate carries its placeholder.
-	 *
-	 * @param string      $predicate The draft predicate
-	 * @param string|null $owner     The caller's id
-	 *
-	 * @return array<int, string>
-	 */
-	private static function draftBindings(string $predicate, ?string $owner): array {
-		if (self::draftOwnerBinding(owner: $owner) !== null && str_contains($predicate, '?') === true) {
-			return [$owner];
-		}
-
-		return [];
-	}//end draftBindings()
-
-	/**
-	 * The organisation scope the list path would apply to this register and schema.
-	 *
-	 * MagicOrganizationHandler decides; both paths render that decision. The
-	 * register+schema pair goes with the question because a shared master-data
-	 * declaration (REQ-SLE-001) widens the readable set for exactly that pair.
-	 * Like the list (MagicSearchHandler::multitenancyApplies()), the boundary is
-	 * waived when the caller reaches the rows through an RBAC rule, and widened
-	 * by the org-less rows for a grant from the register cascade; both only
-	 * together with the row predicate.
-	 *
-	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
-	 *
-	 * @return array{mode: string, uuids: array<int, string>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)        admitOrganisationless is a pure scope transformation
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private function nativeOrganisationScope(NativeAggregationRequest $request): array {
-		$schema   = $request->schema;
-		$orgScope = $this->access->organizationHandler->resolveOrganizationScope(
-			registerId: $request->register->getId(),
-			schemaId: $schema->getId()
-		);
-		if ($request->spec['rowRbac'] === false) {
-			return $orgScope;
-		}
-
-		return $this->rbacOrganisationScope(schema: $schema, orgScope: $orgScope);
-	}//end nativeOrganisationScope()
-
-	/**
-	 * The organisation scope of a native query under row RBAC: the resolved
-	 * scope as the schema's RBAC rules widen it.
-	 *
-	 * @param Schema                                         $schema   The schema.
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The resolved organisation scope.
-	 *
-	 * @return array{mode: string, uuids: array<int, string>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless is a pure scope transformation
-	 */
-	private function rbacOrganisationScope(Schema $schema, array $orgScope): array {
-		// The list widens the boundary by the rows of the caller's conditional
-		// `crossOrganisation` rules; this SQL cannot, so a mode it does not know sends the
-		// aggregation to the PHP path, which reads through the list.
-		if ($this->magicMapper->organisationBoundaryHasCrossOrganisationBranch(schema: $schema) === true) {
-			return ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []];
-		}
-
-		if ($this->magicMapper->organisationBoundaryWaivedByRbac(schema: $schema) === true) {
-			return ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []];
-		}
-
-		if ($this->magicMapper->organisationlessRowsAdmittedByRbac(schema: $schema) === true) {
-			return OrganisationlessAdmission::admit(scope: $orgScope);
-		}
-
-		return $orgScope;
-	}//end rbacOrganisationScope()
-
-	/**
-	 * Add the organisation boundary on the `_organisation` column.
-	 *
-	 * SQL `=` never matches NULL, so the org-less modes are spelled out rather
-	 * than flattened into an equality.
-	 *
-	 * @param NativeAggregationQuery                     $query    The query being built
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The organisation scope
-	 *
-	 * @return bool False for a mode this SQL cannot express, which the caller refuses
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private static function addOrganisationPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$orgColumn = $query->quoted(column: '_organisation');
-		return match ($orgScope['mode']) {
-			OrganisationScopeResolverInterface::SCOPE_ALL => true,
-			OrganisationScopeResolverInterface::SCOPE_NONE => self::addOrganisationWhere(query: $query, predicate: '1 = 0'),
-			OrganisationScopeResolverInterface::SCOPE_NULL_ONLY => self::addOrganisationWhere(query: $query, predicate: $orgColumn.' IS NULL'),
-			OrganisationScopeResolverInterface::SCOPE_IN,
-			OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL => self::addOrganisationInPredicate(query: $query, orgScope: $orgScope),
-			default => false,
-		};
-	}//end addOrganisationPredicate()
-
-	/**
-	 * Add an organisation predicate without bindings.
-	 *
-	 * @param NativeAggregationQuery $query     The query being built
-	 * @param string                 $predicate The predicate
-	 *
-	 * @return bool Always true: the mode is expressed
-	 */
-	private static function addOrganisationWhere(NativeAggregationQuery $query, string $predicate): bool {
-		$query->where(predicate: $predicate);
-		return true;
-	}//end addOrganisationWhere()
-
-	/**
-	 * Add the `IN` organisation predicate, with the org-less rows for SCOPE_IN_OR_NULL.
-	 *
-	 * @param NativeAggregationQuery                         $query    The query being built
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The organisation scope
-	 *
-	 * @return bool Always true: the mode is expressed
-	 */
-	private static function addOrganisationInPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$orgColumn = $query->quoted(column: '_organisation');
-		$inClause  = $orgColumn.' IN ('.self::placeholders(count: count($orgScope['uuids'])).')';
-		if ($orgScope['mode'] === OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL) {
-			$inClause = '('.$inClause.' OR '.$orgColumn.' IS NULL)';
-		}
-
-		$query->where(predicate: $inClause, bindings: array_values($orgScope['uuids']));
-		return true;
-	}//end addOrganisationInPredicate()
+	}//end scanRules()
 
 	/**
 	 * A comma-separated list of `count` placeholders.

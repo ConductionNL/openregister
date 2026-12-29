@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -184,7 +184,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return array<string, int> Object UUID => core permission bitmask.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function grantedObjectUuids(?string $userId): array {
 		// An anonymous caller holds no principal grants. A link or email
@@ -336,7 +336,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return integer|null The required bit, or null when the action has none.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function permissionFor(string $action): ?int {
 		return PermissionBit::forAction(action: $action);
@@ -407,7 +407,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function forget(?string $userId = null): void {
 		if ($userId === null) {

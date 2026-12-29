@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Registry;
 
-use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapperInterface;
@@ -143,9 +142,8 @@ class RegistryInboundUpdateApplier {
 	 * @return void
 	 */
 	private function settle(RegistrySubscription $row, string $state, ?string $reason): void {
-		$row->setState($state);
 		$row->setRefusalReason($reason);
-		$row->setUpdatedAt(new DateTime());
+		$row->moveTo(state: $state);
 		$this->subscriptionMapper->save(subscription: $row);
 	}//end settle()
 
@@ -280,11 +278,7 @@ class RegistryInboundUpdateApplier {
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	private function recordApplied(InboundUpdateRun $run, RegistrySubscription $row): void {
-		$now = new DateTime();
-		$row->setLastUpdateAt($now);
-		$row->setLastUpdateSource($run->update->eventReference);
-		$row->setState(RegistrySubscription::STATE_ACTIVE);
-		$row->setUpdatedAt($now);
+		$row->recordInboundUpdate(source: $run->update->eventReference);
 		$this->subscriptionMapper->save(subscription: $row);
 		$run->applied[] = (string)$row->getObjectUuid();
 	}//end recordApplied()
