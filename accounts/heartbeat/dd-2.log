@@ -50,3 +50,5 @@
 2026-12-29T16:56:36Z dd-2 end ConductionNL/openregister#19871 fixed 8 more stream tests for main constructors and merged the current feature/test-coverage cleanly into feature/19871/merge-main-into-test-coverage (head c6b9bf50); remaining failures listed on the PR; reviews: approved #21682
 - 2026-12-29T16:56:36Z dd-2 run-end 40m reason:other: promotion merge work continues on its branch, progress on the PR stories:ConductionNL/openregister#19871,ConductionNL/openregister#21682
 2026-12-29T22:21:13Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:02:03Z dd-2 end ConductionNL/openregister#20335 reviews: FIXED #20335 (stream already had the refactor, kept docblock) and #20342 (duplicate binding key dropped), APPROVE #20379, #20499, #20526
+- 2026-12-29T23:02:03Z dd-2 run-end 42m reason:other: review queue worked (5 reviews), under 5 minutes left stories:ConductionNL/openregister#20335,ConductionNL/openregister#20342,ConductionNL/openregister#20379,ConductionNL/openregister#20499,ConductionNL/openregister#20526
