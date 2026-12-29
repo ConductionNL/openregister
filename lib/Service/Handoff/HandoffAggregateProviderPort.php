@@ -72,6 +72,7 @@ final class HandoffAggregateProviderPort implements HandoffAggregatePort {
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
+	#[\Override]
 	public function candidates(): array {
 		$found = $this->objects->objectService->findAll(
 			config: ['register' => $this->request->register, 'schema' => $this->request->schema, 'filters' => $this->aggregate->select]
@@ -97,6 +98,7 @@ final class HandoffAggregateProviderPort implements HandoffAggregatePort {
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
+	#[\Override]
 	public function deliver(array $payload): bool {
 		if ($this->holds(key: (string) $payload['idempotencyKey']) === true) {
 			return true;
@@ -120,6 +122,7 @@ final class HandoffAggregateProviderPort implements HandoffAggregatePort {
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
+	#[\Override]
 	public function saveStatus(string $memberId, array $set): void {
 		$this->objects->objectService->saveObject(
 			object: array_merge(($this->sources[$memberId] ?? []), $set),

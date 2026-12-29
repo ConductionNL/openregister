@@ -18,6 +18,8 @@
 
 declare(strict_types=1);
 
+namespace OCA\OpenRegister\Tests\Unit\Controller;
+
 use OCA\OpenRegister\Controller\HandoffAggregateController;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
