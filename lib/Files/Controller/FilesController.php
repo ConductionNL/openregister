@@ -460,6 +460,8 @@ class FilesController extends Controller {
 	 *
 	 * @return mixed What the object service finds.
 	 *
+	 * @throws \Exception When the object service cannot read the object, as ObjectService::find() documents.
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function lookUpRouted(FileObjectRoute $route): mixed {

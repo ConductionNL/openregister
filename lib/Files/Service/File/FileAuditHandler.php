@@ -174,11 +174,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);
-			if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
-				$data = $this->stampWithoutSession(auditTrail: $auditTrail, data: $data);
-			}
-
-			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $data]);
+			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $this->attribute(auditTrail: $auditTrail, data: $data)]);
 
 			return $this->persistRow(auditTrail: $auditTrail, object: $object);
 		} catch (Exception $e) {
@@ -191,6 +187,24 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 		}//end try
 
 	}//end logFileAction()
+
+	/**
+	 * Attribute the row to the signed-in user, or else to the caller without a session.
+	 *
+	 * @param AuditTrail           $auditTrail The row to attribute.
+	 * @param array<string, mixed> $data       The action's metadata.
+	 *
+	 * @return array<string, mixed> The metadata, with an anonymous caller's address and user-agent added.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	private function attribute(AuditTrail $auditTrail, array $data): array {
+		if ($this->stampSessionUser(auditTrail: $auditTrail) === true) {
+			return $data;
+		}
+
+		return $this->stampWithoutSession(auditTrail: $auditTrail, data: $data);
+	}//end attribute()
 
 	/**
 	 * Attribute a row that has no signed-in user.
