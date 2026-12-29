@@ -1014,7 +1014,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * inject.
 	 */
 	private function applyPreference(RuleFiring $firing, RecipientDelivery $delivery): bool {
-		$delivery->channels = $firing->channels;
+		// SMS costs money and reaches a phone, so it is opt-in: a recipient with no stored choice does not get it.
+		$delivery->channels = array_values(array_diff($firing->channels, ['sms']));
 		$pref = $this->storedPreference(firing: $firing, uid: $delivery->uid);
 		if ($pref['enabled'] === false) {
 			return false;
@@ -1077,9 +1078,13 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
 				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
 				'activity' => $this->emitActivity(origin: $origin, record: $record),
+				'sms' => $this->emitSms(firing: $firing, text: $subject),
 			};
 
 			$firing->tally->delivery(channel: $channel, delivered: $outcome === NcNotificationSender::OUTCOME_DISPATCHED);
+			if ($channel === 'sms' && $outcome !== NcNotificationSender::OUTCOME_DISPATCHED) {
+				continue;
+			}
 
 			$this->recordHistory(origin: $origin, record: $record);
 		}//end foreach
@@ -1087,16 +1092,41 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end emitToRecipient()
 
 	/**
-	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity.
+	 * Send the rule's SMS to the number the object holds in the rule's `phoneField`.
+	 *
+	 * A missing number, a missing source or no wired sender is a skip, never a failure, so the
+	 * rule's other channels still deliver.
+	 *
+	 * @param RuleFiring $firing The rule and the event.
+	 * @param string     $text   The message, the recipient's rendered subject.
+	 *
+	 * @return string One of the SmsSender OUTCOME_* constants.
+	 */
+	private function emitSms(RuleFiring $firing, string $text): string {
+		$sender = $this->channels->smsSender;
+		if ($sender === null) {
+			return SmsSender::OUTCOME_SKIPPED;
+		}
+
+		$phone = $firing->data[(string)($firing->spec['phoneField'] ?? '')] ?? '';
+		if (is_scalar($phone) === false) {
+			$phone = '';
+		}
+
+		return $sender->send(source: (string)($firing->spec['source'] ?? ''), phone: trim((string)$phone), text: $text);
+	}//end emitSms()
+
+	/**
+	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity, SMS.
 	 *
 	 * @param RecipientDelivery $delivery The recipient and the channels kept.
 	 *
-	 * @return list<'nc-notification'|'email'|'activity'> The channels to send on.
+	 * @return list<'nc-notification'|'email'|'activity'|'sms'> The channels to send on.
 	 */
 	private static function keptPersonalChannels(RecipientDelivery $delivery): array {
 		return array_values(
 			array_filter(
-				['nc-notification', 'email', 'activity'],
+				['nc-notification', 'email', 'activity', 'sms'],
 				static fn (string $channel): bool => in_array($channel, $delivery->channels, true)
 			)
 		);

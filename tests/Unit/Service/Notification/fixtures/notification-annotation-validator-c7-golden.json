@@ -100,35 +100,35 @@
     "opt-in-string": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-null": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-mixed": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"webhook\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"webhook\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"integer\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"integer\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"double\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"double\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"array\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"array\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-empty": [],
@@ -481,7 +481,7 @@
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"talk\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"talk\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-message-category",
