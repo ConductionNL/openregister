@@ -22,15 +22,15 @@ use OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class CompiledScheduleFlowMatchTest extends TestCase {
 
 	private function compiled(bool $enabled = true, string $organisation = 'org-1'): CompiledScheduleFlow {

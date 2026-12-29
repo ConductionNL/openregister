@@ -29,8 +29,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The two spellings of a property filter, `x=v` and `filter[x]=v`, and the
  * rules that keep a control parameter out of both.
- *
- * @coversDefaultClass \OCA\OpenRegister\Support\FilterParams
  */
 class FilterParamsTest extends TestCase {
 
