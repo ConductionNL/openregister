@@ -27,7 +27,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalReportInterface
+ * @coversNothing
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ScheduleRefusalReportContractTest extends TestCase {
 

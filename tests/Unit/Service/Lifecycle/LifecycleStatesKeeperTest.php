@@ -34,6 +34,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper
  * @uses   \OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  *
  * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
  */

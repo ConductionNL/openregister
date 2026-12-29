@@ -28,6 +28,8 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\NotificationsServiceBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses \OCA\OpenRegister\Db\ServiceAliases
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class NotificationsServiceRegistrarTest extends TestCase {
 

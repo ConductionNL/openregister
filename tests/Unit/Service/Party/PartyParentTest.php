@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
  * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PartyParentTest extends TestCase {
 

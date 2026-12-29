@@ -44,6 +44,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
+ * @uses \OCA\OpenRegister\Service\Task\TaskRowFlagReads
+ * @uses \OCA\OpenRegister\Service\Task\TaskSubjectContexts
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FlowWiringTaskServicesTest extends TestCase {
 

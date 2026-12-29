@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ScheduleRefusalMiddlewareBehaviourTest extends TestCase {
 

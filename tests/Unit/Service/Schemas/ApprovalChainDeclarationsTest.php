@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
  * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ApprovalChainDeclarationsTest extends TestCase {
 	/**

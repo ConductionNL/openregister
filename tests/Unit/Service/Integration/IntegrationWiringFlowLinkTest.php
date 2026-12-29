@@ -39,6 +39,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class IntegrationWiringFlowLinkTest extends TestCase {
 
