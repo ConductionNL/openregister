@@ -1257,3 +1257,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:22:15Z cc-6 end ConductionNL/portaliq#5801 domain widget placed on #5819; ticket prefill and Playwright still open
 - 2026-12-29T10:22:15Z cc-6 run-end 25m reason:other: remaining review items claimed by siblings, story 5801 continued, needs ticket prefill and Playwright (no stack to run it) stories:ConductionNL/portaliq#5801
+- 2026-12-29T10:22:58Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
