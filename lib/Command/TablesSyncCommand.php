@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Repair\AdminUserIds;
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
 use OCP\IGroupManager;
 use Symfony\Component\Console\Command\Command;

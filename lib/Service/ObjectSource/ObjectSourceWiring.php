@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 
 /**
  * The wiring behind ObjectSourceRegistrar.

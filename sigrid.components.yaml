@@ -1573,7 +1573,6 @@ components:
       - ".*/lib/Service/ObjectSource/OrganisationSourceContext[.]php"
       - ".*/lib/Service/ObjectSource/OrganisationWrites[.]php"
       - ".*/lib/Service/ObjectSource/ReadsRowsById[.]php"
-      - ".*/lib/Service/ObjectSource/TablesCatalogueInterface[.]php"
       - ".*/lib/Service/ObjectSource/TablesCell[.]php"
       - ".*/lib/Service/ObjectSource/TablesColumnMapper[.]php"
       - ".*/lib/Service/ObjectSource/TablesEntityDescriptors[.]php"

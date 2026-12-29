@@ -3134,8 +3134,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/ReadsRowsById[.]php$'
         - type: directory
-          value: 'lib/Service/ObjectSource/TablesCatalogueInterface[.]php$'
-        - type: directory
           value: 'lib/Service/ObjectSource/TablesCell[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/TablesColumnMapper[.]php$'
