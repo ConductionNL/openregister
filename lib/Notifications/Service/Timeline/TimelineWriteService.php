@@ -94,29 +94,39 @@ class TimelineWriteService {
 		// An entry for named groups is the record alone, with no note: a note would list it to every
 		// internal reader of the notes. Its mentions reach the members among those named only, and it
 		// records no reference (recordReferences), which would show its text from the object it names.
-		if (($data['audienceGroups'] ?? []) !== [] && ($data['audienceGroups'] ?? null) !== null) {
-			$entry = $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => null]));
-			$this->derive(written: new WrittenEntry(object: $object, entry: $entry, message: $message), data: $data);
-
-			return $entry;
+		$commentId = null;
+		if (($data['audienceGroups'] ?? []) === [] || ($data['audienceGroups'] ?? null) === null) {
+			$visibility = $this->stringOrNull(data: $data, key: 'visibility');
+			$commentId  = $this->entryNoteId(object: $object, note: ['message' => $message, 'visibility' => $visibility]);
 		}
 
-		// As the session user, or as the system when a listener, a cron job or an import writes it.
-		$note = $this->notes->createEntryNote(
-			draft: new NoteDraft(
-				objectUuid: (string)$object->getUuid(),
-				message: $message,
-				visibility: $this->stringOrNull(data: $data, key: 'visibility')
-			)
-		);
-
-		$noteParts = ['message' => $message, 'commentId' => ($note['id'] ?? null)];
-		$entry = $this->entries->record(object: $object, data: array_merge($data, $noteParts));
-
+		$entry = $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => $commentId]));
 		$this->derive(written: new WrittenEntry(object: $object, entry: $entry, message: $message), data: $data);
 
 		return $entry;
 	}//end write()
+
+	/**
+	 * Write the note an entry hangs on, and give its id.
+	 *
+	 * As the session user, or as the system when a listener, a cron job or an import writes it.
+	 *
+	 * @param ObjectEntity                                  $object The object the entry is on.
+	 * @param array{message: string, visibility: ?string} $note   The note's text and visibility.
+	 *
+	 * @return mixed The note's id, or null when the note came back without one.
+	 */
+	private function entryNoteId(ObjectEntity $object, array $note): mixed {
+		$written = $this->notes->createEntryNote(
+			draft: new NoteDraft(
+				objectUuid: (string)$object->getUuid(),
+				message: $note['message'],
+				visibility: $note['visibility']
+			)
+		);
+
+		return ($written['id'] ?? null);
+	}//end entryNoteId()
 
 	/**
 	 * Write the same note onto several related objects at once.
@@ -275,8 +285,10 @@ class TimelineWriteService {
 		try {
 			$this->derived->mentions->apply(
 				written: $written,
-				register: $this->stringOrNull(data: $data, key: 'register'),
-				schema: $this->stringOrNull(data: $data, key: 'schema')
+				addressed: [
+					'register' => $this->stringOrNull(data: $data, key: 'register'),
+					'schema'   => $this->stringOrNull(data: $data, key: 'schema'),
+				]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[TimelineWriteService] Mentions in entry '.$written->uuid().' could not be applied', ['exception' => $e]);

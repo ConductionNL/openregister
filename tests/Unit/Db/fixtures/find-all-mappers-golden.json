@@ -1513,7 +1513,7 @@
     },
     "deny: unknown verb in the block": {
         "thrown": "OCA\\OpenRegister\\Exception\\AuthorizationBlockException",
-        "message": "The register \"zaken\" names \"frobnicate\", which no app declares. Grantable here: \"read\", \"create\", \"update\", \"delete\", \"destroy\", \"list\", \"export\", \"manage\", \"assign\", \"readFiles\", \"addFiles\", \"deleteFiles\", \"readGrants\".",
+        "message": "The register \"zaken\" names \"frobnicate\", which no app declares. Grantable here: \"read\", \"create\", \"update\", \"delete\", \"destroy\", \"list\", \"export\", \"manage\", \"assign\", \"readFiles\", \"addFiles\", \"deleteFiles\", \"readGrants\", \"noteAs\".",
         "code": 0,
         "queries": []
     },

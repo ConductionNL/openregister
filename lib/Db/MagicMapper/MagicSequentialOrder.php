@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
 
 /**
  * Order a table-by-table cross-schema search on the keys of the UNION path.
@@ -166,7 +166,7 @@ final class MagicSequentialOrder {
 			return $this->propertyFields[$rowKey];
 		}
 
-		if (array_key_exists($rowKey, MagicMetadataColumns::ALL) === true) {
+		if (array_key_exists($rowKey, MagicMetadataColumns::all()) === true) {
 			return '@self.' . substr($rowKey, strlen(self::PREFIX));
 		}
 

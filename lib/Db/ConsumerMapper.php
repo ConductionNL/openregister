@@ -304,7 +304,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 		$obj->hydrate($object);
 
 		if ($obj->getUuid() === null) {
-			$obj->setUuid(Uuid::v4());
+			$obj->setUuid(Uuid::v4()->toRfc4122());
 		}
 
 		return $this->insert(entity: $obj);

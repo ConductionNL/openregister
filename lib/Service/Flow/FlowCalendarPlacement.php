@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 
 /**
  * What FlowCalendarIndex::place() writes, moves or removes a moment for.
@@ -99,6 +100,17 @@ final class FlowCalendarPlacement {
 	public function nodeId(): string {
 		return (string)$this->node['id'];
 	}//end nodeId()
+
+	/**
+	 * The flow and the trigger node, as the moment index looks a moment up by.
+	 *
+	 * @return FlowMomentKey
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 */
+	public function momentKey(): FlowMomentKey {
+		return new FlowMomentKey(flowUuid: $this->flowUuid(), nodeId: $this->nodeId());
+	}//end momentKey()
 
 	/**
 	 * A new, unsaved moment for this placement, due at the given time.

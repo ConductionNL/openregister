@@ -227,22 +227,57 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$register = trim((string)($config['register'] ?? ''));
-		$schema = trim((string)($config['schema'] ?? ''));
-		if ($register === '' || $schema === '') {
+		$schema = self::assertTarget(config: $config);
+		$this->assertDateProperty(schema: $schema, property: self::textOf(config: $config, key: 'dateProperty'));
+		self::assertOffset(offset: self::textOf(config: $config, key: 'offset'));
+		self::assertWorkingCalendar(calendar: ($config['workingCalendar'] ?? null));
+		$this->assertActingIdentity(runAs: self::textOf(config: $config, key: 'runAs'));
+	}//end validateConfig()
+
+	/**
+	 * A config value as trimmed text, '' when it is absent.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 * @param string               $key    The config key.
+	 *
+	 * @return string
+	 */
+	private static function textOf(array $config, string $key): string {
+		return trim((string)($config[$key] ?? ''));
+	}//end textOf()
+
+	/**
+	 * Refuse a config that names no register or no schema.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return string The schema it names.
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private static function assertTarget(array $config): string {
+		$schema = self::textOf(config: $config, key: 'schema');
+		if (self::textOf(config: $config, key: 'register') === '' || $schema === '') {
 			throw new InvalidArgumentException('A calendar trigger must name the "register" and the "schema" whose records carry the date.');
 		}
 
-		$this->assertDateProperty(schema: $schema, property: trim((string)($config['dateProperty'] ?? '')));
-		self::assertOffset(offset: trim((string)($config['offset'] ?? '')));
+		return $schema;
+	}//end assertTarget()
 
-		$calendar = ($config['workingCalendar'] ?? null);
+	/**
+	 * Refuse a working calendar that is not named by its slug.
+	 *
+	 * @param mixed $calendar The configured calendar, null when none is.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is set and not text.
+	 */
+	private static function assertWorkingCalendar(mixed $calendar): void {
 		if ($calendar !== null && is_string($calendar) === false) {
 			throw new InvalidArgumentException('A calendar trigger\'s "workingCalendar" names a calendar by its slug, as text.');
 		}
-
-		$this->assertActingIdentity(runAs: trim((string)($config['runAs'] ?? '')));
-	}//end validateConfig()
+	}//end assertWorkingCalendar()
 
 	/**
 	 * Refuse a date property that the schema does not declare as a date.

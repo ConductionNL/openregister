@@ -204,7 +204,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 	}
 
 	public function testAChunkWithNoRowsLeftAfterTransformationPersistsNothing(): void {
-		$this->tables->expects($this->never())->method('ultraFastBulkSave');
+		$this->tables->expects($this->never())->method('ultraFastBulkSaveGroup');
 
 		$this->assertSame([], $this->call('guardedChunkRows', self::chunk(), []));
 	}
@@ -215,7 +215,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 		$db->expects($this->once())->method('rollBack');
 		$db->expects($this->never())->method('commit');
 		$this->build(db: $db);
-		$this->tables->method('ultraFastBulkSave')->willThrowException(new RuntimeException('deadlock'));
+		$this->tables->method('ultraFastBulkSaveGroup')->willThrowException(new RuntimeException('deadlock'));
 
 		$chunk = self::chunk();
 		try {
@@ -232,7 +232,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 		$db->expects($this->once())->method('commit');
 		$db->expects($this->never())->method('rollBack');
 		$this->build(db: $db);
-		$this->tables->expects($this->once())->method('ultraFastBulkSave')->willReturn([]);
+		$this->tables->expects($this->once())->method('ultraFastBulkSaveGroup')->willReturn([]);
 
 		$chunk = self::chunk();
 		(new SystemOperationContext())->run(fn () => $this->call('persistChunkRows', $chunk, [['uuid' => 'u-1']]));

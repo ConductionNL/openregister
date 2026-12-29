@@ -123,19 +123,7 @@ final class ExpiryDeclaration {
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function faults(mixed $block, array $properties): array {
-		if ($block === null) {
-			return [];
-		}
-
-		if (is_array($block) === false) {
-			return ['expiry must be an object with an action.'];
-		}
-
-		return array_merge(
-			self::actionFaults(action: ($block['action'] ?? null)),
-			self::keepFaults(keep: ($block['keep'] ?? []), properties: $properties),
-			self::actionFieldFaults(field: ($block['actionField'] ?? null), properties: $properties)
-		);
+		return (new ExpiryDeclarationFaults())->of(block: $block, properties: $properties);
 	}//end faults()
 
 	/**
@@ -323,97 +311,6 @@ final class ExpiryDeclaration {
 
 		return date_create(trim($value));
 	}//end parsedDate()
-
-	/**
-	 * Faults of the action.
-	 *
-	 * @param mixed $action The action as written.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function actionFaults(mixed $action): array {
-		if (is_string($action) === true && in_array($action, self::ACTIONS, true) === true) {
-			return [];
-		}
-
-		return [
-			sprintf(
-				'expiry.action "%s" is not allowed; use one of: %s.',
-				self::describe(value: $action),
-				implode(', ', self::ACTIONS)
-			),
-		];
-	}//end actionFaults()
-
-	/**
-	 * Faults of the kept-properties list.
-	 *
-	 * @param mixed                $keep       The list as written.
-	 * @param array<string, mixed> $properties The schema's properties.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function keepFaults(mixed $keep, array $properties): array {
-		if (is_array($keep) === false || array_is_list($keep) === false) {
-			return ['expiry.keep must be a list of property names.'];
-		}
-
-		$faults = [];
-		foreach ($keep as $name) {
-			if (self::isProperty(name: $name, properties: $properties) === false) {
-				$faults[] = sprintf('expiry.keep names "%s", which is not a property of this schema.', self::describe(value: $name));
-			}
-		}
-
-		return $faults;
-	}//end keepFaults()
-
-	/**
-	 * Faults of the per-object action field.
-	 *
-	 * @param mixed                $field      The field as written (null when absent).
-	 * @param array<string, mixed> $properties The schema's properties.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function actionFieldFaults(mixed $field, array $properties): array {
-		if ($field === null) {
-			return [];
-		}
-
-		if (self::isProperty(name: $field, properties: $properties) === false) {
-			return [sprintf('expiry.actionField names "%s", which is not a property of this schema.', self::describe(value: $field))];
-		}
-
-		return [];
-	}//end actionFieldFaults()
-
-	/**
-	 * Whether a written name is a property of the schema.
-	 *
-	 * @param mixed                $name       The name as written.
-	 * @param array<string, mixed> $properties The schema's properties.
-	 *
-	 * @return bool
-	 */
-	private static function isProperty(mixed $name, array $properties): bool {
-		return is_string($name) === true && array_key_exists($name, $properties) === true;
-	}//end isProperty()
-
-	/**
-	 * A written value as text for a message: itself when scalar, else its type.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private static function describe(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return gettype($value);
-	}//end describe()
 
 	/**
 	 * The empty value of the same kind.

@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
  * the others.
  *
  * FOUR DELETE DOORS ALREADY ASK THIS QUESTION — `objects#destroy`,
- * `deleted#destroy`, `bulk#delete` and `bulk#deleteSchema` via
+ * `deletedDestruction#destroy`, `bulk#delete` and `bulk#deleteSchema` via
  * {@see \OCA\OpenRegister\Service\SchemaDeletionService}. They ask it of
  * {@see Schema::hasArchivalAnnotation()}, the single definition of "is
  * archival". This guard is the fifth consumer of that same method, not a fifth
@@ -104,53 +104,6 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 	 * @var string
 	 */
 	public const CONTEXT_CASCADE = 'cascade';
-
-	/**
-	 * What each refusal says, per context and ground.
-	 *
-	 * This text reaches a citizen exercising a legal right, so it names the
-	 * obligation rather than the mechanism, and it ends on what happens next.
-	 *
-	 * @var array<string, array<string, array<string, string>>>
-	 */
-	private const WORDING = [
-		self::CONTEXT_ERASURE => [
-			self::GROUND_ARCHIVAL => [
-				'message' => 'The law requires us to keep this record, so we did not erase it.',
-				'basis' => 'GDPR art. 17(3)(b) and the Archiefwet.',
-				'action' => 'Name this record in your answer to the requester. '
-					. 'A records officer decides when it may be destroyed.',
-			],
-			self::GROUND_LEGAL_HOLD => [
-				'message' => 'This record is under a legal hold, so we did not erase it.',
-				'basis' => 'A hold placed by a records officer, usually for a case or an investigation.',
-				'action' => 'Name this record in your answer to the requester. '
-					. 'It can be erased once the hold is released.',
-			],
-			self::GROUND_UNRESOLVED => [
-				'message' => 'We could not read the retention rules for this record, so we left it alone.',
-				'basis' => 'Precaution, because a retention rule we cannot read may be a legal one.',
-				'action' => 'Ask an administrator to repair the schema, then run the request again.',
-			],
-		],
-		self::CONTEXT_CASCADE => [
-			self::GROUND_ARCHIVAL => [
-				'message' => 'The law requires us to keep this record. Its parent is gone, this record stays.',
-				'basis' => 'GDPR art. 17(3)(b) and the Archiefwet.',
-				'action' => 'Point this record at a live parent, or record why the reference may dangle.',
-			],
-			self::GROUND_LEGAL_HOLD => [
-				'message' => 'This record is under a legal hold. Its parent is gone, this record stays.',
-				'basis' => 'A hold placed by a records officer, usually for a case or an investigation.',
-				'action' => 'Point this record at a live parent, or clean it up once the hold is released.',
-			],
-			self::GROUND_UNRESOLVED => [
-				'message' => 'We could not read the retention rules for this record, so we left it alone.',
-				'basis' => 'Precaution, because a retention rule we cannot read may be a legal one.',
-				'action' => 'Ask an administrator to repair the schema, then clean up this record by hand.',
-			],
-		],
-	];
 
 	/**
 	 * Memoised schema lookups, keyed by the raw schema identifier.
@@ -363,7 +316,7 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 	private function report(DeletionCandidate $candidate, string $ground): array {
 		$report = array_merge(
 			['uuid' => $candidate->uuid, 'schema' => $candidate->schemaAsCarried(), 'ground' => $ground, 'operation' => $candidate->operation],
-			self::WORDING[$candidate->operation][$ground]
+			self::wording()[$candidate->operation][$ground]
 		);
 
 		if ($candidate->register !== null && $candidate->register !== '') {
@@ -372,5 +325,25 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 
 		return $report;
 	}//end report()
+
+	/**
+	 * What each refusal says, per context and ground.
+	 *
+	 * This text reaches a citizen exercising a legal right, so it names the
+	 * obligation rather than the mechanism, and it ends on what happens next.
+	 *
+	 * Read once per process from archival-retention-wording.json beside this class,
+	 * keyed by the CONTEXT_* and then the GROUND_* constants' values.
+	 *
+	 * @return array<string, array<string, array<string, string>>> The wording per context and ground.
+	 */
+	private static function wording(): array {
+		static $wording = null;
+		if ($wording === null) {
+			$wording = json_decode((string) file_get_contents(__DIR__ . '/archival-retention-wording.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $wording;
+	}//end wording()
 
 }//end class

@@ -66,4 +66,32 @@ class CreatorPropertyFilterTailTest extends TestCase {
 
 		$this->assertSame(['@self' => ['id' => 'obj-1'], 'id' => 'obj-1'], $served);
 	}//end testAnObjectWithoutASchemaKeepsOnlyItsIdAndMetadata()
+
+	/**
+	 * When the schema cannot be read, the warning names the share and the reason, and no property is served.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaIsLoggedWithTheShareAndServedBare(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException(new \RuntimeException('schema gone'));
+		$creator = $this->createMock(ShareCreatorCheck::class);
+		$creator->expects($this->never())->method('asCreator');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[Federation] shared object served without properties: schema gone',
+			['shareId' => 42]
+		);
+
+		$filter = new CreatorPropertyFilter($creator, $schemas, $this->createMock(PropertyRbacHandlerInterface::class), $logger);
+
+		$share = new FederatedShare();
+		$share->setId(42);
+		$object = new ObjectEntity();
+		$object->setSchema('9');
+
+		$served = $filter->readable(share: $share, object: $object, rendered: ['id' => 'obj-2', 'title' => 'Open']);
+
+		$this->assertSame(['id' => 'obj-2'], $served);
+	}//end testAnUnreadableSchemaIsLoggedWithTheShareAndServedBare()
 }//end class

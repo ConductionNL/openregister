@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 
 declare(strict_types=1);
@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
-use OCP\IUser;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,7 +45,7 @@ use Throwable;
  * schema, decide alike. A register lookup that fails counts as declared
  * (fail-closed). Both answers are kept for the request.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 final class SecondFactorReadGate {
 
@@ -58,13 +55,6 @@ final class SecondFactorReadGate {
 	 * @var string
 	 */
 	public const ANNOTATION = Schema::SECOND_FACTOR_ANNOTATION;
-
-	/**
-	 * Nextcloud's backup-codes provider, which is not a second factor on its own.
-	 *
-	 * @var string
-	 */
-	private const BACKUP_CODES = 'backup_codes';
 
 	/**
 	 * The session key Nextcloud sets when the request signed in with an app password.
@@ -90,17 +80,15 @@ final class SecondFactorReadGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRegistry               $registry  The second-factor providers enabled per account.
-	 * @param IUserManager            $users     Resolves the caller's account.
+	 * @param SecondFactorProviders   $providers Whether an account has a real second-factor provider enabled.
 	 * @param ISession                $session   Tells an app-password sign-in apart.
 	 * @param RegisterMapperInterface $registers The registers holding a schema.
 	 * @param LoggerInterface         $logger    Records each refusal.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function __construct(
-		private readonly IRegistry $registry,
-		private readonly IUserManager $users,
+		private readonly SecondFactorProviders $providers,
 		private readonly ISession $session,
 		private readonly RegisterMapperInterface $registers,
 		private readonly LoggerInterface $logger,
@@ -115,7 +103,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return string|null The refusal, naming the requirement and the scope that declares it.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function readRefusal(Schema $schema, ?string $userId): ?string {
 		if ($this->hasVerifiedSecondFactor(userId: $userId) === true) {
@@ -140,7 +128,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return bool True only for the literal `true`.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public static function declares(?array $configuration): bool {
 		return (($configuration ?? [])[self::ANNOTATION] ?? false) === true;
@@ -153,7 +141,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function hasVerifiedSecondFactor(?string $userId): bool {
 		if ($userId === null || $userId === '') {
@@ -174,7 +162,7 @@ final class SecondFactorReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function verifies(string $userId): bool {
 		return $this->providerEnabled(userId: $userId) === true
@@ -190,12 +178,7 @@ final class SecondFactorReadGate {
 	 */
 	private function providerEnabled(string $userId): bool {
 		try {
-			$user = $this->users->get($userId);
-			if ($user === null) {
-				return false;
-			}
-
-			return $this->enablesRealProvider(user: $user);
+			return $this->providers->enabledFor(userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SecondFactorReadGate] The second-factor providers could not be read; treating the caller as without one',
@@ -205,23 +188,6 @@ final class SecondFactorReadGate {
 
 		return false;
 	}//end providerEnabled()
-
-	/**
-	 * Whether any provider other than backup codes is enabled for the user.
-	 *
-	 * @param IUser $user The account.
-	 *
-	 * @return bool
-	 */
-	private function enablesRealProvider(IUser $user): bool {
-		foreach ($this->registry->getProviderStates($user) as $provider => $enabled) {
-			if ($enabled === true && $provider !== self::BACKUP_CODES) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end enablesRealProvider()
 
 	/**
 	 * The scope that declares the requirement for this schema, or '' when none does.

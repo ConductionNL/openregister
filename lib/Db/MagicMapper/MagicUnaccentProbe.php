@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  * the `unaccent` extension. MariaDB and MySQL fold through a collation and need
  * nothing. Any other platform cannot fold.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class MagicUnaccentProbe {
 
@@ -87,7 +87,7 @@ final class MagicUnaccentProbe {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function available(): bool {
 		return $this->reason() === '';
@@ -98,7 +98,7 @@ final class MagicUnaccentProbe {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function reason(): string {
 		$this->reason ??= $this->ask();
@@ -115,7 +115,7 @@ final class MagicUnaccentProbe {
 	 *
 	 * @return SearchFolding
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function folding(bool $wanted): SearchFolding {
 		$platform = $this->db->getDatabasePlatform();

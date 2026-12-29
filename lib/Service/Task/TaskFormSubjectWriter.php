@@ -23,17 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
-use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
-use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use RuntimeException;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 
 /**
  * The lifecycle input allowlist, the transition path and the inline path.
@@ -52,11 +46,11 @@ final class TaskFormSubjectWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine $engine The one allowlist, and the transition write.
+	 * @param TransitionEngineInterface $engine The one allowlist, and the transition write.
 	 * @param TaskFormInlineSave $inline The ordinary object write, for an inline field list.
 	 */
 	public function __construct(
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 		private readonly TaskFormInlineSave $inline,
 	) {
 
@@ -83,7 +77,7 @@ final class TaskFormSubjectWriter {
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 * @spec openspec/changes/archive/2026-12-07-task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
 	 */
-	public function write(TaskFormSubmission $submission, ?array $form): array {
+	public function write(TaskFormSubmission $submission, array|null $form): array {
 		if (self::isFieldForm(form: $form) === false) {
 			// No form, or an external one: no field values are accepted at
 			// all. An empty payload skips the allowlist entirely, so a
@@ -275,40 +269,13 @@ final class TaskFormSubjectWriter {
 	 */
 	private function transition(TaskSubjectTransition $target, array $data): void {
 		try {
-			$this->engine->transition(objectId: $target->objectUuid, action: $target->action, data: $data);
+			TaskSubjectTransitionRun::run(engine: $this->engine, target: $target, data: $data);
 		} catch (InvalidTransitionInputException $refused) {
 			// The engine's kind is not recoverable from its declaration here,
 			// so read it off the message the same method wrote.
 			throw self::refusal(refused: $refused, declared: null);
-		} catch (NotAuthorizedException $denied) {
-			throw new TaskAccessDeniedException(message: $denied->getMessage());
-		} catch (LifecycleSubjectNotFoundException $missing) {
-			throw self::subjectNotFound(missing: $missing);
-		} catch (HookStoppedException | ValidationException | CustomValidationException | RuntimeException $refused) {
-			throw new TaskSubjectWriteRefusedException(message: $refused->getMessage(), previous: $refused);
 		}
 	}//end transition()
-
-	/**
-	 * The task-side answer to the engine's "subject not found".
-	 *
-	 * The engine reports a subject the caller may not READ as "not found",
-	 * so the object endpoints do not leak its existence. The task endpoint
-	 * has already shown this performer the task, so it keeps answering a
-	 * read denial as the access denial it was.
-	 *
-	 * @param LifecycleSubjectNotFoundException $missing The engine's report.
-	 *
-	 * @return TaskAccessDeniedException|TaskSubjectWriteRefusedException The translated exception.
-	 */
-	private static function subjectNotFound(LifecycleSubjectNotFoundException $missing): TaskAccessDeniedException|TaskSubjectWriteRefusedException {
-		$cause = $missing->getPrevious();
-		if ($cause instanceof NotAuthorizedException) {
-			return new TaskAccessDeniedException(message: $cause->getMessage());
-		}
-
-		return new TaskSubjectWriteRefusedException(message: $missing->getMessage(), previous: $missing);
-	}//end subjectNotFound()
 
 	/**
 	 * The task-side 400 for an allowlist refusal, its kind derived rather than guessed.

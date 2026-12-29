@@ -98,7 +98,7 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 	public function testAnEntryThatIsNotTheServiceRefusesAsUnreadable(): void {
 		$this->container->expects($this->once())
 			->method('get')
-			->with(DelegationService::class)
+			->with(\OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class)
 			->willReturn(new stdClass());
 		$this->logger->expects($this->never())->method('error');
 
@@ -138,7 +138,7 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): object {
-				if ($id === DelegationService::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class) {
 					return $service;
 				}
 
