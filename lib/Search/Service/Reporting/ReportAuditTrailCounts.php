@@ -79,7 +79,15 @@ class ReportAuditTrailCounts {
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function data(ReportSectionRun $run): array {
-		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run));
+		$metric = (new ReportRecordedMetric())->of(section: $run->section);
+		if ($metric !== null && $run->type() === 'series') {
+			throw new InvalidArgumentException('An audit trail metric MUST be on a total or grouped section');
+		}
+
+		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run), metric: $metric);
+		if ($metric !== null && $run->type() === 'total') {
+			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => ($counts[''] ?? null)]]];
+		}
 
 		return ['groups' => $this->groups(run: $run, counts: $counts)];
 	}//end data()
@@ -89,14 +97,18 @@ class ReportAuditTrailCounts {
 	 *
 	 * @param ReportSectionRun                         $run The section.
 	 * @param callable(array<string, mixed>): string $key Names the group an entry counts in.
+	 * @param string|null                            $metric The metric over a recorded number, null to count.
 	 *
-	 * @return array<int|string, int>
+	 * @return array<int|string, int|float|null> Per key, the count or the metric's figure.
 	 *
 	 * @throws InvalidArgumentException When a filter is unknown or the trail is too long to count.
 	 * @throws NotAuthorizedException When nobody is signed in.
 	 */
-	private function counted(ReportSectionRun $run, callable $key): array {
+	private function counted(ReportSectionRun $run, callable $key, ?string $metric=null): array {
 		$counts = [];
+		$values = [];
+		$numbers = new ReportRecordedMetric();
+		$field = (string)($run->section['field'] ?? '');
 		try {
 			$recorded = $this->recordedFilters(run: $run);
 			foreach ($this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)) as $entry) {
@@ -106,14 +118,38 @@ class ReportAuditTrailCounts {
 
 				$value = $key($entry);
 				$counts[$value] = (($counts[$value] ?? 0) + 1);
+				$values[$value] ??= [];
+				if ($metric !== null) {
+					$values[$value] = $this->withNumber(list: $values[$value], number: $numbers->number(entry: $entry, field: $field));
+				}
 			}
 		} catch (LengthException $e) {
 			// The caller can fix this with a shorter period or a filter, so it is a 400, not a 500.
 			throw new InvalidArgumentException($e->getMessage(), 0, $e);
 		}
 
-		return $counts;
+		if ($metric === null) {
+			return $counts;
+		}
+
+		return array_map(static fn (array $list): ?float => $numbers->figure(metric: $metric, values: $list), $values);
 	}//end counted()
+
+	/**
+	 * The list with the number added, or unchanged when the entry recorded none.
+	 *
+	 * @param array<int, float> $list   The numbers so far.
+	 * @param float|null        $number The entry's number.
+	 *
+	 * @return array<int, float>
+	 */
+	private function withNumber(array $list, ?float $number): array {
+		if ($number !== null) {
+			$list[] = $number;
+		}
+
+		return $list;
+	}//end withNumber()
 
 	/**
 	 * The function that names the group an entry counts in, by section type.

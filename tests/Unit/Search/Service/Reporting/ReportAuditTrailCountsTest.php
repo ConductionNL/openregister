@@ -265,4 +265,41 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$this->assertSame([['key' => 'ag-1', 'value' => 2], ['key' => 'ag-2', 'value' => 2]], $byAgent['groups']);
 	}
 
+	public function testATotalSumsARecordedNumberAndLeavesOutEntriesWithoutIt(): void {
+		$runs = $this->counts(entries: self::RUNS);
+		$source = self::source(['filters' => ['changed.dryRun' => ['ne' => true]]]);
+
+		$sum = $runs->data(new ReportSectionRun($source, ['type' => 'total', 'title' => 'Prompt tokens', 'metric' => 'sum', 'field' => 'changed.usage.promptTokens'], self::quarter()));
+		$this->assertSame([['key' => 'Prompt tokens', 'value' => 10.0]], $sum['groups']);
+
+		$mean = $runs->data(new ReportSectionRun($source, ['type' => 'total', 'metric' => 'avg', 'field' => 'changed.durationMs'], self::quarter()));
+		$this->assertSame(750.0, $mean['groups'][0]['value']);
+
+		$median = $runs->data(new ReportSectionRun($source, ['type' => 'total', 'metric' => 'MEDIAN', 'field' => 'changed.durationMs'], self::quarter()));
+		$this->assertSame(750.0, $median['groups'][0]['value']);
+
+		$p95 = $runs->data(new ReportSectionRun($source, ['type' => 'total', 'metric' => 'p95', 'field' => 'changed.durationMs'], self::quarter()));
+		$this->assertEqualsWithDelta(1155.0, $p95['groups'][0]['value'], 0.0001);
+	}
+
+	public function testAGroupedMetricGivesAFigurePerGroupAndNullWhereNoEntryRecordedTheNumber(): void {
+		$source = self::source(['filters' => ['changed.agentId' => ['ag-1', 'ag-2']]]);
+		$data = $this->counts(entries: self::RUNS)->data(new ReportSectionRun($source, ['type' => 'grouped', 'groupBy' => 'changed.agentId', 'metric' => 'avg', 'field' => 'changed.durationMs'], self::quarter()));
+
+		$this->assertSame([['key' => 'ag-1', 'value' => 750.0], ['key' => 'ag-2', 'value' => null]], $data['groups']);
+	}
+
+	public function testAMetricWithoutARecordedFieldOrOnASeriesIsRefused(): void {
+		$runs = $this->counts(entries: self::RUNS);
+		try {
+			$runs->data(new ReportSectionRun(self::source(), ['type' => 'total', 'metric' => 'sum', 'field' => 'object'], self::quarter()));
+			$this->fail('A metric over a column must be refused.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('changed.<path>', $e->getMessage());
+		}
+
+		$this->expectException(InvalidArgumentException::class);
+		$runs->data(new ReportSectionRun(self::source(), ['type' => 'series', 'interval' => 'month', 'metric' => 'sum', 'field' => 'changed.durationMs'], self::quarter()));
+	}
+
 }
