@@ -2089,6 +2089,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T14:14:14Z rc-6 run-end 18m reason:other: review queue's only PR was held by a sibling, most stories claimed by rc-1; two slices done, stopped early after context check stories:ConductionNL/filinq#3085
 2026-12-29T14:17:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:20:33Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:59:50Z rc-7 end reviews approved: learniq#4117 keepiq#2966 openregister#21628 openregister#21632 openregister#21633 openregister#21637 openregister#21641 openregister#21642 openregister#21639 pipelinq#6499; integriq#5868 unclaimed after a refused post
+- 2026-12-29T14:59:50Z rc-7 run-end 40m reason:other: review queue worked to the time limit, 10 reviews posted stories:none
 2026-12-29T14:35:41Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:46:34Z rc-2 run-end 33m reason:other: auto mode refused the tables#151 merge and the progress comment (Undermining Oversight); checks passed (psalm 0, unit 4 env errors from missing Circles) stories:ConductionNL/.github#1332
@@ -2096,3 +2098,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T14:37:14Z rc-5 run-end 41m reason:other: time used, story 3085 kept claimed for the next run stories:ConductionNL/filinq#3085
 - 2026-12-29T14:42:03Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:55:30Z rc-8 end reviews: approved humaniq#2055 keepiq#2965 openregister#21622 openregister#21633; changes portaliq#5865 openregister#17496 keepiq#2742; progress notes openregister#17366
+- 2026-12-29T14:55:30Z rc-8 run-end 38m reason:other: review queue worked to conflicts; left conflicts too large for the time left stories:ConductionNL/humaniq#2055,ConductionNL/keepiq#2965,ConductionNL/openregister#21622,ConductionNL/openregister#21633,ConductionNL/portaliq#5865,ConductionNL/openregister#17496,ConductionNL/keepiq#2742,ConductionNL/openregister#17366
+2026-12-29T15:11:05Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
