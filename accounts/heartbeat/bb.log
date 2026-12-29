@@ -1528,3 +1528,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:51:57Z bb-1 end ConductionNL/portaliq#5380 gates fixed already, waiting on #5782 and a stack for the render
 - 2026-12-29T00:51:57Z bb-1 run-end 20m reason:other: queue empty for bb, own PRs waiting on others or main lock file, no stack for render; stories:ConductionNL/portaliq#5380
+2026-12-29T00:46:48Z bb-4 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
+2026-12-29T00:46:48Z bb-4 note ConductionNL/portaliq#5380 progress comment posted; #5779 gates green, signed-in render still open
+2026-12-29T00:46:48Z bb-4 run-end 45m reason:other: state-branch claim pushes kept losing (local ~/st diverged, slice claims all failed), no slice built stories:ConductionNL/portaliq#5380
+2026-12-29T00:51:08Z bb-2 start
+- pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
