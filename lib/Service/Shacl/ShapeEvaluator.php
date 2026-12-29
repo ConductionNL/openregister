@@ -92,6 +92,8 @@ final class ShapeEvaluator {
 	 * @return ShaclReport
 	 *
 	 * @throws PathLimitExceededException When a path, the shape nesting or the number of evaluations trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
 	public function validate(array $compiled, Graph $data): ShaclReport {
 		$this->evaluations = 0;
