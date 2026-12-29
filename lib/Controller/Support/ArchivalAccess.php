@@ -103,6 +103,8 @@ final class ArchivalAccess {
 	 * Refuse a caller who is not signed in, or is neither an archivist nor an admin.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may go on.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function checkArchivistRole(): ?JSONResponse {
 		$user = $this->userSession->getUser();
