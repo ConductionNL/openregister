@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
+ *
  * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\MailHeaderMapper::class)]

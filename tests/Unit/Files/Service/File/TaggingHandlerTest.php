@@ -41,6 +41,7 @@ use RuntimeException;
 /**
  * TaggingHandler tag checks and colours.
  *
+ *
  * @spec openspec/specs/flow-engine/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]

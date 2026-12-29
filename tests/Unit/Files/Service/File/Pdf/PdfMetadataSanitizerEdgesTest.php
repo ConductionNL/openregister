@@ -24,6 +24,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;

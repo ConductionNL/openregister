@@ -52,6 +52,13 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
 class NoteServiceEdgesTest extends TestCase {
 
 	private const CASE_UUID = 'cccccccc-0000-4000-8000-000000000031';

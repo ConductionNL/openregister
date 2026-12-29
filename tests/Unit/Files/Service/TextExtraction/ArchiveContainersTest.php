@@ -20,6 +20,7 @@ use ZipArchive;
  * the inner archive. Closing removes every temporary copy, and a member that cannot be opened
  * leaves none behind.
  *
+ *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers::class)]

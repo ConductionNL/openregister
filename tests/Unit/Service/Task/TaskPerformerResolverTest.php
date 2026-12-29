@@ -30,14 +30,14 @@ use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use OCP\IGroupManager;
 use OCP\IGroup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Strategy behaviour over expanded pools.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskPerformerResolver
- * @covers \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPerformerResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskPerformerResolverTest extends TestCase {
 
 	/**

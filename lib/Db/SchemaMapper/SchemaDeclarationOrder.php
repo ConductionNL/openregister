@@ -134,6 +134,11 @@ final class SchemaDeclarationOrder {
 	public const MERGE = 170;
 
 	/**
+	 * The processing annotation: the legal basis of a catalogue entry and the `logReads` switch.
+	 */
+	public const PROCESSING = 175;
+
+	/**
 	 * The party annotation, advisory.
 	 */
 	public const PARTY = 180;

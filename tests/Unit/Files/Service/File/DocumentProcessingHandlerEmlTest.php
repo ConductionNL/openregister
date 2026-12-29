@@ -77,6 +77,8 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\PdfAnonymisationException::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
@@ -87,8 +89,6 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 class DocumentProcessingHandlerEmlTest extends TestCase {
 
 	private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

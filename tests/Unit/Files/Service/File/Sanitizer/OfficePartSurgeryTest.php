@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * parts; custom properties that hold anything but text cannot be masked, so they are removed
  * and reported (under an active mask) or left (without one).
  *
+ *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]

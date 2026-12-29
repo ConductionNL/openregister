@@ -76,13 +76,13 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 #[CoversClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\FilesServiceBindings::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

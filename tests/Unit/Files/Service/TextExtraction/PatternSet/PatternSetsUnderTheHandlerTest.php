@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
@@ -54,11 +56,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
 final class PatternSetsUnderTheHandlerTest extends TestCase {
 
 	private const TEXT = 'Het voertuig met kenteken 12-GBK-3 van BSN 111222333.';

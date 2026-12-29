@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * A part without a body answers null; every call starts from a clean title, section list
  * and truncation flag, so a parser reused across parts never carries one into the next.
  *
+ *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser::class)]

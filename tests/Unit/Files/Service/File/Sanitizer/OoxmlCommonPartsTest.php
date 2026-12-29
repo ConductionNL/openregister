@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * without a mask); custom properties follow the mask; customXml goes with every relationship
  * pointing at it, the package root's own `_rels/.rels` included.
  *
+ *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts::class)]

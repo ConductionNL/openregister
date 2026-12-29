@@ -409,6 +409,13 @@ The schemas index SHALL offer "Import from provider" beside "Add schema", and a 
 - AND after applying, the schema version is bumped and the changelog names both properties
 - @e2e tests/e2e/schema-import/update-from-source.spec.ts
 
+#### Scenario: A folder reference is refused with a clear message
+- GIVEN a tree provider and a reference that is a folder in its listing (no `.json` file)
+- WHEN preview or import is called
+- THEN the answer is 400 `not_a_schema` with the message "This is a folder. Pick a schema inside it."
+- AND no outbound fetch is made
+- @e2e exclude: covered by the unit test JsonSchemaImporterTest::testAFolderReferenceIsRefusedBeforeAnythingIsFetched
+
 #### Scenario: An administrator adds and tests a provider
 - GIVEN an administrator on Settings, Integrations, Schema providers
 - WHEN they add a provider of kind "Objecttypen API" with a base URL and a token and click "Test connection"

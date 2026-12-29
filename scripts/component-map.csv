@@ -4528,6 +4528,7 @@ Service/SchemaImport/SnapshotProvenanceMigration.php,46,Service,Service,Service/
 Service/Schemas/,,Service,,,,,Core
 Service/Schemas/PropertyValidatorHandlerInterface.php,,Service,,,,,Kernel
 Service/Schemas/RetentionAnnotationValidator.php,,Service,,,,,Core
+Service/Schemas/ProcessingAnnotationValidator.php,,Service,,,,,Core
 Service/Search/,,Service,,,,,Core
 Service/Security/,,Service,,,,,Core
 Service/Serializer/,,Service,,,,,Core

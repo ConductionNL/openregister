@@ -40,7 +40,9 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterf
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
