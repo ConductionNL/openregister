@@ -50,6 +50,7 @@ AppHost/Scheduling/ScheduleManifest.php,37,AppHost,Platform,Platform/AppHost/Sch
 AppHost/Scheduling/ScheduleManifestLoader.php,65,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleManifestLoader.php,0,,Integrations
 AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleValidationException.php,0,,Kernel
 AppHost/Search/AbstractSchemaSearchProvider.php,149,AppHost,Platform,Platform/AppHost/Search/AbstractSchemaSearchProvider.php,0,,Integrations
+AppHost/Service/AppHostSettingsAudit.php,,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsAudit.php,0,,Integrations
 AppHost/Service/AppHostSettingsService.php,203,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsService.php,0,,Integrations
 AppHost/Service/FeatureToggleService.php,157,AppHost,Platform,Platform/AppHost/Service/FeatureToggleService.php,0,,Integrations
 AppHost/Service/GenericActionAuthService.php,88,AppHost,Platform,Platform/AppHost/Service/GenericActionAuthService.php,22,,Integrations
