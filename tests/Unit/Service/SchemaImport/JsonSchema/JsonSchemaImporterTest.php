@@ -173,6 +173,27 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertArrayNotHasKey('required', $servers['items']);
 	}
 
+	public function testEveryDroppedKeywordIsListedWithItsPath(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'don/dropped.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/dropped',
+			'title'      => 'Dropped',
+			'type'       => 'object',
+			'properties' => [
+				'id'   => ['type' => 'string', 'readOnly' => true],
+				'tags' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['label' => ['type' => 'string', 'deprecated' => true]]]],
+				'kept' => ['type' => 'string'],
+			],
+		]);
+
+		$result = $importer->import(new SourceReference($this->don(), 'don/dropped.json'), ImportOptions::fromArray([]));
+
+		$this->assertArrayNotHasKey('readOnly', $result->properties['id']);
+		$this->assertArrayNotHasKey('deprecated', $result->properties['tags']['items']['properties']['label']);
+		$paths = array_column(array_filter($result->warnings, static fn (array $w): bool => ($w['code'] ?? '') === 'keyword_dropped'), 'path');
+		$this->assertEqualsCanonicalizing(['properties.id.readOnly', 'properties.tags.items.properties.label.deprecated'], $paths);
+	}
+
 	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {
 		$this->boundSlug = 'don-organisation';
 		$result          = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));

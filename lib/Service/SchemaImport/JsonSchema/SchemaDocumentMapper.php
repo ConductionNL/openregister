@@ -86,8 +86,9 @@ class SchemaDocumentMapper
             context: new RefContext(provider: $provider, bound: $this->bound)
         );
 
-        $resolution->properties = $this->cleanedAll(properties: $resolution->properties, required: (array) ($flat['required'] ?? []));
-        $resolution->warnings = array_merge($resolution->warnings, $flattened['warnings']);
+        $dropped = [];
+        $resolution->properties = $this->cleanedAll(properties: $resolution->properties, required: (array) ($flat['required'] ?? []), warnings: $dropped);
+        $resolution->warnings = array_merge($resolution->warnings, $flattened['warnings'], $dropped);
         return $resolution;
     }//end map()
 
@@ -96,14 +97,20 @@ class SchemaDocumentMapper
      *
      * @param array<string, mixed> $properties The resolved properties.
      * @param array<int, mixed>    $required   The required property names.
+     * @param array<int, mixed>    $warnings   Receives one entry per dropped keyword.
      *
      * @return array<string, mixed> The cleaned properties.
      */
-    private function cleanedAll(array $properties, array $required): array
+    private function cleanedAll(array $properties, array $required, array &$warnings): array
     {
         $names = array_map('strval', $required);
         foreach ($properties as $name => $property) {
-            $properties[$name] = $this->cleaned(property: (array) $property, required: in_array((string) $name, $names, true));
+            $properties[$name] = $this->cleaned(
+                property: (array) $property,
+                required: in_array((string) $name, $names, true),
+                path: 'properties.'.$name,
+                warnings: $warnings
+            );
         }
 
         return $properties;
@@ -238,56 +245,51 @@ class SchemaDocumentMapper
     /**
      * One property without annotation keys the register does not use.
      *
-     * @param array<string, mixed> $property The resolved property.
+     * Every dropped keyword is listed in `$warnings` with its path, so nothing is lost silently.
+     * A nested `required` name list becomes `required: true` on each named child, because the
+     * register keeps `required` as a flag per property and the parent's own flag would overwrite a list.
+     *
+     * @param array<string, mixed> $property The resolved property, possibly an object or an array of objects.
      * @param bool                 $required Whether the document lists it as required.
+     * @param string               $path     The property path, for the drop report.
+     * @param array<int, mixed>    $warnings Receives one entry per dropped keyword.
      *
      * @return array<string, mixed> The property.
      */
-    private function cleaned(array $property, bool $required): array
+    private function cleaned(array $property, bool $required, string $path, array &$warnings): array
     {
-        $property = $this->nestedRequiredFlagged(property: array_diff_key($property, array_flip(self::DROPPED)));
+        foreach (self::DROPPED as $keyword) {
+            if (array_key_exists($keyword, $property) === true) {
+                $warnings[] = ['code' => 'keyword_dropped', 'path' => $path.'.'.$keyword, 'message' => sprintf('keyword "%s" dropped', $keyword)];
+                unset($property[$keyword]);
+            }
+        }
+
+        if (is_array($property['items'] ?? null) === true) {
+            $property['items'] = $this->cleaned(property: $property['items'], required: false, path: $path.'.items', warnings: $warnings);
+        }
+
+        if (is_array($property['properties'] ?? null) === true) {
+            $names = [];
+            if (is_array($property['required'] ?? null) === true) {
+                $names = array_map('strval', $property['required']);
+            }
+
+            unset($property['required']);
+            foreach ($property['properties'] as $name => $child) {
+                $property['properties'][$name] = $this->cleaned(
+                    property: (array) $child,
+                    required: in_array((string) $name, $names, true),
+                    path: $path.'.properties.'.$name,
+                    warnings: $warnings
+                );
+            }
+        }
+
         if ($required === true) {
             $property['required'] = true;
         }
 
         return $property;
     }//end cleaned()
-
-    /**
-     * Turn a nested `required` name list into `required: true` on each named child.
-     *
-     * The register keeps `required` as a flag per property, so a list on an object
-     * (or on the object an array holds) would be overwritten by the parent's own flag.
-     *
-     * @param array<string, mixed> $property The property, possibly an object or an array of objects.
-     *
-     * @return array<string, mixed> The property with its nested required names as child flags.
-     */
-    private function nestedRequiredFlagged(array $property): array
-    {
-        if (isset($property['items']) === true && is_array($property['items']) === true) {
-            $property['items'] = $this->nestedRequiredFlagged(property: $property['items']);
-        }
-
-        if (isset($property['properties']) === false || is_array($property['properties']) === false) {
-            return $property;
-        }
-
-        $names = [];
-        if (is_array($property['required'] ?? null) === true) {
-            $names = array_map('strval', $property['required']);
-        }
-
-        unset($property['required']);
-        foreach ($property['properties'] as $name => $child) {
-            $child = $this->nestedRequiredFlagged(property: (array) $child);
-            if (in_array((string) $name, $names, true) === true) {
-                $child['required'] = true;
-            }
-
-            $property['properties'][$name] = $child;
-        }
-
-        return $property;
-    }//end nestedRequiredFlagged()
 }//end class
