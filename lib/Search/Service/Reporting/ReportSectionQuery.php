@@ -139,25 +139,29 @@ class ReportSectionQuery {
 	}//end statusHistoryGroups()
 
 	/**
-	 * Refuse a grouped section whose grouping or metric list is malformed, before anything is read.
+	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the grouping or the metrics are malformed.
+	 * @throws InvalidArgumentException When the grouping, the metrics or an ordering option is malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function assertGrouped(array $section): void {
+	public function assertGrouped(array $section, int|string $index): void {
 		$grouped = new ReportGroupedSection(run: static fn (): array => []);
 		if ($grouped->applies(section: $section) === true) {
 			$grouped->assertValid(section: $section);
 		}
+
+		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
 	}//end assertGrouped()
 
 	/**
-	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 * A total or grouped section: one total row, or a row per group with the listed rows kept,
+	 * then ordered and cut after `limit` as the section asks.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -180,7 +184,7 @@ class ReportSectionQuery {
 
 		$groups = $this->groupedBy(source: $source, call: ['section' => $section, 'metric' => $metric, 'field' => $field, 'filter' => $filter]);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		return (new ReportSectionRows())->shaped(groups: $groups, section: $section);
 	}//end aggregateGroups()
 
 	/**
