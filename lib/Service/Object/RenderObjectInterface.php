@@ -119,6 +119,8 @@ interface RenderObjectInterface {
 	 *
 	 * @return ObjectEntity The rendered entity.
 	 *
+	 * @deprecated Since this release; removed in the next major. Call render() with a RenderRequest instead.
+	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Mirrors RenderObject::renderEntity(), kept for its callers.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
@@ -127,13 +129,13 @@ interface RenderObjectInterface {
 		ObjectEntity $entity,
 		array|string|null $_extend = [],
 		int $depth = 0,
-		?array $filter = [],
-		?array $fields = [],
-		?array $unset = [],
-		?array $registers = [],
-		?array $schemas = [],
-		?array $objects = [],
-		?array $visitedIds = [],
+		array|null $filter = [],
+		array|null $fields = [],
+		array|null $unset = [],
+		array|null $registers = [],
+		array|null $schemas = [],
+		array|null $objects = [],
+		array|null $visitedIds = [],
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): ObjectEntity;

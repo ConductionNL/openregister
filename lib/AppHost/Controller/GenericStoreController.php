@@ -124,7 +124,7 @@ class GenericStoreController extends Controller {
 	 *   another tenant's to reach by guessing an identifier.
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-leaf-app-must-declare-its-store-rather-than-implement-one
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	#[NoAdminRequired]
 	public function search(): JSONResponse {
@@ -177,7 +177,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{outcome, cards, kinds, kindNames, builtIn, installed}`.
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	private function searchAnswer(StoreManifest $store, array $result): JSONResponse {
 		// `kinds` rides back with the cards so the page can offer the filters the
@@ -292,7 +292,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return JSONResponse|null 400 for an undeclared or malformed target; null otherwise.
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private function targetRefusal(StoreManifest $store, string $target): ?JSONResponse {
 		if ($target === '') {
@@ -376,7 +376,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the install report; 404 when unresolved.
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	private function installItem(StoreInstallPlan $plan): JSONResponse {
 		$descriptor = $this->descriptor(store: $plan->store);
@@ -394,7 +394,7 @@ class GenericStoreController extends Controller {
 		// Only a whole install is recorded: a card that says "Installed in"
 		// for an item half of which was refused would say too much.
 		if (($report['success'] ?? false) === true) {
-			$this->services->install->ledger->record(appId: $this->appName, slug: $plan->choice->slug, target: $plan->choice->target);
+			$this->services->install->ledger->record(appId: $this->appName, choice: $plan->choice);
 		}
 
 		return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);
@@ -408,7 +408,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return array<string, mixed> The install report.
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private function installReport(StoreInstallPlan $plan, ResolvedStoreItem $resolved): array {
 		$target = $plan->choice->target;

@@ -51,6 +51,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @covers \OCA\OpenRegister\Search\Service\ViewPersonalState
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
  * @uses \OCA\OpenRegister\Db\Register

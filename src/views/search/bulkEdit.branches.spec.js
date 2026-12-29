@@ -3,7 +3,7 @@
  * reason a property is left out, every filter value that is kept or dropped,
  * and every router answer that yields no link.
  *
- * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/specs/bulk-action-jobs/spec.md
  */
 import { bulkEditFields, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
 

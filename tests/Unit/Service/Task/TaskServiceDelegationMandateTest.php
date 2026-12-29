@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskMandateGuard;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
+use OCA\OpenRegister\Service\Task\TaskDecisionGuards;
 use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
@@ -138,7 +139,7 @@ class TaskServiceDelegationMandateTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder()),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			guards: new TaskGuards(mandates: $this->guard)
+			guards: new TaskGuards(decisions: new TaskDecisionGuards(mandates: $this->guard))
 		);
 	}//end service()
 

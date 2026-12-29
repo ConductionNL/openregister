@@ -40,17 +40,23 @@ use OCP\Files\Node;
 class MailThreadService {
 
 	/**
+	 * Builds threads from header rows. Stateless, so this class builds it itself.
+	 *
+	 * @var MailThreadAssembler
+	 */
+	private readonly MailThreadAssembler $assembler;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MailHeaderMapper    $headers    The stored thread headers.
 	 * @param IRootFolder         $rootFolder The file tree, to find the folder of a file.
-	 * @param MailThreadAssembler $assembler  Builds threads from header rows.
 	 */
 	public function __construct(
 		private readonly MailHeaderMapper $headers,
 		private readonly IRootFolder $rootFolder,
-		private readonly MailThreadAssembler $assembler,
 	) {
+		$this->assembler = new MailThreadAssembler();
 	}//end __construct()
 
 	/**
@@ -93,27 +99,43 @@ class MailThreadService {
 	 * @return array<int, string> The file names by file id.
 	 */
 	private function readableSiblings(int $fileId, callable $mayRead): array {
-		$nodes = $this->rootFolder->getById($fileId);
-		$node = ($nodes[0] ?? null);
+		$node = ($this->rootFolder->getById($fileId)[0] ?? null);
 		if (($node instanceof Node) === false) {
 			return [];
 		}
 
 		$files = [$fileId => $node->getName()];
-		try {
-			$siblings = $node->getParent()->getDirectoryListing();
-		} catch (\Throwable) {
-			return $files;
-		}
+		$siblings = self::listingBeside(node: $node);
 
-		$readable = array_filter(
-			self::mailSiblings(siblings: $siblings, fileId: $fileId),
-			static fn (int $id): bool => $mayRead($id) === true,
-			ARRAY_FILTER_USE_KEY
-		);
-
-		return ($files + $readable);
+		return ($files + self::readableOf(mails: self::mailSiblings(siblings: ($siblings ?? []), fileId: $fileId), mayRead: $mayRead));
 	}//end readableSiblings()
+
+	/**
+	 * The listing of the folder a node sits in, or null when the folder cannot be listed.
+	 *
+	 * @param Node $node The node.
+	 *
+	 * @return array<int, Node>|null The listing, or null.
+	 */
+	private static function listingBeside(Node $node): ?array {
+		try {
+			return $node->getParent()->getDirectoryListing();
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end listingBeside()
+
+	/**
+	 * The mail files the caller may read.
+	 *
+	 * @param array<int, string> $mails   File names by id.
+	 * @param callable           $mayRead Whether the caller may read a file.
+	 *
+	 * @return array<int, string> File names by id.
+	 */
+	private static function readableOf(array $mails, callable $mayRead): array {
+		return array_filter($mails, static fn (int $id): bool => $mayRead($id) === true, ARRAY_FILTER_USE_KEY);
+	}//end readableOf()
 
 	/**
 	 * The mail files beside the given one, by file id, without the file itself.

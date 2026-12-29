@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ final class JwtClaimsGoldenTest extends TestCase {
 	 *
 	 * @return array{0: AuthenticationException|null, 1: int, 2: int}
 	 */
-	private function attempt(JwtValidator $validator, array $payload): array {
+	private function attemptCall(JwtValidator $validator, array $payload): array {
 		$before = time();
 		try {
 			$validator->validateClaims($payload);
@@ -85,35 +85,35 @@ final class JwtClaimsGoldenTest extends TestCase {
 		$validator = new JwtValidator();
 		$now       = time();
 
-		$this->assertRefused($this->attempt($validator, []), 'The token has no time of creation', ['iat' => null]);
-		$this->assertRefused($this->attempt($validator, ['exp' => $now + 600]), 'The token has no time of creation', ['iat' => null]);
+		$this->assertRefused($this->attemptCall($validator, []), 'The token has no time of creation', ['iat' => null]);
+		$this->assertRefused($this->attemptCall($validator, ['exp' => $now + 600]), 'The token has no time of creation', ['iat' => null]);
 
 		$future = $now + self::SKEW + 120;
 		$this->assertRefused(
-			$this->attempt($validator, ['iat' => $future, 'exp' => $future + 600]),
+			$this->attemptCall($validator, ['iat' => $future, 'exp' => $future + 600]),
 			'The token has an invalid issue time',
 			['iat' => $future, 'time checked' => 0]
 		);
 
 		$old = $now - 7200;
 		$this->assertRefused(
-			$this->attempt($validator, ['iat' => $old]),
+			$this->attemptCall($validator, ['iat' => $old]),
 			'The token has expired',
 			['iat' => $old, 'exp' => $old + 3600, 'time checked' => 0]
 		);
 		$this->assertRefused(
-			$this->attempt($validator, ['iat' => $now - 600, 'exp' => $now - 300]),
+			$this->attemptCall($validator, ['iat' => $now - 600, 'exp' => $now - 300]),
 			'The token has expired',
 			['iat' => $now - 600, 'exp' => $now - 300, 'time checked' => 0]
 		);
 		$this->assertRefused(
-			$this->attempt($validator, ['iat' => $now - 600, 'exp' => (string)($now - 300), 'nbf' => $now + 900]),
+			$this->attemptCall($validator, ['iat' => $now - 600, 'exp' => (string)($now - 300), 'nbf' => $now + 900]),
 			'The token has expired',
 			['iat' => $now - 600, 'exp' => $now - 300, 'time checked' => 0]
 		);
 
 		$this->assertRefused(
-			$this->attempt($validator, ['iat' => $now, 'nbf' => (string)($now + self::SKEW + 120)]),
+			$this->attemptCall($validator, ['iat' => $now, 'nbf' => (string)($now + self::SKEW + 120)]),
 			'The token is not yet valid',
 			['nbf' => $now + self::SKEW + 120, 'time checked' => 0]
 		);
@@ -133,7 +133,7 @@ final class JwtClaimsGoldenTest extends TestCase {
 			['iat' => (string)$now, 'exp' => (string)($now + 600), 'jti' => ''],
 		];
 		foreach ($allowed as $payload) {
-			[$refusal] = $this->attempt($validator, $payload);
+			[$refusal] = $this->attemptCall($validator, $payload);
 			$this->assertNull($refusal, 'allowed: ' . json_encode($payload));
 		}
 	}

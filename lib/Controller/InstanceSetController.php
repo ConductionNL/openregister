@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IUserSession;
  * administrator may write one or load one. Both run as bulk jobs; the job's
  * progress and per-row outcome are read through the bulk job endpoints.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
  */
 class InstanceSetController extends Controller {
 	/**
@@ -64,7 +64,7 @@ class InstanceSetController extends Controller {
 	 *
 	 * @return JSONResponse 202 with the bulk job, or 403 for a non-admin.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
@@ -91,7 +91,7 @@ class InstanceSetController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The set, or 403, or 409 when no set is ready.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	#[NoCSRFRequired]
 	public function download(int $id): DataDownloadResponse|JSONResponse {
@@ -136,7 +136,7 @@ class InstanceSetController extends Controller {
 	 *
 	 * @return JSONResponse 202 with the bulk job, 400 without a file, or 403 for a non-admin.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).

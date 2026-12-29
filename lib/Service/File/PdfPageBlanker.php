@@ -122,10 +122,7 @@ class PdfPageBlanker {
 		}
 
 		$pageObjects = $this->pageObjects(doc: $doc, pages: $pages);
-		$reached     = [];
-		foreach ($pageObjects as $object) {
-			$reached = $this->reachedFromPage(doc: $doc, page: $object, into: $reached);
-		}
+		$reached     = $this->reach(doc: $doc, from: $this->pageReferences(pages: $pageObjects));
 
 		foreach ($pageObjects as $object) {
 			$doc->add_object($this->blankPage(doc: $doc, page: $object));
@@ -185,24 +182,25 @@ class PdfPageBlanker {
 	}//end objectStreams()
 
 	/**
-	 * Every object a page reaches through its entries, its parent excluded.
+	 * The ids the pages refer to through their entries, their parents excluded.
 	 *
-	 * @param PDFDoc           $doc  The document.
-	 * @param PDFObject        $page The page.
-	 * @param array<int, true> $into The ids already reached.
+	 * @param list<PDFObject> $pages The pages.
 	 *
-	 * @return array<int, true> The ids reached.
+	 * @return list<int> The ids, where the walk starts.
 	 */
-	private function reachedFromPage(PDFDoc $doc, PDFObject $page, array $into): array {
-		$value = $page->get_value();
-		foreach ((array)$value->get_keys() as $key) {
-			if ($key !== 'Parent') {
-				$into = $this->reach(doc: $doc, from: $this->references(text: (string)$value[$key]), into: $into);
+	private function pageReferences(array $pages): array {
+		$from = [];
+		foreach ($pages as $page) {
+			$value = $page->get_value();
+			foreach ((array)$value->get_keys() as $key) {
+				if ($key !== 'Parent') {
+					array_push($from, ...$this->references(text: (string)$value[$key]));
+				}
 			}
 		}
 
-		return $into;
-	}//end reachedFromPage()
+		return $from;
+	}//end pageReferences()
 
 	/**
 	 * The page rewritten with its geometry, no resources and the fill as its content.
@@ -233,13 +231,13 @@ class PdfPageBlanker {
 	/**
 	 * Every object reachable from some ids, the document's skeleton excluded.
 	 *
-	 * @param PDFDoc            $doc  The document.
-	 * @param list<int>         $from The ids to start from.
-	 * @param array<int, true>  $into The ids already reached.
+	 * @param PDFDoc    $doc  The document.
+	 * @param list<int> $from The ids to start from.
 	 *
 	 * @return array<int, true> The ids reached.
 	 */
-	private function reach(PDFDoc $doc, array $from, array $into): array {
+	private function reach(PDFDoc $doc, array $from): array {
+		$into  = [];
 		$queue = $from;
 		while ($queue !== []) {
 			$oid    = array_pop($queue);

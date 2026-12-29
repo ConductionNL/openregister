@@ -73,19 +73,31 @@ final class PermissionMatrixExporter {
 	public const RULE_NONE = PermissionMatrixDecider::RULE_NONE;
 
 	/**
+	 * Reads the holders and the denies out of a block. Stateless, so this class builds it itself.
+	 *
+	 * @var ObjectPermissionsResolver
+	 */
+	private readonly ObjectPermissionsResolver $resolver;
+
+	/**
+	 * Decides one verb for one subject from the deciding block. Stateless, so this class builds it itself.
+	 *
+	 * @var PermissionMatrixDecider
+	 */
+	private readonly PermissionMatrixDecider $decider;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PermissionCatalogueInterface $catalogue The grantable verbs, one row each.
-	 * @param ObjectPermissionsResolver    $resolver  Reads the holders and the denies out of a block.
-	 * @param PermissionMatrixDecider      $decider   Decides one verb for one subject from the deciding block.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function __construct(
 		private readonly PermissionCatalogueInterface $catalogue,
-		private readonly ObjectPermissionsResolver $resolver = new ObjectPermissionsResolver(),
-		private readonly PermissionMatrixDecider $decider = new PermissionMatrixDecider(),
 	) {
+		$this->decider = new PermissionMatrixDecider();
+		$this->resolver = new ObjectPermissionsResolver();
 	}//end __construct()
 
 	/**

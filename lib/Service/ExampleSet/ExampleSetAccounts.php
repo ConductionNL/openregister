@@ -179,7 +179,7 @@ class ExampleSetAccounts {
 	 *
 	 * @return bool Whether the account took it (false when it is gone or a policy refused it).
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
 	 */
 	public function setPassword(string $uid, string $password): bool {
 		try {

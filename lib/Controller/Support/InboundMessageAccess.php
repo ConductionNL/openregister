@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Service\File\FileReadScope;
 /**
  * What the inbound message viewer checks before it reads a file.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class InboundMessageAccess {
 	/**
@@ -36,7 +36,7 @@ final class InboundMessageAccess {
 	 * @param InboundMessageReader $reader        The reader and the root folder.
 	 * @param FileReadScope|null   $fileReadScope The object read rule for an object's file.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function __construct(
 		public readonly InboundMessageReader $reader,

@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope
  *
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

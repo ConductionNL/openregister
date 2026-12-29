@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\BackgroundJob\Support\StateHistoryRebuildSources;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class StateHistoryRebuildJob extends TimedJob {
 
@@ -151,7 +151,7 @@ class StateHistoryRebuildJob extends TimedJob {
 	 * QueuedJob/TimedJob contract; this job sweeps on a clock and takes no
 	 * argument.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	protected function run($argument): void {

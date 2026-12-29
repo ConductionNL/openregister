@@ -216,9 +216,8 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 	 * An entry that names groups is internal by definition: asking for it to be
 	 * public as well is a contradiction, refused rather than resolved.
 	 *
-	 * @param TimelineEntry $entry  The entry, its visibility already written.
-	 * @param mixed         $value  The payload's `audienceGroups`.
-	 * @param string        $public The visibility value that means public.
+	 * @param TimelineEntry $entry The entry, its visibility already written.
+	 * @param mixed         $value The payload's `audienceGroups`.
 	 *
 	 * @return void
 	 *
@@ -226,9 +225,9 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function writeOnto(TimelineEntry $entry, mixed $value, string $public): void {
+	public function writeOnto(TimelineEntry $entry, mixed $value): void {
 		$groups = $this->fromPayload(value: $value);
-		if ($groups !== [] && $entry->getVisibility() === $public) {
+		if ($groups !== [] && $entry->getVisibility() === TimelineVisibilityServiceInterface::PUBLIC_ENTRY) {
 			throw new TimelineValidationException(['audienceGroups' => 'An entry for named groups is internal and cannot be public']);
 		}
 
@@ -259,7 +258,7 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 			throw new TimelineValidationException(['audienceGroups' => 'This instance cannot restrict an entry to groups']);
 		}
 
-		$this->writeOnto(entry: $entry, value: $requested, public: TimelineVisibilityServiceInterface::PUBLIC_ENTRY);
+		$this->writeOnto(entry: $entry, value: $requested);
 	}//end writeRequested()
 
 	/**

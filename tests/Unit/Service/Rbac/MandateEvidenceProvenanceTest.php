@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -179,6 +179,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 				$this->assertFalse($_rbac, 'the subject is read without the caller\'s rights');
 				$this->assertFalse($_multitenancy);
 				$this->assertSame(4, $options?->register);
+				$this->assertSame(99, $options?->schema);
 				return self::subject();
 			}
 		);

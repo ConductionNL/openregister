@@ -235,12 +235,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 * @return bool True when a listener allowed it.
 	 */
 	private function shownByEvent(?Decision $decision, DecisionQuestion $question): bool {
-		$event = new DecisionVisibilityRequestedEvent(
-			decision: $decision,
-			actorId: $question->actorId,
-			policy: $question->policy,
-			subject: $question->subject
-		);
+		$event = self::visibilityQuestion(decision: $decision, question: $question);
 
 		try {
 			$this->platform->eventDispatcher->dispatchTyped($event);
@@ -254,6 +249,23 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 
 		return $event->isAllowed();
 	}//end shownByEvent()
+
+	/**
+	 * The event that asks the subject's app whether the caller may see the decision.
+	 *
+	 * @param Decision|null    $decision The hidden decision.
+	 * @param DecisionQuestion $question The caller, the policy and what the decision is on.
+	 *
+	 * @return DecisionVisibilityRequestedEvent The question, not yet answered.
+	 */
+	private static function visibilityQuestion(?Decision $decision, DecisionQuestion $question): DecisionVisibilityRequestedEvent {
+		return new DecisionVisibilityRequestedEvent(
+			decision: $decision,
+			actorId: $question->actorId,
+			policy: $question->policy,
+			subject: $question->subject
+		);
+	}//end visibilityQuestion()
 
 	/**
 	 * Whether the caller is an administrator or in one of the policy's supervisor groups.
