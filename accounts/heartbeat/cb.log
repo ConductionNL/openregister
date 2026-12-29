@@ -743,3 +743,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T02:14:48Z cb-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
 2026-12-29T02:20:22Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:26:15Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T02:37:29Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T02:47:49Z cb-1 end ConductionNL/dossiq#10899 extension approval follows onto the task; PR 10906 head 70fcac81
+- 2026-12-29T02:47:49Z cb-1 run-end 30m reason:other: review queue held by siblings, one story slice built, push-limited stories:ConductionNL/dossiq#10899
