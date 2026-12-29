@@ -1689,4 +1689,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T07:21:03Z bb-2 run-end 33m reason:other: review queue empty for me, portaliq/pipelinq stories held by siblings or built, one coverage slice done stories:ConductionNL/larpinq#1453
 2026-12-29T07:25:16Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:32:37Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:46:55Z bb-5 end reviews: planninq#1955 #1954 #1959 approved, launchpad#5095 #5121 approved, stackiq#3576 approved, learniq#4068 #4067 approved, openregister#19875 fixed (generated files conflict), learniq#3886 promotion changes requested (phpmd SetupController 51>50)
+- 2026-12-29T07:46:55Z bb-5 run-end 42m reason:other: review queue empty or locked by siblings, no time left for a story stories:none
 2026-12-29T07:50:52Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
