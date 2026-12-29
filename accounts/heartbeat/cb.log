@@ -1156,6 +1156,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T20:27:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:38:13Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:20:01Z cb-1 end ConductionNL/integriq#5159 NotifyCall test PR #5898; ConductionNL/portaliq#5083 ChangeProposalRequest test PR #5918; reviewed decidiq#3564 and portaliq#5911 (approved)
+- 2026-12-29T21:20:01Z cb-1 run-end 41m reason:other: review queue and slice locks held by siblings, 2 coverage slices opened stories:ConductionNL/integriq#5159,ConductionNL/portaliq#5083
 2026-12-29T20:45:04Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:10:22Z cb-2 end ConductionNL/launchpad#4672 five coverage slices (PRs #5202 #5203 #5204 #5207 #5209) into feature/test-coverage
 - 2026-12-29T21:10:22Z cb-2 run-end 33m reason:other: review queue empty, no priority PR of mine needed action, four of my approved PRs and one handed-back PR (cb-5's) wait on others; coverage stream slices worked until the time was used stories:ConductionNL/launchpad#4672
@@ -1168,3 +1170,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:07:12Z cb-8 end ConductionNL/stackiq#3641 reviews learniq#4212 approve, humaniq#2104 fixed, portaliq#5898 approve, stackiq#3584 approve; red-main fix stackiq#3642; coverage PRs learniq#4217 #4219 #4220
 - 2026-12-29T21:07:12Z cb-8 run-end 41m reason:other: time used, reviews then red-main fix then coverage slices stories:ConductionNL/stackiq#3641,ConductionNL/learniq#3614
+2026-12-29T21:21:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
