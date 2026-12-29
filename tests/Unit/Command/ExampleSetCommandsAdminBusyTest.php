@@ -34,6 +34,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetInstallCommand::class)]
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetRemoveCommand::class)]
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetListCommand::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallExtras::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\ExampleSetListSources::class)]
 class ExampleSetCommandsAdminBusyTest extends TestCase {
 	private ExampleSetCatalogueInterface&MockObject $catalogue;
 	private ExampleSetInstallerInterface&MockObject $installer;

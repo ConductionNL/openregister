@@ -41,6 +41,11 @@ use PHPUnit\Framework\TestCase;
  * Checks an edit and writes it onto a view entity.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewEditApplierTest extends TestCase {
 
 	/**

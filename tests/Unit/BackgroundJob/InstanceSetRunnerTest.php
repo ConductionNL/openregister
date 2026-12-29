@@ -38,6 +38,7 @@ use RuntimeException;
  * The runner's four outcomes: no job id, a job that is gone, a starter who is gone, and the run itself.
  */
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\InstanceSetRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetActor::class)]
 class InstanceSetRunnerTest extends TestCase {
 
 	/**

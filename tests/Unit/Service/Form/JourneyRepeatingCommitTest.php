@@ -52,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
 final class JourneyRepeatingCommitTest extends TestCase {
 
 	private FormSubmitServiceInterface&MockObject $submits;

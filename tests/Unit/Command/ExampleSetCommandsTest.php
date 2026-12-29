@@ -143,6 +143,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Command\ExampleSetAdminBusy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetListSources::class)]
 class ExampleSetCommandsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
 		parent::setUp();

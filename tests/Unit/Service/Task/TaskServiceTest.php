@@ -101,6 +101,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskResolution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCarryOver::class)]
 class TaskServiceTest extends TestCase {
 
 	/**

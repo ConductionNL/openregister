@@ -58,6 +58,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
 class LinkUpdateRunTest extends TestCase {
 
 	private const OBJECT = '5f0c0a1e-0000-4000-8000-000000000001';

@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  * RegisterSearch puts a page on a search and turns it into the mapper's listing.
  */
 #[CoversClass(RegisterSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class RegisterSearchTest extends TestCase {
 	/**
 	 * A search without a query reads every row from the start.

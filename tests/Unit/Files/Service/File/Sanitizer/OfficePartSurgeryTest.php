@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart::class)]
 class OfficePartSurgeryTest extends TestCase {
 
 	private const NS_DC     = 'http://purl.org/dc/elements/1.1/';

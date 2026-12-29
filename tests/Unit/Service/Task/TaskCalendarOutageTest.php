@@ -48,6 +48,13 @@ use Stringable;
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskProjectionService::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\TaskCalendarProjectionListener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
 class TaskCalendarOutageTest extends TestCase {
 
 	/**

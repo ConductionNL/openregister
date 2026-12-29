@@ -25,6 +25,7 @@ use RuntimeException;
  * and never lets a folder failure fail the register write.
  */
 #[CoversClass(RegisterFolderKeeper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
 final class RegisterFolderKeeperTest extends TestCase {
 
 	private EntityFolderInterface&MockObject $files;
