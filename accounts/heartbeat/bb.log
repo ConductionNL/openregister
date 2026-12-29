@@ -1657,3 +1657,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T06:05:04Z bb-7 end ConductionNL/openregister#17324 approved; openregister#21338 FIXED (ratchet: Sparql Planner component pattern); openregister#21344 FIXED (phpmd CBO suppression with reason); stackiq#3549, stackiq#3548, openregister#21352 approved; launchpad#4673 slices PRs #5105 #5107 #5108 #5109
 - 2026-12-29T06:05:04Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4673
+- 2026-12-29T06:05:48Z bb-3 run-end 20m reason:other: auto mode refused a push to pipelinq#6371 and a review post on dossiq#10915 stories:none
