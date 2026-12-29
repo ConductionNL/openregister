@@ -1729,3 +1729,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T09:41:41Z bb-6 run-end 40m reason:other: review queue held by siblings, own story continued, one review posted stories:ConductionNL/portaliq#5216,ConductionNL/launchpad#5124
 2026-12-29T09:48:30Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:54:36Z bb-4 end ConductionNL/keepiq#2458 two coverage slices (SuiteRevocation PR 2916, FolderOwnershipGuard PR 2917); slice lock never got through the state-branch push race, no sibling held either class
+- 2026-12-29T09:54:36Z bb-4 run-end 60m reason:other: review and slice locks mostly held by siblings, state-branch pushes slow; 6 reviews approved (hermiq#2995, learniq#4084 #4085 #4089, integriq#5831 #5830), 2 keepiq coverage PRs stories:ConductionNL/keepiq#2458
