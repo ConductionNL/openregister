@@ -1666,3 +1666,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T06:18:54Z bb-1 end ConductionNL/portaliq#5380 analysed, claim released (needs keepiq#2445 and a render stack); coverage slices found nothing untested in versioniq/larpinq
 - 2026-12-29T06:18:54Z bb-1 run-end 45m reason:other: no buildable item left; own PRs approved or waiting on reviewers, review claims all held, local state clone had diverged (fixed by reclone) stories:ConductionNL/portaliq#5380
 - 2026-12-29T06:22:31Z bb-4 run-end 30m reason:other: auto mode refused the review post on openregister#21375 (unclaimed); two reviews posted (openregister#21367, stackiq#3561 approved); no story built stories:none
+2026-12-29T06:25:58Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
