@@ -1102,3 +1102,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T18:28:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:40:04Z cb-4 end ConductionNL/keepiq#2952 PR 2998 up and green; reviews: openregister#21204 and buildiq#2884 approved, decidiq#3562 fixed and handed back
 2026-12-29T18:40:04Z cb-4 run-end 42m reason:time stories:ConductionNL/keepiq#2952
+- 2026-12-29T19:03:13Z cb-8 end reviews: APPROVE learniq#4191 buildiq#2889; FIXED (conflicts resolved) openregister#21482 openregister#21507; built learniq#4154 LearningDashboard slice as learniq#4194; hydra#971 moved to in-review (Nextcloud-base#242 waits on a human merge)
+- 2026-12-29T19:03:13Z cb-8 run-end 34m reason:other: queue drained (remaining reviews claimed by siblings) and the coverage story saturated near the end stories:ConductionNL/learniq#4154,ConductionNL/hydra#971,ConductionNL/shillinq#4284
