@@ -84,7 +84,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
- * @spec openspec/changes/create-over-taken-identifier-runs-update-path/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperLiveRowWriteTest extends TestCase {

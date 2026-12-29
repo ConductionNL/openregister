@@ -28,7 +28,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
 final class SchemaChangelogNewestBreakingCacheEdgesTest extends TestCase {
 
