@@ -111,26 +111,32 @@ class TaskEdit {
 		}
 
 		$current = ($task->getMetadata() ?? []);
-		$next    = (self::mergedMetadata(current: $current, changes: $metadata) ?? []);
-		$changed = [];
-		foreach (array_unique(array_merge(array_keys($current), array_keys($next))) as $key) {
-			if (array_key_exists($key, $current) !== array_key_exists($key, $next) || ($current[$key] ?? null) !== ($next[$key] ?? null)) {
-				$changed[] = (string)$key;
-			}
-		}
-
-		if ($changed !== [] && $next === []) {
-			$task->setMetadata(null);
-		}
-
-		if ($changed !== [] && $next !== []) {
+		$next    = self::mergedMetadata(current: $current, changes: $metadata);
+		$changed = self::changedKeys(current: $current, next: ($next ?? []));
+		if ($changed !== []) {
 			$task->setMetadata($next);
 		}
 
+		return $changed;
+	}//end annotate()
+
+	/**
+	 * The metadata keys whose presence or value differs between two maps, sorted.
+	 *
+	 * @param array<string, mixed> $current The metadata before.
+	 * @param array<string, mixed> $next    The metadata after.
+	 *
+	 * @return array<int, string> The changed keys.
+	 */
+	private static function changedKeys(array $current, array $next): array {
+		$keys    = array_unique(array_merge(array_keys($current), array_keys($next)));
+		$differs = static fn (int|string $key): bool => array_key_exists($key, $current) !== array_key_exists($key, $next)
+			|| ($current[$key] ?? null) !== ($next[$key] ?? null);
+		$changed = array_map('strval', array_values(array_filter($keys, $differs)));
 		sort($changed);
 
 		return $changed;
-	}//end annotate()
+	}//end changedKeys()
 
 	/**
 	 * The new values, every one valid, or a refusal.
@@ -206,10 +212,25 @@ class TaskEdit {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
 	private static function mergedMetadata(?array $current, mixed $changes): ?array {
-		$merged = ($current ?? []);
-		// Set or remove each key in place, so a key keeps its position and an
-		// unchanged value compares equal (array_merge would renumber numeric keys).
-		foreach (self::metadataChanges(changes: $changes) as $key => $value) {
+		$merged = self::appliedChanges(merged: ($current ?? []), changes: self::metadataChanges(changes: $changes));
+		if ($merged === []) {
+			return null;
+		}
+
+		return $merged;
+	}//end mergedMetadata()
+
+	/**
+	 * Set or remove each named key in place, so a key keeps its position and
+	 * an unchanged value compares equal (array_merge would renumber numeric keys).
+	 *
+	 * @param array<string, mixed> $merged  The metadata to change.
+	 * @param array<string, mixed> $changes The keys to set, or null to remove.
+	 *
+	 * @return array<string, mixed> The changed metadata.
+	 */
+	private static function appliedChanges(array $merged, array $changes): array {
+		foreach ($changes as $key => $value) {
 			if ($value === null) {
 				unset($merged[$key]);
 				continue;
@@ -218,12 +239,8 @@ class TaskEdit {
 			$merged[$key] = $value;
 		}
 
-		if ($merged === []) {
-			return null;
-		}
-
 		return $merged;
-	}//end mergedMetadata()
+	}//end appliedChanges()
 
 	/**
 	 * The edit's metadata keys, once they are a map that leaves the engine's own keys alone.

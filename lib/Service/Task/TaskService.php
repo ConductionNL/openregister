@@ -650,12 +650,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $ref->uuid);
 		$act  = new TaskAct(verb: 'annotate', actor: $ref->actor);
 		$this->authorizeOrRecord(task: $task, act: $act);
-
-		if ($task->isInTerminalState() === false) {
-			throw new TaskConflictException(
-				message: sprintf("Verb 'annotate' refused: task '%s' is still open; an open task is edited.", $ref->uuid)
-			);
-		}
+		self::refuseOpenAnnotation(task: $task);
 
 		$changed = ($this->services->intake->editor ?? new TaskEdit())->annotate(task: $task, metadata: $metadata);
 		if ($changed === []) {
@@ -666,6 +661,25 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->updateAudited(task: $task, act: new TaskAct(verb: 'annotate', actor: $ref->actor, reason: $reason));
 	}//end annotate()
+
+	/**
+	 * Refuse to annotate an open task: an open task is edited.
+	 *
+	 * @param Task $task The task to annotate.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the task is still open.
+	 */
+	private static function refuseOpenAnnotation(Task $task): void {
+		if ($task->isInTerminalState() === true) {
+			return;
+		}
+
+		throw new TaskConflictException(
+			message: sprintf("Verb 'annotate' refused: task '%s' is still open; an open task is edited.", (string)$task->getUuid())
+		);
+	}//end refuseOpenAnnotation()
 
 	/**
 	 * Persist and audit an applied edit, or nothing when nothing changed.
