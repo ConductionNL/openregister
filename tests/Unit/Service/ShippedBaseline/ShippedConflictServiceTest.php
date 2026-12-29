@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
@@ -173,14 +174,7 @@ class ShippedConflictServiceTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$guard = new ShippedConfigurationGuard(
-			baselines: $store,
-			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$trail = new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class));
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturnCallback(
@@ -199,7 +193,7 @@ class ShippedConflictServiceTest extends TestCase {
 			}
 		);
 
-		return new ShippedConflictService(schemas: $schemas, baselines: $store, guard: $guard, session: $session);
+		return new ShippedConflictService(schemas: $schemas, baselines: $store, trail: $trail, session: $session);
 	}//end service()
 
 	/**

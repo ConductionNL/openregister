@@ -178,17 +178,29 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 			'code' => self::codeFor(key: (string)$failure['key']),
 			'field' => $this->resolver->fieldOf(annotation: $annotation),
 			'state' => $failure['state'],
-			'message' => sprintf(
-				'The %s condition of state "%s" names condition "%s", which could not be evaluated: %s.',
-				(string)$failure['key'],
-				(string)$failure['state'],
-				$refused->getConditionName(),
-				$refused->getWhy()
-			),
+			'message' => self::unresolvedMessage(failure: $failure, refused: $refused),
 			'clause' => '$condition:'.$refused->getConditionName(),
 			'unresolved' => ['condition' => $refused->getConditionName(), 'reason' => $refused->getWhy()],
 		];
 	}//end unresolvedRefusal()
+
+	/**
+	 * The message of a refusal whose named condition could not be evaluated.
+	 *
+	 * @param array<string, mixed>       $failure The declaration that could not be evaluated.
+	 * @param ConditionRefusedException $refused The reference that could not be resolved.
+	 *
+	 * @return string The message.
+	 */
+	private static function unresolvedMessage(array $failure, ConditionRefusedException $refused): string {
+		return sprintf(
+			'The %s condition of state "%s" names condition "%s", which could not be evaluated: %s.',
+			(string)$failure['key'],
+			(string)$failure['state'],
+			$refused->getConditionName(),
+			$refused->getWhy()
+		);
+	}//end unresolvedMessage()
 
 	/**
 	 * The condition and message a half declares, or null when its state declares none.

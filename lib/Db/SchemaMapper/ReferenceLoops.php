@@ -107,14 +107,29 @@ final class ReferenceLoops {
 				return true;
 			}
 
-			if (isset($seen[$pointer]) === false) {
-				$seen[$pointer] = true;
-				$open = array_merge($open, $this->stepsFrom(pointer: $pointer));
-			}
+			$open = array_merge($open, $this->unseenSteps(pointer: $pointer, seen: $seen));
 		}
 
 		return false;
 	}//end comesBack()
+
+	/**
+	 * The steps from a node not yet visited, marking the node visited; none for one already seen.
+	 *
+	 * @param string              $pointer JSON pointer of the node.
+	 * @param array<string, true> $seen    The nodes visited so far, updated in place.
+	 *
+	 * @return array<int, string>
+	 */
+	private function unseenSteps(string $pointer, array &$seen): array {
+		if (isset($seen[$pointer]) === true) {
+			return [];
+		}
+
+		$seen[$pointer] = true;
+
+		return $this->stepsFrom(pointer: $pointer);
+	}//end unseenSteps()
 
 	/**
 	 * Where a node leads without moving through the data.

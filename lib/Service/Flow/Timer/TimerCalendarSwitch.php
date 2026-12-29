@@ -61,7 +61,7 @@ final class TimerCalendarSwitch {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
-	public static function forTimer(FlowTimer $timer, ?string $calendarSlug, string $recordType): ?self {
+	public static function forTimer(FlowTimer $timer, string|null $calendarSlug, string $recordType): self|null {
 		if (WorkingCalendarScope::ofTimer(timer: $timer)->namedBy !== WorkingCalendarScope::SCOPE_RECORD_TYPE) {
 			return null;
 		}

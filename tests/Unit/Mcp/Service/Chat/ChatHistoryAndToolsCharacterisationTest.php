@@ -20,6 +20,7 @@ use Psr\Log\LoggerInterface;
  * Pins message-history building, message storage and agent tool loading.
  *
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Mcp\Db\Agent
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

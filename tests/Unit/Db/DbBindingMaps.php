@@ -46,7 +46,7 @@ final class DbBindingMaps {
 	public static function all(): array {
 		$bindings = [];
 		foreach (self::REGISTRARS as $registrar) {
-			$bindings += constant($registrar . '::BINDINGS');
+			$bindings += \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		}
 
 		return $bindings;

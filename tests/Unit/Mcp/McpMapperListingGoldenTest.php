@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -103,9 +104,7 @@ class McpMapperListingGoldenTest extends TestCase {
 
 		$mapper = new AgentMapper(
 			new AgentMapperPlatform($db, $this->createMock(IEventDispatcher::class)),
-			$this->createMock(OrganisationMapper::class),
-			$session,
-			$groups
+			new MapperTenancy($db, $this->createMock(OrganisationMapper::class), $session, $groups)
 		);
 		$outcome = $this->call(
 			mapper: $mapper,

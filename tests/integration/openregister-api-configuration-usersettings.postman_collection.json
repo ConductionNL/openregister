@@ -8412,7 +8412,7 @@
     },
     {
       "name": "40 file text",
-      "description": "ChatController, ConversationController and FileTextController. No LLM call is made: sendMessage and feedback are exercised on their validation, not-found and access paths. Files are created over WebDAV in the admin's home and removed at the end.",
+      "description": "FileTextController. Files are created over WebDAV in the admin's home and removed at the end.",
       "item": [
         {
           "name": "40.4 file text, manual entities, anonymize",

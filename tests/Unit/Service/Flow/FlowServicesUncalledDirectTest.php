@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowExecution;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowRunMigration;
+use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator;
@@ -184,7 +185,7 @@ final class FlowServicesUncalledDirectTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->createMock(FlowRunMapperInterface::class),
 			$validator,
-			(new ReflectionClass(FlowRunMigrationTimers::class))->newInstanceWithoutConstructor(),
+			new FlowRunMigrationFollowers(timers: (new ReflectionClass(FlowRunMigrationTimers::class))->newInstanceWithoutConstructor(), logger: new NullLogger()),
 			new NullLogger()
 		);
 

@@ -101,6 +101,18 @@ class ClientCredentialsExchangeTest extends TestCase {
 		$this->assertCount(2, $this->posts);
 	}
 
+	public function testAnotherTokenEndpointStartsANewToken(): void {
+		$exchange = $this->exchange();
+		$exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
+		$this->answer['access_token'] = 'TOKEN-2';
+		$moved  = ['tokenEndpoint' => 'https://auth2.example.nl/oauth2/token'] + self::BLOCK;
+		$result = $exchange->accessToken(exchange: $moved, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
+
+		$this->assertSame(['token' => 'TOKEN-2', 'cached' => false], $result);
+		$this->assertSame('https://auth2.example.nl/oauth2/token', $this->posts[1]['url']);
+		$this->assertCount(2, $this->stored);
+	}
+
 	public function testFreshSkipsAndReplacesTheCachedToken(): void {
 		$exchange = $this->exchange();
 		$exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
@@ -141,6 +153,35 @@ class ClientCredentialsExchangeTest extends TestCase {
 		} catch (CredentialUpstreamException $refused) {
 			$this->assertSame('token endpoint refused the exchange (HTTP 401, invalid_client)', $refused->getMessage());
 			$this->assertStringNotContainsString('S3CRET', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->stored);
+	}
+
+	/**
+	 * A success status with an error code is still a refusal, a non-success status without one names
+	 * only the status, and the error code keeps nothing but lower-case letters and underscores.
+	 *
+	 * @return void
+	 */
+	public function testRefusalReasonsForEachStatusAndErrorShape(): void {
+		$cases = [
+			[200, ['error' => 'invalid_grant'], 'token endpoint refused the exchange (HTTP 200, invalid_grant)'],
+			[302, ['token_type' => 'Bearer'], 'token endpoint refused the exchange (HTTP 302)'],
+			[400, ['error' => 'Invalid-Scope <b>!</b>'], 'token endpoint refused the exchange (HTTP 400, invalidscopebb)'],
+			[503, ['error' => ''], 'token endpoint refused the exchange (HTTP 503)'],
+		];
+
+		foreach ($cases as [$status, $answer, $reason]) {
+			$this->status = $status;
+			$this->answer = $answer;
+
+			try {
+				$this->exchange()->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
+				$this->fail('HTTP '.$status.' must be refused');
+			} catch (CredentialUpstreamException $refused) {
+				$this->assertSame($reason, $refused->getMessage());
+			}
 		}
 
 		$this->assertSame([], $this->stored);

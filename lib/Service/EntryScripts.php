@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntryScriptChunksInterface;
 
 /**
  * Enqueues every initial chunk of a webpack entry point, for the listeners and widgets that load a bundle.

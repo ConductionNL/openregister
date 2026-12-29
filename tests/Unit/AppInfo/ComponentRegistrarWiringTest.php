@@ -87,11 +87,6 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationWiring
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationServiceWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationSeamWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationBootWiring
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring
  * @uses \OCA\OpenRegister\Service\NotificationsServiceBindings
@@ -129,9 +124,9 @@ class ComponentRegistrarWiringTest extends TestCase
     public static function components(): array
     {
         return [
-            'files'         => [FilesRegistrar::BINDINGS],
+            'files'         => [FilesRegistrar::bindings()],
             'mcp'           => [McpRegistrar::BINDINGS],
-            'notifications' => [NotificationsRegistrar::BINDINGS],
+            'notifications' => [NotificationsRegistrar::bindings()],
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
             'platform services' => [PlatformServiceRegistrar::BINDINGS],
             'compliance services' => [ComplianceServiceRegistrar::BINDINGS],
@@ -140,7 +135,7 @@ class ComponentRegistrarWiringTest extends TestCase
             'files mappers' => [FilesMapperRegistrar::BINDINGS],
             'integrations mappers' => [IntegrationsMapperRegistrar::BINDINGS],
             'processes mappers' => [ProcessesMapperRegistrar::BINDINGS],
-            'search'        => [SearchRegistrar::BINDINGS],
+            'search'        => [SearchRegistrar::bindings()],
         ];
     }//end components()
 

@@ -99,11 +99,7 @@ class PromotionLanding implements PromotionLandingInterface {
 	public function land(string $name, string $description, array $drafts): array {
 		try {
 			$set     = $this->drafts->openSet(name: $name, description: $description);
-			$setUuid = (string) $set->getUuid();
-			foreach ($drafts as $draft) {
-				$address = new ConfigurationAddress(layer: $draft['layer'], layerRef: $draft['layerRef'], configKey: $draft['configKey']);
-				$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: $setUuid, address: $address), value: $draft['value']);
-			}
+			$this->draftAll(setUuid: (string) $set->getUuid(), drafts: $drafts);
 		} catch (DeploymentRefusedException $refusal) {
 			throw new PromotionRefusedException(
 				reason: $refusal->getReason(),
@@ -116,4 +112,21 @@ class PromotionLanding implements PromotionLandingInterface {
 		return $set->jsonSerialize();
 
 	}//end land()
+
+	/**
+	 * Draft every value into the opened set, each at its address.
+	 *
+	 * @param string                                                                       $setUuid The opened set.
+	 * @param list<array{layer: string, layerRef: string, configKey: string, value: mixed}> $drafts  The values.
+	 *
+	 * @return void
+	 *
+	 * @throws DeploymentRefusedException When a value cannot be drafted.
+	 */
+	private function draftAll(string $setUuid, array $drafts): void {
+		foreach ($drafts as $draft) {
+			$address = new ConfigurationAddress(layer: $draft['layer'], layerRef: $draft['layerRef'], configKey: $draft['configKey']);
+			$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: $setUuid, address: $address), value: $draft['value']);
+		}
+	}//end draftAll()
 }//end class

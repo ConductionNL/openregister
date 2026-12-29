@@ -242,21 +242,30 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	private function steps(array $log, array $nodes): array {
-		$steps = [];
-		foreach ($log as $entry) {
-			$nodeId = (string)($entry['transition'] ?? '');
-			$steps[] = [
-				'nodeId' => $nodeId,
-				'type' => (string)($entry['type'] ?? ''),
-				'label' => ($nodes[$nodeId]['label'] ?? ''),
-				'status' => (string)($entry['status'] ?? ''),
-				'error' => ($entry['error'] ?? null),
-				'itemsIn' => (int)($entry['itemsIn'] ?? 0),
-				'itemsOut' => (int)($entry['itemsOut'] ?? 0),
-				'preview' => ($nodes[$nodeId]['preview'] ?? null),
-			];
-		}
-
-		return $steps;
+		return array_map(
+			static fn (array $entry): array => self::step(entry: $entry, node: ($nodes[(string)($entry['transition'] ?? '')] ?? [])),
+			array_values($log)
+		);
 	}//end steps()
+
+	/**
+	 * One run-log entry as a dry-run step, with the label and preview of its node.
+	 *
+	 * @param array $entry The run-log entry.
+	 * @param array $node  The node's label and preview, or empty.
+	 *
+	 * @return array The step.
+	 */
+	private static function step(array $entry, array $node): array {
+		return [
+			'nodeId' => (string)($entry['transition'] ?? ''),
+			'type' => (string)($entry['type'] ?? ''),
+			'label' => ($node['label'] ?? ''),
+			'status' => (string)($entry['status'] ?? ''),
+			'error' => ($entry['error'] ?? null),
+			'itemsIn' => (int)($entry['itemsIn'] ?? 0),
+			'itemsOut' => (int)($entry['itemsOut'] ?? 0),
+			'preview' => ($node['preview'] ?? null),
+		];
+	}//end step()
 }//end class

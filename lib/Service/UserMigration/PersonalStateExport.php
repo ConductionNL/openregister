@@ -1,18 +1,7 @@
 <?php
 
 /**
- * The export side of the user migrator: a user's personal state in its portable form.
- *
- * Exports, for one user, the saved views they own and the objects they watch
- * (a favourite is a watch). Objects are not exported: a record belongs to the
- * organisation, and a migrator that carried it would be a bulk extraction with
- * an export button (D-1). The export carries a manifest that says what it holds
- * and that objects were not taken (D-2). The import restores what the target
- * can hold and names the rest; it creates no register or schema (D-3).
- *
- * Register and schema references travel as slugs, because ids are local to an
- * instance. A view arrives private: publishing it on the target is the user's
- * own act there.
+ * The export side of the personal-state migrator: the user's items, made portable.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,19 +25,18 @@ namespace OCA\OpenRegister\Service\UserMigration;
 use DateTimeInterface;
 
 /**
- * The export side of the personal state migrator: a user's watches, feed
- * tokens, notes, timeline entries, recents and notification preferences in their portable form, with register and
- * schema references by slug so they survive a move to another instance.
+ * Reads the user's views, watches, feed tokens, notes, timeline entries, recents and
+ * notification preferences, with every register and schema named portably.
  *
  * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
-final class PersonalStateExport
-{
+final class PersonalStateExport {
+	use ExportValues;
 
 	/**
-	 * Build the export.
+	 * Constructor.
 	 *
-	 * @param PersonalStateStores $stores The stores and references the state is read through.
+	 * @param PersonalStateStores $stores The readers of the personal state and the watch store.
 	 */
 	public function __construct(
 		private readonly PersonalStateStores $stores,
@@ -56,7 +44,7 @@ final class PersonalStateExport
 	}//end __construct()
 
 	/**
-	 * The user's items (all but the saved views) as the export holds them, keyed as the manifest counts them.
+	 * The user's items as the export holds them, keyed as the manifest counts them.
 	 *
 	 * @param string $uid The user.
 	 *
@@ -67,6 +55,7 @@ final class PersonalStateExport
 	public function collect(string $uid): array {
 		$reader = $this->stores->reader;
 		return [
+			'views' => array_map(fn (array $view): array => $this->portableView(view: $view), $this->stores->views->ownedBy(userId: $uid)),
 			'watches' => array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->stores->follows->followsOf(userId: $uid)),
 			'feedTokens' => array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $reader->feedTokens(userId: $uid)),
 			'notes' => $reader->notes(userId: $uid),
@@ -75,6 +64,46 @@ final class PersonalStateExport
 			'notificationPreferences' => $reader->notificationPreferences(userId: $uid),
 		];
 	}//end collect()
+
+	/**
+	 * A view as the export holds it.
+	 *
+	 * @param array<string, mixed> $view The view's name, description, default flag, query and presentation.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function portableView(array $view): array {
+		return [
+			'name' => $view['name'],
+			'description' => $view['description'],
+			'isDefault' => $view['isDefault'],
+			'query' => $this->portableQuery(query: ($view['query'] ?? [])),
+			'presentation' => $view['presentation'],
+		];
+	}//end portableView()
+
+	/**
+	 * A view's query with its register and schema references as portable slugs.
+	 *
+	 * @param array<mixed> $query The view's query.
+	 *
+	 * @return array<mixed>
+	 */
+	private function portableQuery(array $query): array {
+		foreach (RegisterReferences::QUERY_KEYS as $kind => $key) {
+			if (is_array($query[$key] ?? null) === true) {
+				$query[$key] = array_map(
+					fn (mixed $reference): string => $this->stores->references->portable(
+						kind: $kind,
+						reference: self::reference(value: $reference)
+					),
+					array_values($query[$key])
+				);
+			}
+		}
+
+		return $query;
+	}//end portableQuery()
 
 	/**
 	 * A watch as the export holds it: the object's uuid and where it lives, never the object.
@@ -131,10 +160,10 @@ final class PersonalStateExport
 			'label' => $token['label'],
 			'scopeType' => $token['scopeType'],
 			'scopeId' => $scopeId,
-			'createdAt' => $this->moment(value: $token['createdAt']),
-			'expiresAt' => $this->moment(value: $token['expiresAt']),
-			'revokedAt' => $this->moment(value: $token['revokedAt']),
-			'lastReadAt' => $this->moment(value: $token['lastReadAt']),
+			'createdAt' => self::moment(value: $token['createdAt']),
+			'expiresAt' => self::moment(value: $token['expiresAt']),
+			'revokedAt' => self::moment(value: $token['revokedAt']),
+			'lastReadAt' => self::moment(value: $token['lastReadAt']),
 		];
 	}//end portableFeedToken()
 
@@ -174,7 +203,7 @@ final class PersonalStateExport
 			'kind' => $entry['kind'],
 			'visibility' => $entry['visibility'],
 			'message' => $entry['message'],
-			'createdAt' => $this->moment(value: $entry['created']),
+			'createdAt' => self::moment(value: $entry['created']),
 		];
 	}//end archivedEntry()
 
@@ -185,7 +214,7 @@ final class PersonalStateExport
 	 *
 	 * @return string|null
 	 */
-	private function moment(?DateTimeInterface $value): ?string {
+	private static function moment(?DateTimeInterface $value): ?string {
 		return $value?->format(DateTimeInterface::ATOM);
 	}//end moment()
 }//end class

@@ -1,0 +1,91 @@
+{
+    "user": {
+        "register": "directory",
+        "schema": "nc-user",
+        "schemaOrg": "schema:Person",
+        "provider": "user-directory-source",
+        "requiredApp": null,
+        "application": "openregister"
+    },
+    "group": {
+        "register": "directory",
+        "schema": "nc-group",
+        "schemaOrg": "schema:Organization",
+        "provider": "group-source",
+        "requiredApp": null,
+        "application": "openregister"
+    },
+    "organisation": {
+        "register": "directory",
+        "schema": "nc-organisation",
+        "schemaOrg": "schema:Organization",
+        "provider": "organisation-source",
+        "requiredApp": null,
+        "application": "openregister",
+        "writable": true
+    },
+    "contact": {
+        "register": "contacts",
+        "schema": "nc-contact",
+        "schemaOrg": "schema:Person",
+        "provider": "contacts-source",
+        "requiredApp": "contacts",
+        "application": "contacts"
+    },
+    "event": {
+        "register": "calendar",
+        "schema": "nc-event",
+        "schemaOrg": "schema:Event",
+        "provider": "calendar-event-source",
+        "requiredApp": "calendar",
+        "application": "calendar"
+    },
+    "file": {
+        "register": "files",
+        "schema": "nc-file",
+        "schemaOrg": "schema:DigitalDocument",
+        "provider": "files-source",
+        "requiredApp": null,
+        "application": "files"
+    },
+    "card": {
+        "register": "deck",
+        "schema": "nc-card",
+        "schemaOrg": "schema:Action",
+        "provider": "deck-source",
+        "requiredApp": "deck",
+        "application": "deck"
+    },
+    "talk": {
+        "register": "talk",
+        "schema": "nc-conversation",
+        "schemaOrg": "schema:Conversation",
+        "provider": "talk-source",
+        "requiredApp": "spreed",
+        "application": "spreed"
+    },
+    "task": {
+        "register": "tasks",
+        "schema": "nc-task",
+        "schemaOrg": "schema:Action",
+        "provider": "caldav-vtodo",
+        "requiredApp": "tasks",
+        "application": "tasks"
+    },
+    "note": {
+        "register": "notes",
+        "schema": "nc-note",
+        "schemaOrg": "schema:Comment",
+        "provider": "notes-source",
+        "requiredApp": "comments",
+        "application": "comments"
+    },
+    "tables": {
+        "register": "tables",
+        "schema": "nc-table",
+        "schemaOrg": "schema:Dataset",
+        "provider": "tables",
+        "requiredApp": "tables",
+        "application": "tables"
+    }
+}

@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\MailboxPage;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * Behaviour of the Mail picker reads and link pages of EmailLinkService over
@@ -143,7 +144,7 @@ class EmailLinkServiceBehaviourTest extends TestCase {
 			$links[] = $link;
 		}
 
-		$this->mapper->expects($this->once())->method('findByObjectUuid')->with('obj-1', 3, 4)->willReturn($links);
+		$this->mapper->expects($this->once())->method('findByObject')->with('obj-1', new ListQuery(limit: 3, offset: 4))->willReturn($links);
 		$this->mapper->method('countByObjectUuid')->willReturn(9);
 
 		$page = $this->service()->getLinkedEmails('obj-1', '4', 2);
@@ -154,7 +155,7 @@ class EmailLinkServiceBehaviourTest extends TestCase {
 	}
 
 	public function testTheLastPageHasNoNextCursorAndABadCursorStartsAtZero(): void {
-		$this->mapper->expects($this->once())->method('findByObjectUuid')->with('obj-1', 201, 0)->willReturn([]);
+		$this->mapper->expects($this->once())->method('findByObject')->with('obj-1', new ListQuery(limit: 201, offset: 0))->willReturn([]);
 		$this->mapper->method('countByObjectUuid')->willReturn(0);
 
 		$page = $this->service()->getLinkedEmails('obj-1', '-3', 999);

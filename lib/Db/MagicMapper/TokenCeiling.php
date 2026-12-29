@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 
 /**
@@ -45,20 +45,26 @@ final class TokenCeiling {
 	public const NONE = '1 = 0';
 
 	/**
+	 * The reader of the marker. Stateless, so this class builds it itself.
+	 *
+	 * @var TokenGrantNarrower
+	 */
+	private readonly TokenGrantNarrower $narrower;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TokenGrantNarrower $narrower     The reader of the marker.
-	 * @param RbacMatchSql       $compiler     The compiler of `match` blocks.
-	 * @param ConditionMatcher   $matcher      The evaluator of `match` blocks on one object.
-	 * @param \Closure|null      $tableColumns A table's columns (lowercased name => true) by table name, so a key
-	 *                                         whose column the call's table lacks reaches no row (openregister#17445).
+	 * @param RbacMatchSql              $compiler     The compiler of `match` blocks.
+	 * @param ConditionMatcherInterface $matcher      The evaluator of `match` blocks on one object.
+	 * @param \Closure|null             $tableColumns A table's columns (lowercased name => true) by table name, so a key
+	 *                                                whose column the call's table lacks reaches no row (openregister#17445).
 	 */
 	public function __construct(
-		private readonly TokenGrantNarrower $narrower,
 		private readonly RbacMatchSql $compiler,
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 		private readonly ?\Closure $tableColumns = null,
 	) {
+		$this->narrower = new TokenGrantNarrower();
 	}//end __construct()
 
 	/**
@@ -77,12 +83,8 @@ final class TokenCeiling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
-	public function predicate(RbacAccessCall $call): ?string {
-		if (is_array(($call->authorization[TokenGrantNarrower::MARKER] ?? null)) === false) {
-			return self::NONE;
-		}
-
-		if ($this->narrower->markerPermits(authorization: $call->authorization, action: $call->action) === false) {
+	public function predicate(RbacAccessCall $call): string|null {
+		if ($this->markerPermits(call: $call) === false) {
 			return self::NONE;
 		}
 
@@ -97,6 +99,21 @@ final class TokenCeiling {
 
 		return ($this->compiler->matchConditions(block: $match, columnPrefix: $call->columnPrefix) ?? self::NONE);
 	}//end predicate()
+
+	/**
+	 * Whether the call carries a token grant marker that permits its action.
+	 *
+	 * @param RbacAccessCall $call The call, its authorization resolved.
+	 *
+	 * @return bool True when the marker is there and permits the action.
+	 */
+	private function markerPermits(RbacAccessCall $call): bool {
+		if (is_array(($call->authorization[TokenGrantNarrower::MARKER] ?? null)) === false) {
+			return false;
+		}
+
+		return $this->narrower->markerPermits(authorization: $call->authorization, action: $call->action);
+	}//end markerPermits()
 
 	/**
 	 * Whether the ceiling refuses one action on one object.
@@ -132,7 +149,7 @@ final class TokenCeiling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
-	private function objectRefused(?array $authorization, ?array $objectData): bool {
+	private function objectRefused(array|null $authorization, array|null $objectData): bool {
 		$match = $this->narrower->markerMatch(authorization: $authorization);
 		if ($match === null || $objectData === null) {
 			return false;

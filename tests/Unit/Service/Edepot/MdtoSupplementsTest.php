@@ -26,6 +26,8 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Edepot\MdtoSupplements
  * @uses   \OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter
+ * @uses   \OCA\OpenRegister\Service\Edepot\MdtoSchemaCheck
+ * @uses   \OCA\OpenRegister\Service\Edepot\MdtoSequencePlacement
  * @uses   \OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
@@ -63,7 +65,7 @@ class MdtoSupplementsTest extends TestCase {
 			}
 		);
 
-		return new MdtoSupplements(dispatcher: $dispatcher, writer: $this->writer, logger: $logger);
+		return new MdtoSupplements(dispatcher: $dispatcher, logger: $logger);
 	}//end supplements()
 
 	/**

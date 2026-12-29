@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun;
 use OCA\OpenRegister\Service\File\FileServicePlatform;
 use OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope;
@@ -71,6 +71,9 @@ class MiscCarriersDirectTest extends TestCase
             \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall::class,
             \OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class,
             \OCA\OpenRegister\Middleware\DispatchedMethod::class,
+            \OCA\OpenRegister\Notifications\BackgroundJob\ReminderDue::class,
+            \OCA\OpenRegister\Notifications\BackgroundJob\ReminderHit::class,
+            \OCA\OpenRegister\Notifications\BackgroundJob\ReminderWrite::class,
             \OCA\OpenRegister\Reference\TeamResourcePage::class,
             \OCA\OpenRegister\Repair\FlowVersionNumbering::class,
             \OCA\OpenRegister\Repair\Support\ChainMigrationRun::class,

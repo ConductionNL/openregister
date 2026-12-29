@@ -62,7 +62,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
  * @uses   \OCA\OpenRegister\Service\Flow\FlowScheduleService
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegation
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
  * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
  * @uses   \OCA\OpenRegister\Service\WriteCause
