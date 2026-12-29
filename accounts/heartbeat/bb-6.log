@@ -59,3 +59,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T06:47:14Z bb-6 run-end 36m reason:other: review queue empty for me (rest claimed by siblings); one review post refused by the safety check and unclaimed stories:none
 - 2026-12-29T10:53:01Z bb-6 end ConductionNL/keepiq#2458 five coverage slices as PRs keepiq#2918 to #2922; workspace-demo#432 released (commands in that clone were refused)
 - 2026-12-29T10:53:01Z bb-6 run-end 40m reason:other: no small untested class left for my slice pick; review queue empty for me stories:ConductionNL/keepiq#2458,ConductionNL/workspace-demo#432
+2026-12-29T18:00:16Z bb-6 end ConductionNL/shillinq#4802 red gate 52 fixed with documented ratchet exclusion (head 8c56aa0); reviewed openregister#21713, pipelinq#6523 (APPROVE)
+- 2026-12-29T18:00:16Z bb-6 run-end 49m reason:other: GitHub core rate limit exhausted 17:26-17:52 UTC (shared PAT), then queue reviews lost to other workers stories:ConductionNL/shillinq#4802
