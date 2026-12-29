@@ -6087,6 +6087,7 @@ Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
 Service/ObjectAction/ObjectActionElevationAttribution.php,,Service,,,,,Processes
 Listener/CoreListenerRegistrar.php,,Listener,,,,,Core
+Listener/CoreListenerSlots.php,,Listener,,,,,Core
 Listener/Registrar/ComplianceListenerRegistrar.php,,Listener,,,,,Compliance
 Listener/Registrar/IntegrationsListenerRegistrar.php,,Listener,,,,,Integrations
 Listener/Registrar/IntegrationWebhookEvents.php,,Listener,,,,,Integrations
