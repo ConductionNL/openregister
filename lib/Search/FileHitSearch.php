@@ -118,9 +118,8 @@ final class FileHitSearch {
 	 * dropped: a file hit obeys the same RBAC and `searchable` predicate as an
 	 * object hit, because it is reached only through its readable object.
 	 *
-	 * @param string    $term      The search term.
-	 * @param list<int> $schemaIds The searchable schemas, already narrowed by the scopes.
-	 * @param int       $limit     The page size; the chunk query reads at most this many chunks.
+	 * @param FileHitQuery $query The term and the searchable schemas, already narrowed by the scopes.
+	 * @param int          $limit The page size; the chunk query reads at most this many chunks.
 	 *
 	 * @return list<array{fileId: int, fileName: string, member: string|null, excerpt: string, object: ObjectEntity}> The hits;
 	 *     `member` is the path inside a zip when the text was found in one of its members.
@@ -128,42 +127,39 @@ final class FileHitSearch {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
-	public function search(string $term, array $schemaIds, int $limit): array {
-		$term = trim($term);
-		if (self::asksNothing(term: $term, schemaIds: $schemaIds, limit: $limit) === true) {
+	public function search(FileHitQuery $query, int $limit): array {
+		if (self::asksNothing(query: $query, limit: $limit) === true) {
 			return [];
 		}
 
 		$chunkHits = $this->chunks->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: $limit, filters: ['source_type' => 'file'], unrankedFallback: true)
+			search: new KeywordChunkSearch(query: $query->term, limit: $limit, filters: ['source_type' => 'file'], unrankedFallback: true)
 		);
 
-		return $this->hitsOf(chunkHits: $chunkHits, allowed: array_flip(array_map('intval', $schemaIds)), term: $term);
+		return $this->hitsOf(chunkHits: $chunkHits, query: $query);
 	}//end search()
 
 	/**
 	 * Whether a search cannot match anything: no term, no page or no schema.
 	 *
-	 * @param string    $term      The trimmed search term.
-	 * @param list<int> $schemaIds The searchable schemas.
-	 * @param int       $limit     The page size.
+	 * @param FileHitQuery $query The term and the searchable schemas.
+	 * @param int          $limit The page size.
 	 *
 	 * @return bool
 	 */
-	private static function asksNothing(string $term, array $schemaIds, int $limit): bool {
-		return $term === '' || $limit <= 0 || $schemaIds === [];
+	private static function asksNothing(FileHitQuery $query, int $limit): bool {
+		return $query->isEmpty() === true || $limit <= 0;
 	}//end asksNothing()
 
 	/**
 	 * One hit per file, in chunk order, for the files whose readable object is in a searched schema.
 	 *
 	 * @param array<int, array<string, mixed>> $chunkHits The chunk hits.
-	 * @param array<int, int>                  $allowed   The searched schema ids, as keys.
-	 * @param string                           $term      The search term.
+	 * @param FileHitQuery                     $query     The term and the searched schemas.
 	 *
 	 * @return list<array<string, mixed>> The hits.
 	 */
-	private function hitsOf(array $chunkHits, array $allowed, string $term): array {
+	private function hitsOf(array $chunkHits, FileHitQuery $query): array {
 		$hits = [];
 		foreach ($chunkHits as $chunk) {
 			$fileId = self::fileIdOf(chunk: $chunk);
@@ -171,7 +167,7 @@ final class FileHitSearch {
 				continue;
 			}
 
-			$hit = $this->hitFor(chunk: $chunk, allowed: $allowed, term: $term);
+			$hit = $this->hitFor(chunk: $chunk, query: $query);
 			if ($hit !== null) {
 				$hits[$fileId] = $hit;
 			}
@@ -183,16 +179,15 @@ final class FileHitSearch {
 	/**
 	 * The hit of one file chunk, or null when its object is unreadable or outside the searched schemas.
 	 *
-	 * @param array<string, mixed> $chunk   The chunk hit; its file id is above zero.
-	 * @param array<int, int>      $allowed The searched schema ids, as keys.
-	 * @param string               $term    The search term.
+	 * @param array<string, mixed> $chunk The chunk hit; its file id is above zero.
+	 * @param FileHitQuery         $query The term and the searched schemas.
 	 *
 	 * @return array<string, mixed>|null The hit.
 	 */
-	private function hitFor(array $chunk, array $allowed, string $term): ?array {
+	private function hitFor(array $chunk, FileHitQuery $query): ?array {
 		$fileId = self::fileIdOf(chunk: $chunk);
 		$object = $this->readableOwner(fileId: $fileId);
-		if ($object === null || isset($allowed[(int) $object->getSchema()]) === false) {
+		if ($object === null || $query->allows(schemaId: (int) $object->getSchema()) === false) {
 			return null;
 		}
 
@@ -200,7 +195,7 @@ final class FileHitSearch {
 			'fileId'   => $fileId,
 			'fileName' => $this->fileName(fileId: $fileId),
 			'member'   => self::memberOf(chunk: $chunk),
-			'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $term),
+			'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $query->term),
 			'object'   => $object,
 		];
 	}//end hitFor()
@@ -243,14 +238,9 @@ final class FileHitSearch {
 	 *
 	 * @return ObjectEntity|null The object; null when there is none or it is not readable.
 	 */
-	private function readableOwner(int $fileId): ?ObjectEntity {
+	private function readableOwner(int $fileId): ObjectEntity|null {
 		try {
-			$uuid = $this->files->findOwningObjectUuid(fileId: $fileId);
-			if ($uuid === null || $uuid === '') {
-				return null;
-			}
-
-			$object = $this->objects()->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
+			$object = $this->ownerOf(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[FileHitSearch] A matching file chunk was left out: its object could not be read: {error}',
@@ -259,11 +249,29 @@ final class FileHitSearch {
 			return null;
 		}
 
-		if ($object->isSoftDeleted() === true) {
+		if ($object === null || $object->isSoftDeleted() === true) {
 			return null;
 		}
 
 		return $object;
+	}//end readableOwner()
+
+	/**
+	 * The object a file is attached to, read with the caller's rights.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return ObjectEntity|null The object; null when the file is attached to none.
+	 *
+	 * @throws Throwable When the object cannot be read.
+	 */
+	private function ownerOf(int $fileId): ObjectEntity|null {
+		$uuid = $this->files->findOwningObjectUuid(fileId: $fileId);
+		if ($uuid === null || $uuid === '') {
+			return null;
+		}
+
+		return $this->objects()->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
 	}//end readableOwner()
 
 	/**
@@ -295,17 +303,42 @@ final class FileHitSearch {
 		$text     = trim((string) preg_replace('/\s+/u', ' ', $text));
 		$position = mb_stripos($text, $term);
 		if ($position === false) {
-			$fragment = mb_substr($text, 0, self::EXCERPT_FALLBACK);
-			if (mb_strlen($text) > self::EXCERPT_FALLBACK) {
-				$fragment .= '…';
-			}
-
-			return $fragment;
+			return self::leadingExcerpt(text: $text);
 		}
 
-		$start    = max(0, ($position - self::EXCERPT_CONTEXT));
-		$end      = min(mb_strlen($text), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT));
-		$fragment = mb_substr($text, $start, ($end - $start));
+		$start = max(0, ($position - self::EXCERPT_CONTEXT));
+		$end   = min(mb_strlen($text), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT));
+
+		return self::cut(text: $text, span: [$start, $end]);
+	}//end excerpt()
+
+	/**
+	 * The start of a chunk that does not contain the term.
+	 *
+	 * @param string $text The chunk text, whitespace collapsed.
+	 *
+	 * @return string The excerpt, with an ellipsis where the chunk was cut.
+	 */
+	private static function leadingExcerpt(string $text): string {
+		$fragment = mb_substr($text, 0, self::EXCERPT_FALLBACK);
+		if (mb_strlen($text) > self::EXCERPT_FALLBACK) {
+			$fragment .= '…';
+		}
+
+		return $fragment;
+	}//end leadingExcerpt()
+
+	/**
+	 * The part of a text between two positions, with an ellipsis on each side that was cut.
+	 *
+	 * @param string             $text The text.
+	 * @param array{0:int,1:int} $span The start and end position.
+	 *
+	 * @return string
+	 */
+	private static function cut(string $text, array $span): string {
+		[$start, $end] = $span;
+		$fragment      = mb_substr($text, $start, ($end - $start));
 		if ($start > 0) {
 			$fragment = '…'.$fragment;
 		}
@@ -315,5 +348,5 @@ final class FileHitSearch {
 		}
 
 		return $fragment;
-	}//end excerpt()
+	}//end cut()
 }//end class

@@ -93,6 +93,13 @@ class DeckProviderTest extends TestCase {
 		$this->assertNull($provider->requiresPermission());
 	}//end testMetadataGetters()
 
+	/**
+	 * Without Deck the provider is not enabled, so IntegrationRegistry::getEnabled(), which keeps only enabled providers, leaves it out.
+	 *
+	 * @spec openspec/specs/integration-deck/spec.md#scenario-hidden-when-deck-missing
+	 *
+	 * @return void
+	 */
 	public function testIsEnabledFalseWhenDeckUnavailable(): void {
 		$linkService = $this->createMock(DeckLinkService::class);
 		$linkService->method('isDeckAvailable')->willReturn(false);

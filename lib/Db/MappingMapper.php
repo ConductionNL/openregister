@@ -24,8 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -34,9 +35,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -69,35 +67,12 @@ use Symfony\Component\Uid\Uuid;
  * Else clauses improve readability in find and update methods
  */
 class MappingMapper extends QBMapper implements MappingMapperInterface, MappingLookupInterface {
-	use MultiTenancyTrait;
-
 	/**
-	 * User session for current user
+	 * Multi-tenancy and RBAC checks, bound to this table (Core's port).
 	 *
-	 * Used to determine current user context for RBAC filtering.
-	 *
-	 * @var IUserSession User session instance
+	 * @var MapperTenancyInterface
 	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Organisation mapper for multi-tenancy and the entity RBAC check.
-	 *
-	 * Not `readonly`/`private`: MultiTenancyTrait reads it, and the trait's
-	 * contract says the using class must supply it.
-	 *
-	 * @var OrganisationMapperInterface Organisation mapper instance
-	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * Group manager for RBAC
-	 *
-	 * Used to check user group memberships for access control.
-	 *
-	 * @var IGroupManager Group manager instance
-	 */
-	private readonly IGroupManager $groupManager;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * Distributed cache for mapping entity lookups
@@ -114,38 +89,40 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	private const CACHE_PREFIX = 'openregister_mapping_';
 
 	/**
+	 * Logger for cache diagnostics, also handed to the tenancy port.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * MappingMapper constructor
 	 *
 	 * Initializes mapper with database connection and multi-tenancy/RBAC dependencies.
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
-	 * @param IDBConnection $db Database connection
-	 * @param TenancyServices $tenancy Organisation mapper, session and groups for multi-tenancy and RBAC
-	 * @param ICacheFactory $cacheFactory Cache factory for distributed caching
-	 * @param LoggerInterface $logger Logger for cache diagnostics
+	 * @param TenantedTable         $table    Database connection and the tenancy port (Core's port)
+	 * @param MappingMapperServices $services Cache factory for distributed caching and the logger for cache diagnostics
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		IDBConnection $db,
-		// Its organisation mapper is a MAPPER, not a service. MultiTenancyTrait's RBAC check resolves the
-		// active organisation's membership through this; without it the check can
-		// only fail closed and would deny every non-admin write to mappings.
-		// openregister#2833.
-		TenancyServices $tenancy,
-		ICacheFactory $cacheFactory,
-		private readonly LoggerInterface $logger,
+		// Core's port resolves the active organisation's membership through its organisation
+		// MAPPER for the RBAC check; without it the check can only fail closed and would deny
+		// every non-admin write to mappings. openregister#2833.
+		TenantedTable $table,
+		MappingMapperServices $services,
 	) {
-		// Call parent constructor to initialize base mapper with table name and entity class.
-		parent::__construct(db: $db, tableName: 'openregister_mappings', entityClass: Mapping::class);
+		$this->logger = $services->logger;
 
-		// Store dependencies for use in mapper methods.
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
+		// Call parent constructor to initialize base mapper with table name and entity class.
+		parent::__construct(db: $table->db, tableName: 'openregister_mappings', entityClass: Mapping::class);
+
+		// Bind the tenancy port to this table, with the logger the trait used to read; no app config, as before.
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_mappings', logger: $this->logger);
 
 		// Initialize distributed cache for invalidation on write operations.
-		$this->initialiseCache(cacheFactory: $cacheFactory);
+		$this->initialiseCache(cacheFactory: $services->cacheFactory);
 	}//end __construct()
 
 	/**
@@ -198,7 +175,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		// welded onto the query while createFromArray() happily writes the row with
 		// organisation NULL — so POST returns 201 and the very next GET returns 404,
 		// for the same session, every time.
-		$this->applyOrganisationFilter(qb: $qb, allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: true));
 
 		// Step 4: Apply pagination if limit specified.
 		if ($limit !== null) {
@@ -239,20 +216,37 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		$qb->select('*')
 			->from($this->getTableName());
 
-		// Step 3: If it's a string but can be converted to a numeric value, check if it's actually numeric.
-		// Default: for numeric values, search in id column.
-		$qb->where(
-			$qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT))
-		);
+		// Step 3: Match the id, or the uuid or slug for a non-numeric string.
+		self::whereIdentifier(qb: $qb, id: $id);
+
+		// Step 4: Apply organisation filter for multi-tenancy.
+		// This ensures users can only access mappings from their organisation.
+		// When includeNullOrg is true, also matches mappings with no organisation set.
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: $includeNullOrg));
+
+		// Step 5: Execute query and return single entity.
+		return $this->findEntity(query: $qb);
+	}//end find()
+
+	/**
+	 * Match a mapping by database id, or by uuid or slug when the identifier is a non-numeric string.
+	 *
+	 * The id condition is set first and replaced for a non-numeric string, which
+	 * is NOT compared with `id`. An id comparison could
+	 * never match it anyway, but on Postgres it does worse than not match:
+	 * `id = 'some-uuid'` raises "invalid input syntax for type bigint" and takes
+	 * the WHOLE disjunction down with it. Every lookup by uuid or slug therefore
+	 * threw, and callers that wrap the lookup in a catch read that as "no such
+	 * mapping".
+	 *
+	 * @param IQueryBuilder $qb The query to add the condition to.
+	 * @param int|string    $id The mapping id, uuid or slug.
+	 *
+	 * @return void
+	 */
+	private static function whereIdentifier(IQueryBuilder $qb, int|string $id): void {
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 		if (is_string($id) === true && ctype_digit($id) === false) {
-			// For non-numeric strings, search in uuid and slug columns.
-			//
-			// NOT in `id`. This branch is reached only when $id is non-numeric, so
-			// an id comparison could never match anyway — but on Postgres it does
-			// worse than not match: `id = 'some-uuid'` raises "invalid input syntax
-			// for type bigint" and takes the WHOLE disjunction down with it. Every
-			// lookup by uuid or slug therefore threw, and callers that wrap the
-			// lookup in a catch read that as "no such mapping".
 			$qb->resetQueryPart('where');
 			$qb->where(
 				$qb->expr()->orX(
@@ -261,15 +255,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 				)
 			);
 		}
-
-		// Step 4: Apply organisation filter for multi-tenancy.
-		// This ensures users can only access mappings from their organisation.
-		// When includeNullOrg is true, also matches mappings with no organisation set.
-		$this->applyOrganisationFilter(qb: $qb, allowNullOrg: $includeNullOrg);
-
-		// Step 5: Execute query and return single entity.
-		return $this->findEntity(query: $qb);
-	}//end find()
+	}//end whereIdentifier()
 
 	/**
 	 * Find mappings by reference
@@ -290,7 +276,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 				$qb->expr()->eq('reference', $qb->createNamedParameter($reference))
 			);
 
-		$this->applyOrganisationFilter(qb: $qb, allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: true));
 
 		return $this->findEntities(query: $qb);
 	}//end findByRef()
@@ -334,30 +320,14 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	#[\Override]
 	public function createFromArray(array $data): Mapping {
 		// Check RBAC permissions.
-		$this->verifyRbacPermission(action: 'create', entityType: 'mapping');
+		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'mapping');
 
+		// Hydrate the entity with the data and its create defaults.
 		$mapping = new Mapping();
-
-		// Generate UUID if not provided.
-		if (isset($data['uuid']) === false || empty($data['uuid']) === true) {
-			$data['uuid'] = Uuid::v4()->toRfc4122();
-		}
-
-		// Set version if not provided.
-		if (isset($data['version']) === false || empty($data['version']) === true) {
-			$data['version'] = '0.0.1';
-		}
-
-		// Set timestamps.
-		$now = new DateTime();
-		$data['created'] = $now;
-		$data['updated'] = $now;
-
-		// Hydrate the entity with data.
-		$mapping->hydrate($data);
+		$mapping->hydrate(self::withCreateDefaults(data: $data));
 
 		// Set organisation from session.
-		$this->setOrganisationOnCreate(entity: $mapping);
+		$this->tenancy->setOrganisationOnCreate(entity: $mapping);
 
 		// Persist to database.
 		$mapping = $this->insert(entity: $mapping);
@@ -367,6 +337,32 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 
 		return $mapping;
 	}//end createFromArray()
+
+	/**
+	 * Mapping data with what a new mapping gets when the caller left it out.
+	 *
+	 * A uuid and version 0.0.1 when missing or empty; created and updated are
+	 * always set to now.
+	 *
+	 * @param array $data The mapping data.
+	 *
+	 * @return array The data with the defaults filled in.
+	 */
+	private static function withCreateDefaults(array $data): array {
+		if (isset($data['uuid']) === false || empty($data['uuid']) === true) {
+			$data['uuid'] = Uuid::v4()->toRfc4122();
+		}
+
+		if (isset($data['version']) === false || empty($data['version']) === true) {
+			$data['version'] = '0.0.1';
+		}
+
+		$now = new DateTime();
+		$data['created'] = $now;
+		$data['updated'] = $now;
+
+		return $data;
+	}//end withCreateDefaults()
 
 	/**
 	 * Update a mapping from array data
@@ -382,13 +378,13 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	#[\Override]
 	public function updateFromArray(int $id, array $data): Mapping {
 		// Check RBAC permissions.
-		$this->verifyRbacPermission(action: 'update', entityType: 'mapping');
+		$this->tenancy->verifyRbacPermission(action: 'update', entityType: 'mapping');
 
 		// Find the existing mapping.
 		$mapping = $this->find(id: $id);
 
 		// Verify organisation access.
-		$this->verifyOrganisationAccess(entity: $mapping);
+		$this->tenancy->verifyOrganisationAccess(entity: $mapping);
 
 		// Set version if not provided (auto-increment patch version).
 		if (isset($data['version']) === false || empty($data['version']) === true) {
@@ -448,10 +444,10 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	#[\Override]
 	public function delete(Entity $entity): Mapping {
 		// Check RBAC permissions.
-		$this->verifyRbacPermission(action: 'delete', entityType: 'mapping');
+		$this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'mapping');
 
 		// Verify organisation access.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		// Invalidate cache before deletion.
 		$this->invalidateCache(mapping: $entity);
@@ -473,7 +469,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		$qb->select('id', 'slug')
 			->from($this->getTableName());
 
-		$this->applyOrganisationFilter(qb: $qb, allowNullOrg: $includeNullOrg);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: $includeNullOrg));
 
 		$result = $qb->executeQuery();
 		$mappings = [];
@@ -499,7 +495,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		$qb->select('id', 'slug')
 			->from($this->getTableName());
 
-		$this->applyOrganisationFilter(qb: $qb, allowNullOrg: $includeNullOrg);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: $includeNullOrg));
 
 		$result = $qb->executeQuery();
 		$mappings = [];

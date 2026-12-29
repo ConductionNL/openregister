@@ -1,122 +1,124 @@
 <?php
 
 /**
+ * Unit tests for TaskInboxCaller: who is asking for the task inbox.
+ *
+ * Pins that the audience carries the uid, the scope, the signed-in user's
+ * groups and whether the uid is an administrator, and that every failure to
+ * learn the groups or the admin flag fails closed: no groups, not an admin.
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * TaskInboxCaller, directly: the audience of the task aggregate carries the
- * caller's uid and scope, the session user's groups and the admin fact, and
- * falls back to no groups and no admin when a backend is missing or fails.
- *
- * @spec openspec/changes/unit-test-coverage/tasks.md
+ * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\Support\TaskInboxCaller;
 use OCA\OpenRegister\Controller\Support\TasksControllerServices;
 use OCA\OpenRegister\Controller\Support\TasksDomain;
 use OCA\OpenRegister\Controller\Support\TasksPlatform;
+use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class TaskInboxCallerTest extends TestCase
-{
-    private function caller(?IUserSession $session, ?IGroupManager $groups): TaskInboxCaller
-    {
-        $services = new TasksControllerServices(
-            domain: new TasksDomain(
-                taskService: $this->createMock(ObjectCalendarTasksInterface::class),
-                objectService: $this->createMock(ObjectOperationsInterface::class),
-            ),
-            platform: new TasksPlatform(userSession: $session, groupManager: $groups),
-        );
+#[CoversClass(TaskInboxCaller::class)]
+#[UsesClass(TaskInboxAudience::class)]
+#[UsesClass(TasksControllerServices::class)]
+#[UsesClass(TasksDomain::class)]
+#[UsesClass(TasksPlatform::class)]
+final class TaskInboxCallerTest extends TestCase {
 
-        return new TaskInboxCaller(services: $services);
-    }
+	private function caller(?IUserSession $session, ?IGroupManager $groups): TaskInboxCaller {
+		return new TaskInboxCaller(
+			new TasksControllerServices(
+				domain: new TasksDomain(
+					taskService: $this->createMock(ObjectCalendarTasksInterface::class),
+					objectService: $this->createMock(ObjectOperationsInterface::class)
+				),
+				platform: new TasksPlatform(userSession: $session, groupManager: $groups)
+			)
+		);
+	}
 
-    private function sessionWith(?IUser $user): IUserSession
-    {
-        $session = $this->createMock(IUserSession::class);
-        $session->method('getUser')->willReturn($user);
-        return $session;
-    }
+	private function signedIn(): IUserSession {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		return $session;
+	}
 
-    public function testAudienceCarriesGroupsAdminUidAndScope(): void
-    {
-        $user   = $this->createMock(IUser::class);
-        $groups = $this->createMock(IGroupManager::class);
-        $groups->expects($this->once())->method('getUserGroupIds')->with($user)->willReturn(['team-a', 'team-b']);
-        $groups->expects($this->once())->method('isAdmin')->with('jan')->willReturn(true);
+	public function testTheAudienceCarriesTheUidScopeGroupsAndAdminFlag(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('getUserGroupIds')->willReturn(['finance', 'ops']);
+		$groups->expects($this->once())->method('isAdmin')->with('alice')->willReturn(true);
 
-        $audience = $this->caller($this->sessionWith($user), $groups)->audience(uid: 'jan', scope: 'all');
+		$audience = $this->caller($this->signedIn(), $groups)->audience('alice', 'group');
 
-        $this->assertSame('jan', $audience->uid);
-        $this->assertSame(['team-a', 'team-b'], $audience->groupIds);
-        $this->assertTrue($audience->isAdmin);
-        $this->assertSame('all', $audience->scope);
-    }
+		$this->assertSame(
+			['alice', ['finance', 'ops'], true, 'group'],
+			[$audience->uid, $audience->groupIds, $audience->isAdmin, $audience->scope]
+		);
+	}
 
-    public function testANonAdminIsNotAdmin(): void
-    {
-        $groups = $this->createMock(IGroupManager::class);
-        $groups->method('getUserGroupIds')->willReturn(['team-a']);
-        $groups->method('isAdmin')->with('ines')->willReturn(false);
+	public function testANonAdminIsNotAnAdmin(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('getUserGroupIds')->willReturn([]);
+		$groups->method('isAdmin')->willReturn(false);
 
-        $audience = $this->caller($this->sessionWith($this->createMock(IUser::class)), $groups)->audience(uid: 'ines', scope: 'assigned');
+		$this->assertFalse($this->caller($this->signedIn(), $groups)->audience('bob', 'assigned')->isAdmin);
+	}
 
-        $this->assertFalse($audience->isAdmin);
-        $this->assertSame(['team-a'], $audience->groupIds);
-    }
+	public function testNoSignedInUserHasNoGroupsAndTheGroupsAreNotAskedFor(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects($this->never())->method('getUserGroupIds');
+		$groups->method('isAdmin')->willReturn(false);
 
-    public function testNoSessionUserMeansNoGroups(): void
-    {
-        $groups = $this->createMock(IGroupManager::class);
-        $groups->expects($this->never())->method('getUserGroupIds');
-        $groups->method('isAdmin')->willReturn(false);
+		$this->assertSame([], $this->caller($session, $groups)->audience('bob', 'assigned')->groupIds);
+	}
 
-        $audience = $this->caller($this->sessionWith(null), $groups)->audience(uid: 'jan', scope: 'assigned');
+	public function testAFailingGroupLookupGivesNoGroups(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('getUserGroupIds')->willThrowException(new RuntimeException('ldap down'));
+		$groups->method('isAdmin')->willReturn(false);
 
-        $this->assertSame([], $audience->groupIds);
-    }
+		$this->assertSame([], $this->caller($this->signedIn(), $groups)->audience('bob', 'assigned')->groupIds);
+	}
 
-    public function testWithoutBackendsTheAudienceHasNoGroupsAndNoAdmin(): void
-    {
-        $audience = $this->caller(null, null)->audience(uid: 'jan', scope: 'assigned');
+	public function testAFailingAdminCheckIsNotAnAdmin(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('getUserGroupIds')->willReturn(['admin']);
+		$groups->method('isAdmin')->willThrowException(new RuntimeException('ldap down'));
 
-        $this->assertSame('jan', $audience->uid);
-        $this->assertSame([], $audience->groupIds);
-        $this->assertFalse($audience->isAdmin);
-        $this->assertSame('assigned', $audience->scope);
-    }
+		$audience = $this->caller($this->signedIn(), $groups)->audience('bob', 'assigned');
 
-    public function testASessionWithoutGroupManagerHasNoGroups(): void
-    {
-        $audience = $this->caller($this->sessionWith($this->createMock(IUser::class)), null)->audience(uid: 'jan', scope: 'assigned');
+		$this->assertFalse($audience->isAdmin);
+		$this->assertSame(['admin'], $audience->groupIds);
+	}
 
-        $this->assertSame([], $audience->groupIds);
-        $this->assertFalse($audience->isAdmin);
-    }
+	public function testASignedInCallerWithoutGroupManagerHasNoGroupsAndIsNoAdmin(): void {
+		$audience = $this->caller($this->signedIn(), null)->audience('bob', 'assigned');
 
-    public function testFailingGroupBackendFallsBackToNoGroupsAndNoAdmin(): void
-    {
-        $groups = $this->createMock(IGroupManager::class);
-        $groups->method('getUserGroupIds')->willThrowException(new RuntimeException('LDAP down'));
-        $groups->method('isAdmin')->willThrowException(new RuntimeException('LDAP down'));
+		$this->assertSame([[], false], [$audience->groupIds, $audience->isAdmin]);
+	}
 
-        $audience = $this->caller($this->sessionWith($this->createMock(IUser::class)), $groups)->audience(uid: 'jan', scope: 'assigned');
+	public function testWithoutSessionOrGroupManagerTheCallerHasNoGroupsAndIsNoAdmin(): void {
+		$audience = $this->caller(null, null)->audience('bob', 'assigned');
 
-        $this->assertSame([], $audience->groupIds);
-        $this->assertFalse($audience->isAdmin);
-    }
-}
+		$this->assertSame([[], false], [$audience->groupIds, $audience->isAdmin]);
+	}
+}//end class

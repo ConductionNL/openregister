@@ -31,7 +31,38 @@ use Psr\Container\ContainerInterface;
 final class CapabilityRegistrar {
 
 	/**
-	 * Register the integrations capability service and both capabilities.
+	 * The capabilities, in the order Nextcloud lists them.
+	 *
+	 * - UrnCapability.
+	 * - IntegrationsCapability: surfaces the registry through the OCS capabilities
+	 *   endpoint, role-redacted per AD-17.
+	 * - PlatformCapability: versions, limits, deep link patterns and the platform
+	 *   integrations, with a block per claiming app (platform-capability).
+	 * - SearchScopesCapabilityOnDemand: the scopes the unified search provider accepts
+	 *   for the current user (content-search-index D-2). Nextcloud constructs every
+	 *   capability on every page render, and the plain capability (excluded from the
+	 *   page state) built the permission handler and the MagicMapper to do so.
+	 * - AuthorizationCapability: the access scope kinds the engine enforces
+	 *   (access-owner-and-condition-scopes).
+	 * - SearchCapability: whether `_search` stems, and with which text search
+	 *   configuration (search-dutch-language-quality).
+	 *
+	 * @var list<class-string>
+	 */
+	private const CAPABILITIES = [
+		UrnCapability::class,
+		IntegrationsCapability::class,
+		PlatformCapability::class,
+		SearchScopesCapabilityOnDemand::class,
+		AuthorizationCapability::class,
+		SearchCapability::class,
+	];
+
+	/**
+	 * Register the services two capabilities are built from, then every capability.
+	 *
+	 * IntegrationRegistryRows (the admin page's Integrations tab) needs no
+	 * registration: Nextcloud's container autowires it.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -40,54 +71,43 @@ final class CapabilityRegistrar {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	public static function register(IRegistrationContext $context): void {
-		// IntegrationRegistryRows (the admin page's Integrations tab) is
-		// resolved by Nextcloud's container: IntegrationRegistry and
-		// ExternalIntegrationRouter are already registered above and the
-		// remaining constructor deps (IAppManager / IURLGenerator) are
-		// framework services NC autowires. No explicit registerService needed.
-		// IntegrationsCapability — surfaces the registry through the
-		// Nextcloud OCS capabilities endpoint, role-redacted per AD-17.
 		$context->registerService(
 			IntegrationsCapability::class,
-			function (ContainerInterface $container) {
-				return new IntegrationsCapability(
-					registry: $container->get(\OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface::class),
-					userSession: $container->get('OCP\IUserSession'),
-					groupManager: $container->get('OCP\IGroupManager'),
-					services: new IntegrationsCapabilityServices(
-						appManager: $container->get('OCP\App\IAppManager'),
-						leafRegistry: $container->get(\OCA\OpenRegister\Service\Integration\LeafRegistryInterface::class),
-						// The cached semantic provider list advertised under `semanticProviders`.
-						semanticProviders: $container->get(\OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface::class),
-						// Nextcloud renders the capabilities into every page: the provider rows
-						// are kept per reader so a page render does not build all providers.
-						cache: $container->get('OCP\ICacheFactory')->createDistributed(IntegrationsCapability::CACHE_PREFIX),
-						l10nFactory: $container->get('OCP\L10N\IFactory')
-					)
-				);
-			}
+			static fn (ContainerInterface $container): IntegrationsCapability => self::integrationsCapability(container: $container)
 		);
-
-		$context->registerCapability(UrnCapability::class);
-		$context->registerCapability(IntegrationsCapability::class);
-		// PlatformCapability — versions, limits, deep link patterns and the
-		// platform integrations, with a block per claiming app (platform-capability).
-		$context->registerCapability(PlatformCapability::class);
-		// SearchScopesCapability — the scopes the unified search provider
-		// accepts for the current user (content-search-index D-2). Registered
-		// through SearchScopesCapabilityOnDemand: Nextcloud constructs every
-		// capability on every page render, and this one (excluded from the page
-		// state) built the permission handler and the MagicMapper to do so.
 		$context->registerService(
 			SearchScopesCapabilityOnDemand::class,
 			static fn (ContainerInterface $container): SearchScopesCapabilityOnDemand => new SearchScopesCapabilityOnDemand(container: $container)
 		);
-		$context->registerCapability(SearchScopesCapabilityOnDemand::class);
-		// AuthorizationCapability — the access scope kinds the engine enforces
-		// (access-owner-and-condition-scopes).
-		$context->registerCapability(AuthorizationCapability::class);
-		// SearchCapability — whether `_search` stems, and with which text
-		// search configuration (search-dutch-language-quality).
-		$context->registerCapability(SearchCapability::class);
+		foreach (self::CAPABILITIES as $capability) {
+			$context->registerCapability($capability);
+		}
 	}//end register()
+
+	/**
+	 * The integrations capability, built from the container.
+	 *
+	 * The cache keeps the semantic provider rows per reader, because Nextcloud
+	 * renders the capabilities into every page.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return IntegrationsCapability
+	 *
+	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 */
+	private static function integrationsCapability(ContainerInterface $container): IntegrationsCapability {
+		return new IntegrationsCapability(
+			registry: $container->get(\OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface::class),
+			userSession: $container->get('OCP\IUserSession'),
+			groupManager: $container->get('OCP\IGroupManager'),
+			services: new IntegrationsCapabilityServices(
+				appManager: $container->get('OCP\App\IAppManager'),
+				leafRegistry: $container->get(\OCA\OpenRegister\Service\Integration\LeafRegistryInterface::class),
+				semanticProviders: $container->get(\OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface::class),
+				cache: $container->get('OCP\ICacheFactory')->createDistributed(IntegrationsCapability::CACHE_PREFIX),
+				l10nFactory: $container->get('OCP\L10N\IFactory')
+			)
+		);
+	}//end integrationsCapability()
 }//end class

@@ -79,3 +79,4 @@ evidence.
 #### Scenario: A deferred opt-in marker validator is left in place, documented
 - **WHEN** orphan-auth flags a DI-registered but unconsumed marker validator whose own docblock defers wiring ("wire into schema-save when write-time enforcement is desired")
 - **THEN** the method MUST be left in place with a recorded UNSURE/deferred verdict and a follow-up note, NOT force-wired or force-deleted
+- @e2e exclude a code-structure guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\OrphanAuthDeferredValidatorsLeftInPlaceTest::testDeferredValidatorIsLeftInPlaceAndDocumented (both property-reference validators keep a public validateAll(), stay DI-registered, are named by no other lib class, and keep their recorded UNSURE verdict; seen red with validateAll() removed from the trait and with the semantic validator named in SchemaDeletionService)

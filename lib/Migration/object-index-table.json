@@ -1,0 +1,75 @@
+{
+    "comments": {
+        "openregister_object_index.uuid": "As wide as the magic tables' own `_uuid` and `_slug`; `_uri` is unbounded text there too.",
+        "openregister_object_index.or_objidx_uuid": "Not unique: a uuid that two tables hold (a half-finished move) must not fail the backfill."
+    },
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 40
+            }
+        ],
+        "slug": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "uri": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": true
+            }
+        ],
+        "deleted_at": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ]
+    },
+    "indexes": {
+        "or_objidx_uuid": [
+            [
+                "uuid"
+            ],
+            false
+        ],
+        "or_objidx_slug": [
+            [
+                "slug"
+            ],
+            false
+        ],
+        "or_objidx_table": [
+            [
+                "register_id",
+                "schema_id"
+            ],
+            false
+        ]
+    }
+}

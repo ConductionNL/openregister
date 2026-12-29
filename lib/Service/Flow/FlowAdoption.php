@@ -89,13 +89,7 @@ final class FlowAdoption {
 	 * @spec openspec/specs/flow-storage/spec.md
 	 */
 	public function adopt(Flow $flow, ?string $uid): Flow {
-		if ($uid === null) {
-			throw new FlowAdoptionRefused(
-				reason: FlowAdoptionRefused::REASON_NO_ACTING_USER,
-				message: 'Adopting a flow makes YOU its owner, so it needs a signed-in user.'
-			);
-		}
-
+		$uid = self::actingUser(uid: $uid);
 		if ($this->alreadyAdoptedBy(flow: $flow, uid: $uid) === true) {
 			return $flow;
 		}
@@ -107,6 +101,26 @@ final class FlowAdoption {
 
 		return $stored;
 	}//end adopt()
+
+	/**
+	 * The signed-in user who adopts the flow; adopting makes them its owner, so there must be one.
+	 *
+	 * @param string|null $uid The acting user's id, or null when nobody is signed in.
+	 *
+	 * @return string The acting user's id.
+	 *
+	 * @throws FlowAdoptionRefused When nobody is signed in.
+	 */
+	private static function actingUser(?string $uid): string {
+		if ($uid === null) {
+			throw new FlowAdoptionRefused(
+				reason: FlowAdoptionRefused::REASON_NO_ACTING_USER,
+				message: 'Adopting a flow makes YOU its owner, so it needs a signed-in user.'
+			);
+		}
+
+		return $uid;
+	}//end actingUser()
 
 	/**
 	 * Whether the flow already belongs to this user; refused when it belongs to someone else.

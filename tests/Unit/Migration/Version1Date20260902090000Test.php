@@ -105,6 +105,19 @@ class Version1Date20260902090000Test extends TestCase {
 		self::assertSame($schema, $this->apply(schema: $schema));
 	}//end testARerunAgainstAMigratedTableChangesNothingButHandsTheSchemaBack()
 
+	public function testAHalfMigratedTableGetsOnlyTheMissingColumn(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => $name === 'on_timeout');
+		$table->method('hasIndex')->willReturn(true);
+		$table->expects($this->once())->method('addColumn')
+			->with('on_reject', 'string', ['notnull' => false, 'length' => 32])
+			->willReturn($this->createColumnMock());
+		$table->expects($this->never())->method('addIndex');
+
+		$schema = $this->schemaWith(table: $table);
+		self::assertSame($schema, $this->apply(schema: $schema));
+	}//end testAHalfMigratedTableGetsOnlyTheMissingColumn()
+
 	public function testAnAbsentTasksTableIsLeftAlone(): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(false);
