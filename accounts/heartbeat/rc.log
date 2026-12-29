@@ -1964,3 +1964,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:56:24Z rc-8 end larpinq#1616 nothing to build (#1598 green and approved), moved to in-review; reviews: APPROVE planninq#1977 keepiq#2971 openregister#21657 launchpad#5148; FIXED thematiq#4111 (e2e links) openregister#19884 (conflict) openregister#19891 (conflict + noteAs help + test) keepiq#2817 (conflict); progress note on portaliq#5373
 - 2026-12-29T15:56:24Z rc-8 run-end 38m reason:other: review queue worked down; remaining items held by siblings or too large for the minutes left stories:ConductionNL/larpinq#1616
+2026-12-29T16:03:09Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
