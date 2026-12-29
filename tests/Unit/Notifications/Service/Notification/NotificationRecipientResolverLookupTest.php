@@ -35,9 +35,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
 final class NotificationRecipientResolverLookupTest extends TestCase {
 
 	/** @var IUserManager&MockObject */

@@ -25,11 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class TrustConfigurationSeedLocationTest extends TestCase {
 
 	/**

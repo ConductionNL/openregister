@@ -57,6 +57,19 @@ final class ScheduledReportMapperTest extends TestCase {
 		$this->assertStringContainsString('where(eq(id, :p1, NULL))', $log);
 	}
 
+	public function testNewReportIsAFreshUnsavedEntityEachCall(): void {
+		$mapper = new ScheduledReportMapper($this->database());
+
+		$first = $mapper->newReport();
+		$second = $mapper->newReport();
+
+		$this->assertInstanceOf(ScheduledReport::class, $first);
+		$this->assertNotSame($first, $second);
+		$this->assertNull($first->getId());
+		$this->assertSame([], $first->getUpdatedFields());
+		$this->assertSame('', $this->log());
+	}
+
 	public function testFindThrowsWhenMissing(): void {
 		$this->queuedRows = [[]];
 		$this->expectException(DoesNotExistException::class);

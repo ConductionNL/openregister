@@ -24,20 +24,17 @@ use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
 use OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\File\FileRename;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Files\Service\File\FileMetadataEdit
- * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
- * @uses \OCA\OpenRegister\Service\File\FileRename
- * @uses   \OCA\OpenRegister\Files\Service\File\FileMetadataEdit
- * @uses   \OCA\OpenRegister\Service\File\FileMetadataChange
- * @uses   \OCA\OpenRegister\Service\File\FileRename
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileMetadataEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileMetadataChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileRename::class)]
 final class FileMetadataFormHandlerTest extends TestCase {
 
 	private FileService&MockObject $fileService;

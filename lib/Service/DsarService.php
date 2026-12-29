@@ -579,16 +579,7 @@ class DsarService implements DsarServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
 	public function getDsarProcessingActivityUuid(): ?string {
-		try {
-			$reference = (string)$this->appConfig->getValueString(
-				app: 'openregister',
-				key: self::APP_CONFIG_DSAR_ACTIVITY,
-				default: self::DEFAULT_DSAR_ACTIVITY_CODE
-			);
-		} catch (\Throwable $e) {
-			$reference = self::DEFAULT_DSAR_ACTIVITY_CODE;
-		}
-
+		$reference = $this->dsarActivityReference();
 		if ($reference === '') {
 			return null;
 		}
@@ -596,6 +587,25 @@ class DsarService implements DsarServiceInterface {
 		$activity = $this->vrwMapper->resolveReference(reference: $reference);
 		return $activity?->getUuid();
 	}//end getDsarProcessingActivityUuid()
+
+	/**
+	 * The administered DSAR processing-activity reference, or the default
+	 * code when the app config cannot be read.
+	 *
+	 * @return string The reference; empty when an administrator cleared it.
+	 */
+	private function dsarActivityReference(): string {
+		try {
+			return (string)$this->appConfig->getValueString(
+				app: 'openregister',
+				key: self::APP_CONFIG_DSAR_ACTIVITY,
+				default: self::DEFAULT_DSAR_ACTIVITY_CODE
+			);
+		} catch (\Throwable $e) {
+			return self::DEFAULT_DSAR_ACTIVITY_CODE;
+		}
+
+	}//end dsarActivityReference()
 
 	/**
 	 * Run the SQL join used by inzage / vergetelheid / portabiliteit.
@@ -614,11 +624,7 @@ class DsarService implements DsarServiceInterface {
 		try {
 			$qb = $this->entityRelationQuery();
 			$this->filterBySubject(qb: $qb, query: $query);
-
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-			return $rows;
+			return $this->fetchRows(qb: $qb);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[DSAR] GdprEntity lookup failed',
@@ -627,6 +633,22 @@ class DsarService implements DsarServiceInterface {
 			return [];
 		}//end try
 	}//end matchEntities()
+
+	/**
+	 * Every row a query returns, with its cursor closed.
+	 *
+	 * @param IQueryBuilder $qb The query to run.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function fetchRows(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+
+	}//end fetchRows()
 
 
 	/**

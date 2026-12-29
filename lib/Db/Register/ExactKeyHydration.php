@@ -62,14 +62,8 @@ final class ExactKeyHydration {
 	 * @spec exclude register plumbing moved out of the entity, not a capability of its own
 	 */
 	public function apply(array $object): void {
-		$register = $this->register;
-		$jsonFields = $register->getJsonFields();
-		$exactKeys = array_filter(
-			$object,
-			static fn (int|string $key): bool => is_string($key) === true && property_exists($register, $key) === true,
-			ARRAY_FILTER_USE_KEY
-		);
-		foreach ($exactKeys as $key => $value) {
+		$jsonFields = $this->register->getJsonFields();
+		foreach ($this->exactKeys(object: $object) as $key => $value) {
 			if (in_array($key, $jsonFields) === true && $value === []) {
 				$value = null;
 			}
@@ -77,6 +71,23 @@ final class ExactKeyHydration {
 			$this->set(key: $key, value: $value);
 		}
 	}//end apply()
+
+	/**
+	 * The values whose key names a field of the register.
+	 *
+	 * @param array<mixed> $object The values by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function exactKeys(array $object): array {
+		$register = $this->register;
+
+		return array_filter(
+			$object,
+			static fn (int|string $key): bool => is_string($key) === true && property_exists($register, $key) === true,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end exactKeys()
 
 	/**
 	 * Call the field's setter, ignoring a value it refuses.

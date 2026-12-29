@@ -57,6 +57,8 @@ use RuntimeException;
 /**
  * One record per evaluation of a declared notification, recipients counted, never named.
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
@@ -98,8 +100,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Party\PartyMessage::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
 final class NotificationRunRecordTest extends TestCase {
 

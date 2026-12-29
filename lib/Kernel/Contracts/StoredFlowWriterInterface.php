@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ interface StoredFlowWriterInterface {
 	 *
 	 * @return string The flow uuid.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function put(string $uuid, array $definition, string $owner): string;
 
@@ -54,7 +54,7 @@ interface StoredFlowWriterInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function remove(string $uuid): void;
 
@@ -67,7 +67,7 @@ interface StoredFlowWriterInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such flow is stored.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function startManual(string $uuid): string;
 }//end interface

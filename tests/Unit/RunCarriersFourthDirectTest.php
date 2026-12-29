@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphStep;
 use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk;
 use OCA\OpenRegister\Service\Object\ExpiredDraftTally;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Service\ProtectedPropertyRead;
 use OCA\OpenRegister\Service\Quality\UniqueHintLookup;
 use OCA\OpenRegister\Service\ReadCaptureRun;

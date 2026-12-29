@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The conflict is a 409 that names the taken slug and keeps its cause.
- *
- * @covers \OCA\OpenRegister\Exception\OrganisationSlugConflictException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
 final class OrganisationSlugConflictExceptionTest extends TestCase {
 
 	/**

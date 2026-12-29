@@ -42,43 +42,7 @@ namespace OCA\OpenRegister\Service\Rules;
  *
  * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
  */
-class NamedConditionLibrary {
-
-	/**
-	 * The schema annotation the library is declared under.
-	 *
-	 * 🔴 IT MUST BE IN `Schema::ANNOTATION_VOCABULARY`, or `setConfiguration()`
-	 * DROPS it on every save: the library would sit declared in the app's
-	 * register JSON, visible in the repo, and never reach the running system,
-	 * while every rule referencing it refused. The file records that trap five
-	 * times over; this is the sixth.
-	 *
-	 * @var string
-	 */
-	public const ANNOTATION = 'x-openregister-conditions';
-
-	/**
-	 * The key a node uses to reference a named condition.
-	 *
-	 * A `$` prefix, like the dynamic variables, so a reference cannot collide
-	 * with a JSONLogic or AST operator: neither dialect owns a key starting
-	 * with a dollar.
-	 *
-	 * @var string
-	 */
-	public const REF = '$condition';
-
-	/**
-	 * How deep a chain of named conditions may go.
-	 *
-	 * Administered, in the sense that it is one number in one place rather
-	 * than a belief spread over the code. Five is deeper than any composition
-	 * anyone has asked for and shallow enough that a refusal arrives before a
-	 * timeout does.
-	 *
-	 * @var int
-	 */
-	public const MAX_DEPTH = 5;
+class NamedConditionLibrary implements NamedConditionLibraryInterface {
 
 	/**
 	 * The keys whose values are themselves conditions, in both dialects.
@@ -104,6 +68,7 @@ class NamedConditionLibrary {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function libraryFrom(?array $annotation): array {
 		$library = [];
 		foreach (($annotation ?? []) as $name => $declaration) {
@@ -147,6 +112,7 @@ class NamedConditionLibrary {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function referencesIn(mixed $node): array {
 		if (is_array($node) === false || $node === []) {
 			return [];
@@ -218,6 +184,7 @@ class NamedConditionLibrary {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(?array $annotation, array $usingNodes = []): ?string {
 		$library = $this->libraryFrom(annotation: $annotation);
 
@@ -306,6 +273,7 @@ class NamedConditionLibrary {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function usage(array $usingNodes): array {
 		$usage = [];
 		foreach ($usingNodes as $owner => $node) {

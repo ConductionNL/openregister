@@ -58,16 +58,16 @@ final class EntityCategory {
 	 */
 	public static function forType(string $type): string {
 		return match ($type) {
-			EntityRecognitionHandler::ENTITY_TYPE_PERSON,
-			EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
-			EntityRecognitionHandler::ENTITY_TYPE_PHONE,
-			EntityRecognitionHandler::ENTITY_TYPE_ADDRESS,
-			EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE => EntityRecognitionHandler::CATEGORY_PERSONAL_DATA,
-			EntityRecognitionHandler::ENTITY_TYPE_IBAN, EntityRecognitionHandler::ENTITY_TYPE_SSN => EntityRecognitionHandler::CATEGORY_SENSITIVE_PII,
-			EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION => EntityRecognitionHandler::CATEGORY_BUSINESS_DATA,
-			EntityRecognitionHandler::ENTITY_TYPE_LOCATION => EntityRecognitionHandler::CATEGORY_CONTEXTUAL_DATA,
-			EntityRecognitionHandler::ENTITY_TYPE_DATE => EntityRecognitionHandler::CATEGORY_TEMPORAL_DATA,
-			default => EntityRecognitionHandler::CATEGORY_CONTEXTUAL_DATA
+			EntityVocabulary::ENTITY_TYPE_PERSON,
+			EntityVocabulary::ENTITY_TYPE_EMAIL,
+			EntityVocabulary::ENTITY_TYPE_PHONE,
+			EntityVocabulary::ENTITY_TYPE_ADDRESS,
+			EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE => EntityVocabulary::CATEGORY_PERSONAL_DATA,
+			EntityVocabulary::ENTITY_TYPE_IBAN, EntityVocabulary::ENTITY_TYPE_SSN => EntityVocabulary::CATEGORY_SENSITIVE_PII,
+			EntityVocabulary::ENTITY_TYPE_ORGANIZATION => EntityVocabulary::CATEGORY_BUSINESS_DATA,
+			EntityVocabulary::ENTITY_TYPE_LOCATION => EntityVocabulary::CATEGORY_CONTEXTUAL_DATA,
+			EntityVocabulary::ENTITY_TYPE_DATE => EntityVocabulary::CATEGORY_TEMPORAL_DATA,
+			default => EntityVocabulary::CATEGORY_CONTEXTUAL_DATA
 		};
 	}//end forType()
 }//end class

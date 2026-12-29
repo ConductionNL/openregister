@@ -28,7 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Http;
 
-use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use RuntimeException;
 
 /**
@@ -42,7 +43,7 @@ use RuntimeException;
  *    address) are refused with their own label.
  *  - IPv6: loopback, unspecified, unique-local, link-local, documentation and
  *    IPv4-mapped are refused with their own label.
- *  - Anything else {@see OutboundAddressGuard::isInternal()} calls internal is
+ *  - Anything else {@see OutboundAddressesInterface::isInternal()} calls internal is
  *    refused as `reserved`.
  *
  * The caller checks every redirect hop through the same method.
@@ -71,15 +72,25 @@ class OutboundUrlGuard {
 	];
 
 	/**
+	 * Resolves hosts and classifies addresses.
+	 *
+	 * @var OutboundAddressesInterface
+	 */
+	private readonly OutboundAddressesInterface $addresses;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OutboundAddressGuard $addresses Resolves hosts and classifies addresses.
-	 * @param string               $label     How refusal messages name the URL ("Webhook target URL").
+	 * @param OutboundAddressesInterface|null $addresses Resolves hosts and classifies addresses; the Kernel guard when null.
+	 * @param string                          $label     How refusal messages name the URL ("Webhook target URL").
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl hands out the Kernel address guard, so this class names only its contract.
 	 */
 	public function __construct(
-		private readonly OutboundAddressGuard $addresses = new OutboundAddressGuard(),
+		?OutboundAddressesInterface $addresses = null,
 		private readonly string $label = 'Target URL',
 	) {
+		$this->addresses = $addresses ?? SafeFetchUrl::addressGuard();
 	}//end __construct()
 
 	/**

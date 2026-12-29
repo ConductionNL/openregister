@@ -50,6 +50,7 @@ use OCA\OpenRegister\Notifications\Service\PresenceBeat;
 use OCA\OpenRegister\Notifications\Service\PresenceLookup;
 
 /**
+ *
  * @spec openspec/specs/realtime-updates/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\PresenceService::class)]

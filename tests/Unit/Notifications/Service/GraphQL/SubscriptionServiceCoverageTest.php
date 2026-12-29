@@ -166,8 +166,6 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 	use OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService;
 	use OCA\OpenRegister\Service\Object\PermissionAsk;
 	use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-	use PHPUnit\Framework\Attributes\CoversClass;
-	use PHPUnit\Framework\Attributes\UsesClass;
 	use PHPUnit\Framework\MockObject\MockObject;
 	use PHPUnit\Framework\TestCase;
 	use RuntimeException;
@@ -221,11 +219,11 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 	/**
 	 * Pins how events reach and leave the APCu buffer.
 	 */
-	#[CoversClass(\OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService::class)]
-	#[UsesClass(\OCA\OpenRegister\Notifications\Service\GraphQL\EventStreamFilter::class)]
-	#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-	#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
-	#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+	#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\GraphQL\EventStreamFilter::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 	final class SubscriptionServiceCoverageTest extends TestCase {
 
 		private const SEQUENCE = 'openregister_graphql_events_seq';

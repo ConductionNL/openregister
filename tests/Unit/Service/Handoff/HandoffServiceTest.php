@@ -1375,7 +1375,7 @@ class HandoffServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(NotAuthorizedException::class);
-		AppPrincipalContext::run('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		AppPrincipalContext::run('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 	}//end testUnattendedRunOutsideAnAppScopeIsRefused()
 
 	/**
@@ -1388,7 +1388,7 @@ class HandoffServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('find');
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->inAppScope('pipelinq', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		$this->inAppScope('pipelinq', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 	}//end testUnattendedRunAsAnotherAppIsRefused()
 
 	/**
@@ -1403,7 +1403,7 @@ class HandoffServiceTest extends TestCase {
 		$this->permissionHandler->expects($this->never())->method('checkPermission');
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 	}//end testUnattendedRunOfAnEntryThatDoesNotNameTheAppIsRefused()
 
 	/**
@@ -1438,7 +1438,7 @@ class HandoffServiceTest extends TestCase {
 			}
 		));
 
-		$result = $this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		$result = $this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 
 		$this->assertSame('executed', $result['status']);
 		$this->assertSame(['update' => true, 'create' => true], $admitted);
@@ -1459,7 +1459,7 @@ class HandoffServiceTest extends TestCase {
 		$this->queueMapper->expects($this->never())->method('insert');
 
 		try {
-			$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+			$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 			$this->fail('Expected HandoffException');
 		} catch (HandoffException $e) {
 			$this->assertSame(HandoffException::PROVIDER_UNAVAILABLE, $e->getErrorCode());

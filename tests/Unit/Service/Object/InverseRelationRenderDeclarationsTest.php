@@ -118,7 +118,7 @@ class InverseRelationRenderDeclarationsTest extends TestCase {
 		$byB->setSchema('9');
 		$byB->setObject(['b' => 'case-1']);
 		$this->mapper->expects($this->once())->method('findByRelation')->with('case-1')->willReturn([$byA, $byB]);
-		$this->mapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->mapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$data = $this->render(['linked' => ['type' => 'array', 'inversedBy' => ['a', 'b'], 'items' => ['type' => 'object']]], ['title' => 'x']);
 

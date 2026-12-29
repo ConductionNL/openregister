@@ -136,10 +136,10 @@ class DepartmentMatrixPersonValues {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
 	 */
-	public function valuesFor(?array $source, ?string $userId): array {
+	public function valuesFor(array|null $source, string|null $userId): array {
 		$schemaRef = trim((string)($source['schema'] ?? ''));
 		$property  = trim((string)($source['property'] ?? ''));
-		if ($schemaRef === '' || $property === '' || $userId === null || $userId === '') {
+		if (self::canLookUp(schemaRef: $schemaRef, property: $property, userId: $userId) === false) {
 			return [];
 		}
 
@@ -153,6 +153,21 @@ class DepartmentMatrixPersonValues {
 
 		return $this->cache[$key];
 	}//end valuesFor()
+
+	/**
+	 * Whether a person source and a user are complete enough to look the user's values up.
+	 *
+	 * @param string      $schemaRef The trimmed person schema.
+	 * @param string      $property  The trimmed property holding the values.
+	 * @param string|null $userId    The current user.
+	 *
+	 * @return bool True when the schema, the property and the user are all named.
+	 *
+	 * @psalm-assert-if-true non-empty-string $userId
+	 */
+	private static function canLookUp(string $schemaRef, string $property, string|null $userId): bool {
+		return $schemaRef !== '' && $property !== '' && $userId !== null && $userId !== '';
+	}//end canLookUp()
 
 	/**
 	 * Read the person objects the search returns for the user.

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -16,7 +16,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
+use OCA\OpenRegister\Controller\Support\HardeningAdministrator;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantServices;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrants;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
+use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -159,15 +163,23 @@ class HardeningHeldGrantControllerTest extends TestCase {
 
 		return new HardeningHeldGrantController(
 			request: $this->createMock(IRequest::class),
-			holds: $hold,
-			elevation: $elevation,
-			userSession: $session,
-			applier: new HeldGrantApplier(
+			services: new HardeningHeldGrantServices(
+				grants: new HardeningHeldGrants(
+					holds: $hold,
+					applier: new HeldGrantApplier(
 				registers: $registers,
 				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
 				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
-				accessLog: ($schemaLog ?? $registerLog),
-				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				changeLog: new HeldGrantChangeLog(
+					accessLog: ($schemaLog ?? $registerLog),
+					logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				)
+			)
+				),
+				admin: new HardeningAdministrator(
+					userSession: $session,
+					elevation: $elevation
+				)
 			)
 		);
 	}//end controller()

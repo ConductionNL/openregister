@@ -78,14 +78,7 @@ final class MagicTableColumnReader {
 	 */
 	public function read(string $tableName, string $fullTableName): array {
 		try {
-			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-				return $this->definitions(rows: (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableName));
-			}
-
-			$stmt = $this->db->prepare($this->selectSql());
-			$stmt->execute([$fullTableName]);
-
-			return $this->definitions(rows: $stmt->fetchAll());
+			return $this->definitions(rows: $this->rows(fullTableName: $fullTableName));
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[MagicMapper] Failed to get existing table columns',
@@ -95,6 +88,26 @@ final class MagicTableColumnReader {
 			throw $e;
 		}
 	}//end read()
+
+	/**
+	 * The catalogue rows of a table, from SQLite's pragma or the information schema.
+	 *
+	 * @param string $fullTableName The prefixed table name.
+	 *
+	 * @throws Exception If the columns cannot be read.
+	 *
+	 * @return array<int, array<string, mixed>> The catalogue rows.
+	 */
+	private function rows(string $fullTableName): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableName);
+		}
+
+		$stmt = $this->db->prepare($this->selectSql());
+		$stmt->execute([$fullTableName]);
+
+		return $stmt->fetchAll();
+	}//end rows()
 
 	/**
 	 * The query for this platform's current schema. MySQL also reads `column_type`,

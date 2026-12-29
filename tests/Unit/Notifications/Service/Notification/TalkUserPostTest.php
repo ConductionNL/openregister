@@ -37,6 +37,9 @@ use RuntimeException;
 /**
  * Stand-in for Talk's participant-not-found exception, matched by class name.
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
 final class ParticipantNotFoundException extends RuntimeException {
 }
 
@@ -46,9 +49,6 @@ final class ParticipantNotFoundException extends RuntimeException {
 final class RoomNotFoundException extends RuntimeException {
 }
 
-#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
 final class TalkUserPostTest extends TestCase {
 
 	private function post(): TalkUserPost {

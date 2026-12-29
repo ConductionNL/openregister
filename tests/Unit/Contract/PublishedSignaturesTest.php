@@ -307,7 +307,7 @@ class PublishedSignaturesTest extends TestCase {
 		parent::setUp();
 		$this->appConfig   = $this->createMock(IAppConfig::class);
 		$this->magicMapper = $this->createMock(MagicMapper::class);
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('not found'));
+		$this->magicMapper->method('findAcross')->willThrowException(new DoesNotExistException('not found'));
 	}//end setUp()
 
 	/**

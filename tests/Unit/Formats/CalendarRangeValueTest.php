@@ -13,14 +13,14 @@ namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\CalendarRangeValue;
 use OCA\OpenRegister\Formats\FormattedProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Formats\CalendarRangeValue
- * @uses \OCA\OpenRegister\Formats\FormattedProperty
- * @uses \OCA\OpenRegister\Formats\Iso8601DateTimeFormat
- */
+#[CoversClass(\OCA\OpenRegister\Formats\CalendarRangeValue::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\Iso8601DateTimeFormat::class)]
 class CalendarRangeValueTest extends TestCase {
 
 	/**
@@ -83,6 +83,16 @@ class CalendarRangeValueTest extends TestCase {
 				['start' => '', 'end' => '2026-05-01T09:00:00Z'],
 				null,
 				"Property 'period': calendar-range is missing 'start'",
+			],
+			'both members missing names start first' => [
+				['note' => 'no dates'],
+				null,
+				"Property 'period': calendar-range is missing 'start'",
+			],
+			'a bad start before a missing end names the start' => [
+				['start' => 'soon'],
+				null,
+				"Property 'period' declared format 'date-time'; 'start' must be an ISO 8601 date-time",
 			],
 			'a string' => [
 				'2026-05-01/2026-05-03',

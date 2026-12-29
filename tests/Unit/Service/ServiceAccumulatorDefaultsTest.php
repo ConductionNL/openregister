@@ -95,6 +95,7 @@ class ServiceAccumulatorDefaultsTest extends TestCase
                     'provider'       => [],
                     'tokenFromCache' => false,
                     'freshToken'     => false,
+                    'url'            => '',
                 ],
             ],
         ];
