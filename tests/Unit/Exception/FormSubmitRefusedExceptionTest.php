@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Status, findings and the response body.
- *
- * @covers \OCA\OpenRegister\Exception\FormSubmitRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
 class FormSubmitRefusedExceptionTest extends TestCase {
 
 	/**
