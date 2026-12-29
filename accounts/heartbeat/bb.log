@@ -1758,3 +1758,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T10:50:33Z bb-4 run-end 48m reason:review-queue-claims-lost-to-siblings stories:ConductionNL/integriq#5810,ConductionNL/buildiq#2834
 2026-12-29T11:12:01Z bb-7 end ConductionNL/learniq#3615 learniq#4095 (ObjectRowValues trait, 2 clones removed); readable-object slice on branch 45f4a18 (PR next run); re-reviewed openregister#21475 (APPROVE after my CHANGES), approved openregister#21476
 - 2026-12-29T11:12:01Z bb-7 run-end 48m reason:other: time used stories:ConductionNL/learniq#3615,ConductionNL/openregister#21475,ConductionNL/openregister#21476
+- 2026-12-29T11:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
