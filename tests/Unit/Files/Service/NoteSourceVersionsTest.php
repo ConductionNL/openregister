@@ -37,7 +37,8 @@ final class NoteSourceVersionsTest extends TestCase {
 			'times across zones' => ['2026-01-01T10:00:00+02:00', '2026-01-01T09:00:00Z', -1],
 			'the same moment in two zones' => ['2026-01-01T10:00:00+01:00', '2026-01-01T09:00:00Z', 0],
 			'a later day' => ['2026-02-01', '2026-01-31T23:59:59Z', 1],
-			'words as text, never as a parsed time' => ['now', 'later', 1],
+			// Both words parse as times (now after yesterday, so 1), but as text "now" sorts before "yesterday".
+			'words as text, never as a parsed time' => ['now', 'yesterday', -1],
 			'a date against a word is text' => ['2026-01-01', 'v2', -1],
 		];
 	}//end versions()
