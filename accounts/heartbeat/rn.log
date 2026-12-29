@@ -1363,3 +1363,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T06:09:40Z rn-1 run-end 37m reason:other: review queue empty or claimed by siblings, cleanup slices done stories:ConductionNL/launchpad#4810,ConductionNL/versioniq#1207
 2026-12-29T06:07:40Z rn-4 end ConductionNL/thematiq#3757,ConductionNL/integriq#5159 two coverage slices as PRs (thematiq#4060, integriq#5801); hydra CI blocked by billing
 - 2026-12-29T06:07:40Z rn-4 run-end 46m reason:other: ladder worked (review queue empty, unit-size scan found nothing buildable, two coverage slices PR'd); hydra Actions billing failure blocks hydra#982 stories:ConductionNL/thematiq#3757,ConductionNL/integriq#5159
+2026-12-29T06:15:55Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
