@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
+use OCA\OpenRegister\Service\Query\QueriedSchema;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryFilters;
@@ -24,6 +25,7 @@ use Psr\Log\NullLogger;
  * The related-row and reference filters read out of a query.
  *
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryFilters
+ * @uses \OCA\OpenRegister\Service\Query\QueriedSchema
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowTargets
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
@@ -70,7 +72,7 @@ final class RelatedRowQueryFiltersTest extends TestCase {
 	 */
 	public function testAQueryWithoutBlocksYieldsNoFilters(): void {
 		$this->assertSame([], $this->filters->filtersIn(query: ['name' => 'Ada']));
-		$this->assertSame([], $this->filters->referenceFiltersIn(query: ['name' => 'Ada'], schema: null));
+		$this->assertSame([], $this->filters->referenceFiltersIn(query: ['name' => 'Ada'], queried: new QueriedSchema(schema: null)));
 	}//end testAQueryWithoutBlocksYieldsNoFilters()
 
 	/**
@@ -96,7 +98,7 @@ final class RelatedRowQueryFiltersTest extends TestCase {
 	public function testAReferenceBlockWithoutASchemaIsRefused(): void {
 		$this->expectException(RelatedRowFilterNotSupportedException::class);
 		$this->expectExceptionMessage('narrow the query to one schema');
-		$this->filters->referenceFiltersIn(query: ['_ref' => ['owner' => ['name' => 'Ada']]], schema: null);
+		$this->filters->referenceFiltersIn(query: ['_ref' => ['owner' => ['name' => 'Ada']]], queried: new QueriedSchema(schema: null));
 	}//end testAReferenceBlockWithoutASchemaIsRefused()
 
 	/**

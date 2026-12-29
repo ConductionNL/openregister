@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Query;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 
@@ -77,9 +76,9 @@ class RelatedRowQueryFilters {
 	/**
 	 * Every `_ref` block in a query, read against the queried schema.
 	 *
-	 * @param array<mixed>  $query    The request query.
-	 * @param Schema|null   $schema   The schema being queried.
-	 * @param Register|null $register The register the query runs in; a `$ref` slug resolves among its schemas first.
+	 * @param array<mixed>  $query   The request query.
+	 * @param QueriedSchema $queried The schema being queried, and the register the query runs in; a `$ref` slug
+	 *                               resolves among its schemas first.
 	 *
 	 * @return array<int, RelatedRowFilter> The filters.
 	 *
@@ -92,13 +91,14 @@ class RelatedRowQueryFilters {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function referenceFiltersIn(array $query, Schema|null $schema, Register|null $register = null): array {
+	public function referenceFiltersIn(array $query, QueriedSchema $queried): array {
 		if (array_key_exists(ReferenceFilterParser::KEY, $query) === false) {
 			return [];
 		}
 
-		$schema = self::schemaToReadAgainst(schema: $schema);
-		$parser = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->targets->findSchema(name: $name, register: $register));
+		$schema   = self::schemaToReadAgainst(schema: $queried->schema);
+		$register = $queried->register;
+		$parser   = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->targets->findSchema(name: $name, register: $register));
 		try {
 			return $this->shapedForProperties(schema: $schema, filters: $parser->parse(query: $query, schema: $schema));
 		} catch (RelatedRowFilterNotSupportedException $e) {

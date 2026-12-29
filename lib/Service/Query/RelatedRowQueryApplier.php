@@ -139,7 +139,7 @@ class RelatedRowQueryApplier {
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
 		$filters = array_merge(
 			$this->refusedAsCallerMistake(read: fn (): array => $this->parts->filters->filtersIn(query: $query)),
-			$this->parts->filters->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
+			$this->parts->filters->referenceFiltersIn(query: $query, queried: new QueriedSchema(schema: $schema, register: $target->register))
 		);
 		if ($filters === []) {
 			return 0;
