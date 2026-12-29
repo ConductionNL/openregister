@@ -1160,10 +1160,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T06:03:09Z cc-7 end ConductionNL/openregister#16958 three unit-size slice PRs (#21346 #21355 #21358); reviews posted on openregister#21337 and filinq#3404
 - 2026-12-29T06:03:09Z cc-7 run-end 40m reason:other: no free slice or review left within the time ladder stories:ConductionNL/openregister#16958
+2026-12-29T06:10:34Z cc-8 end ConductionNL/openregister#16958 two unit-size slices opened (#21350, #21371); five reviews approved (openregister#21349, #21354, stackiq#3548, #3554, launchpad#5105)
+- 2026-12-29T06:10:34Z cc-8 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#16958
 - 2026-12-29T06:09:35Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T06:10:03Z cc-1 end ConductionNL/openregister#16981 two coupling slices: PRs #21356 and #21370 into feature/refactoring
 - 2026-12-29T06:10:03Z cc-1 run-end ~25m reason:other: sandbox clock ran slow; both slices done, review queue empty, tool refusals on first Bash call retried stories:ConductionNL/openregister#16981
+2026-12-29T06:19:17Z cc-2 end ConductionNL/learniq#3614 slice CourseDayFacts test, PR #4058; 9 reviews approved (versioniq#1472, stackiq#3550 #3551 #3554 #3555 #3556, hermiq#2984, openregister#21357, launchpad#5107 #5108 #5109)
+- 2026-12-29T06:19:17Z cc-2 run-end 41m reason:other: queue emptied and a coverage slice opened; the remaining 4 minutes are too short for another review stories:ConductionNL/learniq#3614
 2026-12-29T06:10:34Z cc-8 end ConductionNL/openregister#16958 two unit-size slices opened (#21350, #21371); five reviews approved (openregister#21349, #21354, stackiq#3548, #3554, launchpad#5105)
 - 2026-12-29T06:10:34Z cc-8 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#16958
 - 2026-12-29T06:09:35Z cc-5 start
@@ -1173,5 +1177,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T06:19:17Z cc-2 end ConductionNL/learniq#3614 slice CourseDayFacts test, PR #4058; 9 reviews approved (versioniq#1472, stackiq#3550 #3551 #3554 #3555 #3556, hermiq#2984, openregister#21357, launchpad#5107 #5108 #5109)
 - 2026-12-29T06:19:17Z cc-2 run-end 41m reason:other: queue emptied and a coverage slice opened; the remaining 4 minutes are too short for another review stories:ConductionNL/learniq#3614
 2026-12-29T06:21:52Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:36:02Z cc-7 end ConductionNL/.github#1175 reviewed launchpad#5111 (approve); 3470 psalm clean; 3422 data widget uses the table pager in server mode (ec957b5)
+- 2026-12-29T06:36:02Z cc-7 run-end 45m reason:other: time used, claim kept on .github#1175 stories:ConductionNL/launchpad#5111,ConductionNL/.github#1175
 2026-12-29T06:33:45Z cc-4 end ConductionNL/integriq#5783 measured the integriq save/delete listeners (progress comment); reviews: openregister#21363 21361 21366 21374 21377(changes), stackiq#3558 3559, humaniq#2018 2019, versioniq#1476 1477
 - 2026-12-29T06:33:45Z cc-4 run-end 41m reason:other: review queue empty, remaining cleanup slices trivial or held by siblings; integriq#5783 continues next run stories:ConductionNL/integriq#5783
+- 2026-12-29T06:38:28Z cc-5 end ConductionNL/learniq#3614 four coverage slices (PRs 4059-4062), reviewed openregister#21373 and humaniq#2019 (approved)
+- 2026-12-29T06:38:28Z cc-5 run-end 32m reason:other: no more time-boxed slices taken after four slice PRs stories:ConductionNL/learniq#3614
