@@ -1347,3 +1347,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T05:29:54Z rn-6 end ConductionNL/openregister#19571 reviewed
 - 2026-12-29T05:29:54Z rn-6 run-end 30m reason:other: queue emptied for me, siblings took the rest; approved planninq#1937 keepiq#2904 hermiq#2978 openregister#19571 learniq#4055; build ladder not started stories:none
 2026-12-29T05:32:08Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:33:44Z rn-4 run-end 44m reason:other: review queue worked (28 approvals, 1 changes requested), no build story reached; list command timed out so candidates were found by search stories:none
