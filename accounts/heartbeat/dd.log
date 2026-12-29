@@ -2533,3 +2533,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T09:31:44Z dd-7 end ConductionNL/openregister#17037 reviewed and approved #21439, #21452, #21451, #21454; coverage slice #21455 (FlattenState); claimlock contents-API writes get 403 from this sandbox's proxy, so slice/review claims report 'lost' falsely; took locks by git push instead
 - 2026-12-29T09:31:44Z dd-7 run-end 36m reason:other: time used; four reviews and one coverage slice; lock writes blocked by proxy, worked around stories:ConductionNL/openregister#17037
 2026-12-29T09:35:16Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T09:38:59Z dd-7 end also approved #21449 (lap-promo frontend argument grouping); #21456 lost to dd-3 on the git lock
+- 2026-12-29T09:38:59Z dd-7 run-end 41m reason:other: time used; five reviews approved (#21439 #21452 #21451 #21454 #21449), coverage slice #21455; claimlock API writes 403 via proxy (hydra#986), locks taken by git push stories:ConductionNL/openregister#17037
