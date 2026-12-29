@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\LeafRegistration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\LeafRegistration
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\LeafRegistration::class)]
 class LeafRegistrationSettingsServicesTest extends TestCase {
 
 	public function testOnlyTheSettingsServiceIsRegisteredUnderBothNames(): void {

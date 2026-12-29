@@ -27,19 +27,20 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class ReferenceCardDeclarationCheckListenerTest extends TestCase {
 
 	/**

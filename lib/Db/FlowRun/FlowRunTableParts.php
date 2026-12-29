@@ -28,7 +28,8 @@ use OCP\IDBConnection;
 /**
  * The parts FlowRunMapper delegates to: its support (terminal handling,
  * filter narrowing and row folding), reading a run's stored log or context,
- * the per-flow summary reads and the retention deletes. Built together from
+ * the per-flow summary and progress reads, the single-statement writes and the
+ * retention deletes. Built together from
  * one connection and table so the mapper holds one collaborator for them and
  * stays within phpmd's coupling limit.
  *
@@ -64,6 +65,20 @@ final class FlowRunTableParts {
 	public readonly FlowRunRetentionSweep $retention;
 
 	/**
+	 * The per-flow status counts and run starts behind a progress report.
+	 *
+	 * @var FlowRunProgressReads
+	 */
+	public readonly FlowRunProgressReads $progress;
+
+	/**
+	 * The single-statement writes: heartbeat, subjects, version pin and prune.
+	 *
+	 * @var FlowRunRowWrites
+	 */
+	public readonly FlowRunRowWrites $writes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection              $db           The database connection.
@@ -75,6 +90,8 @@ final class FlowRunTableParts {
 		$this->storedColumns = new FlowRunStoredColumns(db: $db, table: $table);
 		$this->flowCounts    = new FlowRunFlowCounts(db: $db, table: $table, conditions: $this->support);
 		$this->retention     = new FlowRunRetentionSweep(db: $db, table: $table);
+		$this->progress      = new FlowRunProgressReads(db: $db, table: $table, support: $this->support);
+		$this->writes        = new FlowRunRowWrites(db: $db, table: $table, conditions: $this->support);
 	}//end __construct()
 
 	/**

@@ -76,7 +76,7 @@ final class SafeFetchUrl {
 		$ips   = $guard->addressesOf(host: self::fetchableHost(url: $url));
 		if (empty($ips) === true) {
 			// Fail closed: a host we cannot resolve must not be fetched.
-			throw new InvalidArgumentException('URL host could not be resolved.');
+			throw new UnresolvedHostException('URL host could not be resolved.');
 		}
 
 		foreach ($ips as $ip) {
