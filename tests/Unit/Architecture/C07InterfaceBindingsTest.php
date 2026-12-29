@@ -99,16 +99,14 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 *
 	 * AuditTrailMapper is Compliance's class; AuditTrailMapperInterface counts to Core.
 	 * The design (functional-areas-depend-in-one-direction, contracts/core.md section 3.2)
-	 * has Compliance's own callers use the mapper directly, so the Compliance job bags
-	 * below name it instead of reaching Core through the interface. Every other
-	 * background job still types against the interface.
+	 * allows Compliance's own callers to use the mapper directly. Since every background
+	 * job now types against the interface, the list is empty; an entry added here must
+	 * still name its class.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
 	private const OWN_AREA_JOB_FILES = [
-		AuditTrailMapper::class => [
-			'BackgroundJob/Support/LogCleanUpTrails.php',
-		],
+		AuditTrailMapper::class => [],
 	];
 
 	/**
@@ -194,12 +192,15 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOwnAreaJobFileStillNamesItsClass(): void {
+		$stale = [];
 		foreach (self::OWN_AREA_JOB_FILES as $class => $files) {
 			$naming = $this->filesNaming(class: $class, prefix: 'BackgroundJob/');
-			foreach ($files as $file) {
-				$this->assertContains($file, $naming, $file . ' no longer names ' . $class . '; drop it from OWN_AREA_JOB_FILES.');
+			foreach (array_diff($files, $naming) as $file) {
+				$stale[] = $file . ' no longer names ' . $class;
 			}
 		}
+
+		$this->assertSame([], $stale, 'Drop these from OWN_AREA_JOB_FILES.');
 	}//end testEveryOwnAreaJobFileStillNamesItsClass()
 
 	/**
