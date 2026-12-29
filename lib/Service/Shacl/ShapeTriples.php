@@ -143,7 +143,10 @@ final class ShapeTriples
 		$found = [];
 		foreach (array_keys($this->triples) as $subject) {
 			$subject = (string) $subject;
-			$named   = array_merge($this->objects(subject: $subject, predicate: self::SH.'targetClass'), $this->objects(subject: $subject, predicate: self::SH.'targetNode'));
+			$named   = array_merge(
+				$this->objects(subject: $subject, predicate: self::SH.'targetClass'),
+				$this->objects(subject: $subject, predicate: self::SH.'targetNode')
+			);
 			if ($this->isClassShape(subject: $subject) === true) {
 				$named[] = $subject;
 			}

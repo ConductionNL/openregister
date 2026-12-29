@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
+use OCA\OpenRegister\Service\Shacl\ShapesDocument;
 use OCA\OpenRegister\Service\Shacl\ShapesParser;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader
  * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
  * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
+ * @uses \OCA\OpenRegister\Service\Shacl\ShapesDocument
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
@@ -72,10 +74,7 @@ class ShapesParserTest extends TestCase
 	 * @return void
 	 */
 	public function testATurtleDocumentParses(): void {
-		$graph = self::parser()->parse(
-			body: "@prefix sh: <http://www.w3.org/ns/shacl#> .\n<https://example.org/PersonShape> a sh:NodeShape ; sh:targetClass <https://example.org/Person> .\n",
-			format: 'turtle'
-		);
+		$graph = self::parser()->parse(document: new ShapesDocument(body: "@prefix sh: <http://www.w3.org/ns/shacl#> .\n<https://example.org/PersonShape> a sh:NodeShape ; sh:targetClass <https://example.org/Person> .\n", about: ['format' => 'turtle']));
 
 		$this->assertSame(
 			'https://example.org/Person',
@@ -96,7 +95,7 @@ class ShapesParserTest extends TestCase
 
 		$lines[] = '<https://example.org/S42> a sh:NodeShape <https://example.org/x>';
 
-		$refusal = $this->refusalOf(fn () => self::parser()->parse(body: implode("\n", $lines)."\n", format: 'turtle'));
+		$refusal = $this->refusalOf(fn () => self::parser()->parse(document: new ShapesDocument(body: implode("\n", $lines)."\n", about: ['format' => 'turtle'])));
 
 		$this->assertSame('shapes_parse_failed', $refusal->getErrorCode());
 		$this->assertSame(42, $refusal->getDetail()['line']);
@@ -111,7 +110,7 @@ class ShapesParserTest extends TestCase
 	public function testADocumentOverEightMibIsRefused(): void {
 		$body = str_repeat('#', (ShapesParser::MAX_DOCUMENT_BYTES + 1));
 
-		$refusal = $this->refusalOf(fn () => self::parser()->parse(body: $body));
+		$refusal = $this->refusalOf(fn () => self::parser()->parse(document: new ShapesDocument(body: $body)));
 
 		$this->assertSame('shapes_too_large', $refusal->getErrorCode());
 		$this->assertSame(ShapesParser::MAX_DOCUMENT_BYTES, $refusal->getDetail()['limit']);
@@ -125,7 +124,7 @@ class ShapesParserTest extends TestCase
 	public function testARemoteJsonLdContextIsRefused(): void {
 		$body = '{"@context": "https://example.org/context.jsonld", "@id": "https://example.org/S", "@type": "sh:NodeShape"}';
 
-		$refusal = $this->refusalOf(fn () => self::parser()->parse(body: $body, format: 'jsonld'));
+		$refusal = $this->refusalOf(fn () => self::parser()->parse(document: new ShapesDocument(body: $body, about: ['format' => 'jsonld'])));
 
 		$this->assertSame('shapes_parse_failed', $refusal->getErrorCode());
 		$this->assertStringContainsString('https://example.org/context.jsonld', $refusal->getMessage());

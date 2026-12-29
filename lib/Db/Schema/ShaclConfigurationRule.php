@@ -179,11 +179,30 @@ class ShaclConfigurationRule
 			throw $this->tooLarge(message: $message, detail: ['slices' => count($value)]);
 		}
 
-		$total = array_sum(array_map(fn (mixed $slice, int $index): int => $this->slice(value: $slice, at: new ShaclValuePath(path: 'shapes.'.$index)), $value, array_keys($value)));
+		$total = $this->totalBytes(slices: $value);
 		if ($total > self::SCHEMA_BYTES) {
-			throw $this->tooLarge(message: 'All shapes slices of a schema together are at most 1 MiB; attach a smaller shapes file.', detail: ['bytes' => $total]);
+			$message = 'All shapes slices of a schema together are at most 1 MiB; attach a smaller shapes file.';
+			throw $this->tooLarge(message: $message, detail: ['bytes' => $total]);
 		}
 	}//end shapes()
+
+	/**
+	 * Check every slice, and add up their body sizes.
+	 *
+	 * @param list<mixed> $slices The slices.
+	 *
+	 * @throws ShaclConfigurationException When a slice is wrong.
+	 *
+	 * @return integer The total size of their bodies in bytes.
+	 */
+	private function totalBytes(array $slices): int {
+		$total = 0;
+		foreach ($slices as $index => $slice) {
+			$total += $this->slice(value: $slice, at: new ShaclValuePath(path: 'shapes.'.$index));
+		}
+
+		return $total;
+	}//end totalBytes()
 
 	/**
 	 * Check one slice.
@@ -224,7 +243,8 @@ class ShaclConfigurationRule
 		$at->at(key: 'format')->oneOf(value: $slice['format'], allowed: self::FORMATS);
 		$bytes = strlen($slice['body']);
 		if ($bytes > self::SLICE_BYTES) {
-			throw $this->tooLarge(message: 'A shapes slice is at most 256 KiB; attach a smaller shapes file.', detail: ['key' => $at->path, 'bytes' => $bytes]);
+			$message = 'A shapes slice is at most 256 KiB; attach a smaller shapes file.';
+			throw $this->tooLarge(message: $message, detail: ['key' => $at->path, 'bytes' => $bytes]);
 		}
 
 		$this->bodies?->refuseUnparseable(slice: $slice, key: $at->path);

@@ -44,7 +44,11 @@ final class SchemaClassIri
 	public function of(Schema $schema): ?string {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$jsonLd        = ($configuration['jsonld'] ?? []);
-		$candidates    = [($configuration['x-rdf-class'] ?? null), (is_array($jsonLd) === true ? ($jsonLd['type'] ?? null) : null)];
+		if (is_array($jsonLd) === false) {
+			$jsonLd = [];
+		}
+
+		$candidates = [($configuration['x-rdf-class'] ?? null), ($jsonLd['type'] ?? null)];
 		$iris          = array_filter($candidates, static fn (mixed $candidate): bool => self::isIri(candidate: $candidate));
 
 		return (array_values($iris)[0] ?? null);

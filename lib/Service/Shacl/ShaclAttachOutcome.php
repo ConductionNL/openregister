@@ -71,12 +71,18 @@ class ShaclAttachOutcome
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function refused(int $schemaId, ShaclConfigurationException|SchemaFetchException $refusal): void {
-		$record = ['error' => $refusal->errorCode, 'message' => $refusal->getMessage(), 'detail' => array_diff_key($refusal->detail, ['previous' => true])];
 		if ($refusal instanceof ShaclConfigurationException) {
-			$record = ['error' => $refusal->getErrorCode(), 'message' => $refusal->getMessage(), 'detail' => $refusal->getDetail()];
+			$this->pending->failed(
+				schemaId: $schemaId,
+				refusal: ['error' => $refusal->getErrorCode(), 'message' => $refusal->getMessage(), 'detail' => $refusal->getDetail()]
+			);
+			return;
 		}
 
-		$this->pending->failed(schemaId: $schemaId, refusal: $record);
+		$this->pending->failed(
+			schemaId: $schemaId,
+			refusal: ['error' => $refusal->errorCode, 'message' => $refusal->getMessage(), 'detail' => array_diff_key($refusal->detail, ['previous' => true])]
+		);
 	}//end refused()
 
 	/**

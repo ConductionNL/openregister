@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\Schema\ShaclConfigurationRule
  * @covers \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
+ * @covers \OCA\OpenRegister\Db\Schema\ShaclValuePath
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */

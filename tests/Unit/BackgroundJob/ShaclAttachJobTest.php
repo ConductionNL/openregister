@@ -25,22 +25,26 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\Shacl\ShaclAttachOutcome;
 use OCA\OpenRegister\Service\Shacl\ShaclAttachPending;
-use OCA\OpenRegister\Service\Shacl\ShapeAttachment;
-use OCA\OpenRegister\Service\Shacl\ShapesDocument;
-use OCA\OpenRegister\Service\Shacl\ShapesSource;
+use OCA\OpenRegister\Service\Shacl\ShaclAttachRun;
+use OCA\OpenRegister\Service\Shacl\ShaclAttachStep;
+use OCA\OpenRegister\Service\Shacl\ShapesAttachRequest;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use RuntimeException;
 
 /**
  * A large shapes document is attached in the background, and the pending
  * record is cleared or carries the refusal (shacl-validation design 7).
  *
  * @covers \OCA\OpenRegister\BackgroundJob\ShaclAttachJob
- * @uses \OCA\OpenRegister\Service\Shacl\ShapesDocument
+ * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachRun
+ * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachStep
+ * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachOutcome
  * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
  *
@@ -50,18 +54,11 @@ class ShaclAttachJobTest extends TestCase
 {
 
 	/**
-	 * The source.
+	 * The attach request the step calls.
 	 *
-	 * @var ShapesSource&MockObject
+	 * @var ShapesAttachRequest&MockObject
 	 */
-	private ShapesSource&MockObject $sources;
-
-	/**
-	 * The attachment.
-	 *
-	 * @var ShapeAttachment&MockObject
-	 */
-	private ShapeAttachment&MockObject $attachment;
+	private ShapesAttachRequest&MockObject $request;
 
 	/**
 	 * The pending store.
@@ -71,15 +68,22 @@ class ShaclAttachJobTest extends TestCase
 	private ShaclAttachPending&MockObject $pending;
 
 	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
 	 * Build the mocks.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sources    = $this->createMock(ShapesSource::class);
-		$this->attachment = $this->createMock(ShapeAttachment::class);
-		$this->pending    = $this->createMock(ShaclAttachPending::class);
+		$this->request = $this->createMock(ShapesAttachRequest::class);
+		$this->pending = $this->createMock(ShaclAttachPending::class);
+		$this->logger  = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -95,29 +99,26 @@ class ShaclAttachJobTest extends TestCase
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		$job = new ShaclAttachJob(
-			time: $this->createMock(ITimeFactory::class),
-			sources: $this->sources,
-			attachment: $this->attachment,
-			schemas: $schemas,
-			pending: $this->pending,
-			logger: $this->createMock(LoggerInterface::class)
+		$run = new ShaclAttachRun(
+			step: new ShaclAttachStep(schemas: $schemas, request: $this->request),
+			outcome: new ShaclAttachOutcome(pending: $this->pending, logger: $this->logger)
 		);
+		$job = new ShaclAttachJob(time: $this->createMock(ITimeFactory::class), attachRun: $run);
 		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}//end runJob()
 
 	/**
-	 * A successful attach fetches through the named provider, stores the slice and clears the state.
+	 * A successful attach goes in now, whatever its size, with the job's options, and clears the state.
 	 *
 	 * @return void
 	 */
 	public function testTheAttachRunsAndClearsThePendingState(): void {
-		$this->sources->expects($this->once())->method('fromUrl')
-			->with('https://example.org/s.ttl', 'ggm', null)
-			->willReturn(new ShapesDocument(body: '# shapes'));
-		$this->attachment->expects($this->once())->method('attach')
-			->with($this->isInstanceOf(Schema::class), $this->isInstanceOf(ShapesDocument::class), 'admin', null)
-			->willReturn(new Schema());
+		$this->request->expects($this->once())->method('attachUrl')
+			->with(
+				$this->isInstanceOf(Schema::class),
+				['inline' => true, 'schemaId' => 7, 'url' => 'https://example.org/s.ttl', 'provider' => 'ggm', 'userId' => 'admin']
+			)
+			->willReturn(['queued' => false, 'schema' => new Schema()]);
 		$this->pending->expects($this->once())->method('clear')->with(7);
 		$this->pending->expects($this->never())->method('failed');
 
@@ -130,38 +131,54 @@ class ShaclAttachJobTest extends TestCase
 	 * @return void
 	 */
 	public function testARefusalIsRecorded(): void {
-		$this->sources->method('fromUrl')->willReturn(new ShapesDocument(body: '# shapes'));
-		$this->attachment->method('attach')->willThrowException(
+		$this->request->method('attachUrl')->willThrowException(
 			new ShaclConfigurationException(errorCode: 'shapes_no_target', why: ['message' => 'No shape targets it.', 'detail' => ['classIri' => 'https://example.org/P']])
 		);
 		$this->pending->expects($this->never())->method('clear');
-		$this->pending->expects($this->once())->method('failed')->with(7, 'shapes_no_target', 'No shape targets it.', ['classIri' => 'https://example.org/P']);
+		$this->pending->expects($this->once())->method('failed')
+			->with(7, ['error' => 'shapes_no_target', 'message' => 'No shape targets it.', 'detail' => ['classIri' => 'https://example.org/P']]);
 
 		$this->runJob(argument: ['schemaId' => 7, 'url' => 'https://example.org/s.ttl']);
 	}//end testARefusalIsRecorded()
 
 	/**
-	 * A fetch refusal is recorded with its own code.
+	 * A fetch refusal is recorded with its own code and without the exception it wraps.
 	 *
 	 * @return void
 	 */
 	public function testAFetchRefusalIsRecorded(): void {
-		$this->sources->method('fromUrl')->willThrowException(
+		$this->request->method('attachUrl')->willThrowException(
 			new SchemaFetchException(record: ['errorCode' => 'unsafe_url', 'httpStatus' => 422, 'message' => 'Not a public address.', 'detail' => ['url' => 'http://10.0.0.1/']])
 		);
-		$this->pending->expects($this->once())->method('failed')->with(7, 'unsafe_url', $this->anything(), ['url' => 'http://10.0.0.1/']);
+		$this->pending->expects($this->once())->method('failed')
+			->with(7, ['error' => 'unsafe_url', 'message' => 'Not a public address.', 'detail' => ['url' => 'http://10.0.0.1/']]);
 
 		$this->runJob(argument: ['schemaId' => 7, 'url' => 'http://10.0.0.1/']);
 	}//end testAFetchRefusalIsRecorded()
 
 	/**
-	 * Arguments without a schema or URL do nothing.
+	 * Any other failure is logged, and the pending record says the log has the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsLoggedAndRecorded(): void {
+		$this->request->method('attachUrl')->willThrowException(new RuntimeException('database gone'));
+		$this->logger->expects($this->once())->method('error');
+		$this->pending->expects($this->once())->method('failed')
+			->with(7, $this->callback(static fn (array $refusal): bool => $refusal['error'] === 'shapes_attach_failed'));
+
+		$this->runJob(argument: ['schemaId' => 7, 'url' => 'https://example.org/s.ttl']);
+	}//end testAFailureIsLoggedAndRecorded()
+
+	/**
+	 * Arguments without a schema or URL are logged and do nothing else.
 	 *
 	 * @return void
 	 */
 	public function testMissingArgumentsDoNothing(): void {
-		$this->sources->expects($this->never())->method('fromUrl');
+		$this->request->expects($this->never())->method('attachUrl');
 		$this->pending->expects($this->never())->method('failed');
+		$this->logger->expects($this->once())->method('error');
 
 		$this->runJob(argument: ['url' => 'https://example.org/s.ttl']);
 	}//end testMissingArgumentsDoNothing()

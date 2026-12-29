@@ -77,7 +77,13 @@ class ShaclAttachPending
 	 */
 	public function failed(int $schemaId, array $refusal): void {
 		$record = ($this->of(schemaId: $schemaId) ?? []);
-		$record = ['state' => 'failed', 'error' => ($refusal['error'] ?? 'shapes_attach_failed'), 'message' => ($refusal['message'] ?? ''), 'detail' => ($refusal['detail'] ?? [])] + $record;
+		$failed = [
+			'state' => 'failed',
+			'error' => ($refusal['error'] ?? 'shapes_attach_failed'),
+			'message' => ($refusal['message'] ?? ''),
+			'detail' => ($refusal['detail'] ?? []),
+		];
+		$record = $failed + $record;
 		$this->write(schemaId: $schemaId, record: $record);
 	}//end failed()
 

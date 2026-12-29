@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * kept (shacl-validation REQ-SHV-001, design 3.1).
  *
  * @covers \OCA\OpenRegister\Service\Shacl\ShapeSlicer
+ * @covers \OCA\OpenRegister\Service\Shacl\ShapeTriples
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
  * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *

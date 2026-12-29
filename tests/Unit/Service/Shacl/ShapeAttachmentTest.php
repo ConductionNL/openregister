@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\Shacl\ShapeAttachment;
 use OCA\OpenRegister\Service\Shacl\ShapesDocument;
 use OCA\OpenRegister\Service\Shacl\ShapeSlicer;
+use OCA\OpenRegister\Service\Shacl\ShapeSlicing;
 use OCA\OpenRegister\Service\Shacl\ShapesParser;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Shacl\ShapeAttachment
  * @covers \OCA\OpenRegister\Service\Shacl\SchemaClassIri
  * @covers \OCA\OpenRegister\Service\Shacl\ShapesDocument
+ * @covers \OCA\OpenRegister\Service\Shacl\ShapeSlicing
+ * @uses \OCA\OpenRegister\Service\Shacl\ShapeTriples
  * @uses \OCA\OpenRegister\Service\Shacl\ShapesParser
  * @uses \OCA\OpenRegister\Service\Shacl\ShapeSlicer
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
@@ -72,7 +75,9 @@ class ShapeAttachmentTest extends TestCase
 			}
 		);
 
-		return new ShapeAttachment(parser: new ShapesParser(parser: new RdfDocumentParser()), slicer: new ShapeSlicer(), schemas: $writer);
+		$slicing = new ShapeSlicing(parser: new ShapesParser(parser: new RdfDocumentParser()), slicer: new ShapeSlicer());
+
+		return new ShapeAttachment(slicing: $slicing, schemas: $writer);
 	}//end attachment()
 
 	/**
@@ -98,14 +103,16 @@ class ShapeAttachmentTest extends TestCase
 	private static function ggm(): ShapesDocument {
 		return new ShapesDocument(
 			body: (string) file_get_contents(__DIR__.'/../../../fixtures/shacl/ggm-nummeraanduiding-excerpt.ttl'),
-			format: 'turtle',
-			source: [
-				'kind' => 'provider',
-				'provider' => 'ggm',
-				'url' => self::GGM_URL,
-				'version' => 'v3.0.0',
-				'license' => ['spdx' => 'EUPL-1.2'],
-				'unexpected' => 'dropped',
+			about: [
+				'format' => 'turtle',
+				'source' => [
+					'kind' => 'provider',
+					'provider' => 'ggm',
+					'url' => self::GGM_URL,
+					'version' => 'v3.0.0',
+					'license' => ['spdx' => 'EUPL-1.2'],
+					'unexpected' => 'dropped',
+				],
 			]
 		);
 	}//end ggm()
@@ -118,7 +125,7 @@ class ShapeAttachmentTest extends TestCase
 	public function testAttachTheGgmShapes(): void {
 		$document = self::ggm();
 
-		$this->attachment()->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: $document, userId: 'admin');
+		$this->attachment()->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: $document->with(about: ['userId' => 'admin']));
 
 		$this->assertCount(1, $this->saved);
 		$this->assertSame(7, $this->saved[0]['id']);
@@ -152,8 +159,8 @@ class ShapeAttachmentTest extends TestCase
 	public function testAWarnModeIsKept(): void {
 		$attachment = $this->attachment();
 
-		$attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm(), userId: null, mode: 'warn');
-		$attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING, 'shacl' => ['mode' => 'warn']]), document: self::ggm(), userId: null);
+		$attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm()->with(about: ['mode' => 'warn']));
+		$attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING, 'shacl' => ['mode' => 'warn']]), document: self::ggm());
 
 		$this->assertSame('warn', $this->saved[0]['configuration']['shacl']['mode']);
 		$this->assertSame('warn', $this->saved[1]['configuration']['shacl']['mode']);
@@ -170,8 +177,7 @@ class ShapeAttachmentTest extends TestCase
 		try {
 			$this->attachment()->attach(
 				schema: self::schema(configuration: ['x-rdf-class' => 'https://example.org/Person']),
-				document: new ShapesDocument(body: $turtle, format: 'turtle'),
-				userId: 'admin'
+				document: new ShapesDocument(body: $turtle, about: ['format' => 'turtle', 'userId' => 'admin'])
 			);
 			$this->fail('The file was attached.');
 		} catch (ShaclConfigurationException $refusal) {
@@ -191,11 +197,11 @@ class ShapeAttachmentTest extends TestCase
 		$turtle = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n<https://example.org/PShape> a sh:NodeShape ; sh:targetClass <https://example.org/Person> .\n";
 		$attachment = $this->attachment();
 
-		$attachment->attach(schema: self::schema(configuration: ['jsonld' => ['type' => 'https://example.org/Person']]), document: new ShapesDocument(body: $turtle), userId: null);
+		$attachment->attach(schema: self::schema(configuration: ['jsonld' => ['type' => 'https://example.org/Person']]), document: new ShapesDocument(body: $turtle));
 		$this->assertSame('Person', $this->saved[0]['configuration']['shacl']['shapes'][0]['title']);
 
 		$this->expectException(ShaclConfigurationException::class);
-		$attachment->attach(schema: self::schema(configuration: ['jsonld' => ['type' => 'Person']]), document: new ShapesDocument(body: $turtle), userId: null);
+		$attachment->attach(schema: self::schema(configuration: ['jsonld' => ['type' => 'Person']]), document: new ShapesDocument(body: $turtle));
 	}//end testTheClassIriComesFromJsonLdTypeOrTheAttachIsRefused()
 
 	/**
@@ -206,10 +212,10 @@ class ShapeAttachmentTest extends TestCase
 	public function testRefreshReportsNoChange(): void {
 		$document   = self::ggm();
 		$attachment = $this->attachment();
-		$schema     = $attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: $document, userId: 'admin');
+		$schema     = $attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: $document->with(about: ['userId' => 'admin']));
 		$uuid       = $schema->getConfiguration()['shacl']['shapes'][0]['uuid'];
 
-		$result = $attachment->refresh(schema: $schema, uuid: $uuid, document: $document, userId: 'admin');
+		$result = $attachment->refresh(schema: $schema, document: $document->with(about: ['shape' => $uuid]));
 
 		$this->assertFalse($result['changed']);
 		$this->assertSame(hash('sha256', $document->body), $result['sha256']);
@@ -223,11 +229,11 @@ class ShapeAttachmentTest extends TestCase
 	 */
 	public function testRefreshOfAChangedDocumentReplacesTheSlice(): void {
 		$attachment = $this->attachment();
-		$schema     = $attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm(), userId: 'admin');
+		$schema     = $attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm()->with(about: ['userId' => 'admin']));
 		$uuid       = $schema->getConfiguration()['shacl']['shapes'][0]['uuid'];
-		$changed    = new ShapesDocument(body: self::ggm()->body."\n# a new release\n", format: 'turtle', source: self::ggm()->source);
+		$changed    = new ShapesDocument(body: self::ggm()->body."\n# a new release\n", about: ['format' => 'turtle', 'source' => self::ggm()->source, 'shape' => $uuid]);
 
-		$result = $attachment->refresh(schema: $schema, uuid: $uuid, document: $changed, userId: 'admin');
+		$result = $attachment->refresh(schema: $schema, document: $changed);
 
 		$this->assertTrue($result['changed']);
 		$slices = $this->saved[1]['configuration']['shacl']['shapes'];
@@ -243,7 +249,7 @@ class ShapeAttachmentTest extends TestCase
 	 */
 	public function testRemoveASlice(): void {
 		$attachment = $this->attachment();
-		$schema     = $attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm(), userId: 'admin');
+		$schema     = $attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm()->with(about: ['userId' => 'admin']));
 		$uuid       = $schema->getConfiguration()['shacl']['shapes'][0]['uuid'];
 
 		$attachment->remove(schema: $schema, uuid: $uuid);

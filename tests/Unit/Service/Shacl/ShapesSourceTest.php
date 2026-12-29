@@ -82,7 +82,7 @@ class ShapesSourceTest extends TestCase
 	 * @return void
 	 */
 	public function testTheGgmShapesCarryTheProvidersReleaseAndLicence(): void {
-		$document = $this->source()->fromUrl(url: self::GGM_URL, providerId: 'ggm', reference: 'v3.0.0#Nummeraanduiding');
+		$document = $this->source()->fromUrl(url: self::GGM_URL, via: ['provider' => 'ggm', 'reference' => 'v3.0.0#Nummeraanduiding']);
 
 		$this->assertSame('ggm', $this->fetchedThrough[self::GGM_URL]->id, 'fetched with the provider\'s credentials and host rules');
 		$this->assertSame('turtle', $document->format);
@@ -115,7 +115,7 @@ class ShapesSourceTest extends TestCase
 	 */
 	public function testAnUnknownProviderIsRefused(): void {
 		try {
-			$this->source()->fromUrl(url: 'https://example.org/shapes.ttl', providerId: 'nope');
+			$this->source()->fromUrl(url: 'https://example.org/shapes.ttl', via: ['provider' => 'nope']);
 			$this->fail('An unknown provider was used.');
 		} catch (ShaclConfigurationException $refusal) {
 			$this->assertSame('shacl_config_invalid', $refusal->getErrorCode());
@@ -137,6 +137,7 @@ class ShapesSourceTest extends TestCase
 
 		$this->assertSame('ggm', $this->fetchedThrough[self::GGM_URL]->id);
 		$this->assertSame('v3.0.0#Nummeraanduiding', $document->source['reference']);
+		$this->assertSame('a', $document->shape, 'the refreshed document names its slice');
 	}//end testARefreshFetchesTheSlicesSourceAgain()
 
 	/**
