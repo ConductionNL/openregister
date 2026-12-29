@@ -249,6 +249,8 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $c): string => "isNotNull({$c})");
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		// The handler quotes filter columns through the builder; the real one returns a string.
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column): string => $column);
 		$qb->method('expr')->willReturn($expr);
 		// A bound parameter reaches the database as PHP's string cast of the value.
 		$qb->method('createNamedParameter')->willReturnCallback(
