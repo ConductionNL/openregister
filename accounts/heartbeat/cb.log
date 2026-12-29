@@ -936,3 +936,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T11:44:45Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:51:53Z cb-3 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:22:48Z cb-3 end ConductionNL/openregister#21537 reviewed and approved integriq#5849, dossiq#10958, portaliq#5833, openregister#21537
+- 2026-12-29T12:22:48Z cb-3 run-end 33m reason:other: review queue contended (every later PR was claimed by a sibling first); priority PRs and own PRs needed nothing, continue stories wait on merges stories:
