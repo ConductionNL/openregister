@@ -4021,6 +4021,7 @@ Service/Settings/FileSettingsHandler.php,144,Service,Configuration,Configuration
 Service/Settings/LlmSettingsHandler.php,93,Service,Configuration,Configuration/Service/Settings/LlmSettingsHandler.php,1,,Configuration
 Service/Settings/ObjectRetentionHandler.php,162,Service,Configuration,Configuration/Service/Settings/ObjectRetentionHandler.php,0,98,Configuration
 Service/Settings/OwnSettingsChangeRecorder.php,122,Service,Configuration,Configuration/Service/Settings/OwnSettingsChangeRecorder.php,0,,Configuration
+Service/Settings/PhotoSettingsSection.php,,Service,,,,,Configuration
 Service/Settings/SearchBackendHandler.php,10,Service,Configuration,Configuration/Service/Settings/SearchBackendHandler.php,0,,Configuration
 Service/Settings/SettingsSectionDefaults.php,26,Service,Configuration,Configuration/Service/Settings/SettingsSectionDefaults.php,0,,Configuration
 Service/Settings/SettingsOperationHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsOperationHandlers.php,0,,Configuration
@@ -5045,9 +5046,13 @@ Service/PersonLinkTargets.php,,Service,,,,,Integrations
 Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PhotoAlbumReader.php,,Service,,,,,Integrations
 Service/Photos/AlbumPhotoFile.php,,Service,,,,,Integrations
+Service/Photos/AlbumPhotoFileServices.php,,Service,,,,,Integrations
+Service/Photos/AlbumPhotoRef.php,,Service,,,,,Integrations
 Service/Photos/ExifGpsStripper.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifCache.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifReader.php,,Service,,,,,Integrations
+Service/Photos/PhotoExifRow.php,,Service,,,,,Integrations
+Service/Photos/PhotoExifSources.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifStore.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations

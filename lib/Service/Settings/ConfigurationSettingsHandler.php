@@ -51,13 +51,6 @@ class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
 
 	/**
-	 * The app config key of the photo GPS switch; PhotoExifCache reads the same key.
-	 *
-	 * @var string
-	 */
-	private const PHOTOS_STRIP_GPS_KEY = 'photos.stripGps';
-
-	/**
 	 * Constructor for ConfigurationSettingsHandler
 	 *
 	 * @param IAppConfig                   $appConfig Configuration service.
@@ -171,20 +164,26 @@ class ConfigurationSettingsHandler {
 			'retention' => $this->storedSection(key: 'retention'),
 			'blobMigration' => $this->blobMigrationStatus(),
 			'flow' => $this->flowSettings(),
-			'party' => [
-				'queryCap' => $this->appConfig->getValueInt(
-					AppIdentity::APP_ID,
-					ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY,
-					ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
-				),
-			],
+			'party' => $this->partySettings(),
 			'audit' => $this->auditSection()->read(),
-			// Whether GPS is dropped from a photo's cached EXIF; off by default.
-			'photos' => [
-				'stripGps' => $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false),
-			],
+			'photos' => $this->photoSection()->read(),
 		];
 	}//end operationalSettings()
+
+	/**
+	 * The party block: the administered maximum a party search may return.
+	 *
+	 * @return array{queryCap: int}
+	 */
+	private function partySettings(): array {
+		return [
+			'queryCap' => $this->appConfig->getValueInt(
+				AppIdentity::APP_ID,
+				ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY,
+				ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
+			),
+		];
+	}//end partySettings()
 
 	/**
 	 * The blob migration progress as stored by the migration job.
@@ -393,39 +392,30 @@ class ConfigurationSettingsHandler {
 		$audit     = $this->auditSection();
 		$retention = $audit->submittedRetention(audit: $data['audit'] ?? null);
 
-		if (($data['rbac'] ?? null) !== null) {
-			$this->storeSection(key: 'rbac', values: $data['rbac']);
-		}
-
+		$this->storeSections(data: $data, keys: ['rbac']);
 		$this->storePartyCap(party: $data['party'] ?? null);
 		$this->storeFlowSettings(flow: $data['flow'] ?? null);
-		$this->storePhotoSettings(photos: $data['photos'] ?? null);
+		$this->photoSection()->store(photos: $data['photos'] ?? null);
 		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
 		$audit->storeRetention(period: $retention);
+		$this->storeSections(data: $data, keys: ['multitenancy', 'retention']);
+	}//end storeSubmittedSections()
 
-		foreach (['multitenancy', 'retention'] as $key) {
+	/**
+	 * Store each named section the save carries; a section left out or sent as null keeps its stored value.
+	 *
+	 * @param array<string, mixed> $data The submitted settings.
+	 * @param array<int, string>   $keys The sections to store, in order.
+	 *
+	 * @return void
+	 */
+	private function storeSections(array $data, array $keys): void {
+		foreach ($keys as $key) {
 			if (($data[$key] ?? null) !== null) {
 				$this->storeSection(key: $key, values: $data[$key]);
 			}
 		}
-	}//end storeSubmittedSections()
-
-	/**
-	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.
-	 *
-	 * @param mixed $photos The submitted photos section; null stores nothing.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
-	 */
-	private function storePhotoSettings($photos): void {
-		if (is_array($photos) === false || array_key_exists('stripGps', $photos) === false) {
-			return;
-		}
-
-		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, (bool) $photos['stripGps']);
-	}//end storePhotoSettings()
+	}//end storeSections()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than
@@ -474,6 +464,15 @@ class ConfigurationSettingsHandler {
 			$this->appConfig->setValueBool(AppIdentity::APP_ID, $key, (bool)($flow[$field] ?? $default));
 		}
 	}//end storeFlowSettings()
+
+	/**
+	 * The `photos` block of the settings, over this handler's app config.
+	 *
+	 * @return PhotoSettingsSection
+	 */
+	private function photoSection(): PhotoSettingsSection {
+		return new PhotoSettingsSection(appConfig: $this->appConfig);
+	}//end photoSection()
 
 	/**
 	 * The `audit` block of the settings, over this handler's app config and audit module.
