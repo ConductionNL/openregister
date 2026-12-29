@@ -1975,3 +1975,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T16:17:51Z rc-1 end reviews approved: openregister#20317 #20810, portaliq#5737, shillinq#5017 #5027, launchpad#5148, learniq#4166; accepted humaniq#1936 #1940
 - 2026-12-29T16:17:51Z rc-1 run-end 50m reason:other: the review queue was held by sibling workers and the state branch moved 200 commits during the run stories:ConductionNL/launchpad#4673
 2026-12-29T16:35:11Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:51:12Z rc-2 end portaliq#5711 conflict fixed+FIXED posted; portaliq#5458 APPROVED; openregister#21019 CHANGES (duplicate); openregister#19938 conflict resolved and pushed (21f2aeef) but review post refused by auto mode, unclaimed
+- 2026-12-29T16:51:12Z rc-2 run-end 37m reason:other: auto mode refused two review posts (20607/20858/20863 batch, 19938), no further reviewable work without posting stories:portaliq#5711,portaliq#5458,openregister#21019
