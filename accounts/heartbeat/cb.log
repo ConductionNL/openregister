@@ -1103,3 +1103,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T18:40:04Z cb-4 end ConductionNL/keepiq#2952 PR 2998 up and green; reviews: openregister#21204 and buildiq#2884 approved, decidiq#3562 fixed and handed back
 2026-12-29T18:40:04Z cb-4 run-end 42m reason:time stories:ConductionNL/keepiq#2952
 2026-12-29T18:45:06Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:28:38Z cb-2 end ConductionNL/openregister#21768 PR #21771 opened; reviews posted: openregister#16894 FIXED, openregister#20005 CHANGES, larpinq#1669, learniq#4201, openregister#21778, integriq#5883 APPROVE, keepiq#2699 FIXED
+- 2026-12-29T19:28:38Z cb-2 run-end 43m reason:other: reviewed the queue items it could claim (the rest were held by siblings), one story built, budget of the run used stories:ConductionNL/openregister#21768
