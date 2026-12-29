@@ -71,18 +71,17 @@ final class ApiCallKey {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $principal  The caller, or the empty string for anonymous.
-	 * @param string $route      The route pattern.
-	 * @param string $method     The HTTP method.
-	 * @param string $apiVersion The contract version that served the call.
-	 * @param string $client     The official client library and its version, or ''.
+	 * @param string       $principal  The caller, or the empty string for anonymous.
+	 * @param ApiCallRoute $call       The route pattern and the HTTP method.
+	 * @param string       $apiVersion The contract version that served the call.
+	 * @param string       $client     The official client library and its version, or ''.
 	 *
 	 * @spec openspec/changes/api-client-libraries/specs/api-client-libraries/spec.md#requirement-the-caller-record-names-the-client-library
 	 */
-	public function __construct(string $principal, string $route, string $method, string $apiVersion, string $client='') {
+	public function __construct(string $principal, ApiCallRoute $call, string $apiVersion, string $client='') {
 		$this->principal  = $principal;
-		$this->route      = $route;
-		$this->method     = $method;
+		$this->route      = $call->route;
+		$this->method     = $call->method;
 		$this->apiVersion = $apiVersion;
 		$this->client     = $client;
 

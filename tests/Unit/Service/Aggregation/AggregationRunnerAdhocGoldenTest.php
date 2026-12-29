@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
@@ -285,15 +286,15 @@ class AggregationRunnerAdhocGoldenTest extends TestCase {
 		);
 
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->method('getAdhoc')->willReturnCallback(
-			function (string $registerSlug, string $schemaSlug, AggregationQuery $query) use ($case): ?array {
-				$this->calls[] = ['cacheGet' => [$registerSlug, $schemaSlug, $query->toArray()]];
+		$cache->method('get')->willReturnCallback(
+			function (AggregationSlot $slot) use ($case): ?array {
+				$this->calls[] = ['cacheGet' => [$slot->registerSlug, $slot->schemaSlug, $slot->name, $slot->filter]];
 				return $case['cached'];
 			}
 		);
-		$cache->method('setAdhoc')->willReturnCallback(
-			function (string $registerSlug, string $schemaSlug, AggregationQuery $query, array $result): void {
-				$this->calls[] = ['cacheSet' => [$registerSlug, $schemaSlug, $query->toArray(), $result]];
+		$cache->method('set')->willReturnCallback(
+			function (AggregationSlot $slot, array $result): void {
+				$this->calls[] = ['cacheSet' => [$slot->registerSlug, $slot->schemaSlug, $slot->name, $slot->filter, $result]];
 			}
 		);
 

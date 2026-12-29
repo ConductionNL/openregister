@@ -40,7 +40,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationProvenance;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
-use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -116,21 +115,18 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true, new ConfigurationProvenance('dep-1'))
 		);
+		$store->method('instanceFlag')->willReturnMap([[ConfigurationDraftService::FOUR_EYES_KEY, $fourEyes]]);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueBool')->willReturn($fourEyes);
-
 		$service = new ConfigurationDraftService(
 			$sets,
 			$draftMapper,
 			$store,
-			$session,
-			$appConfig
+			$session
 		);
 
 		return [$service, $store, $draftMapper];
@@ -186,8 +182,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$draftMapper,
 			$store,
-			$session,
-			$this->createMock(IAppConfig::class)
+			$session
 		);
 
 		$draft = $service->draftValue(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')), ['enabled' => true]);
@@ -390,8 +385,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$this->createMock(ConfigurationDraftMapper::class),
 			$this->createMock(ConfigurationValueStore::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IAppConfig::class)
+			$this->createMock(IUserSession::class)
 		);
 
 		$this->assertCount(1, $service->listSets(ConfigurationDraftSet::STATE_OPEN, 5));

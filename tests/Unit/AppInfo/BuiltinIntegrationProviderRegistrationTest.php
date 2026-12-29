@@ -184,6 +184,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IUserSession',
 			'OCA\OpenRegister\Db\TalkLinkMapperInterface',
 		],
+		// The Talk gateway is the second constructor argument and is built from the runtime, so the runtime is read before IL10N.
 		'OCA\OpenRegister\Service\TalkLinkService' => [
 			'OCA\OpenRegister\Db\TalkLinkMapperInterface',
 			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
