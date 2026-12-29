@@ -49,7 +49,6 @@ use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\DeadlineDateResolver;
 use OCA\OpenRegister\Service\Calendar\DeadlineLookup;
-use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedSources;
@@ -184,8 +183,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees)),
-				new IcalendarWriter()
+				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees))
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -330,8 +328,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			new ObjectCalendarFeedSources($container, $this->schemas, $this->views, $this->userManager),
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$container,
-				new IcalendarWriter()
+				$container
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -361,8 +358,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class)),
-				new IcalendarWriter()
+				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class))
 			),
 			$this->createMock(LoggerInterface::class)
 		);

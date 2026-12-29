@@ -125,12 +125,7 @@ class ObjectCleanupJob extends ActorForwardedJob {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ObjectCleanupJob] Cleanup failed for entry',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
 			);
 		}
 	}//end cleanUp()
