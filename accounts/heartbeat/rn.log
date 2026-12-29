@@ -1376,6 +1376,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T06:58:54Z rn-7 end ConductionNL/integriq#5302 dossiq PR #10916 (issue-package reference fields deprecated), story to in-review; .github#1173 coverage measured for 29 Dec; learniq#3614 slices #4064 #4065; reviews approved versioniq#1475 learniq#4061 keepiq#2906 planninq#1938; openregister#21377 left to its change-requesting reviewer
 - 2026-12-29T06:58:54Z rn-7 run-end 44m reason:other: time used stories:ConductionNL/integriq#5302,ConductionNL/.github#1173,ConductionNL/learniq#3614,ConductionNL/versioniq#1475,ConductionNL/learniq#4061,ConductionNL/keepiq#2906,ConductionNL/planninq#1938
+2026-12-29T07:02:06Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:09:04Z rn-5 end ConductionNL/portaliq#5789 tokens pushed on branch, not measured, claim kept
+- 2026-12-29T07:09:04Z rn-5 run-end 38m reason:other: no demo stack to measure; queue empty; story continued stories:ConductionNL/portaliq#5789
 2026-12-29T07:02:54Z rn-8 end ConductionNL/openregister#17233 PR #21386 opened (chat service cut to testChat, conversation and message tables dropped, agents table kept for MCP); follow-up story openregister#21389 drafted; coverage slice openregister#21392 (LocalHealthChecks) for #17037; review queue empty; hydra#982 still blocked by hydra Actions billing
 - 2026-12-29T07:02:54Z rn-8 run-end 40m reason:other: time used stories:ConductionNL/openregister#17233,ConductionNL/openregister#17037,ConductionNL/openregister#21389
 2026-12-29T07:06:20Z rn-1 end ConductionNL/openregister#17037 two coverage slices as PRs (openregister#21390, #21391) into feature/test-coverage
