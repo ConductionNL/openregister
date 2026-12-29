@@ -1145,3 +1145,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T15:14:10Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:29:33Z jc-1 start
 pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+2026-12-29T15:32:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:58:18Z jc-2 end ConductionNL/launchpad#4810 PR #5150 (18 stale phpmd baseline entries), ConductionNL/humaniq#1913 PR #2066 (6), ConductionNL/portaliq#5798 PR #5871 (two changes archived); openregister#18584 conflict left with a superseded-by-stream comment
+2026-12-29T15:58:18Z jc-2 run-end 30m reason:other: ladder exhausted for what a sonnet worker could build in the time left (priority PRs already approved, review queue only conflicts held by siblings, shillinq#4283 blocked on openregister#21480, slices held by siblings) stories:ConductionNL/launchpad#4810,ConductionNL/humaniq#1913,ConductionNL/portaliq#5798
