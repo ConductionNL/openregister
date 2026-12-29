@@ -3968,6 +3968,8 @@ Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
 Service/UserMigration/PersonalStateMigrator.php,177,Service,Service,Service/UserMigration/PersonalStateMigrator.php,0,,Platform
 Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateImport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateViewTransfer.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStatePreferenceImport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateWatchImport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateReader.php,40,Service,Service,Service/UserMigration/PersonalStateReader.php,0,,Platform
@@ -6747,6 +6749,8 @@ Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
 Search/Service/Reporting/ReportVocabularyRows.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
+Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Files/Service/NoteComments.php,,Files,,,,,Files
 Files/Service/NoteStore.php,,Files,,,,,Files
 Files/Service/NoteContext.php,,Files,,,,,Files
@@ -6756,6 +6760,7 @@ Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Service/Sparql/,,Service,,,,,Core
 Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
 Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
@@ -6766,3 +6771,6 @@ Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.p
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Event/QuietAwareEvent.php,,Event,,,,,Kernel
+Event/QuietEventTrait.php,,Event,,,,,Kernel

@@ -24,11 +24,15 @@ permissions:
   actions: read
 
 on:
-  push:
-    branches: [main]
+  # Release path only (ADR-145): a live Nextcloud on every pull request into main and every push to main took most of
+  # the org's runners (28 Dec 2026: openregister jobs waited about 48 minutes for one, other repos about 2).
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
+    branches: [beta, 'stable*']
+  release:
+    types: [published]
+  schedule:
+    - cron: '43 3 * * *'
   workflow_dispatch:
     inputs:
       collections:
