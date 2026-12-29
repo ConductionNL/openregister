@@ -1123,3 +1123,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T06:25:52Z rc-4 run-end 42m reason:other: time used, review of pipelinq#5691 continues next run stories:ConductionNL/stackiq#3028,ConductionNL/pipelinq#5691
 2026-12-29T10:50:03Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:26:34Z rc-4 end ConductionNL/openregister#21499,#21504,#21503,#21514 ConductionNL/shillinq#4987,#4988 ConductionNL/keepiq#2928 ConductionNL/buildiq#2853 reviewed and approved (8)
+- 2026-12-29T11:26:34Z rc-4 run-end 43m reason:other: review queue worked; later claims lost to siblings; one review post (shillinq#4961) refused by the safety check and unclaimed stories:none-built
