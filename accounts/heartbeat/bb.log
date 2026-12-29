@@ -1917,3 +1917,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T15:26:34Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:27:22Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:32:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:20:31Z bb-12 end ConductionNL/humaniq#1748 reviewed and approved openregister#21662 #21204 #21087 #20810 #20317 #21677, keepiq#2974, thematiq#4070, humaniq#2071, shillinq#4753; merged main into integriq#5833 (PHPUnit green); coverage slices humaniq#2077 and #2079
+- 2026-12-29T16:20:31Z bb-12 run-end 49m reason:other: run time used (API quota was exhausted 15:40-15:52, used for git-only reading) stories:ConductionNL/integriq#5810,ConductionNL/humaniq#1748
