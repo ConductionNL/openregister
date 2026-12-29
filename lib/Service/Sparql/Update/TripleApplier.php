@@ -167,19 +167,21 @@ final class TripleApplier {
 		$value = $this->terms->convert(property: $valueShape, term: new ObjectTerm(term: $triple[2], subject: self::label(term: $triple[0])));
 		if (isset($triple[2]['lang']) === true && is_array($value) === true) {
 			$patch->add(
-				op: self::operation(insert: $insert, single: 'set', removal: 'unset'),
-				path: $path . '/' . array_key_first($value),
-				value: reset($value)
+				operation: new PatchOperation(
+					op: self::operation(insert: $insert, single: 'set', removal: 'unset'),
+					path: $path . '/' . array_key_first($value),
+					value: reset($value)
+				)
 			);
 			return;
 		}
 
 		if ($list === true) {
-			$patch->add(op: self::operation(insert: $insert, single: 'append', removal: 'pull'), path: $path, value: $value);
+			$patch->add(operation: new PatchOperation(op: self::operation(insert: $insert, single: 'append', removal: 'pull'), path: $path, value: $value));
 			return;
 		}
 
-		$patch->add(op: self::operation(insert: $insert, single: 'set', removal: 'unset'), path: $path, value: $value);
+		$patch->add(operation: new PatchOperation(op: self::operation(insert: $insert, single: 'set', removal: 'unset'), path: $path, value: $value));
 	}//end applyValue()
 
 	/**
@@ -215,7 +217,8 @@ final class TripleApplier {
 
 		$element = new ObjectPatch(target: $patch->target, create: true);
 		$this->walk(walk: $walk->asInsert(), patch: $element, node: $child, pointer: '', triples: $triples);
-		$patch->add(op: self::operation(insert: $walk->insert, single: 'append', removal: 'pull'), path: $path, value: $element->applyTo(data: []));
+		$operation = self::operation(insert: $walk->insert, single: 'append', removal: 'pull');
+		$patch->add(operation: new PatchOperation(op: $operation, path: $path, value: $element->applyTo(data: [])));
 	}//end applyNested()
 
 	/**

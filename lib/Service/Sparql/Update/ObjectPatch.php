@@ -44,7 +44,7 @@ final class ObjectPatch {
 	/**
 	 * The operations.
 	 *
-	 * @var list<array{op: string, path: string, value: mixed}>
+	 * @var list<PatchOperation>
 	 */
 	private array $operations = [];
 
@@ -63,16 +63,14 @@ final class ObjectPatch {
 	/**
 	 * Add one operation.
 	 *
-	 * @param string $op    One of set, append, unset, pull.
-	 * @param string $path  The JSON pointer.
-	 * @param mixed  $value The value.
+	 * @param PatchOperation $operation The operation.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
 	 */
-	public function add(string $op, string $path, mixed $value): void {
-		$this->operations[] = ['op' => $op, 'path' => $path, 'value' => $value];
+	public function add(PatchOperation $operation): void {
+		$this->operations[] = $operation;
 	}//end add()
 
 	/**
@@ -83,7 +81,7 @@ final class ObjectPatch {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
 	 */
 	public function operations(): array {
-		return $this->operations;
+		return array_map(static fn (PatchOperation $operation): array => $operation->toArray(), $this->operations);
 	}//end operations()
 
 	/**
@@ -97,77 +95,9 @@ final class ObjectPatch {
 	 */
 	public function applyTo(array $data): array {
 		foreach ($this->operations as $operation) {
-			$parts = array_values(array_filter(explode('/', $operation['path']), static fn (string $part): bool => $part !== ''));
-			$data = self::applyAt(data: $data, parts: $parts, operation: $operation);
+			$data = $operation->applyTo(data: $data);
 		}
 
 		return $data;
 	}//end applyTo()
-
-	/**
-	 * Apply one operation below a path.
-	 *
-	 * @param array<int|string,mixed>                     $data      The node.
-	 * @param list<string>                                $parts     The remaining path segments.
-	 * @param array{op: string, path: string, value: mixed} $operation The operation.
-	 *
-	 * @return array<int|string,mixed>
-	 */
-	private static function applyAt(array $data, array $parts, array $operation): array {
-		$key = array_shift($parts);
-		if ($key === null) {
-			return $data;
-		}
-
-		if ($parts !== []) {
-			$child = ($data[$key] ?? []);
-			if (is_array($child) === false) {
-				$child = [];
-			}
-
-			$data[$key] = self::applyAt(data: $child, parts: $parts, operation: $operation);
-			return $data;
-		}
-
-		return self::applyLeaf(data: $data, key: $key, operation: $operation);
-	}//end applyAt()
-
-	/**
-	 * Apply one operation to the last segment of its path.
-	 *
-	 * @param array<int|string,mixed>                       $data      The node holding the value.
-	 * @param string                                        $key       The value's key.
-	 * @param array{op: string, path: string, value: mixed} $operation The operation.
-	 *
-	 * @return array<int|string,mixed>
-	 */
-	private static function applyLeaf(array $data, string $key, array $operation): array {
-		$current = ($data[$key] ?? null);
-		$value   = $operation['value'];
-		switch ($operation['op']) {
-			case 'append':
-				$list = [];
-				if (is_array($current) === true) {
-					$list = array_values($current);
-				}
-
-				$list[] = $value;
-				$data[$key] = $list;
-				break;
-			case 'pull':
-				if (is_array($current) === true) {
-					$data[$key] = array_values(array_filter($current, static fn (mixed $element): bool => $element !== $value));
-				}
-				break;
-			case 'unset':
-				if ($current === $value) {
-					$data[$key] = null;
-				}
-				break;
-			default:
-				$data[$key] = $value;
-		}
-
-		return $data;
-	}//end applyLeaf()
 }//end class
