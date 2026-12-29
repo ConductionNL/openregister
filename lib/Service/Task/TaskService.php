@@ -602,7 +602,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end route()
 
 	/**
-	 * Edit a task's own fields: title, description, due date, priority.
+	 * Edit a task's own fields: title, description, due date, priority and metadata (never the engine's own keys).
 	 *
 	 * Authorization runs first (the assignee, a pool member or an
 	 * administrator; a denial is audited and writes nothing), then the

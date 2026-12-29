@@ -164,26 +164,9 @@ class TaskEdit {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
 	private static function mergedMetadata(?array $current, mixed $changes): ?array {
-		if (is_array($changes) === false || ($changes !== [] && array_is_list($changes) === true)) {
-			throw new TaskValidationException(message: "Field 'metadata' must be a map of keys to values.");
-		}
-
-		$reserved = array_values(array_intersect(array_map('strval', array_keys($changes)), self::ENGINE_METADATA_KEYS));
-		if ($reserved !== []) {
-			throw new TaskValidationException(
-				message: sprintf("Field 'metadata' may not change the engine's own keys; refused: %s.", implode(', ', $reserved))
-			);
-		}
-
-		$merged = ($current ?? []);
-		foreach ($changes as $key => $value) {
-			if ($value === null) {
-				unset($merged[$key]);
-				continue;
-			}
-
-			$merged[$key] = $value;
-		}
+		$named  = self::metadataChanges(changes: $changes);
+		// Disjoint keys, so `+` keeps both sides whole (array_merge would renumber numeric keys).
+		$merged = (array_diff_key(($current ?? []), $named) + array_filter($named, static fn (mixed $value): bool => $value !== null));
 
 		if ($merged === []) {
 			return null;
@@ -191,6 +174,30 @@ class TaskEdit {
 
 		return $merged;
 	}//end mergedMetadata()
+
+	/**
+	 * The edit's metadata keys, once they are a map that leaves the engine's own keys alone.
+	 *
+	 * @param mixed $changes The keys to set, by name.
+	 *
+	 * @return array<string, mixed> The keys to set or, when null, remove.
+	 *
+	 * @throws TaskValidationException When the edit is not a map of keys, or names a key the engine enforces.
+	 */
+	private static function metadataChanges(mixed $changes): array {
+		if (is_array($changes) === false || ($changes !== [] && array_is_list($changes) === true)) {
+			throw new TaskValidationException(message: "Field 'metadata' must be a map of keys to values.");
+		}
+
+		$reserved = array_intersect(array_map('strval', array_keys($changes)), self::ENGINE_METADATA_KEYS);
+		if ($reserved !== []) {
+			throw new TaskValidationException(
+				message: sprintf("Field 'metadata' may not change the engine's own keys; refused: %s.", implode(', ', $reserved))
+			);
+		}
+
+		return $changes;
+	}//end metadataChanges()
 
 	/**
 	 * A new title: trimmed text that may not be emptied.

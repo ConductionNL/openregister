@@ -141,6 +141,7 @@ class TaskEditMetadataTest extends TestCase {
 		$this->assertSame('Advice on the permit', $task->getTitle());
 		$this->assertSame(['route' => 'consultation'], $task->getMetadata());
 	}//end testMetadataThatIsNotAMapIsRefused()
+
 	/**
 	 * Every key the engine enforces is refused, set or removed, and nothing is written.
 	 *
