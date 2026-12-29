@@ -1,0 +1,46 @@
+{
+  "change": "vocabulary-tables-in-json",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "feature/refactoring",
+  "tracking_issue": 19399,
+  "feature_branch": "feature/19399/file-level-property-vocabulary",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Spec delta: extended-field-types names the vocabulary's types instead of `PropertyValidatorHandler::TYPES`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Export the five tables to `lib/Service/Schemas/property-vocabulary.json` and read them through `PropertyVocabularyTables`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 Callers (`PropertyValidatorHandler`, `PropertyVocabulary`, `OpenRegisterMapper`, tests) read the tables there",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.3 `PropertyVocabularyTablesTest`: table shapes, the constant-keyed modifiers, the flat key list",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 Spec delta: computed-fields names `CalculationEvaluator::operators()` instead of the removed constant",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.2 Export `CalculationEvaluator::OPERATORS` to `lib/Service/Calculation/calculation-operators.json`, read by `CalculationEvaluator::operators()`; callers and tests read it there",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.3 `CalculationOperatorsFileTest`: every operator described, every alias in the catalogue",
+      "status": "done"
+    }
+  ]
+}

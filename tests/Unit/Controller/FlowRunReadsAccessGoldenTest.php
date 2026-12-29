@@ -301,29 +301,32 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 
 		$this->params = ['flowIds' => $ids, 'since' => '2026-02-01T00:00:00Z'];
 		$this->ownership->expects($this->never())->method('idsOwnedByCaller');
-		$this->mapper->expects($this->once())->method('summarizeByFlow')->willReturnCallback(
+		$this->mapper->expects($this->once())->method('countSinceByFlow')->willReturnCallback(
 			function (...$positional): array {
-				$args = $this->named(FlowRunMapper::class, 'summarizeByFlow', $positional);
+				$args = $this->named(FlowRunMapper::class, 'countSinceByFlow', $positional);
 				$this->assertCount(200, $args['window']->flowIds);
 				$this->assertSame('f199', $args['window']->flowIds[199]);
 				$this->assertNull($args['viewer']->requesterUid);
 				$this->assertSame([], $args['viewer']->ownedFlowIds);
-				return ['f1' => ['done' => 2]];
+				return ['f1' => 2];
 			}
 		);
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$response = $this->runs()->summary();
+		$results  = (array) $response->getData()['results'];
 
 		$this->assertSame('2026-02-01T00:00:00+00:00', $response->getData()['since']);
-		$this->assertEquals((object) ['f1' => ['done' => 2]], $response->getData()['results']);
+		$this->assertCount(200, $results);
+		$this->assertSame(['lastRun' => null, 'runsSince' => 2], $results['f1']);
 	}
 
 	public function testANonAdministratorsSummaryIsScoped(): void {
 		$this->signIn('alice', false);
-		$this->params = ['since' => '2026-02-01'];
-		$this->mapper->expects($this->once())->method('summarizeByFlow')->willReturnCallback(
+		$this->params = ['since' => '2026-02-01', 'flowIds' => ['own-1']];
+		$this->mapper->expects($this->once())->method('countSinceByFlow')->willReturnCallback(
 			function (...$positional): array {
-				$args = $this->named(FlowRunMapper::class, 'summarizeByFlow', $positional);
+				$args = $this->named(FlowRunMapper::class, 'countSinceByFlow', $positional);
 				$this->assertSame('alice', $args['viewer']->requesterUid);
 				$this->assertSame(['own-1'], $args['viewer']->ownedFlowIds);
 				return [];
@@ -336,7 +339,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 	public function testANonStringSinceIsRefusedOnTheSummary(): void {
 		$this->signIn('root', true);
 		$this->params = ['since' => 3];
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 
 		$this->assertSame(400, $this->runs()->summary()->getStatus());
 	}

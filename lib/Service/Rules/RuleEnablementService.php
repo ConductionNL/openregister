@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Rules;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\PropertyCalculations;
-use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use Throwable;
 
 /**
@@ -64,14 +64,14 @@ final class RuleEnablementService implements RuleEnablementServiceInterface {
 	 * Constructor.
 	 *
 	 * @param RuleTargets      $targets Finds the rule as declared and saves the schema carrying the switch.
-	 * @param FlowService      $flows   Saves a flow's own enabled flag and reindexes it.
+	 * @param FlowServiceInterface $flows   Saves a flow's own enabled flag and reindexes it.
 	 * @param RuleAuditService $audit   Records who switched what.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly RuleTargets $targets,
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly RuleAuditService $audit,
 	) {
 	}//end __construct()

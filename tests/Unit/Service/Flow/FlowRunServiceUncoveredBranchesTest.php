@@ -148,6 +148,7 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngine
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems

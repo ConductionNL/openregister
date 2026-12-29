@@ -194,7 +194,7 @@ class RunLockRegistryFailureTest extends TestCase {
 	public function testSweepSkipsBlankRowsButForgetsThem(): void {
 		$now = new DateTime('2026-01-01T00:00:00+00:00');
 		$this->registry->method('findOrphaned')->with($now, 5)->willReturn([$this->row(run: '', object: 'o-1'), $this->row(run: 'r-1', object: null)]);
-		$this->magic->expects($this->never())->method('findAcrossAllSources');
+		$this->magic->expects($this->never())->method('findAcross');
 		$forgotten = [];
 		$this->registry->method('forget')->willReturnCallback(
 			static function (string $runUuid, string $objectUuid) use (&$forgotten): void {
@@ -214,8 +214,8 @@ class RunLockRegistryFailureTest extends TestCase {
 	public function testUnreadableObjectIsNotReleased(): void {
 		$this->registry->method('findByRun')->with('r-1')->willReturn([$this->row(run: 'r-1', object: 'o-1')]);
 		$this->registry->expects($this->once())->method('forgetRun')->with('r-1');
-		$this->magic->method('findAcrossAllSources')->willThrowException(new RuntimeException('no table'));
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->method('findAcross')->willThrowException(new RuntimeException('no table'));
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->logger->expects($this->once())->method('warning')->with('[RunLockRegistry] Could not release a run lock');
 
 		$this->assertSame(0, $this->locks()->releaseRunLocks(runUuid: 'r-1'));

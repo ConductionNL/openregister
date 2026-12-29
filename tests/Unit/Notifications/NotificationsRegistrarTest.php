@@ -115,13 +115,13 @@ final class NotificationsRegistrarTest extends TestCase {
 		NotificationsRegistrar::register(context: $context);
 
 		$expected = [];
-		foreach (NotificationsRegistrar::BINDINGS as $contract => $service) {
+		foreach (NotificationsRegistrar::bindings() as $contract => $service) {
 			$this->assertTrue(is_subclass_of($service, $contract), $service . ' implements ' . $contract);
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
 		$this->assertCount(36, $expected);
-		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
 		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
 
@@ -134,11 +134,11 @@ final class NotificationsRegistrarTest extends TestCase {
 	public function testTheReadNoticePortIsTheClearingService(): void {
 		$this->assertSame(
 			NotificationClearingService::class,
-			NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
+			NotificationsRegistrar::bindings()[ReadNoticeClearingInterface::class]
 		);
 		$this->assertSame(
-			NotificationsRegistrar::BINDINGS[NotificationClearingServiceInterface::class],
-			NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
+			NotificationsRegistrar::bindings()[NotificationClearingServiceInterface::class],
+			NotificationsRegistrar::bindings()[ReadNoticeClearingInterface::class]
 		);
 		$this->assertTrue(is_subclass_of(NotificationClearingServiceInterface::class, ReadNoticeClearingInterface::class));
 	}//end testTheReadNoticePortIsTheClearingService()
@@ -220,11 +220,11 @@ final class NotificationsRegistrarTest extends TestCase {
 	public function testTheScheduledMessageStoreIsBoundHere(): void {
 		$this->assertSame(
 			\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore::class,
-			NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class]
+			NotificationsRegistrar::bindings()[\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class]
 		);
 		$this->assertArrayNotHasKey(
 			\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class,
-			\OCA\OpenRegister\Service\ContractBindings::BINDINGS
+			\OCA\OpenRegister\Service\ContractBindings::bindings()
 		);
 	}//end testTheScheduledMessageStoreIsBoundHere()
 }//end class

@@ -73,6 +73,17 @@ class Version1Date20260901180000 extends SimpleMigrationStep {
 	private const TABLE_RUNS = 'openregister_flow_runs';
 
 	/**
+	 * The sequence columns added to tasks, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const TASK_COLUMNS = [
+		'sequence_uuid'     => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'sequence_position' => [Types::INTEGER, ['notnull' => false]],
+		'legacy_step_id'    => [Types::BIGINT, ['notnull' => false]],
+	];
+
+	/**
 	 * Apply the schema changes.
 	 *
 	 * @param IOutput $output Migration output.
@@ -146,16 +157,10 @@ class Version1Date20260901180000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable(tableName: self::TABLE_TASKS);
-		if ($table->hasColumn('sequence_uuid') === false) {
-			$table->addColumn('sequence_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		}
-
-		if ($table->hasColumn('sequence_position') === false) {
-			$table->addColumn('sequence_position', Types::INTEGER, ['notnull' => false]);
-		}
-
-		if ($table->hasColumn('legacy_step_id') === false) {
-			$table->addColumn('legacy_step_id', Types::BIGINT, ['notnull' => false]);
+		foreach (self::TASK_COLUMNS as $name => [$type, $columnOptions]) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, $type, $columnOptions);
+			}
 		}
 
 		if ($table->hasIndex('or_tasks_sequence') === false) {

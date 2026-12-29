@@ -113,10 +113,8 @@ class ShippedBaselineStore {
 	 */
 	public function read(string $subject, string $configKey = self::KEY_SCHEMA): ?array {
 		try {
-			$snapshot = $this->values->read(
-				layer: ConfigurationLayer::SUBJECT,
-				layerRef: $subject,
-				configKey: $configKey
+			$snapshot = $this->values->readAt(
+				address: new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: $subject, configKey: $configKey)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

@@ -132,14 +132,14 @@ final class H18InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		if ($registrar === null) {
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS, 'A constant holder is not resolved');
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings(), 'A constant holder is not resolved');
 			return;
 		}
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
-		$this->assertSame($class, FlowRegistrar::BINDINGS[$contract] ?? null, 'Registered by FlowRegistrar');
+		$this->assertSame($class, FlowRegistrar::bindings()[$contract] ?? null, 'Registered by FlowRegistrar');
 	}//end testTheInterfaceIsBound()
 
 	/**

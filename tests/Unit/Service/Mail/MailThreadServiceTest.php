@@ -47,7 +47,7 @@ final class MailThreadServiceTest extends TestCase {
 	}//end setUp()
 
 	private function service(): MailThreadService {
-		return new MailThreadService(headers: $this->headers, rootFolder: $this->root, assembler: new MailThreadAssembler());
+		return new MailThreadService(headers: $this->headers, rootFolder: $this->root);
 	}//end service()
 
 	private function file(int $id, string $name): File&MockObject {

@@ -53,6 +53,14 @@ final class FlowStepRetry {
 	public const MAX_DELAY_SECONDS = 3600;
 
 	/**
+	 * The cap of each whole-number retry setting.
+	 */
+	private const CAPS = [
+		'attempts'     => self::MAX_ATTEMPTS,
+		'delaySeconds' => self::MAX_DELAY_SECONDS,
+	];
+
+	/**
 	 * The delay stays the same for every attempt.
 	 *
 	 * @var string
@@ -89,7 +97,7 @@ final class FlowStepRetry {
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
 	 */
-	public static function for(?array $step): ?self {
+	public static function for(array|null $step): self|null {
 		$retry = ($step['retry'] ?? null);
 		if (is_array($retry) === false || self::faults(retry: $retry) !== []) {
 			return null;
@@ -125,16 +133,23 @@ final class FlowStepRetry {
 			return ['retry must be an object with attempts, delaySeconds and backoff'];
 		}
 
-		return array_values(
-			array_filter(
-				[
-					self::boundFault(key: 'attempts', value: ($retry['attempts'] ?? 0), max: self::MAX_ATTEMPTS),
-					self::boundFault(key: 'delaySeconds', value: ($retry['delaySeconds'] ?? 0), max: self::MAX_DELAY_SECONDS),
-					self::backoffFault(value: ($retry['backoff'] ?? self::BACKOFF_FIXED)),
-				]
-			)
-		);
+		return array_values(array_filter(self::fieldFaults(retry: $retry)));
 	}//end faults()
+
+	/**
+	 * The fault of each retry field, null where the field is fine.
+	 *
+	 * @param array $retry The retry policy.
+	 *
+	 * @return array<int, string|null> The faults, in field order.
+	 */
+	private static function fieldFaults(array $retry): array {
+		return [
+			self::boundFault(retry: $retry, key: 'attempts'),
+			self::boundFault(retry: $retry, key: 'delaySeconds'),
+			self::backoffFault(value: ($retry['backoff'] ?? self::BACKOFF_FIXED)),
+		];
+	}//end fieldFaults()
 
 	/**
 	 * Whether a step that has made this many extra tries may try once more.
@@ -175,15 +190,16 @@ final class FlowStepRetry {
 	}//end delayBefore()
 
 	/**
-	 * The fault of a whole-number setting outside 0..max, or null.
+	 * The fault of a whole-number setting outside 0..its cap, or null; an absent setting is 0.
 	 *
-	 * @param string $key   The setting.
-	 * @param mixed  $value Its declared value.
-	 * @param int    $max   Its cap.
+	 * @param array<string, mixed> $retry The declared retry.
+	 * @param string               $key   The setting, a key of CAPS.
 	 *
 	 * @return string|null The fault.
 	 */
-	private static function boundFault(string $key, mixed $value, int $max): ?string {
+	private static function boundFault(array $retry, string $key): ?string {
+		$value = ($retry[$key] ?? 0);
+		$max   = self::CAPS[$key];
 		if (is_int($value) === false || $value < 0) {
 			return 'retry.' . $key . ' must be a whole number from 0 to ' . $max;
 		}

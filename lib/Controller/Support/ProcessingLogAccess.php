@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -54,14 +54,14 @@ final class ProcessingLogAccess {
 	 *
 	 * @param ControllerSession            $session             Session, group manager and logger.
 	 * @param ProcessingLogPolicy          $policy              The FG group setting.
-	 * @param OrganisationServiceInterface $organisationService Org-scoping helper.
+	 * @param TenancyUserOrganisationsInterface $organisationService Org-scoping helper.
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function __construct(
 		ControllerSession $session,
 		private readonly ProcessingLogPolicy $policy,
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyUserOrganisationsInterface $organisationService,
 	) {
 		$this->access = new GdprRegisterAccess(session: $session);
 		$this->replies = new GdprRegisterReplies();

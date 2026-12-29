@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersions
  */
 class ApiVersionMiddlewareTest extends TestCase {

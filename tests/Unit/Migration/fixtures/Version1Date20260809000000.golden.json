@@ -1,0 +1,232 @@
+[
+    [
+        "openregister_schema_cache",
+        "createTable"
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "id",
+        "bigint",
+        {
+            "autoincrement": true,
+            "notnull": true,
+            "length": 20
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "schema_id",
+        "bigint",
+        {
+            "notnull": true,
+            "length": 20
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "cache_key",
+        "string",
+        {
+            "notnull": true,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "cache_data",
+        "text",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "created",
+        "datetime",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "updated",
+        "datetime",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "addColumn",
+        "expires",
+        "datetime",
+        {
+            "notnull": false,
+            "default": null
+        }
+    ],
+    [
+        "openregister_schema_cache",
+        "setPrimaryKey",
+        [
+            "id"
+        ]
+    ],
+    [
+        "openregister_schema_cache",
+        "addUniqueIndex",
+        [
+            "schema_id",
+            "cache_key"
+        ],
+        "or_schema_cache_key_uniq"
+    ],
+    [
+        "openregister_schema_cache",
+        "addIndex",
+        [
+            "expires"
+        ],
+        "or_schema_cache_expires_idx"
+    ],
+    [
+        "output",
+        "info",
+        "Created openregister_schema_cache."
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "createTable"
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "id",
+        "bigint",
+        {
+            "autoincrement": true,
+            "notnull": true,
+            "length": 20
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "schema_id",
+        "bigint",
+        {
+            "notnull": true,
+            "length": 20
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "facet_type",
+        "string",
+        {
+            "notnull": true,
+            "length": 64
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "field_name",
+        "string",
+        {
+            "notnull": true,
+            "length": 255
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "facet_config",
+        "text",
+        {
+            "notnull": false,
+            "default": null
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "cache_data",
+        "text",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "created",
+        "datetime",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "updated",
+        "datetime",
+        {
+            "notnull": true
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addColumn",
+        "expires",
+        "datetime",
+        {
+            "notnull": false,
+            "default": null
+        }
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "setPrimaryKey",
+        [
+            "id"
+        ]
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addUniqueIndex",
+        [
+            "schema_id",
+            "field_name"
+        ],
+        "or_facet_cache_field_uniq"
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addIndex",
+        [
+            "facet_type"
+        ],
+        "or_facet_cache_type_idx"
+    ],
+    [
+        "openregister_schema_facet_cache",
+        "addIndex",
+        [
+            "expires"
+        ],
+        "or_facet_cache_expires_idx"
+    ],
+    [
+        "output",
+        "info",
+        "Created openregister_schema_facet_cache."
+    ]
+]

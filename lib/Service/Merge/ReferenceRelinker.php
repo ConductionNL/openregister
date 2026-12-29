@@ -74,8 +74,9 @@ class ReferenceRelinker {
 	 */
 	public function plan(string $loserUuid, string $survivorUuid): ReferenceRelinkPlan {
 		$moves = [];
+		$uuids = new ReferenceRelinkUuids(loserUuid: $loserUuid, survivorUuid: $survivorUuid);
 		foreach ($this->finder->referencingObjects(uuid: $loserUuid) as $object) {
-			foreach ($this->movesIn(object: $object, loserUuid: $loserUuid, survivorUuid: $survivorUuid) as $move) {
+			foreach ($this->movesIn(object: $object, uuids: $uuids) as $move) {
 				$moves[] = $move;
 				if (count($moves) >= $this->cap) {
 					$this->warnCapped(loserUuid: $loserUuid);
@@ -146,16 +147,15 @@ class ReferenceRelinker {
 	/**
 	 * The field moves one object carries.
 	 *
-	 * @param ReferencingObject $object       The referencing object.
-	 * @param string            $loserUuid    The record that goes away.
-	 * @param string            $survivorUuid The record that stays.
+	 * @param ReferencingObject    $object The referencing object.
+	 * @param ReferenceRelinkUuids $uuids  The record that goes away and the record that stays.
 	 *
 	 * @return array<int, ReferenceMove>
 	 */
-	private function movesIn(ReferencingObject $object, string $loserUuid, string $survivorUuid): array {
+	private function movesIn(ReferencingObject $object, ReferenceRelinkUuids $uuids): array {
 		$moves = [];
 		foreach ($object->data as $key => $value) {
-			$after = $this->rewrite(value: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+			$after = $this->rewrite(value: $value, uuids: $uuids);
 			if ($after !== $value) {
 				$moves[] = $object->moveOf(path: (string)$key, before: $value, after: $after);
 			}
@@ -171,15 +171,14 @@ class ReferenceRelinker {
 	 * map is rewritten member by member; a scalar becomes the survivor, keeping
 	 * a URI prefix it carried.
 	 *
-	 * @param mixed  $value        The field value.
-	 * @param string $loserUuid    The record that goes away.
-	 * @param string $survivorUuid The record that stays.
+	 * @param mixed                $value The field value.
+	 * @param ReferenceRelinkUuids $uuids The record that goes away and the record that stays.
 	 *
 	 * @return mixed The rewritten value, identical to the input when nothing referenced the loser.
 	 */
-	private function rewrite(mixed $value, string $loserUuid, string $survivorUuid): mixed {
+	private function rewrite(mixed $value, ReferenceRelinkUuids $uuids): mixed {
 		if (is_string($value) === true) {
-			return $this->rewriteScalar(value: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+			return $uuids->rewriteScalar(value: $value);
 		}
 
 		if (is_array($value) === false) {
@@ -187,25 +186,24 @@ class ReferenceRelinker {
 		}
 
 		if (array_is_list($value) === true) {
-			return $this->rewriteList(list: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+			return $this->rewriteList(list: $value, uuids: $uuids);
 		}
 
-		return $this->rewriteMap(map: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+		return $this->rewriteMap(map: $value, uuids: $uuids);
 	}//end rewrite()
 
 	/**
 	 * A map rewritten member by member, keeping its keys.
 	 *
-	 * @param array<string|int, mixed> $map          The map.
-	 * @param string                   $loserUuid    The record that goes away.
-	 * @param string                   $survivorUuid The record that stays.
+	 * @param array<string|int, mixed> $map   The map.
+	 * @param ReferenceRelinkUuids     $uuids The record that goes away and the record that stays.
 	 *
 	 * @return array<string|int, mixed>
 	 */
-	private function rewriteMap(array $map, string $loserUuid, string $survivorUuid): array {
+	private function rewriteMap(array $map, ReferenceRelinkUuids $uuids): array {
 		$rewritten = [];
 		foreach ($map as $key => $member) {
-			$rewritten[$key] = $this->rewrite(value: $member, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+			$rewritten[$key] = $this->rewrite(value: $member, uuids: $uuids);
 		}
 
 		return $rewritten;
@@ -214,16 +212,15 @@ class ReferenceRelinker {
 	/**
 	 * A list rewritten, without a duplicate the rewrite creates.
 	 *
-	 * @param array<int, mixed> $list         The list.
-	 * @param string            $loserUuid    The record that goes away.
-	 * @param string            $survivorUuid The record that stays.
+	 * @param array<int, mixed>    $list  The list.
+	 * @param ReferenceRelinkUuids $uuids The record that goes away and the record that stays.
 	 *
 	 * @return array<int, mixed>
 	 */
-	private function rewriteList(array $list, string $loserUuid, string $survivorUuid): array {
+	private function rewriteList(array $list, ReferenceRelinkUuids $uuids): array {
 		$seen = ['kept' => [], 'introduced' => []];
 		foreach ($list as $member) {
-			$next    = $this->rewrite(value: $member, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+			$next    = $this->rewrite(value: $member, uuids: $uuids);
 			$changed = ($next !== $member);
 			if ($this->isMergeDuplicate(next: $next, changed: $changed, seen: $seen) === true) {
 				continue;
@@ -261,25 +258,4 @@ class ReferenceRelinker {
 
 		return $changed === true || in_array($next, $seen['introduced'], true) === true;
 	}//end isMergeDuplicate()
-
-	/**
-	 * A scalar rewritten: the survivor uuid, keeping any URI prefix of the loser's.
-	 *
-	 * @param string $value        The scalar.
-	 * @param string $loserUuid    The record that goes away.
-	 * @param string $survivorUuid The record that stays.
-	 *
-	 * @return string
-	 */
-	private function rewriteScalar(string $value, string $loserUuid, string $survivorUuid): string {
-		if ($value === $loserUuid) {
-			return $survivorUuid;
-		}
-
-		if (str_ends_with($value, '/' . $loserUuid) === true) {
-			return substr($value, 0, (-strlen($loserUuid))) . $survivorUuid;
-		}
-
-		return $value;
-	}//end rewriteScalar()
 }//end class

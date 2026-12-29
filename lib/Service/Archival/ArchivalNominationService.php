@@ -253,7 +253,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	#[\Override]
-	public function reclassify(NominationRecompute $request, ?string $classification): array {
+	public function reclassify(NominationRecompute $request, string|null $classification): array {
 		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
 			throw new ValidationException(
 				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'

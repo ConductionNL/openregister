@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * Every declared control answers its own baseline and comparator, and an
  * undeclared one answers the closed defaults.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 #[CoversClass(HardeningControlCatalogue::class)]
 final class HardeningControlCatalogueTest extends TestCase {

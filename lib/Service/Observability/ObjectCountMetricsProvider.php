@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Observability;
 
 use OCA\OpenRegister\AppHost\IMetricsProvider;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
+use OCA\OpenRegister\Kernel\Contracts\Core\TableCatalogueInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -74,11 +75,13 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 * @param IDBConnection   $db     Reads the tables.
 	 * @param IConfig         $config Holds the table prefix.
 	 * @param LoggerInterface $logger Logs a count that failed.
+	 * @param TableCatalogueInterface|null $sqliteCatalogue Lists the tables on SQLite, which has no information_schema.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly IConfig $config,
 		private readonly LoggerInterface $logger,
+		private readonly ?TableCatalogueInterface $sqliteCatalogue=null,
 	) {
 	}//end __construct()
 
@@ -253,6 +256,10 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 * @return list<string>
 	 */
 	private function listedTables(string $prefix): array {
+		if ($this->sqliteCatalogue !== null && $this->sqliteCatalogue->applies() === true) {
+			return $this->sqliteCatalogue->tableNamesLike(pattern: $prefix.'openregister_table_%');
+		}
+
 		$stmt   = $this->db->prepare(
 			'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND '.$this->catalogueScope()
 		);

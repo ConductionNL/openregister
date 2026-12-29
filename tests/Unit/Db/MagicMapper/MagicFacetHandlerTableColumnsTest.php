@@ -95,4 +95,30 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 
 		$this->assertFalse(condition: $this->columnExists(handler: $handler, table: 'openregister_table_1_2', column: 'portal'));
 	}//end testAnUnknownTableHasNoColumns()
+
+	/**
+	 * Without a column set the database is read; when that read fails the handler warns and answers false.
+	 *
+	 * @return void
+	 */
+	public function testAFailedColumnReadWarnsAndAnswersFalse(): void {
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->once())->method('prepare')->willThrowException(new \RuntimeException('connection lost'));
+
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with(
+				'[MagicFacetHandler] Failed to check column existence',
+				$this->callback(
+					static fn (array $context): bool => $context['tableName'] === 'openregister_table_3_4'
+						&& $context['column'] === 'Portal'
+						&& $context['error'] === 'connection lost'
+				)
+			);
+
+		$handler = new MagicFacetHandler(db: $db, logger: $logger);
+
+		$this->assertFalse(condition: $this->columnExists(handler: $handler, table: 'openregister_table_3_4', column: 'Portal'));
+	}//end testAFailedColumnReadWarnsAndAnswersFalse()
 }//end class

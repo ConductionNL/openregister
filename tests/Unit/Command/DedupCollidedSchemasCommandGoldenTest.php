@@ -139,7 +139,7 @@ class DedupCollidedSchemasCommandGoldenTest extends TestCase {
 		[$code, $display, $calls] = $this->runDedup(['--schema' => '7'], []);
 		self::assertSame(0, $code);
 		self::assertSame("No collided schemas found.\n", $display);
-		self::assertSame(['query with-sid {"sid":7} ordered'], $calls);
+		self::assertSame(['query with-sid {"sid":"7"} ordered'], $calls);
 
 		[$code, $display] = $this->runDedup(['--register' => 'zz'], [$this->row(1, null, 2, null), $this->row(1, null, 3, null)]);
 		self::assertSame(0, $code);

@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
@@ -82,12 +82,12 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The object layer a party record lives in.
-	 * @param SchemaCatalogInterface    $catalog The schemas, for the party declaration, and the registers
+	 * @param RegisterSchemaCatalogInterface    $catalog The schemas, for the party declaration, and the registers
 	 *                                           carrying a party schema, so a lookup reads only the party tables.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 		$this->entries = new PartyEntries();
 	}//end __construct()
