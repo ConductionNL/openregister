@@ -2385,3 +2385,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T03:00:46Z dd-2 end ConductionNL/openregister#21250 PR #21261 open for review (psalm alias stub no longer preloaded); reviewed openregister#20964 CHANGES (already on main), #21186 CHANGES (area order, duplicate countAll), #21001 APPROVE
 - 2026-12-29T03:00:46Z dd-2 run-end 40m reason:other: 45-minute budget used; review queue for openregister empty for this account, next coverage slice held by a sibling stories:ConductionNL/openregister#21250,ConductionNL/openregister#20964,ConductionNL/openregister#21186,ConductionNL/openregister#21001
 2026-12-29T03:03:17Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:48:05Z dd-7 end ConductionNL/openregister#20936 PR #21285 open for review into feature/refactoring (typed forms of request() and execute()); review queue empty, own PRs clean
+- 2026-12-29T03:48:05Z dd-7 run-end 53m reason:other: run time used after opening the PR stories:ConductionNL/openregister#20936
