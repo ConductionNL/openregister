@@ -1069,7 +1069,6 @@ components:
       - ".*/lib/Service/File/DocumentVersions[.]php"
       - ".*/lib/Service/File/EntityFolderRecords[.]php"
       - ".*/lib/Service/File/ExecutableContentDetector[.]php"
-      - ".*/lib/Service/File/FolderAccessCheck[.]php"
       - ".*/lib/Service/File/FolderAccessDenial[.]php"
       - ".*/lib/Service/File/FolderBindActor[.]php"
       - ".*/lib/Service/File/FolderBindGuard[.]php"
